@@ -42,7 +42,11 @@ from basstler.playbook.setup_steps import (
 )
 from basstler.plugin_root import PluginRoot
 from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
-from basstler.shell_configuration import PersonalNotesSetting, git_value
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    PersonalNotesSetting,
+    git_value,
+)
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionInstallation
@@ -430,14 +434,19 @@ class PersonalUpstream(HasRepository):
         """
         :param project_root: The clone to fetch the personal-notes branch from.
         :return: The personal ``stack.toml`` on that branch, empty when there is none.
+        :raises GitCommandFailed: If git cannot read the branch or the file.
         """
         branch = PersonalNotesBranch.from_clone(
             git=GitCommandRunner(working_directory=project_root),
             environment=os.environ,
         )
-        if branch.fetch_if_present() is None:
+        if branch.fetch_unless_absent() is None:
             return ""
-        return branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
+        settings = branch.git.read_file_at(
+            commit=FetchedBranchReference.PERSONAL_NOTES,
+            path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        )
+        return settings or ""
 
     def save(self, *, project_root: Path) -> None:
         """
@@ -445,6 +454,7 @@ class PersonalUpstream(HasRepository):
 
         :param project_root: The clone to save from.
         :raises PersonalNotesWriteRefusedError: If the writer would not push it.
+        :raises GitCommandFailed: If git cannot read the settings it has to keep.
         """
         with tempfile.TemporaryDirectory() as scratch_directory:
             scratch_file = Path(scratch_directory) / "stack.toml"
@@ -557,7 +567,7 @@ def main(argv: list[str] | None = None) -> int:
             PersonalUpstream(repository=arguments.repository).save(
                 project_root=project_root
             )
-        except PersonalNotesWriteRefusedError as failure:
+        except (PersonalNotesWriteRefusedError, GitCommandFailed) as failure:
             logger.error(failure)
             return 1
         logger.info(

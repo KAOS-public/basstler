@@ -359,6 +359,7 @@ class PlanSitePublication:
         Write every file publishing needs, then re-check the steps left to the user.
 
         :return: What was written and what is left.
+        :raises GitCommandFailed: If what a repository already holds cannot be read.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         site = self.dispatch_workflow.site
@@ -368,7 +369,9 @@ class PlanSitePublication:
         )
         site_branch = self.site_branch()
         existing = (
-            site_branch.read_latest(path=SiteWorkflow.location) if site_branch else None
+            self.read_file(branch=site_branch, path=SiteWorkflow.location)
+            if site_branch
+            else None
         )
         site_workflow = (
             replace(
@@ -554,6 +557,22 @@ class PlanSitePublication:
         )
         report.written.append(f"{workflow.location} on {branch.repository.description}")
 
+    @staticmethod
+    def read_file(*, branch: RemoteBranch, path: str | Path) -> str | None:
+        """
+        Read a file whose absence decides what publishing writes.
+
+        :param branch: The branch to read.
+        :param path: The file's path from the branch's root.
+        :return: Its text at the branch's current tip without the final newline,
+            ``None`` where the remote has no such branch or the branch no such file.
+        :raises GitCommandFailed: If the remote or the file cannot be read.
+        """
+        tip = branch.read_tip()
+        if tip is None:
+            return None
+        return branch.repository.git.read_file_at(commit=tip, path=path)
+
     def write_file(
         self, *, branch: RemoteBranch[GitHubRemote], path: str, text: str, message: str
     ) -> None:
@@ -590,10 +609,12 @@ class PlanSitePublication:
         :param registered: The repositories the registration adds.
         :return: Those, followed by every other repository the site's build reads,
             each once.
+        :raises GitCommandFailed: If the registry's hub file cannot be read.
         """
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(
-                path=SiteProjectLocation.PLAN_HUB
+            text=self.read_file(
+                branch=self.notes_branch_of(repository=registry),
+                path=SiteProjectLocation.PLAN_HUB,
             )
         )
         already_on_site = [
@@ -840,11 +861,14 @@ class PlanSitePublication:
         :param registry: The repository whose notes hold the complete hub file.
         :param report: Where to record the writes.
         :return: The hub file as written.
+        :raises GitCommandFailed: If the registry's hub file cannot be read.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         path = SiteProjectLocation.PLAN_HUB.as_posix()
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(path=path)
+            text=self.read_file(
+                branch=self.notes_branch_of(repository=registry), path=path
+            )
         )
         if hub is None:
             hub = PlanHub(registry=registry.full_name)
@@ -912,6 +936,8 @@ def clone_publication(
         the build where the owners match.
     :return: Publishing this clone's notes repository on its site.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+    :raises GitCommandFailed: If the notes branch, which may record a site, cannot be
+        read.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
@@ -930,7 +956,11 @@ def clone_publication(
         ),
     )
     site = (
-        SiteRepository.recorded_on(notes_branch=notes_branch)
+        SiteRepository.recorded_in(
+            read_file=lambda path: PlanSitePublication.read_file(
+                branch=notes_branch, path=path
+            )
+        )
         if site_repository is None
         else SiteRepository(repository=Repository.parse(text=site_repository))
     ) or SiteRepository.default_for(notes_repository=notes_repository)
