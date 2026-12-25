@@ -107,6 +107,11 @@ class PrivateInputFile(PathEnumeration):
     What was seen in how the owner works, shown to them one a week.
     """
 
+    EFFORT = Path("effort.json")
+    """
+    What finished work says of the effort of open work.
+    """
+
     OBSERVATIONS = Path("observations.json")
     """
     What was last seen of each piece of work: its end, its dates and its last change.

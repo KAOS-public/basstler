@@ -31,6 +31,7 @@ from basstler.plan_site.daily_page_command import daily_page_app
 from basstler.plan_site.private_ranking_command import private_ranking_app
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan_site.work_observation.state_gathering import StateGathering
+from basstler.plan_site.work_past_command import work_past_app
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -220,6 +221,7 @@ The ``recommender`` command group.
 
 recommender_app.update(private_ranking_app)
 recommender_app.update(daily_page_app)
+recommender_app.update(work_past_app)
 
 
 @recommender_app.command(name="show-policy")

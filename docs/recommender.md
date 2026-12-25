@@ -181,6 +181,8 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender daily-list` | Experimental: writes one day's short list; see below. |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
+| `basstler recommender estimate-effort` | Experimental: tries guesses of a piece's size on finished work; see [Learning from the work so far](#experimental-learning-from-the-work-so-far). |
+| `basstler recommender find-habits` | Experimental: looks for patterns in how work is started and ended. |
 
 `show-policy` and `check-focus` take `--registry <owner/repository>`; without it they use
 the registry the checkout's notes name.
@@ -317,6 +319,37 @@ the comparison says little about that order.
 
 `equal-weights` counts every feature the same, one unit in a direction set beforehand, as
 a baseline for your own weights.
+
+## Experimental: learning from the work so far
+
+Two commands read the history of the plans and the merged pull requests, and write what
+they find into the private folder, never into a repository:
+
+```bash
+basstler recommender find-habits --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --registry owner/repository \
+  --landing-repository upstream-owner/repository
+```
+
+`estimate-effort` takes the same options. What a piece *took* is the number of lines
+written by hand in its merged pull request, as the points of its size bucket. Lock files,
+generated files, data and moved lines are left out. Thinking, reading, meetings, hours and
+work that was thrown away are not seen.
+
+| File | What it holds |
+|---|---|
+| `effort.json` | How close each rule came when it guessed finished work from work that had landed before: the plan's own size, the middle of similar work, and always the same size. Also what a finished piece usually took, and each size a plan named beside what the piece took. |
+| `findings.json` | The patterns found, bringing work to an end first. Each says what it rests on, what else could explain it and one thing to try. |
+
+Open work gets an estimate (`works`) only when similar work guessed closer than every one
+answer for all. Otherwise the list stays empty: an estimate would then only repeat what is
+usual.
+
+A pattern the past does not show is left out, and one resting on fewer than twenty cases
+is `observed`, never `measured`. A piece counts as started once its plan or a commit of its
+branch says so, and as ended once it landed or left every plan. `find-habits` also plays
+the past again under a limit on new work: one new piece for each one ended, and at most so
+many open.
 
 ## Size buckets
 

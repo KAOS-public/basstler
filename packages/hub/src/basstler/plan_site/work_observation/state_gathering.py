@@ -314,9 +314,9 @@ class StateGathering:
         return hub
 
     @cached_property
-    def past(self) -> PlansPast:
+    def notes_histories(self) -> tuple[NotesHistory, ...]:
         """
-        What the history of every plan that can be read says.
+        The history of the plans of every listed repository that can be read.
         """
         histories = []
         for repository in self.hub.listed_repositories:
@@ -336,7 +336,14 @@ class StateGathering:
                     branch_name=self.hub.notes_branch,
                 )
             )
-        return PlansPast.from_histories(histories=histories)
+        return tuple(histories)
+
+    @cached_property
+    def past(self) -> PlansPast:
+        """
+        What the history of every plan that can be read says.
+        """
+        return PlansPast.from_histories(histories=self.notes_histories)
 
     @cached_property
     def plan_by_reference(self) -> dict[PlanReference, Plan]:

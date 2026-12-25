@@ -114,6 +114,50 @@ class DatedRepository(HasRepository):
         """
         self.git.run("switch", "--quiet", "--create", branch_name)
 
+    def check_out(self, *, branch_name: str) -> None:
+        """
+        :param branch_name: A branch that exists.
+        """
+        self.git.run("switch", "--quiet", branch_name)
+
+    def merge(
+        self, *, branch_name: str, subject: str, day: date, merger_name: str = "Someone"
+    ) -> None:
+        """
+        Merge a branch into the branch checked out.
+
+        :param branch_name: The branch to merge.
+        :param subject: The merge's subject.
+        :param day: The day it is merged on.
+        :param merger_name: Who merges it.
+        """
+        self.git.run(
+            *("-c", f"user.name={merger_name}", "-c", "user.email=merger@example.com"),
+            *("merge", "--quiet", "--no-ff", branch_name, "--message", subject),
+            environment=self._dated(day=day),
+        )
+
+    def merge_pull_request(
+        self, *, number: int, branch_name: str, day: date, merger_name: str = "Someone"
+    ) -> None:
+        """
+        Merge a branch as GitHub merges a pull request: into the branch checked out, or
+        into the default branch when that is the branch itself.
+
+        :param number: The pull request's number.
+        :param branch_name: Its branch, of the owner ``someone``.
+        :param day: The day it is merged on.
+        :param merger_name: Who merges it.
+        """
+        if self.git.run("branch", "--show-current") == branch_name:
+            self.return_to_default_branch()
+        self.merge(
+            branch_name=branch_name,
+            subject=f"Merge pull request #{number} from someone/{branch_name}",
+            day=day,
+            merger_name=merger_name,
+        )
+
     def return_to_default_branch(self) -> None:
         """
         Check out the default branch.
