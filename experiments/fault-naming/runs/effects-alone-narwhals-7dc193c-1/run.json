@@ -1,0 +1,29 @@
+{
+ "code_commit": "2dad6e50d9b00d29dab60ee5081d1fb232c0c8df",
+ "solution": "effects-alone",
+ "case": "narwhals-7dc193c",
+ "seed": 1,
+ "cost": 0.0845351,
+ "outcome": {
+  "remarks": 0,
+  "stopped_at_its_money": false,
+  "seconds": 28.2,
+  "steps": 7,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "56d206f13b6d0db10a6a881911743c2e73cca587f4ba6f63fa6ee9256517301e"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "9c8c53f2f84ff6de35cd82f8c588bb0f37ed44bac3e382b252a8ac38891c0afa"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "e0eac2aeab3f1f57450e364ce5de146f70ce4c059989267c6ffff0b9c8491e3d"
+  }
+ }
+}

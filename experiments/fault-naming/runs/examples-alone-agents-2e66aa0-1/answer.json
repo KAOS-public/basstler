@@ -1,0 +1,107 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 59506,
+  "duration_api_ms": 56087,
+  "total_cost_usd": 0.19496970000000002,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 27709,
+   "cache_read_input_tokens": 85137,
+   "output_tokens": 7560,
+   "output_tokens_details": {
+    "thinking_tokens": 5406
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27709,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1560,
+     "cache_read_input_tokens": 28152,
+     "cache_creation_input_tokens": 4769,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4769
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "validation_alias|AliasPath|AliasChoices|_build_function_schema|strict_json_schema|params_pydantic_model|to_call_args",
+    "path": "new/src/agents",
+    "output_mode": "content",
+    "glob": "{function_schema,tool,_tool_identity,agent,handoffs,__init__,tool_context}.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/function_schema.py",
+    "offset": 40,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/function_schema.py",
+    "offset": 460,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "AliasPath|AliasChoices|validation_alias|def can_prepare_without_user_code|def _?prepare|alias",
+    "path": "new/src/agents",
+    "output_mode": "content",
+    "glob": "{*argument*,*prepar*,*valid*,tool}.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/tool.py",
+    "offset": 2845,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/_function_tool_arguments.py"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio,json\nfrom datetime import date\nfrom typing import Annotated, Any\nfrom pydantic import Field, AliasPath, BaseModel\nfrom agents import function_tool\nfrom agents.tool_context import ToolContext\n\ndef run(label, fn, inputs, **kw):\n    try:\n        t=function_tool(fn, failure_error_function=None, **kw)\n    except Exception as e:\n        print(label,'BUILD',type(e).__name__,str(e)[:200]);return\n    print(label,'SCHEMA',list(t.params_json_schema['properties']), t.params_json_schema.get('required'))\n    for i in inputs:\n        try:\n            r=asyncio.run(t.on_invoke_tool(ToolContext(None,tool_name=t.name,tool_call_id='1',tool_arguments=i),i))\n            print('  ',i,'->',r)\n        except Exception as e:\n            print('  ',i,'ERR',type(e).__name__,str(e)[:250].replace('\\n',' | '))\n\ndef a(city: Annotated[str, Field(validation_alias=AliasPath(\"t\"))]=\"L\"): return repr(city)\nrun('single-char', a, ['{\"t\":\"R\"}','{\"city\":\"P\"}','{}'])\ndef b(city: Annotated[str, Field(validation_alias=AliasPath(\"town\"))]): return repr(city)\nrun('town', b, ['{\"town\":\"R\"}','{}'])\ndef c(a: Annotated[str, Field(alias=\"city\")], city: Annotated[str, Field(validation_alias=AliasPath(\"loc\",\"c\"))]=\"L\"): return repr((a,city))\nrun('collide', c, ['{\"city\":\"A\"}','{\"city\":\"A\",\"loc\":{\"c\":\"R\"}}'])\ndef d(day: Annotated[date, Field(validation_alias=AliasPath(\"day\",\"v\"), strict=True)]): return repr(day)\nrun('strictdate', d, ['{\"day\":\"2026-01-02\"}','{\"day\":{\"v\":\"2026-01-02\"}}'])\ndef e(city: str = Field(\"L\", validation_alias=AliasPath(\"p\",\"c\"), alias=\"town\")): return repr(city)\nrun('both-alias', e, ['{\"town\":\"R\"}','{\"city\":\"P\"}','{\"p\":{\"c\":\"Q\"}}'])\ndef f(filters: Annotated[dict[str,int], Field(default_factory=dict, validation_alias=AliasPath(\"filters\",\"inner\"))]): return repr(filters)\nrun('dictnest', f, ['{\"filters\":{\"a\":1}}','{\"filters\":{\"inner\":{\"a\":1}}}','{}'], strict_mode=False)\nrun('dictnest-strictfalse-n', b, ['{\"city\":\"x\"}'], strict_mode=False)\ndef g(city: Annotated[str, Field(validation_alias=AliasPath(\"loc\",0), min_length=3)], n: Annotated[int, Field(validation_alias=AliasPath(\"nums\",0))]=1): return repr((city,n))\nrun('err', g, ['{\"city\":\"a\"}','{}','{\"loc\":[\"ab\"]}','{\"city\":\"abc\",\"n\":\"x\"}'])\nrun('approval', g, ['{\"city\":\"abcd\"}'], needs_approval=True)\n"
+   }
+  }
+ ],
+ "seconds": 60.1
+}

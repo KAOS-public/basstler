@@ -1,0 +1,2 @@
+{"decision": "remark on nicegui/elements/range.py, Range.__init__ / Range._clamped", "because": "_clamped always does dict(value), and _value_to_model_value returns the same object that is stored. Certain about the copy; how often users rely on shared identity is less certain."}
+{"decision": "remark on nicegui/elements/range.py, Range._ClampedValueProperty.__set__", "because": "Props.parse keeps unquoted values as strings. For ':max' the Python 'max' prop stays 100. Sure of the mechanism; overriding bounds through props is uncommon."}

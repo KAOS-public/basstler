@@ -1,0 +1,29 @@
+{
+ "code_commit": "2dad6e50d9b00d29dab60ee5081d1fb232c0c8df",
+ "solution": "effects-alone",
+ "case": "nicegui-cb94767",
+ "seed": 1,
+ "cost": 0.1999603,
+ "outcome": {
+  "remarks": 2,
+  "stopped_at_its_money": false,
+  "seconds": 57.6,
+  "steps": 9,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "fee50630503eee9aead86963b7f4c4f38388d2f29f16b62766c4286ca2ead971"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "84ae85b599a03210a071c146f976d195932319a78067c7ce76e214d6610d07a7"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "1c2bc51a26e46f49bb6942074fa326ba621707c8ad44df53abf9449769e70d5c"
+  }
+ }
+}

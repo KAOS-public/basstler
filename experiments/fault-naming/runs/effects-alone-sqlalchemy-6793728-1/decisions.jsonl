@@ -1,0 +1,1 @@
+{"decision": "remark on lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults", "because": "The Sequence is not callable, so it becomes _default_scalar_value, and col.default is the Sequence itself, a DefaultGenerator that is not a ColumnDefault. Established by reading the code, not run. Fairly confident, though the usage is uncommon."}

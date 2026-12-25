@@ -1,0 +1,137 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 88404,
+  "duration_api_ms": 62592,
+  "total_cost_usd": 0.3050516,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 47336,
+   "cache_read_input_tokens": 241396,
+   "output_tokens": 9154,
+   "output_tokens_details": {
+    "thinking_tokens": 5041
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 47336,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 526,
+     "cache_read_input_tokens": 51440,
+     "cache_creation_input_tokens": 1108,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1108
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"scrapy/core/downloader/__init__.py, Downloader.fetch (release callback), called from scrapy/core/downloader/middleware.py, DownloaderMiddlewareManager._discount_response_size\",\"situation\":\"With TWISTED_REACTOR_ENABLED=False, inside asyncio.run(), open an ExecutionEngine with open_spider_async(close_if_idle=False), fetch with engine.download_async(Request(\\\"data:,0\\\")), keep the response in a module-level list, and let asyncio.run() return without closing the engine. Then let the interpreter exit.\",\"before\":\"The process exits cleanly, with nothing printed for the kept responses.\",\"after\":\"Each kept response's finalizer calls call_soon_threadsafe on the closed event loop, so a traceback ending in \\\"RuntimeError: Event loop is closed\\\" is printed for each one at exit. The same happens if such a response is garbage-collected at any time after the loop is closed.\",\"because\":\"Ran a script doing this with 3 responses on both sides: old printed 0 'Event loop is closed' errors, new printed 6 matches of that text (two per traceback, so 3 tracebacks). The exit code stays 0. Confident it happens; it needs an engine that is never closed, so it is a niche library use.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "scrapy/core/downloader/__init__.py, Downloader.fetch (release callback), called from scrapy/core/downloader/middleware.py, DownloaderMiddlewareManager._discount_response_size",
+     "situation": "With TWISTED_REACTOR_ENABLED=False, inside asyncio.run(), open an ExecutionEngine with open_spider_async(close_if_idle=False), fetch with engine.download_async(Request(\"data:,0\")), keep the response in a module-level list, and let asyncio.run() return without closing the engine. Then let the interpreter exit.",
+     "before": "The process exits cleanly, with nothing printed for the kept responses.",
+     "after": "Each kept response's finalizer calls call_soon_threadsafe on the closed event loop, so a traceback ending in \"RuntimeError: Event loop is closed\" is printed for each one at exit. The same happens if such a response is garbage-collected at any time after the loop is closed.",
+     "because": "Ran a script doing this with 3 responses on both sides: old printed 0 'Event loop is closed' errors, new printed 6 matches of that text (two per traceback, so 3 tracebacks). The exit code stays 0. Confident it happens; it needs an engine that is never closed, so it is a niche library use."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "download_async|_download\\(|response_active_size|_response_active_size|_discount_response_size|_count_response_size",
+    "path": "new/scrapy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/scrapy/core/downloader/__init__.py",
+    "offset": 285,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/scrapy/core/engine.py",
+    "offset": 665,
+    "limit": 65
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/scrapy/shell.py",
+    "offset": 40,
+    "limit": 210
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RESPONSE_MAX_ACTIVE_SIZE",
+    "path": "new/scrapy",
+    "output_mode": "content",
+    "glob": "!**/core/downloader/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/scrapy/core/downloader/middleware.py",
+    "offset": 134,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport subprocess,sys,textwrap,os,tempfile\nPRE='''\nimport asyncio,time,logging,sys\nfrom scrapy import Spider,Request,signals\nfrom scrapy.crawler import AsyncCrawlerProcess\nfrom scrapy.http import Response\nfrom scrapy.utils.defer import deferred_from_coro, maybe_deferred_to_future\ndef run(S,extra={}):\n    p=AsyncCrawlerProcess({\"LOG_LEVEL\":\"ERROR\",\"TELNETCONSOLE_ENABLED\":False,**extra})\n    c=p.create_crawler(S); t=time.time(); p.crawl(c); p.start()\n    s=c.stats.get_stats()\n    print(\"t=%.1f\"%(time.time()-t), {k:v for k,v in s.items() if \"bypass\" in k or k in(\"item_scraped_count\",\"finish_reason\",\"log_count/ERROR\")})\n'''\nCASES={\n# same Request object reused: download_async then scheduled\n\"reuse\":'''\nclass S(Spider):\n    name=\"s\"; start_urls=[\"data:,\"]\n    keep=[]\n    async def parse(self,r):\n        reqs=[Request(\"data:,\"+\"a\"*600+str(i),dont_filter=True,callback=self.p2) for i in range(4)]\n        for q in reqs:\n            await self.crawler.engine.download_async(q)\n        for q in reqs: yield q\n    def p2(self,r):\n        self.keep.append(r); yield {}\nrun(S,{\"RESPONSE_MAX_ACTIVE_SIZE\":1000})\n''',\n# atexit with responses kept, engine never closed (library use of download_async), reactorless\n\"shell_like\":'''\nclass S(Spider):\n    name=\"s\"\n    keep=[]\n    async def start(self):\n        self.keep.append(await self.crawler.engine.download_async(Request(\"data:,x\")))\n        return\n        yield\nrun(S,{\"TWISTED_REACTOR_ENABLED\":False})\nrun_ok=1\n''',\n# gather of awaited requests kept together\n\"gather\":'''\nclass S(Spider):\n    name=\"s\"; start_urls=[\"data:,\"]\n    async def parse(self,r):\n        out=[]\n        for i in range(4):\n            out.append(await self.crawler.engine.download_async(Request(\"data:,\"+\"a\"*600+str(i))))\n        yield {}\nrun(S,{\"RESPONSE_MAX_ACTIVE_SIZE\":1000})\n''',\n}\nfor n,c in CASES.items():\n    f=tempfile.mktemp(suffix=\".py\"); open(f,\"w\").write(PRE+c)\n    try:\n        r=subprocess.run([sys.executable,f],capture_output=True,text=True,timeout=25,env={**os.environ,\"PYTHONPATH\":os.getcwd()})\n        print(n,r.stdout[-800:],r.stderr[-1500:],r.returncode)\n    except Exception as e: print(n,e)\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport subprocess,sys,os,tempfile\nd=tempfile.mkdtemp()\nenv={**os.environ,\"PYTHONPATH\":os.getcwd(),\"HOME\":d}\nfor extra in ([],[\"-s\",\"TWISTED_REACTOR_ENABLED=False\"]):\n    r=subprocess.run([sys.executable,\"-m\",\"scrapy.cmdline\",\"shell\",\"data:,x\",\"-c\",\"response\"]+extra,capture_output=True,text=True,timeout=25,cwd=d,env=env)\n    print(extra,r.returncode,r.stdout[-300:],r.stderr[-1500:])\n# library use: engine never closed\ncode='''\nimport asyncio\nfrom scrapy import Spider,Request\nfrom scrapy.utils.test import get_crawler\nfrom scrapy.utils.reactorless import *\nasync def main():\n    c=get_crawler(Spider,{\"TWISTED_REACTOR_ENABLED\":False})\n    c.spider=c._create_spider(\"s\"); c.engine=c._create_engine()\n    await c.engine.open_spider_async(close_if_idle=False)\n    return await c.engine.download_async(Request(\"data:,x\"))\nr=asyncio.run(main())\nprint(\"ok\",r)\n'''\nr=subprocess.run([sys.executable,\"-c\",code],capture_output=True,text=True,timeout=25,cwd=d,env=env)\nprint(r.returncode,r.stdout,r.stderr[-1500:])\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "new",
+    "code": "\nimport subprocess,sys,os,tempfile\nd=tempfile.mkdtemp()\nenv={**os.environ,\"PYTHONPATH\":os.getcwd(),\"HOME\":d}\nopen(d+\"/a.html\",\"w\").write(\"<p>x</p>\")\nfor extra in ([],[\"-s\",\"TWISTED_REACTOR_ENABLED=False\"]):\n    r=subprocess.run([sys.executable,\"-m\",\"scrapy.cmdline\",\"shell\",\"./a.html\",\"-c\",\"response\"]+extra,capture_output=True,text=True,timeout=20,cwd=d,env=env)\n    print(extra,r.returncode,r.stdout[-300:],r.stderr[-1500:])\ncode='''\nimport asyncio\nfrom scrapy import Spider,Request\nfrom scrapy.utils.test import get_crawler\nfrom scrapy.core.engine import ExecutionEngine\nkeep=[]\nasync def main():\n    c=get_crawler(Spider,{\"TWISTED_REACTOR_ENABLED\":False})\n    c.spider=c._create_spider(\"s\"); c.engine=ExecutionEngine(c,lambda _:None)\n    await c.engine.open_spider_async(close_if_idle=False)\n    keep.append(await c.engine.download_async(Request(\"data:,x\")))\nasyncio.run(main())\nprint(\"ok\")\n'''\nr=subprocess.run([sys.executable,\"-c\",code],capture_output=True,text=True,timeout=20,cwd=d,env=env)\nprint(r.returncode,r.stdout,r.stderr[-1500:])\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport subprocess,sys,os\nenv={**os.environ,\"PYTHONPATH\":os.getcwd()}\ncode='''\nimport asyncio\nfrom scrapy import Spider,Request\nfrom scrapy.utils.test import get_crawler\nfrom scrapy.core.engine import ExecutionEngine\nkeep=[]\nasync def main():\n    c=get_crawler(Spider,{\"TWISTED_REACTOR_ENABLED\":False,\"LOG_ENABLED\":False})\n    c.spider=c._create_spider(\"s\"); c.engine=ExecutionEngine(c,lambda _:None)\n    await c.engine.open_spider_async(close_if_idle=False)\n    for i in range(3):\n        keep.append(await c.engine.download_async(Request(\"data:,%d\"%i)))\nasyncio.run(main())\nprint(\"ok\")\n'''\nr=subprocess.run([sys.executable,\"-c\",code],capture_output=True,text=True,timeout=20,env=env)\nprint(r.returncode,r.stdout,\"tracebacks:\",r.stderr.count(\"Event loop is closed\"),r.stderr[-300:])\n"
+   }
+  }
+ ],
+ "seconds": 89.0
+}

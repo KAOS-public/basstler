@@ -1,0 +1,138 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 36075,
+  "duration_api_ms": 35977,
+  "total_cost_usd": 0.11486529999999999,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15524,
+   "cache_read_input_tokens": 28273,
+   "output_tokens": 4993,
+   "output_tokens_details": {
+    "thinking_tokens": 3197
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15524,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4272,
+     "cache_read_input_tokens": 12468,
+     "cache_creation_input_tokens": 8155,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8155
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"breaks something\",\"why\":\"The limit assumes 20-byte entries, but the parser also accepts 19-byte ones, so a small file made mostly of such entries is now rejected.\"},{\"line\":2,\"verdict\":\"no harm\",\"why\":\"These effects come from reading the size and rebuilding the table, which the caller already did before the code moved into the helper.\"},{\"line\":3,\"verdict\":\"no harm\",\"why\":\"The calls are the moved rebuild logic plus the new size check, whose consequences are judged on lines 1 and 6.\"},{\"line\":4,\"verdict\":\"intended and announced\",\"why\":\"Calling the helper is how the announced size limit is applied.\"},{\"line\":5,\"verdict\":\"no harm\",\"why\":\"The type check and rebuild moved unchanged into the helper, and returning None still ends the method.\"},{\"line\":6,\"verdict\":\"breaks something\",\"why\":\"On CPython, getbuffer() on a BytesIO that still shares its initial bytes copies the whole file, which the normal parsing path did not do before.\"},{\"line\":7,\"verdict\":\"no harm\",\"why\":\"The seek/tell fallback restores the position, and the reader already needs end-relative seeking.\"}],\"remarks\":[{\"where\":\"pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size\",\"situation\":\"Open a small, otherwise valid PDF whose classic xref entries are 19 bytes each (single \\\\n, no space before it). For example: a header, a catalog, an empty page tree, then `xref\\\\n0 500` with mostly free entries `0000000000 65535 f\\\\n`, a trailer and startxref. The file is about 9.7 kB.\",\"before\":\"The reader accepted the 19-byte entries and the document opened.\",\"after\":\"Opening raises LimitReachedError (\\\"Declared size 500 exceeds allowed limit of ...\\\"), because the file size divided by 20 is below the real number of entries. This happens with strict=False too.\",\"because\":\"The parser explicitly steps back one byte for 19-byte entries, while the new limit is file size // 20. Checked by reading the code, not run. Certain of the logic, though such files are probably rare.\"},{\"where\":\"pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)\",\"situation\":\"`data = open('large.pdf','rb').read(); reader = PdfReader(io.BytesIO(data))`, where the PDF is large, has a classic xref table, and the caller still holds `data`.\",\"before\":\"The BytesIO shared the caller's bytes, so parsing a well-formed file did not duplicate the file contents.\",\"after\":\"Parsing the xref table makes the BytesIO take a private copy of the whole file, so memory use grows by about the file size and stays there while the reader is alive. When a path is passed, the peak is temporarily doubled.\",\"because\":\"CPython's BytesIO.getbuffer() unshares a shared initial-bytes buffer. This rests on knowledge of CPython internals and was not measured; fairly sure.\"}]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "breaks something",
+     "why": "The limit assumes 20-byte entries, but the parser also accepts 19-byte ones, so a small file made mostly of such entries is now rejected."
+    },
+    {
+     "line": 2,
+     "verdict": "no harm",
+     "why": "These effects come from reading the size and rebuilding the table, which the caller already did before the code moved into the helper."
+    },
+    {
+     "line": 3,
+     "verdict": "no harm",
+     "why": "The calls are the moved rebuild logic plus the new size check, whose consequences are judged on lines 1 and 6."
+    },
+    {
+     "line": 4,
+     "verdict": "intended and announced",
+     "why": "Calling the helper is how the announced size limit is applied."
+    },
+    {
+     "line": 5,
+     "verdict": "no harm",
+     "why": "The type check and rebuild moved unchanged into the helper, and returning None still ends the method."
+    },
+    {
+     "line": 6,
+     "verdict": "breaks something",
+     "why": "On CPython, getbuffer() on a BytesIO that still shares its initial bytes copies the whole file, which the normal parsing path did not do before."
+    },
+    {
+     "line": 7,
+     "verdict": "no harm",
+     "why": "The seek/tell fallback restores the position, and the reader already needs end-relative seeking."
+    }
+   ],
+   "remarks": [
+    {
+     "where": "pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size",
+     "situation": "Open a small, otherwise valid PDF whose classic xref entries are 19 bytes each (single \\n, no space before it). For example: a header, a catalog, an empty page tree, then `xref\\n0 500` with mostly free entries `0000000000 65535 f\\n`, a trailer and startxref. The file is about 9.7 kB.",
+     "before": "The reader accepted the 19-byte entries and the document opened.",
+     "after": "Opening raises LimitReachedError (\"Declared size 500 exceeds allowed limit of ...\"), because the file size divided by 20 is below the real number of entries. This happens with strict=False too.",
+     "because": "The parser explicitly steps back one byte for 19-byte entries, while the new limit is file size // 20. Checked by reading the code, not run. Certain of the logic, though such files are probably rare."
+    },
+    {
+     "where": "pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)",
+     "situation": "`data = open('large.pdf','rb').read(); reader = PdfReader(io.BytesIO(data))`, where the PDF is large, has a classic xref table, and the caller still holds `data`.",
+     "before": "The BytesIO shared the caller's bytes, so parsing a well-formed file did not duplicate the file contents.",
+     "after": "Parsing the xref table makes the BytesIO take a private copy of the whole file, so memory use grows by about the file size and stays there while the reader is alive. When a path is passed, the peak is temporarily doubled.",
+     "because": "CPython's BytesIO.getbuffer() unshares a shared initial-bytes buffer. This rests on knowledge of CPython internals and was not measured; fairly sure."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_read_standard_xref_table|_read_xref\\b|def _read_xref|LimitReachedError|_rebuild_xref_table|def read\\(self, stream|def _read_pdf_stream|def _find_xref|def _get_xref_issues",
+    "path": "new/pypdf",
+    "glob": "{_reader.py,_writer.py,errors.py,_doc_common.py}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/pypdf/_reader.py",
+    "offset": 1062,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/pypdf/_reader.py",
+    "offset": 1516,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "StreamType\\b.*=|StrByteType\\b.*=|mmap|stream = open|BytesIO\\(fh\\.read|def _initialize_stream",
+    "path": "new/pypdf",
+    "glob": "{_reader.py,_utils.py,_writer.py}",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 36.6
+}

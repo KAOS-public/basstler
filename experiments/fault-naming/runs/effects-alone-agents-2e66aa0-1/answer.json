@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 38110,
+  "duration_api_ms": 38015,
+  "total_cost_usd": 0.1475708,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 22645,
+   "cache_read_input_tokens": 35088,
+   "output_tokens": 5347,
+   "output_tokens_details": {
+    "thinking_tokens": 4507
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22645,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4744,
+     "cache_read_input_tokens": 20133,
+     "cache_creation_input_tokens": 7611,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7611
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"intended and announced\",\"why\":\"Reading the path alias only serves to let strict tools accept the advertised parameter name; it applies only to AliasPath fields in strict mode, and the advertised schema keeps the same property name.\"},{\"line\":2,\"verdict\":\"intended and announced\",\"why\":\"Building AliasChoices adds the advertised name while keeping the original path usable, and the strict-input decoding in _function_tool_arguments.py already handles ordered choices.\"}],\"remarks\":[]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "intended and announced",
+     "why": "Reading the path alias only serves to let strict tools accept the advertised parameter name; it applies only to AliasPath fields in strict mode, and the advertised schema keeps the same property name."
+    },
+    {
+     "line": 2,
+     "verdict": "intended and announced",
+     "why": "Building AliasChoices adds the advertised name while keeping the original path usable, and the strict-input decoding in _function_tool_arguments.py already handles ordered choices."
+    }
+   ],
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/function_schema.py",
+    "offset": 60,
+    "limit": 620
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "validation_alias|AliasPath|AliasChoices|params_pydantic_model|_build_function_schema",
+    "path": "<folder>/new/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/_function_tool_arguments.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/tool.py",
+    "offset": 2840,
+    "limit": 180
+   }
+  }
+ ],
+ "seconds": 38.9
+}

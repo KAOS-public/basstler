@@ -1,0 +1,115 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 52104,
+  "duration_api_ms": 42956,
+  "total_cost_usd": 0.1868891,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 28766,
+   "cache_read_input_tokens": 76691,
+   "output_tokens": 6414,
+   "output_tokens_details": {
+    "thinking_tokens": 3627
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 28766,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1012,
+     "cache_read_input_tokens": 32025,
+     "cache_creation_input_tokens": 1953,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1953
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill (and SkillResource.read)\",\"situation\":\"`main_file_name` is given as an absolute path to a file inside the skill directory, e.g. `SkillProvider(skill_dir, main_file_name=str(skill_dir.resolve() / \\\"SKILL.md\\\"))`. The same applies when it is passed through `SkillsDirectoryProvider`.\",\"before\":\"The provider loaded, listed the main file and the manifest, and a client could read the main file.\",\"after\":\"`SkillProvider` raises `PathEscapeError` because the path component is absolute, although the file is inside the skill directory.\",\"because\":\"Ran on both sides through a Client: old read '# hi', new raised PathEscapeError. The announcement only requires files to resolve within the skill directory. Certain of the behaviour; absolute main_file_name is an uncommon use.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills\",\"situation\":\"`SkillsDirectoryProvider([a, b])`, where `a/pdf` is a symlink to `a/.store/pdf-v2` (which has a SKILL.md) and `b/pdf` is an ordinary skill folder.\",\"before\":\"Only `pdf-v2` from `a` was exposed. The entry name `pdf` in the first root shadowed `b/pdf`.\",\"after\":\"Both `pdf-v2` and `pdf` are exposed, so the skill in the lower-priority root that used to be hidden is now listed and readable as `skill://pdf/...`. This is because duplicates are now detected by the link target's name, not the entry name.\",\"because\":\"Ran on both sides: old listed only pdf-v2/*, new listed pdf-v2/* and pdf/*. Certain of the behaviour; moderately sure it matters, since one could argue the new dedupe is more consistent with exposed names.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill\",\"situation\":\"On Python earlier than 3.13, `SkillProvider(skill_dir)` where `skill_dir/SKILL.md` is a symlink loop, for example a link pointing to itself.\",\"before\":\"It raised `FileNotFoundError` (\\\"Main skill file not found\\\").\",\"after\":\"It raises `RuntimeError` (\\\"Symlink loop\\\"), so a caller that handles `FileNotFoundError` or `OSError` no longer catches it.\",\"because\":\"Ran on both sides with Python 3.12.3: old FileNotFoundError, new RuntimeError from safe_join's resolve(). Certain, but an edge case.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill (and SkillResource.read)",
+     "situation": "`main_file_name` is given as an absolute path to a file inside the skill directory, e.g. `SkillProvider(skill_dir, main_file_name=str(skill_dir.resolve() / \"SKILL.md\"))`. The same applies when it is passed through `SkillsDirectoryProvider`.",
+     "before": "The provider loaded, listed the main file and the manifest, and a client could read the main file.",
+     "after": "`SkillProvider` raises `PathEscapeError` because the path component is absolute, although the file is inside the skill directory.",
+     "because": "Ran on both sides through a Client: old read '# hi', new raised PathEscapeError. The announcement only requires files to resolve within the skill directory. Certain of the behaviour; absolute main_file_name is an uncommon use."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills",
+     "situation": "`SkillsDirectoryProvider([a, b])`, where `a/pdf` is a symlink to `a/.store/pdf-v2` (which has a SKILL.md) and `b/pdf` is an ordinary skill folder.",
+     "before": "Only `pdf-v2` from `a` was exposed. The entry name `pdf` in the first root shadowed `b/pdf`.",
+     "after": "Both `pdf-v2` and `pdf` are exposed, so the skill in the lower-priority root that used to be hidden is now listed and readable as `skill://pdf/...`. This is because duplicates are now detected by the link target's name, not the entry name.",
+     "because": "Ran on both sides: old listed only pdf-v2/*, new listed pdf-v2/* and pdf/*. Certain of the behaviour; moderately sure it matters, since one could argue the new dedupe is more consistent with exposed names."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill",
+     "situation": "On Python earlier than 3.13, `SkillProvider(skill_dir)` where `skill_dir/SKILL.md` is a symlink loop, for example a link pointing to itself.",
+     "before": "It raised `FileNotFoundError` (\"Main skill file not found\").",
+     "after": "It raises `RuntimeError` (\"Symlink loop\"), so a caller that handles `FileNotFoundError` or `OSError` no longer catches it.",
+     "because": "Ran on both sides with Python 3.12.3: old FileNotFoundError, new RuntimeError from safe_join's resolve(). Certain, but an edge case."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "new",
+    "code": "import inspect\nfrom mcp.shared import path_security as p\nprint(inspect.getsource(p))"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "SkillProvider|SkillsDirectoryProvider|SkillsProvider|main_file_name|_load_skill",
+    "path": "<folder>/new/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "import asyncio, tempfile, os, sys, logging\nfrom pathlib import Path\nfrom mcp.shared.path_security import is_absolute_path\nfrom fastmcp import FastMCP, Client\nfrom fastmcp.server.providers.skills import SkillProvider, SkillsDirectoryProvider\nlogging.disable(logging.CRITICAL)\ndef mk(p, t=\"# hi\"):\n    p.mkdir(parents=True); (p/\"SKILL.md\").write_text(t); return p\nasync def names(p):\n    return sorted(r.name for r in await p.list_resources())\nasync def main():\n    print(sys.version)\n    async def case(label, f):\n        try: print(label, await f(Path(tempfile.mkdtemp()).resolve()))\n        except BaseException as e: print(label, \"ERR\", type(e).__name__, str(e)[:150])\n    async def colon(t):\n        mk(t/\"r\"/\"c:helper\"); mk(t/\"r\"/\"ok\"); return await names(SkillsDirectoryProvider(t/\"r\"))\n    async def colon_direct(t):\n        return await names(SkillProvider(mk(t/\"c:helper\")))\n    async def absmain(t):\n        s=mk(t/\"s\"); return await names(SkillProvider(s, main_file_name=str(s/\"SKILL.md\")))\n    async def loopmain(t):\n        s=t/\"s\"; s.mkdir(); (s/\"SKILL.md\").symlink_to(s/\"SKILL.md\"); SkillProvider(s)\n    async def dedupe(t):\n        mk(t/\"a\"/\".store\"/\"pdf-v2\"); (t/\"a\"/\"pdf\").symlink_to(t/\"a\"/\".store\"/\"pdf-v2\"); mk(t/\"b\"/\"pdf\")\n        return await names(SkillsDirectoryProvider([t/\"a\", t/\"b\"]))\n    async def outlink(t):\n        mk(t/\"store\"/\"x\"); (t/\"r\").mkdir(); (t/\"r\"/\"x\").symlink_to(t/\"store\"/\"x\")\n        return await names(SkillsDirectoryProvider(t/\"r\"))\n    async def dotdot(t):\n        s=mk(t/\"s\"); (t/\"M.md\").write_text(\"# m\")\n        return await names(SkillProvider(s, main_file_name=\"../M.md\"))\n    for n,f in list(locals().items()):\n        if callable(f) and n!=\"case\": await case(n,f)\nasyncio.run(main())"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "import asyncio, tempfile, logging\nfrom pathlib import Path\nfrom fastmcp import FastMCP, Client\nfrom fastmcp.server.providers.skills import SkillProvider\nlogging.disable(logging.CRITICAL)\nasync def main():\n    s=Path(tempfile.mkdtemp()).resolve()/\"s\"; s.mkdir(); (s/\"SKILL.md\").write_text(\"# hi\")\n    try:\n        m=FastMCP(); m.add_provider(SkillProvider(s, main_file_name=str(s/\"SKILL.md\")))\n        async with Client(m) as c:\n            u=[str(r.uri) for r in await c.list_resources()][0]\n            print(u, (await c.read_resource(u))[0].text)\n    except Exception as e: print(type(e).__name__, e)\nasyncio.run(main())"
+   }
+  }
+ ],
+ "seconds": 52.7
+}

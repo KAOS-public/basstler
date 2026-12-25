@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 59491,
+  "duration_api_ms": 54532,
+  "total_cost_usd": 0.23698090000000005,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 37650,
+   "cache_read_input_tokens": 68689,
+   "output_tokens": 7950,
+   "output_tokens_details": {
+    "thinking_tokens": 5812
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37650,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1122,
+     "cache_read_input_tokens": 36068,
+     "cache_creation_input_tokens": 6794,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6794
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with _listed_name)\",\"situation\":\"A FastMCPApp(\\\"contacts\\\") backend tool `save` is on a server with a custom Transform whose list_tools and get_tool return `tool.model_copy(update={\\\"meta\\\": None})`, or otherwise replace meta without keeping meta[\\\"fastmcp\\\"]. A client calls `save` by its hashed name `<hash>_save`.\",\"before\":\"The hashed call ran the tool and returned its result.\",\"after\":\"The hashed call fails with \\\"Unknown tool\\\", although calling `save` by name still works. The app UI's backend calls stop working.\",\"because\":\"Ran on old and new: by name both returned 'vNone a'; by hash old returned 'vNone a', new gave 'ERR Unknown tool'. The cause is the final `tool_identity(tool) != tool_hash` check. The message says a hashed name resolves like a name call. Certain of the behaviour; how often users strip meta is less certain.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py, _listed_name\",\"situation\":\"A server with a FastMCPApp(\\\"contacts\\\") tool `save` has an aliasing Transform: list_tools returns each tool plus a copy named `<name>_alias`, and get_tool resolves both names. A client calls `<hash>_save`.\",\"before\":\"The hashed call ran `save`.\",\"after\":\"The hashed call fails with \\\"Unknown tool\\\", although both `save` and `save_alias` remain callable by name.\",\"because\":\"Ran on old and new with such a transform: hash call returned 'vNone a' on old and 'ERR Unknown tool' on new; by name both worked. `_listed_name` returns None when one identity has more than one listed name, which the message does not announce.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with _listed_name)",
+     "situation": "A FastMCPApp(\"contacts\") backend tool `save` is on a server with a custom Transform whose list_tools and get_tool return `tool.model_copy(update={\"meta\": None})`, or otherwise replace meta without keeping meta[\"fastmcp\"]. A client calls `save` by its hashed name `<hash>_save`.",
+     "before": "The hashed call ran the tool and returned its result.",
+     "after": "The hashed call fails with \"Unknown tool\", although calling `save` by name still works. The app UI's backend calls stop working.",
+     "because": "Ran on old and new: by name both returned 'vNone a'; by hash old returned 'vNone a', new gave 'ERR Unknown tool'. The cause is the final `tool_identity(tool) != tool_hash` check. The message says a hashed name resolves like a name call. Certain of the behaviour; how often users strip meta is less certain."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py, _listed_name",
+     "situation": "A server with a FastMCPApp(\"contacts\") tool `save` has an aliasing Transform: list_tools returns each tool plus a copy named `<name>_alias`, and get_tool resolves both names. A client calls `<hash>_save`.",
+     "before": "The hashed call ran `save`.",
+     "after": "The hashed call fails with \"Unknown tool\", although both `save` and `save_alias` remain callable by name.",
+     "because": "Ran on old and new with such a transform: hash call returned 'vNone a' on old and 'ERR Unknown tool' on new; by name both worked. `_listed_name` returns None when one identity has more than one listed name, which the message does not announce."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 690,
+    "limit": 280
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 420,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|def get_tool\\b|def _get_tool\\b",
+    "path": "<folder>/new/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio\nfrom fastmcp import Client, FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hashed_backend_name\nfrom fastmcp.server.transforms import Transform, Namespace\nfrom fastmcp.tools.base import Tool\nH = hashed_backend_name(\"contacts\",\"save\")\n\ndef mk(vers=(None,)):\n    app = FastMCPApp(\"contacts\")\n    for v in vers:\n        def save(name: str, _v=v) -> str: return f\"v{_v} {name}\"\n        app.add_tool(Tool.from_function(save, version=v) if v else Tool.from_function(save))\n    s = FastMCP(\"c\"); s.add_provider(app); return s\n\nclass Strip(Transform):\n    async def list_tools(self, tools): return [t.model_copy(update={\"meta\":None}) for t in tools]\n    async def get_tool(self, n, call_next, *, version=None):\n        t = await call_next(n, version=version)\n        return t and t.model_copy(update={\"meta\":None})\nclass Alias(Transform):\n    async def list_tools(self, tools):\n        return list(tools)+[t.model_copy(update={\"name\":t.name+\"_alias\"}) for t in tools]\n    async def get_tool(self, n, call_next, *, version=None):\n        if n.endswith(\"_alias\"):\n            t = await call_next(n[:-6], version=version)\n            return t and t.model_copy(update={\"name\":n})\n        return await call_next(n, version=version)\n\nasync def call(s, name, **kw):\n    try:\n        async with Client(s) as c:\n            return (await c.call_tool(name, {\"name\":\"a\"}, **kw)).data\n    except Exception as e: return f\"ERR {e}\"\n\nasync def main():\n    for label,tr in [(\"strip\",Strip()),(\"alias\",Alias())]:\n        s=mk(); s.add_transform(tr)\n        print(label,\"name\",await call(s,\"save\"),\"hash\",await call(s,H))\n    for label, how in [(\"mounted disable v2\",\"dis\"),(\"mounted vfilter\",\"vf\"),(\"mounted plain\",\"none\")]:\n        p=FastMCP(\"p\"); p.mount(mk((\"1\",\"2\")))\n        from fastmcp.utilities.versions import VersionSpec\n        from fastmcp.server.transforms import VersionFilter\n        if how==\"dis\": p.disable(version=VersionSpec(eq=\"2\"))\n        if how==\"vf\": p.add_transform(VersionFilter(version_lt=\"2\"))\n        print(label,\"name\",await call(p,\"save\"),\"hash\",await call(p,H))\nasyncio.run(main())\n"
+   }
+  }
+ ],
+ "seconds": 60.2
+}

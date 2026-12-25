@@ -1,0 +1,29 @@
+{
+ "code_commit": "2dad6e50d9b00d29dab60ee5081d1fb232c0c8df",
+ "solution": "effects-alone",
+ "case": "agents-2e66aa0",
+ "seed": 1,
+ "cost": 0.1475708,
+ "outcome": {
+  "remarks": 0,
+  "stopped_at_its_money": false,
+  "seconds": 38.9,
+  "steps": 4,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "c9d150a5ee0c4053fe4f767d576e229e33a5184d31aca0c13652278dfb77e082"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "31e438e12878f0adf7027f92e9ba3be73175cf7ff42b3058128edec76f8c6a08"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "e0eac2aeab3f1f57450e364ce5de146f70ce4c059989267c6ffff0b9c8491e3d"
+  }
+ }
+}

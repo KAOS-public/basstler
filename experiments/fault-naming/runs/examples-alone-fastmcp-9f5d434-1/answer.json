@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 44276,
+  "duration_api_ms": 40405,
+  "total_cost_usd": 0.20758870000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 35019,
+   "cache_read_input_tokens": 89967,
+   "output_tokens": 5850,
+   "output_tokens_details": {
+    "thinking_tokens": 3481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 35019,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1615,
+     "cache_read_input_tokens": 36676,
+     "cache_creation_input_tokens": 3555,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3555
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (routing to _create_pydantic_model / _build_pydantic_model)\",\"situation\":\"A tool's output schema (or any schema given to json_schema_to_type) is an object with `properties` and a schema-valued `additionalProperties`, such as {\\\"type\\\":\\\"string\\\"}. Some property names are not plain identifiers, for example \\\"content-type\\\", \\\"user id\\\" or \\\"_id\\\", or a Pydantic model with typed extras has an aliased field `first_name: str = Field(alias=\\\"first-name\\\")`. The client calls the tool and reads `result.data`.\",\"before\":\"`data` was a dataclass with sanitised attribute names: `data.content_type`, `data.user_id`, `data.first_name`. `dataclasses.asdict(data)` worked and used those names.\",\"after\":\"`data` is a Pydantic model that keeps the raw names as fields (\\\"content-type\\\", \\\"user id\\\", \\\"first-name\\\") and renames `_id` to `field_id`. `data.content_type`, `data.user_id` and `data.first_name` raise AttributeError, and `dataclasses.asdict(data)` raises TypeError. If an extra key equals an old sanitised name (declared \\\"a-b\\\" plus extra \\\"a_b\\\"), `data.a_b` now silently returns the extra's value instead of the declared one.\",\"because\":\"Ran a client call on both sides. Old: content_type='a', user_id='e', asdict works, M(first_name='A'), d.a_b='decl'. New: AttributeError for content_type/user_id/first_name, asdict TypeError, field_id='b', d.a_b='extra'. The message only announces preserving extras, not renaming declared attributes. High confidence.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (routing to _create_pydantic_model / _build_pydantic_model)",
+     "situation": "A tool's output schema (or any schema given to json_schema_to_type) is an object with `properties` and a schema-valued `additionalProperties`, such as {\"type\":\"string\"}. Some property names are not plain identifiers, for example \"content-type\", \"user id\" or \"_id\", or a Pydantic model with typed extras has an aliased field `first_name: str = Field(alias=\"first-name\")`. The client calls the tool and reads `result.data`.",
+     "before": "`data` was a dataclass with sanitised attribute names: `data.content_type`, `data.user_id`, `data.first_name`. `dataclasses.asdict(data)` worked and used those names.",
+     "after": "`data` is a Pydantic model that keeps the raw names as fields (\"content-type\", \"user id\", \"first-name\") and renames `_id` to `field_id`. `data.content_type`, `data.user_id` and `data.first_name` raise AttributeError, and `dataclasses.asdict(data)` raises TypeError. If an extra key equals an old sanitised name (declared \"a-b\" plus extra \"a_b\"), `data.a_b` now silently returns the extra's value instead of the declared one.",
+     "because": "Ran a client call on both sides. Old: content_type='a', user_id='e', asdict works, M(first_name='A'), d.a_b='decl'. New: AttributeError for content_type/user_id/first_name, asdict TypeError, field_id='b', d.a_b='extra'. The message only announces preserving extras, not renaming declared attributes. High confidence."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 300,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_parse_call_tool_result",
+    "path": "new/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 1296,
+    "limit": 310
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/client/mixins/tools.py",
+    "offset": 440,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "import asyncio, dataclasses\nfrom fastmcp import FastMCP, Client\nfrom fastmcp.tools import ToolResult\nfrom pydantic import TypeAdapter, BaseModel, ConfigDict, Field\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\nasync def run(label, schema, payload, f):\n    m=FastMCP()\n    @m.tool(output_schema=schema)\n    def t()->ToolResult: return ToolResult(content=[], structured_content=payload)\n    async with Client(m) as c:\n        try:\n            d=(await c.call_tool(\"t\")).data\n            print(label, repr(d))\n            for x in f:\n                try: print(\"  \",x, repr(eval(x,{\"d\":d,\"dataclasses\":dataclasses,\"TypeAdapter\":TypeAdapter})))\n                except Exception as e: print(\"  \",x,type(e).__name__,str(e)[:100])\n        except Exception as e: print(label,type(e).__name__,str(e)[:200])\n\nS=lambda props,ap,**kw:{\"type\":\"object\",\"properties\":props,\"additionalProperties\":ap,**kw}\ns={\"type\":\"string\"}\nasync def main():\n    await run(\"names\",S({\"content-type\":s,\"_id\":s,\"schema\":s,\"json\":s,\"user id\":s},{\"type\":\"string\"}),{\"content-type\":\"a\",\"_id\":\"b\",\"schema\":\"c\",\"json\":\"d\",\"user id\":\"e\"},\n      [\"d.content_type\",\"d.id\",\"d.schema\",\"d.json\",\"d.user_id\",\"dataclasses.asdict(d)\",\"TypeAdapter(type(d)).dump_python(d)\"])\n    await run(\"fmt\",S({\"name\":s},{\"type\":\"string\",\"format\":\"date-time\"}),{\"name\":\"x\",\"note\":\"soon\"},[\"d.name\"])\n    await run(\"defsrec\",{**S({\"name\":s},{\"$ref\":\"#/$defs/N\"}),\"$defs\":{\"N\":S({\"v\":{\"type\":\"integer\"}},{\"$ref\":\"#/$defs/N\"})}},{\"name\":\"x\",\"a\":{\"v\":1,\"b\":{\"v\":2}}},[\"d.name\",\"d.a\"])\n    await run(\"nestedrec\",{\"type\":\"object\",\"properties\":{\"n\":{\"$ref\":\"#/$defs/N\"}},\"$defs\":{\"N\":S({\"v\":{\"type\":\"integer\"},\"k\":{\"$ref\":\"#/$defs/N\"}},{\"type\":\"integer\"})}},{\"n\":{\"v\":1,\"k\":{\"v\":2}}},[\"d.n.k.v\"])\n    class M(BaseModel):\n        model_config=ConfigDict(extra=\"allow\")\n        __pydantic_extra__: dict[str,str]=Field(init=False)\n        first_name: str = Field(alias=\"first-name\")\n    await run(\"pyd\",M.model_json_schema(),{\"first-name\":\"A\"},[\"d.first_name\"])\n    await run(\"extra_collide\",S({\"a-b\":s},{\"type\":\"string\"}),{\"a-b\":\"decl\",\"a_b\":\"extra\"},[\"d.a_b\"])\nasyncio.run(main())\n"
+   }
+  }
+ ],
+ "seconds": 45.1
+}

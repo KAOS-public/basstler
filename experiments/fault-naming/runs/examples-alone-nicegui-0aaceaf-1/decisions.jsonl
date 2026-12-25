@@ -1,0 +1,1 @@
+{"decision": "remark on nicegui/binding.py, BindableProperty.__set_name__ / __get__ / __set__", "because": "Ran both cases on both sides: old returned 1, new raised AttributeError. The difference is certain, but such use is niche. The message only accounts for the internal bindable_dataclass call site and says behaviour is unchanged."}

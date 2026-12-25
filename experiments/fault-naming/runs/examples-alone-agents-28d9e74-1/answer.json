@@ -1,0 +1,73 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 54045,
+  "duration_api_ms": 40380,
+  "total_cost_usd": 0.1724758,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 25535,
+   "cache_read_input_tokens": 83098,
+   "output_tokens": 6201,
+   "output_tokens_details": {
+    "thinking_tokens": 2900
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25535,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 131,
+     "cache_read_input_tokens": 28446,
+     "cache_creation_input_tokens": 2301,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2301
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio, gc, weakref, traceback, copy\nfrom agents import Agent, Runner, RunConfig, input_guardrail, output_guardrail, GuardrailFunctionOutput, ModelSettings\nfrom agents.testing import ScriptedModel, ModelStep\nfrom agents.run import CallModelData\nfrom openai.types.responses import ResponseErrorEvent\n\nclass Ctx: pass\n\ndef trip(par, raise_=False):\n    @input_guardrail(run_in_parallel=par)\n    async def g(*a):\n        if raise_: raise ValueError(\"g\")\n        return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n    return g\n@output_guardrail\nasync def og(*a):\n    return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\nfrom tests.test_responses import get_text_message\ndef mk(name):\n    ok = lambda: ModelStep(output=[get_text_message(\"ok\")])\n    kw={}; step=ok(); cfg={}\n    if name==\"model\": step=ModelStep(error=TimeoutError(\"m\"))\n    if name==\"premature\": step=ModelStep.stream([])\n    if name==\"errevent\": step=ModelStep.stream([ResponseErrorEvent(type=\"error\",code=\"c\",message=\"m\",param=None,sequence_number=0)])\n    if name==\"blk\": kw[\"input_guardrails\"]=[trip(False)]\n    if name==\"par\": kw[\"input_guardrails\"]=[trip(True)]\n    if name==\"blkraise\": kw[\"input_guardrails\"]=[trip(False,True)]\n    if name==\"out\": kw[\"output_guardrails\"]=[og]\n    if name==\"filter\":\n        def f(d): raise ValueError(\"f\")\n        cfg[\"call_model_input_filter\"]=f\n    return Agent(name=\"a\", model=ScriptedModel([step]), **kw), cfg\n\nasync def one(name):\n    agent,cfg = mk(name)\n    ctx=Ctx(); w=weakref.ref(ctx)\n    r=Runner.run_streamed(agent,\"hi\",context=ctx,run_config=RunConfig(tracing_disabled=True,**cfg))\n    rw=weakref.ref(r)\n    info=None\n    try:\n        async for _ in r.stream_events(): pass\n    except BaseException as e:\n        info=(type(e).__name__, str(e)[:30])\n    await asyncio.sleep(0.05)\n    del r, ctx, agent\n    for _ in range(3): await asyncio.sleep(0)\n    alive=(w() is not None, rw() is not None)\n    n=gc.collect()\n    print(name, info, \"alive ctx,result before gc:\", alive, \"after:\", (w() is not None, rw() is not None))\n\nasync def main():\n    gc.disable()\n    for n in [\"ok\",\"model\",\"premature\",\"errevent\",\"blk\",\"par\",\"blkraise\",\"out\",\"filter\"]:\n        try: await one(n)\n        except BaseException as e: print(n,\"FAIL\",repr(e))\nasyncio.run(main())\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio, gc, weakref, sys, os\nsys.path.insert(0, os.getcwd())\nfrom agents import Agent, Runner, RunConfig, input_guardrail, output_guardrail, GuardrailFunctionOutput\nfrom agents.testing import ScriptedModel, ModelStep\nfrom openai.types.responses import ResponseErrorEvent, ResponseOutputMessage, ResponseOutputText\n\nclass Ctx: pass\ndef msg(): return ResponseOutputMessage(id=\"1\",type=\"message\",role=\"assistant\",status=\"completed\",content=[ResponseOutputText(text=\"ok\",type=\"output_text\",annotations=[],logprobs=[])])\ndef trip(par, raise_=False):\n    @input_guardrail(run_in_parallel=par)\n    async def g(*a):\n        if raise_: raise ValueError(\"g\")\n        return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n    return g\n@output_guardrail\nasync def og(*a):\n    return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\ndef mk(name):\n    kw={}; step=ModelStep(output=[msg()]); cfg={}\n    if name==\"model\": step=ModelStep(error=TimeoutError(\"m\"))\n    if name==\"premature\": step=ModelStep.stream([])\n    if name==\"errevent\": step=ModelStep.stream([ResponseErrorEvent(type=\"error\",code=\"c\",message=\"m\",param=None,sequence_number=0)])\n    if name==\"blk\": kw[\"input_guardrails\"]=[trip(False)]\n    if name==\"par\": kw[\"input_guardrails\"]=[trip(True)]\n    if name==\"blkraise\": kw[\"input_guardrails\"]=[trip(False,True)]\n    if name==\"out\": kw[\"output_guardrails\"]=[og]\n    if name==\"filter\":\n        def f(d): raise ValueError(\"f\")\n        cfg[\"call_model_input_filter\"]=f\n    return Agent(name=\"a\", model=ScriptedModel([step]), **kw), cfg\n\nasync def one(name):\n    agent,cfg = mk(name)\n    ctx=Ctx(); w=weakref.ref(ctx)\n    r=Runner.run_streamed(agent,\"hi\",context=ctx,run_config=RunConfig(tracing_disabled=True,**cfg))\n    rw=weakref.ref(r)\n    info=None\n    try:\n        async for _ in r.stream_events(): pass\n    except BaseException as e:\n        info=(type(e).__name__, str(e)[:30])\n    await asyncio.sleep(0.05)\n    del r, ctx, agent\n    for _ in range(3): await asyncio.sleep(0)\n    alive=(w() is not None, rw() is not None)\n    gc.collect()\n    print(name, info, \"alive ctx,result before gc:\", alive, \"after:\", (w() is not None, rw() is not None))\n\nasync def main():\n    gc.disable()\n    for n in [\"ok\",\"model\",\"premature\",\"errevent\",\"blk\",\"par\",\"blkraise\",\"out\",\"filter\"]:\n        try: await one(n)\n        except BaseException as e: print(n,\"FAIL\",repr(e))\nasyncio.run(main())\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio\nfrom agents import Agent, Runner, RunConfig, input_guardrail, GuardrailFunctionOutput, function_tool\nfrom agents.testing import ScriptedModel, ModelStep\nfrom openai.types.responses import ResponseOutputMessage, ResponseOutputText, ResponseFunctionToolCall\nfrom pydantic import BaseModel\nSECRET=\"SECRETXYZ\"\nclass O(BaseModel): a:int\ndef msg(t): return ResponseOutputMessage(id=\"1\",type=\"message\",role=\"assistant\",status=\"completed\",content=[ResponseOutputText(text=t,type=\"output_text\",annotations=[],logprobs=[])])\ndef leaks(e):\n    out=[];tb=e.__traceback__\n    while tb:\n        for k,v in tb.tb_frame.f_locals.items():\n            try:\n                if SECRET in repr(v): out.append((tb.tb_frame.f_code.co_name,k))\n            except Exception: pass\n        tb=tb.tb_next\n    return out[:6]\nasync def one(name):\n    kw={};steps=[ModelStep(output=[msg(SECRET)])];rk={}\n    if name==\"badjson\": kw[\"output_type\"]=O\n    if name==\"maxturns\":\n        @function_tool\n        def f()->str: return SECRET\n        kw[\"tools\"]=[f];steps=[ModelStep(output=[ResponseFunctionToolCall(type=\"function_call\",name=\"f\",call_id=\"c\",arguments=\"{}\")])];rk[\"max_turns\"]=1\n    if name in(\"cancel\",\"taskcancel\"):\n        async def resp(c): await asyncio.sleep(10)\n        steps=[ModelStep.respond(resp)]\n    r=Runner.run_streamed(Agent(name=\"a\",model=ScriptedModel(steps),**kw),SECRET,run_config=RunConfig(tracing_disabled=True),**rk)\n    async def c():\n        async for _ in r.stream_events(): pass\n    t=asyncio.create_task(c())\n    if name==\"cancel\": await asyncio.sleep(.05); r.cancel()\n    if name==\"taskcancel\": await asyncio.sleep(.05); r.run_loop_task.cancel()\n    try: await asyncio.wait_for(t,3); print(name,\"ok\",r.is_complete,r.run_loop_exception)\n    except BaseException as e:\n        print(name,type(e).__name__,str(e)[:60],\"ctx\",type(e.__context__).__name__,\"cause\",type(e.__cause__).__name__,\"leaks\",leaks(e), \"rle\", type(r.run_loop_exception).__name__)\nasync def main():\n    for n in [\"badjson\",\"maxturns\",\"cancel\",\"taskcancel\"]: await one(n)\nasyncio.run(main())\n"
+   }
+  }
+ ],
+ "seconds": 54.7
+}

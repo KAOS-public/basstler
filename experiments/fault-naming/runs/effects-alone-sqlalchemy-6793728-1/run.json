@@ -1,0 +1,29 @@
+{
+ "code_commit": "2dad6e50d9b00d29dab60ee5081d1fb232c0c8df",
+ "solution": "effects-alone",
+ "case": "sqlalchemy-6793728",
+ "seed": 1,
+ "cost": 0.3398331,
+ "outcome": {
+  "remarks": 1,
+  "stopped_at_its_money": false,
+  "seconds": 73.2,
+  "steps": 20,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "1b0fc875621f3c5201c61095c47ec992022e006107f4380bdfcc23281e1f4a5f"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "d878c4f2b0b2e0d486f81438a576291ef9559698e9dee959d00d200e5934127e"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "586bbc0700c66f633eb62692d68f39c5d90b2869cbdc6725e3619c9ee199ba46"
+  }
+ }
+}

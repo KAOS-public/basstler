@@ -1,0 +1,195 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 52614,
+  "duration_api_ms": 52522,
+  "total_cost_usd": 0.22591849999999997,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 36175,
+   "cache_read_input_tokens": 25205,
+   "output_tokens": 7869,
+   "output_tokens_details": {
+    "thinking_tokens": 5375
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36175,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7331,
+     "cache_read_input_tokens": 20106,
+     "cache_creation_input_tokens": 21168,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 21168
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"no harm\",\"why\":\"Setting enclosing_class_name during object conversion is only bookkeeping; the harm comes from how the root name is now chosen.\"},{\"line\":2,\"verdict\":\"breaks something\",\"why\":\"A root with properties but no `type` now gets no root class name, so `\\\"$ref\\\": \\\"#\\\"` in nested objects no longer points at the root.\"},{\"line\":3,\"verdict\":\"no harm\",\"why\":\"The title check and name sanitizing only moved into the new helpers.\"},{\"line\":4,\"verdict\":\"breaks something\",\"why\":\"The new helper returns None for a typeless root with properties, although that root still becomes a class.\"},{\"line\":5,\"verdict\":\"no harm\",\"why\":\"The enclosing name is saved and restored around each class build.\"},{\"line\":6,\"verdict\":\"no harm\",\"why\":\"Only non-string titles are treated differently, and they now fall back to a usable name.\"},{\"line\":7,\"verdict\":\"breaks something\",\"why\":\"With no root class name, a nested `#` falls back to the enclosing nested class instead of the typeless root.\"},{\"line\":8,\"verdict\":\"no harm\",\"why\":\"This is only the enclosing-name bookkeeping reached through object conversion.\"},{\"line\":9,\"verdict\":\"no harm\",\"why\":\"The fallback name is only used where no root or enclosing class exists.\"},{\"line\":10,\"verdict\":\"no harm\",\"why\":\"It returns string titles unchanged and replaces non-string ones with the default.\"},{\"line\":11,\"verdict\":\"no harm\",\"why\":\"The enclosing name is set and then restored in a finally block.\"},{\"line\":12,\"verdict\":\"no harm\",\"why\":\"String titles give the same class name as before.\"},{\"line\":13,\"verdict\":\"no harm\",\"why\":\"The title lookup moved into the helper.\"},{\"line\":14,\"verdict\":\"breaks something\",\"why\":\"Extras are now validated against additionalProperties even when their keys match patternProperties, so valid payloads can fail to hydrate.\"},{\"line\":15,\"verdict\":\"breaks something\",\"why\":\"In a typeless titled root, a nested extras-allowing model's direct `#` now binds to itself rather than to the root.\"},{\"line\":16,\"verdict\":\"no harm\",\"why\":\"The enclosing name is set and then restored in a finally block.\"},{\"line\":17,\"verdict\":\"no harm\",\"why\":\"String titles give the same class name as before.\"},{\"line\":18,\"verdict\":\"no harm\",\"why\":\"The title lookup moved into the helper.\"},{\"line\":19,\"verdict\":\"no harm\",\"why\":\"This is only the enclosing-name bookkeeping reached through field conversion.\"}],\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name (used for every \\\"$ref\\\": \\\"#\\\")\",\"situation\":\"A root schema with `properties` and a title but no `type`, with a nested object that refers back to the root: {\\\"title\\\":\\\"Tree\\\",\\\"properties\\\":{\\\"name\\\":{\\\"type\\\":\\\"string\\\"},\\\"meta\\\":{\\\"type\\\":\\\"object\\\",\\\"title\\\":\\\"Meta\\\",\\\"properties\\\":{\\\"parent\\\":{\\\"$ref\\\":\\\"#\\\"}}}},\\\"required\\\":[\\\"name\\\"]}. Validate {\\\"name\\\":\\\"a\\\",\\\"meta\\\":{\\\"parent\\\":{\\\"name\\\":\\\"b\\\"}}}.\",\"before\":\"`meta.parent` was hydrated as a `Tree`, with name \\\"b\\\".\",\"after\":\"`meta.parent` is bound to the nested `Meta` class instead of `Tree`, so `name` is dropped and the root's shape and required fields are not enforced.\",\"because\":\"_root_class_name returns None without type == object, yet _convert_schema still builds a root class for typeless properties. The fallback is then enclosing_class_name or sanitized_name. Traced in code, not run; fairly sure.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type\",\"situation\":\"A tool output schema of type object with a property such as \\\"x-id\\\" or \\\"_id\\\" and a schema-valued `additionalProperties`, e.g. {\\\"type\\\":\\\"integer\\\"}. Read the declared property from `result.data`.\",\"before\":\"`.data` was a dataclass with sanitized attribute names (`data.x_id`, `data._id`), and `dataclasses.asdict(data)` worked.\",\"after\":\"`.data` is a Pydantic model. `data.x_id` raises AttributeError (the attribute is now literally \\\"x-id\\\"), `_id` is stored as `field_id`, and `dataclasses.asdict` raises TypeError.\",\"because\":\"The Pydantic path passes raw property names to safe_create_model, while the dataclass path used _sanitize_name. The message announces retaining extras, not renaming declared fields. Sure from the code.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model\",\"situation\":\"An object schema with properties {\\\"name\\\":{\\\"type\\\":\\\"string\\\"}}, patternProperties {\\\"^x-\\\":{\\\"type\\\":\\\"string\\\"}} and additionalProperties {\\\"type\\\":\\\"integer\\\"}. The payload is {\\\"name\\\":\\\"a\\\",\\\"x-note\\\":\\\"hi\\\"}, which is valid under the schema.\",\"before\":\"`.data` was hydrated with `name`, and the extra key was ignored.\",\"after\":\"Validating \\\"x-note\\\" as an integer fails, so `.data` is None.\",\"because\":\"extra_value_type is applied to every undeclared key and patternProperties is not handled by the converter. JSON Schema excludes pattern-matched keys from additionalProperties. Sure of the mechanism; this schema shape is less common.\"}]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "no harm",
+     "why": "Setting enclosing_class_name during object conversion is only bookkeeping; the harm comes from how the root name is now chosen."
+    },
+    {
+     "line": 2,
+     "verdict": "breaks something",
+     "why": "A root with properties but no `type` now gets no root class name, so `\"$ref\": \"#\"` in nested objects no longer points at the root."
+    },
+    {
+     "line": 3,
+     "verdict": "no harm",
+     "why": "The title check and name sanitizing only moved into the new helpers."
+    },
+    {
+     "line": 4,
+     "verdict": "breaks something",
+     "why": "The new helper returns None for a typeless root with properties, although that root still becomes a class."
+    },
+    {
+     "line": 5,
+     "verdict": "no harm",
+     "why": "The enclosing name is saved and restored around each class build."
+    },
+    {
+     "line": 6,
+     "verdict": "no harm",
+     "why": "Only non-string titles are treated differently, and they now fall back to a usable name."
+    },
+    {
+     "line": 7,
+     "verdict": "breaks something",
+     "why": "With no root class name, a nested `#` falls back to the enclosing nested class instead of the typeless root."
+    },
+    {
+     "line": 8,
+     "verdict": "no harm",
+     "why": "This is only the enclosing-name bookkeeping reached through object conversion."
+    },
+    {
+     "line": 9,
+     "verdict": "no harm",
+     "why": "The fallback name is only used where no root or enclosing class exists."
+    },
+    {
+     "line": 10,
+     "verdict": "no harm",
+     "why": "It returns string titles unchanged and replaces non-string ones with the default."
+    },
+    {
+     "line": 11,
+     "verdict": "no harm",
+     "why": "The enclosing name is set and then restored in a finally block."
+    },
+    {
+     "line": 12,
+     "verdict": "no harm",
+     "why": "String titles give the same class name as before."
+    },
+    {
+     "line": 13,
+     "verdict": "no harm",
+     "why": "The title lookup moved into the helper."
+    },
+    {
+     "line": 14,
+     "verdict": "breaks something",
+     "why": "Extras are now validated against additionalProperties even when their keys match patternProperties, so valid payloads can fail to hydrate."
+    },
+    {
+     "line": 15,
+     "verdict": "breaks something",
+     "why": "In a typeless titled root, a nested extras-allowing model's direct `#` now binds to itself rather than to the root."
+    },
+    {
+     "line": 16,
+     "verdict": "no harm",
+     "why": "The enclosing name is set and then restored in a finally block."
+    },
+    {
+     "line": 17,
+     "verdict": "no harm",
+     "why": "String titles give the same class name as before."
+    },
+    {
+     "line": 18,
+     "verdict": "no harm",
+     "why": "The title lookup moved into the helper."
+    },
+    {
+     "line": 19,
+     "verdict": "no harm",
+     "why": "This is only the enclosing-name bookkeeping reached through field conversion."
+    }
+   ],
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name (used for every \"$ref\": \"#\")",
+     "situation": "A root schema with `properties` and a title but no `type`, with a nested object that refers back to the root: {\"title\":\"Tree\",\"properties\":{\"name\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"title\":\"Meta\",\"properties\":{\"parent\":{\"$ref\":\"#\"}}}},\"required\":[\"name\"]}. Validate {\"name\":\"a\",\"meta\":{\"parent\":{\"name\":\"b\"}}}.",
+     "before": "`meta.parent` was hydrated as a `Tree`, with name \"b\".",
+     "after": "`meta.parent` is bound to the nested `Meta` class instead of `Tree`, so `name` is dropped and the root's shape and required fields are not enforced.",
+     "because": "_root_class_name returns None without type == object, yet _convert_schema still builds a root class for typeless properties. The fallback is then enclosing_class_name or sanitized_name. Traced in code, not run; fairly sure."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type",
+     "situation": "A tool output schema of type object with a property such as \"x-id\" or \"_id\" and a schema-valued `additionalProperties`, e.g. {\"type\":\"integer\"}. Read the declared property from `result.data`.",
+     "before": "`.data` was a dataclass with sanitized attribute names (`data.x_id`, `data._id`), and `dataclasses.asdict(data)` worked.",
+     "after": "`.data` is a Pydantic model. `data.x_id` raises AttributeError (the attribute is now literally \"x-id\"), `_id` is stored as `field_id`, and `dataclasses.asdict` raises TypeError.",
+     "because": "The Pydantic path passes raw property names to safe_create_model, while the dataclass path used _sanitize_name. The message announces retaining extras, not renaming declared fields. Sure from the code."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model",
+     "situation": "An object schema with properties {\"name\":{\"type\":\"string\"}}, patternProperties {\"^x-\":{\"type\":\"string\"}} and additionalProperties {\"type\":\"integer\"}. The payload is {\"name\":\"a\",\"x-note\":\"hi\"}, which is valid under the schema.",
+     "before": "`.data` was hydrated with `name`, and the extra key was ignored.",
+     "after": "Validating \"x-note\" as an integer fails, so `.data` is None.",
+     "because": "extra_value_type is applied to every undeclared key and patternProperties is not handled by the converter. JSON Schema excludes pattern-matched keys from additionalProperties. Sure of the mechanism; this schema shape is less common."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 370,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 990,
+    "limit": 620
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|safe_create_model|_convert_schema|model_extra|__pydantic_extra__",
+    "path": "<folder>/new/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 53.3
+}

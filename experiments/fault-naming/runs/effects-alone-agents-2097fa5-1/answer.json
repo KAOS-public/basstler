@@ -1,0 +1,227 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 39358,
+  "duration_api_ms": 39219,
+  "total_cost_usd": 0.2116209,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 36233,
+   "cache_read_input_tokens": 62169,
+   "output_tokens": 6046,
+   "output_tokens_details": {
+    "thinking_tokens": 3740
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36233,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2835,
+     "cache_read_input_tokens": 35397,
+     "cache_creation_input_tokens": 5935,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5935
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"intended and announced\",\"why\":\"It trims the leading SDK, websockets and asyncio traceback frames and stops at the first application frame, which is the announced removal of handshake data.\"},{\"line\":2,\"verdict\":\"intended and announced\",\"why\":\"These calls implement the traceback filtering and leave exception types, messages, cause and context unchanged.\"},{\"line\":3,\"verdict\":\"intended and announced\",\"why\":\"The wrapper re-raises the same exception object with the filtered traceback, including on cancellation.\"},{\"line\":4,\"verdict\":\"no harm\",\"why\":\"It only initialises the new wrapper's own private fields.\"},{\"line\":5,\"verdict\":\"no harm\",\"why\":\"The factory is set on first entry, and the single use in speech-to-text never re-enters the context.\"},{\"line\":6,\"verdict\":\"no harm\",\"why\":\"It clears private references after entry, and keeps the manager on success so that exit still works.\"},{\"line\":7,\"verdict\":\"intended and announced\",\"why\":\"Routing entry through the handshake helper is how the speech-to-text traceback gets cleaned.\"},{\"line\":8,\"verdict\":\"no harm\",\"why\":\"It forwards exit arguments and the return value to the real connection manager, as `async with` did before.\"},{\"line\":9,\"verdict\":\"no harm\",\"why\":\"`json.dumps` escapes non-ASCII and surrogates by default and all values are strings, so neither error can realistically arise.\"},{\"line\":10,\"verdict\":\"intended and announced\",\"why\":\"A digest of the same URL and sorted headers keeps the reuse and reconnect decisions while no longer retaining credentials.\"},{\"line\":11,\"verdict\":\"no harm\",\"why\":\"The tuple identity is replaced by an equivalent digest, and it is only ever compared for equality or cleared.\"},{\"line\":12,\"verdict\":\"intended and announced\",\"why\":\"The same connect call now runs under the traceback-cleaning helper.\"},{\"line\":13,\"verdict\":\"no harm\",\"why\":\"The call moved into the lambda with the same arguments.\"},{\"line\":14,\"verdict\":\"no harm\",\"why\":\"The lambda runs at once, before the `finally` block rebinds the captured variables.\"},{\"line\":15,\"verdict\":\"no harm\",\"why\":\"This is the same `connect` call, with the same URL and keyword arguments, moved into the lambda.\"},{\"line\":16,\"verdict\":\"intended and announced\",\"why\":\"The Realtime handshake is now cleaned of temporary data on failure and otherwise returns the same connection.\"},{\"line\":17,\"verdict\":\"no harm\",\"why\":\"The call moved into the lambda unchanged.\"},{\"line\":18,\"verdict\":\"no harm\",\"why\":\"The captured variables are read before the `finally` block resets them.\"},{\"line\":19,\"verdict\":\"no harm\",\"why\":\"It is the same `websockets.connect` call with the same arguments.\"},{\"line\":20,\"verdict\":\"intended and announced\",\"why\":\"The wrapper keeps the context-manager lifecycle while cleaning handshake errors.\"},{\"line\":21,\"verdict\":\"no harm\",\"why\":\"All these calls moved into the factory lambda and still run on entry.\"},{\"line\":22,\"verdict\":\"no harm\",\"why\":\"The reads moved along with the calls into the lambda.\"},{\"line\":23,\"verdict\":\"no harm\",\"why\":\"The lambda reads the same client at the same point, and the reference is dropped after entry.\"},{\"line\":24,\"verdict\":\"no harm\",\"why\":\"The `UserError` is still raised inside the same `try`, so it reaches the output queue as before.\"},{\"line\":25,\"verdict\":\"no harm\",\"why\":\"These are the same calls in the same order, now made inside the lambda.\"}],\"remarks\":[]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "intended and announced",
+     "why": "It trims the leading SDK, websockets and asyncio traceback frames and stops at the first application frame, which is the announced removal of handshake data."
+    },
+    {
+     "line": 2,
+     "verdict": "intended and announced",
+     "why": "These calls implement the traceback filtering and leave exception types, messages, cause and context unchanged."
+    },
+    {
+     "line": 3,
+     "verdict": "intended and announced",
+     "why": "The wrapper re-raises the same exception object with the filtered traceback, including on cancellation."
+    },
+    {
+     "line": 4,
+     "verdict": "no harm",
+     "why": "It only initialises the new wrapper's own private fields."
+    },
+    {
+     "line": 5,
+     "verdict": "no harm",
+     "why": "The factory is set on first entry, and the single use in speech-to-text never re-enters the context."
+    },
+    {
+     "line": 6,
+     "verdict": "no harm",
+     "why": "It clears private references after entry, and keeps the manager on success so that exit still works."
+    },
+    {
+     "line": 7,
+     "verdict": "intended and announced",
+     "why": "Routing entry through the handshake helper is how the speech-to-text traceback gets cleaned."
+    },
+    {
+     "line": 8,
+     "verdict": "no harm",
+     "why": "It forwards exit arguments and the return value to the real connection manager, as `async with` did before."
+    },
+    {
+     "line": 9,
+     "verdict": "no harm",
+     "why": "`json.dumps` escapes non-ASCII and surrogates by default and all values are strings, so neither error can realistically arise."
+    },
+    {
+     "line": 10,
+     "verdict": "intended and announced",
+     "why": "A digest of the same URL and sorted headers keeps the reuse and reconnect decisions while no longer retaining credentials."
+    },
+    {
+     "line": 11,
+     "verdict": "no harm",
+     "why": "The tuple identity is replaced by an equivalent digest, and it is only ever compared for equality or cleared."
+    },
+    {
+     "line": 12,
+     "verdict": "intended and announced",
+     "why": "The same connect call now runs under the traceback-cleaning helper."
+    },
+    {
+     "line": 13,
+     "verdict": "no harm",
+     "why": "The call moved into the lambda with the same arguments."
+    },
+    {
+     "line": 14,
+     "verdict": "no harm",
+     "why": "The lambda runs at once, before the `finally` block rebinds the captured variables."
+    },
+    {
+     "line": 15,
+     "verdict": "no harm",
+     "why": "This is the same `connect` call, with the same URL and keyword arguments, moved into the lambda."
+    },
+    {
+     "line": 16,
+     "verdict": "intended and announced",
+     "why": "The Realtime handshake is now cleaned of temporary data on failure and otherwise returns the same connection."
+    },
+    {
+     "line": 17,
+     "verdict": "no harm",
+     "why": "The call moved into the lambda unchanged."
+    },
+    {
+     "line": 18,
+     "verdict": "no harm",
+     "why": "The captured variables are read before the `finally` block resets them."
+    },
+    {
+     "line": 19,
+     "verdict": "no harm",
+     "why": "It is the same `websockets.connect` call with the same arguments."
+    },
+    {
+     "line": 20,
+     "verdict": "intended and announced",
+     "why": "The wrapper keeps the context-manager lifecycle while cleaning handshake errors."
+    },
+    {
+     "line": 21,
+     "verdict": "no harm",
+     "why": "All these calls moved into the factory lambda and still run on entry."
+    },
+    {
+     "line": 22,
+     "verdict": "no harm",
+     "why": "The reads moved along with the calls into the lambda."
+    },
+    {
+     "line": 23,
+     "verdict": "no harm",
+     "why": "The lambda reads the same client at the same point, and the reference is dropped after entry."
+    },
+    {
+     "line": 24,
+     "verdict": "no harm",
+     "why": "The `UserError` is still raised inside the same `try`, so it reaches the output queue as before."
+    },
+    {
+     "line": 25,
+     "verdict": "no harm",
+     "why": "These are the same calls in the same order, now made inside the lambda."
+    }
+   ],
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/models/openai_responses.py",
+    "offset": 1340,
+    "limit": 520
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/voice/models/openai_stt.py",
+    "offset": 425,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity|_ensure_websocket_connection|_open_websocket_connection|_create_websocket_connection|_iter_websocket_response_events",
+    "path": "<folder>/new",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/realtime/openai_realtime.py",
+    "offset": 560,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "__traceback__|tb_frame|f_locals|extract_tb|walk_tb",
+    "path": "<folder>/new/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "OpenAIRealtimeWebSocketModel\\)|OpenAIResponsesWSModel\\)|OpenAISTTTranscriptionSession\\)",
+    "path": "<folder>/new/src",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 39.9
+}

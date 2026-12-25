@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 32624,
+  "duration_api_ms": 31403,
+  "total_cost_usd": 0.13488309999999998,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 21409,
+   "cache_read_input_tokens": 52611,
+   "output_tokens": 4397,
+   "output_tokens_details": {
+    "thinking_tokens": 2284
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21409,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 921,
+     "cache_read_input_tokens": 23339,
+     "cache_creation_input_tokens": 3282,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3282
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size\",\"situation\":\"A PDF whose classic xref table uses 19-byte entries (`0000000000 00000 f\\\\n`, a bare LF with no space, which the reader explicitly tolerates) and where the table makes up most of the file. An example is a 3-object, 1-page document with 1000 extra free entries and `0 1004` as the subsection header, about 19 kB in total. Open it with `PdfReader`, strict or not.\",\"before\":\"The file opened and reported 1 page.\",\"after\":\"Opening raises `LimitReachedError: Declared size 1004 exceeds allowed limit of 965!`, although every declared entry is present.\",\"because\":\"Ran on both sides: old opened it (1 page) with strict False and True; new raised that error for both. The limit assumes 20 bytes per entry, but the parser accepts 19. The 20-byte variant opens on both sides. Certain; it needs a small file dominated by the table.\"},{\"where\":\"pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)\",\"situation\":\"`data` is a large `bytes` object that the caller still holds, and the caller does `PdfReader(io.BytesIO(data))` on a PDF with a classic xref table, for example a file of about 20 MB.\",\"before\":\"The BytesIO kept sharing the caller's bytes, so opening and reading the page count allocated only a few kB (about 9 kB peak).\",\"after\":\"`stream.getbuffer()` forces the BytesIO to make a private copy of the whole file, so peak allocation is about 20 MB. Memory use for the input roughly doubles.\",\"because\":\"Ran tracemalloc on both sides with a 20 MB file: old cur/peak 7031/8879, new 20007516/20009093. This follows from CPython's copy-on-export for shared BytesIO buffers. Certain for CPython.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size",
+     "situation": "A PDF whose classic xref table uses 19-byte entries (`0000000000 00000 f\\n`, a bare LF with no space, which the reader explicitly tolerates) and where the table makes up most of the file. An example is a 3-object, 1-page document with 1000 extra free entries and `0 1004` as the subsection header, about 19 kB in total. Open it with `PdfReader`, strict or not.",
+     "before": "The file opened and reported 1 page.",
+     "after": "Opening raises `LimitReachedError: Declared size 1004 exceeds allowed limit of 965!`, although every declared entry is present.",
+     "because": "Ran on both sides: old opened it (1 page) with strict False and True; new raised that error for both. The limit assumes 20 bytes per entry, but the parser accepts 19. The 20-byte variant opens on both sides. Certain; it needs a small file dominated by the table."
+    },
+    {
+     "where": "pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)",
+     "situation": "`data` is a large `bytes` object that the caller still holds, and the caller does `PdfReader(io.BytesIO(data))` on a PDF with a classic xref table, for example a file of about 20 MB.",
+     "before": "The BytesIO kept sharing the caller's bytes, so opening and reading the page count allocated only a few kB (about 9 kB peak).",
+     "after": "`stream.getbuffer()` forces the BytesIO to make a private copy of the whole file, so peak allocation is about 20 MB. Memory use for the input roughly doubles.",
+     "because": "Ran tracemalloc on both sides with a 20 MB file: old cur/peak 7031/8879, new 20007516/20009093. This follows from CPython's copy-on-export for shared BytesIO buffers. Certain for CPython."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_read_standard_xref_table|LimitReachedError|def _rebuild_xref_table|def _read_xref|def read\\(|def _basic_validation|def _find_eof|def _get_xref_issues|class LimitReached",
+    "path": "new/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/pypdf/_reader.py",
+    "offset": 1062,
+    "limit": 370
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/pypdf/_reader.py",
+    "offset": 1516,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport io, tracemalloc, mmap, tempfile, logging\nlogging.disable(logging.CRITICAL)\nfrom pypdf import PdfReader, PdfWriter\ndef pdf(nfree, eol, declared=None):\n    objs=[b\"<</Type/Catalog/Pages 2 0 R>>\", b\"<</Type/Pages/Kids[3 0 R]/Count 1>>\", b\"<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>\"]\n    out=b\"%PDF-1.4\\n\"; offs=[]\n    for i,o in enumerate(objs,1):\n        offs.append(len(out)); out+=b\"%d 0 obj\\n\"%i+o+b\"\\nendobj\\n\"\n    x=len(out); n=4+nfree\n    out+=b\"xref\\n0 %d\\n\"%(declared or n)+b\"0000000000 65535 f\"+eol\n    for o in offs: out+=b\"%010d 00000 n\"%o+eol\n    out+=(b\"0000000000 00000 f\"+eol)*nfree\n    out+=b\"trailer\\n<</Size %d/Root 1 0 R>>\\nstartxref\\n%d\\n%%%%EOF\\n\"%(n,x)\n    return out\nfor name,data in [(\"19b many free\",pdf(1000,b\"\\n\")),(\"20b many free\",pdf(1000,b\" \\n\")),(\"19b few\",pdf(10,b\"\\n\"))]:\n    for strict in (False,True):\n        try:\n            r=PdfReader(io.BytesIO(data),strict=strict); print(name,strict,len(data),len(r.pages))\n        except Exception as e: print(name,strict,len(data),type(e).__name__,e)\nw=PdfWriter(); w.add_blank_page(10,10); b=io.BytesIO(); w.write(b); d=b.getvalue()\nbig=d+b\"\\n%\"+b\"a\"*20_000_000+b\"\\n\"+d[d.index(b\"startxref\"):]\ntracemalloc.start()\nr=PdfReader(io.BytesIO(big)); len(r.pages)\nprint(\"mem user bytes cur/peak\", tracemalloc.get_traced_memory())\ntracemalloc.stop()\nwith tempfile.TemporaryFile() as f:\n    f.write(pdf(2,b\" \\n\")); f.flush()\n    m=mmap.mmap(f.fileno(),0)\n    try: print(\"mmap\",len(PdfReader(m).pages))\n    except Exception as e: print(\"mmap\",e)\n"
+   }
+  }
+ ],
+ "seconds": 33.3
+}

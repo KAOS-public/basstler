@@ -1,0 +1,73 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 28748,
+  "duration_api_ms": 24144,
+  "total_cost_usd": 0.0978881,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15310,
+   "cache_read_input_tokens": 31661,
+   "output_tokens": 3347,
+   "output_tokens_details": {
+    "thinking_tokens": 2035
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15310,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 984,
+     "cache_read_input_tokens": 17187,
+     "cache_creation_input_tokens": 3335,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3335
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/extensions/memory/encrypt_session.py: _is_encrypted_envelope, as used by the authenticate check in EncryptedSession.pop_item\",\"situation\":\"An EncryptedSession over a native SQLiteSession holds an older valid item, and the newest row is an envelope with `__enc__`, `v` and `kid` whose payload is damaged with a non-ASCII character (for example a real token with \\\"\u00e9\\\" appended). The application calls `pop_item()`.\",\"before\":\"`pop_item()` raised InvalidToken and left both rows in the store, so the damaged ciphertext could still be inspected or repaired.\",\"after\":\"`pop_item()` permanently deletes the damaged row without authenticating it, then goes on to pop and return the older valid item, leaving the store empty. No error is raised. ASCII-only corruption still raises InvalidToken and is preserved. Non-string payloads are now deleted the same way, where they previously raised AttributeError and were kept.\",\"because\":\"Ran on both sides: for trailing \u00e9, embedded NBSP, leading BOM and 'zz\u00e9', old pop gave InvalidToken with 2 rows left; new returned 'older' with 0 rows left. ASCII garbage raised InvalidToken on both. int/None: old AttributeError with 2 rows, new 0 rows. It contradicts the pop_item docstring promise that unauthenticated items are left unchanged on native SQLite. The new test expects pop to get past such rows but never says or checks that they are deleted. Confident of the behaviour; moderately confident it counts as unannounced.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/extensions/memory/encrypt_session.py: _is_encrypted_envelope, as used by the authenticate check in EncryptedSession.pop_item",
+     "situation": "An EncryptedSession over a native SQLiteSession holds an older valid item, and the newest row is an envelope with `__enc__`, `v` and `kid` whose payload is damaged with a non-ASCII character (for example a real token with \"\u00e9\" appended). The application calls `pop_item()`.",
+     "before": "`pop_item()` raised InvalidToken and left both rows in the store, so the damaged ciphertext could still be inspected or repaired.",
+     "after": "`pop_item()` permanently deletes the damaged row without authenticating it, then goes on to pop and return the older valid item, leaving the store empty. No error is raised. ASCII-only corruption still raises InvalidToken and is preserved. Non-string payloads are now deleted the same way, where they previously raised AttributeError and were kept.",
+     "because": "Ran on both sides: for trailing \u00e9, embedded NBSP, leading BOM and 'zz\u00e9', old pop gave InvalidToken with 2 rows left; new returned 'older' with 0 rows left. ASCII garbage raised InvalidToken on both. int/None: old AttributeError with 2 rows, new 0 rows. It contradicts the pop_item docstring promise that unauthenticated items are left unchanged on native SQLite. The new test expects pop to get past such rows but never says or checks that they are deleted. Confident of the behaviour; moderately confident it counts as unannounced."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/extensions/memory/encrypt_session.py"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio,json,tempfile,os\nfrom cryptography.fernet import Fernet\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\nK=Fernet.generate_key().decode()\ndef env(p): return {\"__enc__\":1,\"v\":1,\"kid\":\"hkdf-v1\",\"payload\":p}\nasync def main():\n    d=tempfile.mkdtemp()\n    probe=EncryptedSession(\"s\",SQLiteSession(\"s\"),K)\n    good=probe._wrap({\"role\":\"user\",\"content\":\"secret\"})[\"payload\"]\n    cases={\"trail_e\":good+\"\u00e9\",\"mid_nbsp\":good[:20]+\"\\u00a0\"+good[20:],\"bom\":\"\\ufeff\"+good,\"garbage_nonascii\":\"zz\u00e9\",\"int\":42,\"none\":None,\n      \"nonjson\":probe.cipher.encrypt(b\"nope\").decode(),\"ascii_garbage\":\"abc\",\"newline\":good+\"\\n\"}\n    for n,p in cases.items():\n        for op in (\"get\",\"pop\"):\n            b=SQLiteSession(\"s\",os.path.join(d,n+op+\".db\")); s=EncryptedSession(\"s\",b,K)\n            await s.add_items([{\"role\":\"user\",\"content\":\"older\"}]); await b.add_items([env(p)])\n            try:\n                r=await (s.get_items() if op==\"get\" else s.pop_item())\n                out=repr(r)\n            except Exception as e: out=\"ERR \"+type(e).__name__\n            print(n,op,out,\"| rows left\",len(await b.get_items()))\nasyncio.run(main())\n"
+   }
+  }
+ ],
+ "seconds": 29.5
+}

@@ -1,0 +1,108 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 46339,
+  "duration_api_ms": 40469,
+  "total_cost_usd": 0.15587839999999997,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 23120,
+   "cache_read_input_tokens": 63524,
+   "output_tokens": 5703,
+   "output_tokens_details": {
+    "thinking_tokens": 3662
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23120,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1016,
+     "cache_read_input_tokens": 24159,
+     "cache_creation_input_tokens": 4173,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4173
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/realtime/session.py, RealtimeSession.__aenter__ (inner connect_model / asyncio.create_task)\",\"situation\":\"An async `api_key` callback, or a custom RealtimeModel.connect(), sets a ContextVar (for example a request, tenant, auth or tracing value). The caller reads it after `async with session:` or `await session.enter()`.\",\"before\":\"connect() ran in the caller's own task, so the value set during connection was visible to the caller after entry and to work the caller started afterwards.\",\"after\":\"connect() runs in a separate child task with a copied context, so whatever it sets is discarded. The caller sees the previous or default value (for example \\\"unset\\\").\",\"because\":\"Ran OpenAIRealtimeWebSocketModel with a stubbed websocket and an api_key callback that does V.set(...). Old printed 'set-by-key-callback' after entry, new printed 'unset'. The message and tests do not announce this. Sure of the behaviour; how many users rely on it is uncertain.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/realtime/session.py, RealtimeSession.__aenter__ (inner connect_model / asyncio.create_task)",
+     "situation": "An async `api_key` callback, or a custom RealtimeModel.connect(), sets a ContextVar (for example a request, tenant, auth or tracing value). The caller reads it after `async with session:` or `await session.enter()`.",
+     "before": "connect() ran in the caller's own task, so the value set during connection was visible to the caller after entry and to work the caller started afterwards.",
+     "after": "connect() runs in a separate child task with a copied context, so whatever it sets is discarded. The caller sees the previous or default value (for example \"unset\").",
+     "because": "Ran OpenAIRealtimeWebSocketModel with a stubbed websocket and an api_key callback that does V.set(...). Old printed 'set-by-key-callback' after entry, new printed 'unset'. The message and tests do not announce this. Sure of the behaviour; how many users rely on it is uncertain."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_cleanup_task|async def (enter|close|__aenter__|__aexit__|_cleanup|_close|_cancel_background)|def _consume_task_result|_closing|_closed\\b|\\.enter\\(\\)|model\\.connect\\(",
+    "path": "new/src/agents",
+    "glob": "**/realtime/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "async def connect|current_task|async def close|CancelledError|create_task",
+    "path": "new/src/agents/realtime/openai_realtime.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/realtime/session.py",
+    "offset": 280,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/realtime/session.py",
+    "offset": 2090,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/realtime/openai_realtime.py",
+    "offset": 595,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport asyncio, contextvars\nfrom agents.realtime.session import RealtimeSession\nfrom agents.realtime.agent import RealtimeAgent\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel as M\nV=contextvars.ContextVar(\"v\",default=\"unset\")\n\nclass Fake(M):\n    async def _create_websocket_connection(self,**k):\n        class WS:\n            close_code=None\n            async def send(s,*a): pass\n            async def close(s): pass\n            def __aiter__(s): return s\n            async def __anext__(s): await asyncio.sleep(100)\n        return WS()\n\nasync def main():\n    async def key():\n        V.set(\"set-by-key-callback\"); return \"k\"\n    s=RealtimeSession(Fake(),RealtimeAgent(name=\"a\"),None,model_config={\"api_key\":key})\n    async with s:\n        print(\"1 ctx after enter:\",V.get())\n    try:\n        await s.enter(); print(\"2 reenter ok\")\n    except BaseException as e: print(\"2\",type(e).__name__,e)\n    # concurrent enter\n    async def slow():\n        await asyncio.sleep(.1); return \"k\"\n    s=RealtimeSession(Fake(),RealtimeAgent(name=\"a\"),None,model_config={\"api_key\":slow})\n    r=await asyncio.gather(s.enter(),s.enter(),return_exceptions=True)\n    print(\"3\",[type(x).__name__+\" \"+str(x)[:50] for x in r]); await s.close()\n    # close while connecting\n    s=RealtimeSession(Fake(),RealtimeAgent(name=\"a\"),None,model_config={\"api_key\":slow})\n    t=asyncio.create_task(s.enter()); await asyncio.sleep(.02); await s.close()\n    r=await asyncio.gather(t,return_exceptions=True); print(\"4\",repr(r[0])[:80], \"ws\", s.model._websocket is not None)\n    # timeout\n    s=RealtimeSession(Fake(),RealtimeAgent(name=\"a\"),None,model_config={\"api_key\":slow})\n    try: await asyncio.wait_for(s.enter(),.02)\n    except BaseException as e: print(\"5\",type(e).__name__)\n    async with s: print(\"5 retry ok\")\nasyncio.run(main())\n"
+   }
+  }
+ ],
+ "seconds": 47.0
+}
