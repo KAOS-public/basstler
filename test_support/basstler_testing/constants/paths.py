@@ -1345,6 +1345,26 @@ class StructuralChangeProposalSnippet(PathEnumeration):
     A proposal adding an item under a key no edit reads.
     """
 
+    REPEATED_KEY = DIRECTORY / "repeated-key.md"
+    """
+    A proposal whose second edit lacks its dash, so the first sets its keys twice.
+    """
+
+    SIGNED = DIRECTORY / "signed.md"
+    """
+    A proposal followed by the footer a session ends its comment with.
+    """
+
+    SIGNED_WITH_SESSION_LINK = DIRECTORY / "signed-with-session-link.md"
+    """
+    A proposal followed by a footer linking the session itself.
+    """
+
+    PROSE_AFTER_EDITS = DIRECTORY / "prose-after-edits.md"
+    """
+    A proposal whose code block is followed by an edit written as prose.
+    """
+
 
 class BashByNameSnippet(PathEnumeration):
     """

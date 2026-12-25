@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from basstler.github.exceptions import SectionIsNotACodeBlock
+from basstler.github.exceptions import RepeatedYAMLKey, SectionIsNotACodeBlock
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.structural_change import (
     AnyPlanEdit,
@@ -120,6 +120,48 @@ def test_plan_edits_split_over_two_code_blocks_are_refused():
         StructuralChangeProposalPost.from_markdown(markdown=split)
 
 
+def test_an_edit_setting_a_key_twice_is_refused():
+    """
+    Two edits run together by a missing dash are refused instead of losing the first.
+    """
+    run_together = TextFile(path=StructuralChangeProposalSnippet.REPEATED_KEY).read()
+
+    with pytest.raises(RepeatedYAMLKey) as refusal:
+        StructuralChangeProposalPost.from_markdown(markdown=run_together)
+    assert refusal.value.key == "item"
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        StructuralChangeProposalSnippet.SIGNED,
+        StructuralChangeProposalSnippet.SIGNED_WITH_SESSION_LINK,
+    ],
+    ids=["linking Claude Code", "linking the session"],
+)
+def test_a_proposal_a_session_signed_reads_back(snippet):
+    """
+    A proposal reads back without the footer a session ends its comment with.
+    """
+    signed = TextFile(path=snippet).read()
+
+    assert StructuralChangeProposalPost.from_markdown(
+        markdown=signed
+    ) == StructuralChangeProposalPost(
+        reason="An item leaves the plan.", edits=(ItemRemoved(item="old-experiment"),)
+    )
+
+
+def test_plan_edits_followed_by_prose_are_refused():
+    """
+    An edit written as prose below the code block is refused instead of being lost.
+    """
+    followed = TextFile(path=StructuralChangeProposalSnippet.PROSE_AFTER_EDITS).read()
+
+    with pytest.raises(SectionIsNotACodeBlock):
+        StructuralChangeProposalPost.from_markdown(markdown=followed)
+
+
 def test_an_edit_holding_a_key_no_edit_reads_is_refused():
     """
     An edit naming a key its kind does not read is refused instead of losing the key.
@@ -140,6 +182,22 @@ def test_a_proposal_renders_its_edits_as_a_yaml_code_block():
     assert (
         PROPOSAL.markdown
         == TextFile(path=StructuralChangeProposalSnippet.POSTED).read()
+    )
+
+
+def test_an_edit_is_posted_with_its_letters_as_written():
+    """
+    A title with letters beyond ASCII is posted readable, and reads back.
+    """
+    title = "Prüfe jede Änderung – überall"
+    proposal = StructuralChangeProposalPost(
+        reason="One edit.", edits=(ItemRescoped(item="proposal-template", title=title),)
+    )
+
+    assert title in proposal.markdown
+    assert (
+        StructuralChangeProposalPost.from_markdown(markdown=proposal.markdown)
+        == proposal
     )
 
 

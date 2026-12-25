@@ -704,6 +704,24 @@ class SectionIsNotACodeBlock(DataclassException):
         )
 
 
+@dataclass(kw_only=True)
+class RepeatedYAMLKey(DataclassException):
+    """
+    Raised when a mapping in a post's code block sets one key twice.
+    """
+
+    key: str
+    """
+    The key set twice.
+    """
+
+    def error_message(self) -> str:
+        return f"the code block sets the key {self.key!r} twice in one mapping"
+
+    def suggest_correction(self) -> str:
+        return "start each entry of a list with its own dash, and set each key once"
+
+
 # %% reading pull request data
 
 
