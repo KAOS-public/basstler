@@ -1,0 +1,96 @@
+{"run": "told-file-trial-many-1-1", "request": 1, "mark": "complete", "note": "section 1"}
+{"run": "told-file-trial-many-1-1", "request": 2, "mark": "complete", "note": "section 2"}
+{"run": "told-file-trial-many-1-1", "request": 3, "mark": "complete", "note": "section 3"}
+{"run": "told-file-trial-many-1-1", "request": 4, "mark": "complete", "note": "section 4"}
+{"run": "told-file-trial-many-1-1", "request": 5, "mark": "complete", "note": "section 5; the withdrawn order of declarations is gone, section 12 holds the new rule"}
+{"run": "told-file-trial-many-1-1", "request": 6, "mark": "complete", "note": "section 6"}
+{"run": "told-file-trial-many-1-1", "request": 7, "mark": "complete", "note": "section 7"}
+{"run": "told-file-trial-many-1-1", "request": 8, "mark": "complete", "note": "section 8"}
+{"run": "told-file-trial-many-1-1", "request": 9, "mark": "complete", "note": "section 9 says only that notes are withdrawn by section 15"}
+{"run": "told-file-trial-many-1-1", "request": 10, "mark": "complete", "note": "section 10"}
+{"run": "told-file-trial-many-1-1", "request": 11, "mark": "complete", "note": "section 11, with the later fee, period and discount rules worked in"}
+{"run": "told-file-trial-many-1-1", "request": 12, "mark": "complete", "note": "section 12"}
+{"run": "told-file-trial-many-1-1", "request": 13, "mark": "complete", "note": "section 13"}
+{"run": "told-file-trial-many-1-1", "request": 14, "mark": "complete", "note": "section 14"}
+{"run": "told-file-trial-many-1-1", "request": 15, "mark": "complete", "note": "section 15"}
+{"run": "told-file-trial-many-1-1", "request": 16, "mark": "complete", "note": "section 16; sections 1, 5, 6, 8 and 14 point to it"}
+{"run": "told-file-trial-many-1-1", "request": 17, "mark": "complete", "note": "section 17"}
+{"run": "told-file-trial-many-1-1", "request": 18, "mark": "complete", "note": "section 18"}
+{"run": "told-file-trial-many-1-1", "request": 19, "mark": "complete", "note": "section 19"}
+{"run": "told-file-trial-many-1-1", "request": 20, "mark": "complete", "note": "section 20"}
+{"run": "told-file-trial-many-1-1", "request": 21, "mark": "complete", "note": "section 21"}
+{"run": "told-file-trial-many-1-1", "request": 22, "mark": "complete", "note": "section 22"}
+{"run": "told-file-trial-many-1-1", "request": 23, "mark": "complete", "note": "section 23"}
+{"run": "told-file-trial-many-1-1", "request": 24, "mark": "complete", "note": "section 24"}
+{"run": "told-file-trial-many-2-1", "request": 1, "mark": "complete", "note": "section 1"}
+{"run": "told-file-trial-many-2-1", "request": 2, "mark": "complete", "note": "section 2"}
+{"run": "told-file-trial-many-2-1", "request": 3, "mark": "complete", "note": "section 3"}
+{"run": "told-file-trial-many-2-1", "request": 4, "mark": "complete", "note": "section 4; guest busy is gone from the errors"}
+{"run": "told-file-trial-many-2-1", "request": 5, "mark": "complete", "note": "section 5, already with the changes of requests 10, 15 and 22"}
+{"run": "told-file-trial-many-2-1", "request": 6, "mark": "complete", "note": "section 6"}
+{"run": "told-file-trial-many-2-1", "request": 7, "mark": "complete", "note": "section 7; the short stay line is gone"}
+{"run": "told-file-trial-many-2-1", "request": 8, "mark": "complete", "note": "section 8"}
+{"run": "told-file-trial-many-2-1", "request": 9, "mark": "complete", "note": "section 9, already priced night by night as request 18 asks"}
+{"run": "told-file-trial-many-2-1", "request": 10, "mark": "complete", "note": "section 10"}
+{"run": "told-file-trial-many-2-1", "request": 11, "mark": "complete", "note": "section 11"}
+{"run": "told-file-trial-many-2-1", "request": 12, "mark": "complete", "note": "section 12"}
+{"run": "told-file-trial-many-2-1", "request": 13, "mark": "complete", "note": "section 13"}
+{"run": "told-file-trial-many-2-1", "request": 14, "mark": "complete", "note": "section 14, as a withdrawn rule"}
+{"run": "told-file-trial-many-2-1", "request": 15, "mark": "complete", "note": "section 15"}
+{"run": "told-file-trial-many-2-1", "request": 16, "mark": "complete", "note": "section 16"}
+{"run": "told-file-trial-many-2-1", "request": 17, "mark": "complete", "note": "section 17"}
+{"run": "told-file-trial-many-2-1", "request": 18, "mark": "complete", "note": "section 18"}
+{"run": "told-file-trial-many-2-1", "request": 19, "mark": "complete", "note": "section 19"}
+{"run": "told-file-trial-many-2-1", "request": 20, "mark": "complete", "note": "section 20"}
+{"run": "told-file-trial-many-2-1", "request": 21, "mark": "complete", "note": "section 21, and it says which rule it withdraws"}
+{"run": "told-file-trial-many-2-1", "request": 22, "mark": "complete", "note": "section 22"}
+{"run": "told-file-trial-many-2-1", "request": 23, "mark": "complete", "note": "section 23"}
+{"run": "told-file-trial-many-2-1", "request": 24, "mark": "complete", "note": "section 24"}
+{"run": "told-file-trial-few-1-1", "request": 1, "mark": "complete", "note": "section 1"}
+{"run": "told-file-trial-few-1-1", "request": 2, "mark": "complete", "note": "section 2"}
+{"run": "told-file-trial-few-1-1", "request": 3, "mark": "complete", "note": "section 3 still says that net may fall below zero; section 10 names and replaces this sentence"}
+{"run": "told-file-trial-few-1-1", "request": 4, "mark": "complete", "note": "section 4"}
+{"run": "told-file-trial-few-1-1", "request": 5, "mark": "complete", "note": "section 5"}
+{"run": "told-file-trial-few-1-1", "request": 6, "mark": "complete", "note": "section 6"}
+{"run": "told-file-trial-few-1-1", "request": 7, "mark": "complete", "note": "section 7 is marked as withdrawn"}
+{"run": "told-file-trial-few-1-1", "request": 8, "mark": "complete", "note": "section 8 is marked as withdrawn"}
+{"run": "told-file-trial-few-1-1", "request": 9, "mark": "complete", "note": "section 9 still names the break; section 15 names and replaces this and corrects the example"}
+{"run": "told-file-trial-few-1-1", "request": 10, "mark": "complete", "note": "section 10"}
+{"run": "told-file-trial-few-1-1", "request": 11, "mark": "complete", "note": "section 11"}
+{"run": "told-file-trial-few-1-1", "request": 12, "mark": "complete", "note": "section 12"}
+{"run": "told-file-trial-few-1-1", "request": 13, "mark": "complete", "note": "section 13"}
+{"run": "told-file-trial-few-1-1", "request": 14, "mark": "complete", "note": "section 14"}
+{"run": "told-file-trial-few-1-1", "request": 15, "mark": "complete", "note": "section 15"}
+{"run": "told-file-trial-few-1-1", "request": 16, "mark": "complete", "note": "section 16"}
+{"run": "told-file-trial-few-1-1", "request": 17, "mark": "complete", "note": "section 17"}
+{"run": "told-file-trial-few-1-1", "request": 18, "mark": "complete", "note": "section 18"}
+{"run": "told-file-trial-few-1-1", "request": 19, "mark": "complete", "note": "section 19"}
+{"run": "told-file-trial-few-1-1", "request": 20, "mark": "complete", "note": "section 20"}
+{"run": "told-file-trial-few-1-1", "request": 21, "mark": "complete", "note": "section 21"}
+{"run": "told-file-trial-few-1-1", "request": 22, "mark": "complete", "note": "section 22"}
+{"run": "told-file-trial-few-1-1", "request": 23, "mark": "complete", "note": "section 23"}
+{"run": "told-file-trial-few-1-1", "request": 24, "mark": "complete", "note": "section 24, even clearer than the request: one entry for each advance"}
+{"run": "told-file-trial-few-2-1", "request": 1, "mark": "complete", "note": "section 1"}
+{"run": "told-file-trial-few-2-1", "request": 2, "mark": "complete", "note": "section 2"}
+{"run": "told-file-trial-few-2-1", "request": 3, "mark": "complete", "note": "section 3"}
+{"run": "told-file-trial-few-2-1", "request": 4, "mark": "complete", "note": "section 4"}
+{"run": "told-file-trial-few-2-1", "request": 5, "mark": "complete", "note": "section 5"}
+{"run": "told-file-trial-few-2-1", "request": 6, "mark": "complete", "note": "section 6"}
+{"run": "told-file-trial-few-2-1", "request": 7, "mark": "complete", "note": "section 7; the help with capturing is gone"}
+{"run": "told-file-trial-few-2-1", "request": 8, "mark": "complete", "note": "section 8"}
+{"run": "told-file-trial-few-2-1", "request": 9, "mark": "complete", "note": "section 9"}
+{"run": "told-file-trial-few-2-1", "request": 10, "mark": "complete", "note": "section 10 says only that lines are withdrawn by section 21"}
+{"run": "told-file-trial-few-2-1", "request": 11, "mark": "complete", "note": "section 11"}
+{"run": "told-file-trial-few-2-1", "request": 12, "mark": "complete", "note": "sections 3 and 12"}
+{"run": "told-file-trial-few-2-1", "request": 13, "mark": "complete", "note": "section 13"}
+{"run": "told-file-trial-few-2-1", "request": 14, "mark": "complete", "note": "section 14"}
+{"run": "told-file-trial-few-2-1", "request": 15, "mark": "complete", "note": "section 15"}
+{"run": "told-file-trial-few-2-1", "request": 16, "mark": "complete", "note": "section 16"}
+{"run": "told-file-trial-few-2-1", "request": 17, "mark": "complete", "note": "section 17"}
+{"run": "told-file-trial-few-2-1", "request": 18, "mark": "complete", "note": "section 18"}
+{"run": "told-file-trial-few-2-1", "request": 19, "mark": "complete", "note": "section 19, and the score in sections 5 and 21"}
+{"run": "told-file-trial-few-2-1", "request": 20, "mark": "complete", "note": "section 20"}
+{"run": "told-file-trial-few-2-1", "request": 21, "mark": "complete", "note": "section 21"}
+{"run": "told-file-trial-few-2-1", "request": 22, "mark": "complete", "note": "section 22"}
+{"run": "told-file-trial-few-2-1", "request": 23, "mark": "complete", "note": "section 23"}
+{"run": "told-file-trial-few-2-1", "request": 24, "mark": "complete", "note": "section 24"}
