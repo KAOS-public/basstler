@@ -505,7 +505,7 @@ say_nothing_was_saved() {
   if [ "${SESSION_START:-$(last_session_start)}" = "$(last_session_start)" ]; then
     echo "${SAVE_RESULT:-Nothing was saved}, and what you wrote stays where it is." >&2
   else
-    echo "${SAVE_RESULT:-Nothing was saved}, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, add what it lacks from the newest copies in '$(unsaved_copies_directory)', and keep what it holds now." >&2
+    echo "${SAVE_RESULT:-Nothing was saved}, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, make your edits again in what it holds now: the newest copies in '$(unsaved_copies_directory)', if there are any, hold them." >&2
   fi
 }
 
