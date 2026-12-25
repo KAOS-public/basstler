@@ -32,6 +32,7 @@ def changed_everywhere(*, text: str) -> FakeDatabase:
     database = FakeDatabase.with_samples()
     listed = database.the_list()
     listed["note"] = text
+    listed["footer"] = text
     listed["hidden"][0]["reason"] = text
     for entry in database.documents(collection=Collection.RECOMMENDATIONS).values():
         reason = {"text": text, "url": text, "basis": text}
@@ -118,6 +119,18 @@ def test_a_phone_shows_what_an_entry_asks_without_unfolding(trial_page: TrialPag
     ]:
         button = first_entry.get_by_role("button", name=name, exact=True)
         expect(button).to_be_in_viewport(ratio=1)
+
+
+def test_the_save_button_of_a_need_covers_no_field(trial_page: TrialPage):
+    """
+    It stands after the fields, also while only the first of them is on the screen.
+    """
+    trial_page.load(viewport=Viewport.PHONE)
+
+    trial_page.page.locator("#need-title").scroll_into_view_if_needed()
+
+    expect(trial_page.page.locator("#need-problem")).to_be_in_viewport()
+    expect(trial_page.page.locator("#need-save")).not_to_be_in_viewport()
 
 
 # %% text and links from the data

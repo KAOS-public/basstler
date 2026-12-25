@@ -121,7 +121,6 @@ details h3 { font-size: 17px; margin: 18px 0 8px; }
 .entries .saved-line > :first-child { font-weight: 500; }
 .entries p { margin: 0; }
 .failed { margin: 0; color: var(--warning); font-weight: 700; }
-#need-save { position: sticky; bottom: 8px; }
 #need-today h3 { margin-top: 26px; }
 #pair-question { margin: 10px 0 14px; }
 .sides { display: grid; gap: 12px; }
@@ -256,8 +255,8 @@ footer p { margin: 0; }
     </details>
   </section>
 </main>
-<footer class="band">
-  <p class="soft">Some entries come from the older rule, to compare the two. When the trial ends, your board lists which ones.</p>
+<footer class="band" id="footer" hidden>
+  <p class="soft" id="footer-text"></p>
 </footer>
 <div id="unsaved" role="status" hidden><span id="unsaved-text"></span><button id="unsaved-retry">Try again</button><button id="unsaved-discard">Discard</button></div>
 
@@ -1117,6 +1116,8 @@ function showHeader() {
   showText(byId("made"), [day, isDated ? `made at ${readableTime(made)}` : ""].filter(Boolean).join(", "));
   showText(byId("counts"), list ? countWords(list) : "");
   showText(byId("note"), textOf(list?.note));
+  showText(byId("footer-text"), textOf(list?.footer));
+  byId("footer").hidden = !textOf(list?.footer);
   const hours = (Date.now() - made.getTime()) / 3_600_000;
   const stale = isDated && hours > STALE_AFTER_HOURS ? `This list is ${ageWords(hours)}. Some of it may no longer be true.` : "";
   showText(byId("notice"), [stale, connectionProblem()].filter(Boolean).join(" "));

@@ -8,7 +8,8 @@
         { "reason": "handed over", "count": 5 },
         { "reason": "put off", "count": 2 }
       ],
-      "note": "Two entries changed places since yesterday."
+      "note": "Two entries changed places since yesterday.",
+      "footer": "This list is made anew every morning."
     }
   },
   "recommendations": {

@@ -196,16 +196,26 @@ def test_new_words_for_an_entry_leave_the_field_being_typed_in_alone(
     expect(note).to_have_value("half a sentence")
 
 
-# %% what the page promises
+# %% the footer
 
 
-def test_the_footer_says_where_the_older_rule_is_named(trial_page: TrialPage):
+def test_the_footer_shows_what_the_list_says_of_itself(trial_page: TrialPage):
     """
-    The page itself never tells which entries came from the older rule.
+    The page adds no claim of its own.
     """
     trial_page.load()
 
     expect(trial_page.page.locator("footer")).to_have_text(
-        "Some entries come from the older rule, to compare the two. When the trial ends, "
-        "your board lists which ones."
+        trial_page.database.the_list()["footer"]
     )
+
+
+def test_a_list_without_a_footer_shows_none(trial_page: TrialPage):
+    """
+    No empty band is left where the footer would stand.
+    """
+    del trial_page.database.the_list()["footer"]
+    trial_page.load()
+    expect(trial_page.titles()).to_have_count(3)
+
+    expect(trial_page.page.locator("footer")).to_be_hidden()
