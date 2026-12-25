@@ -336,37 +336,3 @@ def test_a_checkout_hook_of_the_project_does_not_stop_a_script(
     )
 
     assert result.returncode == 0, result.stderr
-
-
-@pytest.mark.parametrize(
-    "script", PUSHING_SCRIPTS[:3], ids=lambda script: script.script_name
-)
-def test_a_save_the_projects_push_hook_refuses_names_that_hook(
-    pushing_repository: ScratchRepository, script: PushingScript
-):
-    """
-    The hook's own message is shown, and what was to be saved stays where it is.
-    """
-    pushing_repository.publish_notes_branch(
-        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
-    )
-    pushing_repository.resolve_notes_remote_to()
-    local_instructions = TextFile(
-        path=pushing_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
-    )
-    written = local_instructions.read()
-    hook_name, hook_message = "pre-push", "run the project's checks first"
-    shutil.copy(
-        DatasetLocation.MESSAGE_REFUSING_HOOK,
-        pushing_repository.project_root / ".git" / "hooks" / hook_name,
-    )
-    pushing_repository.run_git("config", "refusal.message", hook_message)
-
-    result = pushing_repository.run_hook_script(
-        *script.arguments, script_name=script.script_name
-    )
-
-    assert result.returncode == 1
-    assert hook_message in result.stderr.splitlines()
-    assert hook_name in result.stderr
-    assert local_instructions.read() == written

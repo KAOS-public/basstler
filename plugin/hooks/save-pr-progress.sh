@@ -80,7 +80,6 @@ if [ -z "${SOURCE_FILE}" ] && [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   echo "No CLAUDE.local.md at the project root (${CLAUDE_LOCAL_MD}) - nothing to save." >&2
   exit 1
 fi
-check_text_can_be_saved "${SOURCE_FILE:-${CLAUDE_LOCAL_MD}}"
 
 if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; then
   echo "CLAUDE.local.md has no PR-progress section to extract." >&2
@@ -138,7 +137,7 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; 
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
-push_notes_or_explain "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 record_saved_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

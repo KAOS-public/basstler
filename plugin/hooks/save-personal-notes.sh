@@ -48,7 +48,6 @@ if [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   echo "No CLAUDE.local.md at the project root (${CLAUDE_LOCAL_MD}) - nothing to save." >&2
   exit 1
 fi
-check_text_can_be_saved "${CLAUDE_LOCAL_MD}"
 
 fetch_notes_to_save || exit 1
 
@@ -107,7 +106,7 @@ fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
-push_notes_or_explain "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)" \
   || say_save_was_not_recorded

@@ -221,11 +221,6 @@ class FileMode(IntEnum):
     Readable and runnable by everyone, writable by its owner.
     """
 
-    UNREADABLE = 0o200
-    """
-    Writable by its owner, readable by no one.
-    """
-
     READ_ONLY_DIRECTORY = 0o555
     """
     A directory everyone can list and enter but no one can add to or delete from.
@@ -278,32 +273,6 @@ class MeanwhileHookVariable(StrEnum):
     COMMAND = "MEANWHILE_COMMAND"
     """
     The git command it runs, its words separated by spaces.
-    """
-
-
-class SaveMeanwhileStubVariable(StrEnum):
-    """
-    The variables ``dataset/stubs/git_with_a_save_meanwhile.sh`` reads.
-    """
-
-    NOTES_REPOSITORY = "NOTES_REPOSITORY"
-    """
-    The repository another session saves to meanwhile.
-    """
-
-    NOTES_REFERENCE = "NOTES_REFERENCE"
-    """
-    The reference its notes branch is.
-    """
-
-    COMMIT_SAVED_MEANWHILE = "COMMIT_SAVED_MEANWHILE"
-    """
-    The commit that session saves, already among the repository's objects.
-    """
-
-    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
-    """
-    The reference both sessions' clone fetches the notes branch into.
     """
 
 

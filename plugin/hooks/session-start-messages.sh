@@ -93,11 +93,6 @@ unsaved_edits_line_not_copied() {
   printf "CLAUDE.local.md may hold unsaved edits and could not be copied to '%s', so it was left as it is - save the edits, then run session-start.sh again" "${copy}"
 }
 
-# unsaved_edits_line_not_readable: this session may not read it, so it was not replaced.
-unsaved_edits_line_not_readable() {
-  printf "CLAUDE.local.md may hold unsaved edits and this session has no permission to read it, so it was left as it is - give this session read permission for it, then run session-start.sh again"
-}
-
 # unsaved_edits_line_not_recorded: what this session start wrote could not be recorded.
 unsaved_edits_line_not_recorded() {
   local written_hash_file="$1"

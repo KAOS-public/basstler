@@ -16,11 +16,10 @@ import pytest
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
-from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import (
-    NEEDS_REFUSED_READING,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -407,26 +406,6 @@ def test_no_file_stays_of_a_copy_that_failed(
     assert TextFile(path=local_instructions(session_repository)).read() == EDIT
 
 
-@NEEDS_REFUSED_READING
-def test_a_file_the_session_may_not_read_is_left_and_the_permission_named(
-    session_repository: ScratchRepository,
-):
-    """
-    No place to copy it to would help.
-    """
-    path = local_instructions(session_repository)
-    TextFile(path=path).write(text=EDIT)
-    path.chmod(FileMode.UNREADABLE)
-
-    output = start_session(session_repository)
-
-    path.chmod(FileMode.EXECUTABLE)
-    assert TextFile(path=path).read() == EDIT
-    assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
-        SummaryMessage.LOCAL_INSTRUCTIONS_NOT_READABLE
-    )
-
-
 # %% a start that cannot keep its records
 
 
@@ -487,34 +466,9 @@ def test_a_directory_in_place_of_the_file_does_not_stop_the_start(
     """
     local_instructions(session_repository).mkdir()
 
-    output = start_session(session_repository)
+    start_session(session_repository)
 
     assert kept_copies(session_repository) == []
-    assert f"{SummaryLine.UNSAVED_EDITS}:" not in output
-
-
-def test_copies_made_without_a_record_push_out_none(
-    session_repository: ScratchRepository,
-):
-    """
-    A start that finds no record copies a file nobody edited too.
-    """
-    TextFile(path=local_instructions(session_repository)).write(text=EDIT)
-    in_the_way = state_path(
-        session_repository, WorktreeStateLocation.WRITTEN_LOCAL_INSTRUCTIONS_HASH
-    )
-    in_the_way.mkdir(parents=True)
-    start_session(session_repository)
-    (edited,) = kept_copies(session_repository)
-    for day in range(1, KEPT_COPIES):
-        shutil.copy(edited, edited.with_name(f"299901{day:02}T000000Z-0123456789ab.md"))
-    change_notes_in_another_session(session_repository)
-
-    start_session(session_repository)
-
-    copies = kept_copies(session_repository)
-    assert len(copies) == KEPT_COPIES + 1
-    assert edited in copies
 
 
 # %% nothing that could be lost

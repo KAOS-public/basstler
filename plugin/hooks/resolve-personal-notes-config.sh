@@ -587,31 +587,9 @@ notes_lines() {
   LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
-# holds_nul_byte <file>: whether a NUL byte is in it, where some awks end the line, so what
-# stands after one could be lost unseen. Also true of a file that cannot be read.
-holds_nul_byte() {
-  ! LC_ALL=C tr -d '\000' < "$1" | cmp -s - "$1"
-}
-
-# check_text_can_be_saved <file>: says why nothing is saved, and returns 1, where the text
-# tools would not read all of it.
-check_text_can_be_saved() {
-  if [ ! -r "$1" ]; then
-    echo "Nothing was saved: this session has no permission to read '$1'." >&2
-    echo "Give it that permission, then save again." >&2
-    return 1
-  fi
-  if holds_nul_byte "$1"; then
-    echo "Nothing was saved: '$1' holds a NUL byte, which not every tool reads past." >&2
-    echo "Remove it, then save again." >&2
-    return 1
-  fi
-}
-
-# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch,
-# without NUL bytes, where some awks end the line.
+# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch.
 saved_notes_text() {
-  git cat-file blob "$1" | LC_ALL=C tr -d '\000' | notes_lines
+  git cat-file blob "$1" | notes_lines
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
@@ -635,20 +613,6 @@ push_notes_branch() {
     git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
-}
-
-# push_notes_or_explain <worktree> <remote> <refspec>: push_notes_branch, which after a
-# failure also says what that means for what the person wrote.
-push_notes_or_explain() {
-  local status=0
-  push_notes_branch "$@" || status=$?
-  if [ "${status}" -ne 0 ]; then
-    echo "Nothing was saved: the push was refused (above). What you wrote stays where it is, so save again." >&2
-    if [ -x "$(git rev-parse --git-path hooks)/pre-push" ]; then
-      echo "This project's own pre-push hook runs before that push: where it refused, do what it says first." >&2
-    fi
-  fi
-  return "${status}"
 }
 
 # local_instructions_section <NAME>: prints what CLAUDE.local.md holds between the

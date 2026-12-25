@@ -427,8 +427,9 @@ fi
 UNSAVED_COPIES_KEPT=20
 SUMMARY_UNSAVED_EDITS=""
 if [ "${WROTE_ANYTHING}" = "1" ]; then
-  # Without the carriage returns an editor may add to every line.
-  hash_of_lines() { notes_lines < "$1" | git hash-object --stdin; }
+  # Without carriage returns, which an editor may add to every line; read as bytes, since
+  # macOS's tr stops at one that is no UTF-8.
+  hash_of_lines() { LC_ALL=C tr -d '\r' < "$1" | git hash-object --stdin; }
   # What saving the notes or the progress leaves as it was: all but the text of the two.
   hash_outside_saved_sections() {
     notes_lines < "$1" | LC_ALL=C awk '
@@ -437,6 +438,9 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
       /^<!-- BEGIN-(PERSONAL-NOTES|PR-PROGRESS) -->$/ { inside = 1 }
     ' | git hash-object --stdin
   }
+  # Whether a NUL byte is in it, where some awks end the line, so an edit after it would be
+  # missed below. Also true of a file that cannot be read.
+  holds_nul_byte() { ! LC_ALL=C tr -d '\000' < "$1" | cmp -s - "$1"; }
   # section_is_saved <NAME> <path>: whether the old file has no such section, or its text is
   # what this worktree last read from the notes branch's <path> or saved there.
   section_is_saved() {
@@ -450,24 +454,24 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
   # is another branch's once this worktree switched.
   WRITTEN_HASH="$(sed -n 1p "${WRITTEN_HASH_FILE}" 2>/dev/null || true)"
   WRITTEN_PROGRESS_PATH="$(sed -n 2p "${WRITTEN_HASH_FILE}" 2>/dev/null || true)"
-  UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
   # A file that cannot be read counts as edited: a copy too many loses nothing.
   NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
-  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ ! -r "${CLAUDE_LOCAL_MD}" ]; then
-    SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_readable)"
-    WROTE_ANYTHING=0
-  elif [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
+  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
     OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
-    # The hashes leave out what an awk does not read past a NUL byte.
-    if ! cmp -s "${CLAUDE_LOCAL_MD}" "${OUTPUT_FILE}" \
-        && { holds_nul_byte "${CLAUDE_LOCAL_MD}" \
-          || { [ "${OLD_HASH}" != "${NEW_HASH}" ] \
-            && ! { [ "$(hash_outside_saved_sections "${CLAUDE_LOCAL_MD}")" = "${WRITTEN_HASH}" ] \
-              && section_is_saved PERSONAL-NOTES "${NOTES_PATH}" \
-              && section_is_saved PR-PROGRESS "${WRITTEN_PROGRESS_PATH}"; }; }; }; then
+    if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
+        && ! { ! holds_nul_byte "${CLAUDE_LOCAL_MD}" \
+          && [ "$(hash_outside_saved_sections "${CLAUDE_LOCAL_MD}")" = "${WRITTEN_HASH}" ] \
+          && section_is_saved PERSONAL-NOTES "${NOTES_PATH}" \
+          && section_is_saved PR-PROGRESS "${WRITTEN_PROGRESS_PATH}"; }; then
+      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
       UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
       if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
         SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
+        KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
+        while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
+          rm -f "${KEPT_COPIES[0]}" || true
+          KEPT_COPIES=("${KEPT_COPIES[@]:1}")
+        done
       else
         # What a full disk leaves of it is no copy.
         rm -f "${UNSAVED_COPY}" 2>/dev/null || true
@@ -476,18 +480,9 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
       fi
     fi
   fi
-fi
-if [ "${WROTE_ANYTHING}" = "1" ]; then
-  if mkdir -p "${WORKTREE_STATE}" \
+  if [ "${WROTE_ANYTHING}" = "1" ] && ! { mkdir -p "${WORKTREE_STATE}" \
       && { hash_outside_saved_sections "${OUTPUT_FILE}" && echo "${PROGRESS_PATH}"; } \
-        > "${WRITTEN_HASH_FILE}"; then
-    # Only here: without the record, unedited files are copied too and would push out edits.
-    KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
-    while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
-      rm -f "${KEPT_COPIES[0]}" || true
-      KEPT_COPIES=("${KEPT_COPIES[@]:1}")
-    done
-  else
+        > "${WRITTEN_HASH_FILE}"; }; then
     SUMMARY_UNSAVED_EDITS="${SUMMARY_UNSAVED_EDITS:+${SUMMARY_UNSAVED_EDITS}
     }$(unsaved_edits_line_not_recorded "${WRITTEN_HASH_FILE}")"
   fi
