@@ -323,6 +323,27 @@ def test_a_push_that_went_through_without_an_answer_is_a_save(
     assert before < published_paths(saving_repository)
 
 
+@SAVING_SCRIPTS
+def test_a_save_cut_off_from_the_notes_repository_does_not_say_nothing_was_saved(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The push may have arrived, and nobody can look.
+    """
+    remote = saving_repository.notes_remote_path
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=remote,
+        command="config core.repositoryFormatVersion 99",
+    )
+
+    assert result.returncode == 1
+    assert "Nothing was saved" not in result.stderr
+
+
 # %% pushes refused although nobody got ahead
 
 

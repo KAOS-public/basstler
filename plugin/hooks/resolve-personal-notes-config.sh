@@ -498,13 +498,14 @@ unsaved_copies_directory() {
   echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
 }
 
-# say_nothing_was_saved: the first line of every refusal of a save. Says where the edits are
-# if a session start has written CLAUDE.local.md since SESSION_START, when the save read it.
+# say_nothing_was_saved: the first line of every refusal of a save, or SAVE_RESULT where that
+# is not known. Says where the edits are if a session start has written CLAUDE.local.md since
+# SESSION_START, when the save read it.
 say_nothing_was_saved() {
   if [ "${SESSION_START:-$(last_session_start)}" = "$(last_session_start)" ]; then
-    echo "Nothing was saved, and what you wrote stays where it is." >&2
+    echo "${SAVE_RESULT:-Nothing was saved}, and what you wrote stays where it is." >&2
   else
-    echo "Nothing was saved, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, add what it lacks from the newest copies in '$(unsaved_copies_directory)', and keep what it holds now." >&2
+    echo "${SAVE_RESULT:-Nothing was saved}, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, add what it lacks from the newest copies in '$(unsaved_copies_directory)', and keep what it holds now." >&2
   fi
 }
 
@@ -649,6 +650,7 @@ push_save() {
   local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
+    SAVE_RESULT="It is not known whether the save arrived"
     fetch_notes_to_save || exit 1
     if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
       say_nothing_was_saved
@@ -659,6 +661,7 @@ push_save() {
       echo "The push went through all the same: '${NOTES_BRANCH}' holds what it pushed." >&2
       return 0
     fi
+    SAVE_RESULT="Nothing was saved"
     if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
       echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
       say_nothing_was_saved
