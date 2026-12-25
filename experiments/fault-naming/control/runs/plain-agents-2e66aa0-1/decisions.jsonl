@@ -1,0 +1,1 @@
+{"decision": "remark on src/agents/function_schema.py, _build_function_schema", "because": "AliasChoices(alias, name) falls through to the bare name when the path misses, and the bare name then matches the container itself. Follows from pydantic alias lookup; not executed. These inputs do not match the advertised string type, so the impact is narrow. Moderately sure."}

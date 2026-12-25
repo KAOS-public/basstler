@@ -1,0 +1,29 @@
+{
+ "code_commit": "e84fbabc74f46c81660602ef15f9664f690f5f48",
+ "solution": "plain",
+ "case": "fastmcp-b5c9b56",
+ "seed": 1,
+ "cost": 0.13570959999999999,
+ "outcome": {
+  "remarks": 2,
+  "stopped_at_its_money": false,
+  "seconds": 30.8,
+  "steps": 6,
+  "list_was_empty": null,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "48f92c6be08cd5d0d7637696f235a0483603f62f68fc07701fc73ebf1366ed6c"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "e3a87f678dae7cb5889644b1564ba42c5bfe9e6adf02a8e9986262262340fd1a"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "749724b85e9d9d3e4d6adb6648ddce870037af5e42e70b81421479d03e4935fd"
+  }
+ }
+}

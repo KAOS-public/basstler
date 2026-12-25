@@ -1,0 +1,118 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 43075,
+  "duration_api_ms": 42947,
+  "total_cost_usd": 0.2158366,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 36141,
+   "cache_read_input_tokens": 98766,
+   "output_tokens": 6138,
+   "output_tokens_details": {
+    "thinking_tokens": 4023
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36141,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1173,
+     "cache_read_input_tokens": 39517,
+     "cache_creation_input_tokens": 1615,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1615
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (reached through client call_tool result hydration)\",\"situation\":\"A tool's output schema is {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"content-type\\\":{\\\"type\\\":\\\"string\\\"},\\\"class\\\":{\\\"type\\\":\\\"string\\\"}},\\\"additionalProperties\\\":{\\\"type\\\":\\\"string\\\"}} and it returns both fields. Read result.data.content_type and result.data.class_.\",\"before\":\".data was a dataclass with sanitized attribute names, so data.content_type and data.class_ returned the values, and dataclasses.asdict(result.data) worked.\",\"after\":\".data is a Pydantic model whose fields keep the raw names \\\"content-type\\\" and \\\"class\\\". data.content_type and data.class_ raise AttributeError (or return an extra of that name), and dataclasses.asdict raises TypeError.\",\"because\":\"Schema-valued additionalProperties now routes to _create_pydantic_model; safe_create_model renames only reserved names, while _build_dataclass used _sanitize_name. Very sure. The message announces keeping extras, not renaming declared fields.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name and _convert_schema (\\\"$ref\\\": \\\"#\\\")\",\"situation\":\"json_schema_to_type on a root with no \\\"type\\\": {\\\"title\\\":\\\"Tree\\\",\\\"properties\\\":{\\\"name\\\":{\\\"type\\\":\\\"string\\\"},\\\"child\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"up\\\":{\\\"$ref\\\":\\\"#\\\"}}}},\\\"required\\\":[\\\"name\\\"]}, then validate {\\\"name\\\":\\\"a\\\",\\\"child\\\":{\\\"up\\\":{\\\"name\\\":\\\"b\\\"}}}.\",\"before\":\"child.up referred to the root class Tree, so child.up.name was \\\"b\\\".\",\"after\":\"child.up refers to the nested Child class itself, so it is not a Tree and \\\"name\\\" is dropped from it.\",\"because\":\"_root_class_name returns None unless type is object, so the '#' fallback picks enclosing_class_name, which is the nested class. Previously root_class_name was the title and pydantic resolved it from the outer type. Fairly sure; traced in code, not run.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model\",\"situation\":\"Schema with schema-valued additionalProperties, e.g. {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"config\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"a\\\":{\\\"type\\\":\\\"integer\\\"},\\\"b\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"default\\\":{\\\"a\\\":0,\\\"b\\\":2}}},\\\"additionalProperties\\\":{\\\"type\\\":\\\"integer\\\"}}, validating {\\\"config\\\":{\\\"a\\\":1}}.\",\"before\":\"The object default was merged into the partial value: config.a == 1 and config.b == 2.\",\"after\":\"No merge happens: config.a == 1 and config.b is None.\",\"because\":\"Only _build_dataclass installs the _apply_defaults validator calling _merge_defaults; the Pydantic path has none, and these schemas moved to it. Sure from code; the case is narrow.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (reached through client call_tool result hydration)",
+     "situation": "A tool's output schema is {\"type\":\"object\",\"properties\":{\"content-type\":{\"type\":\"string\"},\"class\":{\"type\":\"string\"}},\"additionalProperties\":{\"type\":\"string\"}} and it returns both fields. Read result.data.content_type and result.data.class_.",
+     "before": ".data was a dataclass with sanitized attribute names, so data.content_type and data.class_ returned the values, and dataclasses.asdict(result.data) worked.",
+     "after": ".data is a Pydantic model whose fields keep the raw names \"content-type\" and \"class\". data.content_type and data.class_ raise AttributeError (or return an extra of that name), and dataclasses.asdict raises TypeError.",
+     "because": "Schema-valued additionalProperties now routes to _create_pydantic_model; safe_create_model renames only reserved names, while _build_dataclass used _sanitize_name. Very sure. The message announces keeping extras, not renaming declared fields."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name and _convert_schema (\"$ref\": \"#\")",
+     "situation": "json_schema_to_type on a root with no \"type\": {\"title\":\"Tree\",\"properties\":{\"name\":{\"type\":\"string\"},\"child\":{\"type\":\"object\",\"properties\":{\"up\":{\"$ref\":\"#\"}}}},\"required\":[\"name\"]}, then validate {\"name\":\"a\",\"child\":{\"up\":{\"name\":\"b\"}}}.",
+     "before": "child.up referred to the root class Tree, so child.up.name was \"b\".",
+     "after": "child.up refers to the nested Child class itself, so it is not a Tree and \"name\" is dropped from it.",
+     "because": "_root_class_name returns None unless type is object, so the '#' fallback picks enclosing_class_name, which is the nested class. Previously root_class_name was the title and pydantic resolved it from the outer type. Fairly sure; traced in code, not run."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model",
+     "situation": "Schema with schema-valued additionalProperties, e.g. {\"type\":\"object\",\"properties\":{\"config\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"default\":{\"a\":0,\"b\":2}}},\"additionalProperties\":{\"type\":\"integer\"}}, validating {\"config\":{\"a\":1}}.",
+     "before": "The object default was merged into the partial value: config.a == 1 and config.b == 2.",
+     "after": "No merge happens: config.a == 1 and config.b is None.",
+     "because": "Only _build_dataclass installs the _apply_defaults validator calling _merge_defaults; the Pydantic path has none, and these schemas moved to it. Sure from code; the case is narrow."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_parse_call_tool_result|safe_create_model|_create_pydantic_model",
+    "path": "<folder>/new",
+    "glob": "*.py",
+    "output_mode": "content",
+    "head_limit": 60,
+    "-n": true
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 340,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 980,
+    "limit": 640
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _merge_defaults",
+    "path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "offset": 1670,
+    "limit": 20
+   }
+  }
+ ],
+ "seconds": 43.6
+}

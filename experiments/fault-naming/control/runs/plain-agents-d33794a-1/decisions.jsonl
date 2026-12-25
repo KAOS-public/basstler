@@ -1,0 +1,1 @@
+{"decision": "remark on src/agents/realtime/session.py, RealtimeSession.__aenter__", "because": "__aenter__ wraps self._model.connect in asyncio.create_task(connect_model()); tasks copy the context, and nothing copies changes back. Mechanism is certain. How often users depend on it is probably low. The commit message does not mention it."}

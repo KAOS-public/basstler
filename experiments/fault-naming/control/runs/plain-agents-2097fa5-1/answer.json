@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 33002,
+  "duration_api_ms": 32865,
+  "total_cost_usd": 0.1761629,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 31094,
+   "cache_read_input_tokens": 52849,
+   "output_tokens": 4649,
+   "output_tokens_details": {
+    "thinking_tokens": 3425
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31094,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1185,
+     "cache_read_input_tokens": 28902,
+     "cache_creation_input_tokens": 7183,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7183
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/models/openai_responses.py, OpenAIResponsesWSModel._fetch_response (non-streaming path)\",\"situation\":\"Call get_response() on an OpenAIResponsesWSModel and have the server end the turn with a `response.failed` or `response.incomplete` event. Then, while still holding the raised exception (for example inside the `except` block, or after saving it in a variable), call get_response() again on the same model instance.\",\"before\":\"The abandoned event generator was released as soon as the error propagated. Its cleanup freed the model's request lock, so the next request ran normally.\",\"after\":\"The event generator stays suspended at the terminal event for as long as the exception and its traceback are alive, and it keeps the request lock. The next request on that model waits for the lock until it hits the pool/request timeout, or hangs indefinitely if no timeout is set.\",\"because\":\"The diff moved the generator into the local `events`, which the traceback's `_fetch_response` frame keeps referenced. Previously only the `async for` iterator stack held it. The raise happens in the loop body while the generator is suspended at `yield`, and the lock is released only in the generator's `finally`. Checked by reading the code, not run. High confidence.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/models/openai_responses.py, OpenAIResponsesWSModel._fetch_response (non-streaming path)",
+     "situation": "Call get_response() on an OpenAIResponsesWSModel and have the server end the turn with a `response.failed` or `response.incomplete` event. Then, while still holding the raised exception (for example inside the `except` block, or after saving it in a variable), call get_response() again on the same model instance.",
+     "before": "The abandoned event generator was released as soon as the error propagated. Its cleanup freed the model's request lock, so the next request ran normally.",
+     "after": "The event generator stays suspended at the terminal event for as long as the exception and its traceback are alive, and it keeps the request lock. The next request on that model waits for the lock until it hits the pool/request timeout, or hangs indefinitely if no timeout is set.",
+     "because": "The diff moved the generator into the local `events`, which the traceback's `_fetch_response` frame keeps referenced. Previously only the `async for` iterator stack held it. The raise happens in the loop body while the generator is suspended at `yield`, and the lock is released only in the generator's `finally`. Checked by reading the code, not run. High confidence."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/models/openai_responses.py",
+    "offset": 1340,
+    "limit": 520
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity|_fetch_response\\(|_iter_websocket_response_events|_open_websocket_connection|_create_websocket_connection|_ensure_websocket_connection|websockets\\.connect|_process_websocket_connection",
+    "path": "<folder>/new",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "async def connect\\(",
+    "path": "<folder>/new/src/agents/realtime/openai_realtime.py",
+    "output_mode": "content",
+    "-A": 140
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity|_iter_websocket_response_events|OpenAIResponsesWSModel\\)|async for .* in self\\._iter",
+    "path": "<folder>/new/src",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 33.5
+}

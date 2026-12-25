@@ -1,0 +1,29 @@
+{
+ "code_commit": "e84fbabc74f46c81660602ef15f9664f690f5f48",
+ "solution": "plain",
+ "case": "pypdf-a3061e3",
+ "seed": 1,
+ "cost": 0.1165861,
+ "outcome": {
+  "remarks": 2,
+  "stopped_at_its_money": false,
+  "seconds": 30.9,
+  "steps": 4,
+  "list_was_empty": null,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "74f37c99a23cedf8f5fd574e0b86d72d1d1f094d438d2c1e586c77c9bd4cb995"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "a70cdd90a5bff5304460f36e139b268f65ca8af9deebae92ea0c1776316fe9a6"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "5415be80e2425f59bbf9540c3b53fc158615337ee1c9c5fe27ae69e0b251607a"
+  }
+ }
+}

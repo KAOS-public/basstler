@@ -1,0 +1,93 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 22181,
+  "duration_api_ms": 22058,
+  "total_cost_usd": 0.1799422,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 35837,
+   "cache_read_input_tokens": 53522,
+   "output_tokens": 3123,
+   "output_tokens_details": {
+    "thinking_tokens": 2149
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 35837,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1755,
+     "cache_read_input_tokens": 31211,
+     "cache_creation_input_tokens": 4626,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4626
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_stored_exception|_run_loop_failure|_failure_stage|run_loop_task|_await_data_redacted_error_boundary|def stream_response_with_retry|stream_response_with_retry\\(",
+    "path": "<folder>/new/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RunResultStreaming\\(|copy\\.(copy|deepcopy)\\(.*result|__post_init__|replace\\(\\s*(streamed_)?result|vars\\(|__dict__",
+    "path": "<folder>/new/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/exceptions.py",
+    "offset": 150,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/src/agents/result.py",
+    "offset": 850,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "run_loop|get_coro|cr_frame|cr_code|co_name|__qualname__ ==|run_loop_impl",
+    "path": "<folder>/new/tests",
+    "output_mode": "content",
+    "glob": "*redact*"
+   }
+  }
+ ],
+ "seconds": 22.7
+}
