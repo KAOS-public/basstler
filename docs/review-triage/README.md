@@ -115,8 +115,10 @@ jobs' permissions and stores it as both `PLAN_SITE_TOKEN` and
 only, so where the owners differ each job keeps a token of its own.
 
 Run `set-up-mark-viewed` again afterwards: it checks every step and says when nothing
-is left. `--workflow-repository` names another repository than the checkout's `origin`,
-and `--repository` names the pull requests' repository when it is not the fork's parent.
+is left. It exits 0 once every step is in place, and 1 while one is left to you, was
+refused or could not be read, as the secret cannot from a cloud session.
+`--workflow-repository` names another repository than the checkout's `origin`, and
+`--repository` names the pull requests' repository when it is not the fork's parent.
 
 From then on, `mark-viewed` falls back to the workflow on its own, and
 `basstler review-triage request-mark-viewed <number>` asks the workflow directly. A run

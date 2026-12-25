@@ -46,6 +46,12 @@ class ReviewTriageExitCode(ExitCode):
     The command did what it was asked.
     """
 
+    SETUP_INCOMPLETE = 1
+    """
+    The setup ran and printed its report, but a step is left to the user, was refused or
+    could not be read.
+    """
+
 
 # %% publishing the triage
 
@@ -254,7 +260,8 @@ def set_up_mark_viewed(
     :param repository: The repository the pull requests are opened on; the workflow
         repository's parent, or itself, by default.
     :param branch_or_tag: The basstler branch or tag the installed workflow runs.
-    :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
+    :return: :attr:`ReviewTriageExitCode.SUCCESS` when every step is in place,
+        :attr:`ReviewTriageExitCode.SETUP_INCOMPLETE` otherwise; a failure raises instead.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
     setup = MarkViewedSetup(
@@ -267,6 +274,8 @@ def set_up_mark_viewed(
         branch_or_tag=branch_or_tag,
     )
     logger.info(setup.run(client=GitHubRestClient()))
+    if not setup.is_complete:
+        return ReviewTriageExitCode.SETUP_INCOMPLETE
     return ReviewTriageExitCode.SUCCESS
 
 

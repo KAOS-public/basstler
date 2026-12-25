@@ -40,6 +40,11 @@ from basstler.github.user_steps import (
     SyncFork,
 )
 from basstler.locations import WorkflowLocation
+from basstler.review_triage import command_line
+from basstler.review_triage.command_line import (
+    ReviewTriageExitCode,
+    set_up_mark_viewed,
+)
 from basstler.review_triage.exceptions import MarkViewedWorkflowRefused
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.review_triage.viewed_setup import (
@@ -830,3 +835,36 @@ def test_of_two_stacked_pull_requests_carrying_the_workflow_the_lower_is_reporte
     client.answers[proposal.open_pull_requests_path] = [upper, lower]
     setup.run(client=client)
     assert setup.user_steps[0].browser_steps[0] == f"Open {lower['html_url']}."
+
+
+# %% the command's exit status
+
+
+@pytest.mark.parametrize(
+    ("client", "exit_code"),
+    [
+        pytest.param(answers(), ReviewTriageExitCode.SUCCESS, id="every-step-in-place"),
+        pytest.param(
+            answers(SECRET=None),
+            ReviewTriageExitCode.SETUP_INCOMPLETE,
+            id="a-step-left-to-the-user",
+        ),
+        pytest.param(
+            answers(WORKFLOW=None),
+            ReviewTriageExitCode.SETUP_INCOMPLETE,
+            id="a-step-that-cannot-be-read",
+        ),
+    ],
+)
+def test_the_command_s_exit_status_says_whether_every_step_is_in_place(
+    monkeypatch: pytest.MonkeyPatch,
+    client: PathAnsweringClient,
+    exit_code: ReviewTriageExitCode,
+):
+    """
+    A script running the command learns that something is left without reading its
+    report.
+    """
+    monkeypatch.setattr(command_line, "GitHubRestClient", lambda: client)
+
+    assert set_up_mark_viewed(workflow_repository=FORK.full_name) == exit_code

@@ -67,6 +67,10 @@ prints what each step came to and what is left:
 source "${CLAUDE_PLUGIN_ROOT}/hooks/resolve-personal-notes-config.sh" && ready_basstler_python && "${BASSTLER_PYTHON}" -m basstler review-triage set-up-mark-viewed --branch-or-tag "$(basstler_branch_or_tag)"
 ```
 
+Exit status 1 with the report printed means that a step is left to the user, was refused
+or could not be read, as after most first runs: relay the report, without running it again
+first.
+
 Relay its *Left to you* section as it printed it, with every link and command:
 - **The token:** the form link fills in the token's name, owner and permissions. The
   user still selects the one repository the pull requests are opened on.
