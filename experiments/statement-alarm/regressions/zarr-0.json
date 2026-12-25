@@ -1847,5 +1847,23 @@
   "ran": 1917,
   "probed": {},
   "repaired": []
+ },
+ "a9370dd95a52c1a78fa22c16319f744e5affba33": {
+  "date": "2026-10-01",
+  "title": "fix(chunk-grids): require chunk sizes of at least 1 and read the 0, false and true sizes older releases stored (#4334)",
+  "tests": [
+   "tests/test_array.py",
+   "tests/test_array_stateful.py",
+   "tests/test_chunk_grids.py",
+   "tests/test_codecs/test_sharding.py",
+   "tests/test_group.py",
+   "tests/test_metadata/test_io.py",
+   "tests/test_metadata/test_repair.py",
+   "tests/test_unified_chunk_grid.py"
+  ],
+  "regressions": {},
+  "ran": 5264,
+  "probed": {},
+  "repaired": []
  }
 }

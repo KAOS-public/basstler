@@ -912,5 +912,195 @@
    "xarray/tests/test_dataarray.py::TestDataArray::test_setitem_tuple_indexer",
    "xarray/tests/test_dataset.py::TestDataset::test_setitem_tuple_indexer"
   ]
+ },
+ "3e77e93247512a485fe2fe76370f3513f4d30fe2": {
+  "date": "2026-12-10",
+  "title": "Convert datetime coords to numbers in curvefit, as in polyfit (#11999)",
+  "tests": [
+   "xarray/tests/test_dataarray.py"
+  ],
+  "regressions": {},
+  "ran": 730,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-29": "failed",
+   "2026-11-05": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_cftime",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_datetime[dask-s]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_datetime[dask-us]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_datetime[numpy-s]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_datetime[numpy-us]"
+  ]
+ },
+ "a01da4bdbe7147f097daf606f52517039be89dbe": {
+  "date": "2026-12-10",
+  "title": "Respect min_count when reducing object arrays over all dims (#11998)",
+  "tests": [
+   "xarray/tests/test_duck_array_ops.py"
+  ],
+  "regressions": {},
+  "ran": 1182,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-29": "failed",
+   "2026-11-05": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_duck_array_ops.py::test_min_count_object_all_dims[numpy-3-prod]",
+   "xarray/tests/test_duck_array_ops.py::test_min_count_object_all_dims[numpy-3-sum]"
+  ]
+ },
+ "356aa00f5c1b15c4bb5adfbceb6d6dcdb32ebc00": {
+  "date": "2026-12-10",
+  "title": "Accept StringDType arguments in the string accessor (#11820)",
+  "tests": [
+   "xarray/tests/test_accessor_str.py"
+  ],
+  "regressions": {},
+  "ran": 278,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-29": "failed",
+   "2026-11-04": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[add-str]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[cat-str]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[contains-str]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[replace-StringDType]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[replace-str]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_argument[startswith-str]"
+  ]
+ },
+ "1ec5d54fc6de320e869747595681016ff08c1481": {
+  "date": "2026-12-09",
+  "title": "Fix RangeIndex.isel with negative positions and boolean masks (#11986)",
+  "tests": [
+   "xarray/tests/test_range_index.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-26": "failed",
+   "2026-11-03": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_range_index.py::test_range_index_isel_boolean_mask[DataArray]",
+   "xarray/tests/test_range_index.py::test_range_index_isel_boolean_mask[numpy]",
+   "xarray/tests/test_range_index.py::test_range_index_isel_negative_positions",
+   "xarray/tests/test_range_index.py::test_range_index_isel_negative_positions_new_dim"
+  ]
+ },
+ "b0d45d48efa67314ef3d60d44aace003b19ee04a": {
+  "date": "2026-12-09",
+  "title": "Fix Dataset.sortby descending multi-key NaN precedence and stability (#12000)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 631,
+  "probed": {
+   "2026-12-06": "failed",
+   "2026-11-25": "did not run",
+   "2026-11-03": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_multi_key_nans[secondary-nan]",
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_multi_key_nans[secondary-nat]",
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_multi_key_nans[ties-and-nans]",
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_multi_key_nans_dataarray",
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_stability[nan-ties]",
+   "xarray/tests/test_dataset.py::TestDataset::test_sortby_descending_stability[ties]"
+  ]
+ },
+ "1086c613bc90f72149b71ea9b2009b58e52e84f6": {
+  "date": "2026-12-09",
+  "title": "Keep empty negative-step slices empty on lazily indexed arrays (#11983)",
+  "tests": [
+   "xarray/tests/test_indexing.py"
+  ],
+  "regressions": {},
+  "ran": 188,
+  "probed": {
+   "2026-12-06": "failed",
+   "2026-11-25": "failed",
+   "2026-11-02": "failed",
+   "2026-10-07": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_indexing.py::TestLazyArray::test_normalize_indexer[indexer5-3-expected5]",
+   "xarray/tests/test_indexing.py::test_decompose_slice[sl4-100]",
+   "xarray/tests/test_indexing.py::test_decompose_slice[sl4-99]",
+   "xarray/tests/test_indexing.py::test_lazily_indexed_empty_negative_step_slice[keys0]",
+   "xarray/tests/test_indexing.py::test_lazily_indexed_empty_negative_step_slice[keys1]",
+   "xarray/tests/test_indexing.py::test_lazily_indexed_empty_negative_step_slice[keys2]",
+   "xarray/tests/test_indexing.py::test_lazily_indexed_empty_negative_step_slice[keys3]"
+  ]
+ },
+ "1de1736fad98543efe20cb666326c93ff6a7aec5": {
+  "date": "2026-12-07",
+  "title": "Fix median of datetime64 data (#11965)",
+  "tests": [
+   "xarray/tests/test_duck_array_ops.py"
+  ],
+  "regressions": {},
+  "ran": 1174,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-22": "failed",
+   "2026-10-31": "failed",
+   "2026-10-07": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_duck_array_ops.py::test_dataset_median_with_datetime_variable",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[dask-ms]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[dask-ns]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[dask-s]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[dask-us]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[numpy-ms]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[numpy-ns]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[numpy-s]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median[numpy-us]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median_0d",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_median_exact",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_reduction_far_apart_slices[dask-mean]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_reduction_far_apart_slices[dask-median]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_reduction_far_apart_slices[numpy-mean]",
+   "xarray/tests/test_duck_array_ops.py::test_datetime_reduction_far_apart_slices[numpy-median]",
+   "xarray/tests/test_duck_array_ops.py::test_timedelta_mean_median[dask-mean]",
+   "xarray/tests/test_duck_array_ops.py::test_timedelta_mean_median[dask-median]",
+   "xarray/tests/test_duck_array_ops.py::test_timedelta_mean_median[numpy-mean]",
+   "xarray/tests/test_duck_array_ops.py::test_timedelta_mean_median[numpy-median]"
+  ]
+ },
+ "62c40b88c7e716674254916675e7b9aa8a2dff6d": {
+  "date": "2026-12-07",
+  "title": "Fix rolling std, var and median of boolean arrays (#11956)",
+  "tests": [
+   "xarray/tests/test_rolling.py"
+  ],
+  "regressions": {},
+  "ran": 4039,
+  "probed": {},
+  "repaired": []
+ },
+ "3349665178970924068a89179ed30babb581a277": {
+  "date": "2026-12-07",
+  "title": "Raise TypeError when a unary op on a duck array returns NotImplemented (#11857)",
+  "tests": [
+   "xarray/tests/test_dask.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

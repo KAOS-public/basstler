@@ -1,0 +1,376 @@
+{
+ "cabc6cf87ae02904791debae96dfcb55b8726330": {
+  "date": "2026-12-21",
+  "title": "fix(snowflake): preserve SEMANTIC_VIEW clause order (#9687)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-11-25": "failed",
+   "2026-11-06": "failed",
+   "2026-08-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_semantic_view"
+  ]
+ },
+ "fdcff8fa4227a8ed6c4fd8316b266be7704873dd": {
+  "date": "2026-12-21",
+  "title": "fix(duckdb): preserve binary LPAD and RPAD semantics (#9667)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-11": "failed",
+   "2026-12-07": "failed",
+   "2026-11-25": "failed",
+   "2026-11-05": "failed",
+   "2026-08-14": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake"
+  ]
+ },
+ "a9982280891a1096d1cc5d44083c8ded9c763053": {
+  "date": "2026-12-18",
+  "title": "fix(duckdb): include time of day in MONTHS_BETWEEN fractional months (#9657)",
+  "tests": [
+   "tests/dialects/test_hive.py",
+   "tests/dialects/test_snowflake.py",
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 174,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-24": "failed",
+   "2026-11-05": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_hive.py::TestHive::test_time",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake",
+   "tests/dialects/test_spark.py::TestSpark::test_spark"
+  ]
+ },
+ "97c39a9fb2a416234d79bbe6709461352a79762d": {
+  "date": "2026-12-17",
+  "title": "fix(bigquery): keep Monday week start when truncating to WEEK (#9662)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_tsql.py"
+  ],
+  "regressions": {},
+  "ran": 147,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-24": "failed",
+   "2026-11-04": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_week",
+   "tests/dialects/test_tsql.py::TestTSQL::test_datetrunc"
+  ]
+ },
+ "26f850dda8f5a6da6dcf7f0267d5844e44e22a32": {
+  "date": "2026-12-11",
+  "title": "fix(presto): type ARRAY_UNION, MAP_VALUES, array CONCAT and REVERSE for subscript offsets (#9592)",
+  "tests": [
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_hash_inputs",
+   "tests/dialects/test_trino.py::TestTrino::test_typed_array_subscripts"
+  ]
+ },
+ "7032d5a6f918eeeb6dc04fd063dedc3d10e292fe": {
+  "date": "2026-12-11",
+  "title": "fix(transpiler): use source types during SQL generation [CODEX] (#9535)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_snowflake.py",
+   "tests/test_transpile.py"
+  ],
+  "regressions": {
+   "adb858c1133e32ab3b53c563aeb736feec96f1bc": {
+    "date": "2026-12-11",
+    "title": "fix(transpiler): defer subscript index shifts until the container type is known [CODEX] (#9531)",
+    "tests": [
+     "tests/test_transpile.py::TestTranspile::test_index_offset_literal_list"
+    ],
+    "same failure": true,
+    "message": "AssertionError: [Literal(this=1, is_string=False)] is not [Literal(this=1, is_string=False)]",
+    "message at the change": "AssertionError: [Literal(this=1, is_string=False)] is not [Literal(this=1, is_string=False)]"
+   }
+  },
+  "ran": 244,
+  "probed": {
+   "2026-12-09": "passed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake",
+   "tests/test_transpile.py::TestTranspile::test_generation_without_schema",
+   "tests/test_transpile.py::TestTranspile::test_index_offset_literal_list",
+   "tests/test_transpile.py::TestTranspile::test_index_offset_typed_child",
+   "tests/test_transpile.py::TestTranspile::test_postgres_unnest_json_array"
+  ]
+ },
+ "e2572202880cc3485396602bc80c9eed413e98b7": {
+  "date": "2026-12-10",
+  "title": "fix(parser): stop target fallback on recursion exhaustion (#9584)",
+  "tests": [
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/test_parser.py::TestParser::test_parser_recursion_error"
+  ]
+ },
+ "91bce77b0412d3d00f92420d291a983c416815dc": {
+  "date": "2026-12-09",
+  "title": "fix(bigquery, sqlite): push down subquery alias column names (#9569)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 140,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-20": "failed",
+   "2026-11-03": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_pushdown_alias_column_names",
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_warnings",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_pushdown_alias_column_names"
+  ]
+ },
+ "a172c3b84c8de94c4e517334fdb937975340a1d8": {
+  "date": "2026-12-09",
+  "title": "fix(oracle): generate TIMESTAMPLTZ as WITH LOCAL TIME ZONE",
+  "tests": [
+   "tests/dialects/test_oracle.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_oracle.py::TestOracle::test_timestamp_with_local_time_zone"
+  ]
+ },
+ "53f128bb0299e82d36282d3c8cf658bfbe51c104": {
+  "date": "2026-12-08",
+  "title": "fix(duckdb): drop T-SQL MAX length modifiers",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_cast"
+  ]
+ },
+ "4098f37b92146495e6b1aff0dafa059c6d40ac85": {
+  "date": "2026-12-07",
+  "title": "fix(presto): coerce MD5 and SHA inputs to binary [CODEX] (#9529)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_exasol.py",
+   "tests/dialects/test_presto.py",
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 163,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-11-02": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_exasol.py::TestExasol::test_scalar",
+   "tests/dialects/test_presto.py::TestPresto::test_presto",
+   "tests/dialects/test_trino.py::TestTrino::test_hash_inputs"
+  ]
+ },
+ "82679f67a88c2e5aab1b3c3b0676bbd41e04a4b2": {
+  "date": "2026-12-07",
+  "title": "fix(doris): parse and generate ALTER TABLE comments (#9525)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-30": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_modify_comment"
+  ]
+ },
+ "c3d7a39a7cc009688b087440d0a4169bc19d111e": {
+  "date": "2026-12-07",
+  "title": "fix(postgres): use EXTRACT(ISODOW) for ISO day of week (#9522)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-30": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_extract_date_parts"
+  ]
+ },
+ "db182806975ed67bcf7e1d067f1c3950d684ebda": {
+  "date": "2026-12-07",
+  "title": "fix(doris): preserve colon keys in GET_JSON_STRING and validate arity (#9526)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-30": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_get_json_string"
+  ]
+ },
+ "77b204e97b9f9f98d4f223dff52b98908b969cd9": {
+  "date": "2026-12-07",
+  "title": "fix(doris): generate native approximate percentiles and ISO weekdays",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-08": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_day_of_week_iso",
+   "tests/dialects/test_doris.py::TestDoris::test_quantile"
+  ]
+ },
+ "f33d7b6d88e511a851571a39ba789a75cdadeb3d": {
+  "date": "2026-12-04",
+  "title": "fix(doris): preserve TIMESTAMPTZ and its precision",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 143,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-07": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_cast",
+   "tests/dialects/test_dialect.py::TestDialect::test_time",
+   "tests/dialects/test_doris.py::TestDoris::test_timestamptz"
+  ]
+ },
+ "8883188b8e82386be6d07e77bcb99f2f113cd49f": {
+  "date": "2026-12-04",
+  "title": "fix(bigquery): diff TIMESTAMPs through DATETIME for WEEK and longer units (#9482)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_exasol.py"
+  ],
+  "regressions": {},
+  "ran": 101,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-30": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-07": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_date_diff_timestamp",
+   "tests/dialects/test_exasol.py::TestExasol::test_datetime_functions"
+  ]
+ }
+}

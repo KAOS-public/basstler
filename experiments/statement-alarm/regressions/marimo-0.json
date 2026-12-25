@@ -988,5 +988,276 @@
    "tests/_session/state/test_session_view.py::test_only_full_snapshots_replay_variable_notifications[editor]",
    "tests/_session/state/test_session_view.py::test_only_full_snapshots_replay_variable_notifications[host]"
   ]
+ },
+ "9a7bc82c7c5f89f845908500ded5332453221cf0": {
+  "date": "2026-11-25",
+  "title": "Keep a cell current after its own state update (#12111)",
+  "tests": [
+   "tests/_core/test_executions.py",
+   "tests/_server/host/test_host_staleness.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-12": "did not run",
+   "2026-10-21": "did not run",
+   "2026-07-22": "did not run"
+  },
+  "repaired": [
+   "tests/_core/test_executions.py::test_an_update_keeps_the_completed_cell_that_made_it_current",
+   "tests/_server/host/test_host_staleness.py::test_a_callback_that_sets_state_keeps_its_own_cell_current[autorun-False-outdated0]",
+   "tests/_server/host/test_host_staleness.py::test_a_callback_that_sets_state_keeps_its_own_cell_current[lazy-False-outdated1]",
+   "tests/_server/host/test_host_staleness.py::test_a_setter_that_allows_self_loops_is_outdated_by_its_own_update",
+   "tests/_server/host/test_host_staleness.py::test_a_thread_that_sets_state_keeps_its_own_cell_current[autorun-outdated0]",
+   "tests/_server/host/test_host_staleness.py::test_a_thread_that_sets_state_keeps_its_own_cell_current[lazy-outdated1]"
+  ]
+ },
+ "8a0d670b6786869bfff952a0eaa0f9fc72a75904": {
+  "date": "2026-11-25",
+  "title": "Remove document transactions from the editor notification stream (#12114)",
+  "tests": [
+   "tests/_server/api/endpoints/test_kiosk.py",
+   "tests/_server/api/endpoints/test_resume_session.py",
+   "tests/_server/host/test_host_events.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-11": "did not run",
+   "2026-10-21": "did not run",
+   "2026-07-22": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_host_events.py::test_document_transactions_stay_internal"
+  ]
+ },
+ "b36d4063b9ac8db926654f6bae0a4ccb2df3503d": {
+  "date": "2026-11-24",
+  "title": "fix: preserve valid configuration record entries (#12092)",
+  "tests": [
+   "tests/_config/test_config.py",
+   "tests/_server/api/endpoints/test_config_endpoints.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-21": "did not run"
+  },
+  "repaired": [
+   "tests/_config/test_config.py::test_parse_config_preserves_valid_custom_providers[123]",
+   "tests/_config/test_config.py::test_parse_config_preserves_valid_custom_providers[None]",
+   "tests/_config/test_config.py::test_parse_config_preserves_valid_custom_providers[malformed2]",
+   "tests/_config/test_config.py::test_parse_config_preserves_valid_custom_providers[malformed3]",
+   "tests/_config/test_config.py::test_parse_config_preserves_valid_keymap_overrides",
+   "tests/_server/api/endpoints/test_config_endpoints.py::test_save_resolved_collection_preserves_valid_entries[ai-custom_providers-[ai.custom_providers.good]\\nbase_url=\"https://example.com\"\\n[ai.custom_providers.bad]\\nbase_url=123\\n-good]",
+   "tests/_server/api/endpoints/test_config_endpoints.py::test_save_resolved_collection_preserves_valid_entries[keymap-overrides-[keymap.overrides]\\nrun-cell=\"Ctrl-Enter\"\\nbad=123\\n-run-cell]"
+  ]
+ },
+ "31f0e9d3719aaba624084119cafac02e562703b3": {
+  "date": "2026-11-24",
+  "title": "Log the origin when marimo rejects a WebSocket connection (#12094)",
+  "tests": [
+   "tests/_server/api/test_websocket_origin.py"
+  ],
+  "regressions": {},
+  "ran": 110,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-20": "did not run"
+  },
+  "repaired": [
+   "tests/_server/api/test_websocket_origin.py::test_socket_hostname_does_not_allow_other_origins"
+  ]
+ },
+ "a2c8020f5ef2677a178d9bacba4c715b9608b52c": {
+  "date": "2026-11-24",
+  "title": "Clean up abandoned host records (#12087)",
+  "tests": [
+   "tests/_server/host/test_host_record.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-20": "failed",
+   "2026-07-18": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[access-denied]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[credentials]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[directory]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[exited]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[fallback]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[file]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[large]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[missing-offset]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[remote]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[stale]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[symlink]",
+   "tests/_server/host/test_host_record.py::test_discovery_and_cleanup_of_untrusted_records[version]"
+  ]
+ },
+ "b76b18ff47ed9d3b0c2d32485f3b43051611405f": {
+  "date": "2026-11-24",
+  "title": "fix: deduplicate configuration validation errors (#12081)",
+  "tests": [
+   "tests/_config/test_manager.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/_config/test_manager.py::test_get_config_normalizes_legacy_copilot[override-invalid-False-True]",
+   "tests/_config/test_manager.py::test_get_config_normalizes_legacy_copilot[user-invalid-False-True]",
+   "tests/_config/test_manager.py::test_invalid_config_warning_is_deduplicated_by_source_and_error"
+  ]
+ },
+ "5199c4ab15ad8196a6a5526400485da6838c0eba": {
+  "date": "2026-11-24",
+  "title": "fix: preserve fractional code editor font sizes (#12084)",
+  "tests": [
+   "tests/_config/test_config_schema.py",
+   "tests/_server/api/endpoints/test_config_endpoints.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-19": "did not run",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/_config/test_config_schema.py::test_load_fractional_font_size[14.5]",
+   "tests/_config/test_config_schema.py::test_load_fractional_font_size[19.5]",
+   "tests/_server/api/endpoints/test_config_endpoints.py::test_save_fractional_font_size[14.5]",
+   "tests/_server/api/endpoints/test_config_endpoints.py::test_save_fractional_font_size[19.5]"
+  ]
+ },
+ "e850adf53081d37a21275295362e219b91d8d6a5": {
+  "date": "2026-11-24",
+  "title": "Warn agents still using `execute-code.sh` (#12079)",
+  "tests": [
+   "tests/_cli/test_pair_client.py",
+   "tests/_server/test_scratchpad_integration.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-09": "failed",
+   "2026-10-19": "failed",
+   "2026-07-16": "did not run"
+  },
+  "repaired": [
+   "tests/_cli/test_pair_client.py::test_execute_uses_legacy_endpoint_and_streams_results[False]",
+   "tests/_cli/test_pair_client.py::test_execute_uses_legacy_endpoint_and_streams_results[True]",
+   "tests/_server/test_scratchpad_integration.py::test_scratchpad_success[headers1-True]"
+  ]
+ },
+ "19234ccb7ce93cbeedc5bb57c9cc90d2813fb5f6": {
+  "date": "2026-11-24",
+  "title": "fix(ai): preserve provider inference from base URLs (#12072)",
+  "tests": [
+   "tests/_server/ai/test_providers.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "f66c998f7484c1f6bfae5899d037dc1358a9fd29": {
+  "date": "2026-11-24",
+  "title": "Add notebook.emit to the host protocol (#12052)",
+  "tests": [
+   "protocols/host/conformance/test_scratch.py",
+   "protocols/host/experimental/emit/conformance/test_emit.py",
+   "tests/_core/test_calls.py",
+   "tests/_core/test_mutations.py",
+   "tests/_core/test_notebook.py",
+   "tests/_server/host/test_host_api.py",
+   "tests/_server/host/test_host_index.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "a2eaa3235aa42cbb411c854ded9b6cc1c718c0ff": {
+  "date": "2026-11-20",
+  "title": "Publish direct cell parents in host analysis (#12021)",
+  "tests": [
+   "tests/_pyodide/test_pyodide_notebook.py",
+   "tests/_server/host/test_host_analysis.py",
+   "tests/_server/host/test_host_api.py"
+  ],
+  "regressions": {},
+  "ran": 332,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-06": "failed",
+   "2026-10-19": "did not run",
+   "2026-07-10": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_host_analysis.py::test_deletion_depends_on_readers_as_well_as_the_definition",
+   "tests/_server/host/test_host_api.py::test_the_notebook_stream_carries_cells_then_the_document[False]",
+   "tests/_server/host/test_host_api.py::test_the_notebook_stream_carries_cells_then_the_document[True]"
+  ]
+ },
+ "a21689bf1805458e3cd94416a94607eefb88155d": {
+  "date": "2026-11-20",
+  "title": "Rename the `runtime.input` operation to `input.reply` (#12013)",
+  "tests": [
+   "tests/_core/test_calls.py",
+   "tests/_pyodide/test_pyodide_notebook.py",
+   "tests/_pyodide/test_pyodide_runtime.py",
+   "tests/_server/host/test_host_index.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "did not run",
+   "2026-11-06": "did not run",
+   "2026-10-16": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/_pyodide/test_pyodide_notebook.py::test_snapshot_edit_and_retry",
+   "tests/_pyodide/test_pyodide_runtime.py::test_callback_position_and_clear_survive_worker_replay",
+   "tests/_pyodide/test_pyodide_runtime.py::test_worker_input_reply_reaches_its_prompt[False]",
+   "tests/_pyodide/test_pyodide_runtime.py::test_worker_input_reply_reaches_its_prompt[True]",
+   "tests/_server/host/test_host_index.py::test_untitled_notebooks_offer_editing_and_the_runtime"
+  ]
  }
 }

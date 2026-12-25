@@ -78,5 +78,235 @@
    "sympy/simplify/tests/test_hyperexpand.py::test_hyperexpand_convergent_at_one",
    "sympy/simplify/tests/test_hyperexpand.py::test_hyperexpand_preserves_convergent_hyper_when_limit_is_nonfinite"
   ]
+ },
+ "ff218295106037aa3223c3edbe75119ec669e827": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #31822 from oscarbenjamin/pr_solve_univariate_inequality",
+  "tests": [
+   "sympy/calculus/tests/test_util.py",
+   "sympy/functions/elementary/tests/test_piecewise.py",
+   "sympy/integrals/tests/test_failing_integrals.py",
+   "sympy/integrals/tests/test_integrals.py",
+   "sympy/solvers/tests/test_inequalities.py",
+   "sympy/solvers/tests/test_solvers.py",
+   "sympy/solvers/tests/test_solveset.py",
+   "sympy/vector/tests/test_integrals.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "38e4adaadcabd723943f889958be7a544a49c0ec": {
+  "date": "2026-12-21",
+  "title": "Correct hyperexponential Risch integration residuals (#31439)",
+  "tests": [
+   "sympy/integrals/tests/test_heurisch.py",
+   "sympy/integrals/tests/test_integrals.py",
+   "sympy/integrals/tests/test_risch.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "98a5e369e28e99603f414797730d52cefaff93e5": {
+  "date": "2026-12-21",
+  "title": "Use curvature range to establish nonconvexity (#31875)",
+  "tests": [
+   "sympy/calculus/tests/test_util.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-11": "failed",
+   "2026-12-07": "failed",
+   "2026-11-18": "failed",
+   "2026-08-24": "failed"
+  },
+  "repaired": [
+   "sympy/calculus/tests/test_util.py::test_is_convex"
+  ]
+ },
+ "90e580444cd2a167a518902d1e7a0a41c5256039": {
+  "date": "2026-12-21",
+  "title": "Merge pull request #31764 from ducnt3/fix/issue-31757-simplify-incorrectly-reorders-noncommuta",
+  "tests": [
+   "sympy/simplify/tests/test_combsimp.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-11": "failed",
+   "2026-12-07": "failed",
+   "2026-11-18": "failed",
+   "2026-08-23": "failed"
+  },
+  "repaired": [
+   "sympy/simplify/tests/test_combsimp.py::test_combsimp_noncommutative_order"
+  ]
+ },
+ "25840cae62b70c4f3cd5ed6f534f0d377718a561": {
+  "date": "2026-12-20",
+  "title": "Fix:to_axis_angle() fails for identity quaternion (#31800)",
+  "tests": [
+   "sympy/algebras/tests/test_quaternion.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-07": "failed",
+   "2026-11-18": "failed",
+   "2026-08-22": "failed"
+  },
+  "repaired": [
+   "sympy/algebras/tests/test_quaternion.py::test_issue_16318",
+   "sympy/algebras/tests/test_quaternion.py::test_issue_31799"
+  ]
+ },
+ "cbe4241ccf5f18d5e598ef3fd16f20a7a9219da7": {
+  "date": "2026-12-17",
+  "title": "fix(utilities): raise ValueError for negative n in multiset_combinations (#31733)",
+  "tests": [
+   "sympy/utilities/tests/test_iterables.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-06": "failed",
+   "2026-11-18": "failed",
+   "2026-08-22": "failed"
+  },
+  "repaired": [
+   "sympy/utilities/tests/test_iterables.py::test_multiset_combinations"
+  ]
+ },
+ "5a5360a0e55913935aaa93d9a3cbf4272b40b51f": {
+  "date": "2026-12-16",
+  "title": "simplify(fu): fix TR16 calling TR15 on odd cos powers (#31796)",
+  "tests": [
+   "sympy/simplify/tests/test_fu.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-06": "failed",
+   "2026-11-18": "failed",
+   "2026-08-22": "failed"
+  },
+  "repaired": [
+   "sympy/simplify/tests/test_fu.py::test_TR15_16_17"
+  ]
+ },
+ "1aed3d47ab80dc14c1c53ee089cb4912a91907f2": {
+  "date": "2026-12-16",
+  "title": "efficient Gaussian beam transformations with exact intermediate arithmetic (#31815)",
+  "tests": [
+   "sympy/physics/optics/tests/test_gaussopt.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-06": "failed",
+   "2026-11-18": "failed",
+   "2026-08-20": "failed"
+  },
+  "repaired": [
+   "sympy/physics/optics/tests/test_gaussopt.py::test_beam_automatic_precision",
+   "sympy/physics/optics/tests/test_gaussopt.py::test_beam_index_precision",
+   "sympy/physics/optics/tests/test_gaussopt.py::test_beam_refraction",
+   "sympy/physics/optics/tests/test_gaussopt.py::test_beam_transformation_precision"
+  ]
+ },
+ "42f95182225d928a808a2313fbbe4f4d6482887f": {
+  "date": "2026-12-15",
+  "title": "Be more conservative about Integral.is_zero (#31809)",
+  "tests": [
+   "sympy/integrals/tests/test_integrals.py"
+  ],
+  "regressions": {},
+  "ran": 207,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-10": "failed",
+   "2026-12-06": "failed",
+   "2026-11-18": "failed",
+   "2026-08-20": "did not run"
+  },
+  "repaired": [
+   "sympy/integrals/tests/test_integrals.py::test_is_zero"
+  ]
+ },
+ "01e99ccc508e09b1bac238c06e7c37d2217257c9": {
+  "date": "2026-12-15",
+  "title": "Improve correctness and performance of polytope integration (#31780)",
+  "tests": [
+   "sympy/integrals/tests/test_intpoly.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-18": "failed",
+   "2026-08-20": "failed"
+  },
+  "repaired": [
+   "sympy/integrals/tests/test_intpoly.py::test_collinear_face_vertices",
+   "sympy/integrals/tests/test_intpoly.py::test_collinear_polygon_sides",
+   "sympy/integrals/tests/test_intpoly.py::test_hyperplane_integer_offsets",
+   "sympy/integrals/tests/test_intpoly.py::test_polytope_integrate_clockwise"
+  ]
+ },
+ "820dc9f89ed1ab033509ddb31cd62ab6551dc784": {
+  "date": "2026-12-15",
+  "title": "remove rounded quotient shortcut in `Float.__mod__` (#31806)",
+  "tests": [
+   "sympy/core/tests/test_arit.py",
+   "sympy/core/tests/test_numbers.py"
+  ],
+  "regressions": {},
+  "ran": 223,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-19": "failed"
+  },
+  "repaired": [
+   "sympy/core/tests/test_arit.py::test_Mod",
+   "sympy/core/tests/test_numbers.py::test_mod"
+  ]
+ },
+ "3de2294ddce790c550e4439ec7a61b4a0c094bfd": {
+  "date": "2026-12-14",
+  "title": "fix DNF conversion of negated Xor (#31765)",
+  "tests": [
+   "sympy/logic/tests/test_boolalg.py"
+  ],
+  "regressions": {},
+  "ran": 90,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-19": "failed"
+  },
+  "repaired": [
+   "sympy/logic/tests/test_boolalg.py::test_unevaluated_xor_normal_forms"
+  ]
  }
 }

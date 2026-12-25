@@ -2391,5 +2391,62 @@
   "ran": 14,
   "probed": {},
   "repaired": []
+ },
+ "b7ab9473ee15efcf8ca787ac05e0bfc26c8d52b0": {
+  "date": "2026-10-05",
+  "title": "SQLite: Parse multiple ON CONFLICT clauses in INSERT (#8658)",
+  "tests": [
+   "test/dialects/dialects_test.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "8b0f81ae04d6f4cb299f3209bd9a4ef908edf746": {
+  "date": "2026-10-04",
+  "title": "Oracle: support DELETE WHERE and INSERT ... WHERE in MERGE (#8541)",
+  "tests": [
+   "test/dialects/oracle_test.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "probed": {},
+  "repaired": []
+ },
+ "cc44abfb2225bb7f5142a50a3d874e5bccda067f": {
+  "date": "2026-10-03",
+  "title": "LT05: add a list_wrapping option to fill long lists (#8580)",
+  "tests": [
+   "test/core/config/validate_test.py",
+   "test/rules/std_LT05_LT09_combo_test.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "probed": {
+   "2026-10-02": "failed",
+   "2026-09-26": "failed",
+   "2026-09-08": "failed",
+   "2026-07-20": "failed",
+   "2026-03-25": "did not run"
+  },
+  "repaired": [
+   "test/core/config/validate_test.py::test__validate_list_wrapping_invalid[123]",
+   "test/core/config/validate_test.py::test__validate_list_wrapping_invalid[FILL]",
+   "test/core/config/validate_test.py::test__validate_list_wrapping_invalid[]",
+   "test/core/config/validate_test.py::test__validate_list_wrapping_invalid[invalid]",
+   "test/rules/std_LT05_LT09_combo_test.py::test__rules__std_LT05_LT09_list_wrapping_fill[LT09-select\\n    long_column_name1, long_column_name2,\\n    long_column_name3, long_column_name4\\nfrom tbl\\n]"
+  ]
+ },
+ "d5ae64cdf0efe94eeebcf05fa319b0fe81dec942": {
+  "date": "2026-10-03",
+  "title": "fix(mysql): parse KILL statements (#8584)",
+  "tests": [
+   "test/dialects/mysql_test.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {},
+  "repaired": []
  }
 }

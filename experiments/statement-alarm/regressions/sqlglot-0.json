@@ -1520,5 +1520,292 @@
   "repaired": [
    "tests/dialects/test_sqlite.py::TestSQLite::test_group_concat_null_separator"
   ]
+ },
+ "fccb2380b247f652e668d6508f1a3d2ff9a8eee2": {
+  "date": "2026-11-16",
+  "title": "fix: stop walking into udtf for walk_in_scope  (#9099)",
+  "tests": [
+   "tests/dialects/test_spark.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 191,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-12": "failed",
+   "2026-11-02": "failed",
+   "2026-10-05": "failed",
+   "2026-06-26": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_annotate_funcs",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_tables"
+  ]
+ },
+ "ae3d0139e760fe7bec499cd6fba3a53d727b6f8b": {
+  "date": "2026-11-16",
+  "title": "fix(bigquery): cast zoneless Presto/Trino AT TIME ZONE operand to TIMESTAMP (#9097)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_presto.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-12": "failed",
+   "2026-11-02": "failed",
+   "2026-10-05": "failed",
+   "2026-06-26": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_presto.py::TestPresto::test_time"
+  ]
+ },
+ "35916abf778be027b31faf00564cf126d8c7dbf0": {
+  "date": "2026-11-16",
+  "title": "fix(clickhouse): preserve escaped time format specifiers",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-12": "failed",
+   "2026-11-02": "failed",
+   "2026-10-04": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_time_format_escaped_percent"
+  ]
+ },
+ "d78ad66cbdfda24e0ce9a1c535c7beaa6df1e18d": {
+  "date": "2026-11-16",
+  "title": "fix(bigquery): stabilize INFORMATION_SCHEMA round trips [CODEX] (#9133)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 70,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-11": "failed",
+   "2026-11-02": "failed",
+   "2026-10-02": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_information_schema_roundtrip"
+  ]
+ },
+ "14b69001c86abfbcf821ade0706749af23c18937": {
+  "date": "2026-11-16",
+  "title": "fix(generator): concatenate CHR calls for multi-argument CHAR (#9119)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-11": "failed",
+   "2026-11-02": "failed",
+   "2026-10-02": "failed",
+   "2026-06-23": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
+  ]
+ },
+ "a97d8d63ebeaa5b9e2a94095f42df271b0ba4756": {
+  "date": "2026-11-16",
+  "title": "fix(parser): validate missing date arithmetic arguments",
+  "tests": [
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-11": "failed",
+   "2026-10-30": "failed",
+   "2026-10-01": "failed",
+   "2026-06-22": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_date_delta_missing_arguments"
+  ]
+ },
+ "784c0d787efea81de5ddfae83f65f9ddc73e6117": {
+  "date": "2026-11-16",
+  "title": "fix(teradata): simplify XC literal handling (#9125)",
+  "tests": [
+   "tests/dialects/test_teradata.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-11": "failed",
+   "2026-10-30": "failed",
+   "2026-10-01": "failed",
+   "2026-06-22": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_teradata.py::TestTeradata::test_hex_character_trunc"
+  ]
+ },
+ "3a25325d62b012eac714663dd359a9ed31768582": {
+  "date": "2026-11-16",
+  "title": "fix(clickhouse): raise ParseError for empty XOR calls [CODEX] (#9106)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-10": "failed",
+   "2026-10-30": "failed",
+   "2026-10-01": "failed",
+   "2026-06-21": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_xor_missing_arguments"
+  ]
+ },
+ "06d6bcc5eaaaab52ddc32d736bdacc2e1d681c12": {
+  "date": "2026-11-13",
+  "title": "fix(presto): mark the third SLICE argument as a length [CLAUDE] (#9087)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-12": "failed",
+   "2026-11-10": "failed",
+   "2026-10-29": "failed",
+   "2026-10-01": "failed",
+   "2026-06-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_presto_array_slice"
+  ]
+ },
+ "79716c77ffb007c09482ee2ddcf08b8ccf4c127f": {
+  "date": "2026-11-13",
+  "title": "fix(oracle): keep VARIANCE and VAR_SAMP apart (#9075)",
+  "tests": [
+   "tests/dialects/test_oracle.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-12": "failed",
+   "2026-11-10": "failed",
+   "2026-10-29": "failed",
+   "2026-09-30": "failed",
+   "2026-06-19": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_oracle.py::TestOracle::test_variance"
+  ]
+ },
+ "76fcf25549dc6a4ce59af6e1ee7f21e332243c65": {
+  "date": "2026-11-13",
+  "title": "fix(clickhouse): generate array sorts and logical aggregates (#9072)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py",
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-12": "failed",
+   "2026-11-10": "failed",
+   "2026-10-29": "failed",
+   "2026-09-30": "failed",
+   "2026-06-19": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_logical_and_or",
+   "tests/dialects/test_dialect.py::TestDialect::test_array"
+  ]
+ },
+ "f3dcc52c6dfd0045975b5797c5f4ff5725b6b2e0": {
+  "date": "2026-11-13",
+  "title": "cleanup",
+  "tests": [
+   "tests/dialects/test_hive.py"
+  ],
+  "regressions": {
+   "0e534d4e74a8f2a7ff53870183609fae43649b58": {
+    "date": "2026-11-13",
+    "title": "fix(parser): gate multi-part interval addition behind dialect setting (#9057)",
+    "tests": [
+     "tests/dialects/test_hive.py::TestHive::test_interval"
+    ],
+    "same failure": true,
+    "message": "sqlglot.errors.ParseError: Invalid expression / Unexpected token. Line 1, Col: 38.\n  SELECT INTERVAL 23 HOUR + 59 MINUTE #x1B[4mAS#x1B[0m result",
+    "message at the change": "sqlglot.errors.ParseError: Invalid expression / Unexpected token. Line 1, Col: 38.\n  SELECT INTERVAL 23 HOUR + 59 MINUTE #x1B[4mAS#x1B[0m result"
+   }
+  },
+  "ran": 18,
+  "probed": {
+   "2026-11-13": "passed"
+  },
+  "repaired": [
+   "tests/dialects/test_hive.py::TestHive::test_interval"
+  ]
+ },
+ "f7e901a6fc848587ff461135ac7175984b6167d3": {
+  "date": "2026-11-13",
+  "title": "fix(optimizer): preserve single-row joins with USING, NATURAL, or outer sides [GEMINI] (#9053)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-09": "failed",
+   "2026-10-27": "failed",
+   "2026-09-30": "failed",
+   "2026-06-16": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_eliminate_joins"
+  ]
+ },
+ "0f950e8643318c71e356baa953f98a855af73c9e": {
+  "date": "2026-11-13",
+  "title": "fix(teradata): generate native DAYOFWEEK [CODEX] (#9064)",
+  "tests": [
+   "tests/dialects/test_teradata.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-09": "failed",
+   "2026-10-27": "failed",
+   "2026-09-29": "failed",
+   "2026-06-15": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_teradata.py::TestTeradata::test_dayofweek"
+  ]
  }
 }
