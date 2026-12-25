@@ -184,6 +184,8 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender daily-page` | Experimental: writes the day's list as the page's documents; see below. |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
+| `basstler recommender estimate-effort` | Experimental: tries guesses of a piece's size on finished work; see [Learning from the work so far](#experimental-learning-from-the-work-so-far). |
+| `basstler recommender find-habits` | Experimental: looks for patterns in how work is started and ended. |
 
 `show-policy` and `check-focus` take `--registry <owner/repository>`; without it they use
 the registry the checkout's notes name.
@@ -235,7 +237,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `reviewed-work.json` | Which open work your review comments asked for: `work`, the `problem`, `link` (`sure` or `likely`), the `comments` and on how many `days`. |
 | `counted-needs.json` | On how many `days` you named a `need`, by its `source`: `reviews` or `chats`. |
 | `outside-work.json`, `outside-work-benefits.json`, `outside-work-waiting.json` | Work of repositories the ranking does not cover, whom it helps, and what of it waits for you. Only its help for `phd` and `tools` orders it. |
-| `effort.json` | What finished work says of the effort of open work. It is not read: no estimate was better than a plan's own size, which the page shows as a guess. |
+| `effort.json` | What finished work says of the effort of open work. Only what a finished piece usually took is read, for work whose size nothing says; no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
 | `shown.json` | The work and the questions the page showed on each day. `daily-page` writes it. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
@@ -282,8 +284,10 @@ A list is never empty while something useful is ready. Its last resorts are, in 
 2. the one question about work nobody judged;
 3. ten minutes of deciding what comes next.
 
-Work whose size nothing says counts as the middle size of the sized work, and its entry
-says so. A size the policy does not have is refused. Work judged to help none of the four
+Work whose size nothing says counts what a finished piece usually took, by `effort.json`,
+and the middle size of the sized work without that file. Its entry says so, such as "size
+not known, usually 4 to 8 points". That guess never moves it in the order, where it stands
+as the middle of the sized work does. A size the policy does not have is refused. Work judged to help none of the four
 beneficiaries is not listed. Work not judged at all, or only as no help to some of them,
 is never ordered: one such task a day is listed last, with a question that would settle
 whether it helps. It is one with a near deadline if there is any, then one of the area
@@ -387,7 +391,7 @@ weeks, or at the planned one while that is not known, keeps its work aimed and t
 from later goals; the list asks what to leave out or by which other day.
 
 Finished work counts by the lines its pull request changed, else by its plan's estimate, else
-as the middle size, and the list says how many sizes are guessed. It counts for the area its
+as work of unknown size does, and the list says how many sizes are guessed. It counts for the area its
 plan gave it, or gives its work today. `paces` in the written list holds the pace of each area.
 The work of an undecided goal is held, and the list asks you about the goal.
 Work that an active goal names acts by that goal, whatever a dropped one says.
@@ -725,6 +729,45 @@ An empty document is one that a device was about to write: read it as no answer.
 says "recommended value, not confirmed" until its document says `confirmed` or a value was
 tapped. Once the document is confirmed with the tapped value, there is no undo left, only
 another choice.
+
+## Experimental: learning from the work so far
+
+Two commands read the history of the plans, the merged pull requests and the lists of
+issues and pull requests, and write what they find into the private folder, never into a
+repository:
+
+```bash
+basstler recommender find-habits --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --registry owner/repository \
+  --landing-repository upstream-owner/repository
+```
+
+`estimate-effort` takes the same options. What a piece *took* is the number of lines
+written by hand in its merged pull request, as the points of its size bucket. Lock files,
+generated files, data and moved lines are left out. Thinking, reading, meetings, hours and
+work that was thrown away are not seen.
+
+| File | What it holds |
+|---|---|
+| `effort.json` | How close each rule came when it guessed finished work from work that had landed before: the plan's own size, the middle of similar work, and always the same size. Also what a finished piece of a plan usually took, and each size a plan named beside what the piece took. |
+| `findings.json` | The patterns found, bringing work to an end first. Each says what it rests on, what else could explain it and one thing to try, with links to the work it is about. |
+
+Open work gets an estimate (`works`) only when similar work guessed closer than every one
+answer for all, by at least a tenth of a size on average. Otherwise the list stays empty:
+an estimate would then only repeat what is usual.
+
+A merged pull request counts as yours when `owner.json` names the writer of at least one
+of its commits. Without that file none does, and the command says so. Shares are counted
+by points in every repository alike.
+
+Most patterns the past does not show are left out. Whether new things begin elsewhere when
+a piece goes quiet is told either way: it is "not shown" unless there were half as many
+more again as on ordinary days and chance alone would seldom give that. A finding resting
+on fewer than twenty cases is `observed`, never `measured`. A piece counts as started once
+its plan or a commit of its branch says so, and as ended once it landed, left every plan,
+or its pull request was closed without merging. New things count wherever they appear: a
+plan, a piece, an issue or a pull request, in every plan and repository that can be read.
+A source that cannot be read is named when the command runs.
 
 ## Size buckets
 

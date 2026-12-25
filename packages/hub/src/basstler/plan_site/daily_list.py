@@ -122,13 +122,17 @@ class EntryEffort(ValidatedJSONModel):
 
     points: int | None
     """
-    The points it takes, 0 for one click, ``None`` when unknown; the reasons then say
-    what it counts as.
+    The points it takes, 0 for one click, ``None`` when unknown.
     """
 
     minutes: int | None
     """
     How long it takes, ``None`` when nothing says.
+    """
+
+    unknown_size_text: str | None = None
+    """
+    What is said of the size while it is unknown, ``None`` otherwise.
     """
 
 
@@ -185,7 +189,7 @@ class ListedGoal(ValidatedJSONModel):
 
     unsized_count: int
     """
-    How many open pieces nothing sizes, which count as the middle size.
+    How many open pieces nothing sizes, so that their points are guessed.
     """
 
     not_found_count: int
@@ -486,6 +490,7 @@ class DailyListEntry(ValidatedJSONModel):
                     else task.known_size_bucket.name
                 ),
                 points=task.ledger_points if task.is_effort_known else None,
+                unknown_size_text=task.unknown_size_text,
                 minutes=task.minutes,
             ),
             reasons=tuple(

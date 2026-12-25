@@ -51,8 +51,8 @@ class WorkFeature(StrEnum):
 
     EFFORT = "effort"
     """
-    What it takes, 1 for the largest size bucket; work nothing sizes counts as
-    :attr:`~basstler.recommender.assessed_task.AssessedTask.assumed_size_bucket`.
+    What it takes, 1 for the largest size bucket; work nothing sizes counts as the
+    middle of the sized work, so that not knowing neither helps nor hurts.
     """
 
     NEAR_DEADLINE = "near_deadline"
@@ -366,9 +366,8 @@ class WeightedSumOrder(WorkOrder, ABC):
         )
         if not task.is_effort_known:
             explanation = (
-                "Nobody said how large it is, so it counts "
-                f"{task.ledger_points} of the {largest_points} points of the largest "
-                "work, as the middle of the sized work does."
+                "Nobody said how large it is, so its size moves it neither before nor "
+                "behind the middle of the sized work."
             )
         return (
             FeatureContribution(

@@ -17,7 +17,7 @@ from basstler.github.client import GitHubRestClient
 from basstler.github.comparison import ComparisonStatus
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.issue import AuthoredIssue, IssueListing
+from basstler.github.issue import AuthoredIssue, DatedIssue, IssueListing, IssueState
 from basstler.github.pull_request_record import (
     PullRequestField,
     PullRequestHeadKey,
@@ -781,6 +781,30 @@ def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
 
     assert source.open_issues(repository=repository) == []
     assert str(repository) in caplog.text
+
+
+def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
+    """
+    Of the recorded ones only #44 is a pull request closed without merging.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    listed = recorded_answer(RecordedRankedWorkAnswer.EVERY_ISSUE)
+    listing = IssueListing(state=IssueState.ALL)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={f"/{repository.issue_listing_path(query=listing.query)}": [listed]},
+        )
+    )
+
+    issues = source.every_issue(repository=repository)
+
+    assert issues == [DatedIssue.from_json(data=entry) for entry in listed]
+    assert [
+        issue.number for issue in issues if issue.is_pull_request_closed_unmerged
+    ] == [44]
+    assert [issue.number for issue in issues if issue.is_open_pull_request] == [43]
+    assert [issue.number for issue in issues if issue.is_draft] == [43]
 
 
 def test_github_source_reads_the_account_it_reads_github_with():

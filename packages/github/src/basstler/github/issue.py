@@ -6,7 +6,7 @@ list issues.
 from __future__ import annotations
 
 from abc import ABC
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal
@@ -80,6 +80,17 @@ class Issue(ValidatedJSONModel):
     """
 
 
+class ListedPullRequest(ValidatedJSONModel):
+    """
+    What the issues API says of an issue that is a pull request.
+    """
+
+    merged_at: datetime | None = None
+    """
+    When it was merged, ``None`` when it was not.
+    """
+
+
 class AuthoredIssue(Issue):
     """
     One issue of a repository, with who opened it and who it is assigned to.
@@ -95,12 +106,12 @@ class AuthoredIssue(Issue):
     The accounts it is assigned to.
     """
 
-    pull_request_links: Annotated[
-        dict[str, Any] | None, Field(alias="pull_request")
+    listed_pull_request: Annotated[
+        ListedPullRequest | None, Field(alias="pull_request")
     ] = None
     """
-    Where its pull request is read from, ``None`` for an issue that is no pull request:
-    the issues API lists pull requests among the issues.
+    The pull request it is, ``None`` for an issue that is none: the issues API lists
+    pull requests among the issues.
     """
 
     def is_assigned_only_to_others(self, *, account: GitHubAccount | None) -> bool:
@@ -109,6 +120,50 @@ class AuthoredIssue(Issue):
         :return: Whether the issue has assignees and that account is none of them.
         """
         return bool(self.assignees) and account not in self.assignees
+
+
+class DatedIssue(AuthoredIssue):
+    """
+    One issue of a repository, with when it was opened, last updated and closed.
+    """
+
+    opened_at: datetime = Field(alias="created_at", kw_only=True)
+    """
+    When it was opened.
+    """
+
+    updated_at: datetime = field(kw_only=True)
+    """
+    When anything happened on it last, whoever did it.
+    """
+
+    closed_at: datetime | None = None
+    """
+    When it was closed, ``None`` while it is open.
+    """
+
+    is_draft: Annotated[bool, Field(alias="draft")] = False
+    """
+    Whether it is a draft pull request, which an issue never is.
+    """
+
+    @property
+    def is_open_pull_request(self) -> bool:
+        """
+        Whether it is a pull request that is neither merged nor closed.
+        """
+        return self.listed_pull_request is not None and self.closed_at is None
+
+    @property
+    def is_pull_request_closed_unmerged(self) -> bool:
+        """
+        Whether it is a pull request that was closed without merging.
+        """
+        return (
+            self.listed_pull_request is not None
+            and self.closed_at is not None
+            and self.listed_pull_request.merged_at is None
+        )
 
 
 # %% what is sent to GitHub

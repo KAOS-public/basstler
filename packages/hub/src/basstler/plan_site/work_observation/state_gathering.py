@@ -417,9 +417,9 @@ class StateGathering:
         return hub
 
     @cached_property
-    def past(self) -> PlansPast:
+    def notes_histories(self) -> tuple[NotesHistory, ...]:
         """
-        What the history of every plan that can be read says.
+        The history of the plans of every listed repository that can be read.
 
         :raises yaml.YAMLError: If a saved plan that is not skipped is no YAML.
         """
@@ -446,7 +446,14 @@ class StateGathering:
             history.skipped_versions for history in histories
         ):
             self.look.record(name=version.name, problem=version.reason)
-        return PlansPast.from_histories(histories=histories)
+        return tuple(histories)
+
+    @cached_property
+    def past(self) -> PlansPast:
+        """
+        What the history of every plan that can be read says.
+        """
+        return PlansPast.from_histories(histories=self.notes_histories)
 
     @cached_property
     def plan_by_reference(self) -> dict[PlanReference, Plan]:

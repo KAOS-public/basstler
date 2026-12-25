@@ -61,6 +61,27 @@ class QuotedWords:
 
 
 @dataclass(frozen=True, kw_only=True)
+class RoughWait:
+    """
+    How long somebody waits, no more exact than a person says it.
+    """
+
+    days: int
+    """
+    How many days.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``3 days``, or ``about a week`` for seven days and one more or less.
+        """
+        if abs(self.days - 7) <= 1:
+            return "about a week"
+        return CountedNoun(count=self.days, singular="day").text
+
+
+@dataclass(frozen=True, kw_only=True)
 class FullDay:
     """
     A day named with its year.

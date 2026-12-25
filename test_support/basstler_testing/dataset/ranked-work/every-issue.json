@@ -1,0 +1,82 @@
+[
+  {
+    "number": 41,
+    "html_url": "https://github.com/owner/notes/issues/41",
+    "title": "An open report",
+    "user": {
+      "login": "the-owner"
+    },
+    "assignees": [],
+    "state": "open",
+    "created_at": "2030-01-01T09:00:00Z",
+    "updated_at": "2030-02-10T09:00:00Z",
+    "closed_at": null
+  },
+  {
+    "number": 42,
+    "html_url": "https://github.com/owner/notes/issues/42",
+    "title": "A closed report",
+    "user": {
+      "login": "the-owner"
+    },
+    "assignees": [],
+    "state": "closed",
+    "created_at": "2030-01-02T09:00:00Z",
+    "updated_at": "2030-02-01T09:00:00Z",
+    "closed_at": "2030-02-01T09:00:00Z"
+  },
+  {
+    "number": 43,
+    "html_url": "https://github.com/owner/notes/pull/43",
+    "title": "Work under review",
+    "user": {
+      "login": "the-owner"
+    },
+    "assignees": [],
+    "state": "open",
+    "created_at": "2030-01-03T09:00:00Z",
+    "updated_at": "2030-02-10T09:00:00Z",
+    "closed_at": null,
+    "draft": true,
+    "pull_request": {
+      "html_url": "https://github.com/owner/notes/pull/43",
+      "merged_at": null
+    }
+  },
+  {
+    "number": 44,
+    "html_url": "https://github.com/owner/notes/pull/44",
+    "title": "Work given up",
+    "user": {
+      "login": "the-owner"
+    },
+    "assignees": [],
+    "state": "closed",
+    "created_at": "2030-01-04T09:00:00Z",
+    "updated_at": "2030-02-02T09:00:00Z",
+    "closed_at": "2030-02-02T09:00:00Z",
+    "draft": false,
+    "pull_request": {
+      "html_url": "https://github.com/owner/notes/pull/44",
+      "merged_at": null
+    }
+  },
+  {
+    "number": 45,
+    "html_url": "https://github.com/owner/notes/pull/45",
+    "title": "Work that landed",
+    "user": {
+      "login": "the-owner"
+    },
+    "assignees": [],
+    "state": "closed",
+    "created_at": "2030-01-05T09:00:00Z",
+    "updated_at": "2030-02-03T09:00:00Z",
+    "closed_at": "2030-02-03T09:00:00Z",
+    "draft": false,
+    "pull_request": {
+      "html_url": "https://github.com/owner/notes/pull/45",
+      "merged_at": "2030-02-03T09:00:00Z"
+    }
+  }
+]

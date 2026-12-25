@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
-from basstler.github.issue import AuthoredIssue
+from basstler.github.issue import AuthoredIssue, DatedIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import (
     ForkLineage,
@@ -67,6 +67,11 @@ class RecordedPullRequestSource(PullRequestSource):
     issues: dict[Repository, list[AuthoredIssue]] = field(default_factory=dict)
     """
     The open issues of each repository that has any.
+    """
+
+    dated_issues: dict[Repository, list[DatedIssue]] = field(default_factory=dict)
+    """
+    The issues and pull requests, open and closed, of each repository that has any.
     """
 
     reading_account: GitHubAccount | None = None
@@ -182,6 +187,12 @@ class RecordedPullRequestSource(PullRequestSource):
             and record.merged_at is not None
             and record.merged_at >= moment
         }
+
+    def every_issue(self, *, repository: Repository) -> list[DatedIssue]:
+        """
+        :meth:`PullRequestSource.every_issue`, answered from :attr:`dated_issues`.
+        """
+        return self.dated_issues.get(repository, [])
 
     def account(self) -> GitHubAccount | None:
         """

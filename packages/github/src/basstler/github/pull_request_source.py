@@ -22,7 +22,12 @@ from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.hand_written_lines import HandWrittenLines
-from basstler.github.issue import AuthoredIssue, IssueListing
+from basstler.github.issue import (
+    AuthoredIssue,
+    DatedIssue,
+    IssueListing,
+    IssueState,
+)
 from basstler.github.pull_request_models import (
     OpenPullRequestThreadsResult,
     PullRequestReviewState,
@@ -201,6 +206,14 @@ class PullRequestSource(ABC):
         """
         :param repository: A repository whose work is ranked.
         :return: Its open issues, pull requests left out.
+        """
+        return []
+
+    def every_issue(self, *, repository: Repository) -> list[DatedIssue]:
+        """
+        :param repository: A repository.
+        :return: Its issues and pull requests, open and closed; none when the source
+            cannot list them.
         """
         return []
 
@@ -768,14 +781,41 @@ class GitHubPullRequestSource(PullRequestSource):
 
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
-        See :meth:`PullRequestSource.open_issues`.
+        See :meth:`PullRequestSource.open_issues`; none, which is reported, when the
+        repository cannot be read or refuses the listing.
+        """
+        listed = (
+            AuthoredIssue.from_json(data=entry)
+            for entry in self._issue_entries(
+                repository=repository, listing=IssueListing()
+            )
+        )
+        return [issue for issue in listed if issue.listed_pull_request is None]
 
-        A repository that cannot be read or refuses the listing, as one without issues
-        does, gives none, which is reported.
+    def every_issue(self, *, repository: Repository) -> list[DatedIssue]:
+        """
+        See :meth:`PullRequestSource.every_issue`; a listing that is refused is
+        reported.
+        """
+        return [
+            DatedIssue.from_json(data=entry)
+            for entry in self._issue_entries(
+                repository=repository, listing=IssueListing(state=IssueState.ALL)
+            )
+        ]
+
+    def _issue_entries(
+        self, *, repository: Repository, listing: IssueListing
+    ) -> list[dict[str, Any]]:
+        """
+        :param repository: A repository.
+        :param listing: What to list of its issues.
+        :return: The entries GitHub lists, none for a repository that cannot be read or
+            refuses the listing, as one without issues does, which is reported.
         """
         if self.read_failure_of(repository=repository) is not None:
             return []
-        listing_path = f"/{repository.issue_listing_path(query=IssueListing().query)}"
+        listing_path = f"/{repository.issue_listing_path(query=listing.query)}"
         refusal = self.client.attempt_get(path=listing_path).failure
         if refusal is not None:
             logger.warning(
@@ -783,11 +823,7 @@ class GitHubPullRequestSource(PullRequestSource):
                 f"{refusal.error_message()}"
             )
             return []
-        listed = (
-            AuthoredIssue.from_json(data=entry)
-            for entry in self.client.get_entries(path=listing_path)
-        )
-        return [issue for issue in listed if issue.pull_request_links is None]
+        return self.client.get_entries(path=listing_path)
 
     def account(self) -> GitHubAccount | None:
         """

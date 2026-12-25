@@ -19,7 +19,7 @@ from basstler.recommender.private_inputs import (
     EvidenceBasis,
     SetAsideReason,
 )
-from basstler.recommender.wording import CountedNoun, FullDay
+from basstler.recommender.wording import FullDay
 
 # %% how many
 
@@ -203,6 +203,5 @@ class NewIdeaCase:
         ]
         if unknown:
             yield f"Nobody knows whether it helps {' or '.join(unknown)}."
-        if not self.task.is_effort_known:
-            points = CountedNoun(count=self.task.ledger_points, singular="point").text
-            yield f"Nobody knows how large it is; it counts as {points}."
+        if self.task.unknown_size_text is not None:
+            yield f"{self.task.unknown_size_text.capitalize()}."
