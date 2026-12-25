@@ -183,7 +183,8 @@ class CheckStatus(ValidatedJSONModel):
     @property
     def tested_state(self) -> CombinedCheckState:
         """
-        :return: :attr:`state`, or that nothing was reported where :attr:`tested_nothing`.
+        :return: :attr:`state`, or that the commit is untested where
+            :attr:`tested_nothing`.
         """
         return CombinedCheckState.NOT_REPORTED if self.tested_nothing else self.state
 

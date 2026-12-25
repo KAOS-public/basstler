@@ -21,7 +21,14 @@ import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
 from basstler.github.issue import AuthoredIssue
+from basstler.github.pull_request_description import (
+    PullRequestDescription,
+    UpstreamPullRequestLink,
+)
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import Repository
+from basstler.github.states import CombinedCheckState
 from basstler.locations import ProjectLocation
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
 from basstler.plan.structure import Plan
@@ -66,8 +73,9 @@ from basstler_testing.constants.paths import (
     RecordedRankedWorkAnswer,
 )
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
+from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.github.visibility_client import visibility_client
-from basstler_testing.plan.first_plan import FIRST_PLAN
+from basstler_testing.plan.first_plan import FIRST_PLAN, OPEN_PULL_REQUEST
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -575,6 +583,47 @@ def test_the_limit_is_exceeded_once_more_wait_than_it_allows(
         awaiting_review_limit=limit,
     )
     assert ranking.is_over_awaiting_review_limit is is_exceeded
+
+
+@pytest.mark.parametrize(
+    "check_state", [CombinedCheckState.SUCCESS, CombinedCheckState.NOT_REPORTED]
+)
+def test_a_pull_request_under_review_upstream_counts_against_the_limit(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+    check_state: CombinedCheckState,
+):
+    """
+    A maintenance pass linked the open item's pull request to its upstream one, so it is
+    no task but the one pull request waiting for a review, where the policy allows none.
+    """
+    linked = PullRequestDescription(text="Prose.").add_upstream_link(
+        link=UpstreamPullRequestLink(
+            repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
+        )
+    )
+    pull_request_source.records[OPEN_PULL_REQUEST] = dataclasses.replace(
+        PullRequestRecord.from_api(
+            api_record={
+                **api_pull_request(OPEN_PULL_REQUEST),
+                PullRequestField.BODY.key: linked,
+                PullRequestField.REQUESTED_REVIEWERS.key: [],
+            }
+        ),
+        check_state=check_state,
+        unresolved_review_thread_count=0,
+        merges_into_default_branch=True,
+    )
+
+    hub_site.build(output=tmp_path / "site")
+    ranking = dataclasses.replace(
+        published_recommendations(tmp_path / "site"), awaiting_review_limit=0
+    )
+
+    assert OPEN_ITEM.title not in [task.title for task in ranking.tasks]
+    assert ranking.awaiting_review_count == 1
+    assert ranking.is_over_awaiting_review_limit
 
 
 # %% the ranked list by kind

@@ -30,7 +30,11 @@ A pull request only needs merging when it merges into its repository's default b
 out of draft, its checks passed, every review thread is resolved and no reviewer is asked
 for. When all of that holds but no check tested it - none reported, as in a repository
 without CI, or every one was skipped or neutral - you are asked to test it yourself first,
-and it ranks like any other open pull request.
+and it ranks like any other open pull request, unless GitHub holds it for a review or check
+it requires.
+
+A fork's pull request with an open upstream one lands through that one: whatever its
+checks say, it waits for the review there and is never yours to merge.
 
 Work that waits on someone else is listed and never ranked. A pull request waits when its
 checks still run, when it waits for someone else's review, or when it is stacked on

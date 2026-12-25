@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.github.states import CombinedCheckState
+from basstler.github.states import EARLIER_NOT_REPORTED_VALUE, CombinedCheckState
 from basstler.stack.locations import StackStateLocation
 from basstler.stack.exceptions import BaseBranchScopeError
 from basstler.stack.model import (
@@ -26,6 +26,7 @@ from basstler.stack.model import (
     Stack,
 )
 from basstler.git.commands import IntegrationStrategy
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.stack import StackBranch, StackLabel
 from .dataset import (
@@ -480,6 +481,18 @@ def test_the_board_reads_the_check_state_back_as_its_verdict(
     )
 
     assert PullRequest.read_board(path=board) == [written]
+
+
+def test_a_board_an_earlier_release_wrote_is_still_read(tmp_path: Path):
+    """
+    Earlier releases wrote another word for a head no check tested.
+    """
+    untested = a_ready_branch_whose_checks_reached(CombinedCheckState.NOT_REPORTED)
+    written = {**asdict(untested), "check_state": EARLIER_NOT_REPORTED_VALUE}
+    board = tmp_path / StackStateLocation.BOARD.name
+    TextFile(path=board).write(text=json.dumps({BoardKey.PULL_REQUESTS: [written]}))
+
+    assert PullRequest.read_board(path=board) == [untested]
 
 
 # %% restack plan

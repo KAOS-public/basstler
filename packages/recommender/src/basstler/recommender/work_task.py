@@ -16,6 +16,7 @@ from krrood.patterns.specificity_ranking import SpecificityRankedAlternative
 
 from basstler.class_name import HyphenatedClassName
 from basstler.class_property import classproperty
+from basstler.github.constants import MergeableState
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import HasRepository, Repository
@@ -91,8 +92,9 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
 
 class NothingHoldsMerge(PullRequestStage, ABC):
     """
-    The pull request merges into the default branch and is out of draft with every
-    review thread resolved and no reviewer asked for, so its checks decide what is left.
+    The pull request merges into the default branch, not through an upstream one, and is
+    out of draft with every review thread resolved and no reviewer asked for, so its
+    checks decide what is left.
     """
 
     @classproperty
@@ -110,6 +112,7 @@ class NothingHoldsMerge(PullRequestStage, ABC):
             and record.unresolved_review_thread_count == 0
             and record.requested_reviewers == []
             and record.merges_into_default_branch is True
+            and not record.is_under_review_upstream
         )
 
 
@@ -155,6 +158,17 @@ class ReadyButUntested(NothingHoldsMerge):
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ReadyToMerge
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        """
+        :meth:`NothingHoldsMerge.is_due_on`, and GitHub does not hold the pull request
+        until a review or check it requires.
+        """
+        return (
+            super().is_due_on(record=record)
+            and record.mergeable_state is not MergeableState.BLOCKED
+        )
 
 
 class DraftToReview(PullRequestStage):

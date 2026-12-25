@@ -119,6 +119,12 @@ class ItemClassifier(HasPublishedPlanPages):
             )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
+            item.pull_request_record.is_listed_upstream = (
+                item.branch
+                in self.live_pull_requests.upstream_pull_requests.get(
+                    self.plan.repository_of(item=item).full_name, {}
+                )
+            )
         item.drift_description = (
             None
             if self.plan.handover_record is not None
@@ -182,19 +188,13 @@ class ItemClassifier(HasPublishedPlanPages):
         self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
     ) -> PromotionReadiness:
         """
-        :return: What decides whether the item's pull request may be promoted; an open
-            upstream pull request is found from its description's link or from the
-            upstream's own listing.
+        :return: What decides whether the item's pull request may be promoted.
         """
-        upstream_pull_requests = self.live_pull_requests.upstream_pull_requests.get(
-            self.plan.repository_of(item=item).full_name, {}
-        )
         return PromotionReadiness(
             status=BranchStatus.derive(
                 draft=record.draft,
                 merged=record.was_merged,
-                in_review=record.upstream_link is not None
-                or item.branch in upstream_pull_requests,
+                in_review=record.is_under_review_upstream,
             ),
             parent_landed=self._base_has_landed(record=record, lineage=lineage),
             withheld=record.conflicts_with_base(

@@ -242,6 +242,24 @@ def test_a_branch_with_an_open_upstream_pull_request_is_in_review_without_a_link
     assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
 
 
+@pytest.mark.parametrize(
+    ("listed_branch", "is_under_review"), [("a", True), ("another-branch", False)]
+)
+def test_a_pull_request_the_upstream_lists_is_recorded_as_under_review(
+    listed_branch: str, is_under_review: bool
+):
+    """
+    Every later reader of the item's pull request knows what its button knows, before a
+    maintenance pass links the upstream pull request.
+    """
+    page = a_page(a_ready_record())
+    page.live_pull_requests.upstream_pull_requests[str(FORK)] = {listed_branch: 7}
+    page.render()
+
+    [reviewed] = page.plan.items
+    assert reviewed.pull_request_record.is_under_review_upstream is is_under_review
+
+
 def test_a_branch_in_review_shows_no_other_blocker():
     """
     A branch in review shows no other blocker.

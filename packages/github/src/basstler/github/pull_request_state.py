@@ -161,6 +161,12 @@ class PullRequestRecord:
     description, ``None`` while none is linked.
     """
 
+    is_listed_upstream: bool = False
+    """
+    Whether the upstream lists an open pull request opened from the pull request's
+    branch, ``False`` also while the upstream was not read.
+    """
+
     head_commit: str | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was
@@ -374,6 +380,14 @@ class PullRequestRecord:
         if self.mergeable_state in (None, MergeableState.UNKNOWN):
             return needs_resolution_label in self.labels
         return self.mergeable_state is MergeableState.DIRTY
+
+    @property
+    def is_under_review_upstream(self) -> bool:
+        """
+        Whether the pull request lands through an upstream one last seen open, by its
+        link or by the upstream's own listing.
+        """
+        return self.upstream_link is not None or self.is_listed_upstream
 
     @property
     def is_open(self) -> bool:
