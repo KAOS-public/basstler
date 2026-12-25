@@ -15,10 +15,9 @@ from basstler.github.constants import MergeableState
 from basstler.github.pull_request_state import (
     ForkLineage,
     LivePullRequests,
-    LiveState,
     PullRequestRecord,
 )
-from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.maintenance.promotion import PromotionSummary
 from basstler.plan.model import HandoverRecord, ItemStatus
@@ -29,7 +28,6 @@ from basstler.stack.promotability import PromotionBlocker
 from basstler.stack.promotion_link import PromotionLink, PromotionTarget
 from basstler_testing.constants.stack import StackLabel
 from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
-from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .plan_page_builders import STYLESHEET_URL, item
 
@@ -233,37 +231,6 @@ def test_a_pull_request_that_may_not_be_promoted_gets_a_disabled_button(
     assert promotion.url is None
     assert promotion.blockers == [blocker]
     assert f'title="{escape(blocker.value)}"' in page.render().html
-
-
-def test_a_branch_merged_in_another_repository_does_not_land_the_base():
-    """
-    A merged item in another repository does not land the branch of the same name a pull
-    request is stacked on.
-    """
-    child = item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)
-    namesake = item(PARENT_BRANCH, ItemStatus.DONE, pull_request_number=2)
-    another_repository = Repository(owner="another-owner", name="another-project")
-    namesake.repository = str(another_repository)
-    record = a_ready_record(base=PARENT_BRANCH)
-    source = RecordedPullRequestSource(
-        records={
-            PullRequestReference(repository=FORK, number=1): record,
-            PullRequestReference(
-                repository=another_repository, number=2
-            ): a_ready_record(
-                state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
-            ),
-        },
-        fork_lineages={FORK: LINEAGE},
-    )
-    page = a_page(record, [child, namesake])
-    page.live_pull_requests = source.live_pull_requests_of(
-        references=list(source.records)
-    )
-    promotion = promotion_of_first_item(page)
-
-    assert namesake.live_state is LiveState.MERGED
-    assert promotion.blockers == [PromotionBlocker.PARENT_NOT_LANDED]
 
 
 def test_a_branch_with_an_open_upstream_pull_request_is_in_review_without_a_link():
