@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.stack.checkout import CurrentCheckout, GitArgument
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
@@ -52,6 +53,17 @@ class ProposedCommitMove:
 
     destination_remote: str
     """The remote holding the destination branch."""
+
+    detached_commit: GitCommit | None = None
+    """The commit that would move where it is checked out on no branch, ``None`` where
+    :attr:`source` is what is checked out."""
+
+    @property
+    def moving_reference(self) -> str:
+        """:return: The reference naming the commit that would move."""
+        if self.detached_commit is None:
+            return self.source
+        return self.detached_commit.object_hash
 
 
 class RefusalReason(StrEnum):
@@ -100,8 +112,8 @@ class CommitMoveChecks:
     """The branch actually checked out, whose content a push would move."""
 
     is_ancestor: Callable[[str, str], bool]
-    """Maps a candidate ancestor branch and a descendant branch to whether the first is
-    contained in the second; injected so the checks are testable without git."""
+    """Maps a candidate ancestor branch and the reference of a descendant to whether the
+    first is contained in the second; injected so the checks are testable without git."""
 
     @classmethod
     def from_checkout(cls, *, stack: Stack) -> CommitMoveChecks:
@@ -127,7 +139,7 @@ class CommitMoveChecks:
         :return: The refusals, empty when the move is safe.
         """
         found = []
-        if move.source != self.checked_out_branch:
+        if move.detached_commit is None and move.source != self.checked_out_branch:
             found.append(
                 CommitMoveRefusal(
                     reason=RefusalReason.NOT_CHECKED_OUT,
@@ -169,7 +181,7 @@ class CommitMoveChecks:
             )
             for child in self.stack.branches
             if child.parent == move.destination
-            and self.is_ancestor(child.name, move.source)
+            and self.is_ancestor(child.name, move.moving_reference)
         ]
 
     def print_verdict(self, *, move: ProposedCommitMove) -> StackExitCode:
@@ -214,7 +226,7 @@ class BranchAncestry:
 
     def is_ancestor(self, *, candidate: str, descendant: str) -> bool:
         """:param candidate: A fork branch that may be contained.
-        :param descendant: A local branch that may contain it.
+        :param descendant: The reference of a commit here that may contain it.
         :return: Whether the fork's copy of *candidate* is contained in *descendant*."""
         return self.git.contains(
             candidate=self.configuration.reference_on_fork(name=candidate),

@@ -9,7 +9,7 @@ the real ones - no network access involved.
 from __future__ import annotations
 
 import shlex
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -33,6 +33,11 @@ from basstler.shell_configuration import FetchedBranchReference
 from basstler.stack.settings import Configuration
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.github.visibility_client import (
@@ -1053,3 +1058,39 @@ def test_the_report_names_every_remote_without_its_credential():
 
     assert (stopped.count(address), pushed.count(address)) == (1, 2)
     assert token not in stopped + pushed
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_the_base_moves_in_the_worktree_that_has_it_checked_out(
+    forked: ForkedScratchRepository, start: GitStart
+):
+    """
+    And not in another one git started the command in.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=2)
+    forked.check_out_default_branch()
+    project_root = forked.repository.project_root
+    worktree = add_linked_worktree(checkout=project_root, branch="linked")
+    (worktree / "a-new-file").touch()
+    linked = replace(forked.repository, project_root=worktree)
+    linked.commit_everything(message="work of its own")
+    before = CheckoutState.read(checkout=worktree)
+    held = CheckoutState.read(checkout=project_root)
+
+    with start.start_this_process(checkout=worktree):
+        report = DefaultBranchSync.catch_up_checkout(
+            project_root=worktree,
+            github=visibility_client(public=[UPSTREAM_REPOSITORY]),
+        )
+
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    after = CheckoutState.read(checkout=project_root)
+    assert (after.branch, after.commit, after.changes) == (
+        held.branch,
+        upstream_tip,
+        held.changes,
+    )
+    assert CheckoutState.read(checkout=worktree) == before

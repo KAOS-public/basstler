@@ -1,10 +1,11 @@
 """
-Changing the checkout a command was invoked in for a while: detaching it, or adding a
-worktree to it.
+Changing the checkout a command was invoked in for a while, by detaching it or adding a
+worktree to it, and saying which worktrees keep a branch where it is.
 """
 
 from __future__ import annotations
 
+import shlex
 import tempfile
 from abc import ABC, abstractmethod
 from contextlib import ExitStack
@@ -119,11 +120,15 @@ class ScratchWorktree(CheckoutChange):
     """
 
     @classmethod
-    def added_to(cls, *, git: GitCommandRunner) -> ScratchWorktree:
+    def added_to(
+        cls, *, git: GitCommandRunner, commit: str = "HEAD"
+    ) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
-        :return: The worktree, detached at the checkout's commit, to be used as a context
-            manager so it is removed again.
+        :param commit: The reference naming the commit to check out in it.
+        :return: The worktree, detached at the commit, to be used as a context manager so
+            it is removed again.
+        :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
         added = cls(git=git, worktree=replace(git, working_directory=path))
@@ -137,7 +142,7 @@ class ScratchWorktree(CheckoutChange):
                 GitOption.QUIET,
                 GitOption.DETACH,
                 path.as_posix(),
-                "HEAD",
+                commit,
             )
             removal_unless_added.pop_all()
         return added
@@ -155,3 +160,59 @@ class ScratchWorktree(CheckoutChange):
             GitOption.FORCE,
             str(self.worktree.working_directory),
         )
+
+
+# %% a branch a worktree uses
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchInUse:
+    """
+    A branch that has to stay where it is because worktrees use it.
+    """
+
+    worktrees: tuple[Path, ...]
+    """
+    The directories of the worktrees, as :meth:`GitCommandRunner.worktrees_using` finds
+    them.
+    """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: What the worktrees do with the branch, to be read after its name, and
+            how to free it from those whose directory is gone.
+        """
+        places = self._quoted(worktrees=self.worktrees)
+        used = f"is checked out, rebased or bisected in {places}"
+        gone = tuple(worktree for worktree in self.worktrees if not worktree.exists())
+        if not gone:
+            return used
+        commands = " and ".join(
+            f"`{shlex.join(self.freeing_command(worktree=worktree))}`"
+            for worktree in gone
+        )
+        return (
+            f"{used}; only if {self._quoted(worktrees=gone)} is gone for good, "
+            f"free the branch with {commands}"
+        )
+
+    @staticmethod
+    def freeing_command(*, worktree: Path) -> tuple[str, ...]:
+        """
+        :param worktree: A worktree whose directory is gone.
+        :return: The command that has git forget it, locked or not, and no other.
+        """
+        return (
+            *("git", "worktree", "remove"),
+            *(GitOption.FORCE, GitOption.FORCE),
+            worktree.as_posix(),
+        )
+
+    @staticmethod
+    def _quoted(*, worktrees: tuple[Path, ...]) -> str:
+        """
+        :param worktrees: The directories to name.
+        :return: Each of them in quotes.
+        """
+        return ", ".join(f"'{worktree.as_posix()}'" for worktree in worktrees)

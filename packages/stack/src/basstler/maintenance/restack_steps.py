@@ -22,13 +22,16 @@ from basstler.git.commands import (
     IntegrationStrategy,
     ProposedPush,
 )
+from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
+from basstler.git.worktree import BranchInUse
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import ForkPullRequests
 from basstler.maintenance.posts import MaintenanceHandBackPost
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.commit_move import (
     CommitMoveAction,
     CommitMoveChecks,
@@ -179,6 +182,12 @@ class BranchOutcome:
     """
     The branch below this one that was left unpublished, absent unless the outcome is
     :attr:`RestackOutcome.BLOCKED_BY_ANCESTOR`.
+    """
+
+    unmoved_local_copy: UnmovedLocalCopy | None = None
+    """
+    This repository's own copy of the branch where it was not moved to what was
+    published, absent unless the outcome is a push.
     """
 
 
@@ -396,6 +405,63 @@ class BranchUnderRestack:
             outcome=outcome,
             **detail,
         )
+
+    def move_local_copy(
+        self, *, before: str | None, pushed: str
+    ) -> UnmovedLocalCopy | None:
+        """
+        Move this repository's own copy of the branch to what was published, making one
+        where there was none.
+
+        :param before: The commit the copy was at when the restack began, ``None`` when
+            there was none.
+        :param pushed: The commit published.
+        :return: The copy where it stays as it is, otherwise ``None``.
+        """
+        local = self.git.local_commit(branch=self.branch.name)
+        if local == pushed or (local is None and before is not None):
+            return None
+        reason = self._reason_to_leave_local_copy(before=before, local=local)
+        if reason is None:
+            move = self.git.move_branch(branch=self.branch.name, reference=pushed)
+            if move.succeeded and before is None:
+                self.git.follow_remote_branch(
+                    branch=self.branch.name, remote=self.configuration.fork_remote
+                )
+            if move.succeeded:
+                return None
+            reason = move.error_output
+        return UnmovedLocalCopy(
+            reason=reason,
+            moving_command=(
+                "rebase",
+                GitOption.ONTO,
+                pushed,
+                self.published_commit.object_hash,
+                self.branch.name,
+            ),
+        )
+
+    def _reason_to_leave_local_copy(
+        self, *, before: str | None, local: str | None
+    ) -> str | None:
+        """
+        :param before: The commit the copy was at when the restack began.
+        :param local: The commit it is at now.
+        :return: Why moving it would lose work or change files under somebody, ``None``
+            when it may move.
+        """
+        if local != before:
+            return f"it moved to {local} during the pass"
+        # Git itself refuses to move a branch in use only from version 2.38 on.
+        using = self.git.worktrees_using(branch=self.branch.name)
+        if using:
+            return f"it {BranchInUse(worktrees=using).explanation}"
+        if local is not None and not self.git.contains(
+            candidate=local, descendant=self.published_commit.object_hash
+        ):
+            return f"it holds commits the fork's branch no longer has (at {local})"
+        return None
 
     @property
     def gone_parent_explanation(self) -> str:
@@ -654,19 +720,21 @@ class LeaveUnpublishedLocalCommits(RestackStep):
     """
     Leaves a branch alone while the checkout holds commits on it that the fork lacks.
 
-    A restack starts from the fork's copy and moves the checkout's own copy of the
-    branch there, so anything only the checkout has - a resolved conflict not yet pushed
-    - would be dropped without a word.
+    A restack starts from the fork's copy, so what it publishes would lack anything only
+    the checkout has, such as a resolved conflict not yet pushed.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: An unpublished-local-commits outcome when the checkout's copy is not
-            contained in the fork's, otherwise ``None``."""
+            contained in the fork's and never was the fork's, otherwise ``None``."""
         git = restacking.git
         local = git.local_commit(branch=restacking.branch.name)
-        if local is None or git.contains(
-            candidate=local, descendant=restacking.published_commit.object_hash
+        published = restacking.published_commit.object_hash
+        if (
+            local is None
+            or git.contains(candidate=local, descendant=published)
+            or git.has_been_at(reference=restacking.branch_reference, commit=local)
         ):
             return None
         return restacking.concluded(
@@ -787,11 +855,11 @@ class IntegrateParent(RestackStep):
     ) -> GitCommandResult:
         """
         :param restacking: The branch being restacked.
-        :param start_point: The commit to put the branch at before integrating.
+        :param start_point: The commit to check out before integrating.
         :return: The finished integration of the parent's tip.
         """
         git = restacking.git
-        git.checkout(branch=restacking.branch.name, start_point=start_point)
+        git.check_out_detached(reference=start_point)
         if restacking.strategy is IntegrationStrategy.REBASE:
             return git.rebase(reference=restacking.parent_reference)
         return git.merge(
@@ -808,19 +876,17 @@ class RefuseAnUnsafeMove(RestackStep):
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: A refused outcome carrying every reason, otherwise ``None``."""
-        checks = CommitMoveChecks(
-            stack=restacking.checks.stack,
-            checked_out_branch=restacking.git.checked_out_branch(),
-            is_ancestor=restacking.checks.is_ancestor,
-        )
         refusals = tuple(
             refusal.reason
-            for refusal in checks.refusals(
+            for refusal in restacking.checks.refusals(
                 move=ProposedCommitMove(
                     action=CommitMoveAction.RESTACK,
                     source=restacking.branch.name,
                     destination=restacking.branch.name,
                     destination_remote=restacking.configuration.fork_remote,
+                    detached_commit=GitCommit(
+                        object_hash=restacking.git.commit_at(reference="HEAD")
+                    ),
                 )
             )
         )

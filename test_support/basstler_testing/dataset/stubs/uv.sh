@@ -30,6 +30,8 @@ set -uo pipefail
 #   FORCE_COLOR      - colours the error of `venv` and `sync`, unless NO_COLOR is set
 #   STUB_UV_WATCHED_FILE - a file whose content, as it is while the stub runs,
 #                      is copied to STUB_UV_WATCHED_FILE_COPY
+#   STUB_UV_WORKSPACE_CHANGES - file `sync` writes what git finds changed in the
+#                      workspace to, which the package's build puts in its version
 #
 # Exits 64 on an unrecognized invocation for the same reason gh.sh does: a
 # changed call must fail a test rather than pass by accident.
@@ -61,6 +63,9 @@ if [ "${1:-}" = "sync" ] && [ "${2:-}" = "--frozen" ] && [ "${3:-}" = "--package
     echo "  Caused by: stub uv was told to fail" >&2
     printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
     exit "${STATUS}"
+  fi
+  if [ -n "${STUB_UV_WORKSPACE_CHANGES:-}" ]; then
+    git -C "$7" status --porcelain > "${STUB_UV_WORKSPACE_CHANGES}"
   fi
   echo "Installed $7 into ${UV_PROJECT_ENVIRONMENT:-}"
   exit 0

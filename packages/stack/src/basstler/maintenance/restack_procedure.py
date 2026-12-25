@@ -8,7 +8,7 @@ so that switching branches never takes the pass's own tooling away from it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from basstler.git.commands import GitCommandRunner
 from basstler.git.worktree import DetachedCheckout, ScratchWorktree
 from basstler.github.repository_access import ForkPullRequests
@@ -147,14 +147,12 @@ def _restack_branch(
         outcome = step.attempt(restacking=restacking)
         if outcome is None:
             continue
-        if outcome.outcome is not RestackOutcome.PUSHED:
-            restacking.git.restore_branch(
-                branch=restacking.branch.name, commit=local_before
-            )
-        elif local_before is None:
-            restacking.git.follow_remote_branch(
-                branch=restacking.branch.name,
-                remote=restacking.configuration.fork_remote,
-            )
-        return outcome
+        if outcome.pushed_commit is None:
+            return outcome
+        return replace(
+            outcome,
+            unmoved_local_copy=restacking.move_local_copy(
+                before=local_before, pushed=outcome.pushed_commit
+            ),
+        )
     raise RestackConcludedNothingError(branch=restacking.branch.name)

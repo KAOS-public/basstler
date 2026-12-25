@@ -31,6 +31,11 @@ from basstler.plan.dependencies import (
 from basstler.plan.model import ItemStatus, ManifestKey, PlanManifest
 from basstler.plan.structure import Plan
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
@@ -41,6 +46,7 @@ from basstler_testing.fixture_plans import (
     foreign_reference,
     whole_plan_reference,
 )
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
@@ -591,3 +597,31 @@ def test_a_reference_naming_these_notes_in_other_case_resolves_here(tmp_path: Pa
     )
     assert resolved.plan.id == FixturePlanId.OTHER
     assert directory.plans_by_repository == {}
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_temporary_clone_works_in_its_own_repository(
+    fork_checkout: ForkCheckout, tmp_path: Path, start: GitStart
+):
+    """
+    Another repository's plans are read whatever git's environment names.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    checkout = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=checkout)
+    reference = item_in_other_repository(ForeignItemId.READY)
+
+    with start.start_this_process(checkout=checkout):
+        resolved = plans_reading_other_repositories(
+            tmp_path / "remotes", tmp_path / "scratch"
+        ).resolve(reference=reference)
+
+    assert resolved == ItemDependency(
+        reference=reference,
+        item=resolved.plan.items_by_identifier[ForeignItemId.READY],
+        plan=resolved.plan,
+    )
+    assert CheckoutState.read(checkout=checkout) == before

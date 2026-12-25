@@ -34,6 +34,11 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.environment import (
     LingeringRemoteStubVariable,
     SearchPathVariable,
@@ -472,6 +477,33 @@ def checkout(tmp_path: Path) -> GitCommandRunner:
     return git
 
 
+def a_worktree_whose_rebase_conflicts(
+    checkout: GitCommandRunner, *, path: Path
+) -> GitCommandRunner:
+    """
+    :param checkout: The repository to add the worktree to.
+    :param path: Where to put it.
+    :return: Git in a worktree on ``topic``, two commits on ``main`` with
+        ``beneath-topic`` at the first, both changing the file ``idle`` changes too.
+    """
+    commits = [checkout.commit_at(reference="main")]
+    for content in ("first\n", "second\n"):
+        commits.append(
+            checkout.commit_files(
+                parent=commits[-1], files={"shared": content}, message=content
+            )
+        )
+    idle = checkout.commit_files(
+        parent=commits[0], files={"shared": "other\n"}, message="Other"
+    )
+    checkout.run("branch", "idle", idle)
+    checkout.run("branch", "beneath-topic", commits[1])
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", path.as_posix(), commits[2]
+    )
+    return GitCommandRunner(working_directory=path)
+
+
 def test_the_worktree_holding_a_branch_is_found_from_any_other(
     checkout: GitCommandRunner, tmp_path: Path
 ) -> None:
@@ -534,6 +566,115 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
 
     assert moved.succeeded is moves
     assert checkout.commit_at(reference=branch) == (target if moves else start)
+
+
+@pytest.mark.parametrize(
+    ("command", "used"),
+    [
+        (("status",), ("topic",)),
+        (("checkout", "--quiet", "--detach"), ()),
+        (("rebase", "--merge", "idle"), ("topic",)),
+        (("rebase", "--apply", "idle"), ("topic",)),
+        (("bisect", "start", "HEAD", "HEAD~2"), ("topic",)),
+    ],
+    ids=["checked out", "detached", "rebase", "rebase from patches", "bisect"],
+)
+def test_a_worktree_uses_the_branch_it_works_on(
+    checkout: GitCommandRunner,
+    tmp_path: Path,
+    command: tuple[str, ...],
+    used: tuple[str, ...],
+) -> None:
+    """
+    A rebase and a bisection leave it checked out nowhere until they are done.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+
+    other.attempt(*command)
+
+    assert {
+        branch: checkout.worktrees_using(branch=branch)
+        for branch in ("main", "topic", "beneath-topic", "idle", "missing")
+    } == {
+        "main": (checkout.working_directory.resolve(),),
+        "topic": (other.working_directory.resolve(),) * len(used),
+        "beneath-topic": (),
+        "idle": (),
+        "missing": (),
+    }
+
+
+def test_a_worktree_uses_the_branches_its_rebase_moves_along(
+    checkout: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    They move when the rebase is done.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+
+    if other.attempt("rebase", "--update-refs", "idle").exit_status == 129:
+        pytest.skip("this git moves no branch along")
+
+    assert checkout.worktrees_using(branch="beneath-topic") == (
+        other.working_directory.resolve(),
+    )
+
+
+@pytest.mark.parametrize("locked", [False, True])
+@pytest.mark.parametrize(
+    "command",
+    [("status",), ("rebase", "idle"), ("bisect", "start", "HEAD", "HEAD~2")],
+    ids=["checked out", "rebase", "bisect"],
+)
+def test_a_worktree_out_of_reach_still_uses_its_branch(
+    checkout: GitCommandRunner, tmp_path: Path, command: tuple[str, ...], locked: bool
+) -> None:
+    """
+    Its files are there again once its disk is.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+    other.attempt(*command)
+    if locked:
+        checkout.run("worktree", "lock", other.working_directory.as_posix())
+    listed = other.working_directory.resolve()
+    other.working_directory.rename(tmp_path / "out of reach")
+
+    assert checkout.worktrees_using(branch="topic") == (listed,)
+    assert checkout.worktrees_using(branch="idle") == ()
+
+
+@pytest.mark.parametrize("separator", ["\u0085", "\u2028"])
+def test_a_worktree_uses_a_branch_whose_name_holds_a_line_separator(
+    checkout: GitCommandRunner, tmp_path: Path, separator: str
+) -> None:
+    """
+    Git ends a line of its list with a line feed alone.
+    """
+    branch = f"to{separator}pic"
+    other = tmp_path / f"ot{separator}her"
+    checkout.run("worktree", "add", "--quiet", "-b", branch, other.as_posix())
+
+    assert checkout.worktrees_using(branch=branch) == (other.resolve(),)
+    assert checkout.worktree_holding(branch=branch) == other.resolve()
+
+
+def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
+    checkout: GitCommandRunner,
+) -> None:
+    """
+    A commit made on a former one was never the reference's.
+    """
+    start = checkout.commit_at(reference="main")
+    former = checkout.commit_files(parent=start, files={}, message="Former")
+    current = checkout.commit_files(parent=start, files={}, message="Current")
+    on_former = checkout.commit_files(parent=former, files={}, message="On former")
+    for commit in (former, current):
+        checkout.run("update-ref", "refs/remotes/origin/topic", commit)
+
+    assert {
+        commit: checkout.has_been_at(reference="origin/topic", commit=commit)
+        for commit in (former, current, on_former)
+    } == {former: True, current: True, on_former: False}
 
 
 # %% a network command that gets no answer in time
@@ -955,3 +1096,42 @@ def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
     assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
     assert list(temporary_directory.iterdir()) == []
     assert list(git_directory.rglob("*.lock")) == []
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_new_repository_is_made_in_the_directory_the_runner_works_in(
+    fork_checkout: ForkCheckout, tmp_path: Path, start: GitStart
+) -> None:
+    """
+    Whatever git's environment names.
+    """
+    checkout = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=checkout)
+    another = GitCommandRunner(working_directory=tmp_path / "another")
+    another.working_directory.mkdir()
+
+    with start.start_this_process(checkout=checkout):
+        another.run("init", GitOption.QUIET)
+        directory = another.common_directory()
+
+    assert directory == (another.working_directory / ".git").resolve()
+    assert CheckoutState.read(checkout=checkout) == before
+
+
+def test_a_runner_in_the_directory_git_started_reads_the_index_git_names(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A commit of named files has an index of its own, which its hooks are to check.
+    """
+    index = tmp_path / "index-of-the-commit"
+    (fork_checkout.project_root / "staged-file").touch()
+    monkeypatch.chdir(fork_checkout.project_root)
+    monkeypatch.setenv(GitVariable.INDEX_FILE, index.as_posix())
+
+    fork_checkout.git.run("add", "staged-file")
+
+    assert fork_checkout.git.run("ls-files") == "staged-file"

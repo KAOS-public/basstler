@@ -260,6 +260,21 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    SCRIPT_RUNNING_HOOK = DIRECTORY / "script-running-hook.sh"
+    """
+    A git hook that runs the script a test names.
+    """
+
+    ENVIRONMENT_RECORDING_HOOK = DIRECTORY / "environment-recording-hook.sh"
+    """
+    A git hook that records the variables git starts it with.
+    """
+
+    NOTE_SAVING_SCRIPT = DIRECTORY / "save_a_note.py"
+    """
+    A script that saves a file to the notes branch as the package's commands do.
+    """
+
     MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
     """
     A hook that runs a git command in another worktree while git works in this one, as

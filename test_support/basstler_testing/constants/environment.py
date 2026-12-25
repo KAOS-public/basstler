@@ -297,6 +297,22 @@ class MeanwhileHookVariable(StrEnum):
     """
 
 
+class ScriptRunningHookVariable(StrEnum):
+    """
+    The variables ``dataset/script-running-hook.sh`` reads.
+    """
+
+    SCRIPT = "SCRIPT_THE_HOOK_RUNS"
+    """
+    The script it runs.
+    """
+
+    ARGUMENTS = "ARGUMENTS_OF_THE_SCRIPT"
+    """
+    What it gives the script, one argument on each line.
+    """
+
+
 class AnotherSessionStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/git_with_another_session.sh`` reads.

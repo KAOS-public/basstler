@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import subprocess
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
 import pytest
 
+from basstler.environment import GitCheckoutVariable
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
@@ -20,6 +21,7 @@ from basstler.locations import (
 )
 from basstler.personal_notes import access
 from basstler.plan.locations import PlanPluginLocation
+from basstler.plan_site import build_start
 from basstler.setup.locations import SetupPluginLocation
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -29,6 +31,7 @@ from basstler_testing.constants.environment import (
     AnotherSessionStubVariable,
     ConfigurationVariable,
     FailingFetchStubVariable,
+    ScriptRunningHookVariable,
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import (
@@ -55,7 +58,14 @@ from basstler_testing.hooks.session_start_summary import (
 from basstler_testing.scratch_repository import (
     SCRATCH_IDENTITY,
     GitHook,
+    GitIdentity,
     ScratchRepository,
+)
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    RecordedHookStart,
+    add_linked_worktree,
 )
 
 from .test_save_plan import DatasetPlan
@@ -103,6 +113,17 @@ FILE_SAVE = SaveCommand(
 The hook that saves any one file.
 """
 
+IDENTITY_SAVE = SaveCommand(
+    script_name=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT.name,
+    arguments=(
+        *("--name", SCRATCH_IDENTITY.name),
+        *("--email", SCRATCH_IDENTITY.email),
+    ),
+)
+"""
+The hook that saves who commits.
+"""
+
 SAVE_COMMANDS = [
     SaveCommand(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name),
     SaveCommand(
@@ -118,13 +139,7 @@ SAVE_COMMANDS = [
         ),
     ),
     SaveCommand(script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name),
-    SaveCommand(
-        script_name=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT.name,
-        arguments=(
-            *("--name", SCRATCH_IDENTITY.name),
-            *("--email", SCRATCH_IDENTITY.email),
-        ),
-    ),
+    IDENTITY_SAVE,
     FILE_SAVE,
 ]
 """
@@ -1174,3 +1189,387 @@ def test_the_session_start_says_that_notes_read_from_a_fork_are_not_saved(
 
     assert "on 'fork'" in summary_value(result.stdout, SummaryLine.PERSONAL_NOTES)
     assert str(project.repository.notes_remote_path) in result.stdout
+
+
+# %% saves git itself starts
+
+IDENTITY_SAVED_BEFORE = GitIdentity(
+    name="Somebody Before", email="somebody-before@example.com"
+)
+"""
+The identity the notes hold until a test saves another.
+"""
+
+
+def linked_to(project: ProjectWithNotesElsewhere) -> ProjectWithNotesElsewhere:
+    """
+    :param project: A project whose notes repository is named.
+    :return: A second worktree of it, with something staged, which has local
+        instructions of its own to save.
+    """
+    repository = replace(
+        project.repository,
+        project_root=add_linked_worktree(
+            checkout=project.repository.project_root, branch="linked"
+        ),
+    )
+    for local_file in (
+        ProjectLocation.LOCAL_PROJECT_SETTINGS,
+        PersonalNotesPath.LOCAL_INSTRUCTIONS,
+    ):
+        saved_from = TextFile(path=project.repository.project_root / local_file)
+        repository.write(relative_path=local_file, content=saved_from.read())
+        saved_from.write(text="another worktree's own\n")
+    repository.write(relative_path="staged-file", content="not committed yet\n")
+    repository.run_git("add", "staged-file")
+    return replace(project, repository=repository)
+
+
+def heads_at(*, remote: Path, project: ProjectWithNotesElsewhere) -> dict[str, str]:
+    """
+    :param remote: A bare repository.
+    :param project: The project it belongs to.
+    :return: Each of its branches with the commit it holds.
+    """
+    listed = project.repository.run_git(
+        "for-each-ref", "--format=%(refname:short) %(objectname)", cwd=remote
+    )
+    return dict(line.split() for line in listed.stdout.splitlines())
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_the_temporary_worktree_of_a_save_works_in_its_own_repository(
+    project: ProjectWithNotesElsewhere,
+    command: SaveCommand,
+    is_linked: bool,
+    start: GitStart,
+):
+    """
+    One commit is added to the notes branch, and the checkout is left as it was,
+    whatever git's environment names.
+    """
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    project.repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    name_in_git_config(project)
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=IDENTITY_SAVED_BEFORE.to_git_config_file(),
+    )
+    if is_linked:
+        project = linked_to(project)
+    checkout = project.repository.project_root
+    notes_remote = project.repository.notes_remote_path
+    origin = project.repository.work_remote_path
+    state = CheckoutState.read(checkout=checkout)
+    heads = heads_at(remote=notes_remote, project=project)
+    origin_heads = heads_at(remote=origin, project=project)
+
+    result = replace(project, variables=start.variables(checkout=checkout)).save(
+        command=command
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert CheckoutState.read(checkout=checkout) == state
+    assert heads_at(remote=origin, project=project) == origin_heads
+    parent = project.repository.run_git(
+        "rev-parse", f"{ScratchBranch.PERSONAL_NOTES}~1", cwd=notes_remote
+    ).stdout.strip()
+    saved = heads_at(remote=notes_remote, project=project)
+    assert {**saved, ScratchBranch.PERSONAL_NOTES: parent} == heads
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_the_branch_is_created_in_a_repository_of_its_own(
+    project: ProjectWithNotesElsewhere, is_linked: bool, start: GitStart
+):
+    """
+    It holds the empty notes alone, and the checkout is left as it was.
+    """
+    name_in_git_config(project)
+    notes_remote = project.repository.notes_remote_path
+    project.repository.run_git(
+        *("push", "--quiet", str(notes_remote)),
+        f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+    )
+    if is_linked:
+        project = linked_to(project)
+    checkout = project.repository.project_root
+    state = CheckoutState.read(checkout=checkout)
+
+    result = create_branch(
+        replace(project, variables=start.variables(checkout=checkout))
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert CheckoutState.read(checkout=checkout) == state
+    assert (
+        project.repository.run_git(
+            *("ls-tree", "-r", "--name-only", ScratchBranch.PERSONAL_NOTES),
+            cwd=notes_remote,
+        ).stdout.strip()
+        == ProjectLocation.PERSONAL_NOTES_DOCUMENT.as_posix()
+    )
+
+
+def test_no_temporary_worktree_is_added_to_a_repository_only_the_environment_names(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    Git would find no repository from the worktree's own directory without it, so the
+    save is refused with nothing changed.
+    """
+    name_in_git_config(project)
+    checkout = project.repository.project_root
+    state = CheckoutState.read(checkout=checkout)
+    commits_before = project.notes_commits()
+    git_directory = checkout / ".git"
+    moved = git_directory.rename(checkout.with_name("kept-elsewhere"))
+    project.variables |= {
+        GitCheckoutVariable.DIRECTORY: str(moved),
+        GitCheckoutVariable.WORK_TREE: str(checkout),
+    }
+
+    result = project.save(command=FILE_SAVE)
+
+    moved.rename(git_directory)
+    assert result.returncode == 1
+    assert GitCheckoutVariable.DIRECTORY in result.stderr
+    assert project.notes_commits() == commits_before
+    assert CheckoutState.read(checkout=checkout) == state
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_command_git_starts_works_on_the_worktree_it_is_started_in(
+    project: ProjectWithNotesElsewhere, start: GitStart
+):
+    """
+    A hook and an alias find the worktree git was run in, and not another one of the
+    same repository.
+    """
+    name_in_git_config(project)
+    project.repository.install_git_hook(
+        hook=GitHook.PRE_COMMIT, script=DatasetLocation.SCRIPT_RUNNING_HOOK
+    )
+    linked = linked_to(project).repository
+    commit_before = linked.git.run("rev-parse", "HEAD")
+    script = (
+        linked.plugin_root
+        / PluginLocation.HOOKS.value.name
+        / PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+    arguments = {
+        GitStart.ALIAS: ("-c", f"alias.save=!{script.as_posix()}", "save"),
+        GitStart.HOOK: ("commit", "--quiet", "-m", "a commit"),
+    }
+
+    result = subprocess.run(
+        ["git", *arguments[start]],
+        cwd=linked.project_root,
+        capture_output=True,
+        encoding="utf-8",
+        env=linked.runner_environment(
+            **{ScriptRunningHookVariable.SCRIPT: script.as_posix()}
+        ),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert linked.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT) == NOTES
+    assert linked.git.checked_out_branch() == "linked"
+    committed = linked.git.run("log", "--format=%s", f"{commit_before}..HEAD")
+    assert committed == ("a commit" if start is GitStart.HOOK else "")
+
+
+# %% saves a hook of the project starts during a push
+
+
+def save_in_the_pre_push_hook(
+    project: ProjectWithNotesElsewhere, *, command: SaveCommand
+) -> dict[str, str]:
+    """
+    Name the project's notes repository, and give the project a hook that saves before
+    every push, naming what it saves wherever git starts it.
+
+    :param project: The project.
+    :param command: The save the hook starts.
+    :return: The variables the hook reads.
+    """
+    repository = project.repository
+    name_in_git_config(project)
+    repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=IDENTITY_SAVED_BEFORE.to_git_config_file(),
+    )
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.SCRIPT_RUNNING_HOOK
+    )
+    script = (
+        repository.plugin_root / PluginLocation.HOOKS.value.name / command.script_name
+    )
+    source = repository.project_root / "README.md"
+    arguments = [
+        source.as_posix() if argument == source.name else argument
+        for argument in command.arguments
+    ]
+    if command.script_name == PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT.name:
+        arguments += ["--branch", ScratchBranch.WORK]
+    return {
+        ScriptRunningHookVariable.SCRIPT: script.as_posix(),
+        ScriptRunningHookVariable.ARGUMENTS: "\n".join(arguments),
+    }
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_save_in_the_pre_push_hook_saves_once(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    The save's own push runs the hook as well, and the user's push goes through.
+    """
+    hook_variables = save_in_the_pre_push_hook(project, command=command)
+    repository = project.repository
+    notes_before = heads_at(remote=repository.notes_remote_path, project=project)
+    origin_before = heads_at(remote=repository.work_remote_path, project=project)
+    state = CheckoutState.read(checkout=repository.project_root)
+
+    result = subprocess.run(
+        ["git", "push", "--quiet", "origin", "HEAD:refs/heads/pushed"],
+        cwd=repository.project_root,
+        capture_output=True,
+        encoding="utf-8",
+        env=repository.runner_environment(**hook_variables),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert CheckoutState.read(checkout=repository.project_root) == state
+    assert heads_at(remote=repository.work_remote_path, project=project) == {
+        **origin_before,
+        "pushed": state.commit,
+    }
+    saved_on = repository.run_git(
+        *("rev-parse", f"{ScratchBranch.PERSONAL_NOTES}~1"),
+        cwd=repository.notes_remote_path,
+    ).stdout.strip()
+    assert saved_on == notes_before[ScratchBranch.PERSONAL_NOTES]
+
+
+def test_a_hook_saves_another_file_than_the_push_it_runs_in(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    Both files are saved.
+    """
+    project.variables |= save_in_the_pre_push_hook(project, command=FILE_SAVE)
+    repository = project.repository
+
+    result = project.save(command=IDENTITY_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    saved = [
+        repository.run_git(
+            "show",
+            f"{ScratchBranch.PERSONAL_NOTES}:{path.as_posix()}",
+            cwd=repository.notes_remote_path,
+        ).stdout
+        for path in (Path(".claude/personal/a-file.md"), ProjectLocation.GIT_IDENTITY)
+    ]
+    assert saved == [
+        TextFile(path=repository.project_root / "README.md").read(),
+        SCRATCH_IDENTITY.to_git_config_file(),
+    ]
+
+
+def test_the_later_version_a_hook_saves_of_a_file_is_kept(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    A notes save started during a notes push is saved too, and the push then does not
+    replace it.
+    """
+    project.variables |= save_in_the_pre_push_hook(project, command=FILE_SAVE)
+    repository = project.repository
+    repository.write(relative_path="earlier.md", content="the earlier version\n")
+
+    project.save(
+        command=replace(
+            FILE_SAVE,
+            arguments=tuple(
+                "earlier.md" if argument == "README.md" else argument
+                for argument in FILE_SAVE.arguments
+            ),
+        )
+    )
+
+    assert (
+        repository.published_file(path=Path(".claude/personal/a-file.md"))
+        == TextFile(path=repository.project_root / "README.md").read()
+    )
+
+
+def test_a_save_a_hook_left_running_is_saved_after_the_push(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    It saves what the settings hold by then, whatever the push had saved of them.
+    """
+    name_in_git_config(project)
+    repository = project.repository
+    hook_start = RecordedHookStart.install_recorder(
+        repository=repository, hook=GitHook.PRE_PUSH
+    )
+    settings_save = SaveCommand(
+        script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name
+    )
+    project.save(command=settings_save)
+    settings = '{"model": "another"}\n'
+    repository.write(
+        relative_path=ProjectLocation.LOCAL_PROJECT_SETTINGS, content=settings
+    )
+
+    result = hook_start.run_afterwards(
+        (
+            repository.plugin_root
+            / PluginLocation.HOOKS.value.name
+            / settings_save.script_name
+        ).as_posix()
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        repository.published_file(path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH)
+        == settings
+    )
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_the_push_of_a_save_runs_the_projects_pre_push_hook(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    A check a project makes before every push sees the notes too.
+    """
+    name_in_git_config(project)
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    project.repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=IDENTITY_SAVED_BEFORE.to_git_config_file(),
+    )
+    hook_start = RecordedHookStart.install_recorder(
+        repository=project.repository, hook=GitHook.PRE_PUSH
+    )
+
+    result = project.save(command=command)
+
+    assert result.returncode == 0, result.stderr
+    assert hook_start.variables_file.is_file()
