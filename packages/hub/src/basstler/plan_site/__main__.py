@@ -326,7 +326,7 @@ class SiteSection[SectionCard: ProgressCard](ABC):
         """
         The address of the site's one stylesheet, which every page links.
         """
-        return f"{self.address.hub_url}{SiteFile.STYLESHEET}"
+        return f"{self.address.hub_url}{SiteFile.STYLESHEET.as_posix()}"
 
     @abstractmethod
     def build(self, *, output: Path) -> SectionCard:
@@ -656,11 +656,11 @@ class HubSite(SiteSection[SiteSummary]):
             listed = ListedRepositoryPlans()
             prepared = [
                 self.prepare_repository(
-                    repository=Repository.parse(text=repository),
+                    repository=repository,
                     scratch=Path(scratch) / str(position),
                     listed=listed,
                 )
-                for position, repository in enumerate(self.hub.repositories)
+                for position, repository in enumerate(self.hub.listed_repositories)
             ]
             repositories = [
                 self.build_repository(site=site, output=output)
@@ -782,7 +782,7 @@ class HubSite(SiteSection[SiteSummary]):
         """
         The address of the file holding the ranking of what to work on next.
         """
-        return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS}"
+        return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS.as_posix()}"
 
     def write_recommendations(
         self, *, output: Path, policy: PriorityPolicy

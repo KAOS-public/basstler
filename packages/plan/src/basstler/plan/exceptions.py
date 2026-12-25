@@ -19,7 +19,11 @@ from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
-from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model import (
+    DependencyReferenceSyntax,
+    ManifestKey,
+    PlanDocument,
+)
 from basstler.plan.own_scale import OwnScale
 
 if TYPE_CHECKING:
@@ -87,6 +91,41 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
         return (
             "A plan is removed once every item has landed; check the notes branch "
             "before saving it again."
+        )
+
+
+@dataclass(kw_only=True)
+class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save would remove a plan with its last item although another writer
+    changed more than its items since the session read it.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CHANGED_SINCE_READ
+
+    plan_identifier: str
+    """
+    The plan being saved.
+    """
+    parts: tuple[PlanPart, ...]
+    """
+    Every part the other writer changed, in the order the plan holds them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no item of plan {self.plan_identifier!r} is left, so this save would "
+            "remove the plan, and with it what another writer changed since it was "
+            f"read: {', '.join(part.description for part in self.parts)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Read the plan again and move what must outlive it elsewhere, or add the "
+            "item it is for; saving what you then read removes the plan."
         )
 
 
@@ -390,6 +429,44 @@ class DuplicateItemId(ValidationProblem):
 
     def error_message(self) -> str:
         return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+
+
+@dataclass(kw_only=True)
+class ItemWithoutIdentifier(ValidationProblem):
+    """
+    An item has neither an id nor a branch to be identified by.
+    """
+
+    plan_identifier: Any
+    """
+    The id of the plan holding the item, as loaded.
+    """
+
+    position: int
+    """
+    The item's place in the plan's list of items, the first being 1.
+    """
+
+    title: Any
+    """
+    The item's title, as loaded.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{PlanDocument.MANIFEST} of plan {self.plan_identifier!r}: item "
+            f"{self.position} of its items, titled {self.title!r}, has neither an id "
+            f"nor a branch"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an item nothing names.
+        """
+        return (
+            "Give the item an id, name the branch its work happens on, or remove the "
+            "item."
+        )
 
 
 @dataclass(kw_only=True)

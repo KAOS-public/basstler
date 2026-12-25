@@ -14,10 +14,7 @@ from basstler.github.pull_request_state import (
     LiveState,
     PullRequestRecord,
 )
-from basstler.github.repository import (
-    PullRequestReference,
-    Repository,
-)
+from basstler.github.repository import Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -111,14 +108,11 @@ class ItemClassifier(HasPublishedPlanPages):
         """
         if item.live_state is LiveState.MERGED:
             item.status = ItemStatus.DONE
-        item.pull_request_record = self._pull_request_record_of(item=item)
-        if item.pull_request_number is not None:
-            item.pull_request_reference = PullRequestReference(
-                repository=self.plan.repository_of(item=item),
-                number=item.pull_request_number,
-            )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
+            item.pull_request_record.is_listed_upstream = self._is_listed_upstream(
+                item=item
+            )
         item.drift_description = (
             None
             if self.plan.handover_record is not None
@@ -138,6 +132,18 @@ class ItemClassifier(HasPublishedPlanPages):
             and self.plan.set_aside_of(item=item) is None
         )
 
+    def _is_listed_upstream(self, *, item: Item) -> bool | None:
+        """
+        :return: :attr:`PullRequestRecord.is_listed_upstream` of the item's pull
+            request.
+        """
+        repository = self.plan.repository_of(item=item)
+        if repository in self.live_pull_requests.forks_with_unread_upstream:
+            return None
+        return item.branch in self.live_pull_requests.upstream_pull_requests.get(
+            repository, {}
+        )
+
     def _promotion_for(self, *, item: Item) -> PromotionButton | None:
         """
         :return: The button promoting the item's open pull request to the upstream of
@@ -146,16 +152,14 @@ class ItemClassifier(HasPublishedPlanPages):
         """
         if self.plan.handover_record is not None:
             return None
-        lineage = self.live_pull_requests.fork_lineages.get(
-            self.plan.repository_of(item=item).full_name
-        )
+        fork = self.plan.repository_of(item=item)
+        lineage = self.live_pull_requests.fork_lineages.get(fork)
         record = item.pull_request_record
         if lineage is None or record is None or not item.has_open_pull_request:
             return None
         blockers = self._readiness_of(
             item=item, record=record, lineage=lineage
         ).blockers
-        fork = self.plan.repository_of(item=item)
         link = PromotionLink.from_target(
             target=PromotionTarget(
                 upstream_base=Branch(
@@ -182,21 +186,17 @@ class ItemClassifier(HasPublishedPlanPages):
         self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
     ) -> PromotionReadiness:
         """
-        :return: What decides whether the item's pull request may be promoted; an open
-            upstream pull request is found from its description's link or from the
-            upstream's own listing.
+        :return: What decides whether the item's pull request may be promoted.
         """
-        upstream_pull_requests = self.live_pull_requests.upstream_pull_requests.get(
-            self.plan.repository_of(item=item).full_name, {}
-        )
         return PromotionReadiness(
             status=BranchStatus.derive(
                 draft=record.draft,
                 merged=record.was_merged,
-                in_review=record.upstream_link is not None
-                or item.branch in upstream_pull_requests,
+                in_review=record.is_under_review_upstream is True,
             ),
-            parent_landed=self._base_has_landed(record=record, lineage=lineage),
+            parent_landed=self._base_has_landed(
+                item=item, record=record, lineage=lineage
+            ),
             withheld=record.conflicts_with_base(
                 needs_resolution_label=self.needs_resolution_label
             ),
@@ -204,50 +204,40 @@ class ItemClassifier(HasPublishedPlanPages):
         )
 
     def _base_has_landed(
-        self, *, record: PullRequestRecord, lineage: ForkLineage
+        self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
     ) -> bool:
         """
-        :return: Whether the branch a pull request is stacked on is a default branch, or
-            the branch of a plan item that has merged.
+        :return: Whether the branch the item's pull request is stacked on is a default
+            branch, or the branch of a plan item that has merged in the same repository
+            or in the upstream it contributes to.
         """
+        repositories = (self.plan.repository_of(item=item), lineage.upstream_repository)
         return record.base in (
             lineage.fork_default_branch,
             lineage.upstream_default_branch,
         ) or any(
-            candidate.branch == record.base and candidate.live_state is LiveState.MERGED
+            candidate.branch == record.base
+            and candidate.live_state is LiveState.MERGED
+            and self.plan.repository_of(item=candidate) in repositories
             for candidate in self.plan.items
         )
-
-    def _pull_request_record_of(self, *, item: Item) -> PullRequestRecord | None:
-        """
-        One item's live pull request, or ``None`` if it has none or GitHub returned
-        none.
-        """
-        if item.pull_request_number is None:
-            return None
-        repository_pull_requests = (
-            self.live_pull_requests.pull_requests_by_repository.get(
-                self.plan.repository_of(item=item).full_name, {}
-            )
-        )
-        return repository_pull_requests.get(str(item.pull_request_number))
 
     def _action_for(self, *, item: Item) -> PlanItemAction | None:
         """
         One item's action button: none for an item of a plan handed over, whose receiver
-        acts on it, for a done item, or for a not-started item until its dependencies
-        are ready to build on.
+        acts on it, for a done item, or for an unblocked not-started item until its
+        dependencies are ready to build on.
         """
         if self.plan.handover_record is not None:
             return None
         match item.status:
             case ItemStatus.DONE:
                 return None
-            case ItemStatus.NOT_STARTED:
+            case ItemStatus.NOT_STARTED if not item.is_blocked:
                 if not self.dependencies.dependencies_are_ready(item=item):
                     return None
                 return self._start_action_for(item=item)
-            case ItemStatus.BLOCKED:
+            case ItemStatus.NOT_STARTED | ItemStatus.BLOCKED:
                 label = ResolveLabel.RESOLVE
             case ItemStatus.IN_PROGRESS:
                 label = ResolveLabel.RESUME
@@ -320,6 +310,11 @@ class ItemClassifier(HasPublishedPlanPages):
                 return f"pull request #{item.pull_request_number} not found on GitHub"
             case ((LiveState.OPEN_DRAFT | LiveState.OPEN_READY), ItemStatus.DONE):
                 return f"marked done, but pull request #{item.pull_request_number} is still open"
+            case (
+                (LiveState.OPEN_DRAFT | LiveState.OPEN_READY),
+                ItemStatus.NOT_STARTED,
+            ):
+                return f"marked not started, but pull request #{item.pull_request_number} is open"
             case LiveState.CLOSED_UNMERGED, (
                 ItemStatus.IN_PROGRESS | ItemStatus.BLOCKED
             ):

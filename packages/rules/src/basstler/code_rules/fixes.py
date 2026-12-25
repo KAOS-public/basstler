@@ -5,6 +5,7 @@ them to a module.
 
 from __future__ import annotations
 
+import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -30,6 +31,9 @@ from basstler.code_modification.syntax import CallSyntax
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError
+from basstler.code_rules.source_project import SourceProject
+from basstler.locations import PackageLocation, WorkspaceLocation
+from basstler.python_module import PythonModule
 
 # %% behaviour
 
@@ -207,26 +211,71 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         """
         return True
 
+    def fix_applies(self, *, specification: SpecificationType, path: Path) -> bool:
+        """
+        :param specification: A place in *path* that breaks the rule.
+        :param path: A Python source file.
+        :return: Whether the project holding the file can import what the fix needs.
+        """
+        needs_basstler = any(
+            PythonModule.from_dotted_name(
+                dotted_name=inspect.getmodule(imported).__name__
+            ).is_within(
+                root=PythonModule.from_dotted_name(
+                    dotted_name=PackageLocation.DIRECTORY.name
+                )
+            )
+            for imported in self.fix.required_imports(specification=specification)
+        )
+        if not needs_basstler:
+            return True
+        project = SourceProject.from_source_file(path=path)
+        return project is not None and project.depends_on_basstler
+
+    def fix_outcome(self, *, specification: SpecificationType, path: Path) -> str:
+        """
+        :param specification: A place in *path* that breaks the rule.
+        :param path: A Python source file.
+        :return: What the fix does with the place, as one clause.
+        """
+        if self.fix_applies(specification=specification, path=path):
+            return f"`{CodeRulesCommand.FIX.invocation}` fixes it"
+        return (
+            "the replacement needs basstler, and no [project] dependencies in a "
+            f"{WorkspaceLocation.METADATA.as_posix()} of this project name it without a "
+            f"condition, so `{CodeRulesCommand.FIX.invocation}` leaves it"
+        )
+
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
-        if not self.checks(path=path):
+        source_file = EditablePythonSourceFile(path=path)
+        if not self.checks(path=path) or not self.may_be_broken_in(
+            source_file=source_file
+        ):
             return
-        module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
-        for specification in self.specifications_of_module(module=module):
-            yield CodeRuleViolation(
+        module = PositionedModule(module=source_file.parse())
+        fixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=specification.location.start.line,
                 last_line=specification.location.end.line,
-                description=f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
-                "fixes it",
+                description=f"{self.violation_description}; "
+                f"{self.fix_outcome(specification=specification, path=path)}",
             )
-        for place in self.unfixable_places(module=module):
-            yield CodeRuleViolation(
+            for specification in self.specifications_of_module(module=module)
+        ]
+        unfixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=place.location.start.line,
                 last_line=place.location.end.line,
                 description=f"{self.violation_description}; {place.reason}, so "
                 f"`{CodeRulesCommand.FIX.invocation}` leaves it",
             )
+            for place in self.unfixable_places(module=module)
+        ]
+        yield from sorted(
+            [*fixable, *unfixable], key=lambda violation: violation.first_line
+        )
 
 
 # %% fixing a module
@@ -261,6 +310,24 @@ class FixablePlace:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ModuleFix:
+    """
+    How far the fixes of a set of checkers got with a module.
+    """
+
+    applied: AppliedAction[libcst.Module]
+    """
+    The module once fixed, and the action restoring it exactly.
+    """
+
+    unsettled_lines: tuple[int, ...] = ()
+    """
+    The first line of each place still breaking a rule after a round of fixes that left
+    no fewer of them, counting from one; none if every place is fixed.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SourceFixer:
     """
     Applies the fixes of a set of checkers to a module until no checker reports
@@ -282,11 +349,23 @@ class SourceFixer:
         :raises FixDoesNotConvergeError: If a round of fixes leaves at least as many
             places breaking a rule as there were before it.
         """
+        module_fix = self.attempt_module(source_file=source_file)
+        if module_fix.unsettled_lines:
+            raise FixDoesNotConvergeError(lines=module_fix.unsettled_lines)
+        return module_fix.applied
+
+    def attempt_module(self, *, source_file: EditablePythonSourceFile) -> ModuleFix:
+        """
+        :param source_file: The module to fix, which is left as it is.
+        :return: The module with every place the checkers report fixed, or as far as the
+            fixes got before a round of them left no fewer places.
+        """
+        unsettled_lines: tuple[int, ...] = ()
         inverses: list[Action[libcst.Module]] = []
         imports: list[type | ModuleType] = []
         module = source_file.parse()
         places = self.places(module=module, path=source_file.path)
-        while places:
+        while places and not unsettled_lines:
             imports.extend(
                 imported
                 for place in places
@@ -299,25 +378,26 @@ class SourceFixer:
             inverses.append(applied.inverse)
             remaining = self.places(module=module, path=source_file.path)
             if len(remaining) >= len(places):
-                raise FixDoesNotConvergeError(
-                    lines=tuple(
-                        place.specification.location.start.line for place in remaining
-                    )
+                unsettled_lines = tuple(
+                    place.specification.location.start.line for place in remaining
                 )
             places = remaining
         for imported in dict.fromkeys(imports):
             applied = ImportInsertion(imported=imported).apply(target=module)
             module = applied.result
             inverses.append(applied.inverse)
-        return AppliedAction(
-            result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+        return ModuleFix(
+            applied=AppliedAction(
+                result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+            ),
+            unsettled_lines=unsettled_lines,
         )
 
     def places(self, *, module: libcst.Module, path: Path) -> list[FixablePlace]:
         """
         :param path: The file *module* was parsed from.
         :return: Every place in *module* that one of :attr:`checkers` that checks *path*
-            reports.
+            reports and its fix applies to.
         """
         positioned = PositionedModule(module=module)
         return [
@@ -325,6 +405,7 @@ class SourceFixer:
             for checker in self.checkers
             if checker.checks(path=path)
             for specification in checker.specifications_of_module(module=positioned)
+            if checker.fix_applies(specification=specification, path=path)
         ]
 
     @staticmethod

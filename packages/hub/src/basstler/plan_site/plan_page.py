@@ -179,6 +179,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             drift_items=self.plan.drifted_items,
             ready_to_start=next_steps.ready_to_start,
             blocker_maybe_cleared=next_steps.blocker_maybe_cleared,
+            held_by_blocker=next_steps.held_by_blocker,
             ready_to_review=next_steps.ready_to_review,
             roadmap_html=render_markdown_to_html(self.roadmap_text),
             repository_rules=self.repository_rules.rules,

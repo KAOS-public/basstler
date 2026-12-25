@@ -14,7 +14,7 @@ from pydantic import ConfigDict, Field, model_validator
 
 from basstler.class_property import classproperty
 from basstler.github.graphql import GraphQLConnection
-from basstler.github.states import PullRequestState, ReviewState
+from basstler.github.states import PullRequestState, ReviewCommentState, ReviewState
 from basstler.json_model import RenamedKeys, ValidatedJSONModel
 
 # %% the report's thread markers
@@ -119,6 +119,11 @@ class ThreadComment(
     A review comment, as GraphQL lists it in its thread.
     """
 
+    state: ReviewCommentState = ReviewCommentState.SUBMITTED
+    """
+    Whether the comment is submitted, which one read or saved without a state is.
+    """
+
 
 class ReviewThreadState(ValidatedJSONModel):
     """
@@ -162,6 +167,15 @@ class ReviewThread(ReviewThreadState):
     """
 
     @property
+    def submitted_comments(self) -> list[ThreadComment]:
+        """:return: The comments everyone can read, oldest first."""
+        return [
+            comment
+            for comment in self.comments
+            if comment.state is ReviewCommentState.SUBMITTED
+        ]
+
+    @property
     def location(self) -> str:
         """:return: The thread's ``path:line``, or just its path when it is outdated."""
         if self.line is None:
@@ -181,7 +195,7 @@ class ReviewThread(ReviewThreadState):
 
 class Review(ValidatedJSONModel):
     """
-    A submitted review, separate from the threads it may have opened.
+    A review, separate from the threads it may have opened.
     """
 
     author: Author
@@ -199,10 +213,18 @@ class Review(ValidatedJSONModel):
     The review's summary text, which is often empty.
     """
 
-    submitted_at: Annotated[str, Field(alias="submittedAt")]
+    submitted_at: Annotated[str | None, Field(alias="submittedAt")]
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, as an ISO 8601 timestamp, ``None`` while it is not.
     """
+
+    @property
+    def is_submitted(self) -> bool:
+        """
+        Whether everyone can read the review, which GitHub lists to its author alone
+        until then.
+        """
+        return self.state is not ReviewState.PENDING
 
     @property
     def says_something(self) -> bool:
@@ -252,7 +274,7 @@ class PageInfo(ValidatedJSONModel):
 
 class ReviewPage(ValidatedJSONModel):
     """
-    One page of submitted reviews, with where it stands in the whole list.
+    One page of reviews, with where it stands in the whole list.
     """
 
     reviews: Annotated[list[Review], Field(alias="nodes")]

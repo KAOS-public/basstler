@@ -85,7 +85,7 @@ class LiveState(StrEnum):
         cls,
         *,
         pull_request_number: int | None,
-        repository: str,
+        repository: Repository,
         live_pull_requests: LivePullRequests,
     ) -> LiveState:
         """
@@ -94,16 +94,14 @@ class LiveState(StrEnum):
 
         :param pull_request_number: The item's tracked pull request number, or ``None``
             if it has no pull request yet.
-        :param repository: The ``"owner/repo"`` to look the pull request up under.
+        :param repository: The repository to look the pull request up in.
         :param live_pull_requests: What was read of every repository referenced by the
             plan's items.
         :return: The classified state.
         """
         if pull_request_number is None:
             return LiveState.NO_PULL_REQUEST
-        read_failure = live_pull_requests.read_failures.get(
-            Repository.parse(text=repository)
-        )
+        read_failure = live_pull_requests.read_failures.get(repository)
         if isinstance(read_failure, GitHubRateLimitReached):
             return LiveState.NOT_CHECKED
         if read_failure is not None:
@@ -161,6 +159,12 @@ class PullRequestRecord:
     description, ``None`` while none is linked.
     """
 
+    is_listed_upstream: bool | None = False
+    """
+    Whether the upstream lists an open pull request opened from the pull request's
+    branch, ``None`` for one in a fork whose upstream was not read.
+    """
+
     head_commit: str | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was
@@ -170,6 +174,12 @@ class PullRequestRecord:
     assignees: list[str] = field(default_factory=list)
     """
     The logins of the accounts the pull request is assigned to.
+    """
+
+    head_repository: Repository | None = None
+    """
+    The repository the pull request's own branch lives in, ``None`` when it is deleted
+    or the source it was read from does not say.
     """
 
     base: str | None = None
@@ -216,8 +226,8 @@ class PullRequestRecord:
 
     unresolved_review_thread_count: int | None = None
     """
-    How many of the pull request's review threads are not resolved, ``None`` while they
-    were not read.
+    How many of the pull request's review threads are known not to be resolved, ``None``
+    while it is unknown whether any is.
     """
 
     requested_reviewers: list[GitHubAccount] | None = None
@@ -309,6 +319,7 @@ class PullRequestRecord:
             ),
             changed_line_count=None if None in changed_lines else sum(changed_lines),
             head_commit=PullRequestHead.commit_in(record=api_record),
+            head_repository=PullRequestHead.repository_in(record=api_record),
             assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
             or [],
             requested_reviewers=(
@@ -376,6 +387,15 @@ class PullRequestRecord:
         return self.mergeable_state is MergeableState.DIRTY
 
     @property
+    def is_under_review_upstream(self) -> bool | None:
+        """
+        Whether the pull request lands through an upstream one last seen open, by its
+        link or by the upstream's own listing; ``None`` without a link while the
+        upstream was not read.
+        """
+        return self.upstream_link is not None or self.is_listed_upstream
+
+    @property
     def is_open(self) -> bool:
         """
         Whether the pull request is open, as a draft or out of draft.
@@ -410,39 +430,41 @@ class PullRequestRecord:
         :raises MalformedPullRequestDataError: If the data is not keyed by repository
             then by number, or any entry can't be parsed into a
             :class:`PullRequestRecord`.
-        :return: The same structure, with each leaf mapping parsed into a
-            :class:`PullRequestRecord`.
+        :return: The records by repository, then by number, those of a repository named
+            in two letter cases together.
         """
         pull_requests_by_repository: PullRequestsByRepository = {}
-        for repository, pull_requests in raw_pull_request_data.items():
-            if not Repository.is_full_name(text=repository) or not isinstance(
+        for repository_name, pull_requests in raw_pull_request_data.items():
+            if not Repository.is_full_name(text=repository_name) or not isinstance(
                 pull_requests, dict
             ):
                 raise MalformedPullRequestDataError(
-                    repository=repository, entry=pull_requests
+                    repository=repository_name, entry=pull_requests
                 )
-            pull_requests_by_repository[repository] = {}
+            records = pull_requests_by_repository.setdefault(
+                Repository.parse(text=repository_name), {}
+            )
             for pull_request_number, record in pull_requests.items():
                 if not isinstance(record, dict):
                     raise MalformedPullRequestDataError(
-                        repository=repository,
+                        repository=repository_name,
                         pull_request_number=pull_request_number,
                         entry=record,
                     )
                 try:
-                    pull_requests_by_repository[repository][pull_request_number] = (
-                        PullRequestRecord.from_mapping(data=record)
+                    records[pull_request_number] = PullRequestRecord.from_mapping(
+                        data=record
                     )
                 except (KeyError, ValueError) as error:
                     raise MalformedPullRequestDataError(
-                        repository=repository,
+                        repository=repository_name,
                         pull_request_number=pull_request_number,
                         entry=record,
                     ) from error
         return pull_requests_by_repository
 
 
-PullRequestsByRepository = dict[str, dict[str, PullRequestRecord]]
+PullRequestsByRepository = dict[Repository, dict[str, PullRequestRecord]]
 
 
 # %% what was read of a plan's repositories
@@ -488,13 +510,21 @@ class LivePullRequests:
     repository whose pull requests were not read.
     """
 
-    fork_lineages: dict[str, ForkLineage] = field(default_factory=dict)
+    fork_lineages: dict[Repository, ForkLineage] = field(default_factory=dict)
     """
-    The upstream of each readable repository that is a fork, by ``"owner/repo"``.
+    The upstream of each readable repository that is a fork.
     """
 
-    upstream_pull_requests: dict[str, dict[str, int]] = field(default_factory=dict)
+    upstream_pull_requests: dict[Repository, dict[str, int]] = field(
+        default_factory=dict
+    )
     """
-    The number of the open upstream pull request opened from each branch, by the
-    ``"owner/repo"`` of the fork the branch is in.
+    The number of the open upstream pull request opened from each branch, by the fork
+    the branch is in; empty for each of :attr:`forks_with_unread_upstream`.
+    """
+
+    forks_with_unread_upstream: set[Repository] = field(default_factory=set)
+    """
+    Each fork whose upstream's pull requests were not read, so an open one may be
+    missing from :attr:`upstream_pull_requests`.
     """

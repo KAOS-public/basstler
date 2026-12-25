@@ -5,10 +5,12 @@ GraphQL API returns them, and the snapshot a report is rendered from.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Annotated, Literal
+from krrood.patterns.called_positionally import called_positionally
 
-from pydantic import AliasPath, Field
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
+
+from pydantic import AliasPath, Field, model_validator
 
 from basstler.github.repository import PullRequestReference
 from basstler.github.wire_form import PullRequestNumber
@@ -22,7 +24,12 @@ from basstler.github.review_models import (
     ReviewThreadPage,
     ReviewThreadState,
 )
-from basstler.github.states import CheckOutcome, CombinedCheckState, ConclusionOutcome
+from basstler.github.states import (
+    CheckOutcome,
+    CombinedCheckState,
+    ConclusionOutcome,
+    ReviewCommentState,
+)
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
@@ -162,16 +169,64 @@ class CheckStatus(ValidatedJSONModel):
             if result.outcome.combined_state is not CombinedCheckState.SUCCESS
         ]
 
+    @property
+    def tested_nothing(self) -> bool:
+        """
+        :return: Whether every check was skipped or neutral, which GitHub counts as
+            success although none passed.
+        """
+        return all(
+            result.outcome in {CheckOutcome.NEUTRAL, CheckOutcome.SKIPPED}
+            for result in self.results
+        )
+
+    @property
+    def tested_state(self) -> CombinedCheckState:
+        """
+        :return: :attr:`state`, or that the commit is untested where
+            :attr:`tested_nothing`.
+        """
+        return CombinedCheckState.NOT_REPORTED if self.tested_nothing else self.state
+
 
 class GraphQLCheckStatus(CheckStatus):
     """
-    The checks of a commit, as GitHub's GraphQL API rolls them up.
+    One page of a commit's checks, as GitHub's GraphQL API rolls them up.
     """
 
     results: Annotated[GraphQLConnection[GraphQLCheck], Field(alias="contexts")]
     """
-    Every check, in the order GitHub returned them.
+    The checks on this page, in the order GitHub returned them.
     """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page of checks follows, and the cursor to request it with.
+    """
+
+    @called_positionally
+    @model_validator(mode="before")
+    @classmethod
+    def read_page_info(cls, data: Any) -> Any:
+        """
+        :param data: The rolled-up checks, whose page info GitHub nests in the list.
+        :return: The checks, with the page info beside the list.
+        """
+        return {**data, "pageInfo": data["contexts"].get("pageInfo")}
+
+    @classmethod
+    def over_pages(cls, *, pages: list[GraphQLCheckStatus]) -> CheckStatus | None:
+        """
+        :param pages: Every page of the checks, first page first.
+        :return: All their checks under the verdict read last, or ``None`` when nothing
+            has reported.
+        """
+        if not pages:
+            return None
+        return CheckStatus(
+            state=pages[-1].state,
+            results=[result for page in pages for result in page.results],
+        )
 
 
 class Commit(ValidatedJSONModel):
@@ -220,7 +275,7 @@ class PullRequest(ValidatedJSONModel):
 
     reviews: ReviewPage
     """
-    The page of submitted reviews this response carried.
+    The page of reviews this response carried.
     """
 
     review_threads: Annotated[ReviewThreadPage, Field(alias="reviewThreads")]
@@ -229,9 +284,9 @@ class PullRequest(ValidatedJSONModel):
     """
 
     @property
-    def checks(self) -> CheckStatus | None:
+    def checks(self) -> GraphQLCheckStatus | None:
         """
-        The checks reported against the head commit.
+        The page of checks reported against the head commit.
 
         GitHub hangs the combined checks off the commit rather than the pull request.
 
@@ -241,9 +296,35 @@ class PullRequest(ValidatedJSONModel):
             return None
         return self.commits[-1].commit.checks
 
+    @property
+    def check_page_info(self) -> PageInfo:
+        """
+        Where the page of checks stands, which is the end when nothing has reported.
+        """
+        if self.checks is None:
+            return PageInfo(has_next_page=False, end_cursor=None)
+        return self.checks.page_info
+
 
 @dataclass(frozen=True, kw_only=True)
-class UpstreamPullRequestSnapshot:
+class ReviewDiscussion:
+    """
+    What the reviewers of one pull request said that everyone can read.
+    """
+
+    reviews: list[Review]
+    """
+    Every submitted review, oldest first.
+    """
+
+    threads: list[ReviewThread]
+    """
+    Every review thread, in the order GitHub returned them.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UpstreamPullRequestSnapshot(ReviewDiscussion):
     """
     Everything read from one upstream pull request in a single run.
     """
@@ -256,16 +337,6 @@ class UpstreamPullRequestSnapshot:
     title: str
     """
     The pull request's title.
-    """
-
-    reviews: list[Review]
-    """
-    Every submitted review, oldest first.
-    """
-
-    threads: list[ReviewThread]
-    """
-    Every review thread, in the order GitHub returned them.
     """
 
     checks: CheckStatus | None
@@ -346,6 +417,56 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
 # %% the review threads of every open pull request
 
 
+class ListedReviewThread(ReviewThreadState):
+    """
+    A review thread, with the state of its first comment as all that is read of them.
+    """
+
+    first_comment_state: Annotated[
+        ReviewCommentState,
+        Field(validation_alias=AliasPath("comments", "nodes", 0, "state")),
+    ] = ReviewCommentState.SUBMITTED
+    """
+    Whether the comment that opened the thread is submitted, and so the thread itself.
+    """
+
+    @property
+    def is_unresolved(self) -> bool:
+        """:return: Whether everyone can read the thread and it is not resolved."""
+        return (
+            self.first_comment_state is ReviewCommentState.SUBMITTED
+            and not self.is_resolved
+        )
+
+
+class ReviewThreadStatePage(ValidatedJSONModel):
+    """
+    The first page of a pull request's review threads, each read only for whether it is
+    submitted and resolved.
+    """
+
+    threads: Annotated[list[ListedReviewThread], Field(alias="nodes")]
+    """
+    The threads on the page.
+    """
+
+    has_next_page: Annotated[
+        bool, Field(validation_alias=AliasPath("pageInfo", "hasNextPage"))
+    ] = False
+    """
+    Whether the pull request has more threads than these.
+    """
+
+    @property
+    def unresolved_count(self) -> int | None:
+        """
+        How many of :attr:`threads` are not resolved, ``None`` when none is but more
+        threads follow, any of which may be unresolved.
+        """
+        count = sum(thread.is_unresolved for thread in self.threads)
+        return None if count == 0 and self.has_next_page else count
+
+
 class PullRequestReviewState(ValidatedJSONModel):
     """
     How far one open pull request's review is: how many reviews it has, and its review
@@ -359,11 +480,9 @@ class PullRequestReviewState(ValidatedJSONModel):
     The pull request, on the repository it was read from.
     """
 
-    threads: Annotated[
-        GraphQLConnection[ReviewThreadState], Field(alias="reviewThreads")
-    ]
+    thread_page: Annotated[ReviewThreadStatePage, Field(alias="reviewThreads")]
     """
-    Its review threads, as many as one page of them holds.
+    The first page of its review threads.
     """
 
     review_count: Annotated[
@@ -372,13 +491,6 @@ class PullRequestReviewState(ValidatedJSONModel):
     """
     How many reviews were submitted on it.
     """
-
-    @property
-    def unresolved_count(self) -> int:
-        """
-        How many of :attr:`threads` are not resolved.
-        """
-        return sum(not thread.is_resolved for thread in self.threads)
 
 
 class OpenPullRequestThreadsPage(ValidatedJSONModel):

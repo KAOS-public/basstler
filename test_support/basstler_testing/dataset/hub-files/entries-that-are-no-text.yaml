@@ -1,0 +1,7 @@
+site_url: https://an-owner.github.io/a-board/
+registry: owner/notes
+repositories:
+  - 42
+  -
+  - oops:
+  - an-owner/a-repo

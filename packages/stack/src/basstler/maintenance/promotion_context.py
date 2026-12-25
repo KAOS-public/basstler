@@ -191,6 +191,7 @@ class PromotionContextReader:
         tip = self.stack.configuration.reference_on_fork(name=branch.name)
         subjects = self.git.run(
             "log",
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.NO_MERGES,
             GitOption.REVERSE,
             GitOption.SUBJECT_FORMAT,

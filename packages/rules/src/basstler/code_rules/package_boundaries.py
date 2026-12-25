@@ -5,29 +5,26 @@ third-party library it does not require.
 
 from __future__ import annotations
 
+import ast
 import importlib.metadata
 import re
 import sys
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 from types import TracebackType
 
-import libcst
-from libcst.helpers import get_full_name_for_node
-
 from basstler.class_property import classproperty
-from basstler.code_modification.patterns import Occurrence
-from basstler.code_modification.positions import PositionedModule
-from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
+from basstler.python_source_file import PythonSourceFile
 from basstler.package_map import REQUIREMENT_NAME, Workspace
 from basstler.regular_expression import (
     Anchor,
@@ -53,9 +50,19 @@ class HasImportedModule:
 
 
 @dataclass(frozen=True, kw_only=True)
-class ImportStatement(Occurrence):
+class ImportStatement:
     """
     An absolute import statement, for one imported module.
+    """
+
+    first_line: int
+    """
+    The line the statement starts on, counted from one.
+    """
+
+    last_line: int
+    """
+    The line the statement ends on, counted from one.
     """
 
     module: PythonModule
@@ -83,49 +90,42 @@ class FileImports:
     @cached_property
     def statements(self) -> tuple[ImportStatement, ...]:
         """
-        Each absolute import of the file, one per imported module.
+        Each absolute import of the file, one per imported module, in the order written.
         """
-        return tuple(self.read_statements())
+        return tuple(
+            sorted(self.read_statements(), key=lambda statement: statement.first_line)
+        )
 
     def read_statements(self) -> Iterator[ImportStatement]:
         """
         :return: Each absolute import of the file, one per imported module.
         """
-        module = PositionedModule(
-            module=EditablePythonSourceFile(path=self.path).parse()
-        )
-        for statement, location in module.positions.items():
-            if isinstance(statement, libcst.Import):
-                for alias in statement.names:
-                    yield ImportStatement(
-                        node=statement,
-                        location=location,
-                        module=self.spelled_module(name=alias.name),
-                        names=(),
-                    )
-            if isinstance(statement, libcst.ImportFrom) and not statement.relative:
-                names = (
-                    ["*"]
-                    if isinstance(statement.names, libcst.ImportStar)
-                    else [
-                        str(self.spelled_module(name=alias.name))
-                        for alias in statement.names
-                    ]
-                )
-                yield ImportStatement(
-                    node=statement,
-                    location=location,
-                    module=self.spelled_module(name=statement.module),
-                    names=tuple(names),
+        for node in ast.walk(PythonSourceFile(path=self.path).syntax_tree()):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    yield self.statement_at(node=node, module_name=alias.name, names=())
+            if isinstance(node, ast.ImportFrom) and node.level == 0:
+                yield self.statement_at(
+                    node=node,
+                    module_name=node.module,
+                    names=tuple(alias.name for alias in node.names),
                 )
 
     @staticmethod
-    def spelled_module(*, name: libcst.Attribute | libcst.Name | None) -> PythonModule:
+    def statement_at(
+        *, node: ast.Import | ast.ImportFrom, module_name: str, names: tuple[str, ...]
+    ) -> ImportStatement:
         """
-        :return: The module *name* spells; the module without parts where there is none.
+        :param node: The statement in the file's syntax tree.
+        :param module_name: The module it imports, or reads *names* from.
+        :param names: The names it takes from that module.
+        :return: The statement, for that module.
         """
-        return PythonModule.from_dotted_name(
-            dotted_name=get_full_name_for_node(name) or "" if name is not None else ""
+        return ImportStatement(
+            first_line=node.lineno,
+            last_line=node.end_lineno,
+            module=PythonModule.from_dotted_name(dotted_name=module_name),
+            names=names,
         )
 
 
@@ -415,8 +415,8 @@ class PackageBoundaryChecker(CodeRuleChecker):
             )
             yield CodeRuleViolation(
                 path=path,
-                first_line=crossing.statement.location.start.line,
-                last_line=crossing.statement.location.end.line,
+                first_line=crossing.statement.first_line,
+                last_line=crossing.statement.last_line,
                 description=f"{importing.distribution} imports {crossing.imported_module.absolute} "
                 f"from {imported.distribution}, which its pyproject.toml does not list; "
                 "move the code or the import",
@@ -424,8 +424,8 @@ class PackageBoundaryChecker(CodeRuleChecker):
         for statement in self.library_crossings(imports=imports):
             yield CodeRuleViolation(
                 path=path,
-                first_line=statement.location.start.line,
-                last_line=statement.location.end.line,
+                first_line=statement.first_line,
+                last_line=statement.last_line,
                 description=f"{importing.distribution} imports {statement.module.top_level_package}"
                 ", which neither its pyproject.toml nor a distribution it lists "
                 "requires; require it there or move the import",
@@ -514,7 +514,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
         )
         if directory is None:
             return None
-        return EditablePythonSourceFile(path=source).module_below(
+        return PythonSourceFile(path=source).module_below(
             directory=directory, package=self.namespace_root
         )
 
@@ -642,14 +642,17 @@ class PackageAtCommit:
             its distributions declare there; none when it holds no distributions.
         """
         self.directory = Path(tempfile.mkdtemp())
-        self.git.run(
-            "worktree",
-            "add",
-            GitOption.DETACH,
-            GitOption.QUIET,
-            str(self.directory),
-            self.commit,
-        )
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.push(self)
+            self.git.run(
+                "worktree",
+                "add",
+                GitOption.DETACH,
+                GitOption.QUIET,
+                self.directory.as_posix(),
+                self.commit,
+            )
+            removal_unless_added.pop_all()
         workspace = Workspace(
             root=self.directory
             / self.workspace_root.resolve().relative_to(

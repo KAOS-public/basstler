@@ -315,10 +315,7 @@ class RepositorySelection:
             )
             listed = [
                 *discovery.repositories(),
-                *(
-                    Repository.parse(text=name)
-                    for name in (registry_hub.repositories if registry_hub else [])
-                ),
+                *(registry_hub.listed_repositories if registry_hub else ()),
             ]
         return PlanHub(
             registry=str(self.registry) if self.registry is not None else None,

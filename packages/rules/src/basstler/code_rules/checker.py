@@ -15,6 +15,7 @@ from pathlib import Path
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import WorkspaceLocation
+from basstler.python_source_file import PythonSourceFile
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -97,6 +98,37 @@ class CodeRuleChecker(ABC):
         The kind of file the checker reads.
         """
         return CheckedFile.PYTHON_SOURCE
+
+    @classproperty
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        Texts one of which every file that breaks the rule holds, in its source or in
+        what one of its strings evaluates to; empty where no text tells.
+        """
+        return ()
+
+    def may_be_broken_in(self, *, source_file: PythonSourceFile) -> bool:
+        """
+        :param source_file: A Python source file.
+        :return: Whether the file can break the rule, as :attr:`required_texts` tells.
+        :raises SyntaxError: If the file is not valid Python and its source holds none
+            of the texts.
+        """
+        return (
+            not self.required_texts
+            or self.holds_required_text(written=source_file.read())
+            or any(
+                self.holds_required_text(written=string)
+                for string in source_file.evaluated_strings()
+            )
+        )
+
+    def holds_required_text(self, *, written: str) -> bool:
+        """
+        :param written: The source of a file, or the text of one of its strings.
+        :return: Whether it holds one of the :attr:`required_texts`.
+        """
+        return any(text in written for text in self.required_texts)
 
     @abstractmethod
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
@@ -203,11 +235,18 @@ class StagedLines:
             are in, with moves detected so a moved file keeps its committed lines.
         """
         diff = self.git.run(
+            GitOption.CONFIGURATION,
+            "core.quotePath=false",
             "diff",
             GitOption.STAGED,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
+            GitOption.NO_JOINED_HUNKS,
             GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            GitOption.NO_TEXT_CONVERSION,
+            GitOption.SOURCE_PREFIX.join_value(value="a/"),
+            GitOption.DESTINATION_PREFIX.join_value(value="b/"),
             GitOption.RELATIVE,
         )
         lines_by_file: dict[Path, set[int]] = {}

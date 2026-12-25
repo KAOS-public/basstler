@@ -52,6 +52,9 @@ siteRecheckWhenShown(siteRecountProgress);
 {# What a chip held back by a draft pull request carries for the page's script to re-check it. #}
 {% macro draft_recheck_attributes(chip) %}{% if chip.draft_pull_request %} {{ vocabulary.draft_recheck_attribute.PULL_REQUEST }}="{{ chip.draft_pull_request.api_url }}" {{ vocabulary.draft_recheck_attribute.READY_TITLE }}="{{ chip.tooltip }}"{% endif %}{% endmacro %}
 
+{# What holds a blocked item, in its blockers' words. #}
+{% macro blocker_text(blockers) %}{{ blockers | join("; ") or "no blocker is recorded" }}{% endmacro %}
+
 {# A chip links to its dependency's card: on this page it scrolls there and
    highlights it, and on another plan's page it opens that page in a new
    tab at the card. #}

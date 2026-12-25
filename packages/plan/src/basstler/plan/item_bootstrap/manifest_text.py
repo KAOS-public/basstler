@@ -22,6 +22,7 @@ from basstler.plan.item_bootstrap.vocabulary import (
 from basstler.plan.model import (
     ItemIndentation,
     ManifestKey,
+    PlanManifest,
 )
 
 NULL_TAG = "tag:yaml.org,2002:null"
@@ -66,15 +67,22 @@ class ManifestText:
 
         :raises ItemInBracketsError: If that is neither a list nor empty.
         """
-        items = self.value_node(
-            mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
-            manifest_key=ManifestKey.ITEMS,
-        )
+        items = self.top_level_node(manifest_key=ManifestKey.ITEMS)
         if not self.lists_no_items(items=items) and not isinstance(
             items, yaml.SequenceNode
         ):
             raise self.refusal_of_brackets(node=items)
         return items
+
+    def top_level_node(self, *, manifest_key: ManifestKey) -> yaml.Node | None:
+        """
+        :param manifest_key: A top-level key.
+        :return: What the manifest sets it to, ``None`` when it does not set it.
+        """
+        return self.value_node(
+            mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
+            manifest_key=manifest_key,
+        )
 
     @staticmethod
     def value_node(
@@ -89,6 +97,15 @@ class ManifestText:
             (value for key, value in mapping.value if key.value == manifest_key.key),
             None,
         )
+
+    @staticmethod
+    def key_node(*, mapping: yaml.Node, manifest_key: ManifestKey) -> yaml.Node:
+        """
+        :param mapping: The mapping to look in.
+        :param manifest_key: A key the mapping sets.
+        :return: The key as written.
+        """
+        return next(key for key, _ in mapping.value if key.value == manifest_key.key)
 
     def item_block_bounds(self) -> list[tuple[int, int]]:
         """
@@ -143,6 +160,73 @@ class ManifestText:
             line -= 1
         return line
 
+    def line_start(self, *, line_number: int) -> int:
+        """
+        :param line_number: A line, counted from zero.
+        :return: The position in :attr:`text` it starts at, one past the text's end for
+            the line after the last.
+        """
+        return sum(len(line) + 1 for line in self.lines[:line_number])
+
+    def entry_bounds(self, *, entry: yaml.Node) -> tuple[int, int]:
+        """
+        :param entry: An entry of a list written over several lines.
+        :return: The half-open line range the entry is written on, with the comments
+            directly above it and those below it indented deeper than its marker.
+        """
+        opening = self.item_opening_line(item=entry)
+        end = self.closing_line(node=entry)
+        marker_width = self.indentation_width(line=self.lines[opening])
+        below = itertools.takewhile(
+            lambda line_number: (
+                not self.lines[line_number].strip()
+                or (
+                    self.is_comment(line_number=line_number)
+                    and self.indentation_width(line=self.lines[line_number])
+                    > marker_width
+                )
+            ),
+            range(end + 1, len(self.lines)),
+        )
+        last = max((line for line in below if self.lines[line].strip()), default=end)
+        return self.first_comment_above(line_number=opening), last + 1
+
+    def closing_line(self, *, node: yaml.Node) -> int:
+        """
+        :param node: A value of the manifest.
+        :return: The last line it is written on.
+        """
+        last = node
+        while isinstance(last, yaml.CollectionNode) and not last.flow_style:
+            last = last.value[-1]
+            if isinstance(last, tuple):
+                _, last = last
+        return self.line_at(index=len(self.text[: last.end_mark.index].rstrip()))
+
+    def first_comment_above(self, *, line_number: int) -> int:
+        """
+        :param line_number: A line that holds more than a comment.
+        :return: The first of the comments directly above it that are indented no deeper
+            than it, the line itself where it has none.
+        """
+        written_above = self.last_written_line(end=line_number)
+        depth = self.indentation_width(line=self.lines[line_number])
+        first = line_number
+        while (
+            first - 1 > written_above
+            and self.is_comment(line_number=first - 1)
+            and self.indentation_width(line=self.lines[first - 1]) <= depth
+        ):
+            first -= 1
+        return first
+
+    def is_comment(self, *, line_number: int) -> bool:
+        """
+        :param line_number: A line no value runs over.
+        :return: Whether it holds a comment and nothing else.
+        """
+        return self.lines[line_number].lstrip().startswith("#")
+
     def locate_item_block(
         self, *, plan_identifier: str, item_identifier: str
     ) -> tuple[int, int]:
@@ -174,8 +258,10 @@ class ManifestText:
         position = next(
             (
                 position
-                for position, item in enumerate(items.value)
-                if self.identifier_of(item=item) == item_identifier
+                for position, item in enumerate(
+                    PlanManifest.from_yaml(text=self.text).items
+                )
+                if item.identifier == item_identifier
             ),
             None,
         )
@@ -192,24 +278,6 @@ class ManifestText:
         """
         return ItemInBracketsError(
             line_number=self.line_at(index=node.start_mark.index) + 1
-        )
-
-    def identifier_of(self, *, item: yaml.Node) -> str | None:
-        """
-        :param item: One of the manifest's items.
-        :return: The item's id, or its branch when it has no id.
-        """
-        names = [
-            self.value_node(mapping=item, manifest_key=manifest_key)
-            for manifest_key in (ManifestKey.IDENTIFIER, ManifestKey.BRANCH)
-        ]
-        return next(
-            (
-                name.value
-                for name in names
-                if name is not None and name.value and name.tag != NULL_TAG
-            ),
-            None,
         )
 
     def top_level_section(self, *, key: str) -> tuple[int, int] | None:
@@ -315,6 +383,25 @@ class ManifestText:
             marker=" " * marker_width + "-".ljust(field_width - marker_width),
             field_indent=" " * field_width,
         )
+
+    def item_lines(
+        self, *, block: tuple[int, int], indentation: ItemIndentation
+    ) -> list[str]:
+        """
+        :param block: The half-open line range of an item.
+        :param indentation: How the manifest the lines are for indents its items.
+        :return: The item's lines, moved as a whole to where that manifest's list
+            markers stand.
+        """
+        start, end = block
+        marker_width = self.indentation_width(line=self.lines[start])
+        target_width = self.indentation_width(line=indentation.marker)
+        if marker_width == target_width:
+            return self.lines[start:end]
+        return [
+            line and " " * target_width + line.removeprefix(" " * marker_width)
+            for line in self.lines[start:end]
+        ]
 
     def without_marker(self, *, line_number: int) -> str:
         """
@@ -447,15 +534,20 @@ class ManifestText:
         """
         :param end: A line of the manifest.
         :return: The last line above it that holds more than a comment, where a line of
-            a text that opens as a comment does is no comment.
+            a text that opens as a comment does is no comment; -1 where there is none.
         """
         end_index = len("\n".join(self.lines[:end]))
         last_index = max(
-            token.end_mark.index
-            for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
-            if token.start_mark.index < token.end_mark.index
-            and token.start_mark.index < end_index
+            (
+                token.end_mark.index
+                for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
+                if token.start_mark.index < token.end_mark.index
+                and token.start_mark.index < end_index
+            ),
+            default=None,
         )
+        if last_index is None:
+            return -1
         return self.line_at(index=len(self.text[:last_index].rstrip()))
 
     @staticmethod
