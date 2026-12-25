@@ -288,7 +288,7 @@ class Recommendations(ValidatedJSONModel):
 
     waiting: tuple[WaitingWork, ...]
     """
-    The work waiting on someone else, which is never ranked.
+    The work waiting on someone else or held by a blocker, which is never ranked.
     """
 
     awaiting_review_limit: int
@@ -383,6 +383,24 @@ class Recommendations(ValidatedJSONModel):
         Each task of :attr:`tasks` that has a finding.
         """
         return tuple(task for task in self.tasks if task.findings)
+
+    @property
+    def held_by_blocker(self) -> tuple[WaitingWork, ...]:
+        """
+        Each plan item of :attr:`waiting` that only its blockers hold.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is WaitingReason.BLOCKER
+        )
+
+    @property
+    def waiting_on_others(self) -> tuple[WaitingWork, ...]:
+        """
+        The work of :attr:`waiting` that no blocker of its own holds.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is not WaitingReason.BLOCKER
+        )
 
     @property
     def awaiting_review_count(self) -> int:
@@ -486,7 +504,8 @@ class HubTab(StrEnum):
 
     RECOMMENDED = "recommended"
     """
-    Every ranked task by kind, the tasks to fix and the work waiting on someone else.
+    Every ranked task by kind, the tasks to fix, the items held by a blocker and the
+    work waiting on someone else.
     """
 
 

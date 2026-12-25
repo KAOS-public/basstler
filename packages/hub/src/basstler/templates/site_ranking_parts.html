@@ -1,4 +1,5 @@
 {# The hub's view of the ranking of what to work on next. #}
+{% from "site_parts.html" import blocker_text %}
 
 {# What to fix about one task, each finding with how to fix it. #}
 {% macro findings_of(task) %}
@@ -107,7 +108,7 @@
   </aside>
 {% endmacro %}
 
-{# Every ranked task by kind, the tasks to fix and the work waiting on someone else. #}
+{# Every ranked task by kind, the tasks to fix, the items held by a blocker and the work waiting on someone else. #}
 {% macro recommended(recommendations) %}
     {% if recommendations.tasks_to_fix %}
     <details class="recommendations tasks-to-fix">
@@ -137,10 +138,21 @@
     <p class="empty">Nothing needs you right now.</p>
     {% endfor %}
 
+    {% if recommendations.held_by_blocker %}
+    <section class="recommendations">
+      <h2>Held by a blocker</h2>
+      <ul class="waiting-work">
+      {% for held in recommendations.held_by_blocker %}
+        <li><a href="{{ held.page_url }}">{{ held.title }}</a> <span class="item-identifier">{{ held.repository }}</span> <span class="next-reason">{{ blocker_text(held.blockers) }}</span></li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     <section class="recommendations">
       <h2>Waiting on someone else</h2>
       <ul class="waiting-work">
-      {% for waiting in recommendations.waiting %}
+      {% for waiting in recommendations.waiting_on_others %}
         <li><a href="{{ waiting.page_url }}">{{ waiting.title }}</a> <span class="item-identifier">{{ waiting.repository }}</span> <span class="next-reason">{{ waiting.reason }}</span></li>
       {% else %}
         <li class="empty">Nothing waits on anyone.</li>

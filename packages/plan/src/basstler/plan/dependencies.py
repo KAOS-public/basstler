@@ -961,6 +961,22 @@ class DependencyResolver:
             for dependency in self.dependencies_of(item=item)
         )
 
+    def is_ready_to_start(self, *, item: Item) -> bool:
+        """
+        :param item: The item to start.
+        :return: Whether the item is free to start and has only dependencies that are
+            ready to build on.
+        """
+        return item.is_free_to_start and self.dependencies_are_ready(item=item)
+
+    def is_held_only_by_blockers(self, *, item: Item) -> bool:
+        """
+        :param item: The item that may be held.
+        :return: Whether the item is blocked and has only dependencies that are ready to
+            build on.
+        """
+        return item.is_blocked and self.dependencies_are_ready(item=item)
+
     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
         """
         :param item: The depending item.
