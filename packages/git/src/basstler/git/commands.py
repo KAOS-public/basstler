@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
-from typing import Self
+from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
@@ -522,26 +522,35 @@ class GitCommandRunner:
                 strip_output=strip_output,
             )
         channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
-        with channel.watched() as traffic:
+        # In files: a pipe ends only with the last process git started, long after git.
+        with (
+            channel.watched() as traffic,
+            self._open_output_file() as output,
+            self._open_output_file() as error_output,
+        ):
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                output=output,
+                error_output=error_output,
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
             with process, StoppedProcessTree(process=process):
                 while (reason := self._reason_to_stop(traffic=traffic)) is None:
                     try:
-                        output, error_output = process.communicate(
+                        exit_status = process.wait(
                             timeout=self.silence_check_interval.total_seconds()
                         )
                     except subprocess.TimeoutExpired:
                         continue
+                    output.seek(0)
+                    error_output.seek(0)
                     return GitCommandResult.of_exited_process(
                         arguments=arguments,
-                        exit_status=process.returncode,
-                        output=output,
-                        error_output=error_output,
+                        exit_status=exit_status,
+                        output=output.read(),
+                        error_output=error_output.read(),
                         strip_output=strip_output,
                     )
         return GitCommandResult(
@@ -551,26 +560,39 @@ class GitCommandRunner:
             error_output=reason,
         )
 
+    @staticmethod
+    def _open_output_file() -> IO[str]:
+        """
+        :return: An empty file for what a command writes, gone once it is closed.
+        """
+        return tempfile.TemporaryFile(
+            mode="w+", encoding=UTF_8, errors="surrogateescape"
+        )
+
     def _start(
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        output: IO[str] | int = subprocess.PIPE,
+        error_output: IO[str] | int = subprocess.PIPE,
         inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param output: Where its stdout goes.
+        :param error_output: Where its stderr goes.
         :param inherited_descriptors: This process's file descriptors it can use, the
             standard ones aside.
         :param has_own_session: Whether it can be stopped with every process it starts.
-        :return: The running command, whose output is collected.
+        :return: The running command.
         """
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=output,
+            stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
             env={**os.environ, **environment},
