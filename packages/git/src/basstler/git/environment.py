@@ -55,6 +55,11 @@ class GitVariable(EnvironmentVariable):
     :attr:`DIRECTORY` names.
     """
 
+    WORK_TREE = "GIT_WORK_TREE"
+    """
+    The directory of the files :attr:`DIRECTORY` belongs to, in place of the current one.
+    """
+
     HTTP_LOW_SPEED_LIMIT = "GIT_HTTP_LOW_SPEED_LIMIT"
     """
     The bytes per second below which git counts a web server as too slow.

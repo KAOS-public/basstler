@@ -76,6 +76,11 @@ class GitOption(StrEnum):
     Prints the directory every worktree of the repository shares.
     """
 
+    RECURSIVE_STRATEGY = "--strategy=recursive"
+    """
+    Merges by the content of both sides, in the one way every git has a name for.
+    """
+
     CONFIGURATION = "-c"
     """
     Sets the next argument's ``key=value`` for this one command; goes before the

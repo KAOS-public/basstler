@@ -6,12 +6,14 @@ one that merges only in a working tree.
 from __future__ import annotations
 
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.environment import GitVariable
 from basstler.git.trial_merge import TrialMerge, TrialMergeResult
 from basstler.text_file import TextFile
 
@@ -134,6 +136,29 @@ def test_a_conflict_in_no_one_file_is_not_clean(checkout: ForkCheckout):
     assert result == TrialMergeResult(is_clean=False)
 
 
+@pytest.mark.parametrize("strategy", ["ours", "ort"])
+def test_a_merge_does_not_follow_the_configured_strategy(
+    checkout: ForkCheckout, strategy: str
+):
+    """
+    One takes the base's side of everything, the other an old git does not have.
+    """
+    merge = a_conflicting_feature(checkout)
+    checkout.run_git("config", "pull.twohead", strategy)
+
+    assert merge.result() == THE_CONFLICT
+
+
+def test_a_merge_of_a_missing_head_is_no_conflict(checkout: ForkCheckout):
+    """
+    A commit's hash is well-formed also where the commit is not there.
+    """
+    missing = "1" * len(checkout.git.commit_at(reference=StackBranch.BASE))
+
+    with pytest.raises(GitCommandFailed):
+        TrialMerge(git=checkout.git, base=StackBranch.BASE, head=missing).result()
+
+
 # %% what it leaves alone
 
 
@@ -147,6 +172,27 @@ def test_a_merge_leaves_the_checkout_as_it_was(checkout: ForkCheckout):
     merge.result()
 
     assert what_is_left(checkout.git) == before
+
+
+def test_a_merge_leaves_the_worktree_git_runs_it_for_as_it_was(
+    checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Git names that worktree's repository, files and index in the environment of a hook,
+    and of an alias.
+    """
+    merge = a_conflicting_feature(checkout)
+    linked = tmp_path / "linked"
+    checkout.run_git("worktree", "add", "--quiet", "--detach", linked.as_posix())
+    git = GitCommandRunner(working_directory=linked)
+    git_directory = checkout.project_root / ".git" / "worktrees" / linked.name
+    before = what_is_left(git)
+    monkeypatch.setenv(GitVariable.DIRECTORY, git_directory.as_posix())
+    monkeypatch.setenv(GitVariable.WORK_TREE, linked.as_posix())
+    monkeypatch.setenv(GitVariable.INDEX_FILE, (git_directory / "index").as_posix())
+
+    assert replace(merge, git=git).result() == THE_CONFLICT
+    assert what_is_left(git) == before
 
 
 def test_a_merge_git_refuses_leaves_the_checkout_as_it_was(checkout: ForkCheckout):

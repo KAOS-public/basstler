@@ -471,6 +471,11 @@ class GitCommandRunner:
     The settings in force for every command, taking precedence over the configuration.
     """
 
+    ignored_variables: frozenset[GitVariable] = frozenset()
+    """
+    The variables of the process's own environment no command is given.
+    """
+
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
@@ -600,7 +605,12 @@ class GitCommandRunner:
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command.
         """
-        variables = {**os.environ, **environment}
+        inherited = {
+            name: value
+            for name, value in os.environ.items()
+            if name not in self.ignored_variables
+        }
+        variables = {**inherited, **environment}
         for setting in self.settings:
             variables |= setting.variables(environment=variables)
         return subprocess.Popen(
