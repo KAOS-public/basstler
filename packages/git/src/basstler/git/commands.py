@@ -638,7 +638,12 @@ class GitCommandRunner:
         )
 
     def fetch_branch(
-        self, *, location: str, branch: str, tracking_remote: str
+        self,
+        *,
+        location: str,
+        branch: str,
+        tracking_remote: str,
+        options: tuple[GitOption, ...] = (),
     ) -> GitCommandResult:
         """
         Fetch one branch into its tracking ref, leaving ``FETCH_HEAD`` alone.
@@ -646,24 +651,29 @@ class GitCommandRunner:
         :param location: The remote name or URL to fetch from.
         :param branch: The branch to fetch.
         :param tracking_remote: The remote whose tracking refs the branch is kept under.
+        :param options: What else git is told about the fetch.
         :return: The finished fetch, whose failure is an expected outcome.
         """
         return self.attempt(
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            *options,
             GitOption.END_OF_OPTIONS,
             location,
             self.tracking_refspec(branch=branch, remote=tracking_remote),
         )
 
-    def fetch_tracked_branches(self, *branches: str, remote: str) -> None:
+    def fetch_tracked_branches(
+        self, *branches: str, remote: str, options: tuple[GitOption, ...] = ()
+    ) -> None:
         """
         Refresh the tracking refs of a remote's branches, also of those a plain fetch
         leaves out in a clone made to follow only some.
 
         :param branches: The branches to fetch.
         :param remote: The remote's name.
+        :param options: What else git is told about the fetch.
         """
         self.fetch(
             *(
@@ -671,6 +681,7 @@ class GitCommandRunner:
                 for branch in branches
             ),
             remote=remote,
+            options=options,
         )
 
     @staticmethod

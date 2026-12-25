@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.stack.exceptions import HistoryCutOff
 
 if TYPE_CHECKING:
     from basstler.stack.settings import Configuration
@@ -184,29 +185,71 @@ class CurrentCheckout:
         Refresh the references the stack names, so drift and landed branches are current.
 
         A branch the fork does not have is left out, so it cannot stop the others being
-        fetched.
+        fetched. A shallow clone is given their whole history, without which a branch
+        contained in another may read as not contained.
 
         :param configuration: The static configuration.
         :param branches: The fork branch names to fetch.
         :return: The branches the fork does not have, in the order given.
         :raises GitCommandFailed: If a remote cannot be read or a fetch fails.
+        :raises HistoryCutOff: If a remote lacks part of the history too.
         """
         git = GitCommandRunner(working_directory=Path.cwd())
-        git.fetch_branch(
-            location=configuration.upstream_location,
-            branch=configuration.upstream_base,
-            tracking_remote=configuration.upstream_remote,
-        ).raise_if_failed()
         published = cls.published_branches(
             git=git, remote=configuration.fork_remote, branches=branches
         )
-        if published:
-            git.fetch_tracked_branches(*published, remote=configuration.fork_remote)
+        references = (
+            configuration.upstream_base_reference,
+            *(configuration.reference_on_fork(name=branch) for branch in published),
+        )
+        cls._fetch_branches(git=git, configuration=configuration, branches=published)
+        if git.cut_off_commits(*references):
+            cls._fetch_branches(
+                GitOption.WHOLE_HISTORY,
+                git=git,
+                configuration=configuration,
+                branches=published,
+            )
+            if git.cut_off_commits(*references):
+                raise HistoryCutOff(
+                    references=tuple(
+                        reference
+                        for reference in references
+                        if git.cut_off_commits(reference)
+                    )
+                )
         return ForkRefresh(
             missing_branches=tuple(
                 branch for branch in branches if branch not in published
             )
         )
+
+    @staticmethod
+    def _fetch_branches(
+        *options: GitOption,
+        git: GitCommandRunner,
+        configuration: Configuration,
+        branches: list[str],
+    ) -> None:
+        """
+        Fetch the upstream base and branches of the fork into their tracking references.
+
+        :param options: What else git is told about each fetch.
+        :param git: The checkout to fetch into.
+        :param configuration: The static configuration.
+        :param branches: Branches the fork has.
+        :raises GitCommandFailed: If a fetch fails.
+        """
+        git.fetch_branch(
+            location=configuration.upstream_location,
+            branch=configuration.upstream_base,
+            tracking_remote=configuration.upstream_remote,
+            options=options,
+        ).raise_if_failed()
+        if branches:
+            git.fetch_tracked_branches(
+                *branches, remote=configuration.fork_remote, options=options
+            )
 
     @classmethod
     def published_branches(
@@ -238,29 +281,6 @@ class CurrentCheckout:
             for branch in branches
             if f"{GitArgument.BRANCH_REFERENCES}/{branch}" in published
         ]
-
-    @classmethod
-    def ancestry_predicate(
-        cls, *, configuration: Configuration
-    ) -> Callable[[str, str], bool]:
-        """
-        :param configuration: The resolved configuration naming the fork remote.
-        :return: A predicate testing whether a fork branch is contained in a local branch.
-        """
-
-        def is_ancestor(candidate: str, descendant: str) -> bool:
-            """
-            :return: Whether *candidate*, as the fork has it, is an ancestor of
-            *descendant*.
-            """
-            return cls.succeeds(
-                GitArgument.MERGE_BASE,
-                GitOption.IS_ANCESTOR,
-                configuration.reference_on_fork(name=candidate),
-                descendant,
-            )
-
-        return is_ancestor
 
     @classmethod
     def containment_predicate(

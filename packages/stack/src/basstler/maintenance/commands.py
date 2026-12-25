@@ -50,7 +50,6 @@ from basstler.maintenance.upstream_review_refreshes import (
     UpstreamReviewRefreshSelection,
 )
 from basstler.stack.commit_move import (
-    BranchAncestry,
     CommitMoveAction,
     CommitMoveChecks,
     ProposedCommitMove,
@@ -473,13 +472,8 @@ class PushCommand(MaintenanceCommand):
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
         fork_remote = stack.configuration.fork_remote
-        ancestry = BranchAncestry(configuration=stack.configuration, git=git)
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch=branch,
-            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
-                candidate=candidate, descendant=descendant
-            ),
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=git, checked_out_branch=branch
         )
         verdict = checks.print_verdict(
             move=ProposedCommitMove(

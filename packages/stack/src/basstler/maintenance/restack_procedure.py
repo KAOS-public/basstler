@@ -27,7 +27,7 @@ from basstler.maintenance.restack_steps import (
     SkipBranchAlreadyCurrent,
     WithholdBranchStillConflicting,
 )
-from basstler.stack.commit_move import BranchAncestry, CommitMoveChecks
+from basstler.stack.commit_move import CommitMoveChecks
 from basstler.stack.model import Stack
 
 
@@ -95,13 +95,8 @@ def restack(
         DetachedCheckout.detaching(git=git),
         ScratchWorktree.added_to(git=git) as switching,
     ):
-        ancestry = BranchAncestry(configuration=stack.configuration, git=switching)
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch="",
-            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
-                candidate=candidate, descendant=descendant
-            ),
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=switching, checked_out_branch=""
         )
         by_name = {branch.name: branch for branch in stack.branches}
         blocking_ancestors: dict[str, str] = {}
