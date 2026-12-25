@@ -135,6 +135,11 @@ class Collection(StrEnum):
     The values the reader chose.
     """
 
+    WORK_NOTES = "work_notes"
+    """
+    The reader's work that no repository shows.
+    """
+
 
 class WriteKind(StrEnum):
     """

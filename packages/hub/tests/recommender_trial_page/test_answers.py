@@ -293,7 +293,7 @@ def test_work_is_put_off_until_a_day_chosen_in_a_date_field(trial_page: TrialPag
     trial_page.reload()
     expect(day).to_have_value(chosen)
 
-    trial_page.page.get_by_role("button", name="Add more").first.click()
+    trial_page.tap(name=ButtonName.ADD_MORE)
     trial_page.page.get_by_role("button", name="Until tomorrow").first.click()
     trial_page.wait_for_writes(count=4)
     expect(day).to_be_hidden()

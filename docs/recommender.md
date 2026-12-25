@@ -378,6 +378,12 @@ The page stores an answer in a document named after what it answers:
 | `finding_answers/<id>` | `answer`, perhaps `note`, `at`, `changedAt` |
 | `setting_answers/<id>` | `value`, `at`, `changedAt` |
 
+Work no plan or repository shows is noted with "I worked on something else" as
+`work_notes/<id>`: `day`, `area` (`phd`, `research_software`, `own_tools`, `other`),
+`kind` (`read`, `write`, `experiment`, `meeting`, `build`, `other`), `length` (`hour`,
+`half_day`, `day`), perhaps `text`, `at` and `changedAt`. The page shows those of the last
+seven days. `noted` in a share says how many of its `done` points come from such notes.
+
 After an undo the document stays, with `undone: true`: read it as no answer. An answer
 given again takes that mark away. When two devices answer, the later tap counts, and the
 device whose answer does not count says so. A `note` or `day` that is `null` is none.

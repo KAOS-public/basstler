@@ -327,6 +327,16 @@ footer p { margin: 0; }
     <div class="saved-line" id="need-undo-line" role="status" hidden><span id="need-undo-text"></span><button class="plain" id="need-undo">Bring it back</button></div>
   </section>
 
+  <section class="band" id="work" aria-labelledby="work-title">
+    <h2 id="work-title" tabindex="-1">Other work</h2>
+    <p class="soft">Reading, a meeting, a day in the lab: what no plan or repository shows. It counts from the next list on.</p>
+    <button id="work-open" aria-expanded="false" aria-controls="work-choices">I worked on something else</button>
+    <div class="form" id="work-choices" hidden><p class="soft">Three taps save it.</p></div>
+    <p id="work-empty" hidden></p>
+    <ul class="entries" id="work-entries"></ul>
+    <div class="saved-line" id="work-undo-line" role="status" hidden><span id="work-undo-text"></span><button class="plain" id="work-undo">Bring it back</button></div>
+  </section>
+
   <section class="band" id="comparisons" aria-labelledby="comparisons-title">
     <h2 id="comparisons-title" tabindex="-1">A few comparisons</h2>
     <p class="soft">Your answers show whether the list is in the right order.</p>
@@ -449,7 +459,7 @@ footer p { margin: 0; }
 
 const LIST_COLLECTIONS = ["today", "recommendations", "feedback", "needs", "pairs", "pair_answers", "preferences"];
 // A page can do without these, so only the part that shows one says when it is out of reach.
-const FURTHER_COLLECTIONS = ["questions", "question_answers", "weeks", "findings", "finding_answers", "need_counts", "settings", "setting_answers"];
+const FURTHER_COLLECTIONS = ["questions", "question_answers", "weeks", "findings", "finding_answers", "need_counts", "settings", "setting_answers", "work_notes"];
 const COLLECTIONS = [...LIST_COLLECTIONS, ...FURTHER_COLLECTIONS];
 // Their documents are named by what they answer, so two devices can create the same one.
 const COLLECTIONS_CREATED_ON_SEVERAL_DEVICES = ["feedback", "pair_answers", "question_answers", "finding_answers", "setting_answers"];
@@ -477,7 +487,7 @@ const TEXT_FIELDS = ["note", "instead", "doing", "after", ...DAY_FIELDS];
 // Asking again cannot change these answers of the database.
 const FINAL_REFUSALS = ["revoked", "invalid_argument"];
 
-const AREA_WORDS = { phd: "PhD", "own tools": "Your own tools", own_tools: "Your own tools", tools: "Your own tools", "research software": "Research software", startup: "Startup", side: "Side" };
+const AREA_WORDS = { phd: "PhD", "own tools": "Your own tools", own_tools: "Your own tools", research_software: "Research software", other: "Another area", tools: "Your own tools", "research software": "Research software", startup: "Startup", side: "Side" };
 const AREA_ORDER = ["PhD", "Research software", "Your own tools", "Startup", "Side"];
 const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build" };
 const FITS = { yes: "enough time", tight: "just enough time", no: "not enough time" };
@@ -496,6 +506,13 @@ const FINDING_BASES = { measured: "counted, not guessed", observed: "noticed, no
 const CONFIDENCES = { low: "not very sure", medium: "fairly sure", high: "quite sure" };
 const NEED_SOURCES = { reviews: "From your reviews", chats: "From your chats", page: "From this page" };
 const NOT_CONFIRMED = "recommended value, not confirmed";
+// The three taps that note other work, each with its question, by the field it fills.
+const WORK_CHOICES = {
+  area: ["What was it for?", [["phd", "PhD"], ["research_software", "Research software"], ["own_tools", "Your own tools"], ["other", "Another area"]]],
+  kind: ["What did you do?", [["read", "Reading"], ["write", "Writing"], ["experiment", "An experiment"], ["meeting", "A meeting"], ["build", "Building"], ["other", "Something else"]]],
+  length: ["How long was it?", [["hour", "An hour"], ["half_day", "Half a day"], ["day", "A day"]]],
+};
+const WORK_NOTE_DAYS = 7;
 const COSTS = [["minutes", "Minutes"], ["hours", "Hours"], ["day_or_more", "A day or more"]];
 const WOULD_HAVE_HELPED = "would_have_helped";
 const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELPED, "It would have helped"]];
@@ -2094,6 +2111,103 @@ class RemovedEntries {
 
 const removedNeeds = new RemovedEntries("needs", "need");
 const removedPreferences = new RemovedEntries("preferences", "preference");
+const removedWork = new RemovedEntries("work_notes", "work");
+
+// %% other work
+
+/** Say what a note of other work holds; a value this page does not know is shown as it is. */
+function workWords(note) {
+  const [kind, length] = ["kind", "length"].map((name) => (wordsOf(WORK_CHOICES[name][1], note[name]) || textOf(note[name])).toLowerCase());
+  return [areaWords(note.area), [kind, length].filter(Boolean).join(", ")].filter(Boolean).join(": ");
+}
+
+/** One note of other work, with an optional text and its undo. */
+class WorkNote {
+  constructor(id) {
+    this.id = id;
+    this.status = build("span", { id: `work-note-${nextFieldNumber++}`, attributes: { role: "status" } });
+    this.facts = build("p", { className: "small soft" });
+    this.text = new SavedText("What was it? (optional)", `work_notes/${id}/text`, (text) => this.keepText(text));
+    this.element = build("li", {},
+      build("div", { className: "saved-line" }, this.status,
+        build("button", { className: "plain", onclick: () => this.undo(), attributes: { "aria-describedby": this.status.id } }, "Undo")),
+      this.facts, this.text.element);
+  }
+
+  content() {
+    const content = saved.documents("work_notes").get(this.id);
+    return content && !content.undone ? content : null;
+  }
+
+  keepText(text) {
+    if (!this.content()) return false;
+    saved.write("work_notes", this.id, { kind: "update", body: { text } });
+    return true;
+  }
+
+  undo() {
+    tapGuard.ignoreSecondTap();
+    this.text.save();
+    const content = this.content();
+    if (!content) return;
+    removedWork.add(this.id, content, `Taken back: ${workWords(content)}`);
+    saved.withdraw("work_notes", this.id);
+  }
+
+  show(content) {
+    const words = workWords(content);
+    const savingState = showSaving(this.status, "work_notes", this.id, `Saved: ${words}`);
+    showText(this.facts, [savingState === "Not saved" && words, "Noted by you", textOf(content.day) && shortDay(content.day)].filter(Boolean).join(" · "));
+    this.text.show(textOf(content.text), savingState);
+  }
+}
+
+const workNotes = new Map();
+let shownWorkIds = [];
+
+/** A tap on one of the three questions; the last one still open saves the note. */
+function chooseWork(name, value) {
+  const key = `work-${name}`;
+  keepOrClear(key, unsent.get(key) === value ? "" : value);
+  const chosen = Object.fromEntries(Object.keys(WORK_CHOICES).map((field) => [field, unsent.get(`work-${field}`)]));
+  if (Object.values(chosen).every(Boolean)) saveWork(chosen);
+  showWork();
+}
+
+function saveWork(chosen) {
+  const now = new Date();
+  unsent.clear("work-open", ...Object.keys(WORK_CHOICES).map((name) => `work-${name}`));
+  tapGuard.ignoreSecondTap();
+  saved.write("work_notes", newId(), { kind: "create", body: { day: localDay(now), ...chosen, at: now.toISOString() } });
+  byId("work-open").focus({ preventScroll: true });
+}
+
+const workChoices = Object.entries(WORK_CHOICES).map(([name, [label, options]]) => [name, new Choices(label, options, (value) => chooseWork(name, value))]);
+byId("work-choices").append(...workChoices.map(([, choices]) => choices.element));
+
+function showWork() {
+  const isOpen = Boolean(unsent.get("work-open"));
+  byId("work-choices").hidden = !isOpen;
+  byId("work-open").setAttribute("aria-expanded", String(isOpen));
+  for (const [name, choices] of workChoices) choices.show(unsent.get(`work-${name}`));
+  showText(byId("work-empty"), saved.isBroken("work_notes") ? emptyWords(["work_notes"], "", "") : "");
+  showWorkNotes();
+  removedWork.show();
+}
+
+/** Show the notes of the last days, without moving a field that is typed into. */
+function showWorkNotes() {
+  const holder = byId("work-entries");
+  const documents = saved.documents("work_notes");
+  const newest = [...documents].filter(([, note]) => !note.undone && textOf(note.day) >= dayAfter(1 - WORK_NOTE_DAYS)).sort(byTime).reverse().map(([id]) => id);
+  if (newest.join() !== shownWorkIds.join() && !holder.querySelector("input:focus")) {
+    shownWorkIds = newest;
+    SavedText.saveAll();
+    for (const id of newest) if (!workNotes.has(id)) workNotes.set(id, new WorkNote(id));
+    holder.replaceChildren(...newest.map((id) => workNotes.get(id).element));
+  }
+  for (const id of shownWorkIds) if (documents.has(id)) workNotes.get(id).show(documents.get(id));
+}
 
 // %% comparisons
 
@@ -2336,7 +2450,7 @@ const largestAmount = (shares) => Math.max(1, ...shares.flatMap(({ done, planned
 ]));
 
 /** One area's bar and the same in words. */
-function shareRow({ area, done, planned, least, most }, largest) {
+function shareRow({ area, done, planned, least, most, noted }, largest) {
   const [isDone, isPlanned] = [numberOf(done) ?? 0, numberOf(planned) ?? 0];
   const part = (className, style) => Object.assign(build("span", { className }), { style });
   const width = (points) => `${(points / largest) * 100}%`;
@@ -2346,7 +2460,8 @@ function shareRow({ area, done, planned, least, most }, largest) {
       isDone + isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
       isDone ? part("done", `width: ${width(isDone)}`) : "",
       ...marks.map(([name, points]) => part(name, `left: ${width(points)}`))),
-    build("p", { className: "small" }, shareWords(numberOf(done), numberOf(planned), numberOf(least), numberOf(most))));
+    build("p", { className: "small" }, shareWords(numberOf(done), numberOf(planned), numberOf(least), numberOf(most))),
+    numberOf(noted) ? build("p", { className: "small soft" }, `${rounded(noted)} of the points done ${noted === 1 ? "is" : "are"} noted by you.`) : "");
 }
 
 /** What is done and what is only planned, each held against the bounds for itself. */
@@ -2719,6 +2834,7 @@ function discardFailed() {
     putBackTexts(collection, id, fieldsOf(body));
     if (!["create", "set"].includes(kind) || body.undone) continue;
     if (collection === "needs") returnNeed(id, body, "Not saved");
+    if (collection === "work_notes") removedWork.add(id, body, `Not saved: ${workWords(body)}`);
     if (collection === "preferences") removedPreferences.add(id, body, `Not saved: ${textOf(body.text)}`);
   }
   saved.onChange();
@@ -2726,6 +2842,7 @@ function discardFailed() {
 
 /** Give what was written to an answer back to the fields it came from. */
 function putBackTexts(collection, id, body) {
+  if (collection === "work_notes" && textOf(body.text) && !body.day) SavedText.putBack(`work_notes/${id}/text`, body.text);
   if (collection === "feedback") {
     const [day, ...rest] = id.split(":");
     const [action, item] = [rest.pop(), rest.join(":")];
@@ -2782,6 +2899,7 @@ function showParts() {
   showWeekSoFar();
   showEarlier();
   showNeeds();
+  showWork();
   showPairs();
   showPreferences();
   showWeeks();
@@ -2824,6 +2942,10 @@ for (const button of document.querySelectorAll("nav button")) button.addEventLis
 // The browser follows these links only after the part they lead into is shown.
 for (const link of ["to-need", "to-questions"]) byId(link).addEventListener("click", () => showPart("today"));
 byId("to-need").addEventListener("click", () => setTimeout(() => byId("need-problem").focus({ preventScroll: true })));
+byId("work-open").addEventListener("click", () => {
+  keepOrClear("work-open", !unsent.get("work-open"));
+  showWork();
+});
 byId("preference-form").addEventListener("submit", savePreference);
 byId("preference-text").addEventListener("input", () => { byId("preference-hint").hidden = true; });
 byId("pair-undo").addEventListener("click", undoLastPair);
