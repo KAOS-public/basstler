@@ -59,7 +59,12 @@ class PrivateInputFile(PathEnumeration):
 
     QUESTIONS = Path("questions.json")
     """
-    The pairs of work the owner is asked to compare, and which orders put which first.
+    The pairs of work the owner is asked to compare.
+    """
+
+    QUESTION_KEY = Path("question-key.json")
+    """
+    Why each pair was drawn and which orders put which side first, for scoring alone.
     """
 
     ISSUES = Path("issues.json")

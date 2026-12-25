@@ -608,6 +608,13 @@ class WorkComparisons(
     Each comparison.
     """
 
+    @cached_property
+    def last_by_pair(self) -> dict[WorkPair, WorkComparison]:
+        """
+        The last comparison of each pair, which replaces the earlier ones.
+        """
+        return {comparison.pair: comparison for comparison in self.comparisons}
+
 
 # %% issues
 

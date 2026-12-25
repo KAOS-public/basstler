@@ -5,10 +5,12 @@ The orders open work can be put in, interchangeable with one another.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import astuple, dataclass
 from enum import StrEnum
 from itertools import groupby
+from math import comb
 from random import Random
 
 from basstler.class_property import classproperty
@@ -131,6 +133,14 @@ class WorkOrder(ABC):
             for place, (_, equal_tasks) in enumerate(groups)
             for task in equal_tasks
         }
+
+    def count_ties(self, *, tasks: Iterable[AssessedTask]) -> int:
+        """
+        :param tasks: What the owner can do now.
+        :return: How many pairs of them the order cannot tell apart.
+        """
+        group_sizes = Counter(self.places_of(tasks=tasks).values()).values()
+        return sum(comb(group_size, 2) for group_size in group_sizes)
 
 
 @dataclass(frozen=True, kw_only=True)

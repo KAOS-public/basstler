@@ -11,6 +11,7 @@ from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
+import cyclopts
 import pytest
 
 from basstler.github.repository import IssueReference
@@ -22,6 +23,7 @@ from basstler.plan_site.private_ranking_command import (
     ComparisonSettings,
     PrivateRankingSettings,
     draw_questions,
+    private_ranking_app,
     score_orders,
     write_daily_list,
 )
@@ -30,12 +32,17 @@ from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import HiddenReason, ListingReason
-from basstler.recommender.exceptions import PrivateFolderMissing
-from basstler.recommender.order_comparison import PairOrigin, PairQuestions
+from basstler.recommender.exceptions import (
+    JudgementsMayKnowOutcome,
+    PrivateFolderMissing,
+)
+from basstler.recommender.order_comparison import PairOrigin, PairQuestions, QuestionKey
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
     BenefitSize,
+    EvidenceBasis,
+    JudgedText,
     Problems,
     SetAsideReason,
 )
@@ -297,8 +304,10 @@ def test_a_mistyped_private_folder_writes_no_list(
     settings: PrivateRankingSettings, tmp_path: Path
 ):
     """
-    Rather than one as if nothing were known.
+    Rather than one as if nothing were known, and an earlier list does not stay to be
+    taken for the day's.
     """
+    written_list(settings, output=tmp_path / "list.json")
     shutil.move(settings.private_folder, tmp_path / "moved")
 
     with pytest.raises(PrivateFolderMissing):
@@ -314,15 +323,63 @@ def test_drawn_questions_are_about_work_the_list_may_hold(
     open_work: ComparisonSettings, private_folder: Path
 ):
     """
-    The six judged tasks make fifteen pairs, all of them asked about.
+    The six judged tasks make fifteen pairs, all of them asked about when each task may
+    stand in five.
     """
-    draw_questions(open_work, disagreements=40, random_pairs=40)
+    draw_questions(open_work, disagreements=40, random_pairs=40, most_pairs_per_work=5)
     questions = PairQuestions.read_from(folder=private_folder).questions
 
-    assert {work for question in questions for work in question.pair} == {
-        task.work_reference for task in open_work.compared_tasks()
-    }
+    assert {
+        (shown.work, shown.title)
+        for question in questions
+        for shown in (question.left, question.right)
+    } == {(task.work_reference, task.title) for task in open_work.compared_tasks()}
     assert len(questions) == 15
+
+
+def test_a_draw_prints_how_many_pairs_each_order_cannot_tell_apart(
+    open_work: ComparisonSettings, capsys: pytest.CaptureFixture[str]
+):
+    """
+    An order that ties on most pairs can hardly be shown wrong.
+    """
+    draw_questions(open_work, disagreements=1, random_pairs=0)
+
+    tasks = open_work.compared_tasks()
+    orders = open_work.order_catalogue().order_by_strategy
+    assert capsys.readouterr().out.splitlines()[1:] == [
+        f"{strategy} cannot tell apart {orders[strategy].count_ties(tasks=tasks)} "
+        "of 15 pairs"
+        for strategy in (OrderStrategy.BENEFIT, OrderStrategy.TODAY)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("option", "count"),
+    [("--disagreements", -1), ("--random-pairs", -1), ("--most-pairs-per-work", 0)],
+)
+def test_a_draw_of_an_impossible_count_is_refused(
+    open_work: ComparisonSettings, option: str, count: int
+):
+    """
+    Before anything is drawn.
+    """
+    arguments = [
+        "draw-questions",
+        "--private-folder",
+        open_work.private_folder.as_posix(),
+        "--policy",
+        open_work.policy.as_posix(),
+        "--work-file",
+        open_work.work_file.as_posix(),
+        option,
+        str(count),
+    ]
+
+    with pytest.raises(cyclopts.ValidationError):
+        private_ranking_app.parse_args(
+            arguments, exit_on_error=False, print_error=False
+        )
 
 
 def test_the_score_tests_answers_to_drawn_disagreements_and_counts_the_others(
@@ -334,18 +391,71 @@ def test_the_score_tests_answers_to_drawn_disagreements_and_counts_the_others(
     The one comparison about a drawn disagreement sides with the benefit order and is in
     the sign test alone; one of the other two is about work nobody judged.
     """
-    draw_questions(open_work, disagreements=40, random_pairs=0)
-    questions = PairQuestions.read_from(folder=private_folder).questions
+    draw_questions(open_work, disagreements=40, random_pairs=0, most_pairs_per_work=5)
+    drawn_pairs = QuestionKey.read_from(folder=private_folder).drawn_pairs
     capsys.readouterr()
 
     score_orders(open_work)
 
-    assert {question.origin for question in questions} == {PairOrigin.DISAGREEMENT}
+    assert {drawn.origin for drawn in drawn_pairs} == {PairOrigin.DISAGREEMENT}
     printed = capsys.readouterr().out.splitlines()
     assert (
         "today: agrees with 1, disagrees with 0, undecided 0, not compared 1" in printed
     )
-    assert "benefit against today: 1 to 0, p = 1.000" in printed
+    assert (
+        f"{len(drawn_pairs) - 1} of {len(drawn_pairs)} questions unanswered" in printed
+    )
+    assert (
+        "benefit against today: 1 to 0, p = 1.000 against random orders of the work, "
+        "1.000 by the sign test, which takes every answer as independent"
+    ) in printed
+
+
+@pytest.mark.parametrize(
+    ("compared_work", "is_warned"),
+    [(ComparedWork.FINISHED, True), (ComparedWork.PUBLISHED, False)],
+)
+def test_judgements_that_may_know_how_recorded_work_went_are_named(
+    settings: PrivateRankingSettings,
+    private_folder: Path,
+    compared_work: ComparedWork,
+    is_warned: bool,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Two judgements of the figures: one made before the work began, one measured.
+    """
+    judgement = BenefitJudgements.read_from(folder=private_folder).judgements[1]
+    measured = replace(
+        judgement, beneficiary=Beneficiary.RESEARCH, basis=EvidenceBasis.MEASURED
+    )
+    before_start = replace(
+        measured,
+        work=replace(judgement.work, plan_id="toolbox", item_identifier="faster-build"),
+        judged_from=JudgedText.BEFORE_START,
+    )
+    judgements = BenefitJudgements(judgements=(judgement, measured, before_start))
+    TextFile(path=private_folder / BenefitJudgements.file_name).write(
+        text=json.dumps(judgements.to_json())
+    )
+    work_file = (
+        DailyListDataset.RECOMMENDATIONS
+        if compared_work is ComparedWork.PUBLISHED
+        else DailyListDataset.RECORDED_ITEMS
+    )
+
+    ComparisonSettings(
+        private_folder=private_folder,
+        policy=settings.policy,
+        day=settings.day,
+        work_file=work_file.value,
+        compared_work=compared_work,
+    ).warn_of_known_outcomes()
+
+    finding = JudgementsMayKnowOutcome(work_names=(measured.written_name,))
+    assert capsys.readouterr().err.splitlines() == (
+        str(finding).splitlines() if is_warned else []
+    )
 
 
 @pytest.mark.parametrize(

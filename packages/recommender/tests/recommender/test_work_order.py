@@ -231,3 +231,18 @@ def test_a_random_order_is_the_same_for_one_seed_and_another_for_the_next():
 
     assert RandomOrder(seed=1).arrange(tasks=shuffled) == first
     assert RandomOrder(seed=2).arrange(tasks=tasks) != first
+
+
+@pytest.mark.parametrize(("sizes", "tie_count"), [("SML", 0), ("SSM", 1), ("SSSMM", 4)])
+def test_an_order_counts_the_pairs_it_cannot_tell_apart(sizes: str, tie_count: int):
+    """
+    Three equal tasks make three such pairs and two make one.
+    """
+    tasks = assessed(
+        *(
+            manifest_item(f"item-{number}", size=size)
+            for number, size in enumerate(sizes)
+        )
+    )
+
+    assert SmallestFirstOrder().count_ties(tasks=tasks) == tie_count

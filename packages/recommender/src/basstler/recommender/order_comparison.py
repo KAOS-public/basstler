@@ -6,12 +6,12 @@ orders disagree on, the questions drawn from them, and what the answers show.
 from __future__ import annotations
 
 import json
-from collections import Counter
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
 from enum import Enum, StrEnum
 from functools import cached_property
-from itertools import combinations
+from itertools import combinations, count, islice
 from math import comb
 from pathlib import Path
 from random import Random
@@ -26,8 +26,10 @@ from basstler.recommender.exceptions import QuestionsAlreadyDrawn
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import PolicySection
 from basstler.recommender.private_inputs import (
+    HasWorkReference,
     PrivateInputs,
     WorkComparison,
+    WorkComparisons,
     WorkPair,
 )
 from basstler.recommender.work_order import OrderStrategy, WorkOrder
@@ -49,16 +51,55 @@ class PairOrigin(StrEnum):
 
     RANDOM = "random"
     """
-    It was drawn from every other pair, so its answers tell how often an order is right
-    where no disagreement was looked for.
+    It was drawn from every pair, so its answers tell how often an order is right at
+    all.
+    """
+
+
+class ShownWork(HasWorkReference):
+    """
+    One side of a question.
+    """
+
+    title: str
+    """
+    The work's title.
     """
 
 
 class PairQuestion(PolicySection):
     """
-    Two pieces of work the owner is asked to choose between.
+    Two pieces of work the owner is asked to choose between, and nothing that tells what
+    an order says of them.
+    """
 
-    .. warning:: What the orders say must stay hidden from the owner until they answered.
+    left: ShownWork
+    """
+    The work shown on the left.
+    """
+
+    right: ShownWork
+    """
+    The work shown on the right.
+    """
+
+
+class PairQuestions(
+    PrivateInputs, config=ConfigDict(title=PrivateInputFile.QUESTIONS.name)
+):
+    """
+    The questions drawn so far, as the owner reads them.
+    """
+
+    questions: tuple[PairQuestion, ...] = ()
+    """
+    Each question, in the order to ask them.
+    """
+
+
+class DrawnPair(PolicySection):
+    """
+    What a question must not tell: why its pair was drawn and what the orders say.
     """
 
     left: Annotated[ItemReference | IssueReference, WorkReferenceText()]
@@ -93,28 +134,19 @@ class PairQuestion(PolicySection):
         """
         return frozenset((self.left, self.right))
 
-    def strategies_agreeing_with(
-        self, *, comparison: WorkComparison
-    ) -> tuple[OrderStrategy, ...]:
-        """
-        :param comparison: The owner's answer.
-        :return: The strategies that put the work the owner prefers first.
-        """
-        if comparison.preferred == self.left:
-            return self.left_first_by
-        return self.right_first_by
 
-
-class PairQuestions(
-    PrivateInputs, config=ConfigDict(title=PrivateInputFile.QUESTIONS.name)
+class QuestionKey(
+    PrivateInputs, config=ConfigDict(title=PrivateInputFile.QUESTION_KEY.name)
 ):
     """
-    The questions drawn so far.
+    The key to the questions drawn so far.
+
+    .. warning:: It must stay hidden from the owner until they answered.
     """
 
-    questions: tuple[PairQuestion, ...] = ()
+    drawn_pairs: tuple[DrawnPair, ...] = ()
     """
-    Each question, in the order to ask them.
+    Each question's pair, in the order they are asked about.
     """
 
     @property
@@ -123,23 +155,97 @@ class PairQuestions(
         Each pair asked about because two orders disagree on it.
         """
         return frozenset(
-            question.pair
-            for question in self.questions
-            if question.origin is PairOrigin.DISAGREEMENT
+            drawn.pair
+            for drawn in self.drawn_pairs
+            if drawn.origin is PairOrigin.DISAGREEMENT
         )
 
-    def write_to(self, *, folder: Path) -> None:
+    def questions_about(self, *, tasks: Iterable[AssessedTask]) -> PairQuestions:
         """
-        :param folder: The private folder to keep the questions in.
-        :raises QuestionsAlreadyDrawn: If it already holds some.
+        :param tasks: The tasks the pairs were drawn from.
+        :return: The questions this is the key to.
         """
-        file = folder / self.file_name
-        if file.exists():
-            raise QuestionsAlreadyDrawn(file=file)
-        TextFile(path=file).write(text=f"{json.dumps(self.to_json(), indent=2)}\n")
+        title_by_work = {task.work_reference: task.title for task in tasks}
+        return PairQuestions(
+            questions=tuple(
+                PairQuestion(
+                    *(
+                        ShownWork(work=work, title=title_by_work[work])
+                        for work in (drawn.left, drawn.right)
+                    )
+                )
+                for drawn in self.drawn_pairs
+            )
+        )
+
+    def write_with_questions(
+        self, *, tasks: Iterable[AssessedTask], folder: Path
+    ) -> None:
+        """
+        Write the questions and, into another file, their key.
+
+        :param tasks: The tasks the pairs were drawn from.
+        :param folder: The private folder to keep both in.
+        :raises QuestionsAlreadyDrawn: If it already holds either.
+        """
+        inputs_by_file = {
+            folder / inputs.file_name: inputs
+            for inputs in (self.questions_about(tasks=tasks), self)
+        }
+        for file in inputs_by_file:
+            if file.exists():
+                raise QuestionsAlreadyDrawn(file=file)
+        for file, inputs in inputs_by_file.items():
+            text = json.dumps(inputs.to_json(), indent=2, ensure_ascii=False)
+            TextFile(path=file).write(text=f"{text}\n")
 
 
 # %% two orders
+
+type ArrangedPair = tuple[WorkReference, WorkReference]
+"""
+Two pieces of work, the one the first of two orders does not put later leading.
+"""
+
+
+@dataclass(kw_only=True)
+class PairDraw:
+    """
+    The pairs drawn so far, in which no piece of work comes too often.
+    """
+
+    most_pairs_per_work: int
+    """
+    The most pairs of the draw one piece of work may stand in.
+    """
+
+    pair_count_by_work: Counter[WorkReference] = field(default_factory=Counter)
+    """
+    How many drawn pairs each piece of work stands in.
+    """
+
+    drawn_pairs: set[ArrangedPair] = field(default_factory=set)
+    """
+    Every pair drawn.
+    """
+
+    def draw_from(
+        self, *, shuffled_pairs: Iterable[ArrangedPair]
+    ) -> Iterator[ArrangedPair]:
+        """
+        :param shuffled_pairs: The pairs to draw from, in random order.
+        :return: Each that was not drawn and whose work both has room left, drawn when
+            it is taken.
+        """
+        for pair in shuffled_pairs:
+            if pair in self.drawn_pairs or any(
+                self.pair_count_by_work[work] == self.most_pairs_per_work
+                for work in pair
+            ):
+                continue
+            self.drawn_pairs.add(pair)
+            self.pair_count_by_work.update(pair)
+            yield pair
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -178,21 +284,21 @@ class OrderPairing:
         return self.second_order.places_of(tasks=self.tasks)
 
     @property
-    def pairs(self) -> tuple[tuple[WorkReference, WorkReference], ...]:
+    def pairs(self) -> tuple[ArrangedPair, ...]:
         """
-        Every pair of work, the one :attr:`first_order` does not put later leading.
+        Every pair of work, arranged by :attr:`first_order`.
         """
         return tuple(combinations(self.first_places, 2))
 
     @property
-    def disagreements(self) -> tuple[tuple[WorkReference, WorkReference], ...]:
+    def disagreements(self) -> tuple[ArrangedPair, ...]:
         """
         The :attr:`pairs` the two orders put opposite ways round; one an order cannot
         tell apart is none.
         """
-        return tuple(pair for pair in self.pairs if self.disagree_on(pair=pair))
+        return tuple(pair for pair in self.pairs if self.disagree_on(pair))
 
-    def disagree_on(self, *, pair: tuple[WorkReference, WorkReference]) -> bool:
+    def disagree_on(self, pair: ArrangedPair) -> bool:
         """
         :param pair: One of :attr:`pairs`.
         :return: Whether the two orders put it opposite ways round.
@@ -221,51 +327,61 @@ class OrderPairing:
         )
 
     def draw_questions(
-        self, *, disagreement_count: int, random_count: int, seed: int
-    ) -> tuple[PairQuestion, ...]:
+        self,
+        *,
+        disagreement_count: int,
+        random_count: int,
+        seed: int,
+        most_pairs_per_work: int = 2,
+    ) -> QuestionKey:
         """
         :param disagreement_count: How many pairs to draw that the orders disagree on.
-        :param random_count: How many to draw from every pair left.
+        :param random_count: How many to draw before those, from every pair.
         :param seed: What the draw is made from; the same seed draws the same.
-        :return: The questions in random order, or as many as there are pairs for. In
-            half of each kind the first order's choice is on the left.
+        :param most_pairs_per_work: The most pairs one piece of work may stand in.
+        :return: The key to the questions in random order, or to as many as there are
+            pairs for. In half of each kind the first order's choice is on the left.
         """
         random = Random(seed)
-        disagreements = self.disagreements
-        drawn = random.sample(
-            disagreements, k=min(disagreement_count, len(disagreements))
+        shuffled_pairs = random.sample(self.pairs, k=len(self.pairs))
+        draw = PairDraw(most_pairs_per_work=most_pairs_per_work)
+        drawn_at_random = tuple(
+            islice(draw.draw_from(shuffled_pairs=shuffled_pairs), random_count)
         )
-        already_drawn = set(drawn)
-        left_over = [pair for pair in self.pairs if pair not in already_drawn]
-        drawn_at_random = random.sample(left_over, k=min(random_count, len(left_over)))
-        questions = [
-            self._question_about(
+        disagreements = tuple(
+            islice(
+                draw.draw_from(shuffled_pairs=filter(self.disagree_on, shuffled_pairs)),
+                disagreement_count,
+            )
+        )
+        drawn_pairs = [
+            self._drawn_pair_of(
                 pair=pair, origin=origin, first_choice_is_left=position % 2 == 0
             )
             for origin, pairs in (
-                (PairOrigin.DISAGREEMENT, drawn),
                 (PairOrigin.RANDOM, drawn_at_random),
+                (PairOrigin.DISAGREEMENT, disagreements),
             )
             for position, pair in enumerate(pairs)
         ]
-        random.shuffle(questions)
-        return tuple(questions)
+        random.shuffle(drawn_pairs)
+        return QuestionKey(drawn_pairs=tuple(drawn_pairs))
 
-    def _question_about(
+    def _drawn_pair_of(
         self,
         *,
-        pair: tuple[WorkReference, WorkReference],
+        pair: ArrangedPair,
         origin: PairOrigin,
         first_choice_is_left: bool,
-    ) -> PairQuestion:
+    ) -> DrawnPair:
         """
         :param pair: One of :attr:`pairs`.
         :param origin: Why it is asked about.
         :param first_choice_is_left: Whether the first order's choice is on the left.
-        :return: The question.
+        :return: The pair as the key holds it.
         """
         left, right = pair if first_choice_is_left else reversed(pair)
-        return PairQuestion(
+        return DrawnPair(
             left=left,
             right=right,
             origin=origin,
@@ -280,17 +396,7 @@ class OrderPairing:
 @dataclass(frozen=True, kw_only=True)
 class SignTest:
     """
-    How often the owner sided with each of two orders on the pairs they disagree on.
-    """
-
-    first_strategy: OrderStrategy
-    """
-    One order's strategy.
-    """
-
-    second_strategy: OrderStrategy
-    """
-    The other's.
+    How often the owner sided with each of two orders.
     """
 
     first_win_count: int
@@ -303,58 +409,158 @@ class SignTest:
     How many side with the second.
     """
 
-    @classmethod
-    def from_answers(
-        cls,
-        *,
-        first_strategy: OrderStrategy,
-        second_strategy: OrderStrategy,
-        questions: Iterable[PairQuestion],
-        comparisons: Iterable[WorkComparison],
-    ) -> SignTest:
-        """
-        :param first_strategy: One order's strategy.
-        :param second_strategy: The other's.
-        :param questions: The questions asked; only those these two disagree on count.
-        :param comparisons: The owner's comparisons; the last answer to a question
-            counts.
-        :return: How often the owner sided with each.
-        """
-        answers = {comparison.pair: comparison for comparison in comparisons}
-        wins = Counter(
-            strategy
-            for question in questions
-            if question.origin is PairOrigin.DISAGREEMENT
-            and {*question.left_first_by, *question.right_first_by}
-            == {first_strategy, second_strategy}
-            and question.pair in answers
-            for strategy in question.strategies_agreeing_with(
-                comparison=answers[question.pair]
-            )
-        )
-        return cls(
-            first_strategy=first_strategy,
-            second_strategy=second_strategy,
-            first_win_count=wins[first_strategy],
-            second_win_count=wins[second_strategy],
-        )
-
     @property
     def answer_count(self) -> int:
         """
-        How many answers side with either.
+        How many answers there are.
         """
         return self.first_win_count + self.second_win_count
 
     @property
     def p_value(self) -> float:
         """
-        The chance of answers at least this one-sided, either way, if the owner sided
-        with either order equally often; 1 without answers.
+        The chance of answers at least this one-sided, either way, if each sided with
+        either order equally often whatever the others say; 1 without answers.
         """
         fewer_wins = min(self.first_win_count, self.second_win_count)
         one_sided = sum(comb(self.answer_count, wins) for wins in range(fewer_wins + 1))
         return min(1.0, 2 * one_sided / 2**self.answer_count)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContestedPair:
+    """
+    A pair two orders disagree on, with the owner's answer.
+    """
+
+    first_choice: WorkReference
+    """
+    The work the first order puts first.
+    """
+
+    second_choice: WorkReference
+    """
+    The work the second puts first.
+    """
+
+    preferred: WorkReference
+    """
+    The one of the two the owner would do first.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class OrderContest:
+    """
+    The owner's answers about the pairs two orders disagree on.
+    """
+
+    first_strategy: OrderStrategy
+    """
+    One order's strategy.
+    """
+
+    second_strategy: OrderStrategy
+    """
+    The other's.
+    """
+
+    contested_pairs: tuple[ContestedPair, ...]
+    """
+    Each answered pair.
+    """
+
+    @classmethod
+    def from_answers(
+        cls,
+        *,
+        first_strategy: OrderStrategy,
+        second_strategy: OrderStrategy,
+        drawn_pairs: Iterable[DrawnPair],
+        comparisons: WorkComparisons,
+    ) -> OrderContest:
+        """
+        :param first_strategy: One order's strategy.
+        :param second_strategy: The other's.
+        :param drawn_pairs: The pairs asked about; only those drawn because these two
+            disagree on them count.
+        :param comparisons: The owner's comparisons.
+        :return: The answers about those pairs.
+        """
+        strategies = {(first_strategy,), (second_strategy,)}
+        return cls(
+            first_strategy=first_strategy,
+            second_strategy=second_strategy,
+            contested_pairs=tuple(
+                ContestedPair(
+                    first_choice=(
+                        drawn.left
+                        if first_strategy in drawn.left_first_by
+                        else drawn.right
+                    ),
+                    second_choice=(
+                        drawn.right
+                        if first_strategy in drawn.left_first_by
+                        else drawn.left
+                    ),
+                    preferred=comparisons.last_by_pair[drawn.pair].preferred,
+                )
+                for drawn in drawn_pairs
+                if drawn.origin is PairOrigin.DISAGREEMENT
+                and {drawn.left_first_by, drawn.right_first_by} == strategies
+                and drawn.pair in comparisons.last_by_pair
+            ),
+        )
+
+    @property
+    def sign_test(self) -> SignTest:
+        """
+        How often the owner sided with each.
+        """
+        first_win_count = sum(
+            pair.preferred == pair.first_choice for pair in self.contested_pairs
+        )
+        return SignTest(
+            first_win_count=first_win_count,
+            second_win_count=len(self.contested_pairs) - first_win_count,
+        )
+
+    def estimate_chance_of_random_orders(
+        self, *, order_count: int = 10_000, seed: int = 0
+    ) -> float:
+        """
+        Pairs sharing a piece of work are answered from one order of it, so their
+        answers hang together, which a random order of all the work reproduces.
+
+        :param order_count: How many random orders of the work to try.
+        :param seed: What they are drawn from.
+        :return: The share siding with either order at least as clearly as the owner.
+        """
+        random = Random(seed)
+        numbered_choices = self._numbered_choices()
+        work_count = len({work for choices in numbered_choices for work in choices})
+        pair_count = len(numbered_choices)
+        owner_lead = abs(2 * self.sign_test.first_win_count - pair_count)
+        as_clear_count = 0
+        for _ in range(order_count):
+            places = random.sample(range(work_count), k=work_count)
+            first_win_count = sum(
+                places[first] < places[second] for first, second in numbered_choices
+            )
+            as_clear_count += abs(2 * first_win_count - pair_count) >= owner_lead
+        # The owner's own order counts as one more, so that no chance is ever zero.
+        return (as_clear_count + 1) / (order_count + 1)
+
+    def _numbered_choices(self) -> list[tuple[int, int]]:
+        """
+        :return: The first and the second order's choice of each pair, every piece of
+            work as a number of its own, counted from 0.
+        """
+        numbers = defaultdict(count().__next__)
+        return [
+            (numbers[pair.first_choice], numbers[pair.second_choice])
+            for pair in self.contested_pairs
+        ]
 
 
 class ComparisonOutcome(Enum):

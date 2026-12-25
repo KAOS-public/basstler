@@ -730,6 +730,31 @@ class ReferencesNotReady(DataclassException):
 
 
 @dataclass(kw_only=True)
+class JudgementsMayKnowOutcome(DataclassException):
+    """
+    Raised as a finding when orders of recorded work are compared with judgements that
+    may have been made knowing how the work went.
+    """
+
+    work_names: tuple[str, ...]
+    """
+    The work judged so.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the benefit of {', '.join(self.work_names)} may have been judged after "
+            "the work began, which favours the orders using it"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "judge it anew from the text before the work began alone, and say "
+            "so with judged_from"
+        )
+
+
+@dataclass(kw_only=True)
 class UnknownPrivateFiles(DataclassException):
     """
     Raised as a finding when the private folder holds files nothing reads, such as one
@@ -815,11 +840,11 @@ class QuestionsAlreadyDrawn(DataclassException, FileExistsError):
 
     file: Path
     """
-    The file holding the earlier questions.
+    The file holding the earlier questions or their key.
     """
 
     def error_message(self) -> str:
         return f"{self.file.as_posix()} already holds questions"
 
     def suggest_correction(self) -> str:
-        return "answer and score those first, then move the file away"
+        return "answer and score those first, then move questions and key away"

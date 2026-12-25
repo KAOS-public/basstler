@@ -11,8 +11,10 @@ from datetime import date
 from enum import StrEnum
 from itertools import combinations
 from pathlib import Path
+from typing import Annotated
 
 from cyclopts import App, Parameter
+from cyclopts.validators import Number
 
 from basstler.plan_site.daily_list import DailyList
 from basstler.plan_site.published_task import PublishedTask
@@ -20,12 +22,13 @@ from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitWeights
 from basstler.recommender.day_plan import DayPlanner
+from basstler.recommender.exceptions import JudgementsMayKnowOutcome
 from basstler.recommender.order_catalogue import OrderCatalogue
 from basstler.recommender.order_comparison import (
+    OrderContest,
     OrderPairing,
     OrderScorer,
-    PairQuestions,
-    SignTest,
+    QuestionKey,
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkComparisons
@@ -147,6 +150,22 @@ class ComparisonSettings(PrivateRankingSettings):
             if task.is_benefit_known and not task.is_never_listed
         )
 
+    def warn_of_known_outcomes(self) -> None:
+        """
+        Print a finding when work of a record was judged by what may tell how it went.
+        """
+        if self.compared_work is ComparedWork.PUBLISHED:
+            return
+        work_names = dict.fromkeys(
+            benefit.written_name
+            for task in self.compared_tasks()
+            for benefit in task.benefits
+            if benefit.may_know_outcome
+        )
+        if work_names:
+            finding = JudgementsMayKnowOutcome(work_names=tuple(work_names))
+            logger.warning(str(finding))
+
     def _work_tasks(self) -> tuple[WorkTask, ...]:
         """
         :return: The tasks :attr:`work_file` holds.
@@ -219,19 +238,22 @@ def draw_questions(
     *,
     first: OrderStrategy = OrderStrategy.BENEFIT,
     second: OrderStrategy = OrderStrategy.TODAY,
-    disagreements: int = 40,
-    random_pairs: int = 20,
+    disagreements: Annotated[int, Parameter(validator=Number(gte=0))] = 40,
+    random_pairs: Annotated[int, Parameter(validator=Number(gte=0))] = 20,
+    most_pairs_per_work: Annotated[int, Parameter(validator=Number(gte=1))] = 2,
 ) -> None:
     """
-    Draw the pairs of work the owner is asked to compare into the private folder.
+    Draw the pairs of work the owner is asked to compare into the private folder, and
+    into another file the key, which they must not open before they answered.
 
     :param first: One of the two orders compared.
     :param second: The other.
     :param disagreements: How many pairs to draw that the two disagree on.
-    :param random_pairs: How many to draw from every other pair.
+    :param random_pairs: How many to draw before those, from every pair.
+    :param most_pairs_per_work: The most pairs one piece of work may stand in.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If a file read is broken.
-    :raises QuestionsAlreadyDrawn: If the folder already holds questions.
+    :raises QuestionsAlreadyDrawn: If the folder already holds questions or a key.
     """
     order_by_strategy = settings.order_catalogue().order_by_strategy
     pairing = OrderPairing(
@@ -239,33 +261,47 @@ def draw_questions(
         second_order=order_by_strategy[second],
         tasks=settings.compared_tasks(),
     )
-    questions = pairing.draw_questions(
-        disagreement_count=disagreements, random_count=random_pairs, seed=settings.seed
+    key = pairing.draw_questions(
+        disagreement_count=disagreements,
+        random_count=random_pairs,
+        seed=settings.seed,
+        most_pairs_per_work=most_pairs_per_work,
     )
-    PairQuestions(questions=questions).write_to(folder=settings.private_folder)
+    key.write_with_questions(tasks=pairing.tasks, folder=settings.private_folder)
     logger.info(
         f"{first} and {second} disagree on {len(pairing.disagreements)} of "
-        f"{len(pairing.pairs)} pairs; {len(questions)} questions drawn"
+        f"{len(pairing.pairs)} pairs; {len(key.disagreement_pairs)} of these and "
+        f"{len(key.drawn_pairs) - len(key.disagreement_pairs)} random pairs drawn"
     )
+    for order in (pairing.first_order, pairing.second_order):
+        logger.info(
+            f"{order.strategy} cannot tell apart {order.count_ties(tasks=pairing.tasks)} "
+            f"of {len(pairing.pairs)} pairs"
+        )
+    settings.warn_of_known_outcomes()
 
 
 @private_ranking_app.command(name="score-orders")
 def score_orders(settings: ComparisonSettings) -> None:
     """
     Print how often each order agrees with the owner's comparisons, those drawn because
-    two orders disagree left out, and a sign test over the latter.
+    two orders disagree left out, and two tests over the latter.
 
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If a file read is broken.
     """
-    questions = PairQuestions.read_from(folder=settings.private_folder)
-    comparisons = WorkComparisons.read_from(folder=settings.private_folder).comparisons
+    key = QuestionKey.read_from(folder=settings.private_folder)
+    comparisons = WorkComparisons.read_from(folder=settings.private_folder)
+    unanswered_count = sum(
+        drawn.pair not in comparisons.last_by_pair for drawn in key.drawn_pairs
+    )
+    logger.info(f"{unanswered_count} of {len(key.drawn_pairs)} questions unanswered")
     scorer = OrderScorer(
         tasks=settings.compared_tasks(),
         comparisons=tuple(
             comparison
-            for comparison in comparisons
-            if comparison.pair not in questions.disagreement_pairs
+            for pair, comparison in comparisons.last_by_pair.items()
+            if pair not in key.disagreement_pairs
         ),
     )
     for order in settings.order_catalogue().order_by_strategy.values():
@@ -277,19 +313,20 @@ def score_orders(settings: ComparisonSettings) -> None:
         )
     compared = {task.work_reference for task in scorer.tasks}
     for first, second in combinations(OrderStrategy, 2):
-        sign_test = SignTest.from_answers(
+        contest = OrderContest.from_answers(
             first_strategy=first,
             second_strategy=second,
-            questions=(
-                question
-                for question in questions.questions
-                if question.pair <= compared
-            ),
+            drawn_pairs=[drawn for drawn in key.drawn_pairs if drawn.pair <= compared],
             comparisons=comparisons,
         )
+        sign_test = contest.sign_test
         if sign_test.answer_count == 0:
             continue
         logger.info(
             f"{first} against {second}: {sign_test.first_win_count} to "
-            f"{sign_test.second_win_count}, p = {sign_test.p_value:.3f}"
+            f"{sign_test.second_win_count}, p = "
+            f"{contest.estimate_chance_of_random_orders():.3f} against random orders "
+            f"of the work, {sign_test.p_value:.3f} by the sign test, which takes every "
+            "answer as independent"
         )
+    settings.warn_of_known_outcomes()
