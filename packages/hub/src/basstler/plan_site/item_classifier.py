@@ -320,6 +320,11 @@ class ItemClassifier(HasPublishedPlanPages):
                 return f"pull request #{item.pull_request_number} not found on GitHub"
             case ((LiveState.OPEN_DRAFT | LiveState.OPEN_READY), ItemStatus.DONE):
                 return f"marked done, but pull request #{item.pull_request_number} is still open"
+            case (
+                (LiveState.OPEN_DRAFT | LiveState.OPEN_READY),
+                ItemStatus.NOT_STARTED,
+            ):
+                return f"marked not started, but pull request #{item.pull_request_number} is open"
             case LiveState.CLOSED_UNMERGED, (
                 ItemStatus.IN_PROGRESS | ItemStatus.BLOCKED
             ):

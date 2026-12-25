@@ -112,6 +112,47 @@ def test_open_pull_request_marks_done_item_as_drifted():
     assert summary.drift_items == ["a"]
 
 
+@pytest.mark.parametrize("draft", [True, False])
+@pytest.mark.parametrize(
+    ("status", "is_drifted"),
+    [
+        (ItemStatus.NOT_STARTED, True),
+        (ItemStatus.IN_PROGRESS, False),
+        (ItemStatus.BLOCKED, False),
+        (ItemStatus.DEFERRED, False),
+    ],
+)
+def test_open_pull_request_marks_not_started_item_as_drifted(
+    status: ItemStatus, is_drifted: bool, draft: bool
+):
+    """
+    Work under way can be blocked or put off, but no longer not started.
+    """
+    renderer = make_renderer(
+        [item("a", status, pull_request_number=1)],
+        pull_requests_by_repository={
+            "owner/repo": {
+                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=draft)
+            }
+        },
+    )
+    assert renderer.render().overview.drift_items == (["a"] if is_drifted else [])
+
+
+def test_a_handed_over_plans_open_pull_request_is_not_drift():
+    """
+    The receiver acts on the plan's items, so its sender's page asks for no fix.
+    """
+    renderer = make_renderer(
+        [item("a", ItemStatus.NOT_STARTED, pull_request_number=1)],
+        pull_requests_by_repository={
+            "owner/repo": {"1": PullRequestRecord(state=RestPullRequestState.OPEN)}
+        },
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().overview.drift_items == []
+
+
 def test_pull_request_missing_from_live_data_is_not_found_and_drifted():
     """
     Pull request missing from live data is not found and drifted.

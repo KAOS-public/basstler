@@ -265,6 +265,30 @@ def test_the_items_counted_to_start_once_a_task_lands_are_those_ready_after_it(
     assert len(after.overview.ready_to_start) == int(can_start)
 
 
+@pytest.mark.parametrize("draft", [True, False])
+def test_not_started_item_with_an_open_pull_request_is_listed_to_fix(draft: bool):
+    """
+    It is no longer ready to start, so the list says what its manifest gets wrong.
+    """
+    page = make_renderer(
+        [item("a", ItemStatus.NOT_STARTED, pull_request_number=1)],
+        pull_requests_by_repository={
+            "owner/repo": {
+                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=draft)
+            }
+        },
+    ).render()
+
+    next_steps = page.html.partition('id="next-steps-card"')[2]
+    next_steps = next_steps.partition("</section>")[0]
+    assert "<h2>Fix the manifest (1)</h2>" in next_steps
+    assert (
+        '<span class="next-reason">marked not started, but pull request #1 is open</span>'
+        in next_steps
+    )
+    assert page.overview.ready_to_start == []
+
+
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():
     """
     The receiver starts the plan's items, so its sender's page lists none.
