@@ -1015,59 +1015,60 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
-    def worktrees(self) -> tuple[Path, ...]:
+    def _listed_worktrees(self) -> dict[Path, list[str]]:
         """
-        :return: The directory of every worktree of the repository, this checkout
-            included, that is still there.
+        :return: What git lists of every worktree by its directory, the repository's own
+            first, whether or not it is still there.
         """
         listed = self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n")
-        directories = (
-            Path(worktree.splitlines()[0].removeprefix("worktree "))
-            for worktree in listed
-        )
-        return tuple(
-            directory
-            for directory in directories
-            if self.is_worktree(directory=directory)
-        )
+        return {
+            Path(location.removeprefix("worktree ")): attributes
+            for location, *attributes in map(str.splitlines, listed)
+        }
 
     def worktree_holding(self, *, branch: str) -> Path | None:
         """
         :param branch: A branch name.
-        :return: The first worktree that has the branch checked out, this checkout
-            included, ``None`` when there is none.
+        :return: The first worktree that is still there and has the branch checked out,
+            this checkout included, ``None`` when there is none.
         """
-        for directory in self.worktrees():
-            worktree = replace(self, working_directory=directory)
-            if worktree.checked_out_branch() == branch:
+        for directory, attributes in self._listed_worktrees().items():
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
                 return directory
         return None
 
     def worktrees_using(self, *, branch: str) -> tuple[Path, ...]:
         """
         :param branch: A branch name.
-        :return: The directory of every worktree, this checkout included, that is still
-            there and has the branch checked out, or is rebasing or bisecting it.
+        :return: The directory of every worktree, this checkout included, that has the
+            branch checked out, or is rebasing or bisecting it; also of one out of
+            reach, as on a disk that is not mounted.
         """
-        return tuple(
-            directory
-            for directory in self.worktrees()
-            if self._uses_branch(directory=directory, branch=branch)
-        )
+        listed = self._listed_worktrees()
+        git_directories = {next(iter(listed)): self.common_directory()}
+        for link in self.common_directory().glob("worktrees/*/gitdir"):
+            linked = Path(link.parent, os.fsdecode(link.read_bytes()).rstrip("\n"))
+            git_directories[linked.parent] = link.parent
+        using = {
+            directory.resolve()
+            for directory, attributes in listed.items()
+            if f"branch refs/heads/{branch}" in attributes
+        } | {
+            directory.resolve()
+            for directory, git_directory in git_directories.items()
+            if self._is_changing(git_directory=git_directory, branch=branch)
+        }
+        return tuple(sorted(using))
 
-    def _uses_branch(self, *, directory: Path, branch: str) -> bool:
+    @staticmethod
+    def _is_changing(*, git_directory: Path, branch: str) -> bool:
         """
-        :param directory: A worktree's directory.
+        :param git_directory: A worktree's own git directory.
         :param branch: A branch name.
-        :return: Whether the worktree has the branch checked out, or is rebasing or
-            bisecting it.
+        :return: Whether the worktree is rebasing or bisecting the branch.
         """
-        worktree = replace(self, working_directory=directory)
-        if worktree.checked_out_branch() == branch:
-            return True
-        git_directory = Path(
-            worktree.run("rev-parse", GitOption.ABSOLUTE_GIT_DIRECTORY)
-        )
         # A branch's name may hold bytes that are not UTF-8.
         names = {
             name.encode(UTF_8, errors="surrogateescape")

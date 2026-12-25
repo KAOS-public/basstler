@@ -665,6 +665,35 @@ def test_a_branch_another_worktree_stopped_in_the_middle_of_holds_those_above_it
     } == published
 
 
+@pytest.mark.parametrize("locked", [False, True])
+def test_a_branch_of_a_worktree_out_of_reach_stays_where_it_is(
+    fork_checkout: ForkCheckout, tmp_path: Path, locked: bool
+):
+    """
+    Once the disk it is on is back, its files are what the branch holds.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    elsewhere = tmp_path / "engine"
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", elsewhere.as_posix(), StackBranch.ENGINE
+    )
+    if locked:
+        fork_checkout.run_git("worktree", "lock", elsewhere.as_posix())
+    out_of_reach = elsewhere.rename(tmp_path / "out-of-reach")
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    other = GitCommandRunner(working_directory=out_of_reach.rename(elsewhere))
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
 def test_the_checkouts_branch_stays_while_another_worktree_rebases_it(
     fork_checkout: ForkCheckout, tmp_path: Path
 ):
