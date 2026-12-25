@@ -507,9 +507,9 @@ class DailyListEntry(ValidatedJSONModel):
             why_new=(
                 () if entry.idea_case is None else tuple(entry.idea_case.sentences())
             ),
-            start_command=task.start.command,
-            page_url=task.start.url,
-            first_step=task.start.text,
+            start_command=entry.start.command,
+            page_url=entry.start.url,
+            first_step=entry.start.text,
             proposed_by=entry.proposed_by,
         )
 

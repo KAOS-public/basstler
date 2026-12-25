@@ -57,6 +57,7 @@ from basstler.recommender.work_task import (
     TaskKind,
     WaitingReason,
     WaitingWork,
+    WorkStart,
     WorkTask,
 )
 
@@ -216,6 +217,19 @@ class DayPlanEntry:
     """
     What speaks for it where it is a new idea, ``None`` for any other entry.
     """
+
+    @property
+    def start(self) -> WorkStart:
+        """
+        How the owner begins: a question by looking at the work and answering, never by
+        the work itself.
+        """
+        if self.question is None:
+            return self.task.start
+        return WorkStart(
+            url=self.task.start.url,
+            text="Look at it for two minutes, then answer here in one sentence.",
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

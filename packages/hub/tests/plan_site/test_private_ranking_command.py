@@ -231,6 +231,17 @@ def test_the_list_takes_dated_work_then_serves_the_areas_the_week_needs(
     ]
 
 
+def test_a_question_is_begun_by_looking_never_by_the_work(daily_list: DailyList):
+    """
+    What nobody knows the use of is not started by the way.
+    """
+    [entry] = [entry for entry in daily_list.entries if entry.question is not None]
+    [task] = [task for task in RANKING.tasks if task.title == entry.title]
+
+    assert task.command is not None
+    assert (entry.page_url, entry.start_command) == (task.page_url, None)
+
+
 def test_the_list_counts_what_it_hides_by_reason(daily_list: DailyList):
     """
     Two issues only track plans: one says so in its title, the other in its description.
