@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import os
 import sys
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -15,9 +16,10 @@ from cyclopts import App, Parameter
 
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.playbook import PlaybookFile
-from basstler.playbook.session_start import NOT_CHECKED_PREFIX, Deadline, SummaryRow
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
 from basstler.setup.report import (
@@ -87,16 +89,17 @@ class SetupFinding:
         *,
         check: SetupCheck,
         answer: Future[CheckResult],
-        time_limit_seconds: float,
+        time_limit_seconds: float | None,
     ) -> tuple[SetupFinding, ...]:
         """
         :param check: The check that ran.
         :param answer: Its answer, not done where it hung.
-        :param time_limit_seconds: How long it was waited for.
+        :param time_limit_seconds: How long it was waited for, ``None`` for until it
+            answered.
         :return: What it found, of the clone and then of other repositories, or why it
             was not checked.
         """
-        if not answer.done():
+        if time_limit_seconds is not None and not answer.done():
             late = SummaryRow.from_lateness(
                 summary_label=check.check_name, deadline_seconds=time_limit_seconds
             )
@@ -158,9 +161,9 @@ class SetupInspection:
     The checks to report on; no other is run.
     """
 
-    time_limit_seconds: float = 20.0
+    time_limit_seconds: float | None = None
     """
-    How long the checks are waited for.
+    How long the checks are waited for, ``None`` for until each has answered.
     """
 
     @classmethod
@@ -171,14 +174,15 @@ class SetupInspection:
         requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),
         requires_upstream: bool = False,
         has_fetched_notes: bool = False,
-        time_limit_seconds: float = time_limit_seconds,
+        time_limit_seconds: float | None = None,
     ) -> SetupInspection:
         """
         :param project_root: The root of the clone to check.
         :param requested_checks: The checks to report on.
         :param requires_upstream: Whether a project naming no upstream needs setup.
         :param has_fetched_notes: Whether the clone fetched its notes just before.
-        :param time_limit_seconds: How long the checks are waited for.
+        :param time_limit_seconds: How long the checks are waited for, ``None`` for
+            until each has answered.
         :return: The inspection with the checks the project's playbook holds.
         """
         return cls(
@@ -204,7 +208,6 @@ class SetupInspection:
             :class:`SetupCheckName`, with those about other repositories after the plan
             site's.
         """
-        deadline = Deadline.after(seconds=self.time_limit_seconds)
         executor = ThreadPoolExecutor(max_workers=max(1, len(self.checks)))
         answers = [
             (check, executor.submit(check.result, clone=self.clone))
@@ -212,7 +215,7 @@ class SetupInspection:
             if check.check_name in self.requested_checks
         ]
         executor.shutdown(wait=False)
-        deadline.wait_for(*(answer for _, answer in answers))
+        wait([answer for _, answer in answers], timeout=self.time_limit_seconds)
         return tuple(
             finding
             for check_name in SetupCheckName
@@ -260,7 +263,7 @@ def check(
     require_upstream: Annotated[
         bool, Parameter(name=CheckSetupOption.REQUIRE_UPSTREAM, negative=())
     ] = False,
-    time_limit_seconds: float = SetupInspection.time_limit_seconds,
+    time_limit_seconds: float | None = None,
 ) -> NoReturn:
     """
     Print one tab-separated row for each check - its name, its status and why - changing
@@ -268,13 +271,15 @@ def check(
 
     :param only: A check to report on, repeatable; every check where none is named.
     :param require_upstream: Report a project that names no upstream as needing setup.
-    :param time_limit_seconds: How long the checks are waited for.
+    :param time_limit_seconds: How long the checks are waited for; until each has
+        answered where it is not given.
     """
-    exit_code = print_report(
-        requested_checks=frozenset(only or SetupCheckName),
-        requires_upstream=require_upstream,
-        time_limit_seconds=time_limit_seconds,
-    )
+    with InterruptibleThreads(time_to_end=timedelta(seconds=1)):
+        exit_code = print_report(
+            requested_checks=frozenset(only or SetupCheckName),
+            requires_upstream=require_upstream,
+            time_limit_seconds=time_limit_seconds,
+        )
     sys.stdout.flush()
     sys.stderr.flush()
     # A check that hangs keeps its thread, which an ordinary exit would wait for.
@@ -285,12 +290,13 @@ def print_report(
     *,
     requested_checks: frozenset[SetupCheckName],
     requires_upstream: bool,
-    time_limit_seconds: float,
+    time_limit_seconds: float | None,
 ) -> SetupCheckExitCode:
     """
     :param requested_checks: The checks to print a row for.
     :param requires_upstream: Whether a project naming no upstream needs setup.
-    :param time_limit_seconds: How long the checks are waited for.
+    :param time_limit_seconds: How long the checks are waited for, ``None`` for until
+        each has answered.
     :return: Whether anything is left to set up, or that this is no git work tree.
     """
     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()

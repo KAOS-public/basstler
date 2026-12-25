@@ -11,6 +11,7 @@ import sys
 import time
 from collections.abc import Iterator
 from concurrent.futures import Future, wait
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Barrier, Timer
 
@@ -20,6 +21,7 @@ import basstler.playbook.session_start
 import basstler_testing
 from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import PythonVariable
+from basstler.exit_codes import INTERRUPTED_EXIT_STATUS
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
@@ -33,6 +35,7 @@ from basstler.playbook.session_start import (
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.session_start_steps import (
     Check,
     CheckoutChange,
@@ -44,6 +47,7 @@ from basstler_testing.session_start_steps import (
     RepeatableWaitingStep,
     SilentStep,
     SlowCheck,
+    PrintingStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -527,6 +531,73 @@ def test_every_row_s_line_starts_in_the_same_column():
     assert len({row.rendered.index(row.line) for row in rows}) == 1
 
 
+# %% a run that continues an earlier one
+
+
+def test_a_change_an_earlier_run_reported_is_neither_lost_nor_made_again(
+    tmp_path: Path,
+):
+    """
+    The step would find nothing left to change and say so; a check is made again, for
+    what it reads may have changed since.
+    """
+    runs: list[str] = []
+    update = LocalStep(line="nothing to do", runs=runs)
+    check = Check(line="ready", runs=runs)
+    changed = SummaryRow(
+        summary_label=update.summary_label, line="changed", details=("a file",)
+    )
+
+    rows = SessionStart(playbook=Playbook(components=(update, check))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            changed,
+            SummaryRow(summary_label=check.summary_label, line="not ready"),
+        ),
+    )
+
+    assert rows == (
+        changed,
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+    assert runs == [check.summary_label]
+
+
+def test_a_step_an_earlier_run_got_no_answer_from_runs_again(tmp_path: Path):
+    """
+    It may have failed for what was missing then.
+    """
+    step = LocalStep(line="done")
+
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            SummaryRow.from_failure(
+                summary_label=step.summary_label, error=ImportError("gone")
+            ),
+        ),
+    )
+
+    assert rows == (SummaryRow(summary_label=step.summary_label, line=step.line),)
+
+
+def test_printed_rows_are_read_back_as_they_were():
+    """
+    A label may be longer than its column, and a line may hold a colon.
+    """
+    rows = (
+        SummaryRow(summary_label="checkout", line="changed: 2", details=("a: b", "c")),
+        SummaryRow(summary_label="a label longer than its column", line="done"),
+    )
+
+    assert (
+        SummaryRow.from_rendered(text="".join(f"{row.rendered}\n" for row in rows))
+        == rows
+    )
+
+
 # %% the local instructions
 
 
@@ -551,30 +622,39 @@ def test_the_steps_sections_are_the_local_instructions_in_the_steps_order(
     SessionStart(playbook=Playbook(components=(first, second))).run(
         project_root=tmp_path,
         deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
         closing_instructions="the plan\n",
     )
     assert local_instructions.read() == "the rules\n\nthe notes\n\nthe plan\n"
 
 
-def test_the_local_instructions_are_written_before_anything_is_updated(tmp_path: Path):
+def test_the_local_instructions_are_written_before_anything_is_updated(
+    local_instructions: TextFile, tmp_path: Path
+):
     """
     An update that takes until the deadline leaves no session without them.
     """
     step = InstructingStep(section="the rules\n")
     update = LocalInstructionsReadingUpdate()
     rows = SessionStart(playbook=Playbook(components=(update, step))).run(
-        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
     )
     assert rows == (SummaryRow(summary_label=update.summary_label, line="the rules"),)
 
 
-def test_a_step_with_a_section_and_a_line_has_a_row_too(tmp_path: Path):
+def test_a_step_with_a_section_and_a_line_has_a_row_too(
+    local_instructions: TextFile, tmp_path: Path
+):
     """
     A section takes nothing from the summary.
     """
     step = InstructingStep(section="the notes\n", line="loaded")
     rows = SessionStart(playbook=Playbook(components=(step,))).run(
-        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
     )
     assert rows == (SummaryRow(summary_label=step.summary_label, line="loaded"),)
 
@@ -590,7 +670,11 @@ def test_a_step_that_raises_leaves_only_its_own_section_out(
         playbook=Playbook(
             components=(raising_step, InstructingStep(section="the rules\n"))
         )
-    ).run(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
+    ).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
+    )
     assert (local_instructions.read(), rows) == (
         "the rules\n",
         (
@@ -609,12 +693,72 @@ def test_local_instructions_no_step_has_a_section_of_are_left_as_they_are(
     """
     local_instructions.write(text="written by hand\n")
     SessionStart(playbook=Playbook(components=(LocalStep(line="written"),))).run(
-        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
     )
     assert local_instructions.read() == "written by hand\n"
 
 
+def test_a_run_that_continues_an_earlier_one_writes_every_section_again(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    The file is written whole, though the earlier run already answered one step's row.
+    """
+    answered = InstructingStep(section="the notes\n", line="loaded")
+    SessionStart(
+        playbook=Playbook(components=(answered, InstructingStep(section="the rules\n")))
+    ).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        local_instructions_paths=(local_instructions.path,),
+        earlier_rows=(
+            SummaryRow(summary_label=answered.summary_label, line=answered.line),
+        ),
+    )
+    assert local_instructions.read() == "the notes\n\nthe rules\n"
+
+
 # %% the command
+
+
+def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
+    """
+    The rows of the steps before the checks are printed as they were.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_MISBEHAVING / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    earlier = SummaryRow(
+        summary_label=PrintingStep.summary_label, line="changed before"
+    )
+
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--continues-earlier-run",
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
+        ),
+        input=f"{earlier.rendered}\n",
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert SummaryRow.from_rendered(text=result.stdout)[0] == earlier
 
 
 def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
@@ -665,32 +809,169 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
     ), result.stderr
 
 
-@pytest.mark.parametrize("closing", ["the plan\n", ""], ids=["a section", "nothing"])
-def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
-    local_instructions: TextFile, tmp_path: Path, closing: str
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+@pytest.mark.parametrize("interruptions", [1, 2])
+def test_an_interrupted_command_finishes_the_change_it_makes(
+    interruptions: int, tmp_path: Path
 ):
     """
-    An empty file is no section, so the local instructions stay as they are.
+    Ctrl-C ends the command, but leaves no change of the checkout halfway.
     """
     TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
-        text=TextFile(path=PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK).read()
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_SLOW_CHANGE / ProjectLocation.PLAYBOOK
+        ).read()
     )
-    closing_file = TextFile(path=tmp_path / "closing.md")
-    closing_file.write(text=closing)
-    local_instructions.write(text="from the last session\n")
+    (change,) = PlaybookFile(project_root=tmp_path).read().components
 
-    result = subprocess.run(
-        (
-            sys.executable,
-            "-m",
-            basstler.playbook.session_start.__name__,
-            "--closing-instructions",
-            closing_file.path.as_posix(),
-        ),
-        capture_output=True,
-        encoding="utf-8",
-        env={**os.environ, ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path)},
+    interrupted = InterruptedCommand.run(
+        [sys.executable, "-m", basstler.playbook.session_start.__name__],
+        directory=tmp_path,
+        environment={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: tmp_path.as_posix(),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+        is_underway=(tmp_path / change.begun_file).exists,
+        interruptions=interruptions,
     )
 
-    assert result.returncode == 0, result.stderr
-    assert local_instructions.read() == (closing or "from the last session\n")
+    assert interrupted == InterruptedCommand(
+        exit_status=INTERRUPTED_EXIT_STATUS, output=""
+    )
+    assert TextFile(path=tmp_path / change.changed_file).read() == change.line
+
+
+@dataclass(frozen=True, kw_only=True)
+class LocalInstructionsCommand:
+    """
+    The command in a project whose local instructions are from the last session.
+    """
+
+    playbook: PlaybookSnippet
+    """
+    The project's playbook.
+    """
+
+    project_root: Path
+    """
+    The project's root.
+    """
+
+    earlier: str = "from the last session\n"
+    """
+    What its local instructions hold before the command runs.
+    """
+
+    @property
+    def local_instructions(self) -> TextFile:
+        """
+        The project's local instructions.
+        """
+        return TextFile(path=self.project_root / ProjectLocation.LOCAL_INSTRUCTIONS)
+
+    @property
+    def written_copy(self) -> TextFile:
+        """
+        Where the command is told to write the same text to.
+        """
+        return TextFile(path=self.project_root / "written.md")
+
+    def run(self, *arguments: str) -> None:
+        """
+        :param arguments: What the command is given beside the copy to write.
+        """
+        TextFile(path=self.project_root / ProjectLocation.PLAYBOOK).write(
+            text=TextFile(path=self.playbook / ProjectLocation.PLAYBOOK).read()
+        )
+        self.local_instructions.write(text=self.earlier)
+        result = subprocess.run(
+            (
+                sys.executable,
+                "-m",
+                basstler.playbook.session_start.__name__,
+                "--written-copy",
+                self.written_copy.path.as_posix(),
+                *arguments,
+            ),
+            capture_output=True,
+            encoding="utf-8",
+            env={
+                **os.environ,
+                ClaudeCodeVariable.PROJECT_DIRECTORY: self.project_root.as_posix(),
+                PythonVariable.IMPORT_PATH: Path(
+                    basstler_testing.__file__
+                ).parent.parent.as_posix(),
+            },
+        )
+        assert result.returncode == 0, result.stderr
+
+
+def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
+    tmp_path: Path,
+):
+    """
+    The copy holds the same text.
+    """
+    command = LocalInstructionsCommand(
+        project_root=tmp_path, playbook=PlaybookSnippet.SESSION_START_SECTION
+    )
+    closing = TextFile(path=tmp_path / "closing.md")
+    closing.write(text="the plan\n")
+
+    command.run("--closing-instructions", closing.path.as_posix())
+
+    assert command.local_instructions.read() == "the rules\n\nthe plan\n"
+    assert command.written_copy.read() == command.local_instructions.read()
+
+
+def test_a_closing_section_that_is_no_utf_8_is_passed_on_as_it_is(tmp_path: Path):
+    """
+    A pull request's progress is loaded in whatever encoding it was saved.
+    """
+    command = LocalInstructionsCommand(
+        project_root=tmp_path, playbook=PlaybookSnippet.EMPTY
+    )
+    closing = tmp_path / "closing.md"
+    closing.write_bytes("un café\n".encode("latin-1"))
+
+    command.run("--closing-instructions", closing.as_posix())
+
+    assert command.local_instructions.path.read_bytes() == closing.read_bytes()
+
+
+def test_the_command_leaves_local_instructions_without_a_section_as_they_are(
+    tmp_path: Path,
+):
+    """
+    An empty file is no section, and no copy says that something was written.
+    """
+    command = LocalInstructionsCommand(
+        project_root=tmp_path, playbook=PlaybookSnippet.EMPTY
+    )
+    closing = TextFile(path=tmp_path / "closing.md")
+    closing.write(text="")
+
+    command.run("--closing-instructions", closing.path.as_posix())
+
+    assert command.local_instructions.read() == command.earlier
+    assert not command.written_copy.path.exists()
+
+
+def test_the_command_run_by_hand_leaves_the_local_instructions_as_they_are(
+    tmp_path: Path,
+):
+    """
+    Only the session start knows the sections that end them, so without those it would
+    drop a pull request's progress.
+    """
+    command = LocalInstructionsCommand(
+        project_root=tmp_path, playbook=PlaybookSnippet.SESSION_START_SECTION
+    )
+    command.run()
+
+    assert command.local_instructions.read() == command.earlier

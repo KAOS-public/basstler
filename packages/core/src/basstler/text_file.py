@@ -28,18 +28,31 @@ class TextFile:
     Where the file is.
     """
 
+    keeps_undecodable_bytes: bool = False
+    """
+    Whether bytes that are no UTF-8 are read as surrogates and written back as they
+    were, where they would raise otherwise.
+    """
+
+    @property
+    def _undecodable_bytes(self) -> str:
+        """
+        What Python does with them, by its name.
+        """
+        return "surrogateescape" if self.keeps_undecodable_bytes else "strict"
+
     def read(self) -> str:
         """
         :return: The file's text, every line ended by ``\\n`` however it is stored.
         """
-        return self.path.read_text(encoding=UTF_8)
+        return self.path.read_text(encoding=UTF_8, errors=self._undecodable_bytes)
 
     def write(self, *, text: str) -> None:
         """
         Replace the file's content by *text*, with its line endings as given, so a file
         is written the same bytes on every platform.
         """
-        self.path.write_bytes(text.encode(UTF_8))
+        self.path.write_bytes(text.encode(UTF_8, errors=self._undecodable_bytes))
 
 
 # %% text read from elsewhere than the file system

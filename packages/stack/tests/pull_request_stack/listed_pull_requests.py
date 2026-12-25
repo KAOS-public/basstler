@@ -6,7 +6,7 @@ stack's reader and restack to read.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import count
+from itertools import count, pairwise
 from typing import Any
 
 from basstler.git.branch import Branch
@@ -92,6 +92,21 @@ class ListedPullRequests:
             head_repository=head_repository,
             merged=False,
         )
+
+    def open_chain(self, *branches: str) -> None:
+        """
+        Open a pull request from each branch after the first onto the one before it.
+
+        :param branches: The branches, the root of the stack first.
+        """
+        for base, head in pairwise(branches):
+            self._added(
+                head=head,
+                base=base,
+                head_commit="0" * 40,
+                head_repository=STACK_REPOSITORY,
+                merged=False,
+            )
 
     def merged(
         self, *, head: str, base: str, head_commit: str = "0" * 40

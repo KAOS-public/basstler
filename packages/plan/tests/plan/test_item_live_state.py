@@ -44,6 +44,7 @@ from basstler.plan.model import ManifestKey, PlanItem, PlanManifest
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.github.pull_request_api import rate_limited
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -53,7 +54,10 @@ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
     make_reader,
     pull_request_responses,
 )
-from basstler_testing.upstream_reviews.replay import ReplayingRestClient
+from basstler_testing.upstream_reviews.replay import (
+    RecordedRestResponse,
+    ReplayingRestClient,
+)
 
 # %% the item read live
 
@@ -143,6 +147,7 @@ def sources(
     conflicts: ConflictSource | None = None,
     reads_review_state: bool = True,
     pull_requests: RecordedPullRequestSource | None = None,
+    review_state: dict[str, Any] | None = None,
 ) -> LiveStateSources:
     """
     :param records: The pull requests that exist; the item's, open, unless given.
@@ -150,6 +155,8 @@ def sources(
     :param conflicts: Where conflicts are found; none conflict unless given.
     :param reads_review_state: Whether checks and threads can be read.
     :param pull_requests: The pull request source, in place of one over *records*.
+    :param review_state: The responses reading the pull request's checks, reviews and
+        threads takes; the recorded ones unless given.
     :return: Sources answering from recordings.
     """
     return LiveStateSources(
@@ -159,7 +166,7 @@ def sources(
         ),
         client=ReplayingRestClient(
             responses={
-                **pull_request_responses(),
+                **(review_state or pull_request_responses()),
                 TRACKING_ISSUE_COMMENTS_PATH: [comments or []],
             }
         ),
@@ -393,6 +400,22 @@ def test_an_unreadable_repository_is_named_with_its_refusal():
     )
 
 
+def test_a_repository_met_by_the_rate_limit_is_named_with_when_to_read_it_again():
+    """
+    It was not checked, which is not to say that it cannot be read.
+    """
+    limit = rate_limited(UPSTREAM)
+
+    readings = read(
+        pull_requests=RecordedPullRequestSource(read_failures={UPSTREAM: limit})
+    ).readings
+
+    assert readings[LiveStateKey.CHECKS] == UncheckedSection(
+        reason=f"{UPSTREAM} was not checked: {limit.error_message()}. "
+        "It can be checked again after 2027-01-01 12:30:00 UTC."
+    )
+
+
 def test_every_concrete_section_is_read_once_in_the_order_printed():
     """
     A section is read by defining it: every key but the verdict and the pull request
@@ -434,6 +457,21 @@ def test_the_checks_holding_the_pull_request_back_are_listed():
         ],
         findings_need_attention=True,
     )
+
+
+def test_a_head_no_check_reported_on_is_not_clean():
+    """
+    A pull request whose head commit no check ever ran on was not checked, which is not
+    to say that its checks passed.
+    """
+    readings = read(
+        review_state=pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).readings
+
+    assert readings[LiveStateKey.CHECKS].verdict is BriefVerdict.NOT_FULLY_CHECKED
 
 
 def test_only_unresolved_threads_are_listed():

@@ -1,15 +1,20 @@
 """
-Tests for restacking a stack with ``git rebase --update-refs`` and publishing it under
-leases, against bare repositories standing in for the fork.
+Tests for restacking a stack and publishing it under leases, against bare repositories
+standing in for the fork.
 """
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+
+import pytest
 
 from basstler.git.branch import Branch
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.github.pull_request import PullRequestBase
 from basstler.pull_request_stack.reader import PullRequestStackReader
@@ -17,10 +22,12 @@ from basstler.pull_request_stack.restack import (
     BranchRestackOutcome,
     RestackReport,
     StackRestack,
+    UnmovedLocalCopy,
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import FileMode
+from basstler_testing.constants.environment import FileMode, MeanwhileHookVariable
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.github.recorded_client import RecordedGitHubClient
@@ -51,6 +58,27 @@ class ServerHook(StrEnum):
     Runs before any reference is updated, refusing the whole push when it fails.
     """
 
+    UPDATE = "update"
+    """
+    Runs after :attr:`PRE_RECEIVE` for each reference, refusing its update when it fails.
+    """
+
+
+class CheckoutHook(StrEnum):
+    """
+    The hooks a checkout runs, named as git looks them up.
+    """
+
+    PRE_REBASE = "pre-rebase"
+    """
+    Runs before the first commit is rebased.
+    """
+
+    POST_COMMIT = "post-commit"
+    """
+    Runs after each commit a rebase replays.
+    """
+
 
 SHARED_FILE = "a-shared-file"
 """
@@ -59,7 +87,7 @@ A file both the root and a branch of the stack change, so they conflict.
 
 REJECTING_HOOK = "#!/bin/sh\necho 'the fork refuses every push' >&2\nexit 1\n"
 """
-A ``pre-receive`` hook making the fork refuse every push.
+A hook of the fork's making it refuse every push.
 """
 
 
@@ -142,6 +170,72 @@ def holds(fork_checkout: ForkCheckout, ancestor: str, branch: str) -> bool:
     )
 
 
+def refuse_every_push(fork_checkout: ForkCheckout, *, hook: ServerHook) -> None:
+    """
+    :param fork_checkout: The checkout whose fork is to refuse every push.
+    :param hook: The hook the fork refuses in.
+    """
+    refusing = fork_checkout.fork_path / GitDirectory.HOOKS / hook
+    TextFile(path=refusing).write(text=REJECTING_HOOK)
+    refusing.chmod(FileMode.EXECUTABLE)
+
+
+def work_in_another_worktree(
+    monkeypatch: pytest.MonkeyPatch,
+    fork_checkout: ForkCheckout,
+    *,
+    during: ServerHook | CheckoutHook,
+    worktree: Path,
+    command: str,
+) -> None:
+    """
+    Have a git command run in another worktree while the restack is at work.
+
+    :param monkeypatch: The test's patcher, which tells the hook what to run.
+    :param fork_checkout: The checkout the restack runs from.
+    :param during: The hook git runs at that moment.
+    :param worktree: The worktree somebody works in.
+    :param command: The git command they run, its words separated by spaces.
+    """
+    repository = (
+        fork_checkout.fork_path
+        if isinstance(during, ServerHook)
+        else fork_checkout.project_root / ".git"
+    )
+    shutil.copy(
+        DatasetLocation.MEANWHILE_HOOK, repository / GitDirectory.HOOKS / during
+    )
+    monkeypatch.setenv(MeanwhileHookVariable.WORKTREE, worktree.as_posix())
+    monkeypatch.setenv(MeanwhileHookVariable.COMMAND, command)
+
+
+def move_the_root(fork_checkout: ForkCheckout, *, checked_out: str) -> None:
+    """
+    Publish a commit on the root, so every branch of a stack on it has to move.
+
+    :param fork_checkout: The checkout to commit in.
+    :param checked_out: The branch it is on afterwards.
+    """
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", checked_out)
+
+
+def unmoved_copy(run: RestackRun, branch: str) -> UnmovedLocalCopy | None:
+    """
+    :param run: A restack.
+    :param branch: A branch of its stack.
+    :return: What it reports of the checkout's copy of that branch.
+    """
+    (copy,) = (
+        restacked.unmoved_local_copy
+        for restacked in run.report.branches
+        if restacked.pull_request.head.name == branch
+    )
+    return copy
+
+
 # %% carrying a move up the stack
 
 
@@ -203,7 +297,115 @@ def test_a_moved_root_is_carried_into_every_branch_of_a_tree(
     ) == ({BranchRestackOutcome.RESTACKED}, True, True, True)
 
 
+def test_a_branch_below_that_was_rebased_is_not_replayed_above_it(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The root changed a line close to the one its two commits change, so git takes the
+    rebased commits for others, and the first would conflict with the second.
+    """
+    fork_checkout.commit(name=SHARED_FILE, content="first\nsecond\nthird\n")
+    fork_checkout.run_git("push", "--quiet", RemoteName.ORIGIN, StackBranch.BASE)
+    fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
+    listed = ListedPullRequests()
+    fork_checkout.branch_from(
+        name=StackBranch.ENGINE, start_point=f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
+    )
+    listed.open_chain(StackBranch.BASE, StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    for line in ("changed", "changed again"):
+        fork_checkout.commit_on(
+            branch=StackBranch.ENGINE,
+            name=SHARED_FILE,
+            content=f"{line}\nsecond\nthird\n",
+        )
+    fork_checkout.branch_from(
+        name=StackBranch.ENGINE_UI,
+        start_point=f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}",
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE,
+        name=SHARED_FILE,
+        content="first\nsecond\nthe root moved\n",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+
+
+def test_a_commit_the_root_holds_already_is_not_kept_empty(fork_checkout: ForkCheckout):
+    """
+    A commit without a change would say something that did not happen.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name=SHARED_FILE, content="the same line\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=SHARED_FILE, content="the same line\n"
+    )
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
+    subjects = fork_checkout.run_git(
+        "log",
+        "--format=%s",
+        f"{RemoteName.ORIGIN}/{StackBranch.BASE}..{RemoteName.ORIGIN}/{StackBranch.ENGINE}",
+    )
+    assert subjects == f"write {fork_checkout.own_file(branch=StackBranch.ENGINE)}"
+
+
 # %% conflicts
+
+
+def test_a_branch_beside_one_that_conflicts_is_restacked(fork_checkout: ForkCheckout):
+    """
+    The rebase that stopped is not in the way of the next.
+    """
+    listed = ListedPullRequests()
+    fork_checkout.branch_from(
+        name=StackBranch.ENGINE, start_point=f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
+    )
+    for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS):
+        fork_checkout.branch_from(
+            name=branch, start_point=f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}"
+        )
+    listed.open_chain(StackBranch.BASE, StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    listed.open_chain(StackBranch.ENGINE, StackBranch.ENGINE_DOCS)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE_UI, name=SHARED_FILE, content="the branch's line\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=SHARED_FILE, content="the root's line\n"
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.RESTACKED,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.CONFLICTS,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.RESTACKED,
+    }
+
+
+def test_a_rebase_the_project_refuses_is_no_conflict(fork_checkout: ForkCheckout):
+    """
+    There is no conflict to resolve, so git's own message is what helps.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    refusing = (
+        fork_checkout.project_root
+        / ".git"
+        / GitDirectory.HOOKS
+        / CheckoutHook.PRE_REBASE
+    )
+    TextFile(path=refusing).write(text=REJECTING_HOOK)
+    refusing.chmod(FileMode.EXECUTABLE)
+
+    with pytest.raises(GitCommandFailed):
+        restack(fork_checkout, listed, StackBranch.ENGINE)
 
 
 def test_a_conflict_is_reported_on_the_branch_whose_commit_conflicts(
@@ -378,6 +580,642 @@ def test_unpublished_local_commits_hold_their_branch_and_those_above_it_back(
     )
 
 
+@pytest.mark.parametrize(
+    ("checked_out", "outcomes"),
+    [
+        (
+            StackBranch.ENGINE,
+            (
+                BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+                BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+                BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+            ),
+        ),
+        (
+            StackBranch.ENGINE_UI,
+            (
+                BranchRestackOutcome.RESTACKED,
+                BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+                BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+            ),
+        ),
+        (
+            StackBranch.ENGINE_DOCS,
+            (
+                BranchRestackOutcome.RESTACKED,
+                BranchRestackOutcome.RESTACKED,
+                BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            ),
+        ),
+    ],
+)
+def test_a_branch_another_worktree_has_checked_out_holds_those_above_it_back(
+    fork_checkout: ForkCheckout,
+    tmp_path: Path,
+    checked_out: StackBranch,
+    outcomes: tuple[BranchRestackOutcome, ...],
+):
+    """
+    Git moves no branch that another worktree has checked out, so rebasing the branches
+    above it would put them on a copy of its commits that no branch holds.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    elsewhere = tmp_path / "elsewhere"
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", elsewhere.as_posix(), checked_out
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    published = {
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
+        for branch in (
+            StackBranch.ENGINE,
+            StackBranch.ENGINE_UI,
+            StackBranch.ENGINE_DOCS,
+        )
+    }
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    (held,) = (
+        branch
+        for branch in run.report.branches
+        if branch.outcome is BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+    )
+    assert run.outcomes == dict(zip(published, outcomes, strict=True))
+    assert elsewhere.as_posix() in held.refusal
+    assert {
+        branch
+        for branch, commit in published.items()
+        if fork_checkout.commit_on_the_fork(branch=branch) != commit
+    } == {
+        branch
+        for branch, outcome in run.outcomes.items()
+        if outcome is BranchRestackOutcome.RESTACKED
+    }
+
+
+def test_the_checkouts_branch_stays_where_another_worktree_has_it_checked_out_too(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Moved from here, the branch would leave the other worktree's files behind, and git
+    there would list them as changes.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE)
+    elsewhere = tmp_path / "elsewhere"
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        "--force",
+        elsewhere.as_posix(),
+        StackBranch.ENGINE,
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    other = GitCommandRunner(working_directory=elsewhere)
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
+@pytest.mark.parametrize(
+    "stopped",
+    [
+        pytest.param(("rebase", "--exec", "false", "HEAD~1"), id="rebase"),
+        pytest.param(("bisect", "start", "HEAD", "HEAD~2"), id="bisect"),
+    ],
+)
+def test_a_branch_another_worktree_stopped_in_the_middle_of_holds_those_above_it_back(
+    fork_checkout: ForkCheckout, tmp_path: Path, stopped: tuple[str, ...]
+):
+    """
+    Git detaches the worktree meanwhile, and still moves its branch for no other.
+    """
+    listed = a_chain(fork_checkout)
+    for branch in (StackBranch.ENGINE, StackBranch.BASE):
+        fork_checkout.commit_on(
+            branch=branch, name=f"a-later-{branch}-file", content="moved\n"
+        )
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+    other.attempt(*stopped)
+    published = {
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
+        for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    }
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert other.checked_out_branch() == ""
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+    }
+    assert {
+        branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in published
+    } == published
+
+
+@pytest.mark.parametrize(
+    "checked_out", [StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS]
+)
+def test_a_current_stack_needs_no_attention_wherever_it_is_checked_out(
+    fork_checkout: ForkCheckout, tmp_path: Path, checked_out: StackBranch
+):
+    """
+    A branch that already holds what it builds on is not to be moved.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", (tmp_path / "elsewhere").as_posix(), checked_out
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (set(run.outcomes.values()), run.report.needs_attention) == (
+        {BranchRestackOutcome.ALREADY_CURRENT},
+        False,
+    )
+
+
+@pytest.mark.parametrize("moved", [StackBranch.ENGINE, StackBranch.ENGINE_UI])
+def test_a_current_branch_checked_out_elsewhere_does_not_hold_those_above_it_back(
+    fork_checkout: ForkCheckout, tmp_path: Path, moved: StackBranch
+):
+    """
+    Those above it are carried onto where it is published, also when the other
+    worktree's copy is behind that.
+    """
+    listed = a_chain(fork_checkout)
+    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    fork_checkout.commit_on(branch=moved, name="a-later-file", content="moved\n")
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git("branch", "--force", StackBranch.ENGINE, before)
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        (tmp_path / "engine").as_posix(),
+        StackBranch.ENGINE,
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        run.outcomes[StackBranch.ENGINE_DOCS],
+        run.report.needs_attention,
+        holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI),
+        holds(fork_checkout, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS),
+        fork_checkout.git.commit_at(reference=StackBranch.ENGINE),
+    ) == (
+        BranchRestackOutcome.ALREADY_CURRENT,
+        BranchRestackOutcome.RESTACKED,
+        False,
+        True,
+        True,
+        before,
+    )
+
+
+# %% what somebody does meanwhile
+
+
+@pytest.mark.parametrize(
+    ("checked_out", "during"),
+    [
+        pytest.param(StackBranch.ENGINE, CheckoutHook.PRE_REBASE, id="bottom, rebase"),
+        pytest.param(StackBranch.ENGINE_DOCS, ServerHook.PRE_RECEIVE, id="top, push"),
+        pytest.param(
+            "outside", CheckoutHook.PRE_REBASE, id="outside the stack, rebase"
+        ),
+    ],
+)
+def test_a_commit_made_in_another_worktree_meanwhile_stays_on_its_branch(
+    fork_checkout: ForkCheckout,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    checked_out: str,
+    during: ServerHook | CheckoutHook,
+):
+    """
+    The restack moves no branch another worktree has checked out.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    other = GitCommandRunner(working_directory=tmp_path / "other")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        checked_out,
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    before = other.commit_at(reference="HEAD")
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=during,
+        worktree=other.working_directory,
+        command="commit --quiet --allow-empty --message=meanwhile",
+    )
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert other.checked_out_branch() == checked_out
+    assert other.commit_at(reference="HEAD") != before
+    assert other.commit_at(reference="HEAD~1") == before
+
+
+def test_a_branch_made_meanwhile_stays_where_it_was_made(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    It is not the stack's, so the restack does not move it.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    root = fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.PRE_REBASE,
+        worktree=fork_checkout.project_root,
+        command=f"branch meanwhile {StackBranch.BASE}",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+    assert fork_checkout.git.commit_at(reference="meanwhile") == root
+
+
+def test_a_branch_moved_while_its_commits_are_rebased_stops_no_restack(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    It is not the stack's, so where it is matters to nobody but its owner.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.POST_COMMIT,
+        worktree=fork_checkout.project_root,
+        command=f"branch --force outside {StackBranch.BASE}",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+    assert fork_checkout.git.commit_at(reference="outside") == (
+        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    )
+
+
+def test_a_branch_reset_in_its_worktree_meanwhile_stays_there(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Moved under that worktree, it would leave changes there nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE_UI)
+    other = GitCommandRunner(working_directory=tmp_path / "other")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", other.working_directory.as_posix(), "outside"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.PRE_REBASE,
+        worktree=other.working_directory,
+        command=f"reset --quiet --hard {StackBranch.BASE}",
+    )
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert other.commit_at(reference="HEAD") == (
+        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    )
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@pytest.mark.parametrize("push_is_refused", [True, False])
+def test_a_branch_checked_out_elsewhere_during_the_push_stays_there(
+    fork_checkout: ForkCheckout,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    push_is_refused: bool,
+):
+    """
+    Moved under that worktree, it would leave changes there nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    other = GitCommandRunner(working_directory=tmp_path / "other")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        "--detach",
+        other.working_directory.as_posix(),
+        StackBranch.BASE,
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=ServerHook.PRE_RECEIVE,
+        worktree=other.working_directory,
+        command=f"checkout --quiet {StackBranch.ENGINE}",
+    )
+    if push_is_refused:
+        refuse_every_push(fork_checkout, hook=ServerHook.UPDATE)
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {
+        BranchRestackOutcome.PUSH_REFUSED
+        if push_is_refused
+        else BranchRestackOutcome.RESTACKED
+    }
+    assert other.commit_at(reference="HEAD") == before
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@pytest.mark.parametrize(
+    ("during", "push_is_refused"),
+    [
+        pytest.param(CheckoutHook.POST_COMMIT, False, id="rebase"),
+        pytest.param(ServerHook.PRE_RECEIVE, False, id="push"),
+        pytest.param(ServerHook.PRE_RECEIVE, True, id="refused push"),
+    ],
+)
+def test_a_branch_of_the_stack_moved_meanwhile_stays_where_it_was_put(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    during: ServerHook | CheckoutHook,
+    push_is_refused: bool,
+):
+    """
+    What somebody put there may be nowhere else.
+    """
+    listed = a_chain(fork_checkout)
+    theirs = fork_checkout.commit(name="their-file", content="theirs\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git(
+        "branch",
+        "--force",
+        StackBranch.ENGINE_DOCS,
+        f"{RemoteName.ORIGIN}/{StackBranch.ENGINE_DOCS}",
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=during,
+        worktree=fork_checkout.project_root,
+        command=f"branch --force {StackBranch.ENGINE} {theirs}",
+    )
+    if push_is_refused:
+        refuse_every_push(fork_checkout, hook=ServerHook.UPDATE)
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert fork_checkout.git.local_commit(branch=StackBranch.ENGINE) == theirs
+
+
+def test_a_branch_outside_the_stack_stays_where_it_is_where_git_is_set_to_move_it(
+    fork_checkout: ForkCheckout,
+):
+    """
+    With ``rebase.updateRefs`` git moves every branch on the commits it rebases.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("config", "rebase.updateRefs", "true")
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(reference="outside")
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert fork_checkout.git.commit_at(reference="outside") == before
+
+
+@pytest.mark.parametrize("during", [CheckoutHook.PRE_REBASE, ServerHook.PRE_RECEIVE])
+def test_a_commit_made_in_the_invoking_checkout_meanwhile_stays_on_its_branch(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    during: ServerHook | CheckoutHook,
+):
+    """
+    The reported command puts it on the restacked branch.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(reference="HEAD")
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=during,
+        worktree=fork_checkout.project_root,
+        command="commit --quiet --allow-empty --message=meanwhile",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    git = fork_checkout.git
+    assert git.checked_out_branch() == StackBranch.ENGINE
+    assert git.commit_at(reference="HEAD~1") == before
+    copy = unmoved_copy(run, StackBranch.ENGINE)
+    fork_checkout.run_git(*copy.moving_command)
+    assert git.run("log", "-1", "--format=%s") == "meanwhile"
+    assert git.commit_at(reference="HEAD~1") == (
+        fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE)
+    )
+
+
+def test_a_commit_published_meanwhile_stays_published(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    One branch that moved on the fork holds the whole push back, so the fork never has
+    half a restack.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    theirs = fork_checkout.git.commit_at(reference="HEAD")
+    published = {
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
+        for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    }
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.PRE_REBASE,
+        worktree=fork_checkout.project_root,
+        command=(
+            f"push --quiet --force {RemoteName.ORIGIN} "
+            f"{theirs}:refs/heads/{StackBranch.ENGINE_DOCS}"
+        ),
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.PUSH_REFUSED}
+    assert fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE_DOCS) == theirs
+    assert {
+        branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in published
+    } == published
+
+
+# %% a copy git cannot move
+
+
+@pytest.mark.parametrize(
+    ("name", "ignored"),
+    [
+        pytest.param("a-file", False, id="changed"),
+        pytest.param("a-new-file", False, id="untracked"),
+        pytest.param("a-new-file", True, id="ignored"),
+    ],
+)
+def test_a_file_of_the_checkout_in_the_way_of_the_restacked_branch_is_kept(
+    fork_checkout: ForkCheckout, name: str, ignored: bool
+):
+    """
+    Its branch is published all the same, and the report says what to do.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=name, content="the root's line\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(reference="HEAD")
+    if ignored:
+        TextFile(path=fork_checkout.project_root / ".git" / "info" / "exclude").write(
+            text=f"{name}\n"
+        )
+    written = TextFile(path=fork_checkout.project_root / name)
+    written.write(text="only here\n")
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+    assert written.read() == "only here\n"
+    assert fork_checkout.git.checked_out_branch() == StackBranch.ENGINE
+    assert fork_checkout.git.commit_at(reference="HEAD") == before
+    assert name in unmoved_copy(run, StackBranch.ENGINE).reason
+    assert unmoved_copy(run, StackBranch.ENGINE_UI) is None
+
+
+def test_a_branch_whose_reference_is_locked_holds_those_above_it_back(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Another git process may be moving it, and no worktree has it checked out.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    lock = fork_checkout.project_root / ".git" / f"refs/heads/{StackBranch.ENGINE}.lock"
+    lock.touch()
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+    }
+
+
+def test_a_copy_locked_once_its_branch_is_published_is_reported(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Git writing a configuration file there stands in for the process holding the lock.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    lock = f".git/refs/heads/{StackBranch.ENGINE}.lock"
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=ServerHook.PRE_RECEIVE,
+        worktree=fork_checkout.project_root,
+        command=f"config --file {lock} held.by another-process",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes[StackBranch.ENGINE] is BranchRestackOutcome.RESTACKED
+    assert fork_checkout.git.commit_at(reference=StackBranch.ENGINE) == before
+    assert lock in unmoved_copy(run, StackBranch.ENGINE).reason
+
+
+def test_the_upstream_of_a_branch_is_set_as_it_was(fork_checkout: ForkCheckout):
+    """
+    With these settings, git takes a branch moved to where it is for a new one.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    fork_checkout.run_git(
+        "branch",
+        "--quiet",
+        f"--set-upstream-to={RemoteName.ORIGIN}/{StackBranch.ENGINE}",
+        StackBranch.ENGINE,
+    )
+    fork_checkout.run_git("config", "branch.autoSetupMerge", "inherit")
+    fork_checkout.run_git("config", "branch.autoSetupRebase", "always")
+    settings = ("config", "--get-regexp", "^branch\\.")
+    before = fork_checkout.run_git(*settings)
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert fork_checkout.run_git(*settings) == before
+
+
+# %% a push that is refused
+
+
 def test_a_refused_push_publishes_nothing_and_leaves_the_local_branches_alone(
     fork_checkout: ForkCheckout,
 ):
@@ -392,9 +1230,7 @@ def test_a_refused_push_publishes_nothing_and_leaves_the_local_branches_alone(
         branch: fork_checkout.git.local_commit(branch=branch)
         for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS)
     }
-    hook = fork_checkout.fork_path / GitDirectory.HOOKS / ServerHook.PRE_RECEIVE
-    TextFile(path=hook).write(text=REJECTING_HOOK)
-    hook.chmod(FileMode.EXECUTABLE)
+    refuse_every_push(fork_checkout, hook=ServerHook.PRE_RECEIVE)
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
@@ -437,3 +1273,47 @@ def test_the_invoking_checkout_stays_on_its_branch_at_the_restacked_commit(
         StackBranch.ENGINE_UI,
         fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE_UI),
     )
+
+
+def test_the_files_of_the_invoking_checkout_are_those_of_the_restacked_commit(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A change not committed yet stays in them.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(reference="HEAD")
+    own_file = fork_checkout.own_file(branch=StackBranch.ENGINE)
+    edited = TextFile(path=fork_checkout.project_root / own_file)
+    edited.write(text="not committed yet\n")
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    after = fork_checkout.git.commit_at(reference="HEAD")
+    assert after != before
+    assert after == fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE)
+    assert fork_checkout.run_git("diff", "--name-only", "HEAD") == own_file
+    assert edited.read() == "not committed yet\n"
+    assert unmoved_copy(run, StackBranch.ENGINE) is None
+
+
+def test_a_checkout_without_copies_of_the_branches_gets_them(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A fresh clone has only the default branch.
+    """
+    listed = a_chain(fork_checkout)
+    move_the_root(fork_checkout, checked_out=StackBranch.BASE)
+    branches = (StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS)
+    fork_checkout.run_git("branch", "--quiet", "--delete", "--force", *branches)
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+    assert {
+        branch: fork_checkout.git.local_commit(branch=branch) for branch in branches
+    } == {
+        branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in branches
+    }

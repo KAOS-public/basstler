@@ -53,6 +53,11 @@ class SummaryLine(StrEnum):
     Whether the personal settings were copied into the clone.
     """
 
+    UNSAVED_EDITS = "unsaved edits"
+    """
+    Where a copy of a CLAUDE.local.md that may hold unsaved edits is.
+    """
+
     PLAN = "plan"
     """
     Which plan, if any, tracks the current branch.
@@ -239,6 +244,22 @@ class SummaryMessage(StrEnum):
     The notes' remote stayed silent, and the notes an earlier session start read stay.
     """
 
+    LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"
+    """
+    The old CLAUDE.local.md may have held unsaved edits, and a copy of it was kept.
+    """
+
+    LOCAL_INSTRUCTIONS_NOT_REPLACED = "unsaved_edits_line_not_copied"
+    """
+    The old CLAUDE.local.md may hold unsaved edits and could not be copied, so it was
+    left in place.
+    """
+
+    LOCAL_INSTRUCTIONS_NOT_RECORDED = "unsaved_edits_line_not_recorded"
+    """
+    The hash of the CLAUDE.local.md just written could not be recorded.
+    """
+
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"
     """
     The notes branch carries no git identity at all.
@@ -252,6 +273,11 @@ class SummaryMessage(StrEnum):
     CLONE_HAS_ITS_OWN_GIT_IDENTITY = "git_identity_line_already_set"
     """
     The clone already has a repository-local identity, which is left alone.
+    """
+
+    GIT_IDENTITY_NOT_CHECKED = "git_identity_line_not_checked"
+    """
+    Whose identity the clone takes could not be told, so none was written.
     """
 
     GIT_IDENTITY_WRITTEN = "git_identity_line_written"
@@ -270,14 +296,9 @@ class SummaryMessage(StrEnum):
     missing.
     """
 
-    ENVIRONMENTS_NONE_REMOVED = "environments_line_none_removed"
+    DEPENDENCIES_INSTALL_RUNNING = "dependencies_line_install_running"
     """
-    Every other package environment still has its project.
-    """
-
-    ENVIRONMENTS_REMOVED = "environments_line_removed"
-    """
-    Package environments whose project directory is gone were removed.
+    Another process held the install lock for longer than a session start waits.
     """
 
     DEPENDENCIES_ALREADY_INSTALLED = "dependencies_line_already_installed"
@@ -312,34 +333,14 @@ class SummaryMessage(StrEnum):
     The plugin names no release, so there is no package of its release to install.
     """
 
-    RELEASE_MATCHING = "release_line_matching"
-    """
-    The installed package is the plugin's own release.
-    """
-
-    RELEASE_MISMATCHED = "release_line_mismatched"
-    """
-    The installed package is another release than the plugin's.
-    """
-
-    RELEASE_NOT_NAMED = "release_line_not_named"
-    """
-    The plugin names no release, so nothing pins the package to it.
-    """
-
-    RELEASE_FROM_CHECKOUT = "release_line_checkout"
-    """
-    The plugin and the package both run from the checkout the plugin sits in.
-    """
-
-    RELEASE_NOT_READ = "release_line_package_not_read"
-    """
-    The installed package's version could not be read.
-    """
-
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
     The runner of the playbook's session-start steps failed.
+    """
+
+    SESSION_START_STEP_NOT_CHECKED = "session_start_step_line_not_checked"
+    """
+    The runner printed no row for a step whose row is never left out.
     """
 
 

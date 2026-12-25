@@ -1,0 +1,8 @@
+landed_item_count: 1
+# In the order they were agreed on.
+items:
+  # Waits for it.
+  - id: second
+    status: not_started # not agreed on yet
+id: waiting-plan
+default_repository: owner/repo

@@ -1,0 +1,8 @@
+import sys
+
+from marshal import loads
+if sys.flags.optimize:
+    print()
+    from json import loads
+
+print(loads)

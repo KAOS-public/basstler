@@ -152,8 +152,10 @@ def test_a_merge_not_begun_by_the_deadline_never_begins(
         project_root=forked.repository.project_root, deadline_seconds=0.01
     )
 
+    # A thread not started yet cannot be joined; the step's thread starting it waits for it.
     for left_behind in set(threading.enumerate()) - threads_before:
-        left_behind.join()
+        if left_behind.is_alive():
+            left_behind.join()
     assert row == SummaryRow.from_lateness(
         summary_label="default branch", deadline_seconds=0.01
     )

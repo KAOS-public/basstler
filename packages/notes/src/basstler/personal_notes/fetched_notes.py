@@ -44,19 +44,20 @@ class FetchedNotes:
             or no such file on it.
         :raises GitCommandFailed: If git cannot read the commit or the file.
         """
-        if self.commit is None:
-            return None
-        return self.branch.git.read_file_at(commit=self.commit.object_hash, path=path)
+        text = self.whole_text_of(path=path)
+        return None if text is None else text.removesuffix("\n")
 
     def whole_text_of(self, *, path: PurePath) -> str | None:
         """
-        :meth:`text_of`, with the whitespace the file opens and ends with.
+        :meth:`text_of`, with the final newline.
         """
         if self.commit is None:
             return None
-        return self.branch.git.read_whole_file_at(
-            commit=self.commit.object_hash, path=path
-        )
+        commit = self.commit.object_hash
+        if not self.branch.git.paths_at(path, commit=commit):
+            return None
+        shown = self.branch.git.show_file(commit=commit, path=path)
+        return shown.raise_if_failed().output
 
 
 @dataclass(frozen=True, kw_only=True)

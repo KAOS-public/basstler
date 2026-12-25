@@ -19,6 +19,7 @@ from basstler.personal_notes.pointer import (
 )
 from basstler.shell_configuration import PersonalNotesSetting
 
+from basstler_testing.constants.notes import AddressOfNoRepository
 from basstler_testing.scratch_repository import ScratchRepository
 
 NOTES_REPOSITORY = "https://notes.example/owner/project-notes"
@@ -67,7 +68,7 @@ def test_the_repository_a_pointer_names_becomes_the_notes_remote(
     pointer = follow_pointer(unconfigured_clone)
 
     assert pointer == NotesRepositoryPointer(
-        state=PointerState.FOLLOWED, repository_url=NOTES_REPOSITORY
+        state=PointerState.NAMES_ANOTHER_REPOSITORY, repository_address=NOTES_REPOSITORY
     )
     assert notes_remote(unconfigured_clone) == NOTES_REPOSITORY
 
@@ -99,40 +100,96 @@ class OriginAddress:
     [
         OriginAddress(
             pointed="https://notes.example/owner/project",
-            state=PointerState.NAMES_ORIGIN,
+            state=PointerState.NAMES_ITS_OWN_REPOSITORY,
         ),
         OriginAddress(
             pointed="git@notes.example:Owner/Project.git",
-            state=PointerState.NAMES_ORIGIN,
+            state=PointerState.NAMES_ITS_OWN_REPOSITORY,
         ),
         OriginAddress(
             pointed="https://notes.example/owner/project.git/",
-            state=PointerState.NAMES_ORIGIN,
+            state=PointerState.NAMES_ITS_OWN_REPOSITORY,
+        ),
+        OriginAddress(
+            pointed="https://another.example/owner/project",
+            state=PointerState.NAMES_NO_OTHER_REPOSITORY,
+        ),
+        OriginAddress(
+            pointed="https://another.example/owner/project.git/",
+            state=PointerState.NAMES_NO_OTHER_REPOSITORY,
         ),
         OriginAddress(
             pointed="https://notes.example/owner/project-notes",
-            state=PointerState.FOLLOWED,
+            state=PointerState.NAMES_ANOTHER_REPOSITORY,
         ),
     ],
     ids=lambda address: address.pointed,
 )
-def test_a_pointer_to_origin_is_told_apart_by_the_repository_it_names(
+def test_a_pointer_is_compared_with_origin_by_the_repository_it_names(
     unconfigured_clone: ScratchRepository, address: OriginAddress
 ):
     """
-    However either URL spells it, the same owner and name is the same repository.
+    However either URL spells it; one of origin's name on another host is refused.
     """
     unconfigured_clone.point_origin_at(notes_repository=address.pointed)
     unconfigured_clone.serve_origin_as(clone_url=address.origin)
 
     assert follow_pointer(unconfigured_clone) == NotesRepositoryPointer(
-        state=address.state, repository_url=address.pointed
+        state=address.state, repository_address=address.pointed
+    )
+
+
+def test_a_pointer_may_name_a_remote_of_the_clone(
+    unconfigured_clone: ScratchRepository,
+):
+    """
+    Whatever address the clone gives that remote.
+    """
+    unconfigured_clone.add_remote(
+        name="notes", url=unconfigured_clone.notes_remote_path.as_posix()
+    )
+    unconfigured_clone.point_origin_at(notes_repository="notes")
+
+    assert follow_pointer(unconfigured_clone) == NotesRepositoryPointer(
+        state=PointerState.NAMES_ANOTHER_REPOSITORY, repository_address="notes"
+    )
+    assert notes_remote(unconfigured_clone) == "notes"
+
+
+def test_a_pointer_to_another_name_of_origin_names_origin(
+    unconfigured_clone: ScratchRepository,
+):
+    """
+    The clone has two remotes with one address.
+    """
+    unconfigured_clone.add_remote(
+        name="second-name",
+        url=unconfigured_clone.run_git("remote", "get-url", "origin").stdout.strip(),
+    )
+    unconfigured_clone.point_origin_at(notes_repository="second-name")
+
+    assert follow_pointer(unconfigured_clone) == NotesRepositoryPointer(
+        state=PointerState.NAMES_ITS_OWN_REPOSITORY, repository_address="second-name"
+    )
+
+
+@pytest.mark.parametrize("text", AddressOfNoRepository)
+def test_a_pointer_to_no_repository_is_not_followed(
+    unconfigured_clone: ScratchRepository, text: str
+):
+    """
+    What it holds is not passed on, so it reaches no git command as a remote.
+    """
+    unconfigured_clone.point_origin_at(notes_repository=text)
+
+    assert follow_pointer(unconfigured_clone) == NotesRepositoryPointer(
+        state=PointerState.NAMES_NO_OTHER_REPOSITORY
     )
 
 
 @pytest.mark.parametrize(
     ("pointer_text", "state"),
-    [(None, PointerState.NONE), ("", PointerState.UNREADABLE)],
+    [(None, PointerState.NONE), ("", PointerState.NAMES_NO_OTHER_REPOSITORY)],
     ids=["no pointer", "an empty pointer"],
 )
 def test_a_pointer_naming_nothing_returns_the_notes_to_origin(
@@ -217,11 +274,11 @@ def test_a_credential_in_the_pointer_is_not_shown():
     The address is shown as it can be, and the credential is known to be there.
     """
     pointer = NotesRepositoryPointer(
-        state=PointerState.FOLLOWED,
-        repository_url="https://user:a-token@notes.example/owner/notes",
+        state=PointerState.NAMES_ANOTHER_REPOSITORY,
+        repository_address="https://user:a-token@notes.example/owner/notes",
     )
 
-    assert pointer.shown_repository_url == "https://***@notes.example/owner/notes"
+    assert pointer.shown_repository_address == "https://***@notes.example/owner/notes"
     assert pointer.holds_credential
 
 
@@ -230,8 +287,8 @@ def test_a_pointer_without_a_credential_is_shown_whole():
     Nothing is hidden, so nothing is reported.
     """
     pointer = NotesRepositoryPointer(
-        state=PointerState.FOLLOWED, repository_url=NOTES_REPOSITORY
+        state=PointerState.NAMES_ANOTHER_REPOSITORY, repository_address=NOTES_REPOSITORY
     )
 
-    assert pointer.shown_repository_url == NOTES_REPOSITORY
+    assert pointer.shown_repository_address == NOTES_REPOSITORY
     assert not pointer.holds_credential

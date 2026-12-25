@@ -1,0 +1,4 @@
+from marshal import *
+from json import *
+
+print(loads)

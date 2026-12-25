@@ -27,7 +27,18 @@ class MarkedSection(StrEnum):
         :return: The content between the section's markers.
         """
         line_break = "" if content.endswith("\n") or not content else "\n"
-        return f"<!-- BEGIN-{self} -->\n{content}{line_break}<!-- END-{self} -->\n"
+        return (
+            f"{self.comment(text=f'BEGIN-{self}')}\n"
+            f"{content}{line_break}{self.comment(text=f'END-{self}')}\n"
+        )
+
+    @staticmethod
+    def comment(*, text: str) -> str:
+        """
+        :param text: What the comment says.
+        :return: The HTML comment saying it.
+        """
+        return f"<!-- {text} -->"
 
 
 class LocalInstructionsSection(MarkedSection):

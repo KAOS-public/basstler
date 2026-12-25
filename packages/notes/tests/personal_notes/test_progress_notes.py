@@ -85,6 +85,19 @@ def test_a_branch_whose_pull_requests_all_closed_is_finished():
     assert branch_pull_requests().finished_branches == {ProgressBranch.MERGED}
 
 
+def test_a_repository_named_in_another_letter_case_has_the_same_branches():
+    """
+    A repository named in another letter case has the same branches.
+    """
+    assert (
+        BranchPullRequests.from_pull_requests(
+            pull_requests=PULL_REQUESTS,
+            repository=Repository.parse(text=REPOSITORY.full_name.upper()),
+        )
+        == branch_pull_requests()
+    )
+
+
 # %% pruning
 
 

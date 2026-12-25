@@ -5,21 +5,26 @@ Windows, and the run of every suite in an environment of its own, as CI runs the
 Usage:
     git diff --name-only <base>...<head> | "${BASSTLER_PYTHON}" -m basstler.affected_tests
     "${BASSTLER_PYTHON}" -m basstler.affected_tests run [-- <pytest arguments>]
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests fits-one-shard --changed-since <base>
     "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> --shard-count <n>
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 import sysconfig
 import tempfile
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+import threading
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from functools import cached_property, reduce
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path, PurePosixPath
+from types import TracebackType
 
 import rustworkx
 from cyclopts import App
@@ -337,6 +342,101 @@ class PytestSuite:
 
 
 @dataclass(frozen=True, kw_only=True)
+class SuiteInstallation:
+    """
+    How installing an environment suites run in ended.
+    """
+
+    succeeded: bool
+    """
+    Whether everything the suites need is installed.
+    """
+
+    output: str
+    """
+    What the installing programs printed, in ASCII.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BackgroundInstaller:
+    """
+    Runs the programs installing environments in the background, one at a time, and ends
+    the one running when it is left.
+    """
+
+    directory: Path = field(default_factory=Path.cwd)
+    """
+    The directory the programs are started in.
+    """
+
+    leaving: threading.Event = field(default_factory=threading.Event)
+    """
+    Set once no install is needed any more.
+    """
+
+    worker: ThreadPoolExecutor = field(
+        default_factory=lambda: ThreadPoolExecutor(max_workers=1)
+    )
+    """
+    The one thread the installs wait for.
+    """
+
+    seconds_between_looks: float = 0.1
+    """
+    How long a running program is left alone before looking whether it ended.
+    """
+
+    def __enter__(self) -> BackgroundInstaller:
+        """
+        :return: The installer, for the installs to be handed to its :attr:`worker`.
+        """
+        return self
+
+    def __exit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """
+        Drop the installs still waiting and end the running one.
+        """
+        self.leaving.set()
+        self.worker.shutdown(cancel_futures=True)
+
+    def run_program(
+        self, *, call: ProgramCall, variables: Mapping[str, str]
+    ) -> SuiteInstallation:
+        """
+        Run one installing program, keeping what it prints from the output of the tests
+        running meanwhile.
+        """
+        with (
+            tempfile.TemporaryFile(
+                mode="w+", encoding="utf-8", errors="backslashreplace"
+            ) as printed,
+            subprocess.Popen(
+                call.words,
+                cwd=self.directory,
+                env=variables,
+                stdout=printed,
+                stderr=subprocess.STDOUT,
+            ) as program,
+        ):
+            while program.poll() is None and not self.leaving.wait(
+                timeout=self.seconds_between_looks
+            ):
+                continue
+            program.kill()
+            program.wait()
+            printed.seek(0)
+            # A Windows console's encoding lacks the characters progress bars use.
+            output = printed.read().encode("ascii", errors="replace").decode("ascii")
+        return SuiteInstallation(succeeded=program.returncode == 0, output=output)
+
+
+@dataclass(frozen=True, kw_only=True)
 class SuiteRun:
     """
     A run of every suite of a workspace, each in its distribution's own environment.
@@ -416,10 +516,10 @@ class SuiteRun:
             / distribution
         )
 
-    def sync_call(self, *, suite: PytestSuite) -> ProgramCall:
+    def sync_call(self, *, distribution: Distribution) -> ProgramCall:
         """
-        :return: The call installing the suite's distribution and its tests'
-            requirements into its environment.
+        :return: The call installing *distribution* and its tests' requirements into
+            its suites' environment.
         """
         python = (
             () if self.python_version is None else (UvWord.PYTHON, self.python_version)
@@ -430,14 +530,15 @@ class SuiteRun:
                 UvWord.SYNC,
                 *self.resolution.value,
                 UvWord.PACKAGE,
-                suite.distribution,
+                distribution,
                 *python,
             ),
         )
 
-    def browser_call(self, *, suite: PytestSuite) -> ProgramCall:
+    def browser_call(self, *, distribution: Distribution) -> ProgramCall:
         """
-        :return: The call installing the browser into the suite's environment.
+        :return: The call installing the browser into the environment of
+            *distribution*'s suites.
         """
         system_dependencies = (
             (PlaywrightWord.SYSTEM_DEPENDENCIES,)
@@ -445,9 +546,7 @@ class SuiteRun:
             else ()
         )
         return ProgramCall(
-            program=str(
-                self.environment_of(distribution=suite.distribution).interpreter
-            ),
+            program=str(self.environment_of(distribution=distribution).interpreter),
             arguments=(
                 PythonWord.MODULE,
                 PlaywrightWord.MODULE,
@@ -477,14 +576,12 @@ class SuiteRun:
             ),
         )
 
-    def passes(self, *, suite: PytestSuite) -> bool:
+    def environment_variables_of(self, *, distribution: Distribution) -> dict[str, str]:
         """
-        Install the suite's environment and run its tests, showing their output.
-
-        :return: Whether the environment installed and no test failed.
+        :return: The variables *distribution*'s suites are installed and run with.
         """
-        environment = self.environment_of(distribution=suite.distribution)
-        variables = {
+        environment = self.environment_of(distribution=distribution)
+        return {
             **os.environ,
             UvVariable.PROJECT_ENVIRONMENT: str(environment.directory),
             PythonVariable.IMPORT_PATH: str(
@@ -497,17 +594,82 @@ class SuiteRun:
                 )
             ),
         }
-        if subprocess.run(self.sync_call(suite=suite).words, env=variables).returncode:
-            return False
+
+    @staticmethod
+    def install_announcement(*, distribution: str) -> str:
+        """
+        :return: What is shown when installing *distribution*'s environment starts.
+        """
+        return f"Installing the environment of {distribution}"
+
+    def install(
+        self, *, distribution: Distribution, installer: BackgroundInstaller
+    ) -> SuiteInstallation:
+        """
+        Install the environment of *distribution*'s suites, and the browser if their
+        tests need it.
+
+        :param installer: What runs the installing programs.
+        """
+        logger.info(self.install_announcement(distribution=distribution))
+        variables = self.environment_variables_of(distribution=distribution)
+        sync = installer.run_program(
+            call=self.sync_call(distribution=distribution), variables=variables
+        )
         if (
-            environment.has_playwright
-            and subprocess.run(
-                self.browser_call(suite=suite).words, env=variables
-            ).returncode
+            not sync.succeeded
+            or not self.environment_of(distribution=distribution).has_playwright
         ):
+            return sync
+        browser = installer.run_program(
+            call=self.browser_call(distribution=distribution), variables=variables
+        )
+        return replace(browser, output=f"{sync.output}{browser.output}")
+
+    def failed_suites(self, *, suites: Sequence[PytestSuite]) -> FailedSuites:
+        """
+        Run *suites* one after another, showing their output, while the environments of
+        the later ones are installed.
+
+        :return: Those that failed, or whose environment did not install.
+        """
+        with BackgroundInstaller(directory=self.workspace.root) as installer:
+            installations = {
+                distribution: installer.worker.submit(
+                    self.install, distribution=distribution, installer=installer
+                )
+                for distribution in dict.fromkeys(
+                    suite.distribution for suite in suites
+                )
+            }
+            return FailedSuites(
+                suite_directories=tuple(
+                    self.suite_directory(suite=suite)
+                    for suite in suites
+                    if not self.passes(
+                        suite=suite,
+                        installation=installations[suite.distribution].result(),
+                    )
+                )
+            )
+
+    def passes(self, *, suite: PytestSuite, installation: SuiteInstallation) -> bool:
+        """
+        Run the suite's tests, showing their output below its environment's.
+
+        :param installation: How installing the suite's environment ended.
+        :return: Whether the environment installed and no test failed.
+        """
+        logger.info(installation.output)
+        if not installation.succeeded:
             return False
         return PytestExitStatus.passes(
-            status=self.pytest_status(suite=suite, variables=variables)
+            status=self.pytest_status(
+                suite=suite,
+                variables=self.environment_variables_of(
+                    distribution=suite.distribution
+                ),
+            )
         )
 
     def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
@@ -517,7 +679,9 @@ class SuiteRun:
         :return: The status pytest exited with.
         """
         return subprocess.run(
-            self.pytest_call(suite=suite).words, env=variables
+            self.pytest_call(suite=suite).words,
+            cwd=self.workspace.root,
+            env=variables,
         ).returncode
 
 
@@ -547,7 +711,7 @@ class TracedSuiteRun(SuiteRun):
                     PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
                     PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
                 },
-                directory=Path.cwd(),
+                directory=self.workspace.root,
             )
         traced.reads.record_of(
             suite=self.suite_directory(suite=suite),
@@ -706,6 +870,21 @@ class SuiteSelection:
         """
         return AffectedDistributions(workspace=self.run.workspace)
 
+    @classmethod
+    def since(
+        cls, *, revision: str, run: SuiteRun, unread_file: UnreadFile
+    ) -> SuiteSelection:
+        """
+        :return: The selection for the files changed since *revision*.
+        """
+        return cls(
+            run=run,
+            changed_files=cls.changed_files_since(
+                revision=revision, root=run.workspace.root
+            ),
+            unread_file=unread_file,
+        )
+
     @staticmethod
     def changed_files_since(
         *, revision: str, root: Path
@@ -822,6 +1001,20 @@ class SuiteSelection:
         The suites that run, in the run's order.
         """
         return tuple(choice.suite for choice in self.choices if choice.rule)
+
+    @property
+    def fits_one_shard(self) -> bool:
+        """
+        Whether one shard runs every chosen suite within its time limit: all of them
+        together do, but for the suite of the distribution installing every other.
+        """
+        meta_package = self.run.workspace.distribution_directories[
+            Distribution.META_PACKAGE
+        ]
+        return all(
+            suite.tests != meta_package / WorkspaceLocation.TESTS
+            for suite in self.chosen_suites
+        )
 
     def choice_of(self, *, suite: PytestSuite) -> SuiteChoice:
         """
@@ -1001,24 +1194,14 @@ def run_suites(
     )
     suites = run.suites
     if changed_since is not None:
-        selection = SuiteSelection(
-            run=run,
-            changed_files=SuiteSelection.changed_files_since(
-                revision=changed_since, root=run.workspace.root
-            ),
-            unread_file=unread_file,
+        selection = SuiteSelection.since(
+            revision=changed_since, run=run, unread_file=unread_file
         )
         report = selection.report()
         logger.info(report)
         append_to_summary(report)
         suites = selection.chosen_suites
-    failed = FailedSuites(
-        suite_directories=tuple(
-            run.suite_directory(suite=suite)
-            for suite in suites
-            if not run.passes(suite=suite)
-        )
-    )
+    failed = run.failed_suites(suites=suites)
     if not failed.suite_directories:
         return
     report = f"Tests failed for: {failed.message}"
@@ -1027,6 +1210,29 @@ def run_suites(
     if GitHubActionsVariable.ACTIONS.is_true():
         logger.info(failed.workflow_command)
     sys.exit(SuiteRunExitCode.SUITES_FAILED)
+
+
+@app.command(name="fits-one-shard")
+def print_whether_one_shard_fits(
+    *,
+    changed_since: str,
+    unread_file: UnreadFile = UnreadFile.RUNS_EVERY_SUITE,
+    root: Path = Path(),
+) -> None:
+    """
+    Print ``true`` when one shard is enough for the suites the files changed since a
+    revision can affect, and ``false`` when they need every shard.
+
+    :param changed_since: The revision.
+    :param unread_file: What a changed file no suite reads runs.
+    :param root: The workspace's root.
+    """
+    selection = SuiteSelection.since(
+        revision=changed_since,
+        run=SuiteRun(workspace=Workspace(root=root.resolve())),
+        unread_file=unread_file,
+    )
+    logger.info(json.dumps(selection.fits_one_shard))
 
 
 @app.command(name="join-reads")

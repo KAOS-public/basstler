@@ -36,7 +36,7 @@ class SessionRulesLoading(SessionStartStep):
 
     @classproperty
     def phase(cls) -> SessionStartPhase:
-        return SessionStartPhase.WRITE_LOCAL_FILES
+        return SessionStartPhase.WRITE_LOCAL_INSTRUCTIONS
 
     @classproperty
     def summary_label(cls) -> str:
@@ -94,7 +94,7 @@ class PersonalNotesLoading(SessionStartStep):
 
     @classproperty
     def phase(cls) -> SessionStartPhase:
-        return SessionStartPhase.WRITE_LOCAL_FILES
+        return SessionStartPhase.WRITE_LOCAL_INSTRUCTIONS
 
     @classproperty
     def summary_label(cls) -> str:

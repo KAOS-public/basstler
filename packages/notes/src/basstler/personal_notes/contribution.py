@@ -47,6 +47,11 @@ from basstler.setup.notes_location_checks import (
     NotesRemoteCheck,
     NotesRemoteUrlCheck,
 )
+from basstler.setup.package_steps import (
+    AbandonedEnvironmentRemoval,
+    InstalledDependencies,
+    ReleaseComparison,
+)
 from basstler.setup.release_checks import BasstlerVersionCheck, PluginUpdatesCheck
 from basstler.setup.session_checks import GitIdentityCheck, NotesRepositoryAccessCheck
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
@@ -97,9 +102,9 @@ class SetupPersonalNotesSkill(Skill):
 class NotesContribution(PackageContribution):
     """
     The session-start hooks and steps that load the personal notes, write the new
-    features' tips and collect the review comments, the report on the plugin's updates,
-    the setup checks with their verdict and the ``basstler setup`` command, the notes'
-    setup skill and the setup steps left to the user.
+    features' tips and collect the review comments, look after the package and the
+    plugin, the setup checks with their verdict and the ``basstler setup`` command, the
+    notes' setup skill and the setup steps left to the user.
     """
 
     @classproperty
@@ -118,6 +123,9 @@ class NotesContribution(PackageContribution):
             SessionRulesLoading(),
             PersonalNotesLoading(),
             CitedNamesCheck(),
+            AbandonedEnvironmentRemoval(),
+            InstalledDependencies(),
+            ReleaseComparison(),
             PluginUpdatesReport(),
             SetupVerdict(),
             NotesRemoteCheck(),
