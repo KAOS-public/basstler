@@ -89,12 +89,38 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
         """
 
 
-class ReadyToMerge(PullRequestStage):
+class NothingHoldsMerge(PullRequestStage, ABC):
     """
-    The pull request merges into the default branch and is out of draft with passed
-    checks, every review thread resolved and no reviewer asked for: only merging it is
-    left.
+    The pull request merges into the default branch and is out of draft with every
+    review thread resolved and no reviewer asked for, so its checks decide what is left.
     """
+
+    @classproperty
+    @abstractmethod
+    def check_state(cls) -> CombinedCheckState:
+        """
+        The verdict over the checks of a pull request at the stage.
+        """
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        return (
+            not record.draft
+            and record.check_state is cls.check_state
+            and record.unresolved_review_thread_count == 0
+            and record.requested_reviewers == []
+            and record.merges_into_default_branch is True
+        )
+
+
+class ReadyToMerge(NothingHoldsMerge):
+    """
+    The checks passed: only merging the pull request is left.
+    """
+
+    @classproperty
+    def check_state(cls) -> CombinedCheckState:
+        return CombinedCheckState.SUCCESS
 
     @classproperty
     def owner_action(cls) -> str:
@@ -112,15 +138,23 @@ class ReadyToMerge(PullRequestStage):
         """
         return True
 
-    @classmethod
-    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
-        return (
-            not record.draft
-            and record.check_state is CombinedCheckState.SUCCESS
-            and record.unresolved_review_thread_count == 0
-            and record.requested_reviewers == []
-            and record.merges_into_default_branch is True
-        )
+
+class ReadyButUntested(NothingHoldsMerge):
+    """
+    No check tested the pull request, so its owner is the one to test it.
+    """
+
+    @classproperty
+    def check_state(cls) -> CombinedCheckState:
+        return CombinedCheckState.NOT_REPORTED
+
+    @classproperty
+    def owner_action(cls) -> str:
+        return "test it yourself and merge it, as no check tested it"
+
+    @classproperty
+    def outranked_stage(cls) -> type[PullRequestStage] | None:
+        return ReadyToMerge
 
 
 class DraftToReview(PullRequestStage):
@@ -134,7 +168,7 @@ class DraftToReview(PullRequestStage):
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
-        return ReadyToMerge
+        return ReadyButUntested
 
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:

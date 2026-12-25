@@ -22,13 +22,15 @@ thing to do is a task, and a task source draws it:
 
 | Task source | What it draws |
 |---|---|
-| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, merge it. The first stage that applies is the task. |
+| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. The first stage that applies is the task. |
 | `startable-item` | A plan item that is not started, has no open pull request, and whose dependencies are all ready to build on. |
 | `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
 
 A pull request only needs merging when it merges into its repository's default branch, is
 out of draft, its checks passed, every review thread is resolved and no reviewer is asked
-for.
+for. When all of that holds but no check tested it - none reported, as in a repository
+without CI, or every one was skipped or neutral - you are asked to test it yourself first,
+and it ranks like any other open pull request.
 
 Work that waits on someone else is listed and never ranked. A pull request waits when its
 checks still run, when it waits for someone else's review, or when it is stacked on

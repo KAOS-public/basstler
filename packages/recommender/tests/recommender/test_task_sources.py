@@ -28,6 +28,7 @@ from basstler.recommender.work_task import (
     DraftToReview,
     IssueTask,
     PullRequestStageTask,
+    ReadyButUntested,
     ReadyToMerge,
     StartableItemTask,
     ThreadsUnresolved,
@@ -235,6 +236,74 @@ def test_a_ready_pull_request_with_nothing_to_fix_waits(check_state, reason):
             reason=reason,
         )
     ]
+
+
+NO_CHECK_TESTED = {
+    **ONLY_MERGING_LEFT,
+    "check_state": CombinedCheckState.NOT_REPORTED,
+}
+"""
+The record fields of a pull request that only needs merging, had a check tested it.
+"""
+
+
+def test_a_pull_request_no_check_tested_is_its_owners_to_test_and_merge():
+    """
+    Nobody else is asked for anything, as in a repository without any workflow, so the
+    pull request is a task and not waiting; testing it takes effort, unlike merging.
+    """
+    plan = plan_with_an_open_pull_request(**NO_CHECK_TESTED)
+    work = repository_work(plan)
+
+    [task] = stage_source().tasks_in(work=work)
+
+    assert task.stage is ReadyButUntested
+    assert not task.takes_no_effort
+    assert stage_source().waiting_work_in(work=work) == []
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "stage_class"),
+    [
+        ({"mergeable_state": MergeableState.DIRTY}, ConflictsWithBase),
+        ({"unresolved_review_thread_count": 1}, ThreadsUnresolved),
+        ({"draft": True}, DraftToReview),
+    ],
+)
+def test_a_pull_request_no_check_tested_is_at_what_it_needs_first(
+    record_fields, stage_class
+):
+    """
+    What the owner has to do before testing and merging it is named instead.
+    """
+    plan = plan_with_an_open_pull_request(**{**NO_CHECK_TESTED, **record_fields})
+
+    assert stage_source().stage_due_on(item=plan.plan.items[0]) is stage_class
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "reason"),
+    [
+        (
+            {"requested_reviewers": [GitHubAccount(login="a-reviewer")]},
+            WaitingReason.REVIEW,
+        ),
+        ({"merges_into_default_branch": False}, WaitingReason.STACKED),
+    ],
+)
+def test_a_pull_request_no_check_tested_still_waits_on_what_holds_it(
+    record_fields, reason
+):
+    """
+    A reviewer asked for, or the pull request it is stacked on, comes first.
+    """
+    plan = plan_with_an_open_pull_request(**{**NO_CHECK_TESTED, **record_fields})
+    work = repository_work(plan)
+
+    [waiting] = stage_source().waiting_work_in(work=work)
+
+    assert waiting.reason is reason
+    assert stage_source().tasks_in(work=work) == []
 
 
 def test_a_stacked_pull_request_with_only_merging_left_waits_for_its_base():
