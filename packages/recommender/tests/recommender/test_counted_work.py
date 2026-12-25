@@ -14,6 +14,7 @@ from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.finish_pace import FinishedWork
 from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.noted_work import CountOrigin, NotedLength, WorkNotes
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.owner_settings import (
     OwnerSettings,
     ShareCounts,
@@ -241,13 +242,49 @@ def test_work_said_to_be_done_on_two_days_counts_on_the_first():
 # %% finished work
 
 
-def test_a_merge_without_a_commit_of_the_owner_is_left_out_and_named():
+def test_a_merge_of_somebody_else_is_left_out_and_named():
     """
     #7 is of a plan, #8 of none.
     """
     assert "Draw new icons" not in [piece.title for piece in finished().pieces]
-    assert finished().merges_of_others_since(first_day=MONDAY) == 2
-    assert finished().merges_of_others_since(first_day=THURSDAY) == 0
+    assert [
+        finished().merge_count_since(
+            credit=MergeCredit.SOMEBODY_ELSE, first_day=first_day
+        )
+        for first_day in (MONDAY, THURSDAY)
+    ] == [2, 0]
+
+
+def test_a_merge_only_an_assistant_wrote_counts_and_is_named():
+    """
+    The page can then say how much of the week rests on such merges.
+    """
+    [merged] = [
+        work
+        for work in KNOWLEDGE.observations.works
+        if work.pull_request is not None
+        and work.pull_request.merge_credit is MergeCredit.SOMEBODY_ELSE
+    ]
+    credited = replace(
+        merged,
+        pull_request=replace(
+            merged.pull_request, merge_credit=MergeCredit.SESSION_COMMITS
+        ),
+    )
+    works = tuple(
+        credited if work is merged else work for work in KNOWLEDGE.observations.works
+    )
+    knowledge = replace(
+        KNOWLEDGE, observations=replace(KNOWLEDGE.observations, works=works)
+    )
+
+    counted = finished(knowledge=knowledge)
+
+    assert merged.title in [piece.title for piece in counted.pieces]
+    assert (
+        counted.merge_count_since(credit=MergeCredit.SESSION_COMMITS, first_day=MONDAY)
+        == 1
+    )
 
 
 def test_a_note_of_what_was_merged_that_day_is_no_second_piece():

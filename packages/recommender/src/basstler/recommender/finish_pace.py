@@ -13,9 +13,11 @@ from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.noted_work import CountedPiece, CountOrigin
 from basstler.recommender.observations import ObservedWork
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.phd_problem import JudgedFinish
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.weekly_pace import WeeklyPace
 
 # %% what was finished
@@ -104,9 +106,10 @@ class FinishedWork:
     The finished work that may have served the PhD and is not counted for it.
     """
 
-    merge_days_of_others: tuple[date, ...] = ()
+    credited_merges: tuple[SeenPullRequest, ...] = ()
     """
-    The day of each merged pull request left out because no commit of it is the owner's.
+    Each merged pull request whose credit was read, those left out as somebody else's
+    included.
     """
 
     counted_weeks: int = 8
@@ -138,7 +141,7 @@ class FinishedWork:
         """
         scope = knowledge.area_scope_under(policy=policy)
         counted_works = {}
-        merges_of_others = {
+        credited_merges = {
             seen.work_name: seen for seen in knowledge.observations.merges_by_others
         }
         for work in knowledge.observations.works:
@@ -146,9 +149,10 @@ class FinishedWork:
             if end is None or end.state is not SetAsideReason.FINISHED:
                 continue
             seen = work.pull_request
-            if seen is not None and seen.has_owner_commit is False:
-                merges_of_others[seen.work_name] = seen
-                continue
+            if seen is not None and seen.merge_credit is not None:
+                credited_merges[seen.work_name] = seen
+                if not seen.merge_credit.is_counted:
+                    continue
             landed_name = work.work_name if seen is None else seen.work_name
             counted_works.setdefault(landed_name, work)
         judged_works = [
@@ -192,11 +196,7 @@ class FinishedWork:
                 for _, judged in judged_works
                 if judged is not None and judged.unsure
             ),
-            merge_days_of_others=tuple(
-                seen.merged_on
-                for seen in merges_of_others.values()
-                if seen.merged_on is not None
-            ),
+            credited_merges=tuple(credited_merges.values()),
         )
 
     @staticmethod
@@ -242,12 +242,18 @@ class FinishedWork:
             title=work.title if judged is None else judged.title,
         )
 
-    def merges_of_others_since(self, *, first_day: date) -> int:
+    def merge_count_since(self, *, credit: MergeCredit, first_day: date) -> int:
         """
+        :param credit: Whose work the pull requests are.
         :param first_day: A day.
-        :return: How many of :attr:`merge_days_of_others` are that day or later.
+        :return: How many of :attr:`credited_merges` were merged that day or later.
         """
-        return sum(day >= first_day for day in self.merge_days_of_others)
+        return sum(
+            seen.merge_credit is credit
+            and seen.merged_on is not None
+            and seen.merged_on >= first_day
+            for seen in self.credited_merges
+        )
 
     @property
     def _counted_mondays(self) -> tuple[date, ...]:

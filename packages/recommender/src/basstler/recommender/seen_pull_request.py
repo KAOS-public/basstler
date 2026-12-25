@@ -18,6 +18,7 @@ from basstler.github.wire_form import RepositoryFullName
 from basstler.plan.contribution import PlanItemResolveSkill, PullRequestResolveSkill
 from basstler.plan.dependencies import ItemReference
 from basstler.playbook.skill import SkillInvocation
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import CalendarDayText
 from basstler.recommender.wording import CountedNoun, PlainDay
@@ -164,9 +165,9 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     How many conversations of its reviews were read as not resolved.
     """
 
-    has_owner_commit: Annotated[bool | None, UNSET_LEFT_OUT] = None
+    merge_credit: Annotated[MergeCredit | None, UNSET_LEFT_OUT] = None
     """
-    Whether the owner wrote a commit of it, ``None`` while that was not read.
+    Whose work it is once it was merged, ``None`` while that was not read.
     """
 
     @property

@@ -15,6 +15,7 @@ from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.goal_outlook import GoalOutlook
 from basstler.recommender.goals import GoalFit, GoalState
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AreaPoints,
@@ -150,15 +151,23 @@ class WeeksSection(PageSection):
             else f"Your last weeks finished {pace.text}."
         )
         finished = self.facts.goal_review.finished
-        left_out_count = finished.merges_of_others_since(
-            first_day=finished.first_counted_day
-        )
-        left_out = CountedNoun(count=left_out_count, singular="merged pull request")
+        sentences_by_credit = {
+            MergeCredit.SOMEBODY_ELSE: "Left out: {merges} that somebody else made.",
+            MergeCredit.SESSION_COMMITS: (
+                "Counted: {merges} you opened with commits of an assistant alone."
+            ),
+        }
         doubts = [
             *(
-                [f"Left out: {left_out.text} without a commit of yours."]
-                if left_out_count > 0
-                else []
+                sentence.format(
+                    merges=CountedNoun(count=count, singular="merged pull request").text
+                )
+                for credit, sentence in sentences_by_credit.items()
+                if (
+                    count := finished.merge_count_since(
+                        credit=credit, first_day=finished.first_counted_day
+                    )
+                )
             ),
             *(
                 f"\u201c{title}\u201d may have served your PhD and is not counted for "

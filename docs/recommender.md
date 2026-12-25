@@ -230,7 +230,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `settings.json` | The rules you chose; see below. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
-| `owner.json` | Your `commit_emails` and `commit_names`, every address and name you write commits with; the `session_emails` of sessions you run, your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without an address or a name no merged pull request counts as yours. |
+| `owner.json` | Your GitHub `accounts`; your `commit_emails` and `commit_names`, every address and name you write commits with; the `session_emails` and `session_names` an assistant writes commits with in your sessions; your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without an address or a name of yours no merged pull request counts as yours. |
 | `work-notes.json` | What you noted with "I worked on something else". |
 | `page-answers.json` | What you answered on the page that changes no other file. |
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |
@@ -338,8 +338,13 @@ share.
 
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository
-(half a day each). `landed_work` is each merged pull request with a commit of yours, by the
-lines somebody wrote. The page shows both.
+(half a day each). `landed_work` is each merged pull request that is yours, by the lines somebody
+wrote. The page shows both.
+
+A merged pull request is yours when one of your `accounts` opened it and you or an
+assistant in your sessions wrote at least one of its commits. A colleague's commits alone
+are not enough. Without `accounts`, only a commit of your own makes it
+yours. The page and `gather-state` say how many have commits of an assistant alone.
 
 ### What counts for the PhD
 
@@ -756,9 +761,9 @@ Open work gets an estimate (`works`) only when similar work guessed closer than 
 answer for all, by at least a tenth of a size on average. Otherwise the list stays empty:
 an estimate would then only repeat what is usual.
 
-A merged pull request counts as yours when `owner.json` names the writer of at least one
-of its commits. Without that file none does, and the command says so. Shares are counted
-by points in every repository alike.
+A merged pull request counts as yours by the rule of the daily list, from `owner.json`.
+Without that file none does, and the command says so. Shares are counted by points in every
+repository alike.
 
 Most patterns the past does not show are left out. Whether new things begin elsewhere when
 a piece goes quiet is told either way: it is "not shown" unless there were half as many

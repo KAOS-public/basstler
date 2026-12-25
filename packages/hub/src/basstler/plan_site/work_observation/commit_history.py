@@ -14,6 +14,7 @@ from typing import Self
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.github.rest_models import CommitAuthor
 
 # %% one commit
 
@@ -127,6 +128,13 @@ class ListedCommit(GitCommit):
     """
     Its message below the subject.
     """
+
+    @property
+    def author(self) -> CommitAuthor:
+        """
+        Whom git names as its author.
+        """
+        return CommitAuthor(name=self.change.author_name, email=self.author_email)
 
     @property
     def is_merge(self) -> bool:

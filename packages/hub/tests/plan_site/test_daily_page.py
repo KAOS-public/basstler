@@ -48,6 +48,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
 )
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.owner_settings import (
     ShareCounts,
     OwnerSettings,
@@ -68,6 +69,8 @@ from basstler.recommender.page_answers import (
 from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.noted_work import CountOrigin
 from basstler.recommender.outside_work import OutsideWaits
+from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.github.states import RestPullRequestState
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
@@ -809,6 +812,48 @@ def test_the_weeks_say_how_much_the_last_weeks_really_finished(making: PageMakin
 
     pace = making.daily_list.pace_of_all_areas
     assert f"Your last weeks finished {pace.text}." in making.weeks.note
+
+
+def test_the_weeks_say_whose_merges_are_counted(making: PageMaking):
+    """
+    One of somebody else is left out, two an assistant wrote alone are counted.
+    """
+    finish_every_week(private=making.private, area_name="thesis", size="S")
+    observed = Observations.read_from(folder=making.private)
+    merge_credits = (
+        MergeCredit.SOMEBODY_ELSE,
+        MergeCredit.SESSION_COMMITS,
+        MergeCredit.SESSION_COMMITS,
+    )
+    *others, first, second, third = observed.works
+    merged = tuple(
+        replace(
+            work,
+            pull_request=SeenPullRequest(
+                repository="owner/repo",
+                number=number,
+                state=RestPullRequestState.CLOSED,
+                read_at=observed.made_at,
+                was_merged=True,
+                merged_on=MONDAY - timedelta(days=7),
+                merge_credit=credit,
+            ),
+        )
+        for number, (work, credit) in enumerate(
+            zip((first, second, third), merge_credits, strict=True)
+        )
+    )
+    replace(observed, works=(*others, *merged)).write_to(folder=making.private)
+
+    making.make()
+
+    assert "Left out: 1 merged pull request that somebody else made." in (
+        making.weeks.note
+    )
+    assert (
+        "Counted: 2 merged pull requests you opened with commits of an assistant alone."
+        in making.weeks.note
+    )
 
 
 def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):

@@ -13,6 +13,7 @@ from basstler.recommender.landed_work_habits import (
     ShareOfOwnTools,
     WaitForOthers,
 )
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.work_findings import FindingBasis
 from basstler.recommender.work_past import MergedPullRequest, WorkGroup
@@ -79,6 +80,7 @@ def test_work_merged_elsewhere_counts_in_the_same_points(policy: PriorityPolicy)
             pull_request_number=number,
             landed_at=moment(day),
             hand_written_line_count=change.hand_written_line_count,
+            merge_credit=MergeCredit.SESSION_COMMITS,
             group=WorkGroup.OTHER,
         )
         for number, (change, day) in enumerate(
@@ -92,6 +94,7 @@ def test_work_merged_elsewhere_counts_in_the_same_points(policy: PriorityPolicy)
     assert habit.all_work.tool_share == pytest.approx(1 / 3)
     evidence = habit.finding().evidence
     assert "6 merged pull requests, 3 of them in private repositories" in evidence
+    assert "in 3 of them only an assistant did" in evidence
     assert "own tools 33%, research code 17%, other work 50%" in evidence
     assert "Without the private ones your own tools would be 67%" in evidence
 

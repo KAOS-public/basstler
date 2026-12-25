@@ -10,6 +10,7 @@ from basstler.github.account import GitHubAccount
 from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.work_past import (
     LandedChange,
     OpenedWork,
@@ -74,7 +75,7 @@ def landed_change(
         hand_written_line_count=lines,
         commit_day_count=1,
         is_merged_by_author=is_merged_by_author,
-        has_owner_commit=True,
+        merge_credit=MergeCredit.OWN_COMMIT,
         group=group,
     )
 

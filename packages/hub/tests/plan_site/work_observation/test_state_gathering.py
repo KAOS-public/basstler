@@ -34,7 +34,11 @@ from basstler.recommender.observations import (
     PaperDay,
     SentReview,
 )
-from basstler.recommender.owner_identity import OwnerIdentity, RepositoryOfArea
+from basstler.recommender.owner_identity import (
+    MergeCredit,
+    OwnerIdentity,
+    RepositoryOfArea,
+)
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.text_file import TextFile
@@ -806,6 +810,11 @@ COLLEAGUE_AUTHORSHIP = CommitAuthor(name="Colleague", email="colleague@example.c
 Somebody else who writes commits.
 """
 
+ASSISTANT_AUTHORSHIP = CommitAuthor(name="Helper", email="helper@example.com")
+"""
+What git says of a commit an assistant wrote in a session.
+"""
+
 
 @pytest.fixture
 def merging_world(observed_world: ObservedWorld) -> ObservedWorld:
@@ -940,7 +949,37 @@ def test_work_says_whether_the_owner_wrote_a_commit_of_it(
 
     observed = merging_world.observed(item_identifier="paint-door")
 
-    assert observed.pull_request.has_owner_commit is False
+    assert observed.pull_request.merge_credit is MergeCredit.SOMEBODY_ELSE
+
+
+@pytest.mark.parametrize(
+    ("opener_login", "expected"),
+    [("SomeOne", MergeCredit.SESSION_COMMITS), ("colleague", None)],
+    ids=["opened by the owner", "opened by a colleague"],
+)
+def test_a_merge_an_assistant_wrote_alone_is_the_owners_when_they_opened_it(
+    opener_login: str, expected: MergeCredit | None, merging_world: ObservedWorld
+):
+    """
+    The next look keeps whose it is without asking again.
+    """
+    [reference] = merging_world.pull_requests.commit_authors_by_reference
+    source = merging_world.pull_requests
+    source.records[reference] = replace(
+        source.records[reference], author=GitHubAccount(login=opener_login)
+    )
+    source.commit_authors_by_reference[reference] = frozenset({ASSISTANT_AUTHORSHIP})
+    merging_world.owner = replace(
+        OWNER, accounts=("someone",), session_emails=(ASSISTANT_AUTHORSHIP.email,)
+    )
+
+    before = merged_works(observations=merging_world.look())
+    del source.commit_authors_by_reference[reference]
+    after = merged_works(observations=merging_world.look(made_at=NEXT_LOOK))
+
+    assert [work.pull_request.merge_credit for work in (*before, *after)] == (
+        [] if expected is None else [expected, expected]
+    )
 
 
 def test_a_merge_without_a_commit_of_the_owner_is_named_as_anothers(

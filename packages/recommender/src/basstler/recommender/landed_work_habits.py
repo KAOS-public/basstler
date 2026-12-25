@@ -11,6 +11,7 @@ from datetime import timedelta
 from functools import cached_property
 
 from basstler.github.repository import Repository
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.spread import Spread
 from basstler.recommender.wording import CountedNoun, RoughWait
@@ -123,14 +124,18 @@ class ShareOfOwnTools(WorkHabit):
         count = len(self.all_work.merges)
         elsewhere_count = count - len(self.readable_work.merges)
         merged = CountedNoun(count=count, singular="merged pull request").text
+        session_count = sum(
+            change.merge_credit is MergeCredit.SESSION_COMMITS
+            for change in self.all_work.merges
+        )
+        rule = (
+            "Yours is one you opened where you or an assistant wrote a commit; "
+            f"in {session_count} of them only an assistant did."
+        )
         if not elsewhere_count:
-            return (
-                f"{merged}, each with a commit of yours. Private repositories are not "
-                "seen."
-            )
+            return f"{merged}. {rule} Private repositories are not seen."
         return (
-            f"{merged}, {elsewhere_count} of them in private repositories. Yours is "
-            "one with a commit of yours, in private repositories one you opened. "
+            f"{merged}, {elsewhere_count} of them in private repositories. {rule} "
             "Without the private ones your own tools would be "
             f"{self.readable_work.tool_share:.0%}."
         )

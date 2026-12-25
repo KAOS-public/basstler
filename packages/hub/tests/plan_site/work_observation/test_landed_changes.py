@@ -5,18 +5,21 @@ requests, whose they are and what each one took.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date, timedelta
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.plan_site.work_observation.commit_history import CommitHistory
 from basstler.plan_site.work_observation.landed_changes import (
     LandedChangeReading,
     PullRequestMerge,
 )
-from basstler.recommender.owner_identity import OwnerIdentity
+from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.recommender.priority_policy import WorkMatcher
 from basstler.recommender.work_past import LandedChange, WorkGroup, WorkGrouping
 
@@ -77,12 +80,14 @@ def merged_changes(
     tool_path_patterns: tuple[str, ...] = (),
     branch_owner_names: frozenset[str] | None = None,
     owner: OwnerIdentity = NOBODY,
+    opener_by_number: Mapping[int, GitHubAccount] = MappingProxyType({}),
 ) -> tuple[LandedChange, ...]:
     """
     :param repository: The repository.
     :param tool_path_patterns: Where the owner's tools are in it.
     :param branch_owner_names: See :attr:`LandedChangeReading.branch_owner_names`.
     :param owner: Whose commits are looked for.
+    :param opener_by_number: See :attr:`LandedChangeReading.opener_by_number`.
     :return: What was merged into its default branch.
     """
     matchers = (
@@ -97,6 +102,7 @@ def merged_changes(
         grouping=WorkGrouping(tools_area_name="tooling", tool_matchers=matchers),
         branch_owner_names=branch_owner_names,
         owner=owner,
+        opener_by_number=opener_by_number,
     ).changes()
 
 
@@ -232,20 +238,58 @@ def test_only_the_owners_branches_count(
 
 
 @pytest.mark.parametrize(
+    ("opener_by_number", "expected"),
+    [
+        ({}, MergeCredit.SESSION_COMMITS),
+        ({3: GitHubAccount(login="colleague")}, MergeCredit.SOMEBODY_ELSE),
+        ({3: GitHubAccount(login="Someone")}, MergeCredit.SESSION_COMMITS),
+    ],
+    ids=["not listed", "a colleague", "the owner"],
+)
+def test_a_merge_of_an_assistants_commits_is_theirs_who_opened_it(
+    robot: DatedRepository,
+    opener_by_number: dict[int, GitHubAccount],
+    expected: MergeCredit,
+):
+    """
+    The owner of its branch, who is the owner here, stands in where no list says.
+    """
+    robot.start_branch(branch_name="grip")
+    robot.commit(subject="Write the grip", day=WRITTEN, author_name="Helper")
+    robot.merge_pull_request(number=3, branch_name="grip", day=MERGED)
+
+    (change,) = merged_changes(
+        repository=robot,
+        owner=OwnerIdentity(accounts=("someone",), session_names=("helper",)),
+        opener_by_number=opener_by_number,
+    )
+
+    assert change.merge_credit is expected
+
+
+@pytest.mark.parametrize(
     ("owner", "expected"),
     [
         pytest.param(
-            OwnerIdentity(commit_names=("the second hand",)), True, id="by-name"
+            OwnerIdentity(commit_names=("the second hand",)),
+            MergeCredit.OWN_COMMIT,
+            id="by-name",
         ),
         pytest.param(
-            OwnerIdentity(commit_emails=("Second@example.com",)), True, id="by-address"
+            OwnerIdentity(commit_emails=("Second@example.com",)),
+            MergeCredit.OWN_COMMIT,
+            id="by-address",
         ),
-        pytest.param(OwnerIdentity(commit_names=("Merger",)), False, id="another"),
-        pytest.param(OwnerIdentity(), False, id="nobody-known"),
+        pytest.param(
+            OwnerIdentity(commit_names=("Merger",)),
+            MergeCredit.SOMEBODY_ELSE,
+            id="another",
+        ),
+        pytest.param(OwnerIdentity(), MergeCredit.SOMEBODY_ELSE, id="nobody-known"),
     ],
 )
 def test_one_commit_of_the_owner_makes_a_merge_theirs(
-    robot: DatedRepository, owner: OwnerIdentity, expected: bool
+    robot: DatedRepository, owner: OwnerIdentity, expected: MergeCredit
 ):
     """
     Two people wrote the branch, a third one merged it, and nobody minds letter case.
@@ -264,7 +308,7 @@ def test_one_commit_of_the_owner_makes_a_merge_theirs(
 
     (change,) = merged_changes(repository=robot, owner=owner)
 
-    assert change.has_owner_commit is expected
+    assert change.merge_credit is expected
 
 
 @pytest.mark.parametrize(

@@ -18,7 +18,11 @@ from basstler.github.rest_models import CommitAuthor
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.plan_site.work_observation.work_past_reading import WorkPastReading
-from basstler.recommender.owner_identity import OwnerIdentity, RepositoryOfArea
+from basstler.recommender.owner_identity import (
+    MergeCredit,
+    OwnerIdentity,
+    RepositoryOfArea,
+)
 from basstler.recommender.work_past import (
     MergedPullRequest,
     OpenedWork,
@@ -226,7 +230,10 @@ def test_a_merge_nobody_but_others_wrote_is_no_work_of_the_owner(
     past = past_of(observed_world)
 
     (door,) = past.pieces
-    assert (door.end, door.change.has_owner_commit) == (WorkEnd.FINISHED, False)
+    assert (door.end, door.change.merge_credit) == (
+        WorkEnd.FINISHED,
+        MergeCredit.SOMEBODY_ELSE,
+    )
     assert past.changes == ()
 
 
@@ -267,6 +274,7 @@ def test_work_merged_where_no_plan_looks_is_for_what_its_repository_serves(
             pull_request_number=4,
             landed_at=datetime.combine(merged_at.date(), time(), tzinfo=UTC),
             hand_written_line_count=40,
+            merge_credit=MergeCredit.OWN_COMMIT,
             group=group,
         ),
     )

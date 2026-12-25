@@ -24,7 +24,7 @@ from basstler.github.repository import (
     PullRequestReference,
     Repository,
 )
-from basstler.recommender.owner_identity import OwnerIdentity
+from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.plan.dependencies import (
     DependencyReference,
     ItemReference,
@@ -735,20 +735,22 @@ class StateGathering:
     @property
     def _merges_by_others(self) -> Iterator[SeenPullRequest]:
         """
-        Those of :attr:`_merges_in_no_plan` without a commit of the owner.
+        Those of :attr:`_merges_in_no_plan` that are somebody else's work.
         """
         return (
-            seen for seen in self._merges_in_no_plan if seen.has_owner_commit is False
+            seen
+            for seen in self._merges_in_no_plan
+            if seen.merge_credit is MergeCredit.SOMEBODY_ELSE
         )
 
     def _merged_in_no_plan(self) -> Iterator[ObservedWork]:
         """
-        :return: Those of :attr:`_merges_in_no_plan` the owner had a commit in, as work.
+        :return: Those of :attr:`_merges_in_no_plan` that are the owner's, as work.
         """
         return (
             self._observed_merge(seen=seen)
             for seen in self._merges_in_no_plan
-            if seen.has_owner_commit
+            if seen.merge_credit is not None and seen.merge_credit.is_counted
         )
 
     @cached_property
@@ -882,8 +884,7 @@ class StateGathering:
                 continue
             for day in copy.commit_history().days_written(
                 is_counted=lambda commit: self.owner.worked_on_paper(
-                    author_email=commit.author_email,
-                    author_name=commit.change.author_name,
+                    author=commit.author
                 )
             ):
                 yield PaperDay(repository=repository, day=day)
@@ -1065,7 +1066,7 @@ class StateGathering:
             open_thread_count=(
                 (record.unresolved_review_thread_count or 0) if record.is_open else 0
             ),
-            has_owner_commit=self._has_owner_commit(reference=reference, record=record),
+            merge_credit=self._merge_credit_of(reference=reference, record=record),
         )
 
     def _open_line_count_of(
@@ -1099,14 +1100,14 @@ class StateGathering:
             if seen is not None
         }
 
-    def _has_owner_commit(
+    def _merge_credit_of(
         self, *, reference: PullRequestReference, record: PullRequestRecord
-    ) -> bool | None:
+    ) -> MergeCredit | None:
         """
         :param reference: A pull request.
         :param record: What GitHub says of it now.
-        :return: Whether the owner wrote a commit of it, asked only of one merged lately
-            that no look before knew to be theirs; ``None`` when nothing says.
+        :return: Whose work it is, asked only of one merged lately that no look before
+            knew to be the owner's; ``None`` when nothing says.
         """
         if (
             not self.owner.is_known
@@ -1114,26 +1115,26 @@ class StateGathering:
             or record.merged_at < self._first_counted_merge
         ):
             return None
-        if reference in self._known_owner_merges:
-            return True
+        known = self._counted_credit_before.get(reference)
+        if known is not None:
+            return known
         authors = self.pull_requests.commit_authors(reference=reference)
         if authors is None:
             return None
-        return self.owner.wrote_any(
-            author_emails=(author.email for author in authors),
-            author_names=(author.name for author in authors),
-        )
+        return self.owner.credit_of(opener=record.author, authors=authors)
 
     @cached_property
-    def _known_owner_merges(self) -> frozenset[PullRequestReference]:
+    def _counted_credit_before(self) -> dict[PullRequestReference, MergeCredit]:
         """
-        The merged pull requests the look before saw a commit of the owner in.
+        The credit of each merged pull request the look before counted for the owner.
         """
-        return frozenset(
-            work.pull_request.reference
+        return {
+            work.pull_request.reference: work.pull_request.merge_credit
             for work in self.look.previous.works
-            if work.pull_request is not None and work.pull_request.has_owner_commit
-        )
+            if work.pull_request is not None
+            and work.pull_request.merge_credit is not None
+            and work.pull_request.merge_credit.is_counted
+        }
 
     def _record_of(
         self, *, reference: PullRequestReference | None

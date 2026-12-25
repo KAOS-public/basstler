@@ -34,7 +34,7 @@ from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.plan_site.work_past_command import work_past_app
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.owner_identity import OwnerIdentity
+from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.recommender.observations import Observations
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.wording import CountedNoun
@@ -369,6 +369,17 @@ def gather_state(
     logger.info(f"{work_count} looked at, in {output.as_posix()}")
     for name, count in ends.most_common():
         logger.info(f"  {count} {name}")
+    session_merges = CountedNoun(
+        count=sum(
+            work.pull_request is not None
+            and work.pull_request.merge_credit is MergeCredit.SESSION_COMMITS
+            for work in observations.works
+        ),
+        singular="merged pull request",
+    ).text
+    logger.info(
+        f"{session_merges} counted as yours by the commits of an assistant alone"
+    )
 
 
 if __name__ == "__main__":

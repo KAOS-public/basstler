@@ -1,19 +1,20 @@
 """
-The pull requests merged into one repository, whether the owner wrote any of each, and
-what it took as far as its commits show it.
+The pull requests merged into one repository, whose work each is, and what it took as
+far as its commits show it.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from typing import Self
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import HasRepository
 from basstler.plan_site.work_observation.commit_history import (
     CommitHistory,
@@ -183,6 +184,11 @@ class LandedChangeReading(HasRepository):
     Which commits are the owner's.
     """
 
+    opener_by_number: Mapping[int, GitHubAccount] = field(default_factory=dict)
+    """
+    Who opened each pull request that could be listed, by its number.
+    """
+
     def changes(self) -> tuple[LandedChange, ...]:
         """
         :raises GitCommandFailed: If a merge cannot be read.
@@ -273,12 +279,23 @@ class LandedChangeReading(HasRepository):
             commit_day_count=len({moment.date() for moment in moments}),
             is_merged_by_author=commit.change.author_name
             in {change.change.author_name for change in written},
-            has_owner_commit=self.owner.wrote_any(
-                author_emails=(change.author_email for change in written),
-                author_names=(change.change.author_name for change in written),
+            merge_credit=self.owner.credit_of(
+                opener=self._opener_of(merge=merge),
+                authors=(change.author for change in written),
             ),
             group=self._group_of(commit=commit, line_count=line_count),
         )
+
+    def _opener_of(self, *, merge: PullRequestMerge) -> GitHubAccount | None:
+        """
+        :param merge: A merged pull request.
+        :return: Who opened it, the owner of its branch where it could not be listed,
+            ``None`` when the merge names nobody either.
+        """
+        listed = self.opener_by_number.get(merge.pull_request_number)
+        if listed is not None or merge.owner_name is None:
+            return listed
+        return GitHubAccount(login=merge.owner_name)
 
     def _group_of(self, *, commit: ListedCommit, line_count: int) -> WorkGroup:
         """

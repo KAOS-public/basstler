@@ -14,6 +14,7 @@ from itertools import pairwise
 from basstler.github.issue import DatedIssue
 from basstler.github.repository import HasRepository, Repository
 from basstler.plan.dependencies import ItemReference
+from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.priority_policy import PriorityPolicy, WorkMatcher
 
 # %% what work is for
@@ -142,6 +143,11 @@ class MergedPullRequest(HasRepository):
     The lines it adds and removes, without generated files, data and moved lines.
     """
 
+    merge_credit: MergeCredit
+    """
+    Whose work it is.
+    """
+
     group: WorkGroup
     """
     What it is for.
@@ -177,12 +183,6 @@ class LandedChange(MergedPullRequest):
     is_merged_by_author: bool
     """
     Whether somebody who wrote it merged it, so that it needed nobody else.
-    """
-
-    has_owner_commit: bool
-    """
-    Whether the owner wrote at least one of its commits, without which it is work of
-    others.
     """
 
     @property

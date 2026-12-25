@@ -10,8 +10,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time
 from functools import cached_property
 
+from basstler.github.account import GitHubAccount
 from basstler.github.issue import DatedIssue
-from basstler.github.repository import PullRequestReference
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan_site.work_observation.item_lives import ItemLife, ItemLives
 from basstler.plan_site.work_observation.landed_changes import LandedChangeReading
 from basstler.plan_site.work_observation.landed_work import Landing
@@ -82,7 +83,9 @@ class WorkPastReading:
         return WorkPast(
             looked_at=self.gathering.look.made_at,
             pieces=tuple(self._piece(life=life) for life in self.lives),
-            changes=tuple(change for change in self.changes if change.has_owner_commit),
+            changes=tuple(
+                change for change in self.changes if change.merge_credit.is_counted
+            ),
             opened_works=self.opened_works,
             merged_elsewhere=tuple(self._merged_elsewhere()),
         )
@@ -199,9 +202,25 @@ class WorkPastReading:
                     None if landing.repository in listed else owner_names
                 ),
                 owner=self.gathering.owner,
+                opener_by_number=self._opener_by_number_in(
+                    repository=landing.repository
+                ),
             ).changes()
         )
         return tuple({change.identity: change for change in changes}.values())
+
+    def _opener_by_number_in(
+        self, *, repository: Repository
+    ) -> dict[int, GitHubAccount]:
+        """
+        :param repository: A repository work ends up in.
+        :return: Who opened each of its pull requests that can be listed, by its number.
+        """
+        return {
+            reference.number: issue.author
+            for reference, issue in self._issue_by_reference.items()
+            if reference.repository == repository
+        }
 
     def _merged_elsewhere(self) -> Iterator[MergedPullRequest]:
         """
@@ -217,6 +236,8 @@ class WorkPastReading:
             if (
                 merged is None
                 or merged.merged_on is None
+                or merged.merge_credit is None
+                or not merged.merge_credit.is_counted
                 or merged.repository not in area_name_by_repository
                 or work.changed_line_count is None
             ):
@@ -226,6 +247,7 @@ class WorkPastReading:
                 pull_request_number=merged.number,
                 landed_at=datetime.combine(merged.merged_on, time(), tzinfo=UTC),
                 hand_written_line_count=work.changed_line_count,
+                merge_credit=merged.merge_credit,
                 group=self.grouping.group_of_area(
                     focus_area_name=area_name_by_repository[merged.repository]
                 ),

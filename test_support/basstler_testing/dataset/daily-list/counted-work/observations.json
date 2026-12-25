@@ -19,7 +19,7 @@
         "read_at": "2030-01-24T18:00:00Z",
         "was_merged": true,
         "merged_on": "2030-01-21",
-        "has_owner_commit": true
+        "merge_credit": "own-commit"
       },
       "end": {
         "state": "finished",
@@ -40,7 +40,7 @@
         "read_at": "2030-01-24T18:00:00Z",
         "was_merged": true,
         "merged_on": "2030-01-21",
-        "has_owner_commit": true
+        "merge_credit": "own-commit"
       },
       "end": {
         "state": "finished",
@@ -61,7 +61,7 @@
         "read_at": "2030-01-24T18:00:00Z",
         "was_merged": true,
         "merged_on": "2030-01-22",
-        "has_owner_commit": true
+        "merge_credit": "own-commit"
       },
       "end": {
         "state": "finished",
@@ -82,7 +82,7 @@
         "read_at": "2030-01-24T18:00:00Z",
         "was_merged": true,
         "merged_on": "2030-01-22",
-        "has_owner_commit": false
+        "merge_credit": "somebody-else"
       },
       "end": {
         "state": "finished",
@@ -103,7 +103,7 @@
         "read_at": "2030-01-24T18:00:00Z",
         "was_merged": true,
         "merged_on": "2030-01-23",
-        "has_owner_commit": true
+        "merge_credit": "own-commit"
       },
       "end": {
         "state": "finished",
@@ -157,7 +157,7 @@
       "read_at": "2030-01-24T18:00:00Z",
       "was_merged": true,
       "merged_on": "2030-01-22",
-      "has_owner_commit": false
+      "merge_credit": "somebody-else"
     }
   ]
 }
