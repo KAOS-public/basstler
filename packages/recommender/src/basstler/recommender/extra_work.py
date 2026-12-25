@@ -31,7 +31,7 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
 )
 from basstler.recommender.work_reference import ExtraWorkReference, WorkNamedInFile
-from basstler.recommender.work_task import WorkActivity, WorkStart, WorkTask
+from basstler.recommender.work_task import TaskKind, WorkStart, WorkTask
 
 # %% the file
 
@@ -87,7 +87,7 @@ class ExtraWork(NamedPolicyEntry):
     The policy's focus area it counts for.
     """
 
-    activity: Annotated[WorkActivity, Field(alias="kind")]
+    task_kind: Annotated[TaskKind, Field(alias="kind")]
     """
     What the owner does.
     """
@@ -172,7 +172,7 @@ class ExtraWork(NamedPolicyEntry):
             identifier="next-step",
             title="Decide on one small next step",
             focus_area_name=area_names[0],
-            activity=WorkActivity.DECIDE,
+            task_kind=TaskKind.DECIDE,
             effort_points=0,
             why="No work that is ready and known to help is left for today.",
             basis=EvidenceBasis.MEASURED,
@@ -242,11 +242,11 @@ class ExtraWorkTask(WorkTask):
         return True
 
     @property
-    def activity(self) -> WorkActivity:
+    def task_kind(self) -> TaskKind:
         """
-        :attr:`WorkTask.activity`, as the file says.
+        :attr:`WorkTask.task_kind`, as the file says.
         """
-        return self.extra.activity
+        return self.extra.task_kind
 
     @property
     def takes_no_effort(self) -> bool:

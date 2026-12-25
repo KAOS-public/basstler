@@ -13,6 +13,7 @@ from enum import StrEnum
 from typing import Annotated
 
 from krrood.exceptions import DataclassException
+from pydantic import AliasChoices, Field
 from krrood.patterns.specificity_ranking import SpecificityRankedAlternative
 
 from basstler.class_name import HyphenatedClassName
@@ -35,6 +36,7 @@ from basstler.plan.structure import Item, Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
 from basstler.recommender.priority_policy import (
+    UNSET_LEFT_OUT,
     PolicySection,
     PriorityPolicy,
     SizeBucket,
@@ -278,7 +280,7 @@ class WorkStart(PolicySection):
     """
 
 
-class WorkActivity(StrEnum):
+class TaskKind(StrEnum):
     """
     What the owner does when they take a task up.
     """
@@ -289,6 +291,20 @@ class WorkActivity(StrEnum):
     REVIEW = "review"
     EXPERIMENT = "experiment"
     BUILD = "build"
+    ANSWER = "answer"
+
+
+WrittenTaskKind = Annotated[
+    TaskKind | None,
+    Field(
+        validation_alias=AliasChoices("task_kind", "kind"),
+        serialization_alias="task_kind",
+    ),
+    UNSET_LEFT_OUT,
+]
+"""
+A task's kind in a file or on a page, whose earlier versions called it only ``kind``.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -327,14 +343,14 @@ class WorkTask(HyphenatedClassName, ABC):
         """
         Whether the task decides or reviews something that exists already.
         """
-        return self.activity in (WorkActivity.DECIDE, WorkActivity.REVIEW)
+        return self.task_kind in (TaskKind.DECIDE, TaskKind.REVIEW)
 
     @property
-    def activity(self) -> WorkActivity:
+    def task_kind(self) -> TaskKind:
         """
         What the owner does, building for the work of a plan or an issue.
         """
-        return WorkActivity.BUILD
+        return TaskKind.BUILD
 
     @property
     def deadline(self) -> date | None:

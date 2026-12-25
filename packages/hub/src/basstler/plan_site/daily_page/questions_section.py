@@ -42,18 +42,19 @@ from basstler.recommender.private_inputs import BenefitSize
 from basstler.recommender.shown_days import RestRule
 from basstler.recommender.wording import PlainDay
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
-RESULT_BY_ACTIVITY: dict[WorkActivity, WorkResult] = {
-    WorkActivity.DECIDE: WorkResult.INSIGHT,
-    WorkActivity.READ: WorkResult.INSIGHT,
-    WorkActivity.WRITE: WorkResult.PAPER,
-    WorkActivity.REVIEW: WorkResult.TOOL,
-    WorkActivity.EXPERIMENT: WorkResult.EXPERIMENT,
-    WorkActivity.BUILD: WorkResult.TOOL,
+RESULT_BY_TASK_KIND: dict[TaskKind, WorkResult] = {
+    TaskKind.DECIDE: WorkResult.INSIGHT,
+    TaskKind.READ: WorkResult.INSIGHT,
+    TaskKind.WRITE: WorkResult.PAPER,
+    TaskKind.REVIEW: WorkResult.TOOL,
+    TaskKind.EXPERIMENT: WorkResult.EXPERIMENT,
+    TaskKind.BUILD: WorkResult.TOOL,
+    TaskKind.ANSWER: WorkResult.INSIGHT,
 }
 """
-What work of each activity leaves behind once it is finished.
+What each kind of task leaves behind once it is finished.
 """
 
 # %% what a question is about
@@ -647,7 +648,7 @@ class QuestionsSection(PageSection):
         )
         return replace(
             document,
-            result=RESULT_BY_ACTIVITY[task.activity],
+            result=RESULT_BY_TASK_KIND[task.task_kind],
             proposed_day=proposed_day,
         )
 

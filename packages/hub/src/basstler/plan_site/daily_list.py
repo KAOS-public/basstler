@@ -34,7 +34,7 @@ from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 
 class UnjudgedBenefit(StrEnum):
@@ -348,7 +348,7 @@ class DailyListEntry(ValidatedJSONModel):
     What the work is, in the owner's plain words where they gave any.
     """
 
-    activity: WorkActivity
+    task_kind: TaskKind
     """
     What the owner does.
     """
@@ -461,7 +461,7 @@ class DailyListEntry(ValidatedJSONModel):
             order=place,
             work=task.work_reference,
             title=task.plain_title,
-            activity=task.activity,
+            task_kind=task.task_kind,
             focus_area_name=task.focus_area_name,
             points_by_area=task.points_by_area,
             is_area_judged=task.is_area_judged,

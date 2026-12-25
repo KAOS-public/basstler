@@ -59,7 +59,7 @@ from basstler.recommender.private_inputs import (
 from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 from basstler_testing.manifest_builders import manifest_item
 
@@ -514,7 +514,7 @@ def test_a_decision_about_existing_work_needs_no_ended_piece():
         identifier="decide",
         title="decide",
         focus_area_name="teaching",
-        activity=WorkActivity.DECIDE,
+        task_kind=TaskKind.DECIDE,
         effort_points=1,
         why="It is open.",
         basis=EvidenceBasis.OPINION,

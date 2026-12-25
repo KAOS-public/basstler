@@ -121,7 +121,7 @@ class RecommendationsSection(PageSection):
             area=self._area_text_of(entry=entry),
             effort=self._effort_text_of(entry=entry),
             minutes=entry.effort.minutes,
-            kind=entry.activity,
+            task_kind=entry.task_kind,
             reasons=EntryReasons(facts=self.facts, entry=entry).shown,
             helps={
                 HELP_BY_BENEFICIARY[beneficiary]: size

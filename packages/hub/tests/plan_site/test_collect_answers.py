@@ -67,7 +67,7 @@ from basstler.recommender.shown_days import (
     ShownQuestion,
 )
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -326,7 +326,7 @@ def test_done_work_goes_into_the_work_log_for_each_of_its_areas(
         ("chapter-done", "thesis", 4, MONDAY),
     ]
     assert len(collected.work_log.work_done) == len(done) + 4
-    assert collected.work_log.work_done[-1].activity is WorkActivity.BUILD
+    assert collected.work_log.work_done[-1].task_kind is TaskKind.BUILD
 
 
 def test_done_work_of_no_known_area_is_done_and_counts_for_no_share(
@@ -799,7 +799,7 @@ def test_a_late_button_still_finds_the_work_of_its_entry(page: PageFolder):
                 last_day=date(2029, 12, 1),
                 title="Draw every figure from its data",
                 work=BUILD_CACHE,
-                activity=WorkActivity.BUILD,
+                task_kind=TaskKind.BUILD,
                 points_by_area={"tooling": 2},
             ),
         )
@@ -813,10 +813,10 @@ def test_a_late_button_still_finds_the_work_of_its_entry(page: PageFolder):
     files = page.collect({"feedback/late": feedback})
 
     *_, done = files.work_log.work_done
-    assert (done.work, done.points, done.activity, done.day) == (
+    assert (done.work, done.points, done.task_kind, done.day) == (
         BUILD_CACHE,
         2,
-        WorkActivity.BUILD,
+        TaskKind.BUILD,
         date(2029, 12, 1),
     )
 

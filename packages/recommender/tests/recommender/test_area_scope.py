@@ -19,7 +19,7 @@ from basstler.recommender.owner_settings import (
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkDone
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PriorityPolicyFile
@@ -125,12 +125,12 @@ def test_a_week_of_building_for_the_phd_is_reported_when_half_should_be_writing(
     """
     work = tuple(
         WorkDone(
-            focus_area_name=area_name, day=MONDAY, points=points, activity=activity
+            focus_area_name=area_name, day=MONDAY, points=points, task_kind=task_kind
         )
-        for area_name, points, activity in (
-            ("thesis", 1, WorkActivity.READ),
-            ("thesis", 2, WorkActivity.BUILD),
-            ("teaching", 4, WorkActivity.WRITE),
+        for area_name, points, task_kind in (
+            ("thesis", 1, TaskKind.READ),
+            ("thesis", 2, TaskKind.BUILD),
+            ("teaching", 4, TaskKind.WRITE),
         )
     )
 

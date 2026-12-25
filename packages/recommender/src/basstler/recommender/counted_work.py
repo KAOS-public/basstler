@@ -17,7 +17,7 @@ from basstler.recommender.noted_work import CountedPiece, CountOrigin
 from basstler.recommender.owner_settings import ShareCounts, ShareCountsSetting
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import WorkDone
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 # %% both ways to count
 
@@ -131,7 +131,7 @@ class CountedWork:
                         focus_area_name=area_name,
                         day=review.day,
                         points=points / len(area_names),
-                        activity=WorkActivity.REVIEW,
+                        task_kind=TaskKind.REVIEW,
                     ),
                     origin=CountOrigin.REVIEW,
                     text=review.title,

@@ -20,7 +20,7 @@ from basstler.recommender.owner_settings import (
 from basstler.recommender.phd_work import PhdReason
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkDone
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 RESEARCH_AREA_NAME = "research software"
 """
@@ -211,8 +211,7 @@ class AreaScope:
         counting_points = sum(
             work.points
             for work in phd_work
-            if work.activity
-            in (WorkActivity.READ, WorkActivity.WRITE, WorkActivity.EXPERIMENT)
+            if work.task_kind in (TaskKind.READ, TaskKind.WRITE, TaskKind.EXPERIMENT)
         )
         if counting_points < all_points / 2:
             yield TooLittleWriting(

@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from basstler.recommender.exceptions import LeastShareMissedLastWeek, WeekBelowPlan
 from basstler.recommender.priority_policy import PriorityPolicy, WeeklyTarget
 from basstler.recommender.private_inputs import WorkDone
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 # %% the owner's weeks
 
@@ -358,19 +358,19 @@ class WeeklyLedger:
         *,
         area_name: str | None,
         points: float,
-        activity: WorkActivity | None = None,
+        task_kind: TaskKind | None = None,
     ) -> WeeklyLedger:
         """
         :param area_name: The area of a task planned for :attr:`day`, ``None`` when it
             serves none.
         :param points: What the task counts.
-        :param activity: What the owner does, ``None`` when nothing says.
+        :param task_kind: What the owner does, ``None`` when nothing says.
         :return: The ledger holding it too; work serving no area takes no share.
         """
         if area_name is None:
             return self
         planned = WorkDone(
-            focus_area_name=area_name, day=self.day, points=points, activity=activity
+            focus_area_name=area_name, day=self.day, points=points, task_kind=task_kind
         )
         return replace(self, work_done=(*self.work_done, planned))
 

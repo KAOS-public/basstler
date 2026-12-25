@@ -49,7 +49,7 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
 )
 from basstler.recommender.work_state import WorkState
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 from basstler_testing.manifest_builders import manifest_item
 
@@ -159,16 +159,16 @@ def committed(*, day: date | None) -> Commitments:
     )
 
 
-def extra_work(*, activity: WorkActivity) -> ExtraWork:
+def extra_work(*, task_kind: TaskKind) -> ExtraWork:
     """
-    :param activity: What the owner does.
+    :param task_kind: What the owner does.
     :return: Work no plan holds.
     """
     return ExtraWork(
         identifier="extra",
         title="Extra",
         focus_area_name="thesis",
-        activity=activity,
+        task_kind=task_kind,
         effort_points=1,
         why="It is needed.",
         basis=EvidenceBasis.OPINION,
@@ -223,13 +223,13 @@ def test_work_with_an_open_pull_request_is_half_finished():
 
 
 @pytest.mark.parametrize(
-    "activity", [WorkActivity.DECIDE, WorkActivity.REVIEW, WorkActivity.WRITE]
+    "task_kind", [TaskKind.DECIDE, TaskKind.REVIEW, TaskKind.WRITE]
 )
-def test_extra_work_is_an_idea_until_a_sign_that_it_is_begun(activity: WorkActivity):
+def test_extra_work_is_an_idea_until_a_sign_that_it_is_begun(task_kind: TaskKind):
     """
     Also a decision or a review, although what it is about exists.
     """
-    extra = extra_work(activity=activity)
+    extra = extra_work(task_kind=task_kind)
     knowledge = OwnerKnowledge(extra_work=ExtraWorks(works=(extra,)))
     (task,) = knowledge.assess(
         tasks=knowledge.extra_work.tasks, policy=daily_list_policy(), day=TODAY
@@ -257,7 +257,7 @@ def test_a_goal_names_extra_work_as_a_plan_item():
     )
     knowledge = OwnerKnowledge(
         goals=goals,
-        extra_work=ExtraWorks(works=(extra_work(activity=WorkActivity.READ),)),
+        extra_work=ExtraWorks(works=(extra_work(task_kind=TaskKind.READ),)),
     )
     (task,) = knowledge.assess(
         tasks=knowledge.extra_work.tasks, policy=daily_list_policy(), day=TODAY

@@ -23,7 +23,7 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
     WorkDone,
 )
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 
 # %% what a note says
 
@@ -52,15 +52,15 @@ class NotedKind(StrEnum):
     OTHER = "other"
 
     @property
-    def activity(self) -> WorkActivity | None:
+    def task_kind(self) -> TaskKind | None:
         """
         The same as the lists know it, ``None`` for what they never offer.
         """
         return {
-            NotedKind.READ: WorkActivity.READ,
-            NotedKind.WRITE: WorkActivity.WRITE,
-            NotedKind.EXPERIMENT: WorkActivity.EXPERIMENT,
-            NotedKind.BUILD: WorkActivity.BUILD,
+            NotedKind.READ: TaskKind.READ,
+            NotedKind.WRITE: TaskKind.WRITE,
+            NotedKind.EXPERIMENT: TaskKind.EXPERIMENT,
+            NotedKind.BUILD: TaskKind.BUILD,
         }.get(self)
 
 
@@ -222,7 +222,7 @@ class UnplannedWork:
                     focus_area_name=area_name,
                     day=note.day,
                     points=note.length.points,
-                    activity=note.kind.activity,
+                    task_kind=note.kind.task_kind,
                 ),
                 origin=CountOrigin.NOTED,
                 text=note.text,
@@ -245,7 +245,7 @@ class UnplannedWork:
                     focus_area_name=phd_area_name,
                     day=day,
                     points=NotedLength.HALF_DAY.points,
-                    activity=WorkActivity.WRITE,
+                    task_kind=TaskKind.WRITE,
                 ),
                 origin=CountOrigin.PAPER,
                 text="Writing on a paper",

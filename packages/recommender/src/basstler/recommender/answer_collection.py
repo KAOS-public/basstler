@@ -745,7 +745,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
                 focus_area_name=area_name,
                 day=document.day,
                 points=points,
-                activity=entry.activity,
+                task_kind=entry.task_kind,
                 work=entry.work,
                 page_answer=path,
             )

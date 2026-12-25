@@ -23,7 +23,7 @@ from basstler.recommender.priority_policy import UNSET_LEFT_OUT, NamedPolicyEntr
 from basstler.recommender.private_inputs import CalendarDayText, PrivateInputs
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import WrittenTaskKind
 
 # %% a rest
 
@@ -182,7 +182,7 @@ class ShownEntry(ShownDocument):
     The work, ``None`` for one the page was given without.
     """
 
-    activity: Annotated[WorkActivity | None, Field(alias="kind"), UNSET_LEFT_OUT] = None
+    task_kind: WrittenTaskKind = None
     """
     What kind of work it is, ``None`` when nothing says.
     """
@@ -207,7 +207,7 @@ class ShownEntry(ShownDocument):
             last_day=document.day or day,
             title=document.title,
             work=document.work,
-            activity=document.kind,
+            task_kind=document.task_kind,
             points_by_area=document.points_by_area,
         )
 

@@ -32,7 +32,7 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import WrittenTaskKind
 
 KNOWN_FIRST = Field(union_mode="left_to_right")
 """
@@ -706,7 +706,7 @@ class RecommendationDocument(PageDocument):
     More about it, unfolded on demand.
     """
 
-    kind: Annotated[WorkActivity | None, UNSET_LEFT_OUT] = None
+    task_kind: WrittenTaskKind = None
     """
     What the owner does.
     """

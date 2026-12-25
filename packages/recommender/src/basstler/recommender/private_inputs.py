@@ -46,7 +46,7 @@ from basstler.recommender.work_reference import (
     WorkReference,
     WorkReferenceText,
 )
-from basstler.recommender.work_task import WorkActivity
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 # %% the files
@@ -825,7 +825,7 @@ class WorkDone(HasFocusAreaName, HasPageAnswer):
     What it counts towards the week, as the policy's size buckets count points.
     """
 
-    activity: Annotated[WorkActivity | None, UNSET_LEFT_OUT] = None
+    task_kind: Annotated[TaskKind | None, UNSET_LEFT_OUT] = None
     """
     What the owner did, ``None`` when nothing says.
     """

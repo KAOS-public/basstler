@@ -559,7 +559,7 @@ class DayPlanDraft:
             self.ideas_left -= 1
         for area_name, points in task.points_by_area.items():
             self.ledger = self.ledger.with_planned(
-                area_name=area_name, points=points, activity=task.activity
+                area_name=area_name, points=points, task_kind=task.task_kind
             )
         return True
 
