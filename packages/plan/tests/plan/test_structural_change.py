@@ -9,6 +9,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from basstler.github.exceptions import RepeatedYAMLKey, SectionIsNotACodeBlock
+from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.structural_change import (
     AnyPlanEdit,
@@ -195,6 +196,33 @@ def test_an_edit_is_posted_with_its_letters_as_written():
     )
 
     assert title in proposal.markdown
+    assert (
+        StructuralChangeProposalPost.from_markdown(markdown=proposal.markdown)
+        == proposal
+    )
+
+
+@pytest.mark.parametrize(
+    "notes",
+    ["Run:\n```bash\nls\n```\nand wait.", "One line\u2028and another\x85and a third"],
+    ids=["a code block", "line breaks beyond the line feed"],
+)
+def test_notes_of_several_lines_stay_inside_the_code_block(notes):
+    """
+    No line of an edit's text opens a line of the post, where a fence would end the code
+    block early, and the text reads back as it was.
+    """
+    proposal = StructuralChangeProposalPost(
+        reason="One edit.",
+        edits=(ItemRescoped(item="a", title="Names each edit", notes=notes),),
+    )
+
+    fences = [
+        line.strip()
+        for line in proposal.markdown.splitlines()
+        if line.strip().startswith(CodeBlockLanguage.fence)
+    ]
+    assert fences == [CodeBlockLanguage.YAML.opening_fence, CodeBlockLanguage.fence]
     assert (
         StructuralChangeProposalPost.from_markdown(markdown=proposal.markdown)
         == proposal

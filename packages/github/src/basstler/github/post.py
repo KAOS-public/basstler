@@ -6,6 +6,7 @@ class whose titled sections render its Markdown and read it back.
 from __future__ import annotations
 
 import re
+import sys
 from abc import ABC
 from dataclasses import dataclass
 from enum import StrEnum
@@ -133,6 +134,24 @@ class RepeatedKeyRefusingLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
+class SingleLineTextDumper(yaml.SafeDumper):
+    """
+    Writes YAML like its base, but a text of several lines on one, its breaks escaped,
+    so no line of it can end the code block holding the YAML.
+    """
+
+    def represent_scalar(
+        self, tag: str, value: str, style: str | None = None
+    ) -> yaml.ScalarNode:
+        """
+        Overrides :meth:`yaml.SafeDumper.represent_scalar`, quoting a text that holds a
+        line break.
+        """
+        if value and value.splitlines() != [value]:
+            style = '"'
+        return super().represent_scalar(tag, value, style=style)
+
+
 @dataclass(frozen=True, kw_only=True)
 class YAMLCodeBlock(RawValueReader):
     """
@@ -192,7 +211,13 @@ class YAMLCodeBlock(RawValueReader):
         :param serialize: Writes the data as JSON.
         :return: The data as the section's code block.
         """
-        written = yaml.safe_dump(serialize(value), sort_keys=False, allow_unicode=True)
+        written = yaml.dump(
+            serialize(value),
+            Dumper=SingleLineTextDumper,
+            sort_keys=False,
+            allow_unicode=True,
+            width=sys.maxsize,
+        )
         return CodeBlockLanguage.YAML.fenced(content=written.rstrip("\n"))
 
     def __get_pydantic_core_schema__(
