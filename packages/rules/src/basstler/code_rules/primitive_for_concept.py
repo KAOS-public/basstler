@@ -83,9 +83,12 @@ class ConceptClass:
         for each in classes:
             module = sys.modules.get(each.__module__)
             file = None if module is None else vars(module).get("__file__")
-            if each.__qualname__ == self.class_name and file is not None:
-                if self.is_defined_in(path=Path(file)):
-                    return True
+            if (
+                each.__qualname__ == self.class_name
+                and file is not None
+                and self.is_defined_in(path=Path(file))
+            ):
+                return True
         return False
 
     def is_referred_to_by(self, *, name: QualifiedName, path: Path) -> bool:
