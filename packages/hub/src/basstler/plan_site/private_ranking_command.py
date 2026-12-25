@@ -29,11 +29,7 @@ from basstler.recommender.order_comparison import (
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkComparisons
-from basstler.recommender.recorded_items import (
-    RecordedEnd,
-    RecordedItem,
-    RecordedItemTask,
-)
+from basstler.recommender.recorded_items import ItemRecord, RecordedEnd
 from basstler.recommender.work_order import OrderStrategy
 from basstler.recommender.work_task import WorkTask
 from basstler.standard_streams import StandardStreamHandler
@@ -160,10 +156,10 @@ class ComparisonSettings(PrivateRankingSettings):
                 recommendations=Recommendations.read_from(file=self.work_file)
             )
         return tuple(
-            RecordedItemTask(repository=item.repository, recorded=item)
-            for item in RecordedItem.read_every(file=self.work_file)
+            task
+            for task in ItemRecord.read_from(file=self.work_file).tasks
             if self.compared_work is ComparedWork.RECORDED
-            or item.end is RecordedEnd.LANDED
+            or task.recorded.end is RecordedEnd.LANDED
         )
 
 

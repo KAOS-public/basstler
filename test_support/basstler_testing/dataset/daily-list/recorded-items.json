@@ -11,7 +11,7 @@
       "already_started_when_first_seen": false,
       "title": "Draw every figure from its data",
       "notes": null,
-      "depends_on": [],
+      "depends_on": ["toolbox/faster-build"],
       "blockers": null,
       "kind": null,
       "size": null
@@ -49,7 +49,7 @@
       "already_started_when_first_seen": true,
       "title": "Write the evaluation chapter",
       "notes": null,
-      "depends_on": [],
+      "depends_on": ["figure-script"],
       "blockers": null,
       "kind": null,
       "size": null
@@ -68,7 +68,7 @@
       "already_started_when_first_seen": false,
       "title": "A new theme for the pages",
       "notes": null,
-      "depends_on": [],
+      "depends_on": ["owner/repo:thesis"],
       "blockers": null,
       "kind": "feature",
       "size": "L"
