@@ -276,6 +276,17 @@ class ReleaseVersion:
             tag=f"{cls.tag_prefix}{importlib.metadata.version(distribution)}"
         )
 
+    @classmethod
+    def upcoming_at_installed_build(cls) -> ReleaseVersion | None:
+        """
+        :return: The release the installed basstler was built on the way to, ``None``
+            when its version names none, as when built from a clone without tags.
+        """
+        upcoming, _, _ = importlib.metadata.version(
+            Distribution.META_PACKAGE
+        ).partition(".dev")
+        return cls.from_tag(tag=f"{cls.tag_prefix}{upcoming}")
+
     def bumped(self, *, part: VersionPart) -> ReleaseVersion:
         """
         :param part: The part to increment; every part after it resets to zero.
@@ -372,6 +383,18 @@ class PublishedReleases:
         """
         latest = self.latest()
         return installed is not None and latest is not None and installed < latest
+
+    def are_ahead_of_installed(self) -> bool:
+        """
+        :return: Whether a release newer than the installed basstler is published. A
+            build that is no release counts as older when nothing tells it is not.
+        """
+        installed = ReleaseVersion.installed()
+        if installed is not None:
+            return self.is_ahead_of(installed=installed)
+        latest = self.latest()
+        upcoming = ReleaseVersion.upcoming_at_installed_build()
+        return latest is not None and (upcoming is None or upcoming <= latest)
 
 
 @dataclass(frozen=True, kw_only=True)

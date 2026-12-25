@@ -119,6 +119,41 @@ def test_an_installed_release_is_behind_only_when_an_older_release(
     assert published.is_ahead_of(installed=installed) is behind
 
 
+# %% an installed basstler behind it
+
+
+@pytest.mark.parametrize(
+    ("installed_version", "behind"),
+    [
+        ("1.9.9", True),
+        ("1.10.0", False),
+        ("1.10.0.dev2+gabc123", True),
+        ("1.10.1.dev2+gabc123", False),
+        ("0.1.dev2+gabc123", True),
+    ],
+    ids=[
+        "an older release",
+        "the latest release",
+        "a build before the latest release",
+        "a build after the latest release",
+        "a build of a clone without tags",
+    ],
+)
+def test_releases_are_ahead_of_an_installed_build_made_before_the_latest(
+    published: PublishedReleases,
+    monkeypatch: pytest.MonkeyPatch,
+    installed_version: str,
+    behind: bool,
+):
+    """
+    A build between two releases names the one it comes before.
+    """
+    monkeypatch.setattr(
+        importlib.metadata, "version", lambda distribution: installed_version
+    )
+    assert published.are_ahead_of_installed() is behind
+
+
 # %% the installed release
 
 

@@ -5,6 +5,8 @@ out of date site workflow up to date.
 
 from __future__ import annotations
 
+import importlib.metadata
+
 import pytest
 
 from basstler.exit_codes import StackExitCode
@@ -45,6 +47,34 @@ def test_a_repository_no_plan_site_lists_is_left_alone(
     """
     monkeypatch.chdir(fork_checkout.project_root)
     monkeypatch.delenv(ClaudeCodeVariable.PROJECT_DIRECTORY, raising=False)
+
+    exit_code = refresh_site_workflow()
+
+    assert (exit_code, capsys.readouterr().out) == (StackExitCode.SUCCESS, "")
+
+
+# %% a source build older than the latest release
+
+
+def test_an_older_source_build_writes_nothing_either(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A build between two releases is no release itself, and would revert the workflow of
+    the later one all the same.
+    """
+    monkeypatch.setattr(
+        site_workflow_refresh, "recorded_site", lambda: ANY_RECORDED_SITE
+    )
+    monkeypatch.setattr(
+        importlib.metadata, "version", lambda distribution: "1.0.1.dev2+gabc123"
+    )
+    monkeypatch.setattr(
+        PublishedReleases,
+        "latest",
+        lambda self: ReleaseVersion(major=1, minor=0, patch=1),
+    )
+    monkeypatch.setattr(site_workflow_refresh, "clone_publication", refuse_to_clone)
 
     exit_code = refresh_site_workflow()
 

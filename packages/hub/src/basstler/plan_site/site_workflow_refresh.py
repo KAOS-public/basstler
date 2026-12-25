@@ -17,7 +17,7 @@ from cyclopts import App
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
-from basstler.github.release_version import ReleaseVersion, SharedPublishedReleases
+from basstler.github.release_version import SharedPublishedReleases
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
 from basstler.plan_site.site_repository import SiteRepository
@@ -57,7 +57,7 @@ class SiteWorkflowRefresh:
             ),
             remote=BasstlerProject.repository.clone_url,
         )
-        if releases.is_ahead_of(installed=ReleaseVersion.installed()):
+        if releases.are_ahead_of_installed():
             return None
         write = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
