@@ -493,9 +493,20 @@ notes_not_stored_line() {
   echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
-# say_nothing_was_saved: the first line of every refusal of a save.
+# unsaved_copies_directory: prints where session starts keep copies of the edits they replace.
+unsaved_copies_directory() {
+  echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
+}
+
+# say_nothing_was_saved: the first line of every refusal of a save, or SAVE_RESULT where that
+# is not known. Says where the edits are if a session start has written CLAUDE.local.md since
+# SESSION_START, when the save read it.
 say_nothing_was_saved() {
-  echo "Nothing was saved, and what you wrote stays where it is." >&2
+  if [ "${SESSION_START:-$(last_session_start)}" = "$(last_session_start)" ]; then
+    echo "${SAVE_RESULT:-Nothing was saved}, and what you wrote stays where it is." >&2
+  else
+    echo "${SAVE_RESULT:-Nothing was saved}, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, make your edits again in what it holds now: the newest copies in '$(unsaved_copies_directory)', if there are any, hold them." >&2
+  fi
 }
 
 # fetch_notes_from_the_named_repository: fetch_notes_commit from NOTES_REMOTE, the only
@@ -639,14 +650,21 @@ push_save() {
   local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
-    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
-      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
-      exit 1
-    fi
+    SAVE_RESULT="It is not known whether the save arrived"
     fetch_notes_to_save || exit 1
     if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
       say_nothing_was_saved
       echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
+      exit 1
+    fi
+    if git merge-base --is-ancestor "$(git -C "$1" rev-parse HEAD)" "${NOTES_COMMIT}"; then
+      echo "The push went through all the same: '${NOTES_BRANCH}' holds what it pushed." >&2
+      return 0
+    fi
+    SAVE_RESULT="Nothing was saved"
+    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
+      say_nothing_was_saved
       exit 1
     fi
     SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
