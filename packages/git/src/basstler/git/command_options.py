@@ -340,6 +340,11 @@ class GitOption(StrEnum):
     says.
     """
 
+    NO_VERIFY = "--no-verify"
+    """
+    Runs no hook that could refuse the push.
+    """
+
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.

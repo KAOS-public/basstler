@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import shlex
 import sys
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from itertools import groupby
 from pathlib import Path
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
-from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner, RemoteSubcommand
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
@@ -36,6 +38,11 @@ NO_MATCHING_REFERENCES_STATUS = 2
 """
 The status ``git ls-remote --exit-code`` exits with when the remote has none of the refs
 asked for.
+"""
+
+THIS_REPOSITORY = "."
+"""
+What git calls the repository it runs in where it expects a remote.
 """
 
 
@@ -63,7 +70,7 @@ class BaseOutcome(StrEnum):
 
     LOCAL_UPDATE_REFUSED = "local-update-refused"
     """
-    The base is checked out and git refused to move it over a file standing in the way.
+    Git refused to move the base, which stays where it was.
     """
 
     CURRENT = "current"
@@ -85,7 +92,7 @@ class BaseOutcome(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class BranchMove:
+class BranchMove(ABC):
     """
     The git command that moved a branch, or was refused.
     """
@@ -100,30 +107,111 @@ class BranchMove:
     The finished command.
     """
 
+    listed_file_limit: int = 5
+    """
+    How many files of each list git prints the refusal names before it counts the rest.
+    """
+
+    @property
+    @abstractmethod
+    def arguments_by_hand(self) -> tuple[str, ...]:
+        """
+        :return: The git subcommand and its arguments that move the branch later, and
+            refuse to where that would lose something.
+        """
+
+    @property
+    @abstractmethod
+    def way_past_the_refusal(self) -> str:
+        """
+        :return: What to do about the refusal, ending in the command to run.
+        """
+
     @property
     def command_line(self) -> str:
         """
-        :return: The command as it is typed in any directory.
+        :return: The command that moves the branch later, as it is typed in any
+            directory.
         """
         return shlex.join(
-            ["git", "-C", self.worktree.as_posix(), *self.command.arguments]
+            ["git", "-C", self.worktree.as_posix(), *self.arguments_by_hand]
         )
 
     @property
     def refusal(self) -> str:
         """
-        :return: What git said when it refused, in one line with each file it lists
-            quoted, and the command to run once nothing is in the way.
+        :return: What git said when it refused, in one line with the files it lists
+            quoted, and what to do about it.
         """
-        said = " ".join(
-            f"'{line.strip()}'" if line.startswith("\t") else line.strip()
-            for line in self.command.error_output.splitlines()
-        )
+        said = []
+        for lists_files, lines in groupby(
+            self.command.error_output.splitlines(),
+            key=lambda line: line.startswith("\t"),
+        ):
+            texts = [line.strip() for line in lines]
+            if not lists_files:
+                said += texts
+                continue
+            said += [f"'{file}'" for file in texts[: self.listed_file_limit]]
+            if len(texts) > self.listed_file_limit:
+                said.append(f"and {len(texts) - self.listed_file_limit} more")
         return (
-            f"git said in '{self.worktree.as_posix()}': {said} - clear what is in the "
-            f"way there, then run: {self.command_line} (a plain 'git merge' would write "
-            "over a file git ignores)"
+            f"git said in '{self.worktree.as_posix()}': {' '.join(said)} - "
+            f"{self.way_past_the_refusal}"
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class CheckedOutBranchMove(BranchMove):
+    """
+    The move of a branch a worktree has checked out, together with its files.
+    """
+
+    @property
+    def arguments_by_hand(self) -> tuple[str, ...]:
+        return self.command.arguments
+
+    @property
+    def way_past_the_refusal(self) -> str:
+        return (
+            f"move any files in the way away first, then run: {self.command_line} "
+            "(a plain 'git merge' would write over a file git ignores)"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReferenceMove(BranchMove):
+    """
+    The move of a branch no worktree has checked out.
+    """
+
+    reference: str
+    """
+    The branch's full reference.
+    """
+
+    tip: str
+    """
+    The commit the branch is to point at.
+    """
+
+    @property
+    def arguments_by_hand(self) -> tuple[str, ...]:
+        """
+        A push within the clone, which only moves the branch forward and refuses once a
+        worktree has it checked out.
+        """
+        return (
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            GitOption.NO_VERIFY,
+            THIS_REPOSITORY,
+            f"{self.tip}:{self.reference}",
+        )
+
+    @property
+    def way_past_the_refusal(self) -> str:
+        return f"once that is solved, run: {self.command_line}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -598,7 +686,9 @@ class DefaultBranchSync:
         """
         worktree = self.git.worktree_holding(branch=self.base_branch)
         if worktree is None:
-            return BranchMove(
+            return ReferenceMove(
+                reference=self.local_reference,
+                tip=upstream_tip,
                 worktree=self.git.working_directory,
                 command=self.git.attempt(
                     "update-ref", self.local_reference, upstream_tip, local_tip or ""
@@ -609,7 +699,9 @@ class DefaultBranchSync:
         )
 
     @staticmethod
-    def fast_forward_worktree(*, git: GitCommandRunner, tip: str) -> BranchMove:
+    def fast_forward_worktree(
+        *, git: GitCommandRunner, tip: str
+    ) -> CheckedOutBranchMove:
         """
         Fast-forward the branch a worktree has checked out, with its files, unless that
         would write over an uncommitted change or a file git ignores.
@@ -618,7 +710,7 @@ class DefaultBranchSync:
         :param tip: The commit the branch is to point at.
         :return: The move, whether or not git refused it.
         """
-        return BranchMove(
+        return CheckedOutBranchMove(
             worktree=git.working_directory,
             command=git.attempt(
                 "merge",

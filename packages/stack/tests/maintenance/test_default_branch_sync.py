@@ -16,14 +16,16 @@ import pytest
 
 from basstler.directory_tree import DirectoryTree
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
     BaseOutcome,
     BaseSource,
+    CheckedOutBranchMove,
     DefaultBranchReport,
     DefaultBranchSync,
+    ReferenceMove,
 )
 from basstler.maintenance.fast_forward import FastForwardOutcome
 from basstler.github.repository_visibility import ReaderWithoutCredential
@@ -389,6 +391,50 @@ def test_the_command_of_a_refusal_moves_the_base_once_nothing_is_in_the_way(
     assert sync(forked).outcome is BaseOutcome.CURRENT
 
 
+@pytest.fixture
+def refused_move(tmp_path: Path) -> CheckedOutBranchMove:
+    """
+    :return: A move git refused over two lists of files, one over the limit by one.
+    """
+    return CheckedOutBranchMove(
+        worktree=tmp_path,
+        command=GitCommandResult(
+            arguments=("merge", "a-commit"),
+            exit_status=1,
+            output="",
+            error_output="error: edited:\n\tone\n\ttwo\n\tthree\n"
+            "Commit them.\nerror: untracked:\n\tfour\n\tfive\nAborting",
+        ),
+        listed_file_limit=2,
+    )
+
+
+def test_a_refusal_names_the_first_files_of_each_list_and_counts_the_rest(
+    refused_move: CheckedOutBranchMove,
+):
+    """
+    A list of hundreds of files would hide the command after it.
+    """
+    assert refused_move.refusal == (
+        f"git said in '{refused_move.worktree.as_posix()}': error: edited: 'one' "
+        "'two' and 1 more Commit them. error: untracked: 'four' 'five' Aborting - "
+        f"{refused_move.way_past_the_refusal}"
+    )
+
+
+def test_a_refusal_over_files_says_to_move_them_away(
+    refused_move: CheckedOutBranchMove,
+):
+    """
+    An ignored file in the way may be the only copy, so it is not to be deleted.
+    """
+    assert refused_move.way_past_the_refusal == (
+        "move any files in the way away first, then run: "
+        f"{refused_move.command_line} (a plain 'git merge' would write over a file "
+        "git ignores)"
+    )
+
+
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
     """
     Reports a base that already matches.
@@ -477,6 +523,123 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
     assert forked.commit_at(
         reference=FetchedBranchReference.PERSONAL_NOTES
     ) == forked.commit_at(reference=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
+
+
+# %% a refused move of a base checked out nowhere
+
+
+@pytest.fixture
+def refused_reference_move(forked: ForkedScratchRepository) -> ReferenceMove:
+    """
+    :return: The move of *forked*'s base onto an upstream one commit ahead, refused over
+        a lock that is gone again.
+    """
+    forked.advance_upstream(commit_count=1)
+    git = forked.repository.git
+    lock = TextFile(
+        path=Path(git.run("rev-parse", "--absolute-git-dir"))
+        / f"refs/heads/{DEFAULT_BRANCH}.lock"
+    )
+    lock.write(text="")
+    report = sync(forked)
+    lock.path.unlink()
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    return report.refused_move
+
+
+def run_by_hand(*, move: ReferenceMove, forked: ForkedScratchRepository) -> int:
+    """
+    :param move: A refused move.
+    :param forked: The clone whose directory its command is typed in.
+    :return: The status the command exits with.
+    """
+    _, *arguments = shlex.split(move.command_line)
+    return forked.repository.run_git_allowing_failure(*arguments).returncode
+
+
+def test_a_refused_move_of_a_reference_says_nothing_about_files(
+    refused_reference_move: ReferenceMove,
+):
+    """
+    No worktree has the base, so there is no file a merge could write over.
+    """
+    assert refused_reference_move.way_past_the_refusal == (
+        f"once that is solved, run: {refused_reference_move.command_line}"
+    )
+
+
+def test_the_command_of_a_refused_reference_move_moves_the_base(
+    forked: ForkedScratchRepository, refused_reference_move: ReferenceMove
+):
+    """
+    A hook that checks what is pushed to a remote has no say in it.
+    """
+    forked.repository.write(
+        relative_path=".git/hooks/pre-push", content="#!/bin/sh\nexit 1\n"
+    )
+    (forked.repository.project_root / ".git/hooks/pre-push").chmod(0o755)
+
+    status = run_by_hand(move=refused_reference_move, forked=forked)
+
+    assert status == 0
+    assert forked.local_default_branch_tip() == refused_reference_move.tip
+
+
+def test_the_command_of_a_refused_reference_move_leaves_a_base_checked_out_since(
+    forked: ForkedScratchRepository,
+    refused_reference_move: ReferenceMove,
+    tmp_path: Path,
+):
+    """
+    Moving it without its files would leave the upstream's change staged in reverse.
+    """
+    starting_point = forked.local_default_branch_tip()
+    worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", worktree.as_posix(), DEFAULT_BRANCH
+    )
+
+    status = run_by_hand(move=refused_reference_move, forked=forked)
+
+    assert status != 0
+    assert forked.local_default_branch_tip() == starting_point
+    assert GitCommandRunner(working_directory=worktree).run("status", "--short") == ""
+
+
+def test_the_command_of_a_refused_reference_move_never_drops_a_commit(
+    forked: ForkedScratchRepository, refused_reference_move: ReferenceMove
+):
+    """
+    The base may have gained a commit of its own before the command is run.
+    """
+    local_commit = forked.advance_local_default_branch()
+
+    status = run_by_hand(move=refused_reference_move, forked=forked)
+
+    assert status != 0
+    assert forked.local_default_branch_tip() == local_commit
+
+
+@pytest.mark.parametrize("had_a_base", [True, False])
+def test_a_base_moved_since_it_was_read_is_left_alone(
+    had_a_base: bool, forked: ForkedScratchRepository
+):
+    """
+    Another session may commit on the base while this one catches it up.
+    """
+    read_tip = forked.local_default_branch_tip() if had_a_base else None
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    local_commit = forked.advance_local_default_branch()
+    synchronizer = DefaultBranchSync(
+        source=BaseSource.from_configuration(configuration=Configuration.load()),
+        git=forked.repository.git,
+        github=visibility_client(public=[UPSTREAM_REPOSITORY]),
+    )
+
+    moved = synchronizer.move_local_base(local_tip=read_tip, upstream_tip=upstream_tip)
+
+    assert not moved.command.succeeded
+    assert forked.local_default_branch_tip() == local_commit
 
 
 # %% refusing, never forcing
