@@ -98,6 +98,7 @@ from basstler.recommender.page_words import OWN_TOOLS_WORD, PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
     Beneficiary,
+    Correction,
     BenefitJudgement,
     BenefitJudgements,
     BenefitSize,
@@ -1630,6 +1631,29 @@ def test_an_entry_that_left_the_list_long_ago_leaves_the_page(
     ] == [DocumentChange.DELETE]
     shown = ShownDays.read_from(folder=making.private).entry_by_id
     assert shown[GONE.identifier].work == making.entries[0].work
+
+
+def test_an_entry_takes_the_place_of_the_one_written_by_hand(making: PageMaking):
+    """
+    So an answer given there is seen as given.
+    """
+    first = making.daily_list.entries[0]
+    known = Corrections.read_from(folder=making.private).corrections
+    own = [given for given in known if given.work == first.work]
+    named = replace(
+        own[0] if own else Correction(work=first.work), entry_id="older-entry"
+    )
+    Corrections(
+        corrections=(*(given for given in known if given.work != first.work), named)
+    ).write_to(folder=making.private)
+
+    making.make_from_list()
+
+    entries = making.documents(
+        collection=PageCollection.RECOMMENDATIONS, kind=RecommendationDocument
+    )
+    assert entries["older-entry"].work == first.work
+    assert [entry.work for entry in entries.values()].count(first.work) == 1
 
 
 @pytest.mark.parametrize(

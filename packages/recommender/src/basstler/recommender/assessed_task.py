@@ -946,6 +946,18 @@ class OwnerKnowledge:
             },
         }
 
+    @cached_property
+    def entry_id_by_work_name(self) -> dict[str, str]:
+        """
+        The page entry somebody wrote by hand about a piece of work, whose place its
+        entry takes so that the answers given there stay with it.
+        """
+        return {
+            correction.work_name: correction.entry_id
+            for correction in self.corrections.corrections
+            if correction.entry_id is not None
+        }
+
     def preferences_on(self, *, day: date) -> tuple[Preference, ...]:
         """
         :param day: A day.

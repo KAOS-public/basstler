@@ -128,9 +128,21 @@ class RecommendationsSection(PageSection):
     ) -> Iterator[tuple[PageDocumentPath, RecommendationDocument]]:
         for entry in self.facts.daily_list.entries:
             yield (
-                PageDocumentPath.of_work(collection=self.collection, work=entry.work),
+                self._path_of(entry=entry),
                 self._document_of(entry=entry),
             )
+
+    def _path_of(self, *, entry: DailyListEntry) -> PageDocumentPath:
+        """
+        :param entry: An entry of the list.
+        :return: Its document: the one written by hand about the work, else its own.
+        """
+        written_by_hand = self.facts.knowledge.entry_id_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=entry.work)
+        )
+        if written_by_hand is None:
+            return PageDocumentPath.of_work(collection=self.collection, work=entry.work)
+        return PageDocumentPath(collection=self.collection, identifier=written_by_hand)
 
     @cached_property
     def _repeated_reason_texts(self) -> frozenset[str]:
