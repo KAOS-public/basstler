@@ -180,6 +180,30 @@ def test_an_item_without_an_id_is_identified_by_its_branch():
     assert item.identifier == item.branch
 
 
+@pytest.mark.parametrize("empty_identifier", [None, ""])
+def test_marking_an_item_with_an_empty_id_done_marks_no_other(
+    empty_identifier: str | None,
+):
+    """
+    An id left empty names nothing, so each item is identified by its branch.
+    """
+    items = [
+        {
+            **manifest_item(branch, status=ItemStatus.NOT_STARTED.value),
+            ManifestKey.IDENTIFIER.key: empty_identifier,
+        }
+        for branch in ("first", "second")
+    ]
+    manifest = PlanManifest(content=minimal_plan(items=items))
+
+    marked = manifest.mark_items_done(identifiers={manifest.items[0].identifier})
+
+    assert [(item.identifier, item.status) for item in marked.items] == [
+        ("first", ItemStatus.DONE),
+        ("second", ItemStatus.NOT_STARTED),
+    ]
+
+
 # %% landed items
 
 

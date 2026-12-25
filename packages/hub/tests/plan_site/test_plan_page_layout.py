@@ -20,6 +20,7 @@ from basstler.plan_site.cards import ItemCard, TrackSection
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     ForeignItemId,
     foreign_reference,
 )
@@ -127,7 +128,7 @@ def test_render_shows_pull_request_link_when_item_has_one():
     Render shows pull request link when item has one.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -158,7 +159,7 @@ def test_render_shows_ready_to_review_section_last_in_the_sidebar():
     Render shows ready to review section last in the sidebar.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -393,7 +394,7 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
     Render links a drift sidebar entry to its item card.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }

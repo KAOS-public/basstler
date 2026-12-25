@@ -199,7 +199,6 @@ if ! named_repository_serves_the_notes; then
 fi
 # The remote whose notes this session start reads, whatever a later fetch reads.
 NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
-SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
 # Installs the package environment only where something is missing; never
@@ -220,12 +219,12 @@ ensure_basstler_environment() {
     environment-failed)
       SUMMARY_DEPENDENCIES="$(dependencies_line_environment_not_created \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" \
+        "$(installer_error "${BASSTLER_ENVIRONMENT_OUTPUT}")" \
         "${BASSTLER_PYTHON_REQUIREMENT}")" ;;
     install-failed)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_failed \
         "${BASSTLER_PACKAGE_REQUIREMENTS}" "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
+        "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
         "$(print_basstler_install_command)")" ;;
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
@@ -279,21 +278,6 @@ HEADER
   if [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
   fi
-  # Notes outlive the release they were written against: name what moved or went.
-  SUMMARY_CITED_NAMES="$(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")"
-  NOTES_COPY="$(mktemp)"
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" > "${NOTES_COPY}"
-  if STALE_NAMES="$("${BASSTLER_PYTHON}" -m "${DOCUMENT_REFERENCES_MODULE}" \
-      "${NOTES_COPY}" 2>/dev/null)"; then
-    if [ -z "${STALE_NAMES}" ]; then
-      SUMMARY_CITED_NAMES="$(cited_names_line_current)"
-    else
-      SUMMARY_CITED_NAMES="$(printf '%s\n%s' \
-        "$(cited_names_line_stale "$(printf '%s\n' "${STALE_NAMES}" | wc -l | tr -d ' ')")" \
-        "$(printf '%s\n' "${STALE_NAMES}" | sed 's/^/    /')")"
-    fi
-  fi
-  rm -f "${NOTES_COPY}"
 fi
 
 PROGRESS_PATH="$(pr_progress_path || true)"
@@ -574,6 +558,8 @@ ${LISTED_LINES}}"
     SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
   done
 fi
+CITED_NAMES_ROW="$(session_start_rows_labelled "cited names" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "cited names" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
 RELEASE_ROW="$(session_start_rows_labelled "release" "${SESSION_START_ROWS}")"
@@ -586,6 +572,8 @@ SESSION_START_ROWS="$(session_start_rows_not_labelled "environments" "${SESSION_
 SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
 # Never left out: a runner that failed, or one of an older package an install that failed
 # left in place, has no such rows.
+CITED_NAMES_ROW="${CITED_NAMES_ROW:-  cited names:     $(cited_names_line_not_checked \
+  "${DOCUMENT_REFERENCES_MODULE}")}"
 RELEASE_ROW="${RELEASE_ROW:-  release:         $(session_start_step_line_not_checked)}"
 ENVIRONMENTS_ROW="${ENVIRONMENTS_ROW:-  environments:    $(session_start_step_line_not_checked)}"
 if [ -z "${SETUP_ROW}" ]; then
@@ -597,7 +585,7 @@ cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
   notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
-  cited names:     ${SUMMARY_CITED_NAMES}
+${CITED_NAMES_ROW}
   local settings:  ${SUMMARY_SETTINGS}${SUMMARY_UNSAVED_EDITS:+
   unsaved edits:   ${SUMMARY_UNSAVED_EDITS}}
   PR progress:     ${SUMMARY_PROGRESS}
