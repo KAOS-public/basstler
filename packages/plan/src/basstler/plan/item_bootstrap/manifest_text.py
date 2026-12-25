@@ -22,6 +22,7 @@ from basstler.plan.item_bootstrap.vocabulary import (
 from basstler.plan.model import (
     ItemIndentation,
     ManifestKey,
+    PlanManifest,
 )
 
 NULL_TAG = "tag:yaml.org,2002:null"
@@ -257,8 +258,10 @@ class ManifestText:
         position = next(
             (
                 position
-                for position, item in enumerate(items.value)
-                if self.identifier_of(item=item) == item_identifier
+                for position, item in enumerate(
+                    PlanManifest.from_yaml(text=self.text).items
+                )
+                if item.identifier == item_identifier
             ),
             None,
         )
@@ -275,24 +278,6 @@ class ManifestText:
         """
         return ItemInBracketsError(
             line_number=self.line_at(index=node.start_mark.index) + 1
-        )
-
-    def identifier_of(self, *, item: yaml.Node) -> str | None:
-        """
-        :param item: One of the manifest's items.
-        :return: The item's id, or its branch when it has no id.
-        """
-        names = [
-            self.value_node(mapping=item, manifest_key=manifest_key)
-            for manifest_key in (ManifestKey.IDENTIFIER, ManifestKey.BRANCH)
-        ]
-        return next(
-            (
-                name.value
-                for name in names
-                if name is not None and name.value and name.tag != NULL_TAG
-            ),
-            None,
         )
 
     def top_level_section(self, *, key: str) -> tuple[int, int] | None:

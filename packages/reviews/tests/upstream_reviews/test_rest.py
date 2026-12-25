@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
+from basstler.github.pull_request_models import (
+    ReviewDiscussion,
+    UpstreamPullRequestSnapshot,
+)
 from basstler.github.rest_models import (
     RestPullRequestSummary,
     RestReviewComment,
@@ -23,6 +26,7 @@ from basstler.upstream_reviews.readers import (
     UpstreamPullRequestReader,
 )
 from basstler.upstream_reviews.report import (
+    ReportText,
     UpstreamPullRequestReport,
 )
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -119,6 +123,52 @@ def test_a_pending_review_s_comments_are_left_out_of_the_rest_read(
     )
 
 
+def test_a_comment_of_a_review_that_is_not_listed_is_left_out():
+    """
+    A review not sent yet can be begun or thrown away between the two requests, so that
+    only its comments are listed.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.review_comments(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_COMMENTS_WITH_DRAFTS.load()
+    )
+    responses[ROUTE.review_threads(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_THREADS_WITH_DRAFTS.load()
+    )
+
+    without_drafts = make_reader(pull_request_responses())
+
+    assert make_reader(responses).read_review_discussion(
+        pull_request_number=NUMBER
+    ) == without_drafts.read_review_discussion(pull_request_number=NUMBER)
+
+
+def test_a_comment_that_names_no_review_is_kept():
+    """
+    GitHub may name no review for a comment, which no list of reviews can then hold.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = [
+        [
+            {**review, "id": identifier}
+            for page in RecordedRestResponse.REVIEWS.load()
+            for identifier, review in enumerate(page, start=1)
+        ]
+    ]
+    responses[ROUTE.review_comments(number=NUMBER)] = [
+        [{**comment, "pull_request_review_id": None} for comment in page]
+        for page in RecordedRestResponse.REVIEW_COMMENTS.load()
+    ]
+
+    discussion = make_reader(responses).read_review_discussion(
+        pull_request_number=NUMBER
+    )
+
+    assert discussion.threads == make_reader(
+        pull_request_responses()
+    ).read_review_threads(pull_request_number=NUMBER)
+
+
 # %% threads
 
 
@@ -208,6 +258,30 @@ def test_the_threads_alone_are_read_from_their_two_routes():
     )
 
 
+def test_the_reviews_and_threads_are_read_from_their_three_routes():
+    """
+    Reading what the reviewers said skips the pull request and its checks.
+    """
+    client = ReplayingRestClient(responses=pull_request_responses())
+    reader = RestPullRequestReader(
+        client=client, upstream_repository=UPSTREAM, fork_owner=Example.FORK_OWNER
+    )
+
+    discussion = reader.read_review_discussion(pull_request_number=NUMBER)
+
+    full_read = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
+    assert (discussion, client.calls) == (
+        ReviewDiscussion(reviews=full_read.reviews, threads=full_read.threads),
+        [
+            ROUTE.review_comments(number=NUMBER),
+            ROUTE.reviews(number=NUMBER),
+            ROUTE.review_threads(number=NUMBER),
+        ],
+    )
+
+
 def test_the_graphql_read_of_the_threads_alone_is_its_full_read_s():
     """
     GraphQL reads the threads in the same query as the rest.
@@ -265,6 +339,40 @@ def test_a_head_commit_nothing_reported_against_has_no_checks():
         make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
         is None
     )
+
+
+def test_the_report_of_a_head_no_check_tested_names_no_success():
+    """
+    The checks were all skipped or neutral, so the report says none reported how the
+    commit does.
+    """
+    snapshot = make_reader(
+        pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE_TESTED,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).read_current_state(pull_request_number=NUMBER)
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"{ReportText.CHECKS_HEADING}: {CombinedCheckState.NOT_REPORTED}" in rendered
+
+
+def test_a_report_listing_untested_checks_does_not_call_them_unreported():
+    """
+    Both checks are listed by name below the verdict, so they did report.
+    """
+    snapshot = make_reader(
+        pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE_TESTED,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).read_current_state(pull_request_number=NUMBER)
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert all(f"**{result.name}**" in rendered for result in snapshot.checks.results)
+    assert "report" not in CombinedCheckState.NOT_REPORTED
 
 
 @pytest.mark.parametrize(

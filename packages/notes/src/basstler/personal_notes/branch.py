@@ -11,6 +11,7 @@ import os
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -149,15 +150,15 @@ class NotesToSave:
 
     def already_fetched(self) -> FetchedNotes | None:
         """
-        :return: The branch as the clone last fetched it, ``None`` where it did not come
-            from the remote the notes are kept on, so only a fetch says where a save may
-            go.
+        :return: The branch as the clone last fetched it, ``None`` where it is not known
+            to come from the address the notes are kept at, so only a fetch says where a
+            save may go.
         :raises PointerNotFollowedError: If the branch points to another repository.
         :raises PointerToNoOtherRepositoryError: If its pointer names none.
         """
         remote = self.branch.location.remote
         commit = self.branch.git.commit_or_none(
-            reference=self.branch.source_reference(remote=remote)
+            reference=self.branch.address_reference(remote=remote)
         )
         if commit is None or commit != self.branch.git.commit_or_none(
             reference=FetchedBranchReference.PERSONAL_NOTES
@@ -252,6 +253,7 @@ class NotesToSave:
         for reference in (
             FetchedBranchReference.PERSONAL_NOTES,
             self.branch.source_reference(remote=fetched.remote),
+            self.branch.address_reference(remote=fetched.remote),
         ):
             self.branch.git.attempt("update-ref", reference, fetched.commit)
 
@@ -319,16 +321,19 @@ class ScratchWorktree:
         :return: A runner for the new worktree.
         """
         self.directory = Path(tempfile.mkdtemp())
-        self.git.run(
-            GitOption.CONFIGURATION,
-            NO_HOOKS,
-            "worktree",
-            "add",
-            GitOption.DETACH,
-            GitOption.QUIET,
-            str(self.directory),
-            self.commit,
-        )
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.push(self)
+            self.git.run(
+                GitOption.CONFIGURATION,
+                NO_HOOKS,
+                "worktree",
+                "add",
+                GitOption.DETACH,
+                GitOption.QUIET,
+                str(self.directory),
+                self.commit,
+            )
+            removal_unless_added.pop_all()
         return replace(self.git, working_directory=self.directory)
 
     def __exit__(

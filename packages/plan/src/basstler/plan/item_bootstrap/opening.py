@@ -209,17 +209,19 @@ class WorkOpener:
         """
         Create the item's branch and draft pull request, record both on the item, and
         record the code review its pull request is owed. A pull request the remote
-        declines or does not answer leaves the published branch but not the manifest;
-        every other refusal leaves nothing behind.
+        declines or does not answer leaves the published branch; a refused save leaves
+        the pull request too. Every other refusal leaves nothing behind.
 
         :param request: The work to open.
         :param pull_request_opener: What creates the pull request, defaulting to GitHub.
         :raises UnknownItemError: If the plan does not track the item yet.
+        :raises ItemInBracketsError: If the item is not written over lines of its own.
         :raises PullRequestDetailsMissingError: If it must create a pull request but was
             given nothing to create one from.
         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
         :raises PullRequestRefusedError: If the pull request could not be created.
         :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
+        :raises PlanSaveRefusedError: If the edited plan breaks a rule or a size limit.
         :return: What was opened.
         """
         opener = pull_request_opener or GitHubPullRequestOpener()
@@ -233,6 +235,12 @@ class WorkOpener:
             plan_identifier=request.plan_identifier, project_root=self.project_root
         )
         repository = documents.repository_for(item_identifier=request.item_identifier)
+        manifest_text = ManifestText.from_text(manifest_text=documents.manifest_text)
+        # An item whose lines cannot be edited is refused before anything is published.
+        manifest_text.locate_item_block(
+            plan_identifier=request.plan_identifier,
+            item_identifier=request.item_identifier,
+        )
 
         if not ProjectCheckout(project_root=self.project_root).branch_is_published(
             branch=request.branch, remote=self.remote
@@ -256,9 +264,7 @@ class WorkOpener:
             )
         )
 
-        manifest_text = ManifestText.from_text(
-            manifest_text=documents.manifest_text
-        ).set_item_fields(
+        opened_manifest_text = manifest_text.set_item_fields(
             plan_identifier=request.plan_identifier,
             item_identifier=request.item_identifier,
             values_by_key={
@@ -269,7 +275,7 @@ class WorkOpener:
             },
         )
         documents.save(
-            manifest_text=manifest_text,
+            manifest_text=opened_manifest_text,
             roadmap_text=documents.roadmap_text,
             project_root=self.project_root,
         )

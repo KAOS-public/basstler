@@ -1,0 +1,21 @@
+Using Python 3.13.18 environment at: v1
+Resolved 1 package in 1ms
+   Building bad @ file:///tmp/example/bad
+  × Failed to build `bad @
+  │ file:///tmp/example/bad`
+  ├─▶ The build backend returned an error
+  ╰─▶ Call to `b.build_wheel` failed (exit status: 1)
+
+      [stderr]
+      Traceback (most recent call last):
+        File "<string>", line 11, in <module>
+          wheel_filename =
+      backend.build_wheel(__import__("os").fsdecode(b"/tmp/example/cache/builds-v0/.tmpMRMccv"),
+      {}, None)
+        File "/tmp/example/bad/b.py", line 2,
+      in build_wheel
+          raise RuntimeError("the real reason")
+      RuntimeError: the real reason
+
+
+hint: Build failures usually indicate a problem with the package or the build environment

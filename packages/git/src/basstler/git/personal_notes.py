@@ -5,10 +5,12 @@ the files on it.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
@@ -18,6 +20,7 @@ from basstler.shell_configuration import (
     PersonalNotesSetting,
     PersonalNotesSettingSource,
 )
+from basstler.text_file import UTF_8
 
 # %% where the notes live
 
@@ -242,13 +245,16 @@ class PersonalNotesBranch:
     def _keep_source(self, *, remote: str) -> None:
         """
         :param remote: The candidate that served the notes just fetched, kept in its
-            :meth:`source_reference` where that can be written.
+            :meth:`source_reference` and :meth:`address_reference` where those can be
+            written.
         """
-        self.git.attempt(
-            "update-ref",
+        for reference in (
             self.source_reference(remote=remote),
-            FetchedBranchReference.PERSONAL_NOTES,
-        )
+            self.address_reference(remote=remote),
+        ):
+            self.git.attempt(
+                "update-ref", reference, FetchedBranchReference.PERSONAL_NOTES
+            )
 
     def fetch(self) -> str:
         """
@@ -281,6 +287,20 @@ class PersonalNotesBranch:
         if remote == self.location.remote:
             return NotesSourceReference.CONFIGURED_REMOTE
         return f"{NotesSourceReference.UPSTREAM_REMOTES}/{remote}"
+
+    def address_reference(self, *, remote: str) -> str:
+        """
+        :param remote: A remote's name or address.
+        :return: The reference keeping what its address last served, whichever setting
+            or name led there. No credential in the address counts.
+        """
+        address = CredentialRedaction.from_environment().redacted(
+            text=self.git.remote_address(remote=remote)
+        )
+        digest = hashlib.sha256(
+            address.encode(UTF_8, errors="surrogateescape")
+        ).hexdigest()
+        return f"{NotesSourceReference.ADDRESSES}/{digest}"
 
     def serving_remote(self) -> str:
         """
