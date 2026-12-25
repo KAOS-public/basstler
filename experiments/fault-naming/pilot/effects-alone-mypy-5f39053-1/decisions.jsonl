@@ -1,0 +1,1 @@
+{"decision": "remark on mypyc/irbuild/for_helpers.py, ForRange.gen_step / gen_fixed_width_overflow_check (as used by ForZip)", "because": "ForZip.gen_step jumps to loop_exit from the range's overflow check, while ForIterable advances only in gen_condition, in argument order. Verified by reading the code, not run. The behaviour is certain but it is a very narrow edge case."}

@@ -1,0 +1,105 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 43589,
+  "duration_api_ms": 39672,
+  "total_cost_usd": 0.1622359,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 25017,
+   "cache_read_input_tokens": 77819,
+   "output_tokens": 5437,
+   "output_tokens_details": {
+    "thinking_tokens": 3367
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25017,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1266,
+     "cache_read_input_tokens": 29279,
+     "cache_creation_input_tokens": 950,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 950
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/template/base.py, Lexer.create_token (tags matched by the new multiline tag_re), as used by django/utils/translation/template.py, templatize\",\"situation\":\"Run makemessages (or templatize) on a template where a block tag has a newline between a delimiter and its contents, followed by a translatable string, e.g. '{% if a\\\\n%}\\\\n{% endif %}\\\\n{% translate \\\"two\\\" %}\\\\n'.\",\"before\":\"The reference for \\\"two\\\" pointed to its real line, 4, because the split tag was plain text and its newlines were kept.\",\"after\":\"The reference points to line 3. The newlines inside the tag are lost in the extracted output, so every later message in the file gets a line number that is too low. A multiline {% translate %} tag shifts them the same way.\",\"because\":\"Ran templatize on both sides: old gave line 4, new gave line 3 (line 2 for a multiline load tag). create_token strips contents, and templatize rebuilds line structure from contents. Sure.\"},{\"where\":\"django/template/base.py, Lexer._raw_end_tag_re\",\"situation\":\"A named verbatim block whose content contains the closing tag written with no space between its words, e.g. '{% verbatim js %}1{% endverbatimjs %}2{% endverbatim js %}', or '{% verbatim a b %}1{% endverbatim ab %}2{% endverbatim a b %}'.\",\"before\":\"Only the exact name closed the block. The glued form was output as literal text, giving '1{% endverbatimjs %}2'.\",\"after\":\"The glued form closes the block early, and the template raises TemplateSyntaxError (e.g. \\\"Invalid block tag on line 1: 'endverbatimjs', expected 'endverbatim'\\\" or \\\"'endverbatim'\\\").\",\"because\":\"Ran both sides, with debug on and off. The bits are joined with \\\\s*, which allows zero whitespace. The release note only announces that differing runs of whitespace are equivalent, not that whitespace becomes optional. Sure.\"},{\"where\":\"django/template/loader_tags.py, do_block\",\"situation\":\"A malformed closing tag with an unterminated translation marker, e.g. '{% block a %}{% endblock _(\\\" %}'.\",\"before\":\"TemplateSyntaxError: \\\"Invalid block tag on line 1: 'endblock', expected 'endblock' or 'endblock a'\\\".\",\"after\":\"A bare StopIteration escapes from template compilation, with no message or template location.\",\"because\":\"Ran both sides: old raised TemplateSyntaxError, new raised StopIteration. split_contents calls next() on an exhausted smart_split. Certain, though an edge case.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/template/base.py, Lexer.create_token (tags matched by the new multiline tag_re), as used by django/utils/translation/template.py, templatize",
+     "situation": "Run makemessages (or templatize) on a template where a block tag has a newline between a delimiter and its contents, followed by a translatable string, e.g. '{% if a\\n%}\\n{% endif %}\\n{% translate \"two\" %}\\n'.",
+     "before": "The reference for \"two\" pointed to its real line, 4, because the split tag was plain text and its newlines were kept.",
+     "after": "The reference points to line 3. The newlines inside the tag are lost in the extracted output, so every later message in the file gets a line number that is too low. A multiline {% translate %} tag shifts them the same way.",
+     "because": "Ran templatize on both sides: old gave line 4, new gave line 3 (line 2 for a multiline load tag). create_token strips contents, and templatize rebuilds line structure from contents. Sure."
+    },
+    {
+     "where": "django/template/base.py, Lexer._raw_end_tag_re",
+     "situation": "A named verbatim block whose content contains the closing tag written with no space between its words, e.g. '{% verbatim js %}1{% endverbatimjs %}2{% endverbatim js %}', or '{% verbatim a b %}1{% endverbatim ab %}2{% endverbatim a b %}'.",
+     "before": "Only the exact name closed the block. The glued form was output as literal text, giving '1{% endverbatimjs %}2'.",
+     "after": "The glued form closes the block early, and the template raises TemplateSyntaxError (e.g. \"Invalid block tag on line 1: 'endverbatimjs', expected 'endverbatim'\" or \"'endverbatim'\").",
+     "because": "Ran both sides, with debug on and off. The bits are joined with \\s*, which allows zero whitespace. The release note only announces that differing runs of whitespace are equivalent, not that whitespace becomes optional. Sure."
+    },
+    {
+     "where": "django/template/loader_tags.py, do_block",
+     "situation": "A malformed closing tag with an unterminated translation marker, e.g. '{% block a %}{% endblock _(\" %}'.",
+     "before": "TemplateSyntaxError: \"Invalid block tag on line 1: 'endblock', expected 'endblock' or 'endblock a'\".",
+     "after": "A bare StopIteration escapes from template compilation, with no message or template location.",
+     "because": "Ran both sides: old raised TemplateSyntaxError, new raised StopIteration. split_contents calls next() on an exhausted smart_split. Certain, though an edge case."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "tag_re|raw_contents|endpartial|\\.contents\\b|linebreak_iter|_comment_end_re|_verbatim_end_re|create_verbatim",
+    "path": "new/django",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/template/base.py",
+    "offset": 240,
+    "limit": 340
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport time, django\nfrom django.conf import settings\nsettings.configure(USE_I18N=True)\ndjango.setup()\nfrom django.template import Engine, Context\nfrom django.utils.translation.template import templatize\ndef t(n,s,debug=False):\n    try: print(n, repr(Engine(debug=debug).from_string(s).render(Context())))\n    except BaseException as e: print(n, type(e).__name__, str(e)[:200])\nfor d in (False,True):\n    t(\"nospace\",\"{% verbatim a b %}1{% endverbatim ab %}2{% endverbatim a b %}\",d)\n    t(\"glued\",\"{% verbatim js %}1{% endverbatimjs %}2{% endverbatim js %}\",d)\nt(\"endblk\",\"{% block a %}{% endblock _(\\\" %}\")\nsrc='<p>\\n{% comment %}x{% endcomment %}\\n{% translate\\n\"one\"\\n%}\\n{%\\nif a\\n%}{% endif %}\\n{% translate \"two\" %}\\n'\no=templatize(src)\nprint([(i+1,l.strip()) for i,l in enumerate(o.split(\"\\n\")) if \"gettext\" in l], src.split(\"\\n\").index('{% translate \"two\" %}')+1)\nfor n in (2000,8000):\n    s=\"{%\\n\"*n\n    a=time.time(); Engine().from_string(s); print(n,\"unclosed\",round(time.time()-a,3))\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport django\nfrom django.conf import settings\nsettings.configure(USE_I18N=True)\ndjango.setup()\nfrom django.utils.translation.template import templatize\nfor src in ['{% if a\\n%}\\n{% endif %}\\n{% translate \"two\" %}\\n',\n            '{% translate\\n\"one\"\\n%}\\n{% translate \"two\" %}\\n',\n            '{%\\nload i18n\\n%}\\n{% translate \"two\" %}\\n']:\n    o=templatize(src)\n    print(repr(src), [(i+1,l.strip()) for i,l in enumerate(o.split(\"\\n\")) if \"gettext\" in l])\n"
+   }
+  }
+ ],
+ "seconds": 44.3
+}

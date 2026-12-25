@@ -1,0 +1,29 @@
+{
+ "code_commit": "7ed098f3be27e950e59fdea1b6ffbbabc4f2cf7d",
+ "solution": "effects-alone",
+ "case": "mypy-902ebb2",
+ "seed": 1,
+ "cost": 0.27469509999999997,
+ "outcome": {
+  "remarks": 1,
+  "stopped_at_its_money": false,
+  "seconds": 61.1,
+  "steps": 7,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "eb5819f3643a1f6f1eccb57bf87520084c53dbdda751dbe773bac44a09cf2011"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "6dbb94382b8c433165aef2961567535b53370f66a7b59e5de9452bc1e87e8490"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "7e88b7af2c8c6d584e588b4ed2794c1b64e57b7e5fde94e29d40e7a070a818d8"
+  }
+ }
+}

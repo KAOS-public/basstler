@@ -1,0 +1,121 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 43411,
+  "duration_api_ms": 41252,
+  "total_cost_usd": 0.1433678,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 19289,
+   "cache_read_input_tokens": 56858,
+   "output_tokens": 6051,
+   "output_tokens_details": {
+    "thinking_tokens": 3252
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 19289,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1485,
+     "cache_read_input_tokens": 20922,
+     "cache_creation_input_tokens": 3579,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3579
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (used by NegatedExpression.as_sql in django/db/models/expressions.py)\",\"situation\":\"SQLite, with a nullable BooleanField `flag` holding NULL: `Model.objects.annotate(v=~F(\\\"flag\\\"))`, or `Model.objects.update(flag=~F(\\\"flag\\\"))`.\",\"before\":\"The SQL was `NOT flag`, so NULL stayed NULL. The annotation gave None, and the update left NULL rows as NULL.\",\"after\":\"The SQL is `CASE WHEN flag = 0 THEN 1 ELSE 0 END`, so NULL becomes False. The annotation gives False, and the update permanently writes False over NULL.\",\"because\":\"Ran on both sides with rows [NULL, True]: annotation old [None, False], new [False, False]; after update old [None, False], new [False, False]. Certain.\"},{\"where\":\"django/db/models/lookups.py, Exact.as_sql (through the base conditional_expression_supported_in_where_clause)\",\"situation\":\"An existing SQLite database with a partial index whose condition is a bare boolean column, such as one created from `Index(fields=[\\\"n\\\"], name=\\\"p\\\", condition=Q(active=True))` (DDL `... WHERE \\\"active\\\"`), then `filter(active=True, n=1)`.\",\"before\":\"The query emitted the bare `\\\"active\\\"` term and SQLite searched using the partial index.\",\"after\":\"The query emits `\\\"active\\\" = ...`, which no longer matches the existing index condition. SQLite does a full table scan until the index is rebuilt, and no migration is generated to rebuild it.\",\"because\":\"Ran on both sides with a hand-created `CREATE INDEX p ON x_m (n) WHERE \\\"active\\\"`: old plan `SEARCH x_m USING INDEX p (n=?)`, new plan `SCAN x_m`. That old Django created the index with this DDL is from reading Exact.as_sql. Fairly sure.\"},{\"where\":\"django/db/models/lookups.py, Lookup.as_oracle\",\"situation\":\"Oracle, with a non-exact lookup that compares a boolean expression with a plain value, e.g. `IsNull(Exists(qs), False)`, `In(Exists(qs), [True])` or `GreaterThan(Exists(qs), False)` used in a filter.\",\"before\":\"The EXISTS was wrapped as `CASE WHEN EXISTS(...) THEN 1 ELSE 0 END` before being compared, which is valid Oracle SQL.\",\"after\":\"The wrapping happens only when both sides are conditional, so the SQL is `EXISTS(...) IS NOT NULL`, `EXISTS(...) IN (1)` or `EXISTS(...) > 0`, which Oracle rejects.\",\"because\":\"Compiled as_oracle on both sides on the SQLite connection with the old Oracle predicate patched in: old gave the CASE-wrapped SQL, new gave bare EXISTS for all three. Not run on a real Oracle. Sure of the SQL, and confident Oracle rejects it.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (used by NegatedExpression.as_sql in django/db/models/expressions.py)",
+     "situation": "SQLite, with a nullable BooleanField `flag` holding NULL: `Model.objects.annotate(v=~F(\"flag\"))`, or `Model.objects.update(flag=~F(\"flag\"))`.",
+     "before": "The SQL was `NOT flag`, so NULL stayed NULL. The annotation gave None, and the update left NULL rows as NULL.",
+     "after": "The SQL is `CASE WHEN flag = 0 THEN 1 ELSE 0 END`, so NULL becomes False. The annotation gives False, and the update permanently writes False over NULL.",
+     "because": "Ran on both sides with rows [NULL, True]: annotation old [None, False], new [False, False]; after update old [None, False], new [False, False]. Certain."
+    },
+    {
+     "where": "django/db/models/lookups.py, Exact.as_sql (through the base conditional_expression_supported_in_where_clause)",
+     "situation": "An existing SQLite database with a partial index whose condition is a bare boolean column, such as one created from `Index(fields=[\"n\"], name=\"p\", condition=Q(active=True))` (DDL `... WHERE \"active\"`), then `filter(active=True, n=1)`.",
+     "before": "The query emitted the bare `\"active\"` term and SQLite searched using the partial index.",
+     "after": "The query emits `\"active\" = ...`, which no longer matches the existing index condition. SQLite does a full table scan until the index is rebuilt, and no migration is generated to rebuild it.",
+     "because": "Ran on both sides with a hand-created `CREATE INDEX p ON x_m (n) WHERE \"active\"`: old plan `SEARCH x_m USING INDEX p (n=?)`, new plan `SCAN x_m`. That old Django created the index with this DDL is from reading Exact.as_sql. Fairly sure."
+    },
+    {
+     "where": "django/db/models/lookups.py, Lookup.as_oracle",
+     "situation": "Oracle, with a non-exact lookup that compares a boolean expression with a plain value, e.g. `IsNull(Exists(qs), False)`, `In(Exists(qs), [True])` or `GreaterThan(Exists(qs), False)` used in a filter.",
+     "before": "The EXISTS was wrapped as `CASE WHEN EXISTS(...) THEN 1 ELSE 0 END` before being compared, which is valid Oracle SQL.",
+     "after": "The wrapping happens only when both sides are conditional, so the SQL is `EXISTS(...) IS NOT NULL`, `EXISTS(...) IN (1)` or `EXISTS(...) > 0`, which Oracle rejects.",
+     "because": "Compiled as_oracle on both sides on the SQLite connection with the old Oracle predicate patched in: old gave the CASE-wrapped SQL, new gave bare EXISTS for all three. Not run on a real Oracle. Sure of the SQL, and confident Oracle rejects it."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "conditional_expression_supported_in_where_clause|has_native_boolean_field",
+    "path": "new",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/db/models/lookups.py",
+    "offset": 130,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/db/models/expressions.py",
+    "offset": 1595,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/db/models/expressions.py",
+    "offset": 1975,
+    "limit": 25
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/db/models/lookups.py",
+    "offset": 390,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport django, traceback, sys\nfrom django.conf import settings\nsettings.configure(DATABASES={\"default\":{\"ENGINE\":\"django.db.backends.sqlite3\",\"NAME\":\":memory:\"}}, INSTALLED_APPS=[])\ndjango.setup()\nfrom django.db import models, connection\nfrom django.db.models import *\nfrom django.db.models.lookups import *\nclass M(models.Model):\n    flag=models.BooleanField(null=True)\n    active=models.BooleanField(default=True)\n    n=models.IntegerField(default=2)\n    class Meta:\n        app_label=\"x\"\nwith connection.schema_editor() as e: e.create_model(M)\nM.objects.create(flag=None); M.objects.create(flag=True)\ndef t(name,f):\n    try: print(name,\"->\",f())\n    except Exception as ex: print(name,\"ERR\",type(ex).__name__,ex)\nt(\"annot ~F\",lambda:list(M.objects.annotate(v=~F(\"flag\")).order_by(\"pk\").values_list(\"v\",flat=True)))\ndef upd():\n    M.objects.update(flag=~F(\"flag\")); return list(M.objects.order_by(\"pk\").values_list(\"flag\",flat=True))\nt(\"update ~F\",upd)\nt(\"func truthy\",lambda:M.objects.annotate(v=Func(F(\"n\"),Value(0),function=\"MAX\",output_field=BooleanField())).filter(v=True).count())\n# partial index created with the previously emitted predicate\nwith connection.cursor() as c:\n    c.execute('CREATE INDEX p ON x_m (n) WHERE \"active\"')\ndef plan():\n    return M.objects.filter(active=True,n=1).explain()\nt(\"existing partial idx WHERE col\",plan)\n# Oracle lookup compilation (old Oracle predicate on both sides)\ndef pred(e):\n    if isinstance(e,(Exists,Lookup,django.db.models.sql.where.WhereNode)): return True\n    if isinstance(e,ExpressionWrapper) and e.conditional: return pred(e.expression)\n    return False\nconnection.ops.conditional_expression_supported_in_where_clause=pred\nfor name,l in [(\"isnull\",lambda:IsNull(Exists(M.objects.all()),False)),(\"in\",lambda:In(Exists(M.objects.all()),[True])),(\"gt\",lambda:GreaterThan(Exists(M.objects.all()),False))]:\n    def f():\n        q=M.objects.all().query\n        x=l().resolve_expression(q)\n        return x.as_oracle(q.get_compiler(\"default\"),connection)\n    t(name,f)\n"
+   }
+  }
+ ],
+ "seconds": 44.1
+}

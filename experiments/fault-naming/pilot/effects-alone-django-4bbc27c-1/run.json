@@ -1,0 +1,29 @@
+{
+ "code_commit": "7ed098f3be27e950e59fdea1b6ffbbabc4f2cf7d",
+ "solution": "effects-alone",
+ "case": "django-4bbc27c",
+ "seed": 1,
+ "cost": 0.11519779999999999,
+ "outcome": {
+  "remarks": 3,
+  "stopped_at_its_money": false,
+  "seconds": 36.9,
+  "steps": 2,
+  "list_was_empty": false,
+  "ran": null
+ },
+ "files": {
+  "prompt": {
+   "path": "prompt.md",
+   "sha256": "49f2225f9bdc247ae7d41f2347dce50c41e7ce53fcdf993f0f9a8fad7e43fcdc"
+  },
+  "raw_answers": {
+   "path": "answer.json",
+   "sha256": "6fa9b98bae4dbc7e99f705b95d2d8d4b9366846668d873aeecc18a4bca9cb784"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "a7e777198109a10029b0b5fc55ebe861e3f544aeb4b2e21d3c0e47fac51b3ff5"
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 33361,
+  "duration_api_ms": 33025,
+  "total_cost_usd": 0.19651349999999998,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 35559,
+   "cache_read_input_tokens": 67955,
+   "output_tokens": 4747,
+   "output_tokens_details": {
+    "thinking_tokens": 3052
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 35559,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1315,
+     "cache_read_input_tokens": 36940,
+     "cache_creation_input_tokens": 3718,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3718
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"intended and announced\",\"why\":\"The release notes announce RequestFactory.query, and these effects are what every request factory method does through generic.\"},{\"line\":2,\"verdict\":\"intended and announced\",\"why\":\"Building a QUERY request by encoding JSON and calling generic is the announced new method.\"},{\"line\":3,\"verdict\":\"intended and announced\",\"why\":\"Client.query is new and stores extra and headers and follows redirects like the other client methods.\"},{\"line\":4,\"verdict\":\"intended and announced\",\"why\":\"These exceptions and state changes come with any client request that may follow redirects.\"},{\"line\":5,\"verdict\":\"intended and announced\",\"why\":\"The new method delegates to the factory and the redirect handler as documented.\"},{\"line\":6,\"verdict\":\"intended and announced\",\"why\":\"AsyncClient.query is announced and mirrors the other async client methods.\"},{\"line\":7,\"verdict\":\"intended and announced\",\"why\":\"This is the normal request and redirect behaviour of the new async method, with no earlier caller.\"},{\"line\":8,\"verdict\":\"intended and announced\",\"why\":\"Delegating to the factory and the async redirect handler is how the new method is meant to work.\"},{\"line\":9,\"verdict\":\"intended and announced\",\"why\":\"RedirectView now redirects QUERY as it does other methods, which the added test expects.\"},{\"line\":10,\"verdict\":\"intended and announced\",\"why\":\"Forwarding to get matches the other RedirectView handlers and is covered by the new test.\"}],\"remarks\":[{\"where\":\"django/views/generic/base.py, View.http_method_names (affects View.as_view, View.view_is_async, View.dispatch and View._allowed_methods)\",\"situation\":\"A project's View subclass already uses the name `query` for something other than an HTTP handler. Examples: a class attribute `query = None` set with `as_view(query=\\\"books\\\")`, a helper `def query(self): ...`, or a synchronous `query` helper on a view whose `get` is `async def`.\",\"before\":\"`as_view(query=...)` was accepted. The async view with a synchronous helper loaded and ran. A QUERY request got 405, and OPTIONS did not list QUERY in Allow.\",\"after\":\"`as_view(query=...)` raises TypeError because the method name is not accepted as a keyword argument. The async view raises ImproperlyConfigured because HTTP handlers must be all sync or all async. A QUERY request, now exempt from CSRF checks, calls the helper or attribute as a handler with the request as argument, which can run unintended code or fail with a server error. OPTIONS advertises QUERY.\",\"because\":\"Read View.as_view, view_is_async, dispatch and _allowed_methods in new/, which all key off http_method_names. The release note announces that 'query' was added and that query() handles QUERY, but not that existing uses of the name now break. Very sure of the mechanism; how often projects use the name is a judgement.\"}]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "intended and announced",
+     "why": "The release notes announce RequestFactory.query, and these effects are what every request factory method does through generic."
+    },
+    {
+     "line": 2,
+     "verdict": "intended and announced",
+     "why": "Building a QUERY request by encoding JSON and calling generic is the announced new method."
+    },
+    {
+     "line": 3,
+     "verdict": "intended and announced",
+     "why": "Client.query is new and stores extra and headers and follows redirects like the other client methods."
+    },
+    {
+     "line": 4,
+     "verdict": "intended and announced",
+     "why": "These exceptions and state changes come with any client request that may follow redirects."
+    },
+    {
+     "line": 5,
+     "verdict": "intended and announced",
+     "why": "The new method delegates to the factory and the redirect handler as documented."
+    },
+    {
+     "line": 6,
+     "verdict": "intended and announced",
+     "why": "AsyncClient.query is announced and mirrors the other async client methods."
+    },
+    {
+     "line": 7,
+     "verdict": "intended and announced",
+     "why": "This is the normal request and redirect behaviour of the new async method, with no earlier caller."
+    },
+    {
+     "line": 8,
+     "verdict": "intended and announced",
+     "why": "Delegating to the factory and the async redirect handler is how the new method is meant to work."
+    },
+    {
+     "line": 9,
+     "verdict": "intended and announced",
+     "why": "RedirectView now redirects QUERY as it does other methods, which the added test expects."
+    },
+    {
+     "line": 10,
+     "verdict": "intended and announced",
+     "why": "Forwarding to get matches the other RedirectView handlers and is covered by the new test."
+    }
+   ],
+   "remarks": [
+    {
+     "where": "django/views/generic/base.py, View.http_method_names (affects View.as_view, View.view_is_async, View.dispatch and View._allowed_methods)",
+     "situation": "A project's View subclass already uses the name `query` for something other than an HTTP handler. Examples: a class attribute `query = None` set with `as_view(query=\"books\")`, a helper `def query(self): ...`, or a synchronous `query` helper on a view whose `get` is `async def`.",
+     "before": "`as_view(query=...)` was accepted. The async view with a synchronous helper loaded and ran. A QUERY request got 405, and OPTIONS did not list QUERY in Allow.",
+     "after": "`as_view(query=...)` raises TypeError because the method name is not accepted as a keyword argument. The async view raises ImproperlyConfigured because HTTP handlers must be all sync or all async. A QUERY request, now exempt from CSRF checks, calls the helper or attribute as a handler with the request as argument, which can run unintended code or fail with a server error. OPTIONS advertises QUERY.",
+     "because": "Read View.as_view, view_is_async, dispatch and _allowed_methods in new/, which all key off http_method_names. The release note announces that 'query' was added and that query() handles QUERY, but not that existing uses of the name now break. Very sure of the mechanism; how often projects use the name is a judgement."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "request\\.POST\\b|\\.method (!=|==|in|not in) ",
+    "path": "<folder>/new/django",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _load_post_and_files|def _get_post|def _set_post",
+    "path": "<folder>/new/django",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def query\\(self|self\\.query\\b\\s*=|^    query = ",
+    "path": "<folder>/new",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/views/generic/base.py",
+    "offset": 36,
+    "limit": 150
+   }
+  }
+ ],
+ "seconds": 33.9
+}

@@ -1,0 +1,101 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 40053,
+  "duration_api_ms": 36159,
+  "total_cost_usd": 0.1821129,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 29938,
+   "cache_read_input_tokens": 94149,
+   "output_tokens": 5293,
+   "output_tokens_details": {
+    "thinking_tokens": 2869
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 29938,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1563,
+     "cache_read_input_tokens": 32540,
+     "cache_creation_input_tokens": 2610,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2610
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/views/generic/base.py, View.http_method_names (affects View.as_view, View.view_is_async and View.dispatch)\",\"situation\":\"A View subclass that already uses the name `query` for something of its own, not as an HTTP handler. Examples: (a) `class A(View): query = None` with `A.as_view(query=\\\"abc\\\")` in a URLconf; (b) a view with `async def get()` and a synchronous helper `def query(self)`, or a non-callable `query` attribute, then `as_view()`; (c) `class C(View): query = \\\"name\\\"` with a `get()`, sent a request with method QUERY.\",\"before\":\"`query` was an ordinary attribute. (a) The view was built and `self.query` was \\\"abc\\\". (b) `as_view()` succeeded. (c) The request got 405 Method Not Allowed, and OPTIONS did not list QUERY.\",\"after\":\"`query` is treated as an HTTP handler name. (a) `as_view()` raises TypeError: \\\"The method name query is not accepted as a keyword argument to A().\\\" (b) `as_view()` raises ImproperlyConfigured: \\\"HTTP handlers must either be all sync or all async.\\\" (c) The attribute is called as the handler, giving TypeError: 'str' object is not callable (a server error), and OPTIONS advertises QUERY in Allow. A helper method named `query` is likewise invoked by any client sending QUERY.\",\"because\":\"Ran on both sides. Old: b'abc', async+helper ok, 405, Allow 'GET, HEAD, OPTIONS'. New: TypeError, ImproperlyConfigured, TypeError 'str' object is not callable, Allow includes QUERY. The message announces dispatching QUERY from View, but not that the name `query` is now reserved. Certain.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/views/generic/base.py, View.http_method_names (affects View.as_view, View.view_is_async and View.dispatch)",
+     "situation": "A View subclass that already uses the name `query` for something of its own, not as an HTTP handler. Examples: (a) `class A(View): query = None` with `A.as_view(query=\"abc\")` in a URLconf; (b) a view with `async def get()` and a synchronous helper `def query(self)`, or a non-callable `query` attribute, then `as_view()`; (c) `class C(View): query = \"name\"` with a `get()`, sent a request with method QUERY.",
+     "before": "`query` was an ordinary attribute. (a) The view was built and `self.query` was \"abc\". (b) `as_view()` succeeded. (c) The request got 405 Method Not Allowed, and OPTIONS did not list QUERY.",
+     "after": "`query` is treated as an HTTP handler name. (a) `as_view()` raises TypeError: \"The method name query is not accepted as a keyword argument to A().\" (b) `as_view()` raises ImproperlyConfigured: \"HTTP handlers must either be all sync or all async.\" (c) The attribute is called as the handler, giving TypeError: 'str' object is not callable (a server error), and OPTIONS advertises QUERY in Allow. A helper method named `query` is likewise invoked by any client sending QUERY.",
+     "because": "Ran on both sides. Old: b'abc', async+helper ok, 405, Allow 'GET, HEAD, OPTIONS'. New: TypeError, ImproperlyConfigured, TypeError 'str' object is not callable, Allow includes QUERY. The message announces dispatching QUERY from View, but not that the name `query` is now reserved. Certain."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "if request\\.POST|request\\.method (in|not in|==|!=)|http_method_names|def view_is_async",
+    "path": "new/django",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/views/generic/base.py",
+    "limit": 175
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport django, asyncio\nfrom django.conf import settings\nsettings.configure(DEBUG=False, ROOT_URLCONF=__name__, SECRET_KEY=\"x\"*50, ALLOWED_HOSTS=[\"*\"],\n DATABASES={\"default\":{\"ENGINE\":\"django.db.backends.sqlite3\",\"NAME\":\":memory:\"}},\n INSTALLED_APPS=[\"django.contrib.admin\",\"django.contrib.auth\",\"django.contrib.contenttypes\",\"django.contrib.sessions\",\"django.contrib.messages\"],\n MIDDLEWARE=[\"django.contrib.sessions.middleware.SessionMiddleware\",\"django.middleware.csrf.CsrfViewMiddleware\",\"django.contrib.auth.middleware.AuthenticationMiddleware\",\"django.contrib.messages.middleware.MessageMiddleware\"],\n TEMPLATES=[{\"BACKEND\":\"django.template.backends.django.DjangoTemplates\",\"APP_DIRS\":True,\"OPTIONS\":{\"context_processors\":[\"django.template.context_processors.request\",\"django.contrib.auth.context_processors.auth\",\"django.contrib.messages.context_processors.messages\"]}}])\ndjango.setup()\nfrom django.contrib import admin\nfrom django.contrib.auth.models import User, Group\nfrom django.urls import path\nfrom django.views import View\nfrom django.http import HttpResponse\nurlpatterns=[path(\"admin/\",admin.site.urls)]\nfrom django.core.management import call_command\ncall_command(\"migrate\",verbosity=0)\nfrom django.test import Client, RequestFactory\ndef t(name,f):\n    try: print(name, f())\n    except Exception as e: print(name, \"ERR\", type(e).__name__, e)\nrf=RequestFactory()\nclass A(View):\n    query=None\n    def get(self,r): return HttpResponse(str(self.query))\nt(\"as_view(query=)\", lambda: A.as_view(query=\"abc\")(rf.get(\"/\")).content)\nclass B(View):\n    async def get(self,r): return HttpResponse()\n    def query(self): return 1\nt(\"async+helper\", lambda: B.as_view() and \"ok\")\nclass C(View):\n    query=\"name\"\n    def get(self,r): return HttpResponse()\ndef c():\n    r=C.as_view()(rf.generic(\"QUERY\",\"/\")); return r.status_code\nt(\"attr QUERY\", c)\nt(\"options\", lambda: C.as_view()(rf.options(\"/\"))[\"Allow\"])\nsu=User.objects.create_superuser(\"a\",\"a@x.com\",\"p\")\ncl=Client(enforce_csrf_checks=True); cl.force_login(su)\ndef d():\n    g=Group.objects.create(name=\"g%d\"%Group.objects.count())\n    r=cl.generic(\"QUERY\",f\"/admin/auth/group/{g.pk}/delete/\",\"post=yes\",content_type=\"application/x-www-form-urlencoded\")\n    return r.status_code, \"still exists=\", Group.objects.filter(pk=g.pk).exists()\nt(\"admin delete\", d)\ndef e():\n    g=Group.objects.create(name=\"h\")\n    r=cl.generic(\"QUERY\",\"/admin/auth/group/\",f\"action=delete_selected&_selected_action={g.pk}&post=yes&index=0\",content_type=\"application/x-www-form-urlencoded\")\n    return r.status_code, Group.objects.filter(pk=g.pk).exists()\nt(\"admin action\",e)\n"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _load_post_and_files",
+    "path": "new/django/http/request.py",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_load_post_and_files|def _get_post|POST = property",
+    "path": "new/django/core/handlers",
+    "output_mode": "content",
+    "-B": 4,
+    "-A": 6
+   }
+  }
+ ],
+ "seconds": 40.8
+}

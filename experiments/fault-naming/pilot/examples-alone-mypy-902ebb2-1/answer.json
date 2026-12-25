@@ -1,0 +1,119 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 203284,
+  "duration_api_ms": 82525,
+  "total_cost_usd": 0.30096699999999993,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 40383,
+   "cache_read_input_tokens": 246090,
+   "output_tokens": 11479,
+   "output_tokens_details": {
+    "thinking_tokens": 4989
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40383,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "cache_read_input_tokens": 41002,
+     "cache_creation_input_tokens": 4593,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4593
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'ctx_any':'''\nfrom typing import Any, TypeVar, Optional, Union, List\nT=TypeVar(\"T\")\ndef f(x: T) -> list[T]: ...\na: Any\nx: list[int] = f(a)\nreveal_type(x)\ny: Optional[list[int]] = f(a)\nreveal_type(y)\ndef g(x: T, y: T) -> T: ...\nz: float = g(1, a)\nreveal_type(z)\n''',\n'errs':'''\nfrom typing import TypeVar, Sequence, Optional, Union, Iterable, Callable\nT=TypeVar(\"T\", int, str)\ndef f(x: T) -> T: ...\na: object = f(1)\nreveal_type(f(1))\nb: float = f(1)\nreveal_type(b)\nS=TypeVar(\"S\", bound=float)\ndef h(x: S, y: S) -> S: ...\nc: object = h(1, 2)\nd: complex = h(1,2)\nreveal_type(d)\n''',\n'opt':'''\nfrom typing import TypeVar, Optional, Union, Any\nT=TypeVar(\"T\")\ndef ident(x: T) -> T: ...\ndef opt(x: Optional[T]) -> T: ...\ndef use(o: Optional[int], u: Union[int,str]):\n    a: Optional[int] = opt(o)\n    reveal_type(a)\n    b: Optional[str] = ident(None)\n    c: object = ident(o)\n    reveal_type(c)\n    d: Union[int,str,None] = ident(u)\n    reveal_type(d)\n    e: float = ident(1)\n    reveal_type(e)\n    e.hex()\n    f: object = ident(1)\n    reveal_type(f)\n''',\n'lambda_dict':'''\nfrom typing import TypeVar, Callable, Iterable, Mapping, Sequence\nT=TypeVar(\"T\"); S=TypeVar(\"S\")\ndef mp(f: Callable[[T],S], x: Iterable[T]) -> list[S]: ...\na: list[float] = mp(lambda v: v+1, [1,2])\nreveal_type(a)\nb: Sequence[object] = mp(str, [1])\nreveal_type(b)\nd: Mapping[str, object] = dict(a=1, b=\"\")\ne: dict[str, float] = dict([(\"a\",1)])\ns: float = sum([1,2])\nm: float = max(1,2)\nreveal_type(m)\nr: object = [x for x in mp(lambda v: v, [1])]\nt: tuple[float, ...] = tuple(mp(lambda v: v, [1]))\n''',\n'proto':'''\nfrom typing import TypeVar, Generic, Callable, Awaitable, Any, Optional\nimport asyncio\nT=TypeVar(\"T\")\nclass Box(Generic[T]):\n    def __init__(self, x: T) -> None: ...\nb: Box[float] = Box(1)\nreveal_type(b)\ndef wrap(f: Callable[..., T]) -> Callable[..., T]: ...\ndef k() -> int: ...\nw: Callable[..., object] = wrap(k)\nreveal_type(w)\nasync def one() -> int: return 1\nasync def main() -> None:\n    r: tuple[float, object] = await asyncio.gather(one(), one())\n    reveal_type(r)\n    q: Optional[float] = await asyncio.wait_for(one(), 1)\n    reveal_type(q)\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    o=api.run([n+'.py','--cache-dir=/dev/null','--warn-return-any'])\n    print('==',n,o[0],o[1])\n"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/mypy/checkexpr.py",
+    "offset": 2240,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'lam':'''\nfrom typing import TypeVar, Callable, Optional\nT=TypeVar(\"T\")\ndef f(x: T, g: Callable[[], T]) -> T: return x\na: float = f(1, lambda: 2.5)\ndef h() -> float: return f(1, lambda: 2.5)\nclass B: pass\nclass C(B): pass\nclass D(B): pass\nb: B = f(C(), lambda: D())\no: Optional[int] = f(1, lambda: None)\ndef g(x: T, cb: Callable[[T], T]) -> T: return x\ndef half(v: float) -> float: return v\nc: float = g(1, lambda v: v / 2)\n''',\n'msg':'''\nfrom typing import Protocol, Any\nclass A:\n    def f(self, x: int) -> None: pass\n    @classmethod\n    def g(cls, x: int) -> None: pass\nclass Bb(A):\n    def f(self, x: str) -> None: pass\n    @classmethod\n    def g(cls, x: str) -> None: pass\nclass P(Protocol):\n    def m(self, x: int) -> None: ...\nclass Q:\n    def m(self, x: str) -> None: ...\np: P = Q()\n''',\n'star':'''\nfrom typing import TypeVar, Callable, Any, Union, List\nT=TypeVar(\"T\")\ndef f(*a: T) -> list[T]: ...\ndef g(**a: T) -> dict[str,T]: ...\nx: list[float] = f(*[1,2])\ny: dict[str,float] = g(**{\"a\":1})\nz: list[object] = f(*[], *())\nw: dict[str, list[int]] = g(**{k: [] for k in \"ab\"})\nv: list[list[int]] = f(*([] for _ in range(2)))\n''',\n'member':'''\nfrom typing import TypeVar, Generic, Callable, List\nT=TypeVar(\"T\")\nclass K:\n    def m(self, x: T) -> T: return x\ndef ap(f: Callable[[int], T]) -> T: ...\nk=K()\na: float = ap(k.m)\nreveal_type(a)\nl: List[Callable[[int],int]] = [k.m, K().m]\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    o=api.run([n+'.py','--cache-dir=/dev/null','--disable-error-code=empty-body'])\n    print('==',n,o[0],o[1])\n"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "handle_recursive_union|has_recursive_types|def _infer_constraints",
+    "path": "<folder>/new/mypy/constraints.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/mypy/messages.py",
+    "offset": 3125,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'msg2':'''\nfrom typing import Protocol, Any, TypeVar, overload\nclass A:\n    def f(self, x: int) -> None: pass\n    @classmethod\n    def g(cls, x: int) -> None: pass\nclass Bb(A):\n    def f(self) -> None: pass\n    @classmethod\n    def g(cls) -> None: pass\nclass O:\n    @overload\n    def f(self, x: int) -> None: ...\n    @overload\n    def f(self, x: str) -> None: ...\n    def f(self, x): pass\nclass O2(O):\n    def f(self, x: int) -> None: pass\nclass P(Protocol):\n    def m(self, x: int) -> None: ...\nclass Q:\n    def m(self) -> None: ...\np: P = Q()\np2: P = Q\nreveal_type(A.f)\nx: int = A.f\n''',\n'ctx':'''\nfrom typing import TypeVar, Any, List, Union, Optional, Sequence, Literal, Iterable\nT=TypeVar(\"T\")\ndef ident(x: T) -> T: ...\ndef pick(x: T, y: T) -> T: ...\ndef mk(x: Iterable[T]) -> list[T]: ...\na: Any\ndef t1() -> None:\n    x: Literal[\"a\"] = ident(\"a\")\n    y: Union[list[int], list[str]] = mk([])\n    reveal_type(y)\n    z: Sequence[float] = mk([1])\n    reveal_type(z)\n    w: list[Any] = mk([1])\n    reveal_type(w)\n    q: object = pick(1, \"\")\n    r: float = pick(a, 1)\n    reveal_type(r)\n    s: list[float] = pick([1], [])\n    u: Optional[list[int]] = pick(None, [])\n    reveal_type(u)\n    v: Sequence[object] = pick([1], [\"\"])\n    reveal_type(v)\ndef t2() -> None:\n    n: Optional[float] = None\n    n = ident(1)\n    reveal_type(n)\n    n + 1.5\n    l = []\n    l = mk([1])\n    reveal_type(l)\n    m: Union[int,str] = ident(1)\n    m = \"s\"\n    k: object = mk([1])\n    reveal_type(k)\n    j: Sequence[object] = mk([1])\n    j2: Iterable[object] = ident([1])\n    reveal_type(j2)\n    j2.append(\"\")\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    o=api.run([n+'.py','--cache-dir=/dev/null','--disable-error-code=empty-body'])\n    print('==',n,o[0],o[1])\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'rec':'''\nfrom typing import TypeVar, Union, List, Tuple, NamedTuple, Optional, Dict, Sequence, Generic\nT=TypeVar(\"T\"); S=TypeVar(\"S\")\nTree = Union[T, List[\"Tree[T]\"]]\ndef leaf(x: Tree[T]) -> T: ...\nreveal_type(leaf([[1]]))\nNest = Union[Tuple[T, int], List[\"Nest[T]\"]]\ndef ln(x: Nest[T]) -> T: ...\nreveal_type(ln([(\"a\",1)]))\nreveal_type(ln((\"a\",1)))\nA = Union[Sequence[\"A[T]\"], Dict[str, T]]\ndef da(x: A[T]) -> T: ...\nreveal_type(da([{\"a\":1}]))\nAlias = Tuple[T, Optional[\"Alias[T]\"]]\ndef tl(x: Alias[T]) -> T: ...\nv: Alias[int]\nreveal_type(tl(v))\nreveal_type(tl((1,(2,None))))\nclass N(NamedTuple, Generic[T]):\n    a: T\n    n: \"Optional[N[T]]\"\ndef nn(x: N[T]) -> T: ...\nreveal_type(nn(N(1, N(2,None))))\nW = Optional[Tree[T]]\ndef ww(x: W[T]) -> T: ...\nw: Tree[str]\nreveal_type(ww(w))\no: object = leaf(w)\n''',\n'ctx3':'''\nfrom typing import TypeVar, Callable, Any, List, Union, Optional, Sequence, Iterable, Dict, Mapping, TypedDict\nfrom functools import reduce\nimport asyncio\nT=TypeVar(\"T\"); S=TypeVar(\"S\")\nclass TD(TypedDict):\n    a: int\ndef mk(x: T) -> List[T]: ...\na: List[TD] = mk({\"a\":1})\nd: Dict[str,int] = {}\nb: float = d.get(\"a\", 0)\nc: Optional[object] = d.get(\"a\")\ne: float = max([1,2], key=lambda v: -v)\nf: float = reduce(lambda x,y: x+y, [1,2], 0)\nreveal_type(f)\ng: object = max(d, key=d.get)\nh: Sequence[float] = sorted([2,1], key=lambda v: v)\ndef dec(fn: Callable[..., T]) -> Callable[..., T]: ...\ni: Callable[..., Any] = dec(lambda: 1)\nj: Mapping[str, object] = dict([(\"a\", [1])], b=[])\nk: List[Union[int,str]] = list(map(lambda v: v, [1,2]))\nl: Dict[str, float] = dict(zip(\"ab\",[1,2]))\nm: Iterable[float] = reversed([1,2])\nn: float = min(1, 2, default=None) if d else 0\no: Optional[str] = next(iter([\"a\"]), None)\np: float = next(iter([1]), 2.5)\nreveal_type(p)\nasync def co(x: T) -> T: return x\nasync def main() -> None:\n    q: List[float] = await asyncio.gather(*[co(1), co(2)])\n    r: float = await co(1)\n    s: Union[float, None] = await asyncio.create_task(co(1))\n    reveal_type(s)\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    o=api.run([n+'.py','--cache-dir=/dev/null','--disable-error-code=empty-body'])\n    print('==',n,o[0],o[1])\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'lam':'''\nfrom typing import TypeVar, Callable, Optional, Sequence, List, Iterable\nT=TypeVar(\"T\")\ndef f(x: T, g: Callable[[], T]) -> Sequence[T]: ...\na: Sequence[float] = f(1, lambda: 2.5)\nclass B: pass\nclass C(B): pass\nclass D(B): pass\nb: Sequence[B] = f(C(), lambda: D())\ndef g(x: T, cb: Callable[[T], T]) -> Iterable[T]: ...\ndef half(v: float) -> float: return v\nc: Iterable[float] = g(1, lambda v: v / 2)\ndef h(x: T, g: Callable[[], T]) -> Optional[T]: ...\no: Optional[float] = h(1, lambda: 2.5)\ndef k(x: T, g: Callable[[], T]) -> T: ...\ns: Sequence[float] = k([1], lambda: [2.5])\ndef m(x: T, *, d: Callable[[], T]) -> tuple[T, ...]: ...\nt: tuple[Optional[int], ...] = m(1, d=lambda: None)\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    o=api.run([n+'.py','--cache-dir=/dev/null','--disable-error-code=empty-body'])\n    print('==',n,o[0],o[1])\n"
+   }
+  },
+  {
+   "tool": "mcp__examples__run",
+   "input": {
+    "side": "both",
+    "code": "\nimport os,tempfile\nfrom mypy import api\ncases={\n'e':'''\nfrom typing import TypeVar, Callable, Optional, Sequence, List, Union, Any, Dict, Generic, Awaitable, Coroutine\nT=TypeVar(\"T\"); S=TypeVar(\"S\")\ndef mk(x: T) -> List[T]: ...\ndef two(x: T, y: T) -> List[T]: ...\na: List[int] = mk(\"\")\nb: List[str] = two(1, \"\")\nc: Optional[List[int]] = mk(None)\nd: Union[List[int], List[str]] = mk(b\"\")\nx: Any\ne: Dict[str, Any] = dict(mk((\"a\", x)))\ndef ident(x: T) -> T: ...\nf: Dict[str, Any] = ident({\"a\": 1})\nreveal_type(f)\ng: Union[Any, List[int]] = mk(1)\nreveal_type(g)\nh: List[Union[Any, str]] = two(x, 1)\nreveal_type(h)\ndef j(a: Any) -> List[int]:\n    return two(a, a)\ni: Sequence[Optional[int]] = two(None, None)\nreveal_type(i)\nk: List[float] = mk(mk(1))\nl: List[List[float]] = mk(mk(1))\nm: object = mk(mk(x))\nreveal_type(mk(1) or mk(\"\"))\nn: List[object] = mk(1) or mk(\"\")\no: List[float] = [] if x else mk(1)\ndef unchecked(q):\n    z: List[str] = mk(1)\n''',\n}\nos.chdir(tempfile.mkdtemp())\nfor n,c in cases.items():\n    open(n+'.py','w').write(c)\n    for fl in [[],['--no-strict-optional'],['--check-untyped-defs']]:\n        o=api.run([n+'.py','--cache-dir=/dev/null','--disable-error-code=empty-body']+fl)\n        print('==',n,fl,o[0],o[1])\n"
+   }
+  }
+ ],
+ "seconds": 203.9
+}

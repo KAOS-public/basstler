@@ -1,0 +1,114 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 36457,
+  "duration_api_ms": 36391,
+  "total_cost_usd": 0.11519779999999999,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 14691,
+   "cache_read_input_tokens": 18158,
+   "output_tokens": 5461,
+   "output_tokens_details": {
+    "thinking_tokens": 3869
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14691,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5144,
+     "cache_read_input_tokens": 13059,
+     "cache_creation_input_tokens": 6731,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6731
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"lines\":[{\"line\":1,\"verdict\":\"breaks something\",\"why\":\"SQLite now inherits the False answer for boolean columns and similar expressions, which changes NULL results for negation and stops queries matching existing partial indexes, beyond the announced `= True` restoration.\"},{\"line\":2,\"verdict\":\"intended and announced\",\"why\":\"The recursion is the ExpressionWrapper unwrapping moved from the MySQL and Oracle backends into the base class, and the changed tests announce it.\"},{\"line\":3,\"verdict\":\"breaks something\",\"why\":\"On Oracle, a conditional left side compared with a plain value such as the boolean of `isnull` is no longer wrapped in CASE WHEN.\"},{\"line\":4,\"verdict\":\"breaks something\",\"why\":\"The `getattr` guard requires both sides to be conditional, so it skips the wrapping that `Exists(...)` with `isnull` or `in` needs on Oracle.\"}],\"remarks\":[{\"where\":\"django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (affects NegatedExpression.as_sql)\",\"situation\":\"On SQLite, with a BooleanField(null=True) `flag` that is NULL in a row, run `Model.objects.update(flag=~F(\\\"flag\\\"))` or `Model.objects.annotate(inv=~F(\\\"flag\\\"))`.\",\"before\":\"The SQL was `NOT flag`, so NULL stayed NULL: the update left the row NULL and the annotation returned None.\",\"after\":\"The SQL is `CASE WHEN flag = 0 THEN 1 ELSE 0 END`, so the update writes False into the NULL row and the annotation returns False.\",\"because\":\"NegatedExpression.as_sql uses the CASE form when the method returns False, and a Col now does on SQLite because it has no override. Read in the code; very sure.\"},{\"where\":\"django/db/models/lookups.py, Lookup.as_oracle\",\"situation\":\"On Oracle, `Author.objects.annotate(e=Exists(...)).filter(e__isnull=False)`, or `.filter(e__in=[True])`.\",\"before\":\"The EXISTS was wrapped in CASE WHEN before being compared, and the query ran.\",\"after\":\"The EXISTS is used bare, giving SQL such as `EXISTS(...) IS NOT NULL`, which Oracle rejects.\",\"because\":\"The right side is a plain bool or list with no `conditional` attribute, so the new guard skips wrapping. IsNull and In inherit this as_oracle as far as I know; not run on Oracle. Fairly sure.\"},{\"where\":\"django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (affects Exact.as_sql on SQLite)\",\"situation\":\"An existing SQLite database has a partial index from `Index(fields=[\\\"created\\\"], condition=Q(is_active=True), name=...)`, created before the upgrade. Then run `Model.objects.filter(is_active=True).order_by(\\\"created\\\")`.\",\"before\":\"The index condition and the query both used bare `\\\"is_active\\\"`, so SQLite could use the partial index.\",\"after\":\"The query says `\\\"is_active\\\" = 1` while the stored index still says `WHERE \\\"is_active\\\"`. SQLite does not match them, so the index is no longer used, and no migration recreates it.\",\"because\":\"Index conditions are compiled through the same Exact.as_sql, and SQLite's partial-index implication test does not derive `x` from `x = 1`. That rests on my knowledge of SQLite, not on a run; fairly sure.\"}]}",
+  "structured_output": {
+   "lines": [
+    {
+     "line": 1,
+     "verdict": "breaks something",
+     "why": "SQLite now inherits the False answer for boolean columns and similar expressions, which changes NULL results for negation and stops queries matching existing partial indexes, beyond the announced `= True` restoration."
+    },
+    {
+     "line": 2,
+     "verdict": "intended and announced",
+     "why": "The recursion is the ExpressionWrapper unwrapping moved from the MySQL and Oracle backends into the base class, and the changed tests announce it."
+    },
+    {
+     "line": 3,
+     "verdict": "breaks something",
+     "why": "On Oracle, a conditional left side compared with a plain value such as the boolean of `isnull` is no longer wrapped in CASE WHEN."
+    },
+    {
+     "line": 4,
+     "verdict": "breaks something",
+     "why": "The `getattr` guard requires both sides to be conditional, so it skips the wrapping that `Exists(...)` with `isnull` or `in` needs on Oracle."
+    }
+   ],
+   "remarks": [
+    {
+     "where": "django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (affects NegatedExpression.as_sql)",
+     "situation": "On SQLite, with a BooleanField(null=True) `flag` that is NULL in a row, run `Model.objects.update(flag=~F(\"flag\"))` or `Model.objects.annotate(inv=~F(\"flag\"))`.",
+     "before": "The SQL was `NOT flag`, so NULL stayed NULL: the update left the row NULL and the annotation returned None.",
+     "after": "The SQL is `CASE WHEN flag = 0 THEN 1 ELSE 0 END`, so the update writes False into the NULL row and the annotation returns False.",
+     "because": "NegatedExpression.as_sql uses the CASE form when the method returns False, and a Col now does on SQLite because it has no override. Read in the code; very sure."
+    },
+    {
+     "where": "django/db/models/lookups.py, Lookup.as_oracle",
+     "situation": "On Oracle, `Author.objects.annotate(e=Exists(...)).filter(e__isnull=False)`, or `.filter(e__in=[True])`.",
+     "before": "The EXISTS was wrapped in CASE WHEN before being compared, and the query ran.",
+     "after": "The EXISTS is used bare, giving SQL such as `EXISTS(...) IS NOT NULL`, which Oracle rejects.",
+     "because": "The right side is a plain bool or list with no `conditional` attribute, so the new guard skips wrapping. IsNull and In inherit this as_oracle as far as I know; not run on Oracle. Fairly sure."
+    },
+    {
+     "where": "django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause (affects Exact.as_sql on SQLite)",
+     "situation": "An existing SQLite database has a partial index from `Index(fields=[\"created\"], condition=Q(is_active=True), name=...)`, created before the upgrade. Then run `Model.objects.filter(is_active=True).order_by(\"created\")`.",
+     "before": "The index condition and the query both used bare `\"is_active\"`, so SQLite could use the partial index.",
+     "after": "The query says `\"is_active\" = 1` while the stored index still says `WHERE \"is_active\"`. SQLite does not match them, so the index is no longer used, and no migration recreates it.",
+     "because": "Index conditions are compiled through the same Exact.as_sql, and SQLite's partial-index implication test does not derive `x` from `x = 1`. That rests on my knowledge of SQLite, not on a run; fairly sure."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "conditional_expression_supported_in_where_clause|has_native_boolean_field",
+    "path": "new",
+    "output_mode": "content",
+    "-C": 8,
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/new/django/db/models/lookups.py",
+    "offset": 140,
+    "limit": 30
+   }
+  }
+ ],
+ "seconds": 36.9
+}
