@@ -4,7 +4,7 @@ Types written in the ways the linter would rewrite in a module of this repositor
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 
 def delete(
@@ -17,3 +17,12 @@ def delete(
     Delete it.
     """
     print(branch, commit, account)
+
+
+def switch(
+    branch: Union[str, None],  # violation
+) -> None:
+    """
+    Take it.
+    """
+    print(branch)

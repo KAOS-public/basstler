@@ -1397,7 +1397,7 @@ class PrimitiveForConceptSnippet(PathEnumeration):
     Plain text whose name promises an object.
     """
 
-    REPORTED_AS_WRITTEN = DIRECTORY / "quoted.txt"
+    REPORTED_AS_WRITTEN = DIRECTORY / "quoted.py.txt"
     """
     Such text with its type written as the linter would not leave it here.
     """
@@ -1410,6 +1410,11 @@ class PrimitiveForConceptSnippet(PathEnumeration):
     UNIMPORTABLE = DIRECTORY / "unimportable.py"
     """
     Values of a module whose base classes cannot be looked up.
+    """
+
+    LOOKALIKE = DIRECTORY / "lookalike.py"
+    """
+    A class that shares its name and its module's name with a listed one.
     """
 
     CONCEPTS = DIRECTORY / "concepts.json"

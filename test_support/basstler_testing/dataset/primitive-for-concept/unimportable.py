@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import override
 
-from nowhere import Missing
+from nowhere import Missing, Repository
 
 
 class Reader(Missing):
@@ -41,3 +41,10 @@ def delete(branch: str) -> None:  # violation
     Has no class at all.
     """
     print(branch)
+
+
+def show(repository: str) -> None:  # violation
+    """
+    Another module's class of the same name.
+    """
+    print(Repository(repository))

@@ -863,8 +863,8 @@ class TypeHintsRules(Section):
     NO_PLAIN_TEXT_FOR_LISTED_CONCEPTS = (
         "In a project that lists the classes of its concepts in "
         f"`{CodeRulesProjectLocation.CONCEPTS.name}` at its repository's root, no "
-        "field, parameter or property outside the tests that is named after one is a "
-        "`str`",
+        "field, parameter or property outside the tests whose name is exactly one of "
+        "them is a `str`",
         (),
         PrimitiveForConceptChecker(),
     )

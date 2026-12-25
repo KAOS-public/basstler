@@ -8,6 +8,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TypedDict
 
+from pydantic import ConfigDict
+from pydantic.alias_generators import to_camel
+
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
@@ -44,6 +47,31 @@ class Payload(ValidatedJSONModel):
     """
     The key is the field's name.
     """
+
+
+def follow(branch: str, repository: Repository) -> None:
+    """
+    The text is what an object of the generic class is made from.
+    """
+    print(Branch[Repository](repository=repository, name=branch))
+
+
+class CamelPayload(ValidatedJSONModel, config=ConfigDict(alias_generator=to_camel)):
+    """
+    A field whose generated key is its name.
+    """
+
+    branch: str
+    """
+    The key.
+    """
+
+
+def resolve_stripped(commit: str) -> None:
+    """
+    The text, tidied, is what the object is made from.
+    """
+    print(GitCommit(object_hash=commit.strip()))
 
 
 class Row(TypedDict):

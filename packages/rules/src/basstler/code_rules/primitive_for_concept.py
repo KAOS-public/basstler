@@ -1,24 +1,32 @@
 """
-Finds values that are plain text though their project has a class for what their name
-says.
+Finds values that are plain text though they are named after a concept their project has
+a class for.
 """
 
 from __future__ import annotations
 
 import inspect
 import json
+import sys
 import typing
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import override
 
 import libcst
 from libcst import matchers
 from libcst.helpers import get_full_name_for_node
-from libcst.metadata import ParentNodeProvider
+from libcst.metadata import (
+    ParentNodeProvider,
+    QualifiedName,
+    QualifiedNameProvider,
+    QualifiedNameSource,
+)
 from pydantic import ConfigDict
 
+from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.docstring_presence import ImportedModule
@@ -57,16 +65,41 @@ class ConceptClass:
         """
         return self.import_path.rpartition(".")[2]
 
+    def is_defined_in(self, *, path: Path) -> bool:
+        """
+        :param path: A Python file.
+        :return: Whether it is the file of the class's module.
+        """
+        module_file = path.resolve().with_suffix("")
+        if module_file.name == "__init__":
+            module_file = module_file.parent
+        return module_file.as_posix().endswith(f"/{self.module_name.replace('.', '/')}")
+
     def is_among(self, *, classes: Iterable[type]) -> bool:
         """
-        :param classes: Imported classes, whose modules may be named from a directory
-            inside their package.
+        :param classes: Imported classes.
         :return: Whether the class is one of them.
         """
-        return any(
-            f".{self.import_path}".endswith(f".{each.__module__}.{each.__qualname__}")
-            for each in classes
-        )
+        for each in classes:
+            module = sys.modules.get(each.__module__)
+            file = None if module is None else vars(module).get("__file__")
+            if each.__qualname__ == self.class_name and file is not None:
+                if self.is_defined_in(path=Path(file)):
+                    return True
+        return False
+
+    def is_referred_to_by(self, *, name: QualifiedName, path: Path) -> bool:
+        """
+        :param name: What a name in a file refers to.
+        :param path: The file.
+        :return: Whether that is the class, imported by its full or a relative module
+            name, or defined in the file.
+        """
+        if name.source is QualifiedNameSource.LOCAL:
+            return name.name == self.class_name and self.is_defined_in(path=path)
+        if name.name.startswith("."):
+            return self.import_path.endswith(f".{name.name.lstrip('.')}")
+        return name.name == self.import_path
 
 
 class ConceptList(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
@@ -89,6 +122,18 @@ class ConceptList(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
 
 
 # %% an annotated value
+
+PROPERTY_DECORATORS = frozenset(
+    each.__name__ for each in (property, cached_property, classproperty)
+)
+"""
+The names of the decorators that make a method the value of a property.
+"""
+
+TYPE_WRAPPERS = ("Optional", "Annotated", "Final", "InitVar")
+"""
+The generic types whose first argument is the type of the value itself.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -170,6 +215,14 @@ class AnnotatedValue:
                 )
                 if value.enclosing_class and isinstance(node.target, libcst.Name):
                     yield value
+                elif matchers.matches(
+                    node.target, matchers.Attribute(value=matchers.Name("self"))
+                ):
+                    yield cls(
+                        name=node.target.attr,
+                        annotation=node.annotation.annotation,
+                        definitions=around(node)[:-1],
+                    )
             if not isinstance(node, libcst.FunctionDef):
                 continue
             for parameter in matchers.findall(node.params, matchers.Param()):
@@ -181,7 +234,8 @@ class AnnotatedValue:
                         function=node,
                     )
             is_property = any(
-                matchers.matches(each.decorator, matchers.Name(property.__name__))
+                (get_full_name_for_node(each.decorator) or "").rpartition(".")[2]
+                in PROPERTY_DECORATORS
                 for each in node.decorators
             )
             if is_property and node.returns is not None:
@@ -218,8 +272,16 @@ class AnnotatedValue:
             )
         if isinstance(expression, libcst.Subscript):
             wrapper = (get_full_name_for_node(expression.value) or "").rpartition(".")
-            return wrapper[2] in ("Optional", "Annotated") and cls.is_text_type(
-                expression=expression.slice[0].slice.value
+            arguments = [element.slice.value for element in expression.slice]
+            if wrapper[2] == "Union":
+                texts = [
+                    argument
+                    for argument in arguments
+                    if not matchers.matches(argument, matchers.Name("None"))
+                ]
+                return all(cls.is_text_type(expression=each) for each in texts)
+            return wrapper[2] in TYPE_WRAPPERS and cls.is_text_type(
+                expression=arguments[0]
             )
         return matchers.matches(expression, matchers.Name(str.__name__))
 
@@ -253,10 +315,13 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
             if name not in concepts or not value.is_plain_text:
                 continue
             concept = ConceptClass(import_path=concepts[name])
-            if self.is_dictated_elsewhere(
+            if self.is_declared_elsewhere(
                 value=value, imported=imported
             ) or self.is_made_into_the_class(
-                value=value, concept=concept, imported=imported
+                value=value,
+                concept=concept,
+                module=module,
+                imported=imported,
             ):
                 continue
             line = module.positions[value.name].start.line
@@ -269,7 +334,7 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
                 "or name which text it holds, as `branch_name` does",
             )
 
-    def is_dictated_elsewhere(
+    def is_declared_elsewhere(
         self, *, value: AnnotatedValue, imported: ImportedModule
     ) -> bool:
         """
@@ -277,7 +342,7 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
         :param imported: The module as Python imports it.
         :return: Whether the value's name and type are not the module's to choose: an
             override, a member a base class declares or a payload's key; also true
-            where the class has bases and cannot be looked up.
+            where the class has bases and cannot be imported.
         """
         if value.function is not None and any(
             (get_full_name_for_node(each.decorator) or "").endswith(override.__name__)
@@ -301,8 +366,11 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
                 for method in methods
             )
         return self.is_payload_key(value=value, definition=definition) or any(
-            value.name.value in vars(base)
-            or value.name.value in inspect.get_annotations(base)
+            value.name.value in inspect.get_annotations(base)
+            or (
+                value.name.value in vars(base)
+                and not inspect.isroutine(vars(base)[value.name.value])
+            )
             for base in bases
         )
 
@@ -312,22 +380,29 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
         :param value: A field or property of a class.
         :param definition: The class.
         :return: Whether it is a key of a typed dictionary, or a field of a pydantic
-            model spelled as the key it reads, having no alias.
+            model spelled as the key it reads.
         """
         if typing.is_typeddict(definition):
             return True
         declared = vars(definition).get("__pydantic_fields__", {})
         payload_field = declared.get(value.name.value)
-        return payload_field is not None and payload_field.validation_alias is None
+        return payload_field is not None and payload_field.validation_alias in (
+            None,
+            value.name.value,
+        )
 
     @staticmethod
     def is_made_into_the_class(
-        *, value: AnnotatedValue, concept: ConceptClass, imported: ImportedModule
+        *,
+        value: AnnotatedValue,
+        concept: ConceptClass,
+        module: PositionedModule,
+        imported: ImportedModule,
     ) -> bool:
         """
         :return: Whether the text is what an object of the concept's class is made
-            from: a value of that class or a subclass, or a parameter its function
-            hands to the class.
+            from: it belongs to that class or a subclass, or is a parameter handed to
+            the constructor, or to a method of the class by a function returning one.
         """
         if value.enclosing_class is not None:
             definition = imported.class_named(scope=value.class_names)
@@ -335,9 +410,25 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
                 return True
         if not value.is_parameter:
             return False
-        handed_over = matchers.Arg(value=matchers.Name(value.name.value))
+        refers = matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider,
+            lambda names: any(
+                concept.is_referred_to_by(name=name, path=imported.path)
+                for name in names
+            ),
+        )
+        the_class = matchers.OneOf(
+            matchers.Name(metadata=refers), matchers.Attribute(metadata=refers)
+        )
+        making = matchers.Call(func=the_class | matchers.Subscript(value=the_class))
+        returns = value.function.returns
+        if returns is not None and matchers.findall(
+            returns, the_class, metadata_resolver=module.metadata
+        ):
+            making |= matchers.Call(func=matchers.Attribute(value=the_class))
+        parameter = matchers.Name(value.name.value)
         return any(
-            concept.class_name in (get_full_name_for_node(call.func) or "").split(".")
-            and any(matchers.matches(argument, handed_over) for argument in call.args)
+            matchers.matches(call, making, metadata_resolver=module.metadata)
             for call in matchers.findall(value.function.body, matchers.Call())
+            if any(matchers.findall(argument, parameter) for argument in call.args)
         )

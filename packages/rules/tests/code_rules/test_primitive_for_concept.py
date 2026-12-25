@@ -68,8 +68,26 @@ def test_the_marked_values_alone_are_reported(repository_root: Path, path: Path)
     """
     file = listing_project_file(
         root=repository_root,
-        path=Path(path.name).with_suffix(".py"),
+        path=Path(path.name.removesuffix(".txt")),
         content=path,
+        listed=PrimitiveForConceptSnippet.CONCEPTS,
+    )
+    snippet = MarkedSnippet(path=file)
+    assert snippet.reported_code(checker=PrimitiveForConceptChecker()) == (
+        snippet.marked_code
+    )
+
+
+def test_a_class_of_the_same_name_elsewhere_is_not_the_listed_one(
+    repository_root: Path,
+):
+    """
+    Both the class and its module are named as the listed ones.
+    """
+    file = listing_project_file(
+        root=repository_root,
+        path=Path("tree/branch.py"),
+        content=PrimitiveForConceptSnippet.LOOKALIKE,
         listed=PrimitiveForConceptSnippet.CONCEPTS,
     )
     snippet = MarkedSnippet(path=file)
