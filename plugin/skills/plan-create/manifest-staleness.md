@@ -20,13 +20,12 @@
 ```
 
 - `--append-notes` adds to the recorded note; never read a note back to rewrite it.
-- Separate paragraphs in a notes file with blank lines; the report's `note_paragraphs`
+- An empty `--blockers` file clears them.
+- Separate a notes file's paragraphs with blank lines; the report's `note_paragraphs`
   is the count written.
-- `check` compares the manifest against local git and exits `manifest_is_stale` on a
-  contradiction.
+- `check` exits `manifest_is_stale` where local git contradicts the manifest.
 - A standing rule for every later item goes through `record --roadmap-entry`.
-- Create the pull request yourself and pass `--pull-request-number`, so it is
-  attributed to you.
+- Create the pull request yourself and pass `--pull-request-number`, so it is yours.
 
 ## Automation holding a branch
 
