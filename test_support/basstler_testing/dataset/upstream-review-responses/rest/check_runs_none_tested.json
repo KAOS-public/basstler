@@ -1,0 +1,19 @@
+[
+  {
+    "total_count": 2,
+    "check_runs": [
+      {
+        "name": "test (krrood)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "details_url": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
+      },
+      {
+        "name": "test (robokudo)",
+        "status": "completed",
+        "conclusion": "neutral",
+        "details_url": "https://github.com/example-upstream/example-repo/actions/runs/1/job/22"
+      }
+    ]
+  }
+]

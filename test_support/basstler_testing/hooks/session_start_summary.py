@@ -48,6 +48,11 @@ class SummaryLine(StrEnum):
     Whether every module and skill the personal notes name is still shipped.
     """
 
+    LOCAL_SETTINGS = "local settings"
+    """
+    Whether the personal settings were copied into the clone.
+    """
+
     UNSAVED_EDITS = "unsaved edits"
     """
     Where a copy of a CLAUDE.local.md that may hold unsaved edits is.
@@ -224,25 +229,9 @@ class SummaryMessage(StrEnum):
     Some items of the branch's plan carry none, named for the session to set.
     """
 
-    CITED_NAMES_CURRENT = "cited_names_line_current"
-    """
-    Every module and skill the notes name is shipped.
-    """
-
-    CITED_NAMES_STALE = "cited_names_line_stale"
-    """
-    The heading above the indented rows naming each name the notes cite that is no
-    longer shipped.
-    """
-
     CITED_NAMES_NOT_CHECKED = "cited_names_line_not_checked"
     """
     The module reading the notes did not run.
-    """
-
-    NO_NOTES_TO_CITE_NAMES = "cited_names_line_no_notes"
-    """
-    There are no personal notes to read names from.
     """
 
     NOTES_NOT_REACHED = "notes_line_not_reached"

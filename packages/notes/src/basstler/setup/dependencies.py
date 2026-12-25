@@ -480,7 +480,7 @@ class WorkspaceDeclaration(RequirementSource):
                 DependencyDeclaration(path=path)
                 for path in sorted(
                     (self.root / WorkspaceLocation.PACKAGES).glob(
-                        f"*/{WorkspaceLocation.METADATA}"
+                        f"*/{WorkspaceLocation.METADATA.as_posix()}"
                     )
                 )
             )

@@ -11,6 +11,7 @@ import pytest
 
 from basstler.plan.structure import Plan
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
+from basstler.plan_site.exceptions import MalformedHubEntryError
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import RepositorySummary, SiteSummary
 from basstler.plan_site.publication_scope import (
@@ -111,6 +112,30 @@ VISIBILITY_UNKNOWN = PublicRepositoriesOnly(
 """
 The public build's scope, over GitHub refusing to describe the private repository.
 """
+
+
+# %% a listed entry that names no repository
+
+
+def test_an_entry_that_names_no_repository_ends_the_build(
+    remotes: Path, tmp_path: Path
+):
+    """
+    A site without that repository's plans would look complete.
+    """
+    site = HubSite(
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
+        pull_request_source=RecordedPullRequestSource(),
+        hub=PlanHub(
+            registry=str(SiteRepository.NOTES.value),
+            repositories=[str(SiteRepository.NOTES.value), "oops"],
+        ),
+        publication_scope=PUBLIC_ONLY,
+        remote_root=str(remotes),
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        site.build(output=tmp_path / "site")
 
 
 # %% the public build

@@ -357,7 +357,7 @@ def test_live_pull_requests_leave_out_a_number_the_repository_does_not_have(
         references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.pull_requests_by_repository == {
-        str(PLAN_REPOSITORY): {
+        PLAN_REPOSITORY: {
             str(reference.number): pull_request_source.records[reference]
             for reference in (MERGED_PULL_REQUEST, OPEN_PULL_REQUEST)
         }

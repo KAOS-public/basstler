@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 
 from basstler.locations import ProjectLocation
 from basstler.playbook.core_contribution import CoreContribution
@@ -71,6 +71,29 @@ def test_a_file_that_is_not_python_is_named_in_the_error(tmp_path):
         source.syntax_tree()
 
     assert error.value.filename == source.path.as_posix()
+
+
+def test_a_string_is_read_as_python_evaluates_it():
+    """
+    Its parts are joined and its escapes resolved; an f-string gives the text around its
+    fields, and bytes are no text.
+    """
+    source = PythonSourceFile(path=DatasetLocation.STRINGS_WRITTEN_IN_PARTS)
+
+    assert sorted(source.evaluated_strings()) == sorted(
+        [
+            "\nStrings.\n",
+            "name",
+            "plain",
+            "split",
+            "escaped",
+            "continued",
+            "formatted ",
+            ">",
+            "width",
+            " text",
+        ]
+    )
 
 
 # %% the module a file holds

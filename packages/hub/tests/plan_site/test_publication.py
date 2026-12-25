@@ -62,6 +62,7 @@ from basstler.github.repository import (
     Repository,
 )
 from basstler.github.repository_access import PullRequestListState
+from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.token_form import CreateToken, StoreToken, TokenStep
 from basstler.github.run_listing import ListedRun, RunListing
@@ -83,6 +84,7 @@ from basstler.plan_site import (
 )
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     PublicationPushRefusedError,
     PushRefusal,
     SiteRepositoryUnreachableError,
@@ -1199,6 +1201,30 @@ def test_a_site_workflow_that_could_not_be_read_keeps_its_registry(published):
         interrupted.publish()
 
     assert site_branch.read_latest(path=SiteWorkflow.location) == before
+
+
+def test_an_entry_that_names_no_repository_ends_publishing_with_nothing_written(
+    published,
+):
+    """
+    Which repositories the build must read is not known until the entry is corrected.
+    """
+    hub = published.hub_on(repository=published.notes_repository)
+    with_an_entry_to_correct = replace(hub, repositories=[*hub.repositories, "oops"])
+    notes_branch_of(published.checkout).write(
+        files={
+            SiteProjectLocation.PLAN_HUB.as_posix(): with_an_entry_to_correct.to_text()
+        },
+        message="List a repository by hand",
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        published.publication(runs=published.runs_none()).publish()
+
+    assert (
+        published.hub_on(repository=published.notes_repository)
+        == with_an_entry_to_correct
+    )
 
 
 # %% the dispatch workflow
@@ -2476,6 +2502,22 @@ def test_a_fine_grained_token_is_asked_for_without_the_classic_token_warning():
     assert PrivateRepositoryAccess.classic_token_warning not in access.pending.warning
 
 
+def test_one_owner_spelled_in_two_letter_cases_needs_only_a_fine_grained_token():
+    """
+    GitHub ignores the letter case of an owner, so one read-only token reads both.
+    """
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+    access = PrivateRepositoryAccess(
+        site=site,
+        private_repositories=(
+            Repository(owner="an-owner", name="notes"),
+            Repository(owner="An-Owner", name="work"),
+        ),
+    )
+
+    assert access.pending.browser_steps[0] == f"Open {NewTokenPage.FINE_GRAINED.url}."
+
+
 def test_the_read_access_step_warns_that_the_public_site_shows_those_repositories():
     """
     The token lets the build put what it reads from the private repositories on a
@@ -2566,6 +2608,89 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
     )
 
     assert published.publication(runs=runs).publish().complete
+
+
+def runs_with_token(
+    published: Publishing, *, notes_listing: DatasetLocation, token: DatasetLocation
+) -> PullRequestOpeningClient:
+    """
+    :param published: The published repositories.
+    :param notes_listing: The recorded dispatch runs.
+    :param token: The recorded metadata of the token starting the build.
+    :return: A client answering with them, and with a site run going on after a success.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING, notes_listing=notes_listing
+    )
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    runs.responses[token_path] = json.loads(TextFile(path=token).read())
+    return runs
+
+
+def test_a_run_that_has_not_ended_leaves_nothing_to_the_user(published):
+    """
+    A run still running after a succeeded one asks for no token and no Pages setting.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == []
+
+
+@pytest.mark.parametrize(
+    ("notes_listing", "token"),
+    [
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+    ],
+    ids=["cancelled since", "token replaced since", "token replaced since a failure"],
+)
+def test_a_result_that_no_longer_tells_leaves_the_run_to_wait_for(
+    published, notes_listing, token
+):
+    """
+    With a run cancelled or a token stored since the last result, publishing waits for
+    the queued run, neither complete nor asking for the token.
+    """
+    runs = runs_with_token(published, notes_listing=notes_listing, token=token)
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == [UserStep.WAIT_FOR_RUN]
+
+
+def test_a_first_run_that_has_not_ended_is_waited_for(published):
+    """
+    While the only dispatch run is still running, no token is asked for again.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    [waiting] = published.publication(runs=runs).publish().pending
+
+    assert waiting.step is UserStep.WAIT_FOR_RUN
+    assert waiting.line == (
+        f"gh run watch {waiting.latest_run.identifier} --repo "
+        f"{published.notes_repository.full_name}"
+    )
 
 
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
@@ -2925,6 +3050,25 @@ def test_a_rendered_step_shows_its_warning_right_under_its_heading():
     assert pending.render().splitlines()[1] == f"    Warning: {pending.warning}"
 
 
+def test_a_rendered_step_tells_the_failed_run_from_a_newer_one(published):
+    """
+    A failed run that a run still going on followed is not called the latest.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+    pending = pending_step(
+        published.publication(runs=runs).publish(), UserStep.STORE_TOKEN
+    )
+
+    assert pending.render().splitlines()[1] == (
+        f"  Latest run with a result, {CheckOutcome.FAILURE}: "
+        f"{pending.latest_run.web_url}; {pending.newer_run.web_url} has not ended"
+    )
+
+
 def test_a_rendered_step_links_the_latest_run_that_made_it_necessary(published):
     """
     The rendered step links the page of the run that made it necessary.
@@ -3146,10 +3290,55 @@ def test_the_shared_token_is_stored_as_both_secrets(published):
     )
 
 
+def test_a_refused_step_of_marking_files_viewed_ends_with_the_incomplete_exit_status(
+    published,
+):
+    """
+    A step GitHub refused is not in place, though it leaves the user no step to take.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+    )
+    repository = published.notes_repository
+    secret_path = ReviewTriageSecret.VIEWER_TOKEN.path_on(repository=repository)
+    client = UnsetUpClient(
+        responses={
+            **runs.responses,
+            repository.actions_permissions_path: {"enabled": True},
+            secret_path: {"name": ReviewTriageSecret.VIEWER_TOKEN},
+        },
+        refusals=runs.refusals,
+    )
+    publication = replace(published.publication(runs=client), mark_viewed_on=repository)
+
+    assert publication.run() == 1
+
+
 def test_marking_files_viewed_is_reported_after_the_plan_site(published):
     """Marking files viewed is reported after the plan site."""
     report = published_marking_viewed(published)
     assert report.render().endswith(report.mark_viewed_report)
+
+
+def test_an_entry_that_names_no_repository_ends_marking_files_viewed(published):
+    """
+    The token the build shares has to be stored in every listed repository.
+    """
+    publication = replace(
+        published.publication(runs=published.runs_none()),
+        mark_viewed_on=published.notes_repository,
+    )
+    notes_details = RepositoryDetailsRead(repository=published.notes_repository).parse(
+        body=json.loads(TextFile(path=DatasetLocation.REPOSITORY_PRIVATE).read())
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        publication.set_up_mark_viewed(
+            notes_details=notes_details,
+            hub=PlanHub(registry=None, repositories=["oops"]),
+            report=PublicationReport(site_url=published.site.site_url),
+        )
 
 
 # %% recommending the local site

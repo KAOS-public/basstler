@@ -55,7 +55,7 @@ class SiteTemplate(PathEnumeration):
     )
     """
     The hub's view of the ranking of what to work on next: the day's tasks, the ranked
-    list by kind and the work waiting on someone else.
+    list by kind, the items held by a blocker and the work waiting on someone else.
     """
 
     RANKING_SCRIPT = INSTALLED_PACKAGE.shipped(

@@ -20,6 +20,7 @@ from basstler.github.pull_request_source import (
 )
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.text_file import TextFile
 
 # %% recorded pull requests
 
@@ -45,9 +46,9 @@ class RecordingPullRequestSource(PullRequestSource):
                 reason="no recording",
             )
         recorded = PullRequestRecord.parse_by_repository(
-            raw_pull_request_data=json.loads(self.recording.read_text())
+            raw_pull_request_data=json.loads(TextFile(path=self.recording).read())
         )
-        return recorded.get(str(reference.repository), {}).get(str(reference.number))
+        return recorded.get(reference.repository, {}).get(str(reference.number))
 
     def issue_url(self, repository: Repository, number: int) -> str | None:
         return None
