@@ -155,6 +155,21 @@ class PageScript(Enum):
     Open every folded part.
     """
 
+    KEPT_TEXT = TEST_FILES / "kept_unsent_text.js"
+    """
+    Tell what the browser keeps of the unsaved text.
+    """
+
+    KEEP_TEXT = TEST_FILES / "keep_unsent_text.js"
+    """
+    Let the browser keep the given unsaved text.
+    """
+
+    SCROLL_TO_HEIGHT = TEST_FILES / "scroll_middle_to_height.js"
+    """
+    Scroll until an element's middle is at the given height of the screen.
+    """
+
     FILLED_STEPS = TEST_FILES / "filled_steps_of_each_help.js"
     """
     Count the filled steps of each scale.
@@ -195,6 +210,23 @@ A pause between two looks at the database, in which the page's script can run.
 
 
 # %% the reader's devices
+
+
+@dataclass(frozen=True, kw_only=True)
+class Spot:
+    """
+    A place on the screen a finger aims at.
+    """
+
+    left: float
+    """
+    The distance from the screen's left edge, in pixels.
+    """
+
+    top: float
+    """
+    The distance from the screen's upper edge, in pixels.
+    """
 
 
 @dataclass(kw_only=True)
@@ -329,6 +361,20 @@ class TrialPage:
         """
         return self.page.get_by_label(label, exact=True).first
 
+    def spot_of(self, *, control: Locator) -> Spot:
+        """
+        :return: Where on the screen the middle of *control* is now.
+        """
+        box = control.bounding_box()
+        assert box
+        return Spot(left=box["x"] + box["width"] / 2, top=box["y"] + box["height"] / 2)
+
+    def tap_spot(self, *, spot: Spot) -> None:
+        """
+        Tap a place on the screen, whatever is there by now.
+        """
+        self.page.mouse.click(spot.left, spot.top)
+
     def titles(self) -> Locator:
         """
         :return: The titles of the list's entries.
@@ -378,6 +424,7 @@ class Device:
         expose = self.context.expose_function
         expose("readFakeCollection", lambda name: self.database.read(name))
         expose("readFakeDocument", lambda path: self.database.read_document(path))
+        expose("leaseFakeDocument", lambda *lease: self.database.lease(*lease))
         expose("startFakeWrite", lambda path: self.database.start_write(path))
         expose("areFakeWritesHeld", lambda: self.database.holds_writes)
         expose("finishFakeWrite", lambda *write: self.database.finish_write(*write))

@@ -168,6 +168,23 @@ The identifier of the document describing the day's list.
 # %% the database
 
 
+@dataclass(frozen=True)
+class Lease:
+    """
+    A document one page keeps for itself for a while.
+    """
+
+    holder: str
+    """
+    The name the page gave itself.
+    """
+
+    expires_at: datetime
+    """
+    When any page may have the document again.
+    """
+
+
 @dataclass
 class FakeDatabase:
     """
@@ -227,6 +244,16 @@ class FakeDatabase:
     write_count: int = 0
     """
     How many writes the page has tried.
+    """
+
+    documents_read: list[str] = field(default_factory=list)
+    """
+    The collection and identifier of every document read on its own, in turn.
+    """
+
+    leases: dict[str, Lease] = field(default_factory=dict)
+    """
+    The last lease of each document, by the document's collection and identifier.
     """
 
     writes_under_way: Counter[str] = field(default_factory=Counter)
@@ -316,6 +343,7 @@ class FakeDatabase:
         :param path: The document's collection and identifier.
         :return: What reading the one document answers.
         """
+        self.documents_read.append(path)
         collection, identifier = path.split("/")
         cached = self.cached_collections.get(collection)
         documents = self.documents(collection=collection) if cached is None else cached
@@ -324,6 +352,28 @@ class FakeDatabase:
             "isFromCache": cached is not None,
             "refusal": Refusal.UNAVAILABLE if self.is_out_of_reach else None,
         }
+
+    def lease(self, path: str, holder: str, milliseconds: int) -> Document:
+        """
+        Lend a document, which leaves an empty one where there was none.
+
+        :param path: The document's collection and identifier.
+        :param holder: The name the page gave itself.
+        :param milliseconds: How long the page wants the document.
+        :return: Whether the page has it now, or the code it is refused with.
+        """
+        refusal = Refusal.UNAVAILABLE if self.is_out_of_reach else self.write_refusal
+        now = datetime.now(tz=UTC)
+        earlier = self.leases.get(path)
+        is_busy = earlier and earlier.holder != holder and earlier.expires_at > now
+        if refusal or is_busy:
+            return {"isAcquired": False, "refusal": refusal}
+        collection, identifier = path.split("/")
+        self.documents(collection=collection).setdefault(identifier, {})
+        self.leases[path] = Lease(
+            holder=holder, expires_at=now + timedelta(milliseconds=milliseconds)
+        )
+        return {"isAcquired": True, "refusal": None}
 
     def start_write(self, path: str) -> None:
         """

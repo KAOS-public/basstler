@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from .fake_database import Collection
+from .fake_database import Collection, Refusal
 from .trial_page import ButtonName, Device, PageScript, TrialPage
 
 TYPING_PAUSE_MILLISECONDS = 1_000
@@ -22,6 +22,11 @@ A pause after which the page saves what was typed.
 DOING_LABEL = "What were you doing? (optional)"
 """
 The label of a field behind "Add more".
+"""
+
+NOTE_LABEL = "Note (optional)"
+"""
+The label of the text about an entry's place.
 """
 
 SAVED = "Saved: "
@@ -354,6 +359,85 @@ def test_an_answer_given_again_after_its_undo_keeps_what_was_said(
             }
         )
     )
+
+
+def test_a_note_never_stored_survives_the_undo_of_its_answer(trial_page: TrialPage):
+    """
+    Nothing arrived in the database, so only the page can give the note back.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    expect(trial_page.unsaved_bar()).to_be_visible()
+    trial_page.tap(name=ButtonName.ADD_MORE)
+    note = trial_page.field(label=NOTE_LABEL)
+    note.fill("after the lamp")
+    note.blur()
+    trial_page.wait_for_writes(count=2)
+    trial_page.wait_out_second_tap()
+    trial_page.database.write_refusal = None
+    trial_page.tap(name=ButtonName.UNDO)
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+
+    trial_page.tap(name=ButtonName.WRONG_PLACE)
+
+    expect(note).to_have_value("after the lamp")
+    trial_page.wait_for_writes(count=3)
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert feedback["detail"] == {"note": "after the lamp"}
+
+
+def test_a_note_typed_while_its_answer_is_undone_elsewhere_is_kept(
+    trial_page: TrialPage,
+):
+    """
+    There is no answer left to save it with, so it waits for the next one.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    trial_page.wait_for_writes(count=1)
+    trial_page.button(name=ButtonName.ADD_MORE).click()
+    trial_page.field(label=NOTE_LABEL).press_sequentially("after the lamp")
+    (answer,) = trial_page.database.documents(collection=Collection.FEEDBACK).values()
+    answer["undone"] = True
+    trial_page.deliver_changes()
+    trial_page.pass_time(milliseconds=TYPING_PAUSE_MILLISECONDS)
+
+    trial_page.tap(name=ButtonName.WRONG_PLACE)
+
+    expect(trial_page.field(label=NOTE_LABEL)).to_be_visible()
+    trial_page.wait_until(
+        condition=lambda: (
+            trial_page.database.only_document(collection=Collection.FEEDBACK)["detail"]
+            == {"note": "after the lamp"}
+        )
+    )
+
+
+def test_a_note_kept_by_the_browser_waits_until_its_answer_is_read(device: Device):
+    """
+    After a crash, leaving the page before the answers arrive does not drop the note.
+    """
+    trial_page = device.new_tab().load()
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    trial_page.wait_for_writes(count=1)
+    trial_page.button(name=ButtonName.ADD_MORE).click()
+    trial_page.field(label=NOTE_LABEL).fill("after the lamp")
+    kept = trial_page.run(script=PageScript.KEPT_TEXT)
+    trial_page.page.close()
+    documents = device.database.documents(collection=Collection.FEEDBACK)
+    for answer in documents.values():
+        answer["detail"] = {}
+    device.database.unreadable_collections = {Collection.FEEDBACK: Refusal.UNAVAILABLE}
+
+    crashed_page = device.new_tab().load()
+    crashed_page.page.evaluate(PageScript.KEEP_TEXT.source, kept)
+    crashed_page.reload()
+    crashed_page.run(script=PageScript.HIDE)
+    device.database.unreadable_collections = {}
+    crashed_page.reload()
+
+    expect(crashed_page.field(label=NOTE_LABEL)).to_have_value("after the lamp")
 
 
 def test_having_done_it_replaces_having_put_it_off(trial_page: TrialPage):

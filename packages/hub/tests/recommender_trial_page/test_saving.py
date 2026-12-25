@@ -397,6 +397,25 @@ def test_two_tabs_keep_each_others_unsent_text_and_answers(device: Device):
 
 
 @pytest.mark.parametrize("is_carried_by_the_viewer", [False, True])
+def test_the_bar_tells_whether_an_unsaved_change_outlives_the_page(
+    device: Device, is_carried_by_the_viewer: bool
+):
+    """
+    A browser that keeps nothing for the page loses the change when the page closes.
+    """
+    if is_carried_by_the_viewer:
+        device.let_viewer_carry_state()
+    trial_page = device.new_tab().load()
+    device.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.button(name=ButtonName.DONE).click()
+
+    kept, lost = "Your text is kept here.", "it is lost if you close this page"
+    expected, other = (lost, kept) if is_carried_by_the_viewer else (kept, lost)
+    expect(trial_page.unsaved_bar()).to_contain_text(expected)
+    expect(trial_page.unsaved_bar()).not_to_contain_text(other)
+
+
+@pytest.mark.parametrize("is_carried_by_the_viewer", [False, True])
 def test_unsent_text_survives_a_reload(device: Device, is_carried_by_the_viewer: bool):
     """
     Typed text and picked answers come back, from the browser or from the viewer.
@@ -486,3 +505,20 @@ def test_a_copy_of_an_earlier_visit_says_so(trial_page: TrialPage):
     trial_page.deliver_changes()
     expect(notice).to_have_count(0)
     expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+
+
+def test_a_connection_lost_after_the_first_answer_is_named(trial_page: TrialPage):
+    """
+    A copy the database has not confirmed may be old, whatever came before it.
+    """
+    trial_page.load()
+    trial_page.pass_time(milliseconds=SILENCE_MILLISECONDS)
+    notice = trial_page.page.get_by_text("No connection. This is the list from 4 March")
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+    expect(notice).to_have_count(0)
+
+    trial_page.database.cached_collections = FakeDatabase.with_samples().collections
+    trial_page.deliver_changes()
+
+    expect(notice).to_be_visible()
+    expect(trial_page.page.locator("#pair-empty")).to_contain_text("No connection.")

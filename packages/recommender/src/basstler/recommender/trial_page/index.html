@@ -267,9 +267,13 @@ footer p { margin: 0; }
 // %% words and fixed values
 
 const COLLECTIONS = ["today", "recommendations", "feedback", "needs", "pairs", "pair_answers", "preferences"];
+// Their documents are named by what they answer, so two devices can create the same one.
+const COLLECTIONS_CREATED_ON_SEVERAL_DEVICES = ["feedback", "pair_answers"];
 const LONGEST_SILENCE_MILLISECONDS = 10_000;
 const FIRST_RETRY_MILLISECONDS = 5_000;
 const NEXT_RETRY_MILLISECONDS = 30_000;
+const CLAIM_MILLISECONDS = 4_000;
+const CLAIMED_ELSEWHERE_PAUSE_MILLISECONDS = 500;
 const LONGEST_WAIT_FOR_KEPT_TEXT_MILLISECONDS = 3_000;
 const STALE_AFTER_HOURS = 36;
 const DOUBLE_TAP_MILLISECONDS = 400;
@@ -399,7 +403,7 @@ const changeTimeOf = (document) => textOf(document?.changedAt ?? document?.at);
 
 /** The database's documents, with the page's own unsaved changes laid over them. */
 class SavedData {
-  /** Tells of the reader's own changes, and apart from them of news the reader did not ask for. */
+  /** Tells of what the reader just changed, and apart from it of all that comes by itself, as the end of a save. */
   constructor(onChange, onNews) {
     Object.assign(this, { onChange, onNews });
     this.rows = Object.fromEntries(COLLECTIONS.map((name) => [name, new Map()]));
@@ -407,6 +411,7 @@ class SavedData {
     this.confirmed = new Set();
     this.broken = new Set();
     this.changes = new Map();
+    this.holder = newId();
     this.isMissing = false;
     this.isLate = false;
   }
@@ -441,19 +446,25 @@ class SavedData {
     };
     try {
       database.collection(name).onSnapshot((snapshot) => {
-        this.rows[name] = new Map(snapshot.docs.map((document) => [document.id, document.data() ?? {}]));
+        // An empty document was only claimed by a device about to write it.
+        const written = snapshot.docs.filter((document) => SavedData.isWritten(document));
+        this.rows[name] = new Map(written.map((document) => [document.id, document.data()]));
         const isConfirmed = !snapshot.metadata?.fromCache;
         this.broken.delete(name);
         if (isConfirmed || snapshot.docs.length) this.answered.add(name);
         if (isConfirmed) {
           this.confirmed.add(name);
           this.forgetSatisfiedChanges(name);
-        }
+        } else this.confirmed.delete(name);
         this.onNews();
       }, fail);
     } catch (error) {
       fail(error);
     }
+  }
+
+  static isWritten(document) {
+    return Object.keys(document.data() ?? {}).length > 0;
   }
 
   isBroken(...names) {
@@ -508,8 +519,8 @@ class SavedData {
     const change = this.changes.get(path) ?? { collection, id, current: null, next: null };
     change.next = SavedData.combined(change.next, operation);
     this.changes.set(path, change);
-    if (change.isSending) this.onChange();
-    else this.send(path, change);
+    if (!change.isSending) this.send(path, change);
+    this.onChange();
   }
 
   async send(path, change) {
@@ -517,9 +528,8 @@ class SavedData {
     clearTimeout(change.nextTry);
     const slow = setTimeout(() => {
       change.isSlow = true;
-      this.onChange();
+      this.onNews();
     }, LONGEST_SILENCE_MILLISECONDS);
-    this.onChange();
     let hasFailed = false;
     while (change.next && !hasFailed) {
       change.current = change.next;
@@ -537,7 +547,7 @@ class SavedData {
     clearTimeout(slow);
     change.isSending = false;
     if (!hasFailed) this.changes.delete(path);
-    this.onChange();
+    this.onNews();
   }
 
   /** Keep a change that failed, and try it again by itself unless that cannot help. */
@@ -556,21 +566,48 @@ class SavedData {
     const database = await this.connection;
     if (!database) throw new Error("there is no database");
     const document = database.doc(path);
-    // After a failure nobody knows what arrived, and a copy may miss what another device stored.
-    if (change.failure || !this.confirmed.has(change.collection)) await this.read(document, change);
-    const operation = SavedData.reconciled(change.collection, change.current, this.rows[change.collection].get(change.id));
+    if (SavedData.needsClaim(change)) await this.claim(document);
+    // Another device may have stored something this page has not heard of, and a lost reply hides what arrived.
+    await this.read(document, change);
+    const stored = this.rows[change.collection].get(change.id);
+    const current = change.failure ? change.current : SavedData.newerThan(stored, change.current);
+    const operation = SavedData.reconciled(change.collection, current, stored);
     if (!operation) return null;
     if (operation.kind === "delete") await document.delete();
     else await document[operation.kind](operation.body);
     return operation;
   }
 
+  static needsClaim({ collection, current: { kind, body } }) {
+    return COLLECTIONS_CREATED_ON_SEVERAL_DEVICES.includes(collection) && kind === "create" && !body.undone;
+  }
+
+  /**
+   * Keep other devices from creating the same document between this one's reading and writing
+   * it. The claim ends by itself; a save goes on without it when the database gives none.
+   */
+  async claim(document) {
+    const isClaimed = async () => (await document.acquire({ holder: this.holder, ttlMs: CLAIM_MILLISECONDS })).acquired;
+    try {
+      while (!(await isClaimed())) await new Promise((resume) => setTimeout(resume, CLAIMED_ELSEWHERE_PAUSE_MILLISECONDS));
+    } catch {
+      // The reading that follows tells whether the database can be reached.
+    }
+  }
+
   /** Learn from the database itself what one document holds. */
   async read(document, { collection, id }) {
     const snapshot = await document.get();
     if (snapshot.metadata?.fromCache) throw new Error("only a copy could be read");
-    if (snapshot.exists) this.rows[collection].set(id, snapshot.data());
+    if (snapshot.exists && SavedData.isWritten(snapshot)) this.rows[collection].set(id, snapshot.data());
     else this.rows[collection].delete(id);
+  }
+
+  /** A change made just now, so newer than what is stored, whatever another device's clock said. */
+  static newerThan(stored, operation) {
+    const madeAt = [operation.madeAt, changeTimeOf(stored)].sort().at(-1);
+    const body = operation.body?.changedAt ? { ...operation.body, changedAt: madeAt } : operation.body;
+    return { ...operation, body, madeAt };
   }
 
   /** The part of a change that a stored document leaves to be made; nothing when it stands. */
@@ -581,8 +618,14 @@ class SavedData {
     if (kind === "set") return operation;
     if (kind === "create" && collection === "pair_answers") return null;
     if (changeTimeOf(stored) > madeAt) return SavedData.missingDetail(body, stored);
-    if (kind === "create") return { kind: stored.undone ? "set" : "update", body };
+    if (kind === "create" && stored.undone) return { kind: "set", body: SavedData.withDetailOf(stored, body) };
+    if (kind === "create") return { kind: "update", body };
     return operation;
+  }
+
+  /** An answer given again, with what was said before its undo. */
+  static withDetailOf(stored, body) {
+    return body.detail ? { ...body, detail: merged(fieldsOf(stored.detail), body.detail) } : body;
   }
 
   /** What an older change can still add to the detail of a newer document. */
@@ -673,6 +716,7 @@ class Unsent {
     this.values = {};
     this.changes = () => [];
     this.storedPaths = new Set();
+    this.isKept = true;
   }
 
   /** Take over what the browser kept and what the viewer carried over, the latter first. */
@@ -707,8 +751,9 @@ class Unsent {
     change(stored);
     try {
       localStorage.setItem(UNSENT_KEY, JSON.stringify(stored));
+      this.isKept = true;
     } catch {
-      // The browser keeps nothing for this page: only a reload loses the text.
+      this.isKept = false;
     }
   }
 
@@ -755,10 +800,7 @@ const saved = new SavedData(() => {
   showEverything();
 }, () => {
   unsent.storeChanges();
-  // What came by itself must not catch a tap aimed at what stood there before.
-  const height = document.documentElement.scrollHeight;
-  showEverything();
-  if (document.documentElement.scrollHeight !== height) tapGuard.ignoreSecondTap();
+  showNews();
 });
 unsent.changes = () => saved.unsent();
 
@@ -783,7 +825,7 @@ class Choices {
   }
 }
 
-/** One line of text that saves itself when the reader pauses or leaves it. */
+/** One line of text that saves itself when the reader pauses or leaves it, and waits while there is nothing to save it to. */
 class SavedText {
   static all = new Set();
 
@@ -813,7 +855,7 @@ class SavedText {
     clearTimeout(this.pause);
     if (!this.isUnsent()) return;
     const text = this.field.value.trim();
-    if (text !== this.stored) this.onSave(text);
+    if (text !== this.stored && !this.onSave(text)) return;
     unsent.clear(this.key);
     this.stored = text;
     this.showState();
@@ -844,7 +886,7 @@ class SavedText {
 /** What the reader answered with one of an entry's buttons, and its undo. */
 class Answer {
   constructor(item, day, { action, button, savedWords }) {
-    Object.assign(this, { item, day, action, savedWords, id: "", savingState: "", isNew: false, isUnfolded: false, detail: {}, texts: [] });
+    Object.assign(this, { item, day, action, savedWords, id: "", savingState: "", isNew: false, isUnfolded: false, detail: {}, takenBack: {}, texts: [] });
     this.button = build("button", { onclick: () => this.give() }, button);
     this.status = build("span", { attributes: { role: "status" } });
     this.first = build("div", { className: "follow-up" }, ...this.firstQuestion());
@@ -854,7 +896,11 @@ class Answer {
       build("div", { className: "saved-line" }, this.status, this.unfold,
         build("button", { className: "plain", onclick: () => this.undo() }, "Undo")),
       this.first, this.more);
-    this.isUnfolded = this.texts.some((text) => text.isUnsent());
+    this.isUnfolded = this.hasUnsentText();
+  }
+
+  hasUnsentText() {
+    return this.texts.some((text) => text.isUnsent());
   }
 
   /** The parts of the optional question shown right after the tap. */
@@ -870,8 +916,10 @@ class Answer {
   /** Show in the optional questions what was already answered. */
   showDetail() {}
 
+  /** Add to the answer, and tell whether there is one to add to. */
   keep(detail) {
     if (this.id) saved.write("feedback", this.id, { kind: "update", body: { detail } });
+    return Boolean(this.id);
   }
 
   /** A line of text saved into the detail under its name. */
@@ -894,11 +942,12 @@ class Answer {
     if (this.id) return;
     // One answer is one document on every device, so its id is made of what it answers.
     const id = `${this.day}:${this.item}:${this.action}`;
-    const detail = fieldsOf(saved.documents("feedback").get(id)?.detail);
-    Object.assign(this, { isNew: true, isUnfolded: Object.keys(detail).length > 0 });
+    const detail = merged(this.takenBack, fieldsOf(saved.documents("feedback").get(id)?.detail));
+    Object.assign(this, { isNew: true, isUnfolded: Object.keys(detail).length > 0 || this.hasUnsentText() });
     saved.write("feedback", id, {
       kind: "create", body: { item: this.item, day: this.day, action: this.action, detail, at: new Date().toISOString() },
     });
+    for (const text of this.texts) text.save();
     this.replaced?.undo();
   }
 
@@ -906,7 +955,8 @@ class Answer {
     if (!this.id) return;
     tapGuard.ignoreSecondTap();
     for (const text of this.texts) text.save();
-    Object.assign(this, { isNew: false, isUnfolded: false });
+    // An answer that never arrived is stored nowhere else once it is undone.
+    Object.assign(this, { isNew: false, isUnfolded: false, takenBack: this.detail });
     saved.withdraw("feedback", this.id);
   }
 
@@ -1176,17 +1226,11 @@ function connectionProblem() {
   return "The saved data has not answered yet, so this page may be incomplete. It keeps trying.";
 }
 
-/** Show or hide what lies over the page; when it appears, a tap aimed at what is below does not count. */
-function showPausing(element, isShown) {
-  if (isShown && element.hidden) tapGuard.ignoreSecondTap();
-  element.hidden = !isShown;
-}
-
 function showList() {
   const newest = newestList();
   if (newest && mayReplace(newest)) placeList(newest);
   isListConfirmed = saved.hasConfirmed("today", "recommendations");
-  showPausing(byId("new-list"), Boolean(newest?.entries.length) && orderOf(newest) !== orderOf(shownList));
+  byId("new-list").hidden = !newest?.entries.length || orderOf(newest) === orderOf(shownList);
   const entries = shownList?.entries ?? [];
   showText(byId("list-empty"), entries.length ? "" : emptyListWords());
   const feedback = [...saved.documents("feedback")].filter(([, answer]) => answer.day === listDay() && !answer.undone);
@@ -1590,15 +1634,23 @@ function showUnsaved() {
   byId("unsaved-text").textContent = failed.length ? unsavedWords(failed) : "Still saving. Keep this page open.";
   byId("unsaved-retry").hidden = failed.every(({ isHopeless }) => isHopeless);
   byId("unsaved-discard").hidden = !failed.length;
-  showPausing(byId("unsaved"), failed.length > 0 || isSlow);
+  byId("unsaved").hidden = !failed.length && !isSlow;
 }
 
 function unsavedWords(failed) {
   const changes = failed.length === 1 ? "1 change is not saved." : `${failed.length} changes are not saved.`;
   const hopeless = failed.filter(({ isHopeless }) => isHopeless);
+  const isLost = failed.length === 1 ? "it is lost" : "they are lost";
+  if (!unsent.isKept) return `${changes} This browser cannot keep unsaved changes: ${isLost} if you close this page.`;
   if (!hopeless.length) return `${changes} Your text is kept here.`;
   const share = hopeless.length === failed.length ? "" : ` ${hopeless.length} of them`;
   return `${changes} Trying again does not help${share}: ${hopeless[0].failure}.`;
+}
+
+function retry() {
+  tapGuard.ignoreSecondTap();
+  saved.retry();
+  saved.onChange();
 }
 
 /** Give up the failed changes; what was newly written goes back to where it can be saved again. */
@@ -1626,6 +1678,19 @@ function showEverything() {
   showPreferences();
   showUnsaved();
   if (home && !focused.offsetParent) home.querySelector("h2")?.focus({ preventScroll: true });
+}
+
+/** What decides which control a tap reaches: how long the page is and what lies over it. */
+function layout() {
+  const [bar, newList] = [byId("unsaved"), byId("new-list")];
+  return JSON.stringify([document.documentElement.scrollHeight, bar.hidden || bar.innerHTML, newList.hidden]);
+}
+
+/** Show what came by itself; it must not catch a tap aimed at what stood there before. */
+function showNews() {
+  const before = layout();
+  showEverything();
+  if (layout() !== before) tapGuard.ignoreSecondTap();
 }
 
 let hasStarted = false;
@@ -1656,7 +1721,7 @@ byId("preference-form").addEventListener("submit", savePreference);
 byId("preference-text").addEventListener("input", () => { byId("preference-hint").hidden = true; });
 byId("pair-undo").addEventListener("click", undoLastPair);
 for (const button of byId("pair").querySelectorAll("button")) button.addEventListener("click", () => answerPair(button.dataset.answer));
-byId("unsaved-retry").addEventListener("click", () => saved.retry());
+byId("unsaved-retry").addEventListener("click", retry);
 byId("unsaved-discard").addEventListener("click", discardFailed);
 byId("new-list").addEventListener("click", replaceList);
 for (const event of ["pointerdown", "keydown"]) document.addEventListener(event, () => { hasReaderActed = true; }, true);
@@ -1667,7 +1732,7 @@ window.addEventListener("online", () => saved.retryByItself());
 document.addEventListener("visibilitychange", () => {
   clock.update();
   if (document.hidden) SavedText.saveAll();
-  if (hasStarted && !document.hidden) showEverything();
+  if (hasStarted && !document.hidden) showNews();
 });
 const viewObserver = new IntersectionObserver((entries) => {
   clock.isInView = entries.at(-1).isIntersecting;

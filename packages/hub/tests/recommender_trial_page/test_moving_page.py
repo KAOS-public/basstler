@@ -1,0 +1,172 @@
+"""
+Tests for taps while the trial page moves by itself: what went away under the finger
+must not make it answer something else.
+"""
+
+from __future__ import annotations
+
+import pytest
+from playwright.sync_api import Locator, expect
+
+from .fake_database import Collection, Refusal
+from .trial_page import ButtonName, PageScript, TrialPage, Viewport
+
+RETRY_MILLISECONDS = 5_000
+"""
+How long the page waits before it first tries again by itself.
+"""
+
+BETWEEN_TWO_TAPS_MILLISECONDS = 200
+"""
+The time between the taps of a hasty reader.
+"""
+
+MOMENT_MILLISECONDS = 300
+"""
+Long enough for a tap to be saved.
+"""
+
+
+AIMED_AT_HEIGHT = 450
+"""
+How far down the screen the button is that the reader aims at, in pixels.
+"""
+
+
+def fail_the_first_entry(trial_page: TrialPage) -> None:
+    """
+    Load the page and let its answer "I needed this today" fail once.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.button(name=ButtonName.NEEDED).click()
+    expect(trial_page.unsaved_bar()).to_be_visible()
+    trial_page.wait_out_second_tap()
+    trial_page.database.write_refusal = None
+
+
+def answers_of(trial_page: TrialPage) -> list[tuple[str, str]]:
+    """
+    :return: The entry and the action of every stored answer.
+    """
+    feedback = trial_page.database.documents(collection=Collection.FEEDBACK)
+    return [(answer["item"], answer["action"]) for answer in feedback.values()]
+
+
+def button_of_second_entry(trial_page: TrialPage, *, name: ButtonName) -> Locator:
+    """
+    :return: The second entry's button called *name*.
+    """
+    return trial_page.page.get_by_role("button", name=name, exact=True).nth(1)
+
+
+def test_a_save_that_succeeds_by_itself_does_not_redirect_a_tap(trial_page: TrialPage):
+    """
+    The line about the failure goes and the entries below move up.
+    """
+    fail_the_first_entry(trial_page)
+    aimed_at = button_of_second_entry(trial_page, name=ButtonName.NEEDED)
+    aimed_at.evaluate(PageScript.SCROLL_TO_HEIGHT.source, AIMED_AT_HEIGHT)
+    spot = trial_page.spot_of(control=aimed_at)
+
+    trial_page.pass_time(milliseconds=RETRY_MILLISECONDS)
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    trial_page.tap_spot(spot=spot)
+    trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
+
+    assert answers_of(trial_page) == [("rec-a", "needed")]
+
+
+@pytest.mark.parametrize("is_second_tap", [True, False])
+def test_a_tap_on_try_again_never_answers_what_is_behind_the_bar(
+    trial_page: TrialPage, is_second_tap: bool
+):
+    """
+    The bar goes after the reader's first tap, or by itself just before the only one.
+    """
+    fail_the_first_entry(trial_page)
+    spot = trial_page.spot_of(control=trial_page.button(name=ButtonName.TRY_AGAIN))
+    button_of_second_entry(trial_page, name=ButtonName.NOT_NOW).evaluate(
+        PageScript.SCROLL_TO_HEIGHT.source, spot.top
+    )
+
+    if is_second_tap:
+        trial_page.tap_spot(spot=spot)
+        trial_page.page.wait_for_timeout(BETWEEN_TWO_TAPS_MILLISECONDS)
+    else:
+        trial_page.pass_time(milliseconds=RETRY_MILLISECONDS)
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    trial_page.tap_spot(spot=spot)
+    trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
+
+    assert answers_of(trial_page) == [("rec-a", "needed")]
+
+
+def test_a_second_tap_on_try_again_does_not_wait_for_the_save(trial_page: TrialPage):
+    """
+    The pause starts with the first tap, whatever the bar does meanwhile.
+    """
+    fail_the_first_entry(trial_page)
+    trial_page.button(name=ButtonName.TRY_AGAIN).click()
+
+    trial_page.button(name=ButtonName.DONE).dispatch_event("click")
+    trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
+
+    assert answers_of(trial_page) == [("rec-a", "needed")]
+
+
+# %% changes made elsewhere
+
+
+def test_an_entry_that_grows_does_not_redirect_a_tap(trial_page: TrialPage):
+    """
+    A corrected entry pushes the ones below it down.
+    """
+    trial_page.load()
+    aimed_at = button_of_second_entry(trial_page, name=ButtonName.NEEDED)
+    aimed_at.evaluate(PageScript.SCROLL_TO_HEIGHT.source, AIMED_AT_HEIGHT)
+    spot = trial_page.spot_of(control=aimed_at)
+    entry = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)[
+        "rec-a"
+    ]
+    entry["title"] = f"{entry['title']}, and the ones below it as well"
+
+    trial_page.deliver_changes()
+    trial_page.tap_spot(spot=spot)
+    trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
+
+    assert trial_page.database.write_count == 0
+
+
+def test_the_button_for_a_new_list_does_not_catch_a_tap_as_it_appears(
+    trial_page: TrialPage,
+):
+    """
+    It lies over the list, so a tap at that moment was aimed at the list.
+    """
+    trial_page.load()
+    titles = trial_page.titles().all_inner_texts()
+    trial_page.page.mouse.click(1, 1)
+    trial_page.database.make_new_list(day="2031-03-05")
+
+    trial_page.deliver_changes()
+    trial_page.button(name=ButtonName.NEW_LIST).click()
+
+    assert trial_page.titles().all_inner_texts() == titles
+
+
+def test_a_bar_that_changes_its_words_does_not_catch_a_tap(trial_page: TrialPage):
+    """
+    "Discard" gives up something else than it did when the reader aimed at it.
+    """
+    trial_page.load(viewport=Viewport.DESKTOP)
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.unsaved_bar()).to_be_visible()
+    trial_page.database.write_refusal = Refusal.INVALID_ARGUMENT
+
+    trial_page.pass_time(milliseconds=RETRY_MILLISECONDS)
+    expect(trial_page.button(name=ButtonName.TRY_AGAIN)).to_be_hidden()
+    trial_page.button(name=ButtonName.DISCARD).click()
+
+    expect(trial_page.unsaved_bar()).to_be_visible()

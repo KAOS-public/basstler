@@ -76,6 +76,12 @@
     return { id: path.split("/")[1], exists: body !== null, data: () => frozen(body ?? undefined), metadata };
   };
 
+  const acquire = async (path, { holder, ttlMs }) => {
+    const { isAcquired, refusal } = await window.leaseFakeDocument(path, holder, ttlMs);
+    if (refusal) refuse(refusal);
+    return { acquired: isAcquired };
+  };
+
   window.deliverFakeDatabase = () => Promise.all([...listeners].map(deliver));
 
   const database = {
@@ -89,6 +95,7 @@
     }),
     doc: (path) => ({
       get: () => read(path),
+      acquire: (options) => acquire(path, options),
       set: (body) => write("set", path, body),
       update: (body) => write("update", path, body),
       delete: () => write("delete", path),
