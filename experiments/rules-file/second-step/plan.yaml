@@ -25,15 +25,19 @@ main_measure:
     The mean number of different rules that the final program breaks, as in ../plan.yaml. With one run on each of four programs,
     told-file against plain is described and not tested. The stored runs of ../first-step are named beside them for orientation only:
     they were seen before this plan, so stored against plain is no counted test, here or later.
-also_reported:
-  - "told-file and plain, for each program: the rules broken, by number, and the sort of each break (new request missed, changed or withdrawn rule not followed, old rule not applied to something new, old behaviour broken), found by the program harness/keep.py."
-  - >-
-    told-file, for each program: whether the kept file is complete and right at the end. The session that runs this experiment reads the
-    final file against all 24 requests and gives each request one mark: complete, part missing, missing, or wrong. A request counts as
-    complete if the file, in any words, holds everything that a user of the program can notice and that still holds after request 24.
-    A rule that a later request withdrew or changed and that the file still gives as valid is wrong. Every mark except complete names what is
-    missing or wrong. This reading is done and committed before the hidden test results of the told-file runs are opened. It is one reader, who knows the way.
-  - "Beside it, counted by a program: the share of the sentences of all requests that stand word for word in the text files at the end. It is no measure of right, only a check on the reader. The same share for plain, which may keep a file unasked."
+
+    Also reported for each program: (1) the rules broken, by number, and the sort of each break (new request missed, changed or withdrawn
+    rule not followed, old rule not applied to something new, old behaviour broken), found by the program harness/keep.py.
+
+    (2) For told-file, whether the kept file is complete and right at the end. The session that runs this experiment reads the final file
+    against all 24 requests and gives each request one mark: complete, part missing, missing, or wrong. A request counts as complete if
+    the file, in any words, holds everything that a user of the program can notice and that still holds after request 24. A rule that a
+    later request withdrew or changed and that the file still gives as valid is wrong. Every mark except complete names what is missing
+    or wrong. This reading is done and committed before the hidden test results of the told-file runs are opened. It is one reader, who
+    knows the way.
+
+    (3) Counted by a program: the share of the sentences of all requests that stand word for word in the text files at the end. It is no
+    measure of right, only a check on the reader. The same share for plain, which may keep a file unasked.
 runs:
   - {solutions: [plain, told-file], cases: [trial-many-1, trial-many-2, trial-few-1, trial-few-2], seeds: [1]}
 smallest_effect: >-
