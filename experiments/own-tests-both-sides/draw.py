@@ -1,5 +1,7 @@
 """Draws the pull requests the experiment is measured on, before any tool exists."""
 
+from __future__ import annotations
+
 import json
 import random
 import re
@@ -34,7 +36,9 @@ def changes_code_and_tests(merge_commit: str) -> bool:
     ).splitlines()
     python = [path for path in paths if path.endswith(".py")]
     tests = [path for path in python if Path(path).name.startswith("test_")]
-    source = [path for path in python if "tests/" not in path and "test_support/" not in path]
+    source = [
+        path for path in python if "tests/" not in path and "test_support/" not in path
+    ]
     return bool(tests and source) and len(paths) <= 200
 
 
