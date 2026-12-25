@@ -8,7 +8,11 @@ the real ones - no network access involved.
 
 from __future__ import annotations
 
+import shlex
+from dataclasses import dataclass
 from pathlib import Path
+
+import pytest
 
 from basstler.directory_tree import DirectoryTree
 from basstler.git.command_options import GitOption
@@ -281,6 +285,108 @@ def test_a_refused_move_of_the_base_names_the_file_in_the_way(
 
     assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
     assert SHARED_FILE in report.outcome_line
+
+
+@dataclass(frozen=True, kw_only=True)
+class IgnoredFileInTheWay:
+    """
+    A base behind an upstream that tracks a file the base's own worktree ignores.
+    """
+
+    worktree: Path
+    """
+    The worktree the base is checked out in, which is not the session's.
+    """
+
+    ignored: TextFile
+    """
+    The ignored file.
+    """
+
+    text: str
+    """
+    What only that file holds.
+    """
+
+
+@pytest.fixture
+def ignored_file_in_the_way(
+    forked: ForkedScratchRepository, tmp_path: Path
+) -> IgnoredFileInTheWay:
+    """
+    :return: The base of *forked*, checked out in a worktree of its own.
+    """
+    repository = forked.repository
+    starting_point = forked.local_default_branch_tip()
+    forked.check_out_default_branch()
+    repository.write(relative_path="local settings.txt", content="the upstream's\n")
+    repository.commit_everything(message="track the settings")
+    forked.publish_default_branch_to(destination=forked.upstream.url)
+    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    forked.set_local_default_branch_to(commit=starting_point)
+    worktree = tmp_path / "other worktree"
+    repository.run_git(
+        "worktree", "add", "--quiet", worktree.as_posix(), DEFAULT_BRANCH
+    )
+    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    repository.write(
+        relative_path=ignored_names.stdout.strip(), content="local settings.txt\n"
+    )
+    ignored = TextFile(path=worktree / "local settings.txt")
+    ignored.write(text="only here\n")
+    return IgnoredFileInTheWay(worktree=worktree, ignored=ignored, text="only here\n")
+
+
+def test_a_refusal_names_the_worktree_and_quotes_each_file_in_the_way(
+    forked: ForkedScratchRepository, ignored_file_in_the_way: IgnoredFileInTheWay
+):
+    """
+    The files are in another directory than the session's, and a name may hold a space.
+    """
+    line = sync(forked).outcome_line
+
+    assert f"'{ignored_file_in_the_way.worktree.as_posix()}'" in line
+    assert f"'{ignored_file_in_the_way.ignored.path.name}'" in line
+
+
+@pytest.mark.parametrize("obstacle", ["index.lock", "MERGE_HEAD"])
+def test_the_command_of_a_refusal_writes_over_no_ignored_file(
+    obstacle: str,
+    forked: ForkedScratchRepository,
+    ignored_file_in_the_way: IgnoredFileInTheWay,
+):
+    """
+    Git names only the first thing in its way, so the ignored file shows up later.
+    """
+    git = GitCommandRunner(working_directory=ignored_file_in_the_way.worktree)
+    in_the_way = TextFile(
+        path=Path(git.run("rev-parse", "--absolute-git-dir")) / obstacle
+    )
+    in_the_way.write(text=f"{forked.local_default_branch_tip()}\n")
+    report = sync(forked)
+    in_the_way.path.unlink()
+
+    program, *arguments = shlex.split(report.refused_move.command_line)
+    refused = forked.repository.run_git_allowing_failure(*arguments)
+
+    assert (program, refused.returncode != 0) == ("git", True)
+    assert ignored_file_in_the_way.ignored.read() == ignored_file_in_the_way.text
+    assert report.refused_move.command_line in report.outcome_line
+
+
+def test_the_command_of_a_refusal_moves_the_base_once_nothing_is_in_the_way(
+    forked: ForkedScratchRepository, ignored_file_in_the_way: IgnoredFileInTheWay
+):
+    """
+    It moves the base where it is checked out, run from the session's own directory.
+    """
+    report = sync(forked)
+    ignored_file_in_the_way.ignored.path.unlink()
+
+    _, *arguments = shlex.split(report.refused_move.command_line)
+    forked.repository.run_git(*arguments)
+
+    assert sync(forked).outcome is BaseOutcome.CURRENT
 
 
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
