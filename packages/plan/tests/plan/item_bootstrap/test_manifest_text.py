@@ -384,3 +384,42 @@ def test_a_field_is_added_beside_a_note_nested_in_an_unknown_key():
     assert items_of(manifest_text=patched) == [
         {**item, ManifestKey.SESSION.key: "https://claude.ai/code/session"}
     ]
+
+
+# %% removing a field
+
+
+def test_setting_a_field_to_none_removes_it(manifest_text: str):
+    """
+    A field set to ``None`` is taken out of the item, its other fields left as they
+    were.
+    """
+    item = only_item(manifest_text=manifest_text)
+    noted = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=item.identifier,
+        values_by_key={ManifestKey.NOTES: "A note to take out again.\n"},
+    )
+
+    patched = ManifestText.from_text(manifest_text=noted).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=item.identifier,
+        values_by_key={ManifestKey.NOTES: None},
+    )
+
+    assert only_item(manifest_text=patched).content == item.content
+
+
+def test_setting_an_absent_field_to_none_changes_nothing(manifest_text: str):
+    """
+    Removing a field the item lacks leaves the manifest as it was.
+    """
+    item = only_item(manifest_text=manifest_text)
+
+    patched = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=item.identifier,
+        values_by_key={ManifestKey.NOTES: None},
+    )
+
+    assert patched == manifest_text

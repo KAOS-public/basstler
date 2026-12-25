@@ -35,10 +35,18 @@ Every new item carries a difficulty: `save-plan.sh` refuses an item the saved pl
 hold yet unless it has one, `item_bootstrap record` refuses a new item without
 `--difficulty`, and `/plan-create` and `/add-plan-item` set it from the task. Nothing fills
 in a default for an item that has none. Session start names the branch's plan's items that
-have none (the `recommended models` line): judge each and set it with `item_bootstrap update
---difficulty`.
+have none, or whose rewritten note left the difficulty or kind stale (the `recommended
+models` line): judge each and set it with `item_bootstrap update --difficulty`.
 
 An item saved before items had a difficulty holds a `recommended_model` instead, which
 still reads as the difficulty that model stood for: `haiku` as `mechanical`, `sonnet` as
 `routine`, `opus` as `design`. Judging it again on the five levels and setting its
 `difficulty` replaces that reading.
+
+## Stale judgements
+
+`difficulty` and `kind` are judged from what an item is. `item_bootstrap update --notes`
+replaces the note, which can change what the item is, so it lists both under the item's
+`stale_judgements`; a field set in the same call, or by a later `update --difficulty` or
+`--kind`, leaves the list, and the key goes once it is empty. `--append-notes` marks
+nothing.

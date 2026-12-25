@@ -382,6 +382,21 @@ def test_validation_rejects_a_difficulty_that_is_no_level():
     ]
 
 
+def test_validation_rejects_a_stale_judgement_of_a_field_that_is_never_judged():
+    """
+    Only a difficulty and a kind are judged, so only they can be marked stale.
+    """
+    items = [manifest_item("a", stale_judgements=[ManifestKey.TITLE.key])]
+    validator = PlanValidator(manifest=minimal_plan(items=items))
+    assert validator.problems == [
+        UnknownManifestValue(
+            key=ManifestKey.STALE_JUDGEMENTS,
+            value=ManifestKey.TITLE.key,
+            item_identifier="a",
+        )
+    ]
+
+
 def test_validation_accepts_an_item_with_no_difficulty():
     """
     Without the saved plan to compare with, no item is known to be new.

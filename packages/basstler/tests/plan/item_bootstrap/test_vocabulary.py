@@ -292,6 +292,7 @@ def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
         ManifestKey.EXTERNAL_DEPENDENCIES,
         ManifestKey.FOCUS,
         ManifestKey.SOURCES,
+        ManifestKey.STALE_JUDGEMENTS,
     }
 
 

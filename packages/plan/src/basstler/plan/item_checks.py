@@ -29,6 +29,7 @@ from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ExternalDependency,
     ItemStatus,
+    JudgedField,
     ManifestKey,
     ReferenceSource,
 )
@@ -156,6 +157,27 @@ class KindCheck(ItemCheck):
             UnknownManifestValue(
                 key=ManifestKey.KIND, value=kind, item_identifier=item_identifier
             )
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class StaleJudgementsCheck(ItemCheck):
+    """
+    Every field an item marks stale is a :class:`JudgedField`.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        judged = {field.value.key for field in JudgedField}
+        return [
+            UnknownManifestValue(
+                key=ManifestKey.STALE_JUDGEMENTS,
+                value=entry,
+                item_identifier=item_identifier,
+            )
+            for entry in item.get(ManifestKey.STALE_JUDGEMENTS.key) or []
+            if entry not in judged
         ]
 
 

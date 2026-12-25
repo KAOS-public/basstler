@@ -434,6 +434,11 @@ class ManifestKey(KeySpecification, Enum):
     What the item does to the code - see :class:`WorkKind`.
     """
 
+    STALE_JUDGEMENTS = ("stale_judgements", ValueStyle.SEQUENCE)
+    """
+    The judged fields of an item that no longer match its notes - see :class:`JudgedField`.
+    """
+
     EXPERIMENT = ("experiment", ValueStyle.SEQUENCE)
     """
     The questions a plan or an item is an experiment to answer, which a verdict item
@@ -953,6 +958,32 @@ class HandoverRecord(
         return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
+class JudgedField(Enum):
+    """
+    A field of an item that a session sets by judging what the item is, which a rewrite
+    of the item's notes leaves stale.
+    """
+
+    DIFFICULTY = ManifestKey.DIFFICULTY
+    """
+    How hard the item is.
+    """
+
+    KIND = ManifestKey.KIND
+    """
+    What the item does to the code.
+    """
+
+    @classmethod
+    def from_manifest_entry(cls, *, entry: str) -> JudgedField:
+        """
+        :param entry: One entry of an item's ``stale_judgements``.
+        :raises KeyError: If *entry* names no judged field.
+        :return: The judged field *entry* names.
+        """
+        return {field.value.key: field for field in cls}[entry]
+
+
 @dataclass(frozen=True, kw_only=True)
 class PlanItem:
     """
@@ -1007,6 +1038,39 @@ class PlanItem:
                 recommended_model=ModelAlias(recommended_model)
             )
         return None
+
+    @property
+    def stale_judgements(self) -> frozenset[JudgedField]:
+        """
+        :return: The judged fields whose recorded value no longer matches the item's notes.
+        """
+        return frozenset(
+            JudgedField.from_manifest_entry(entry=entry)
+            for entry in self.content.get(ManifestKey.STALE_JUDGEMENTS.key) or []
+        )
+
+    def stale_judgements_after(
+        self, *, values_by_key: dict[ManifestKey, Any]
+    ) -> list[str] | None:
+        """
+        A rewritten note leaves every judged field stale; a judged field set anew is
+        judged against the notes the item then holds.
+
+        :param values_by_key: The values about to be set on the item.
+        :return: The ``stale_judgements`` the item holds once they are set, ``None``
+            when none is stale.
+        """
+        stale = (
+            frozenset(JudgedField)
+            if ManifestKey.NOTES in values_by_key
+            else self.stale_judgements
+        )
+        entries = [
+            field.value.key
+            for field in JudgedField
+            if field in stale and field.value not in values_by_key
+        ]
+        return entries or None
 
     @property
     def pull_request_number(self) -> int | None:
@@ -1244,11 +1308,16 @@ class PlanManifest:
         ]
 
     @property
-    def items_without_difficulty(self) -> list[PlanItem]:
+    def items_awaiting_judgement(self) -> list[PlanItem]:
         """
-        :return: The items whose difficulty was never judged, in manifest order.
+        :return: The items whose difficulty was never judged, or whose difficulty or kind
+            no longer matches their notes, in manifest order.
         """
-        return [item for item in self.items if item.difficulty is None]
+        return [
+            item
+            for item in self.items
+            if item.difficulty is None or item.stale_judgements
+        ]
 
     @property
     def landed_item_count(self) -> int:

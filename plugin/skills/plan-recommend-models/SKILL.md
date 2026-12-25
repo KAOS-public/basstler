@@ -1,6 +1,6 @@
 ---
 name: plan-recommend-models
-description: Judge and set the difficulty of plan items, which decides the model and effort each is recommended on. Invoke as "/plan-recommend-models {plan-id} [{item-id}...]". Use when session start lists items without a recommended model, and from plan-create and add-plan-item when they add items.
+description: Judge and set the difficulty of plan items, which decides the model and effort each is recommended on, and their kind where a rewritten note left it stale. Invoke as "/plan-recommend-models {plan-id} [{item-id}...]". Use when session start lists items to judge, and from plan-create and add-plan-item when they add items.
 allowed-tools: Bash, Read
 ---
 
@@ -9,14 +9,15 @@ allowed-tools: Bash, Read
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
 
-Gives plan items the `difficulty` the task calls for. A model scale turns it into the model
-and effort the plan site shows on the item's action buttons. Nothing is set without a
-judgement of the item.
+Gives plan items the `difficulty` the task calls for, and judges again the `kind` of an item
+that marks it stale. A model scale turns the difficulty into the model and effort the plan
+site shows on the item's action buttons. Nothing is set without a judgement of the item.
 
 ## 1. Pick the items
 
 - Named items: those the caller passed.
-- Otherwise: the plan's items without a difficulty.
+- Otherwise: the plan's items without a difficulty, and those whose `stale_judgements` lists
+  a field, because a rewritten note left it stale.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.manifest_tools unmodelled-items <plan.yaml>
@@ -36,19 +37,25 @@ on: the scale picks the model. Never apply one difficulty to every item, and nev
 default for the ones you could not judge: read more of the item, or ask the user with
 `AskUserQuestion`.
 
+Where the item's `stale_judgements` lists `kind`, also choose its `kind` by
+[`plan-schema.md`](../plan-create/plan-schema.md)'s "Kind and focus", from what its notes
+now say.
+
 ## 3. Set it
 
 - **An item the saved plan holds:**
 
   ```bash
   "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap update \
-      --plan <plan-id> --item <item-id> --difficulty <difficulty>
+      --plan <plan-id> --item <item-id> --difficulty <difficulty> [--kind <kind>]
   ```
+
+  Each field set leaves `stale_judgements`; pass `--kind` when it lists `kind`.
 
 - **An item not saved yet:** write `difficulty: <difficulty>` into its `plan.yaml` entry
   and leave the save to the caller.
 - **An item not drafted yet** (`/add-plan-item`): report the difficulty; the caller passes
   it as `--difficulty` to `record`.
 
-Report each item with its difficulty, the one-line reason, and the model and effort the
+Report each item with its difficulty, any kind judged again, the one-line reason, and the model and effort the
 user's scale chooses for it, which `basstler model-scale show` prints.

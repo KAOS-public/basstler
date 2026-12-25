@@ -17,13 +17,16 @@ from basstler.plan.item_bootstrap.exceptions import (
     UnknownItemError,
     UnknownPlanError,
 )
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ItemStatus,
+    JudgedField,
     ManifestKey,
     PlanDocument,
     PlanItem,
     PlanManifest,
 )
+from basstler.plan.work_classification import WorkKind
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.manifest_builders import ANOTHER_SOURCE, ITEM_SOURCE
@@ -76,6 +79,84 @@ def test_writing_a_note_replaces_the_folded_block_rather_than_its_first_line(
     assert published_items(bootstrap_repository)[EXISTING_ITEM][
         ManifestKey.NOTES.key
     ] == ("What this run found.\n")
+
+
+# %% marking judgements stale
+
+
+def stale_judgements_of(repository: ScratchRepository) -> list[str] | None:
+    """
+    :param repository: The scratch repository whose notes remote to read.
+    :return: The judged fields the existing item marks stale, ``None`` when it marks none.
+    """
+    return published_items(repository)[EXISTING_ITEM].get(
+        ManifestKey.STALE_JUDGEMENTS.key
+    )
+
+
+def test_rewriting_a_note_marks_the_difficulty_and_the_kind_stale(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A rewritten note can change what the item is, so its difficulty and kind await a
+    judgement again.
+    """
+    update_request(values_by_key={ManifestKey.NOTES: "A narrower scope."}).update(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert stale_judgements_of(bootstrap_repository) == [
+        field.value.key for field in JudgedField
+    ]
+
+
+def test_rewriting_a_note_with_a_difficulty_marks_only_the_kind_stale(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A difficulty set beside the rewritten note was judged against it.
+    """
+    update_request(
+        values_by_key={
+            ManifestKey.NOTES: "A narrower scope.",
+            ManifestKey.DIFFICULTY: ItemDifficulty.MECHANICAL.value,
+        }
+    ).update(project_root=bootstrap_repository.project_root)
+
+    assert stale_judgements_of(bootstrap_repository) == [JudgedField.KIND.value.key]
+
+
+def test_judging_every_stale_field_again_removes_the_mark(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Setting the difficulty and then the kind after a rewritten note leaves nothing
+    stale.
+    """
+    update_request(values_by_key={ManifestKey.NOTES: "A narrower scope."}).update(
+        project_root=bootstrap_repository.project_root
+    )
+    update_request(
+        values_by_key={ManifestKey.DIFFICULTY: ItemDifficulty.MECHANICAL.value}
+    ).update(project_root=bootstrap_repository.project_root)
+    update_request(values_by_key={ManifestKey.KIND: WorkKind.MAINTENANCE.value}).update(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert stale_judgements_of(bootstrap_repository) is None
+
+
+def test_appending_to_a_note_marks_nothing_stale(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An added paragraph details the item without changing what it is.
+    """
+    update_request(notes_to_append="A detail.\n").update(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert stale_judgements_of(bootstrap_repository) is None
 
 
 def test_appending_to_a_note_keeps_the_recorded_paragraphs_apart(

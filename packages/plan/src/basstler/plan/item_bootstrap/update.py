@@ -87,6 +87,9 @@ class ItemUpdateRequest(HasSourcesToAdd):
         """
         Set the item's fields and push the manifest, leaving the roadmap alone.
 
+        A replaced note marks the item's judged fields stale, as
+        :meth:`PlanItem.stale_judgements_after` decides.
+
         :param project_root: The repository to run within.
         :raises UnknownPlanError: If the plan has no manifest on the notes branch.
         :raises UnknownItemError: If the plan tracks no item of that id.
@@ -96,11 +99,13 @@ class ItemUpdateRequest(HasSourcesToAdd):
             plan_identifier=self.plan_identifier, project_root=project_root
         )
         manifest = ManifestText.from_text(manifest_text=documents.manifest_text)
+        item = PlanItem(content=documents.item(item_identifier=self.item_identifier))
         values_by_key = {
             **self.values_by_key,
-            **PlanItem(
-                content=documents.item(item_identifier=self.item_identifier)
-            ).values_adding_sources(added=self.sources_to_add),
+            **item.values_adding_sources(added=self.sources_to_add),
+            ManifestKey.STALE_JUDGEMENTS: item.stale_judgements_after(
+                values_by_key=self.values_by_key
+            ),
         }
         if self.notes_to_append is not None:
             recorded = RecordedNote(
