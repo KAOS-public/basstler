@@ -21,10 +21,9 @@ from basstler.locations import (
     WorktreeStateLocation,
 )
 from basstler.text_file import TextFile
-
 from basstler_testing.constants.environment import (
     FileMode,
-    GitStubVariable,
+    SaveMeanwhileStubVariable,
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
@@ -288,10 +287,10 @@ def test_a_change_another_session_saves_during_a_save_is_kept(
         two_session_repository,
         **{
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
-            GitStubVariable.NOTES_REPOSITORY: str(notes_repository),
-            GitStubVariable.NOTES_REFERENCE: reference,
-            GitStubVariable.COMMIT_SAVED_MEANWHILE: commit_saved_meanwhile,
-            GitStubVariable.FETCHED_NOTES_REFERENCE: "refs/basstler/personal-notes",
+            SaveMeanwhileStubVariable.NOTES_REPOSITORY: str(notes_repository),
+            SaveMeanwhileStubVariable.NOTES_REFERENCE: reference,
+            SaveMeanwhileStubVariable.COMMIT_SAVED_MEANWHILE: commit_saved_meanwhile,
+            SaveMeanwhileStubVariable.FETCHED_NOTES_REFERENCE: "refs/basstler/personal-notes",
         },
     )
     left_on_the_branch = document.saved(two_session_repository)

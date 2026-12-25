@@ -281,7 +281,7 @@ class MeanwhileHookVariable(StrEnum):
     """
 
 
-class GitStubVariable(StrEnum):
+class SaveMeanwhileStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/git_with_a_save_meanwhile.sh`` reads.
     """
