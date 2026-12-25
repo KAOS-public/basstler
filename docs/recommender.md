@@ -222,7 +222,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | What you answered "I did it" about, day by day. Only `collect-answers` writes it; merged work and reviews are counted without it. |
 | `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |
-| `held.json` | Work that waits for an answer you are asked for on another page: `works` or a `goal`, `until` in words and the page `asked_at`. |
+| `held.json` | Work held until something is decided: `works` or a `goal`, `until` in words that complete "held until", and `asked_at`, the page that follows it. |
 | `commitments.json` | The result and the day you want of a single piece of work. |
 | `verdicts.json` | Work you closed with what you learned, which never comes back. |
 | `extra-work.json` | Work no plan holds, such as a decision, reading or writing. It is ranked by the same rules. |

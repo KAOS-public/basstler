@@ -174,7 +174,7 @@ class PrivateInputFile(PathEnumeration):
 
     HELD = Path("held.json")
     """
-    The work that waits for an answer the owner is asked for on another page.
+    The work that is held until something is decided that another page follows.
     """
 
     COMMITMENTS = Path("commitments.json")

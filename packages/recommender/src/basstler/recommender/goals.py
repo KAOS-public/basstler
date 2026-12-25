@@ -76,7 +76,7 @@ class GoalState(StrEnum):
 
     HELD = "held"
     """
-    Its work is held until the owner answers a question about it on another page.
+    Its work is held until something is decided that another page follows.
     """
 
     ENDED = "ended"

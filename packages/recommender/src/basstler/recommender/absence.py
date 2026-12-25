@@ -62,7 +62,7 @@ class AbsenceReason(StrEnum):
     It comes back when the goal is active.
     """
 
-    ANSWER_OWED = "it waits for an answer you are asked for on another page"
+    HELD = "it is held until something is decided that another page follows"
     """
     It comes back once :class:`~basstler.recommender.held_work.HeldWorks` holds it no
     more.

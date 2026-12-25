@@ -367,7 +367,7 @@ class TodaySection(PageSection):
                 links=self._links_of_left_out(reason=reason),
             )
             for reason, count in self.facts.daily_list.hidden.items()
-            if reason not in (HiddenReason.RANKED_LOWER, AbsenceReason.ANSWER_OWED)
+            if reason not in (HiddenReason.RANKED_LOWER, AbsenceReason.HELD)
         ]
         hidden.extend(self._held_for_answers())
         return tuple(sorted(hidden, key=lambda counted: counted.count, reverse=True))
@@ -379,12 +379,12 @@ class TodaySection(PageSection):
         """
         works_by_answer: defaultdict[HeldWork, list[WorkReference]] = defaultdict(list)
         for task in self.facts.tasks:
-            if task.left_out_reason is AbsenceReason.ANSWER_OWED:
+            if task.left_out_reason is AbsenceReason.HELD:
                 owed = self.facts.knowledge.answer_owed_about(work_name=task.work_name)
                 works_by_answer[owed].append(task.work_reference)
         for owed, works in works_by_answer.items():
             asked_at = PageLink(
-                kind=LinkKind.PAGE, title="Where you are asked", url=owed.asked_at
+                kind=LinkKind.PAGE, title="Where it is decided", url=owed.asked_at
             )
             yield CountedReason(
                 reason=f"held until {owed.until}",

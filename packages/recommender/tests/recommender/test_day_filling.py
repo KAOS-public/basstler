@@ -518,7 +518,7 @@ def test_what_waits_for_an_answer_given_elsewhere_is_not_listed(tmp_path: Path):
     )
 
     assert listed(plan) == [("shared-step", ListingReason.GOAL_STEP)]
-    assert plan.hidden_counts == {AbsenceReason.ANSWER_OWED: 2}
+    assert plan.hidden_counts == {AbsenceReason.HELD: 2}
     assert [outlook.aim.title for outlook in plan.outlooks] == ["defence"]
     assert plan.questions == ()
 

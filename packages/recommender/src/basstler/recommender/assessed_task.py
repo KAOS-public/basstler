@@ -1068,7 +1068,7 @@ class OwnerKnowledge:
         if work_name in self.done_day_by_work_name:
             return AbsenceReason.DONE
         if any(work_name in held.work_names for held in self.held.held):
-            return AbsenceReason.ANSWER_OWED
+            return AbsenceReason.HELD
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
         if work_name in self.not_needed_by_work_name:

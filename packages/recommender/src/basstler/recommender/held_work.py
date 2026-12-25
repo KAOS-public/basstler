@@ -1,5 +1,5 @@
 """
-The work that waits for an answer the owner is asked for on another page.
+The work that is held until something is decided that another page follows.
 """
 
 from __future__ import annotations
@@ -15,28 +15,28 @@ from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import PrivateInputs
 from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
 
-# %% one answer owed
+# %% one decision
 
 
 class HeldWork(PolicySection):
     """
-    The work one answer decides about.
+    The work one decision is about.
     """
 
     until: str
     """
-    What the owner does first, completing "held until".
+    What happens first, completing "held until".
     """
 
     asked_at: str
     """
-    The page that asks them.
+    The page that follows it.
     """
 
     goal_identifier: Annotated[str | None, Field(alias="goal"), UNSET_LEFT_OUT] = None
     """
     The goal whose every work is held but for what another active goal takes too,
-    ``None`` when the answer is about single pieces.
+    ``None`` when the decision is about single pieces.
     """
 
     works: tuple[WorkNamedInFile, ...] = ()
@@ -69,12 +69,12 @@ class HeldWork(PolicySection):
 
 class HeldWorks(PrivateInputs, config=ConfigDict(title=PrivateInputFile.HELD.name)):
     """
-    Everything that waits for such an answer.
+    Everything held so.
     """
 
     held: tuple[HeldWork, ...] = ()
     """
-    Each answer owed.
+    Each decision with its work.
     """
 
     @property
@@ -94,7 +94,7 @@ class HeldWorks(PrivateInputs, config=ConfigDict(title=PrivateInputFile.HELD.nam
         """
         :param work_name: A piece of work, its name in lower case.
         :param goal_identifiers: The goals it belongs to.
-        :return: The answer that decides about it, one that names it leading; ``None``
+        :return: The decision about it, one that names it leading; ``None``
             when none does.
         """
         naming = [held for held in self.held if work_name in held.work_names]
