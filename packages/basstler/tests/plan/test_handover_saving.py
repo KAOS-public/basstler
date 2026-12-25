@@ -385,6 +385,25 @@ def test_a_removal_names_the_repository_and_branch_its_command_is_for(
     assert f"{address}, on branch {notes.location.branch}," in instruction
 
 
+def test_the_repository_a_removal_names_is_one_git_can_clone(
+    exporting_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The address is one git can clone.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    exporting_repository.serve_notes_remote_as(
+        clone_url="https://owner@notes.example/owner/notes"
+    )
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    *_, instruction, _ = capsys.readouterr().out.splitlines()
+    assert "clone of https://notes.example/owner/notes, on branch" in instruction
+
+
 def test_removing_a_plan_names_it_when_no_handover_of_it_is_recorded(
     exporting_repository: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,

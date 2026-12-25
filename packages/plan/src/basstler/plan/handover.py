@@ -298,9 +298,9 @@ class RemovedPlans:
     The ids of those the notes branch recorded no handover of.
     """
 
-    shown_repository_address: str
+    repository_address: str
     """
-    The address of the repository holding the notes branch, as it is shown to a user.
+    An address git can clone the repository holding the notes branch from.
     """
 
     branch_name: str
@@ -739,8 +739,8 @@ class PlanHandover:
                     text=checkout.run_git("show", f"{last_commit}:{path}")
                 ).content
             ),
-            shown_repository_address=CredentialRedaction.from_environment().redacted(
-                text=branch.git.remote_address(remote=branch.serving_remote())
+            repository_address=CredentialRedaction.from_environment().redacted_command(
+                command=branch.git.remote_address(remote=branch.serving_remote())
             ),
             branch_name=branch.location.branch,
         )
