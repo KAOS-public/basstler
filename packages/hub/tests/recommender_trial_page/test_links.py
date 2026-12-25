@@ -130,9 +130,9 @@ def test_what_an_entry_is_needed_first_for_is_linked(linked_page: TrialPage):
     """
     Work given only by its name stands beside it as text.
     """
-    linked_page.load()
+    linked_page.load_unfolded()
     linked, _ = content_of(linked_page, identifier="rec-c")["needed_first_for"]
-    line = entry(linked_page, number=2).locator(".goal")
+    line = entry(linked_page, number=2).locator(".later")
 
     expect(line).to_contain_text(
         "Needed first for “Print the soup book” and “Plan the summer menu”"

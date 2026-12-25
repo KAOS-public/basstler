@@ -238,6 +238,26 @@ class PageScript(Enum):
     Tell how large an element's letters are, in pixels.
     """
 
+    LETTER_COLOR = TEST_FILES / "letter_color.js"
+    """
+    Tell the colour of an element's letters.
+    """
+
+    METER_PARTS = TEST_FILES / "meter_parts.js"
+    """
+    Tell where each part of a share's bar ends, in percent of the bar.
+    """
+
+    SCREEN_COUNT = TEST_FILES / "screen_count.js"
+    """
+    Tell how many screens high the page is.
+    """
+
+    LOOK_AGAIN = TEST_FILES / "look_at_the_page_again.js"
+    """
+    Make the page believe the reader came back to it.
+    """
+
     FITS_ITS_WIDTH = TEST_FILES.parent / "plan_site" / "page_fits_its_width.js"
     """
     Tell whether the page needs no sideways scrolling.
@@ -259,6 +279,13 @@ A pause after which the page takes a tap for a new one.
 POLL_MILLISECONDS = 20
 """
 A pause between two looks at the database, in which the page's script can run.
+"""
+
+CLOSED = (
+    "#part-today :is(.opener[aria-expanded=false], .part:not([open]) > summary):visible"
+)
+"""
+What opens a closed entry or a folded part of today.
 """
 
 
@@ -322,6 +349,41 @@ class TrialPage:
         with self.waiting_for_documents():
             self.page.goto(RecommenderPageFile.TRIAL.as_uri())
         return self
+
+    def load_unfolded(self, *, viewport: Viewport = Viewport.PHONE) -> TrialPage:
+        """
+        :param viewport: The screen the page is shown on.
+        :return: This page, loaded, with every entry and every part of today open.
+        """
+        self.load(viewport=viewport)
+        self.unfold()
+        return self
+
+    def reload_unfolded(self) -> None:
+        """
+        Load the page again and open every entry and every part of today.
+        """
+        self.reload()
+        self.unfold()
+
+    def unfold(self) -> None:
+        """
+        Open every entry and every part of today, as a reader taps them open.
+        """
+        closed = self.page.locator(CLOSED)
+        while closed.count():
+            closed.first.click()
+            self.wait_out_second_tap()
+
+    def open_part_of_today(self, *, title: str) -> None:
+        """
+        Tap the line that a folded part of today is.
+
+        :param title: What the line says.
+        """
+        self.wait_out_second_tap()
+        self.page.locator(".part > summary").filter(has_text=title).click()
+        self.wait_out_second_tap()
 
     def reload(self) -> None:
         """

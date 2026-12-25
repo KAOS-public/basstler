@@ -9,7 +9,7 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from .fake_database import TEST_FILES, Collection, Refusal
-from .trial_page import ButtonName, PageScript, TrialPage, Viewport
+from .trial_page import ButtonName, PageScript, Spot, TrialPage, Viewport
 
 RETRY_MILLISECONDS = 5_000
 """
@@ -26,6 +26,11 @@ MOMENT_MILLISECONDS = 300
 Long enough for a tap to be saved.
 """
 
+
+SAME_PLACE_PIXELS = 8
+"""
+How far a control may move and still count as standing where it was.
+"""
 
 AIMED_AT_HEIGHT = 450
 """
@@ -55,7 +60,7 @@ def fail_the_first_entry(trial_page: TrialPage) -> None:
     """
     Load the page and let its answer "I needed this today" fail once.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.database.write_refusal = Refusal.UNAVAILABLE
     trial_page.button(name=ButtonName.NEEDED).click()
     expect(trial_page.unsaved_bar()).to_be_visible()
@@ -147,7 +152,7 @@ def test_an_entry_that_grows_does_not_redirect_a_tap(
     A corrected entry pushes the ones below it down, unless the browser holds them in
     their place: then the tap reaches what it was aimed at.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     aimed_at = button_of_second_entry(trial_page, name=ButtonName.NEEDED)
     aimed_at.evaluate(PageScript.SCROLL_TO_HEIGHT.source, AIMED_AT_HEIGHT)
     spot = trial_page.spot_of(control=aimed_at)
@@ -163,13 +168,53 @@ def test_an_entry_that_grows_does_not_redirect_a_tap(
     assert answers_of(trial_page) == ([("rec-b", "needed")] if is_held_in_place else [])
 
 
+def test_a_tap_that_does_nothing_says_so(trial_page: TrialPage):
+    """
+    The reader is not left believing that the answer was given.
+    """
+    trial_page.load()
+    trial_page.database.documents(collection=Collection.RECOMMENDATIONS)["rec-a"][
+        "title"
+    ] = "Label jars"
+    trial_page.deliver_changes()
+    trial_page.button(name=ButtonName.DONE).click()
+
+    ignored = trial_page.page.get_by_text("so your tap did nothing")
+    expect(ignored).to_be_visible()
+    trial_page.pass_time(milliseconds=5_000)
+    expect(ignored).to_be_hidden()
+
+
+def test_a_tap_counts_while_its_control_is_still_under_the_finger(
+    trial_page: TrialPage,
+):
+    """
+    It moved by less than its own height, so the tap was aimed at it before as well.
+    """
+    trial_page.load(viewport=Viewport.USUAL_PHONE)
+    button = trial_page.button(name=ButtonName.NEEDED)
+    spot = trial_page.spot_of(control=button)
+    entry = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)[
+        "rec-a"
+    ]
+    entry["goal"] = {"title": "The soup book"}
+
+    trial_page.deliver_changes()
+    moved = trial_page.spot_of(control=button).top - spot.top
+    trial_page.tap_spot(spot=Spot(left=spot.left, top=spot.top + moved / 2))
+    trial_page.wait_for_writes(count=1)
+
+    assert moved > SAME_PLACE_PIXELS
+    assert answers_of(trial_page) == [("rec-a", "needed")]
+
+
 def test_the_button_for_a_new_list_does_not_catch_a_tap_as_it_appears(
     trial_page: TrialPage,
 ):
     """
     It lies over the list, so a tap at that moment was aimed at the list.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     titles = trial_page.titles().all_inner_texts()
     trial_page.page.mouse.click(1, 1)
     trial_page.database.make_new_list(day="2031-03-05")
@@ -184,7 +229,7 @@ def test_a_bar_that_changes_its_words_does_not_catch_a_tap(trial_page: TrialPage
     """
     "Discard" gives up something else than it did when the reader aimed at it.
     """
-    trial_page.load(viewport=Viewport.DESKTOP)
+    trial_page.load_unfolded(viewport=Viewport.DESKTOP)
     trial_page.database.write_refusal = Refusal.UNAVAILABLE
     trial_page.button(name=ButtonName.LEFT).click()
     expect(trial_page.unsaved_bar()).to_be_visible()

@@ -53,7 +53,8 @@ def two_devices(device: Device, other_device: Device) -> TwoDevices:
     :return: Both pages, loaded before either writes.
     """
     return TwoDevices(
-        phone=device.new_tab().load(), computer=other_device.new_tab().load()
+        phone=device.new_tab().load_unfolded(),
+        computer=other_device.new_tab().load_unfolded(),
     )
 
 
@@ -162,7 +163,7 @@ def test_a_comparison_only_claimed_elsewhere_is_still_asked(trial_page: TrialPag
     """
     claimed = trial_page.database.documents(collection=Collection.PAIR_ANSWERS)
     claimed["pair-secret-1"] = {}
-    trial_page.load()
+    trial_page.load_unfolded()
     expect(trial_page.comparison_progress()).to_have_text("1 of 2")
 
     trial_page.button(name=ButtonName.LEFT).click()
@@ -224,7 +225,7 @@ def test_a_new_entry_reads_its_document_before_it_is_stored(trial_page: TrialPag
     No other device can create it, so it is not claimed, which would leave an empty
     document behind.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.page.locator("#need-problem").fill("no timer")
     trial_page.page.locator("#need-save").click()
     trial_page.open_part(part=PagePart.YOU)

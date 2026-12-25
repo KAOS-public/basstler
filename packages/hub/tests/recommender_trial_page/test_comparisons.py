@@ -52,7 +52,7 @@ def test_the_newest_set_is_answered_one_by_one_and_undone(trial_page: TrialPage)
     """
     An answer brings the next comparison, and undoing it brings the last one back.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     progress = trial_page.comparison_progress()
     expect(progress).to_have_text("1 of 2")
     trial_page.tap(name=ButtonName.LEFT)
@@ -66,12 +66,35 @@ def test_the_newest_set_is_answered_one_by_one_and_undone(trial_page: TrialPage)
         SECOND_PAIR: "cannot_tell",
     }
 
-    trial_page.reload()
+    trial_page.reload_unfolded()
     trial_page.tap(name=ButtonName.UNDO_COMPARISON)
 
     expect(progress).to_have_text("2 of 2")
     trial_page.wait_for_writes(count=3)
-    assert list(answers) == [FIRST_PAIR]
+    assert "undone" not in answers[FIRST_PAIR]
+    assert answers[SECOND_PAIR]["answer"] == "cannot_tell"
+    assert answers[SECOND_PAIR]["undone"]
+
+
+def test_an_undone_comparison_is_asked_again_and_counts_for_no_day(
+    trial_page: TrialPage,
+):
+    """
+    Its document stays, on this device as on another.
+    """
+    now = datetime.now(tz=UTC).isoformat()
+    answers_of(trial_page)[FIRST_PAIR] = {"answer": "left", "at": now, "undone": True}
+    trial_page.load_unfolded()
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+    expect(trial_page.button(name=ButtonName.UNDO_COMPARISON)).to_have_count(0)
+
+    trial_page.tap(name=ButtonName.RIGHT)
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+    trial_page.wait_for_writes(count=1)
+
+    answer = answers_of(trial_page)[FIRST_PAIR]
+    assert (answer["answer"], answer["again"]) == ("right", True)
+    assert "undone" not in answer
 
 
 @pytest.mark.parametrize(
@@ -83,7 +106,7 @@ def test_each_side_is_answered_by_its_own_button(
     """
     The button below a side stands for that side.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
 
     trial_page.tap(name=name)
     expect(trial_page.comparison_progress()).to_have_text("2 of 2")
@@ -96,7 +119,7 @@ def test_a_double_tap_answers_one_comparison(trial_page: TrialPage):
     """
     The next comparison appears under the finger and must not be answered by it.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
 
     trial_page.button(name=ButtonName.LEFT).dblclick()
     expect(trial_page.comparison_progress()).to_have_text("2 of 2")
@@ -109,7 +132,7 @@ def test_a_double_tap_on_undo_takes_back_one_comparison(trial_page: TrialPage):
     """
     One undo is one answer.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     for progress, name in [
         ("1 of 2", ButtonName.LEFT),
         ("2 of 2", ButtonName.LEFT),
@@ -123,14 +146,15 @@ def test_a_double_tap_on_undo_takes_back_one_comparison(trial_page: TrialPage):
     expect(trial_page.comparison_progress()).to_have_text("2 of 2")
 
     trial_page.wait_for_writes(count=3)
-    assert list(answers_of(trial_page)) == [FIRST_PAIR]
+    stored = answers_of(trial_page)
+    assert [name for name in stored if stored[name].get("undone")] == [SECOND_PAIR]
 
 
 def test_a_new_set_waits_until_the_shown_one_is_answered(trial_page: TrialPage):
     """
     The comparison being read stays, and so does the undo of the last answer.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     pairs = trial_page.database.documents(collection=Collection.PAIRS)
     pairs["newer"] = {
         "set": "secret-set-11",
@@ -172,13 +196,13 @@ def test_the_next_set_waits_behind_the_unfinished_one(trial_page: TrialPage):
     pairs = trial_page.database.documents(collection=Collection.PAIRS)
     pairs.clear()
     pairs.update(new_set(name="set-9", count=2) | new_set(name="set-10", count=3))
-    trial_page.load()
+    trial_page.load_unfolded()
     left = trial_page.page.locator("#left-title")
     expect(left).to_have_text("Side 1 of set-9")
     trial_page.tap(name=ButtonName.LEFT)
     trial_page.wait_for_writes(count=1)
 
-    trial_page.reload()
+    trial_page.reload_unfolded()
     expect(left).to_have_text("Side 2 of set-9")
     trial_page.tap(name=ButtonName.LEFT)
 
@@ -194,7 +218,7 @@ def test_a_set_older_than_an_answered_one_is_not_asked(trial_page: TrialPage):
     pairs.update(new_set(name="secret-set-9", count=2))
     answered = {"answer": "left", "ms": 8_000, "at": "2031-03-04T03:00:00Z"}
     answers_of(trial_page).update({FIRST_PAIR: answered, SECOND_PAIR: answered})
-    trial_page.load()
+    trial_page.load_unfolded()
 
     expect(trial_page.comparison_progress()).to_have_text("All 2 are answered.")
 
@@ -209,7 +233,7 @@ def test_twelve_comparisons_are_enough_for_a_day(trial_page: TrialPage):
     now = datetime.now(tz=UTC).isoformat()
     for order in range(1, 12):
         answers_of(trial_page)[f"set-1-{order}"] = {"answer": "left", "at": now}
-    trial_page.load()
+    trial_page.load_unfolded()
     progress = trial_page.comparison_progress()
     expect(progress).to_have_text("12 of 12")
 
@@ -218,7 +242,7 @@ def test_twelve_comparisons_are_enough_for_a_day(trial_page: TrialPage):
     expect(trial_page.page.locator("#pair")).to_be_hidden()
     trial_page.wait_for_writes(count=1)
 
-    trial_page.reload()
+    trial_page.reload_unfolded()
     trial_page.tap(name=ButtonName.UNDO_COMPARISON)
     expect(progress).to_have_text("12 of 12")
 
@@ -233,7 +257,7 @@ def test_the_next_set_shows_on_the_day_after(trial_page: TrialPage):
     yesterday = (datetime.now(tz=UTC) - timedelta(days=1)).isoformat()
     for order in range(1, 13):
         answers_of(trial_page)[f"set-1-{order}"] = {"answer": "left", "at": yesterday}
-    trial_page.load()
+    trial_page.load_unfolded()
 
     expect(trial_page.comparison_progress()).to_have_text("1 of 12")
     expect(trial_page.page.locator("#left-title")).to_have_text("Side 1 of set-2")
@@ -243,7 +267,7 @@ def test_a_comparison_whose_words_change_starts_anew(trial_page: TrialPage):
     """
     A tap aimed at the old words does not count, nor does the time spent on them.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     look_at_comparison(trial_page)
     trial_page.pass_time(milliseconds=READING_MILLISECONDS)
     pair = trial_page.database.documents(collection=Collection.PAIRS)[FIRST_PAIR]
@@ -262,7 +286,7 @@ def test_the_focus_moves_to_the_next_comparison(trial_page: TrialPage):
     """
     A screen reader reads out the new question, and the next key reaches its first side.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
 
     trial_page.button(name=ButtonName.RIGHT).press("Enter")
 
@@ -279,7 +303,7 @@ def test_no_comparison_is_asked_from_a_copy_of_an_earlier_visit(trial_page: Tria
     trial_page.database.cached_collections = {
         Collection.PAIR_ANSWERS: {FIRST_PAIR: answered}
     }
-    trial_page.load()
+    trial_page.load_unfolded()
     expect(trial_page.titles()).to_have_count(3)
     expect(trial_page.page.locator("#pair")).to_be_hidden()
 
@@ -293,7 +317,7 @@ def test_a_failed_answer_never_replaces_a_stored_one(trial_page: TrialPage):
     """
     An answer given meanwhile on another device stands, whichever was first.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.database.write_refusal = Refusal.UNAVAILABLE
     trial_page.tap(name=ButtonName.LEFT)
     expect(trial_page.unsaved_bar()).to_be_visible()
@@ -316,7 +340,7 @@ def test_nothing_on_the_page_names_a_comparisons_set_or_identifier(
     """
     Either could tell the reader which rule proposed which side.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     expect(trial_page.comparison_progress()).to_have_text("1 of 2")
 
     assert "secret" not in trial_page.page.content()
@@ -329,11 +353,12 @@ def test_only_the_time_in_view_counts_and_each_comparison_starts_anew(
     trial_page: TrialPage,
 ):
     """
-    Waiting below the screen, or behind another application, is no reading.
+    Waiting folded away, or behind another application, is no reading.
     """
     trial_page.load()
-    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
     trial_page.pass_time(milliseconds=60_000)
+    trial_page.open_part_of_today(title="A few comparisons")
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
     look_at_comparison(trial_page)
     trial_page.pass_time(milliseconds=READING_MILLISECONDS)
     trial_page.tap(name=ButtonName.LEFT)
@@ -357,7 +382,7 @@ def test_a_comparison_taller_than_the_screen_counts(trial_page: TrialPage):
     pair = trial_page.database.documents(collection=Collection.PAIRS)[FIRST_PAIR]
     for side in ("left", "right"):
         pair[side]["text"] = "It creaks each morning when somebody leaves. " * 60
-    trial_page.load()
+    trial_page.load_unfolded()
     look_at_comparison(trial_page)
     trial_page.pass_time(milliseconds=READING_MILLISECONDS)
 
@@ -372,7 +397,7 @@ def test_typing_elsewhere_is_no_reading(trial_page: TrialPage):
     """
     The time stands still while the reader notes a need beside the comparison.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     look_at_comparison(trial_page)
     field = trial_page.page.locator("#need-problem")
     for letter in "quiet":
@@ -390,7 +415,7 @@ def test_an_answer_given_after_an_undo_says_so(trial_page: TrialPage):
     """
     Its time holds only the second reading.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.tap(name=ButtonName.LEFT)
     expect(trial_page.comparison_progress()).to_have_text("2 of 2")
     trial_page.wait_for_writes(count=1)

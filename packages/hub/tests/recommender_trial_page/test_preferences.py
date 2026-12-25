@@ -89,6 +89,23 @@ def test_a_preference_can_end_on_a_chosen_day(trial_page: TrialPage):
     expect(trial_page.page.locator("#preference-until")).to_be_hidden()
 
 
+def test_a_day_that_was_dropped_again_ends_nothing(trial_page: TrialPage):
+    """
+    Changing one's mind after typing a day leaves a preference without an end.
+    """
+    open_you(trial_page)
+    trial_page.page.locator("#preference-text").fill("quiet kitchens")
+    trial_page.page.get_by_role("button", name=UNTIL_DAY).click()
+    last_day = (date.today() + timedelta(weeks=1)).isoformat()
+    trial_page.page.locator("#preference-until").fill(last_day)
+    trial_page.page.get_by_role("button", name="Until I change it").click()
+    save(trial_page)
+    trial_page.wait_for_writes(count=1)
+
+    stored = trial_page.database.only_document(collection=Collection.PREFERENCES)
+    assert "until" not in stored
+
+
 @pytest.mark.parametrize("day", ["", "2020-01-01"], ids=["none", "past"])
 def test_a_chosen_end_needs_a_day_to_come(trial_page: TrialPage, day: str):
     """
