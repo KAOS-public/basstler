@@ -7,12 +7,13 @@ from __future__ import annotations
 import json
 import shutil
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from basstler.plan_site import daily_page_command
 from basstler.plan_site.daily_page_command import collect_answers
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.exceptions import (
@@ -23,9 +24,11 @@ from basstler.recommender.exceptions import (
 from basstler.recommender.goals import GoalState, WorkResult
 from basstler.recommender.locations import PageExportFile
 from basstler.recommender.new_ideas import NewIdeaAllowance
+from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.owner_settings import (
     EntriesADay,
     NewWorkRule,
+    OwnerSettings,
     ToolsMostShare,
 )
 from basstler.recommender.page_answers import (
@@ -105,19 +108,19 @@ class PageFolder:
         )
 
     def collect(
-        self, documents: dict[str, Any], *, day: date = MONDAY
+        self, documents: dict[str, Any], *, day: date | None = MONDAY
     ) -> AnsweredFiles:
         """
         :param documents: The page's documents by their paths.
-        :param day: The day of the run.
+        :param day: The day of the run, ``None`` to leave it to the clock.
         :return: The private files after collecting them.
         """
         self.copied.hold_only(documents=documents)
         return self.collect_copied(day=day)
 
-    def collect_copied(self, *, day: date = MONDAY) -> AnsweredFiles:
+    def collect_copied(self, *, day: date | None = MONDAY) -> AnsweredFiles:
         """
-        :param day: The day of the run.
+        :param day: The day of the run, ``None`` to leave it to the clock.
         :return: The private files after collecting what the folder holds.
         """
         collect_answers(
@@ -438,9 +441,116 @@ def test_only_a_value_the_page_offers_sets_a_setting(collected: AnsweredFiles):
     Three entries a day are offered, 35 percent for the own tools are not.
     """
     assert collected.settings.in_effect(kind=EntriesADay) == EntriesADay(
-        value=3, confirmed=True, changed_at=datetime(2030, 1, 21, 8, tzinfo=UTC)
+        value=3,
+        confirmed=True,
+        changed_at=datetime(2030, 1, 21, 8, tzinfo=UTC),
+        page_answer=path_named("setting_answers/entries_a_day"),
     )
     assert collected.settings.written(kind=ToolsMostShare) is None
+
+
+def entries_chosen(*, value: int, hour: int) -> dict[str, dict[str, Any]]:
+    """
+    :param value: How many entries a day.
+    :param hour: The hour of the day it was chosen in.
+    :return: The choice as the page stores it, by its path.
+    """
+    moment = datetime(2030, 1, 21, hour, tzinfo=UTC).isoformat()
+    return {
+        "setting_answers/entries_a_day": {
+            "value": value,
+            "at": moment,
+            "changedAt": moment,
+        }
+    }
+
+
+def write_entries(*, private: Path, hour: int | None) -> None:
+    """
+    Say in the settings file that the owner wants seven entries a day.
+
+    :param private: The private folder.
+    :param hour: The hour of the day they chose it in, ``None`` when nothing says.
+    """
+    changed_at = None if hour is None else datetime(2030, 1, 21, hour, tzinfo=UTC)
+    written = EntriesADay(value=7, confirmed=True, changed_at=changed_at)
+    OwnerSettings(settings=(written,)).write_to(folder=private)
+
+
+@pytest.mark.parametrize(
+    ("file_hour", "value"),
+    [(None, 3), (7, 3), (8, 7), (9, 7)],
+    ids=["nobody knows when", "before", "at once", "after"],
+)
+def test_the_newest_choice_of_a_setting_holds(
+    page: PageFolder,
+    caplog: pytest.LogCaptureFixture,
+    file_hour: int | None,
+    value: int,
+):
+    """
+    Whether it was made on the page or in the file, which is named when it is newer.
+    """
+    write_entries(private=page.private, hour=file_hour)
+    files = page.collect(entries_chosen(value=3, hour=8))
+    is_refused = any("settings.json is newer" in line for line in caplog.messages)
+
+    assert files.settings.in_effect(kind=EntriesADay).value == value
+    assert is_refused == (value == 7)
+
+
+@pytest.mark.parametrize("is_in_file", [True, False])
+def test_an_undone_choice_of_a_setting_gives_back_what_held_before(
+    page: PageFolder, caplog: pytest.LogCaptureFixture, is_in_file: bool
+):
+    """
+    However often it was changed on the page in between.
+    """
+    if is_in_file:
+        write_entries(private=page.private, hour=7)
+    before = AnsweredFiles.read_from(folder=page.private).settings
+    page.collect(entries_chosen(value=3, hour=8))
+    page.collect(entries_chosen(value=5, hour=9))
+    caplog.clear()
+    files = page.collect({"setting_answers/snooze_days": {}})
+    value = before.in_effect(kind=EntriesADay).value
+
+    assert files.settings == before
+    assert any(
+        line.endswith(f"the answer was deleted; back to {value}")
+        for line in caplog.messages
+    )
+
+
+def test_the_day_of_the_run_is_the_owners(
+    page: PageFolder, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Just after midnight there, while it is still the day before elsewhere.
+    """
+    moment = datetime(2030, 1, 20, 23, 30, tzinfo=UTC)
+
+    class RunAtNight(datetime):
+        """
+        A clock that stands still.
+        """
+
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> datetime:
+            """
+            :param tz: The time zone asked for.
+            :return: The moment there.
+            """
+            return moment.astimezone(tz)
+
+    monkeypatch.setattr(daily_page_command, "datetime", RunAtNight)
+    [ended_early] = [
+        wish
+        for wish in page.collect(DOCUMENTS, day=None).preferences.preferences
+        if wish.page_answer == path_named("preferences/ended-early")
+    ]
+
+    assert ended_early.last_day == MONDAY - timedelta(days=1)
 
 
 # %% every document is accounted for
@@ -702,6 +812,87 @@ def test_a_late_button_still_finds_the_work_of_its_entry(page: PageFolder):
         WorkActivity.BUILD,
         date(2029, 12, 1),
     )
+
+
+def put_off(
+    *, identifier: str, item: str, hour: int, until: date
+) -> dict[str, dict[str, Any]]:
+    """
+    :param identifier: The answer's document.
+    :param item: The entry put off.
+    :param hour: The hour of the day it was put off in.
+    :param until: The day it may be listed again.
+    :return: The button as the page stores it, by its path.
+    """
+    moment = datetime(2030, 1, 21, hour, tzinfo=UTC).isoformat()
+    return {
+        f"feedback/{identifier}": {
+            "item": item,
+            "day": MONDAY.isoformat(),
+            "action": "not_now",
+            "detail": {"until": "date", "until_day": until.isoformat()},
+            "at": moment,
+            "changedAt": moment,
+        }
+    }
+
+
+def test_the_last_not_now_about_a_piece_of_work_holds(page: PageFolder):
+    """
+    By the moment it was said, although it stood under another document before.
+    """
+    build = DOCUMENTS["recommendations/faster-build"]
+    entries = {"recommendations/faster-build": build, "recommendations/again": build}
+    first = put_off(
+        identifier="first", item="faster-build", hour=8, until=date(2030, 2, 1)
+    )
+    second = put_off(identifier="second", item="again", hour=9, until=date(2030, 3, 1))
+    changed_first = put_off(
+        identifier="first", item="faster-build", hour=10, until=date(2030, 4, 1)
+    )
+    build_name = WorkReferenceText().caseless_name_of(
+        reference=work_named(build["work"])
+    )
+
+    def until_after(documents: dict[str, dict[str, Any]]) -> date | None:
+        """
+        :param documents: The buttons of the page.
+        :return: The day the build may be listed again.
+        """
+        files = page.collect(entries | documents)
+        return files.snoozed.last_about(work_name=build_name).until
+
+    assert until_after(second | first) == date(2030, 3, 1)
+    assert until_after(second | changed_first) == date(2030, 4, 1)
+
+
+def test_an_answer_about_work_renamed_since_is_about_its_new_name(page: PageFolder):
+    """
+    The page showed the old one, and so do the files written before.
+    """
+    build = DOCUMENTS["recommendations/faster-build"]
+    renamed = work_named("owner/repo:toolbox/quicker-build")
+    before = put_off(
+        identifier="before", item="faster-build", hour=8, until=date(2030, 2, 1)
+    )
+    after = put_off(
+        identifier="after", item="faster-build", hour=9, until=date(2030, 3, 1)
+    )
+    entry = {"recommendations/faster-build": build}
+    page.collect(entry | before)
+    observations = Observations.read_from(folder=page.private)
+    seen = ObservedWork(work=renamed, earlier_names=(work_named(build["work"]),))
+    replace(observations, works=(*observations.works, seen)).write_to(
+        folder=page.private
+    )
+    page.collect(entry | before | after)
+    snoozed = OwnerKnowledge.read_from(folder=page.private).snoozed
+
+    assert [
+        (put_off.page_answer.identifier, put_off.until)
+        for put_off in snoozed.works
+        if put_off.work == renamed
+    ] == [("before", date(2030, 2, 1)), ("after", date(2030, 3, 1))]
 
 
 def test_a_late_answer_still_finds_its_question(page: PageFolder):
@@ -1015,6 +1206,66 @@ def test_the_owner_says_whether_a_named_day_is_real(
     assert answers.has_answer_about_day(
         work_name=work_name, about_day=date(2030, 2, 10)
     )
+
+
+@pytest.mark.parametrize(
+    ("first", "second"), [("a", "b"), ("b", "a")], ids=["by name", "against names"]
+)
+@pytest.mark.parametrize(
+    ("last_option", "confirmed_day"), [("yes", date(2030, 2, 10)), ("no", None)]
+)
+def test_the_later_of_two_answers_about_one_day_holds(
+    page: PageFolder,
+    first: str,
+    second: str,
+    last_option: str,
+    confirmed_day: date | None,
+):
+    """
+    Whatever their documents are called.
+    """
+    asked_twice = {
+        f"questions/{identifier}": ASKED["questions/real-day"]
+        for identifier in (first, second)
+    }
+    first_option = "no" if last_option == "yes" else "yes"
+    answers = page.collect(
+        ASKED
+        | asked_twice
+        | answered(first, first_option, hour=8)
+        | answered(second, last_option, hour=9)
+    ).page_answers
+
+    assert (
+        answers.confirmed_day_of(
+            work_name=WorkReferenceText().caseless_name_of(reference=COURSE_PAGE)
+        )
+        == confirmed_day
+    )
+
+
+@pytest.mark.parametrize(
+    ("first", "second"), [("a", "b"), ("b", "a")], ids=["by name", "against names"]
+)
+def test_the_later_of_two_answers_about_an_end_holds(
+    page: PageFolder, first: str, second: str
+):
+    """
+    Whatever their documents are called.
+    """
+    question = DOCUMENTS["questions/finished-theme"]
+    files = page.collect(
+        {f"questions/{identifier}": question for identifier in (first, second)}
+        | answered(first, "yes", hour=8)
+        | answered(second, "no", hour=9)
+    )
+    [correction] = [
+        correction
+        for correction in files.corrections.corrections
+        if correction.work == work_named(question["work"])
+    ]
+
+    assert (correction.set_aside, correction.still_open_on) == (None, MONDAY)
 
 
 @pytest.mark.parametrize(

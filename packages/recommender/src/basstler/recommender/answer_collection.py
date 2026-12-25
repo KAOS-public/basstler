@@ -416,7 +416,7 @@ class AnswerReader[Document: HasAnswerTimes](ABC):
                 if path not in documents
             ),
             *(
-                AnswerOutcome(path=path, reading=self._reading_of_missing())
+                AnswerOutcome(path=path, reading=self._reading_of_missing(path=path))
                 for path in sorted(known)
                 if path.collection is self.collection
                 and path not in contents
@@ -433,20 +433,27 @@ class AnswerReader[Document: HasAnswerTimes](ABC):
         :return: What it says, that it was taken back when it says so.
         """
         if document.undone:
-            return AnswerReading(
-                use=AnswerUse.TAKEN_BACK, explanation="the answer was undone"
-            )
+            return self._reading_of_undone(path=path, how="undone")
         return self.read_answer(path=path, document=document)
 
-    def _reading_of_missing(self) -> AnswerReading:
+    def _reading_of_undone(self, *, path: PageDocumentPath, how: str) -> AnswerReading:
         """
+        :param path: An answer the owner took back.
+        :param how: What they did with it, in one word.
+        :return: That it was taken back.
+        """
+        return AnswerReading(
+            use=AnswerUse.TAKEN_BACK, explanation=f"the answer was {how}"
+        )
+
+    def _reading_of_missing(self, *, path: PageDocumentPath) -> AnswerReading:
+        """
+        :param path: An answer the files know.
         :return: What an answer the files know and the page lacks says: taken back only
             where the page has no other way to say so.
         """
         if self.is_deleted_when_undone:
-            return AnswerReading(
-                use=AnswerUse.TAKEN_BACK, explanation="the answer was deleted"
-            )
+            return self._reading_of_undone(path=path, how="deleted")
         return AnswerReading.refused(
             explanation="the page lacks it, so what it said earlier stays"
         )
@@ -659,6 +666,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
             until=None if detail.until is PutOffUntil.NEVER else until,
             reason=reason,
             put_off_on=document.day,
+            put_off_at=document.last_change,
             page_answer=path,
         )
         return AnswerReading(
@@ -1275,14 +1283,35 @@ class SettingAnswerReader(AnswerReader[SettingAnswerDocument]):
             return AnswerReading.refused(
                 explanation=f"{document.value!r} is none of the values offered"
             )
+        chosen = kind(
+            value=document.value,
+            confirmed=True,
+            changed_at=document.last_change,
+            page_answer=path,
+        )
+        written = self.context.settings.written(kind=kind)
+        if not chosen.is_newer_than(written=written):
+            return AnswerReading.refused(
+                explanation=f"{OwnerSettings.file_name} is newer: it says "
+                f"{written.value} since {written.changed_at}"
+            )
         return AnswerReading(
-            use=AnswerUse.USED,
-            explanation=f"set to {document.value}",
-            setting=kind(
-                value=document.value,
-                confirmed=True,
-                changed_at=document.last_change,
-            ),
+            use=AnswerUse.USED, explanation=f"set to {document.value}", setting=chosen
+        )
+
+    def _reading_of_undone(self, *, path: PageDocumentPath, how: str) -> AnswerReading:
+        """
+        :meth:`AnswerReader._reading_of_undone`, and which value holds again.
+        """
+        undone = super()._reading_of_undone(path=path, how=how)
+        setting = self.context.settings.made_from(answer=path)
+        if setting is None:
+            return undone
+        held = setting.before_answer or OwnerSettings.default_under(
+            kind=type(setting), policy=self.context.policy
+        )
+        return replace(
+            undone, explanation=f"{undone.explanation}; back to {held.value}"
         )
 
 

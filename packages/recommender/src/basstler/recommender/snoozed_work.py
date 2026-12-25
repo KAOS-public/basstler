@@ -4,10 +4,10 @@ The work the owner put off, which stays off the list until a day of their choice
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated
 
-from pydantic import ConfigDict
+from pydantic import AwareDatetime, ConfigDict
 
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_document import HasPageAnswer
@@ -38,7 +38,12 @@ class SnoozedWork(HasWorkReference, HasPageAnswer):
 
     put_off_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
     """
-    The day it was put off, ``None`` when nothing says.
+    The day of the list it was put off from, ``None`` when nothing says.
+    """
+
+    put_off_at: Annotated[AwareDatetime | None, UNSET_LEFT_OUT] = None
+    """
+    The moment it was put off, ``None`` when nothing says.
     """
 
     def holds_on(self, *, day: date) -> bool:
@@ -67,15 +72,18 @@ class SnoozedWorks(
     def last_about(self, *, work_name: str) -> SnoozedWork | None:
         """
         :param work_name: The :attr:`~HasWorkReference.work_name` of a piece of work.
-        :return: The last time it was put off, ``None`` when it never was.
+        :return: The last time it was put off, ``None`` when it never was; one of an
+            unknown moment comes before every other, and later in the file is later.
         """
-        return next(
-            (
-                snoozed
-                for snoozed in reversed(self.works)
-                if snoozed.work_name == work_name
-            ),
-            None,
+        put_off = [
+            snoozed
+            for snoozed in reversed(self.works)
+            if snoozed.work_name == work_name
+        ]
+        return max(
+            put_off,
+            key=lambda snoozed: snoozed.put_off_at or datetime.min.replace(tzinfo=UTC),
+            default=None,
         )
 
     def count_days_put_off(self, *, work_name: str, after: date | None) -> int:

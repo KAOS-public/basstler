@@ -349,17 +349,21 @@ class PageAnswers(
     def confirmed_day_of(self, *, work_name: str) -> date | None:
         """
         :param work_name: A piece of work, its name in lower case.
-        :return: The first day its plan names that the owner said is real, ``None``
-            without one.
+        :return: The first day its plan names that the owner last said is real,
+            ``None`` without one.
         """
+        last_option_by_day = {
+            answer.about_day: answer.option
+            for answer in sorted(self.questions, key=lambda answer: answer.answered_at)
+            if answer.kind is QuestionKind.REAL_DATE
+            and answer.about_day is not None
+            and answer.work_name == work_name
+        }
         return min(
             (
-                answer.about_day
-                for answer in self.questions
-                if answer.kind is QuestionKind.REAL_DATE
-                and answer.option == RealDateOption.YES
-                and answer.about_day is not None
-                and answer.work_name == work_name
+                about_day
+                for about_day, option in last_option_by_day.items()
+                if option == RealDateOption.YES
             ),
             default=None,
         )

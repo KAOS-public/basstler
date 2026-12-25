@@ -255,6 +255,7 @@ class AnsweredFiles:
             *self.page_answers.findings,
             *self.commitments.works,
             *self.verdicts.works,
+            *self.settings.settings,
         )
         return frozenset(
             record.page_answer for record in records if record.page_answer is not None
@@ -267,7 +268,7 @@ class AnsweredFiles:
         :param answered: What one run learned.
         :return: The files with it; the same run over them again changes nothing.
         """
-        settings = self.settings
+        settings = self.settings.without_answers(withdrawn=answered.withdrawn)
         for setting in answered.settings:
             settings = settings.with_setting(changed=setting)
         return AnsweredFiles(

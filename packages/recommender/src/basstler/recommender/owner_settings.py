@@ -6,6 +6,7 @@ recommended and holds until they choose another.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Container
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Annotated, Any, Literal
@@ -18,7 +19,10 @@ from basstler.recommender.exceptions import (
     SettingFitsNoTarget,
 )
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_document import HasPageAnswer, PageDocumentPath
 from basstler.recommender.priority_policy import (
+    UNSET_LEFT_OUT,
+    PolicySection,
     NamedPolicyEntry,
     PriorityPolicy,
     WeeklyTarget,
@@ -89,7 +93,28 @@ class SettingOption[Value]:
     """
 
 
-class OwnerSetting[Value](NamedPolicyEntry, ABC):
+class FormerSetting(PolicySection):
+    """
+    What a setting was before an answer of the page changed it.
+    """
+
+    value: int | float | str
+    """
+    The value that held.
+    """
+
+    confirmed: bool
+    """
+    Whether the owner had chosen it.
+    """
+
+    changed_at: AwareDatetime | None
+    """
+    When they had chosen it, ``None`` when nothing says.
+    """
+
+
+class OwnerSetting[Value](NamedPolicyEntry, HasPageAnswer, ABC):
     """
     One of the recommender's own rules with the value that holds.
 
@@ -114,6 +139,12 @@ class OwnerSetting[Value](NamedPolicyEntry, ABC):
     changed_at: AwareDatetime | None = None
     """
     When they chose it, ``None`` when nothing says.
+    """
+
+    former: Annotated[FormerSetting | None, UNSET_LEFT_OUT] = None
+    """
+    What holds again once the answer it was made from is undone, ``None`` when no file
+    said anything before.
     """
 
     @property
@@ -162,6 +193,48 @@ class OwnerSetting[Value](NamedPolicyEntry, ABC):
         :return: Whether it is one of :attr:`options`.
         """
         return value in [option.value for option in cls.options]
+
+    def is_newer_than(self, *, written: OwnerSetting | None) -> bool:
+        """
+        :param written: What a file holds of the same rule, ``None`` for nothing.
+        :return: Whether this was chosen later, or by the same answer; what nobody dated
+            is older than any choice.
+        """
+        if written is None or written.changed_at is None or self.changed_at is None:
+            return True
+        if written.page_answer == self.page_answer:
+            return self.changed_at >= written.changed_at
+        return self.changed_at > written.changed_at
+
+    def in_place_of(self, *, written: OwnerSetting | None) -> OwnerSetting:
+        """
+        :param written: What a file holds of the same rule, ``None`` for nothing.
+        :return: This, remembering what held before the answer it was made from.
+        """
+        if written is None:
+            return self
+        if self.page_answer is not None and written.page_answer == self.page_answer:
+            return replace(self, former=written.former)
+        former = FormerSetting(
+            value=written.value,
+            confirmed=written.confirmed,
+            changed_at=written.changed_at,
+        )
+        return replace(self, former=former)
+
+    @property
+    def before_answer(self) -> OwnerSetting | None:
+        """
+        The setting as it was before the answer it was made from, ``None`` when no file
+        said anything.
+        """
+        if self.former is None:
+            return None
+        return type(self)(
+            value=self.former.value,
+            confirmed=self.former.confirmed,
+            changed_at=self.former.changed_at,
+        )
 
 
 # %% each rule
@@ -572,12 +645,12 @@ class OwnerSettings(
         :return: Each setting there is with the value the list is made by.
         """
         return tuple(
-            self.written(kind=kind) or self._default_under(kind=kind, policy=policy)
+            self.written(kind=kind) or self.default_under(kind=kind, policy=policy)
             for kind in self.every_kind
         )
 
     @staticmethod
-    def _default_under(
+    def default_under(
         *, kind: type[OwnerSetting], policy: PriorityPolicy
     ) -> OwnerSetting:
         """
@@ -635,6 +708,38 @@ class OwnerSettings(
                     for setting in self.settings
                     if setting.identifier != changed.identifier
                 ),
-                changed,
+                changed.in_place_of(written=self.written(kind=type(changed))),
+            )
+        )
+
+    def made_from(self, *, answer: PageDocumentPath) -> OwnerSetting | None:
+        """
+        :param answer: An answer of the page.
+        :return: The setting it chose, ``None`` when none here is from it.
+        """
+        return next(
+            (setting for setting in self.settings if setting.page_answer == answer),
+            None,
+        )
+
+    def without_answers(
+        self, *, withdrawn: Container[PageDocumentPath]
+    ) -> OwnerSettings:
+        """
+        :param withdrawn: Answers taken back.
+        :return: The settings with what held before each of these.
+        """
+        return OwnerSettings(
+            settings=tuple(
+                held
+                for setting in self.settings
+                if (
+                    held := (
+                        setting.before_answer
+                        if setting.page_answer in withdrawn
+                        else setting
+                    )
+                )
+                is not None
             )
         )
