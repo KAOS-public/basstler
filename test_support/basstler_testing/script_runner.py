@@ -9,8 +9,10 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -147,22 +149,35 @@ class BashCommandRunner(ScriptRunner):
         )
 
 
+@contextmanager
+def empty_repository() -> Iterator[Path]:
+    """
+    Make a git repository holding nothing, for a run whose result depends on no project.
+
+    :return: Its root, removed afterwards.
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        subprocess.run(["git", "init", "--quiet", directory], check=True)
+        yield Path(directory)
+
+
 def configuration_value(variable_name: str) -> str:
     """
     :param variable_name: A variable the shell configuration assigns.
     :return: Its value once this repository's plugin's shell configuration is sourced
-        from the repository root.
+        from an empty repository.
     """
-    return subprocess.run(
-        Bash.locate(environment=os.environ).command(
-            "-c",
-            'source "$0" && printf "%s" "${!1}"',
-            RepositoryLocation.HOOKS
-            / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.value.name,
-            variable_name,
-        ),
-        cwd=RepositoryLocation.ROOT.value,
-        capture_output=True,
-        encoding="utf-8",
-        check=True,
-    ).stdout
+    with empty_repository() as project_root:
+        return subprocess.run(
+            Bash.locate(environment=os.environ).command(
+                "-c",
+                'source "$0" && printf "%s" "${!1}"',
+                RepositoryLocation.HOOKS
+                / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.value.name,
+                variable_name,
+            ),
+            cwd=project_root,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        ).stdout

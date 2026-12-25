@@ -250,22 +250,29 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         if not self.checks(path=path):
             return
         module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
-        for specification in self.specifications_of_module(module=module):
-            yield CodeRuleViolation(
+        fixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=specification.location.start.line,
                 last_line=specification.location.end.line,
                 description=f"{self.violation_description}; "
                 f"{self.fix_outcome(specification=specification, path=path)}",
             )
-        for place in self.unfixable_places(module=module):
-            yield CodeRuleViolation(
+            for specification in self.specifications_of_module(module=module)
+        ]
+        unfixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=place.location.start.line,
                 last_line=place.location.end.line,
                 description=f"{self.violation_description}; {place.reason}, so "
                 f"`{CodeRulesCommand.FIX.invocation}` leaves it",
             )
+            for place in self.unfixable_places(module=module)
+        ]
+        yield from sorted(
+            [*fixable, *unfixable], key=lambda violation: violation.first_line
+        )
 
 
 # %% fixing a module
@@ -300,6 +307,24 @@ class FixablePlace:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ModuleFix:
+    """
+    How far the fixes of a set of checkers got with a module.
+    """
+
+    applied: AppliedAction[libcst.Module]
+    """
+    The module once fixed, and the action restoring it exactly.
+    """
+
+    unsettled_lines: tuple[int, ...] = ()
+    """
+    The first line of each place still breaking a rule after a round of fixes that left
+    no fewer of them, counting from one; none if every place is fixed.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SourceFixer:
     """
     Applies the fixes of a set of checkers to a module until no checker reports
@@ -321,11 +346,23 @@ class SourceFixer:
         :raises FixDoesNotConvergeError: If a round of fixes leaves at least as many
             places breaking a rule as there were before it.
         """
+        module_fix = self.attempt_module(source_file=source_file)
+        if module_fix.unsettled_lines:
+            raise FixDoesNotConvergeError(lines=module_fix.unsettled_lines)
+        return module_fix.applied
+
+    def attempt_module(self, *, source_file: EditablePythonSourceFile) -> ModuleFix:
+        """
+        :param source_file: The module to fix, which is left as it is.
+        :return: The module with every place the checkers report fixed, or as far as the
+            fixes got before a round of them left no fewer places.
+        """
+        unsettled_lines: tuple[int, ...] = ()
         inverses: list[Action[libcst.Module]] = []
         imports: list[type | ModuleType] = []
         module = source_file.parse()
         places = self.places(module=module, path=source_file.path)
-        while places:
+        while places and not unsettled_lines:
             imports.extend(
                 imported
                 for place in places
@@ -338,18 +375,19 @@ class SourceFixer:
             inverses.append(applied.inverse)
             remaining = self.places(module=module, path=source_file.path)
             if len(remaining) >= len(places):
-                raise FixDoesNotConvergeError(
-                    lines=tuple(
-                        place.specification.location.start.line for place in remaining
-                    )
+                unsettled_lines = tuple(
+                    place.specification.location.start.line for place in remaining
                 )
             places = remaining
         for imported in dict.fromkeys(imports):
             applied = ImportInsertion(imported=imported).apply(target=module)
             module = applied.result
             inverses.append(applied.inverse)
-        return AppliedAction(
-            result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+        return ModuleFix(
+            applied=AppliedAction(
+                result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+            ),
+            unsettled_lines=unsettled_lines,
         )
 
     def places(self, *, module: libcst.Module, path: Path) -> list[FixablePlace]:

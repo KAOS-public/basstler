@@ -4,6 +4,7 @@ Tests for :mod:`basstler.setup.notes_checks`: what the notes branch holds.
 
 from __future__ import annotations
 
+import dataclasses
 import tomllib
 from collections.abc import Callable
 from datetime import timedelta
@@ -320,6 +321,17 @@ def lock_the_notes(repository: ScratchRepository) -> None:
     repository.lock_reference(reference=FetchedBranchReference.PERSONAL_NOTES)
 
 
+def test_no_upstream_needs_setup_where_the_caller_needs_one(
+    notes_repository: ScratchRepository,
+):
+    """
+    Such as ``/upstream-reviews``.
+    """
+    clone = dataclasses.replace(clone_of(notes_repository), requires_upstream=True)
+
+    assert StackUpstreamCheck().result(clone=clone).status is CheckStatus.NEEDS_SETUP
+
+
 @pytest.mark.parametrize("break_fetch", [lose_the_remote, lock_the_notes])
 def test_notes_that_cannot_be_fetched_are_not_said_to_be_missing(
     break_fetch: Callable[[ScratchRepository], None],
@@ -573,6 +585,23 @@ def test_the_action_is_compared_with_the_session_s_release(
 
     assert result.status is status
     assert says in result.detail
+
+
+def test_an_action_at_a_newer_release_needs_no_setup(
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    Installing the session's release would move every other session's Action back.
+    """
+    clone = clone_of(fork_naming_the_upstream)
+    ActionInstallation(branch_or_tag="v1.1.0").install(
+        branch=UpstreamReviewsActionUpdate.fork_branch(project_root=clone.project_root)
+    )
+
+    result = UpstreamReviewsActionCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.OK
+    assert "runs basstler v1.1.0's Action on " in result.detail
 
 
 def test_a_plugin_naming_no_release_compares_no_action(

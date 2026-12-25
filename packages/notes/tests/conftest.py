@@ -9,7 +9,11 @@ from basstler_testing.fixtures import (
     python3_directory,
     running_shell_process_id,
 )
-from basstler_testing.notes_fixtures import git_calls, notes_repository
+from basstler_testing.notes_fixtures import (
+    git_calls,
+    notes_repository,
+    session_in_another_project,
+)
 from basstler_testing.repository_fixtures import (
     scratch_repository,
 )
@@ -23,4 +27,5 @@ __all__ = [
     "python3_directory",
     "running_shell_process_id",
     "scratch_repository",
+    "session_in_another_project",
 ]

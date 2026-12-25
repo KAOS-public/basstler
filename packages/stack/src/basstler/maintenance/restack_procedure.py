@@ -20,6 +20,7 @@ from basstler.maintenance.restack_steps import (
     LeaveUnpublishedLocalCommits,
     PublishBranch,
     RefuseAnUnsafeMove,
+    RefuseWithoutTheSharedHistory,
     ReportAParentThatIsGone,
     RestackOutcome,
     RestackStep,
@@ -44,6 +45,7 @@ def restack_steps() -> tuple[RestackStep, ...]:
         ReportAParentThatIsGone(),
         SkipBranchAlreadyCurrent(),
         LeaveUnpublishedLocalCommits(),
+        RefuseWithoutTheSharedHistory(),
         IntegrateParent(),
         RefuseAnUnsafeMove(),
         PublishBranch(),
@@ -147,9 +149,15 @@ def _restack_branch(
             continue
         published = outcome.pushed_commit
         local = restacking.git.local_commit(branch=restacking.branch.name)
-        if published is not None and local == local_before:
-            restacking.git.move_branch(
-                branch=restacking.branch.name, reference=published
+        if published is None or local != local_before:
+            return outcome
+        move = restacking.git.move_branch(
+            branch=restacking.branch.name, reference=published
+        )
+        if move.succeeded and local_before is None:
+            restacking.git.follow_remote_branch(
+                branch=restacking.branch.name,
+                remote=restacking.configuration.fork_remote,
             )
         return outcome
     raise RestackConcludedNothingError(branch=restacking.branch.name)

@@ -13,10 +13,12 @@ from pathlib import Path
 import pytest
 
 from basstler.bash import Bash
+from basstler.environment import UserDirectoryVariable
 from basstler.git.environment import GitVariable
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import ConfigurationVariable
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
 
 GIT_RUN_TRACE = "trace: built-in: git "
@@ -227,3 +229,117 @@ def test_a_projects_environment_keeps_its_name(
         )
         == f"{environment_name}\n"
     )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.parametrize(
+    ("from_a_worktree", "git_names_its_directory"),
+    [(False, False), (True, False), (False, True)],
+)
+def test_a_projects_directories_are_the_same_with_an_old_git(
+    configured_repository: ScratchRepository,
+    tmp_path: Path,
+    request: pytest.FixtureRequest,
+    from_a_worktree: bool,
+    git_names_its_directory: bool,
+):
+    """
+    Git before 2.31 does not know the option asking for an absolute path, and answers
+    alike in every project. A git hook hands on the directory git works in.
+    """
+    overrides = {}
+    if git_names_its_directory:
+        overrides[GitVariable.DIRECTORY] = ".git"
+        overrides[GitVariable.COMMON_DIRECTORY] = ".git"
+    if from_a_worktree:
+        worktree = tmp_path / "topic"
+        configured_repository.run_git("commit", "--quiet", "--allow-empty", "-m", "One")
+        configured_repository.run_git("worktree", "add", "--quiet", worktree.as_posix())
+        overrides[ClaudeCodeVariable.PROJECT_DIRECTORY] = worktree.as_posix()
+    command = (
+        'printf "%s\\n" "${REPOSITORY_STATE_DIRECTORY}" "$(basstler_project_directory)"'
+    )
+    with_a_newer_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+    request.getfixturevalue("old_git")
+
+    assert (
+        configured_repository.configuration_output(command=command, **overrides)
+        == with_a_newer_git
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_an_old_git_is_asked_in_the_project_not_where_the_session_is(
+    configured_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Its answer, ``.git``, would name the repository the hook was started in.
+    """
+    project = tmp_path / "another-project"
+    configured_repository.run_git("init", "--quiet", project.as_posix())
+
+    found = configured_repository.configuration_output(
+        command='printf "%s" "$(basstler_project_directory)"',
+        **{ClaudeCodeVariable.PROJECT_DIRECTORY: project.as_posix()},
+    )
+
+    assert found == project.resolve().as_posix()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_an_old_git_that_trusts_only_the_project_finds_its_directory(
+    configured_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Debian 11's git 2.30.2 refuses another user's repository unless ``safe.directory``
+    names it, and asked inside ``.git`` it looks for that path instead.
+    """
+    configuration = tmp_path / "git" / "config"
+    configuration.parent.mkdir()
+    configured_repository.run_git(
+        "config",
+        "--file",
+        configuration.as_posix(),
+        "safe.directory",
+        configured_repository.project_root.resolve().as_posix(),
+    )
+
+    found = configured_repository.configuration_output(
+        command='printf "%s" "$(basstler_project_directory)"',
+        **{
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: tmp_path.as_posix(),
+            GitVariable.ASSUME_DIFFERENT_OWNER: "1",
+        },
+    )
+
+    assert found == configured_repository.project_root.resolve().as_posix()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_common_directory_that_is_not_there_is_named_the_same_with_an_old_git(
+    configured_repository: ScratchRepository, request: pytest.FixtureRequest
+):
+    """
+    A relative ``GIT_COMMON_DIR`` seen from a folder below the project's top names none.
+    """
+    folder = configured_repository.project_root / "folder"
+    folder.mkdir()
+    overrides = {
+        ClaudeCodeVariable.PROJECT_DIRECTORY: folder.as_posix(),
+        GitVariable.COMMON_DIRECTORY: "../.git",
+    }
+    command = 'printf "%s" "${REPOSITORY_COMMON_DIRECTORY}"'
+    with_a_newer_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+    request.getfixturevalue("old_git")
+
+    with_an_old_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+
+    assert Path(with_an_old_git).resolve() == Path(with_a_newer_git).resolve()

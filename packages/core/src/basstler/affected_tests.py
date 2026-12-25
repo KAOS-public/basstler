@@ -5,11 +5,13 @@ Windows, and the run of every suite in an environment of its own, as CI runs the
 Usage:
     git diff --name-only <base>...<head> | "${BASSTLER_PYTHON}" -m basstler.affected_tests
     "${BASSTLER_PYTHON}" -m basstler.affected_tests run [-- <pytest arguments>]
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests fits-one-shard --changed-since <base>
     "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> --shard-count <n>
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -205,6 +207,13 @@ class Resolution(Enum):
     The lowest version each requirement allows.
     """
 
+    @property
+    def command_line_name(self) -> str:
+        """
+        :return: The name a command's option, and the tests workflow, take it by.
+        """
+        return self.name.lower().replace("_", "-")
+
 
 class PythonWord(StrEnum):
     """
@@ -363,6 +372,11 @@ class BackgroundInstaller:
     the one running when it is left.
     """
 
+    directory: Path = field(default_factory=Path.cwd)
+    """
+    The directory the programs are started in.
+    """
+
     leaving: threading.Event = field(default_factory=threading.Event)
     """
     Set once no install is needed any more.
@@ -410,7 +424,11 @@ class BackgroundInstaller:
                 mode="w+", encoding="utf-8", errors="backslashreplace"
             ) as printed,
             subprocess.Popen(
-                call.words, env=variables, stdout=printed, stderr=subprocess.STDOUT
+                call.words,
+                cwd=self.directory,
+                env=variables,
+                stdout=printed,
+                stderr=subprocess.STDOUT,
             ) as program,
         ):
             while program.poll() is None and not self.leaving.wait(
@@ -622,7 +640,7 @@ class SuiteRun:
 
         :return: Those that failed, or whose environment did not install.
         """
-        with BackgroundInstaller() as installer:
+        with BackgroundInstaller(directory=self.workspace.root) as installer:
             installations = {
                 distribution: installer.worker.submit(
                     self.install, distribution=distribution, installer=installer
@@ -668,7 +686,9 @@ class SuiteRun:
         :return: The status pytest exited with.
         """
         return subprocess.run(
-            self.pytest_call(suite=suite).words, env=variables
+            self.pytest_call(suite=suite).words,
+            cwd=self.workspace.root,
+            env=variables,
         ).returncode
 
 
@@ -698,7 +718,7 @@ class TracedSuiteRun(SuiteRun):
                     PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
                     PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
                 },
-                directory=Path.cwd(),
+                directory=self.workspace.root,
             )
         traced.reads.record_of(
             suite=self.suite_directory(suite=suite),
@@ -857,6 +877,21 @@ class SuiteSelection:
         """
         return AffectedDistributions(workspace=self.run.workspace)
 
+    @classmethod
+    def since(
+        cls, *, revision: str, run: SuiteRun, unread_file: UnreadFile
+    ) -> SuiteSelection:
+        """
+        :return: The selection for the files changed since *revision*.
+        """
+        return cls(
+            run=run,
+            changed_files=cls.changed_files_since(
+                revision=revision, root=run.workspace.root
+            ),
+            unread_file=unread_file,
+        )
+
     @staticmethod
     def changed_files_since(
         *, revision: str, root: Path
@@ -973,6 +1008,20 @@ class SuiteSelection:
         The suites that run, in the run's order.
         """
         return tuple(choice.suite for choice in self.choices if choice.rule)
+
+    @property
+    def fits_one_shard(self) -> bool:
+        """
+        Whether one shard runs every chosen suite within its time limit: all of them
+        together do, but for the suite of the distribution installing every other.
+        """
+        meta_package = self.run.workspace.distribution_directories[
+            Distribution.META_PACKAGE
+        ]
+        return all(
+            suite.tests != meta_package / WorkspaceLocation.TESTS
+            for suite in self.chosen_suites
+        )
 
     def choice_of(self, *, suite: PytestSuite) -> SuiteChoice:
         """
@@ -1152,12 +1201,8 @@ def run_suites(
     )
     suites = run.suites
     if changed_since is not None:
-        selection = SuiteSelection(
-            run=run,
-            changed_files=SuiteSelection.changed_files_since(
-                revision=changed_since, root=run.workspace.root
-            ),
-            unread_file=unread_file,
+        selection = SuiteSelection.since(
+            revision=changed_since, run=run, unread_file=unread_file
         )
         report = selection.report()
         logger.info(report)
@@ -1172,6 +1217,29 @@ def run_suites(
     if GitHubActionsVariable.ACTIONS.is_true():
         logger.info(failed.workflow_command)
     sys.exit(SuiteRunExitCode.SUITES_FAILED)
+
+
+@app.command(name="fits-one-shard")
+def print_whether_one_shard_fits(
+    *,
+    changed_since: str,
+    unread_file: UnreadFile = UnreadFile.RUNS_EVERY_SUITE,
+    root: Path = Path(),
+) -> None:
+    """
+    Print ``true`` when one shard is enough for the suites the files changed since a
+    revision can affect, and ``false`` when they need every shard.
+
+    :param changed_since: The revision.
+    :param unread_file: What a changed file no suite reads runs.
+    :param root: The workspace's root.
+    """
+    selection = SuiteSelection.since(
+        revision=changed_since,
+        run=SuiteRun(workspace=Workspace(root=root.resolve())),
+        unread_file=unread_file,
+    )
+    logger.info(json.dumps(selection.fits_one_shard))
 
 
 @app.command(name="join-reads")

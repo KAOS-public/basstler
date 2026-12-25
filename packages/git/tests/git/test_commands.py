@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import random
+import signal
 import subprocess
 import sys
 import time
@@ -21,19 +22,25 @@ from basstler.git.commands import (
     GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
+    TimedOutStatus,
 )
 from basstler.git.command_options import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
 from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 from basstler_testing.waiting import wait_until
 
@@ -167,6 +174,32 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
 
 
+# %% a file the repository holds
+
+
+def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None:
+    """
+    A file only lying in the repository is not, nor one of a repository within it, nor
+    one whose name read as a pattern matches a file that is.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    inner = GitCommandRunner(working_directory=tmp_path / "inner")
+    inner.working_directory.mkdir()
+    names = ("added.txt", "lying.txt", "adde[d].txt")
+    for directory, name in [
+        *((git.working_directory, name) for name in names),
+        (inner.working_directory, "added.txt"),
+    ]:
+        TextFile(path=directory / name).write(text="text")
+    for repository in (git, inner):
+        repository.run("init", "--quiet")
+        repository.run("add", "added.txt")
+
+    assert [name for name in names if git.tracks(file=tmp_path / name)] == ["added.txt"]
+    assert not git.tracks(file=inner.working_directory / "added.txt")
+    assert inner.tracks(file=inner.working_directory / "added.txt")
+
+
 # %% merging two commits
 
 
@@ -217,6 +250,200 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert (merge.first_parent, merge.second_parent) == (first, second)
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
+    )
+
+
+# %% a common commit a shallow clone may lack
+
+
+def an_empty_repository(directory: Path) -> GitCommandRunner:
+    """
+    :param directory: Where to make it.
+    :return: The runner in a repository without commits.
+    """
+    directory.mkdir()
+    git = GitCommandRunner(working_directory=directory)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    return git
+
+
+def a_clone_of(
+    complete: GitCommandRunner, first: str, second: str, *, depth: int
+) -> GitCommandRunner:
+    """
+    :param complete: The repository to clone.
+    :param first: The commit one branch of it is put at.
+    :param second: The commit another one is put at.
+    :param depth: How many commits of each branch the clone holds.
+    :return: The runner in the clone, which stands beside the repository.
+    """
+    for branch, commit in (("main", first), ("other", second)):
+        complete.run("update-ref", f"refs/heads/{branch}", commit)
+    shallow = replace(
+        complete, working_directory=complete.working_directory.parent / "shallow"
+    )
+    complete.run(
+        "clone",
+        "--quiet",
+        "--no-single-branch",
+        f"--depth={depth}",
+        complete.working_directory.as_uri(),
+        shallow.working_directory.as_posix(),
+    )
+    return shallow
+
+
+@pytest.mark.parametrize(
+    ("depth", "may_miss"),
+    [
+        pytest.param(1, True, id="cut off after the common commit"),
+        pytest.param(2, False, id="cut off at the common commit"),
+        pytest.param(3, False, id="nothing cut off"),
+    ],
+)
+def test_a_shallow_clone_may_miss_a_common_commit_only_where_it_is_cut_off_after_it(
+    tmp_path: Path, depth: int, may_miss: bool
+) -> None:
+    """
+    A clone holding the last commit two branches share misses none between them.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    shared = complete.commit_files(parent=root, files={"a.txt": "2"}, message="shared")
+    first, second = (
+        complete.commit_files(parent=shared, files={name: name}, message=name)
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=depth)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second) is may_miss
+
+
+@pytest.mark.parametrize(
+    "date",
+    [
+        pytest.param("2001-01-01T00:00:00Z", id="cut off beneath the older"),
+        pytest.param("2003-01-01T00:00:00Z", id="cut off beneath the newer"),
+    ],
+)
+def test_a_shallow_clone_may_miss_what_two_last_common_commits_share(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, date: str
+) -> None:
+    """
+    Git merges the last commits two branches share too, from what those share, whichever
+    of the two the clone is cut off beneath and git names first.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, "2002-01-01T00:00:00Z")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    before = root
+    for text in ("2", "3"):
+        before = complete.commit_files(
+            parent=before, files={"a.txt": text}, message=text
+        )
+    whole = complete.commit_files(parent=root, files={"b.txt": "1"}, message="whole")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, date)
+    cut_off = complete.commit_files(
+        parent=before, files={"c.txt": "1"}, message="cut off"
+    )
+    first, second = (
+        complete.commit_files(
+            parent=whole, files={}, message=name, merged_parents=(cut_off,)
+        )
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=4)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second)
+
+
+def test_a_shallow_clone_misses_nothing_where_only_an_unrelated_branch_is_cut_off(
+    tmp_path: Path,
+) -> None:
+    """
+    Two branches without a common commit share none in the whole history either.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    first, second, unrelated = (
+        complete.commit_files(parent=None, files={name: name}, message=name)
+        for name in ("first", "second", "unrelated")
+    )
+    cut_off = complete.commit_files(parent=unrelated, files={}, message="cut off")
+    latest = complete.commit_files(parent=cut_off, files={}, message="latest")
+    complete.run("update-ref", "refs/heads/unrelated", latest)
+
+    shallow = a_clone_of(complete, first, second, depth=2)
+
+    assert shallow.cut_off_commits(latest) == {cut_off}
+    assert not shallow.may_miss_a_common_commit(first=first, second=second)
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_repository_s_state_is_kept_in_one_place_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    In the repository's own git directory, from the checkout and from a worktree.
+    """
+    git = fork_checkout.git
+    worktree = tmp_path / "topic"
+    git.run("worktree", "add", "--quiet", "-b", "topic", worktree.as_posix())
+    location = RepositoryStateLocation.DIRECTORY
+
+    assert [
+        replace(git, working_directory=directory).repository_state_path(
+            location=location
+        )
+        for directory in (git.working_directory, worktree)
+    ] == [(git.working_directory / ".git" / location).resolve()] * 2
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Taken for no worktree, it would be left out and its branch moved under it.
+    """
+    worktree = tmp_path / "topic"
+    fork_checkout.git.run(
+        "worktree", "add", "--quiet", "-b", "topic", worktree.as_posix()
+    )
+
+    assert fork_checkout.git.worktree_holding(branch="topic") == worktree.resolve()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) -> None:
+    """
+    Git before 2.38 cannot merge without a working tree.
+    """
+    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+
+
+def test_the_common_directory_is_the_same_through_a_link(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Git names it relative to the checkout as it was reached.
+    """
+    git = fork_checkout.git
+    link = tmp_path / "link"
+    link.symlink_to(git.working_directory, target_is_directory=True)
+
+    assert (
+        replace(git, working_directory=link).common_directory()
+        == (git.working_directory / ".git").resolve()
     )
 
 
@@ -339,6 +566,22 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     assert result.timed_out
     with pytest.raises(GitCommandTimedOut):
         result.raise_if_failed()
+
+
+def test_a_command_stopped_at_the_timeout_does_not_blame_the_credential() -> None:
+    """
+    A remote that refused it would have answered.
+    """
+    timed_out = GitCommandTimedOut(
+        status=TimedOutStatus.TIMED_OUT,
+        detail="no answer within 10 s",
+        arguments=("fetch", "origin"),
+    )
+
+    correction = timed_out.suggest_correction()
+
+    assert "credential" not in correction
+    assert "`git fetch origin`" in correction
 
 
 def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
@@ -638,3 +881,48 @@ def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
 
     assert leaving.returncode == 1
     assert list(temporary_directory.iterdir()) == []
+
+
+# %% a process that is interrupted while the command it watches runs
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    Git runs in a session of its own, which Ctrl-C in the terminal does not reach.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    git_directory = impatient_reader.working_directory / ".git"
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        interrupted = InterruptedCommand.run(
+            [
+                sys.executable,
+                basstler_testing.interrupted_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+            ],
+            directory=tmp_path,
+            environment={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+            is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
+        )
+
+    assert interrupted.exit_status == -signal.SIGINT
+    assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
+    assert list(temporary_directory.iterdir()) == []
+    assert list(git_directory.rglob("*.lock")) == []

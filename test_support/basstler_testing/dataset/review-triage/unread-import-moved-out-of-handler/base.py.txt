@@ -1,0 +1,6 @@
+try:
+    AVAILABLE = True
+except OSError:
+    import winreg
+
+    AVAILABLE = False

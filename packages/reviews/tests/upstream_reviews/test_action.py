@@ -364,6 +364,48 @@ def test_the_state_is_missing_then_current_then_stale(fork):
     )
 
 
+@pytest.mark.parametrize(
+    ("release", "installed", "state"),
+    [
+        ("v7.0.9", "v7.0.25", InstallationState.NEWER),
+        ("v7.0.25", "v7.0.9", InstallationState.STALE),
+    ],
+    ids=["the Action is newer", "the Action is older"],
+)
+def test_releases_differing_in_the_last_number_are_ordered_by_it(
+    fork: Fork, release: str, installed: str, state: InstallationState
+):
+    """
+    Compared as text, 9 would come after 25.
+    """
+    ActionInstallation(branch_or_tag=installed).install(branch=fork.branch)
+
+    assert ActionInstallation(branch_or_tag=release).state(branch=fork.branch) == (
+        state,
+        installed,
+    )
+
+
+def test_the_install_command_writes_an_older_release_over_a_newer_action(fork: Fork):
+    """
+    Whoever runs the command names the release to run, also to go back to one.
+    """
+    older = ActionInstallation(branch_or_tag="v7.0.9")
+    ActionInstallation(branch_or_tag="v7.0.25").install(branch=fork.branch)
+
+    status = main(
+        [
+            "--project-root",
+            str(fork.clone),
+            ActionCommand.INSTALL,
+            "--branch-or-tag",
+            older.branch_or_tag,
+        ]
+    )
+
+    assert (status, fork.files()) == (ActionExitCode.SUCCESS, older.files)
+
+
 def test_a_branch_installed_before_the_mirror_is_stale_and_installing_adds_it(fork):
     """
     A branch installed before the mirror is stale and installing adds it.
@@ -654,7 +696,7 @@ class SteppedClock:
         """:return: The seconds passed."""
         return self.now
 
-    def sleep(self, *, seconds: float) -> None:
+    def sleep(self, seconds: float, /) -> None:
         """
         Advance the clock instead of waiting.
 
@@ -703,6 +745,35 @@ def test_a_run_that_failed_without_a_result_is_reported_with_its_page(fork):
 
     with pytest.raises(ActionRunFailed, match="actions/runs/7"):
         read.wait(timeout=60, commit=commit)
+
+
+@dataclass(kw_only=True)
+class RunsAnsweringOnceListed(ListedRuns):
+    """
+    Commits the run's result as soon as its run is looked for.
+    """
+
+    fork: Fork
+    """
+    The fork the result is committed on.
+    """
+
+    def get(self, *, path: str) -> Any:
+        """:return: The listing."""
+        self.fork.answer(result=an_answer())
+        return super().get(path=path)
+
+
+def test_a_result_that_arrives_during_the_wait_is_collected(fork):
+    """
+    A result that is not there at the first look is collected at a later one, with the
+    real clock.
+    """
+    runs = RunsAnsweringOnceListed(runs=[], fork=fork)
+    read, commit = waiting(fork, runs)
+    runs.runs = [run(commit, None)]
+
+    assert read.wait(timeout=60, commit=commit) == an_answer()
 
 
 def test_a_run_still_going_is_waited_for(fork):

@@ -109,6 +109,7 @@ def test_the_checkers_are_those_of_the_checked_rules():
     """
     assert RuleModule(module=rules).checkers == (
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
+        code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,

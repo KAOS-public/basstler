@@ -425,7 +425,7 @@ class PluginLocation(PluginFile):
         This file as bash spells it under :attr:`BasstlerVariable.PLUGIN_ROOT`, for a
         message that names it without knowing the root.
         """
-        return f"${BasstlerVariable.PLUGIN_ROOT}/{self}"
+        return f'"${BasstlerVariable.PLUGIN_ROOT}/{self.as_posix()}"'
 
 
 class BasstlerRepositoryFile(PathEnumeration):
