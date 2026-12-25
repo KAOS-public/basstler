@@ -1,0 +1,430 @@
+{
+ "caught": {
+  "code-rules": [
+   "drawn-31",
+   "drawn-48",
+   "drawn-76",
+   "drawn-114"
+  ],
+  "ruff": [],
+  "krrood": [
+   "drawn-48",
+   "drawn-58",
+   "drawn-76",
+   "drawn-103",
+   "drawn-117",
+   "drawn-130",
+   "drawn-143",
+   "drawn-161",
+   "drawn-172"
+  ],
+  "": [
+   "drawn-31",
+   "drawn-48",
+   "drawn-58",
+   "drawn-76",
+   "drawn-103",
+   "drawn-114",
+   "drawn-117",
+   "drawn-130",
+   "drawn-143",
+   "drawn-161",
+   "drawn-172"
+  ]
+ },
+ "caught_with_a_rule_behind": {
+  "drawn-119": [],
+  "drawn-177": [],
+  "drawn-196": [],
+  "drawn-80": [],
+  "drawn-152": [],
+  "drawn-29": [],
+  "drawn-122": [],
+  "drawn-117": [
+   "krrood packages/plan/src/basstler/plan/merged_items/every_plan.py:100: dataclass RepositoryAnswers takes its fields positionally; declare it with `@dataclass(kw_only=True)`"
+  ],
+  "drawn-143": [
+   "krrood packages/hub/src/basstler/plan_site/cards.py:318: dataclass ResolveAction takes its fields positionally; declare it with `@dataclass(kw_only=True)`"
+  ],
+  "drawn-9": [],
+  "drawn-175": [],
+  "drawn-188": [],
+  "drawn-183": [],
+  "drawn-185": [],
+  "drawn-138": [],
+  "drawn-62": [],
+  "drawn-32": [],
+  "drawn-157": [],
+  "drawn-162": [],
+  "drawn-10": [],
+  "drawn-33": [],
+  "drawn-166": [],
+  "drawn-199": [],
+  "drawn-31": [
+   "code-rules packages/basstler/tests/hooks/test_basstler_entry_point.py:638: turns a path into text that separates its parts with \\ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it"
+  ]
+ },
+ "ended": {
+  "code-rules ended with 1": 78,
+  "krrood ended with 1": 105
+ },
+ "reports": {
+  "drawn-1": [],
+  "drawn-2": [],
+  "drawn-3": [],
+  "drawn-4": [],
+  "drawn-5": [],
+  "drawn-6": [],
+  "drawn-7": [],
+  "drawn-8": [],
+  "drawn-9": [],
+  "drawn-10": [],
+  "drawn-11": [],
+  "drawn-12": [],
+  "drawn-13": [],
+  "drawn-14": [],
+  "drawn-15": [],
+  "drawn-16": [],
+  "drawn-17": [],
+  "drawn-18": [],
+  "drawn-19": [],
+  "drawn-20": [],
+  "drawn-21": [],
+  "drawn-22": [],
+  "drawn-23": [],
+  "drawn-24": [],
+  "drawn-25": [],
+  "drawn-26": [],
+  "drawn-27": [],
+  "drawn-28": [],
+  "drawn-29": [],
+  "drawn-30": [],
+  "drawn-31": [
+   "code-rules packages/basstler/tests/hooks/test_basstler_entry_point.py:638: turns a path into text that separates its parts with \\ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it"
+  ],
+  "drawn-32": [],
+  "drawn-33": [],
+  "drawn-34": [],
+  "drawn-35": [],
+  "drawn-36": [],
+  "drawn-37": [],
+  "drawn-38": [],
+  "drawn-39": [],
+  "drawn-40": [],
+  "drawn-41": [],
+  "drawn-42": [],
+  "drawn-43": [],
+  "drawn-44": [],
+  "drawn-45": [],
+  "drawn-46": [],
+  "drawn-47": [],
+  "drawn-48": [
+   "code-rules packages/basstler/tests/test_tests_workflow.py:415: function has no docstring; add one",
+   "krrood packages/basstler/tests/test_tests_workflow.py:415: function has no docstring; add one"
+  ],
+  "drawn-49": [],
+  "drawn-50": [],
+  "drawn-51": [],
+  "drawn-52": [],
+  "drawn-53": [],
+  "drawn-54": [],
+  "drawn-55": [],
+  "drawn-56": [],
+  "drawn-57": [],
+  "drawn-58": [
+   "krrood packages/notes/src/basstler/review_criteria/catalogue.py:120: method Catalogue._refinement_fault takes parameters positionally; put a `*` before them"
+  ],
+  "drawn-59": [],
+  "drawn-60": [],
+  "drawn-61": [],
+  "drawn-62": [],
+  "drawn-63": [],
+  "drawn-64": [],
+  "drawn-65": [],
+  "drawn-66": [],
+  "drawn-67": [],
+  "drawn-68": [],
+  "drawn-69": [],
+  "drawn-70": [],
+  "drawn-71": [],
+  "drawn-72": [],
+  "drawn-73": [],
+  "drawn-74": [],
+  "drawn-75": [],
+  "drawn-76": [
+   "code-rules test_support/basstler_testing/test_recorded_durations.py:40: function has no docstring; add one",
+   "krrood test_support/basstler_testing/test_recorded_durations.py:40: function has no docstring; add one"
+  ],
+  "drawn-77": [],
+  "drawn-78": [],
+  "drawn-79": [],
+  "drawn-80": [],
+  "drawn-81": [],
+  "drawn-82": [],
+  "drawn-83": [],
+  "drawn-84": [],
+  "drawn-85": [],
+  "drawn-86": [],
+  "drawn-87": [],
+  "drawn-88": [],
+  "drawn-89": [],
+  "drawn-90": [],
+  "drawn-91": [],
+  "drawn-92": [],
+  "drawn-93": [],
+  "drawn-94": [],
+  "drawn-95": [],
+  "drawn-96": [],
+  "drawn-97": [],
+  "drawn-98": [],
+  "drawn-99": [],
+  "drawn-100": [],
+  "drawn-101": [],
+  "drawn-102": [],
+  "drawn-103": [
+   "krrood test_support/basstler_testing/suite_shard.py:191: dataclass DurationRecording takes its fields positionally; declare it with `@dataclass(kw_only=True)`",
+   "krrood test_support/basstler_testing/suite_shard.py:208: method DurationRecording.pytest_runtest_logreport takes parameters positionally; put a `*` before them"
+  ],
+  "drawn-104": [],
+  "drawn-105": [],
+  "drawn-106": [],
+  "drawn-107": [],
+  "drawn-108": [],
+  "drawn-109": [],
+  "drawn-110": [],
+  "drawn-111": [],
+  "drawn-112": [],
+  "drawn-113": [],
+  "drawn-114": [
+   "code-rules packages/hub/tests/plan_site/test_hidden_console.py:33: turns a path into text that separates its parts with \\ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it"
+  ],
+  "drawn-115": [],
+  "drawn-116": [],
+  "drawn-117": [
+   "krrood packages/plan/src/basstler/plan/merged_items/every_plan.py:100: dataclass RepositoryAnswers takes its fields positionally; declare it with `@dataclass(kw_only=True)`"
+  ],
+  "drawn-118": [],
+  "drawn-119": [],
+  "drawn-120": [],
+  "drawn-121": [],
+  "drawn-122": [],
+  "drawn-123": [],
+  "drawn-124": [],
+  "drawn-125": [],
+  "drawn-126": [],
+  "drawn-127": [],
+  "drawn-128": [],
+  "drawn-129": [],
+  "drawn-130": [
+   "krrood packages/core/src/basstler/suite_reads.py:281: method SuiteReads.keep takes parameters positionally; put a `*` before them"
+  ],
+  "drawn-131": [],
+  "drawn-132": [],
+  "drawn-133": [],
+  "drawn-134": [],
+  "drawn-135": [],
+  "drawn-136": [],
+  "drawn-137": [],
+  "drawn-138": [],
+  "drawn-139": [],
+  "drawn-140": [],
+  "drawn-141": [],
+  "drawn-142": [],
+  "drawn-143": [
+   "krrood packages/hub/src/basstler/plan_site/cards.py:318: dataclass ResolveAction takes its fields positionally; declare it with `@dataclass(kw_only=True)`"
+  ],
+  "drawn-144": [],
+  "drawn-145": [],
+  "drawn-146": [],
+  "drawn-147": [],
+  "drawn-148": [],
+  "drawn-149": [],
+  "drawn-150": [],
+  "drawn-151": [],
+  "drawn-152": [],
+  "drawn-153": [],
+  "drawn-154": [],
+  "drawn-155": [],
+  "drawn-156": [],
+  "drawn-157": [],
+  "drawn-158": [],
+  "drawn-159": [],
+  "drawn-160": [],
+  "drawn-161": [
+   "krrood packages/core/src/basstler/suite_reads.py:273: method SuiteReads.move takes parameters positionally; put a `*` before them"
+  ],
+  "drawn-162": [],
+  "drawn-163": [],
+  "drawn-164": [],
+  "drawn-165": [],
+  "drawn-166": [],
+  "drawn-167": [],
+  "drawn-168": [],
+  "drawn-169": [],
+  "drawn-170": [],
+  "drawn-171": [],
+  "drawn-172": [
+   "krrood packages/stack/src/basstler/maintenance/session_start_steps.py:37: method DefaultBranchCatchUp.run takes parameters positionally; put a `*` before them"
+  ],
+  "drawn-173": [],
+  "drawn-174": [],
+  "drawn-175": [],
+  "drawn-176": [],
+  "drawn-177": [],
+  "drawn-178": [],
+  "drawn-179": [],
+  "drawn-180": [],
+  "drawn-181": [],
+  "drawn-182": [],
+  "drawn-183": [],
+  "drawn-184": [],
+  "drawn-185": [],
+  "drawn-186": [],
+  "drawn-187": [],
+  "drawn-188": [],
+  "drawn-189": [],
+  "drawn-190": [],
+  "drawn-191": [],
+  "drawn-192": [],
+  "drawn-193": [],
+  "drawn-194": [],
+  "drawn-195": [],
+  "drawn-196": [],
+  "drawn-197": [],
+  "drawn-198": [],
+  "drawn-199": [],
+  "drawn-200": []
+ },
+ "prototypes": {
+  "29-fixed": {
+   "right_interval": [
+    0.21270957543988048,
+    0.7199122443100118
+   ],
+   "found_interval": [
+    0.0,
+    0.5615060804490177
+   ],
+   "found": [],
+   "of": [
+    "drawn-119",
+    "drawn-177",
+    "drawn-196"
+   ],
+   "reports": 11,
+   "judged": {
+    "reported, keeps the rule": 6,
+    "not reported, keeps the rule": 11,
+    "reported, breaks the rule": 5
+   }
+  },
+  "29-whole": {
+   "right_interval": [
+    0.4219480043605999,
+    0.7149083147518411
+   ],
+   "found_interval": [
+    0.0,
+    0.5615060804490177
+   ],
+   "found": [],
+   "of": [
+    "drawn-119",
+    "drawn-177",
+    "drawn-196"
+   ],
+   "reports": 710,
+   "judged": {
+    "reported, breaks the rule": 23,
+    "not reported, keeps the rule": 40,
+    "reported, keeps the rule": 17
+   }
+  },
+  "56-fixed": {
+   "right_interval": [
+    0.20765495512648788,
+    0.9385096847238393
+   ],
+   "found_interval": [
+    0.0,
+    0.6576280471103807
+   ],
+   "found": [],
+   "of": [
+    "drawn-29",
+    "drawn-122"
+   ],
+   "reports": 3,
+   "judged": {
+    "not reported, keeps the rule": 3,
+    "reported, breaks the rule": 2,
+    "reported, keeps the rule": 1
+   }
+  },
+  "56-whole": {
+   "right_interval": [
+    0.4950559699353738,
+    0.7786566682895085
+   ],
+   "found_interval": [
+    0.0,
+    0.6576280471103807
+   ],
+   "found": [],
+   "of": [
+    "drawn-29",
+    "drawn-122"
+   ],
+   "reports": 332,
+   "judged": {
+    "reported, keeps the rule": 14,
+    "not reported, keeps the rule": 40,
+    "reported, breaks the rule": 26
+   }
+  },
+  "75-fixed": {
+   "right_interval": [
+    0.4384939195509822,
+    1.0
+   ],
+   "found_interval": [
+    0.3423719528896193,
+    1.0
+   ],
+   "found": [
+    "drawn-117",
+    "drawn-143"
+   ],
+   "of": [
+    "drawn-117",
+    "drawn-143"
+   ],
+   "reports": 3,
+   "judged": {
+    "not reported, keeps the rule": 3,
+    "reported, breaks the rule": 3
+   }
+  },
+  "75-whole": {
+   "right_interval": [
+    0.35199278797099753,
+    0.6480072120290025
+   ],
+   "found_interval": [
+    0.0,
+    0.6576280471103807
+   ],
+   "found": [],
+   "of": [
+    "drawn-117",
+    "drawn-143"
+   ],
+   "reports": 143,
+   "judged": {
+    "not reported, keeps the rule": 40,
+    "reported, keeps the rule": 20,
+    "reported, breaks the rule": 20
+   }
+  }
+ }
+}

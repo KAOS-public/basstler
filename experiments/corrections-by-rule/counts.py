@@ -67,6 +67,16 @@ class Readings:
         ordered = sorted(values)
         return [ordered[int(len(ordered) * part)] for part in (0.025, 0.975)]
 
+    @staticmethod
+    def share_interval(*, hits: int, places: int) -> list[float]:
+        """
+        :return: The 95% Wilson interval of a share, for too few places to redraw.
+        """
+        share, spread = hits / places, 1.96**2 / places
+        middle = share + spread / 2
+        reach = 1.96 * (share * (1 - share) / places + spread / 4 / places) ** 0.5
+        return [(middle - reach) / (1 + spread), (middle + reach) / (1 + spread)]
+
     def counts(self, *, both: bool) -> dict[str, Any]:
         """
         :param both: Whether only a rule both readers name counts, or any either names.

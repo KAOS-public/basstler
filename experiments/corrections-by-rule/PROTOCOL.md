@@ -83,3 +83,28 @@ report says *uncertain* and in which direction the measured value points.
    five rules in most pull requests three get a prototype: 29 (never duplicate code), 56 (shared fields in one mixin)
    and 75 (frozen by default). I judge 52 (hard to misuse) undecidable by a script, and 92 (most specific type)
    undecidable without knowing every use of a value.
+4. (After the first run of the prototypes.) None of the 200 random *functions* can hold a report on a class, so rules
+   56 and 75 get no place on main that way. Added as information: the prototypes run on all files of main, and a fresh
+   reader judges 40 of the places each reports there, mixed with 40 it does not report. `measure.py` was rewritten for
+   this before any reader saw a place; the prototypes stayed as first committed.
+5. The first run of `existing.sh` kept only what the checkers print normally, but two of them print their findings as
+   errors, so it would have said "nothing found". It was stopped and run again with both.
+6. The intervals of number 3 are Wilson intervals, not redraws of pull requests: 2 or 3 corrections cannot be redrawn.
+7. "Without a checker" was to leave out rules whose corrections ruff or `krrood check` mostly report. No rule came near
+   5 pull requests, so this was never decided. "Caught" counts any report whose first line is in the run, whatever it is
+   about.
+8. The limit of 600 lines of scripts is broken: 1,021 lines of Python and 45 of shell; 703 and 45 without docstrings,
+   comments and blank lines. There is no test file; the checks are the planted items, the two example files, a second
+   way of finding self-corrections (1) and `checks/own_lines.sh`.
+9. Three self-corrections of the undrawn pool were printed while testing `collect.py`, before the draw; they may have
+   been drawn. The subjects of some drawn commit messages were printed before the prototypes were written, to look for
+   personal details; the drawn corrections by rule were first read after the prototypes were committed.
+10. A block is shown to the readers whole, not only its run, and cut after 60 lines a side (7 of the 200).
+
+## Recompute
+
+In this folder, with this checkout's packages installed: `collect.py ../.. 91e7c74b5 pool.jsonl`; `readers.py pool.jsonl
+results`; `ask.sh results/reader_system_prompt.md results/reader_1 results/reader_1` (and 2; for the wider question
+`reader_system_prompt_wide.md`, answers to `results/wide_1`); `counts.py results reader` (or `wide`); `measure.py ../..
+91e7c74b5 results`; `ask.sh place_instructions.md <folder> <folder>` for each in `results/places`; `existing.sh
+results/sample.json <bin folder> <output> <0 to 3>`; `summary.py results <output>`; `checks/own_lines.sh`.

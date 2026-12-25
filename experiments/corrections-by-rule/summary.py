@@ -50,8 +50,15 @@ if __name__ == "__main__":
                     places["judged"], answers, strict=True
                 )
             )
+            right = judged["reported, breaks the rule"]
+            reported = right + judged["reported, keeps the rule"]
+            found = [it for it in behind[rule] if it in places["reported"]]
             prototypes[f"{rule}-{kind}"] = {
-                "found": [it for it in behind[rule] if it in places["reported"]],
+                "right_interval": readings.share_interval(hits=right, places=reported),
+                "found_interval": readings.share_interval(
+                    hits=len(found), places=len(behind[rule])
+                ),
+                "found": found,
                 "of": behind[rule],
                 "reports": len(places["reported"]),
                 "judged": judged,
