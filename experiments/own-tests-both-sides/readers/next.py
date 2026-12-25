@@ -3,6 +3,7 @@ Hands a reader the page, and only once its answer from the diff alone is stored.
 
 ``python3 next.py <reader>`` with a reader such as ``422-a``.
 """
+
 from __future__ import annotations
 
 import shutil

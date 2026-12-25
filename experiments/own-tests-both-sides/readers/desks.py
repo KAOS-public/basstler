@@ -3,6 +3,7 @@ Lays out the desk of the checking reader of each pull request both readers are f
 
 ``python3 desks.py <room> <number> ...``
 """
+
 from __future__ import annotations
 
 import json
