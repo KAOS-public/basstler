@@ -697,7 +697,7 @@ push_save() {
       exit 1
     fi
     if git merge-base --is-ancestor "$(git -C "$1" rev-parse HEAD)" "${NOTES_COMMIT}"; then
-      echo "The push went through all the same: '${NOTES_BRANCH}' holds what it pushed." >&2
+      echo "The push went through all the same: its commit arrived on '${NOTES_BRANCH}'." >&2
       return 0
     fi
     notes_branch_holds_save "$1" && return 0
