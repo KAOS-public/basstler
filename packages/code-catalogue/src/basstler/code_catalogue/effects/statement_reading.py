@@ -165,6 +165,7 @@ class StatementReading(ExpressionReading):
             if self.path.is_reached:
                 self.give_back(Value.of(NONE_TYPE))
         self.knowledge.tell(SummaryTopic(self.unit.key), self.summary())
+        self.follow_passed_parts()
 
     def bind_parameters(self) -> None:
         """

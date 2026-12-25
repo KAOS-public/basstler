@@ -717,6 +717,9 @@ class CommitFacts:
                     changed[caller] = {}
                     heapq.heappush(pending, order[caller])
                 changed[caller] |= dict.fromkeys(better)
+        for key, observed in self.reading.observed_for_some_callers.items():
+            for fact, evidence in self.own_facts(observed, leaving).found.items():
+                self.facts[key].improved(fact, evidence)
 
     @staticmethod
     def callees_first(

@@ -526,6 +526,11 @@ class ArgumentUse(StrEnum):
     Assigns it to a field.
     """
 
+    COLLECT_IN_ANOTHER = "collect in another"
+    """
+    Puts it into a collection.
+    """
+
     CHANGE_IN_PLACE = "change in place"
     """
     Applies an augmented assignment, which changes some objects and replaces others.

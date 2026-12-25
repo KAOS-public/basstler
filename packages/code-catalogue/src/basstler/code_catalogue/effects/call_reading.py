@@ -38,6 +38,7 @@ from basstler.code_catalogue.effects.observations import (
     ExceptionRaised,
     Guard,
     Handler,
+    Observations,
     PassedCount,
     PassedValue,
     SourceRead,
@@ -45,7 +46,7 @@ from basstler.code_catalogue.effects.observations import (
     WorldChange,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE
-from basstler.code_catalogue.effects.knowledge import HELD_DEPTH
+from basstler.code_catalogue.effects.knowledge import HELD_DEPTH, VariableTopic
 from basstler.code_catalogue.effects.unit_state import ELEMENT, PROVED
 from basstler.code_catalogue.effects.values import (
     NOTHING,
@@ -356,7 +357,7 @@ class CallReading(ObjectReading, ABC):
         if isinstance(shape, InstanceShape):
             return self.call_instance(shape, called, arguments, node)
         if isinstance(shape, ArgumentShape):
-            self.defer(shape, called, ArgumentUse.CALL, passed=arguments.count)
+            self.defer(shape, called, ArgumentUse.CALL, node, passed=arguments.count)
             return self.call_unknown(
                 OpenReason.CALLS_ARGUMENT, arguments, node, None, shape.name
             )
@@ -474,11 +475,15 @@ class CallReading(ObjectReading, ABC):
                 known = frozenset(self.deferred)
                 results.append(self.call(method, arguments, node, name))
                 self.forget_annotated(value, known)
-                self.defer(shape, value, ArgumentUse.METHOD, (name,), arguments.count)
+                self.defer(
+                    shape, value, ArgumentUse.METHOD, node, (name,), arguments.count
+                )
                 continue
             argument = shape.name if isinstance(shape, ArgumentShape) else None
             if argument is not None:
-                self.defer(shape, value, ArgumentUse.METHOD, (name,), arguments.count)
+                self.defer(
+                    shape, value, ArgumentUse.METHOD, node, (name,), arguments.count
+                )
             results.append(
                 self.call_unknown(
                     OpenReason.UNKNOWN_CLASS, arguments, node, name, argument, value
@@ -497,13 +502,9 @@ class CallReading(ObjectReading, ABC):
         :param known: The uses to keep.
         """
         arguments = self.arguments_in(value)
-        self.deferred.difference_update(
-            [
-                one
-                for one in self.deferred - known
-                if one.is_annotated and one.argument in arguments
-            ]
-        )
+        for one in self.deferred.keys() - known:
+            if one.is_annotated and one.argument in arguments:
+                del self.deferred[one]
 
     def call_instance(
         self,
@@ -706,6 +707,7 @@ class CallReading(ObjectReading, ABC):
         inside = held[0].joined(*held[1:]) if held else NOTHING
         reference = self.created(node, f"{unit.key} {class_path}")
         for one in held:
+            self.keep_in_collection(one, node)
             self.put((reference,), ELEMENT, replace(one, shapes=frozenset()))
         arguments_of = (
             (inside.shapes,)
@@ -778,9 +780,33 @@ class CallReading(ObjectReading, ABC):
         if any(isinstance(one.origin, CreatedOrigin) for one in given.references):
             self.put((translation.created,), None, translation.value(summary.held))
         result = self.settled(translation.value(given))
+        result = self.with_returned_parts(result, given, passed)
         if unit.remembers_result:
             return self.remembered(result, unit, passed)
         return result
+
+    def with_returned_parts(
+        self, result: Value, given: Value, passed: Mapping[str, Value]
+    ) -> Value:
+        """
+        :param result: What a call gives.
+        :param given: The same as the called unit tells it.
+        :param passed: What its parameters receive.
+        :return: The result, also being the parts of the outside world passed for the
+            parameters the unit gives back.
+        """
+        parts = [
+            self.parts_of_the_world(passed[name])
+            for name in self.arguments_in(given) & passed.keys()
+        ]
+        shapes = frozenset().union(
+            *(
+                part.shapes
+                for part in parts
+                if any(map(self.may_be_of_the_world, given.shapes))
+            )
+        )
+        return replace(result, shapes=result.shapes | shapes) if shapes else result
 
     def remembered(
         self, result: Value, unit: CodeUnit, passed: Mapping[str, Value]
@@ -856,6 +882,7 @@ class CallReading(ObjectReading, ABC):
         :param passed: What it was passed.
         :param node: The step calling it.
         """
+        self.tell_passed_parts(unit, summary, passed)
         around, is_in_library = self.through, self.is_in_library
         followed = self.followed
         self.through, self.is_in_library = unit.key, False
@@ -863,7 +890,7 @@ class CallReading(ObjectReading, ABC):
         for deferred in sorted(summary.deferred, key=written_out):
             value = passed.get(deferred.argument, NOTHING)
             if deferred.is_annotated:
-                value = self.left_to_callers(value, deferred)
+                value = self.left_to_callers(value, deferred, node)
             step = (unit.key, deferred, value.shapes)
             if not value.shapes or step in self.pending:
                 continue
@@ -876,20 +903,76 @@ class CallReading(ObjectReading, ABC):
         self.through, self.is_in_library = around, is_in_library
         self.followed = followed
 
-    def left_to_callers(self, value: Value, deferred: DeferredUse) -> Value:
+    def tell_passed_parts(
+        self, unit: CodeUnit, summary: UnitSummary, passed: Mapping[str, Value]
+    ) -> None:
+        """
+        Tell a called unit which parts of the outside world it is passed, where its
+        annotations do not.
+
+        :param unit: The called unit.
+        :param summary: What is known of it.
+        :param passed: What it was passed.
+        """
+        names = {one.argument for one in summary.deferred if one.is_annotated}
+        if unit.key in self.knowledge.enclosing_units:
+            names |= passed.keys()
+        for name in names & passed.keys():
+            parts = self.parts_of_the_world(passed[name]).joined(
+                *map(self.passed_parts, self.arguments_in(passed[name]))
+            )
+            if parts.shapes:
+                self.knowledge.add(VariableTopic(unit.key, name), parts)
+
+    def passed_parts(self, name: str) -> Value:
+        """
+        :param name: A parameter of this unit.
+        :return: The parts of the outside world some caller passes for it.
+        """
+        return self.parts_of_the_world(
+            self.knowledge.value(VariableTopic(self.unit.key, name), self.unit.key)
+        )
+
+    def follow_passed_parts(self) -> None:
+        """
+        Follow what this unit does itself with the parts of the outside world its
+        callers pass, apart from what it does for every caller.
+        """
+        everyone, self.observed = self.observed, Observations()
+        self.path.is_reached = True
+        for deferred, node in list(self.deferred.items()):
+            parts = self.passed_parts(deferred.argument)
+            if not (deferred.is_annotated and parts.shapes):
+                continue
+            argument = Value(
+                parts.shapes,
+                frozenset((ObjectReference(ArgumentOrigin(deferred.argument)),)),
+                frozenset((ArgumentSource(deferred.argument),)),
+                parts.assumptions,
+            )
+            self.through, self.followed = self.unit.key, deferred
+            with self.within(*deferred.guards):
+                USES[deferred.use](self, argument, deferred, node)
+            self.path.is_reached = True
+        self.through = self.followed = None
+        self.for_some_callers, self.observed = self.observed, everyone
+
+    def left_to_callers(
+        self, value: Value, deferred: DeferredUse, node: ast.AST
+    ) -> Value:
         """
         Hand a use the annotation tells of on to the callers of this unit, as far as
         only they know whether the argument is a part of the outside world.
 
         :param value: The argument.
         :param deferred: The use.
+        :param node: The step passing it.
         :return: What of the argument is known to be such a part.
         """
         known = self.parts_of_the_world(value)
         if known != value:
-            self.deferred.update(
-                replace(deferred, argument=name) for name in self.arguments_in(value)
-            )
+            for name in self.arguments_in(value):
+                self.deferred.setdefault(replace(deferred, argument=name), node)
         return known
 
     def use_by_calling(
@@ -1023,7 +1106,19 @@ class CallReading(ObjectReading, ABC):
         :param deferred: The use.
         :param node: The step passing it.
         """
-        self.keep_in_field(deferred.names[0], deferred.keeper, value)
+        self.keep_in_field(deferred.names[0], deferred.keeper, value, node)
+
+    def use_by_collecting(
+        self, value: Value, deferred: DeferredUse, node: ast.AST
+    ) -> None:
+        """
+        Follow a called unit putting its argument into a collection.
+
+        :param value: The argument.
+        :param deferred: The use.
+        :param node: The step passing it.
+        """
+        self.keep_in_collection(value, node)
 
     def use_by_changing(
         self, value: Value, deferred: DeferredUse, node: ast.AST
@@ -1318,7 +1413,7 @@ class CallReading(ObjectReading, ABC):
             if name in arguments.keywords or remaining:
                 given = arguments.keywords.get(name) or remaining.pop(0)
                 self.put(instance.references, name, given)
-                self.keep_in_field(name, entry.place, given)
+                self.keep_in_field(name, entry.place, given, node)
             elif arguments.unpacked is not None:
                 self.put(instance.references, name, arguments.unpacked)
             elif factory is not None:
@@ -1667,6 +1762,7 @@ class CallReading(ObjectReading, ABC):
         for value in selected(described.changes):
             self.note_change(value, node, certainty=value.certainty.combined_with(sure))
             for given in () if described.advances else arguments.values:
+                self.keep_in_collection(given, node)
                 self.put(
                     value.references,
                     None if "dict" in shape.path else ELEMENT,
@@ -2359,7 +2455,7 @@ class CallReading(ObjectReading, ABC):
         """
         if isinstance(shape, ArgumentShape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            self.defer(shape, value, ArgumentUse.OPERATOR, names)
+            self.defer(shape, value, ArgumentUse.OPERATOR, node, names)
             return None
         if names[-1] == "__iter__" and not isinstance(shape, InstanceShape):
             return self.iterate_shape(shape, value, node, ArgumentUse.ITERATE)
@@ -2384,7 +2480,7 @@ class CallReading(ObjectReading, ABC):
         if self.is_exception(shape) and names[-1] == "__repr__":
             self.write_exception(self.instance(shape, value), names, node)
         special = tuple(name for name in names if name != "__iter__")
-        self.defer(shape, value, ArgumentUse.OPERATOR, special)
+        self.defer(shape, value, ArgumentUse.OPERATOR, node, special)
         self.operate_on_subclasses(shape, value, special, arguments, node)
         method = self.special_method(shape, value, special, node)
         if method is None:
@@ -2703,7 +2799,7 @@ class CallReading(ObjectReading, ABC):
             if made.shapes:
                 return self.iterate(made, node, use)
         if isinstance(shape, ArgumentShape):
-            self.defer(shape, value, use)
+            self.defer(shape, value, use, node)
         if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, InstanceShape) and (
@@ -2724,10 +2820,10 @@ class CallReading(ObjectReading, ABC):
                 return given
         if self.is_abstract_collection(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            self.deferred.update(
-                DeferredUse(name, use, guards=self.guards_of_use)
-                for name in self.arguments_in(value)
-            )
+            for name in self.arguments_in(value):
+                self.deferred.setdefault(
+                    DeferredUse(name, use, guards=self.guards_of_use), node
+                )
         return self.element(replace(value, shapes=frozenset((shape,))))
 
     @staticmethod
@@ -2924,6 +3020,7 @@ class CallReading(ObjectReading, ABC):
                     ArgumentUse.ENTER_ASYNCHRONOUSLY
                     if is_asynchronous
                     else ArgumentUse.ENTER,
+                    node,
                 )
             entering, leaving = (
                 self.manager_method(shape, manager, name, node)
@@ -2999,7 +3096,7 @@ class CallReading(ObjectReading, ABC):
                 continue
             argument = shape.name if isinstance(shape, ArgumentShape) else None
             if argument is not None:
-                self.defer(shape, value, ArgumentUse.AWAIT)
+                self.defer(shape, value, ArgumentUse.AWAIT, node)
             found.append(
                 self.call_unknown(
                     OpenReason.UNKNOWN_CLASS,
@@ -3027,7 +3124,7 @@ class CallReading(ObjectReading, ABC):
             one = self.instance(shape, value)
             if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
                 if isinstance(shape, ArgumentShape):
-                    self.defer(shape, value, ArgumentUse.CHANGE_IN_PLACE, (name,))
+                    self.defer(shape, value, ArgumentUse.CHANGE_IN_PLACE, node, (name,))
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if self.through is None:
                     self.note_change(
@@ -3073,6 +3170,7 @@ USES = MappingProxyType(
         ArgumentUse.ITERATE_ASYNCHRONOUSLY: CallReading.use_by_iterating,
         ArgumentUse.AWAIT: CallReading.use_by_awaiting,
         ArgumentUse.KEEP: CallReading.use_by_keeping,
+        ArgumentUse.COLLECT_IN_ANOTHER: CallReading.use_by_collecting,
         ArgumentUse.CHANGE_IN_PLACE: CallReading.use_by_changing,
     }
 )

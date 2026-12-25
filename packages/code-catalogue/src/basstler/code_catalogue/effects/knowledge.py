@@ -151,6 +151,13 @@ class AttributeTopic(Topic):
     """
 
 
+@dataclass(frozen=True, slots=True)
+class CollectedPartsTopic(Topic):
+    """
+    Which parts of the outside world some collection of the commit holds.
+    """
+
+
 # %% what is shared of a value
 
 

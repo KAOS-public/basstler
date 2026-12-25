@@ -327,6 +327,7 @@ class ExpressionReading(CallReading, ABC):
         items = list(items)
         reference = self.created(node, class_name)
         for item in items:
+            self.keep_in_collection(item, node)
             self.put((reference,), ELEMENT, replace(item, shapes=frozenset()))
         self.note_kept(items)
         return Value(
@@ -561,7 +562,7 @@ class ExpressionReading(CallReading, ABC):
                     one, ("__getitem__",), CallArguments((index,)), node
                 )
             elif isinstance(shape, InstanceShape):
-                self.defer(shape, value, ArgumentUse.OPERATOR, ("__getitem__",))
+                self.defer(shape, value, ArgumentUse.OPERATOR, node, ("__getitem__",))
                 self.call_in_subclasses(
                     shape, one, "__getitem__", CallArguments((index,)), node
                 )
@@ -1372,10 +1373,16 @@ class ExpressionReading(CallReading, ABC):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if isinstance(shape, ArgumentShape):
                     self.defer(
-                        shape, container, ArgumentUse.OPERATOR, ("__contains__",)
+                        shape,
+                        container,
+                        ArgumentUse.OPERATOR,
+                        node,
+                        ("__contains__",),
                     )
             else:
-                self.defer(shape, container, ArgumentUse.OPERATOR, ("__contains__",))
+                self.defer(
+                    shape, container, ArgumentUse.OPERATOR, node, ("__contains__",)
+                )
                 sources |= self.look_in(item, one, shape, node)
         return frozenset(sources)
 
@@ -1868,11 +1875,11 @@ class ExpressionReading(CallReading, ABC):
                     continue
             elif isinstance(shape, ArgumentShape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-                self.defer(shape, holder, ArgumentUse.OPERATOR, (name,))
+                self.defer(shape, holder, ArgumentUse.OPERATOR, target, (name,))
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
             elif isinstance(shape, InstanceShape):
-                self.defer(shape, holder, ArgumentUse.OPERATOR, (name,))
+                self.defer(shape, holder, ArgumentUse.OPERATOR, target, (name,))
                 self.call_in_subclasses(shape, one, name, CallArguments(given), target)
             if isinstance(shape, InstanceShape) and (
                 self.is_handled_by_collection(shape, (name,))
@@ -1892,6 +1899,7 @@ class ExpressionReading(CallReading, ABC):
             elif not (isinstance(shape, InstanceShape) and self.is_mapping(shape)):
                 self.note_possible_raise("builtins.IndexError", target)
             self.note_change(one, target)
+        self.keep_in_collection(value, target)
         self.put(holder.references, ELEMENT, value)
         self.put(holder.references, ELEMENT, index)
 

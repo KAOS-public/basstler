@@ -11,12 +11,14 @@ from typing import IO, TextIO
 def gets_name(environment: Mapping[str, str]):
     """
     calls: collections.abc.Mapping.get
+    reads: environment
     """
     return environment.get("NAME")
 
 
 def takes_name(environment: Mapping[str, str]):
     """
+    reads: environment
     raises: builtins.KeyError or a subclass?
     """
     return environment["NAME"]
@@ -24,6 +26,7 @@ def takes_name(environment: Mapping[str, str]):
 
 def takes_name_or_nothing(environment: Mapping[str, str]):
     """
+    reads: environment
     """
     try:
         return environment["NAME"]
@@ -33,6 +36,7 @@ def takes_name_or_nothing(environment: Mapping[str, str]):
 
 def asks_for_name(environment: Mapping[str, str]):
     """
+    reads: environment
     """
     return "NAME" in environment
 
@@ -40,6 +44,7 @@ def asks_for_name(environment: Mapping[str, str]):
 def hands_on(environment: Mapping[str, str]):
     """
     calls: widening.gets_name
+    reads: environment
     """
     return gets_name(environment)
 
@@ -47,13 +52,15 @@ def hands_on(environment: Mapping[str, str]):
 def hands_on_anything(environment):
     """
     calls: widening.gets_name
+    reads: environment
     """
     return gets_name(environment)
 
 
 def sets_name(environment: MutableMapping[str, str]):
     """
-    changes: argument environment
+    changes: argument environment, environment
+    raises: builtins.ValueError or a subclass?
     """
     environment["NAME"] = "one"
 
@@ -259,3 +266,66 @@ def passes_own_sequence():
     """
     return takes_first(Rows())
 
+
+
+class Settings:
+    """
+    What a mapping sets, kept without an annotation.
+    """
+
+    def __init__(self, values: Mapping[str, str]):
+        """
+        changes: field widening.Settings.values of argument self
+        """
+        self.values = values
+
+    def level(self):
+        """
+        calls: collections.abc.Mapping.get?, os.environ.get?
+        reads: environment?, field widening.Settings.values of argument self
+        """
+        return self.values.get("LEVEL")
+
+
+def asks_settings():
+    """
+    calls: widening.Settings.__init__, widening.Settings.level
+    reads: environment?, field widening.Settings.values of an object it creates
+    """
+    return Settings(os.environ).level()
+
+
+def gives_back(environment: Mapping[str, str]) -> Mapping[str, str]:
+    """
+    """
+    return environment
+
+
+def gets_from_what_is_given_back():
+    """
+    calls: collections.abc.Mapping.get, os.environ.get, widening.gives_back
+    reads: environment
+    """
+    return gives_back(os.environ).get("NAME")
+
+
+def gives_a_getter(environment: Mapping[str, str]):
+    """
+    """
+
+    def get():
+        """
+        calls: collections.abc.Mapping.get?, os.environ.get?
+        reads: environment?, variable environment of widening.gives_a_getter
+        """
+        return environment.get("NAME")
+
+    return get
+
+
+def runs_the_getter():
+    """
+    calls: widening.gives_a_getter, widening.gives_a_getter.<locals>.get
+    reads: environment?, variable environment of widening.gives_a_getter
+    """
+    return gives_a_getter(os.environ)()

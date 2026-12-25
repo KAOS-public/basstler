@@ -54,6 +54,11 @@ class CommitReading(CommitKnowledge):
     What the last reading of each unit found.
     """
 
+    observed_for_some_callers: dict[UnitKey, Observations] = field(default_factory=dict)
+    """
+    What each unit does besides when a caller passes a part of the outside world.
+    """
+
     finished: dict[UnitKey, int] = field(default_factory=dict)
     """
     The place of each unit in the order their first readings ended, which puts most
@@ -131,6 +136,7 @@ class CommitReading(CommitKnowledge):
         self.being_read.discard(key)
         self.finished.setdefault(key, len(self.finished))
         self.observed[key] = reading.observed
+        self.observed_for_some_callers[key] = reading.for_some_callers
         if self.readings[key] > self.most_readings:
             self.give_up(key)
 

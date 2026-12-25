@@ -424,7 +424,7 @@ class ObjectReading(UnitState, ABC):
         """
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, ArgumentShape):
-            self.defer(shape, value, ArgumentUse.ATTRIBUTE, (name,))
+            self.defer(shape, value, ArgumentUse.ATTRIBUTE, node, (name,))
         return self.field_value(
             DefinitionPlace(name),
             Value.unknown(OpenReason.UNKNOWN_CLASS),
@@ -1323,8 +1323,7 @@ class ObjectReading(UnitState, ABC):
             if isinstance(shape, ClassShape):
                 self.knowledge.replace_name(self.member_place(base.place, name))
             self.knowledge.add(AttributeTopic(name, base.place), value)
-            if name in base.fields:
-                self.keep_in_field(name, base.place, value)
+            self.keep_in_field(name, base.place, value, node)
         if not is_found:
             self.knowledge.add(AttributeTopic(name), value)
         return False, place

@@ -19,6 +19,7 @@ from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.knowledge import (
     HELD_DEPTH,
     AttributeTopic,
+    CollectedPartsTopic,
     CommitKnowledge,
 )
 from basstler.code_catalogue.effects.library import WORLD_CLASSES
@@ -74,6 +75,11 @@ Stands for the attribute an object's elements are kept in.
 PROVED = Certainty.resting_on()
 """
 The certainty of what the source shows outright.
+"""
+
+STORING_USES = frozenset((ArgumentUse.KEEP, ArgumentUse.COLLECT_IN_ANOTHER))
+"""
+The uses that only put an argument somewhere.
 """
 
 # %% one path through the code
@@ -220,6 +226,11 @@ class UnitState:
     What it was seen to do.
     """
 
+    for_some_callers: Observations = field(default_factory=Observations)
+    """
+    What it does besides when a caller passes a part of the outside world.
+    """
+
     may_catch_at_yield: bool = False
     """
     Whether an exception thrown in where the unit yields may stay in it.
@@ -246,9 +257,9 @@ class UnitState:
     What it was seen to give as a generator.
     """
 
-    deferred: set[DeferredUse] = field(default_factory=set)
+    deferred: dict[DeferredUse, ast.AST] = field(default_factory=dict)
     """
-    Its uses of arguments of unknown class.
+    Its uses of arguments whose class only callers know, each with a step having it.
     """
 
     stored: set[StoredValue] = field(default_factory=set)
@@ -401,6 +412,7 @@ class UnitState:
         shape: Shape,
         value: Value,
         use: ArgumentUse,
+        node: ast.AST,
         names: tuple[str, ...] = (),
         passed: PassedCount = ANY_NUMBER,
         keeper: DefinitionPlace | None = None,
@@ -411,20 +423,45 @@ class UnitState:
         :param shape: One thing the argument may be.
         :param value: The argument.
         :param use: What is done with it.
+        :param node: The step doing it.
         :param names: As :attr:`DeferredUse.names`.
         :param passed: As :attr:`DeferredUse.passed`.
         :param keeper: As :attr:`DeferredUse.keeper`.
         """
         guards = self.guards_of_use
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(
-                DeferredUse(shape.name, use, names, passed, guards, keeper)
-            )
+            deferred = DeferredUse(shape.name, use, names, passed, guards, keeper)
+            self.deferred.setdefault(deferred, node)
         elif self.may_be_of_the_world(shape):
-            self.deferred.update(
-                DeferredUse(name, use, names, passed, guards, keeper, is_annotated=True)
-                for name in self.arguments_in(value)
+            for name in self.arguments_in(value):
+                deferred = DeferredUse(
+                    name, use, names, passed, guards, keeper, is_annotated=True
+                )
+                self.deferred.setdefault(deferred, node)
+            if use not in STORING_USES and self.may_be_collected(shape, value):
+                self.leave_open(OpenReason.UNKNOWN_CLASS, node, *names[:1])
+
+    def may_be_collected(self, shape: InstanceShape, value: Value) -> bool:
+        """
+        :param shape: What an object is annotated as.
+        :param value: The object.
+        :return: Whether it may be a part of the outside world some collection holds,
+            and nothing else tells so.
+        """
+        if (
+            self.is_in_library
+            or value.references
+            and not any(
+                reference.is_within or reference == UNDECIDED_OBJECT
+                for reference in value.references
             )
+        ):
+            return False
+        collected = self.knowledge.value(CollectedPartsTopic(), self.unit.key)
+        return any(
+            self.knowledge.classes.is_subclass(part.class_place, shape.class_place)
+            for part in collected.shapes - value.shapes
+        )
 
     @property
     def guards_of_use(self) -> tuple[Guard, ...]:
@@ -433,7 +470,22 @@ class UnitState:
         """
         return self.guards if self.followed is None else self.followed.guards
 
-    def keep_in_field(self, name: str, keeper: DefinitionPlace, value: Value) -> None:
+    def keep_in_collection(self, value: Value, node: ast.AST) -> None:
+        """
+        Tell every unit which parts of the outside world a collection holds.
+
+        :param value: What is put into it.
+        :param node: The step doing it.
+        """
+        for shape in value.ordered_shapes:
+            self.defer(shape, value, ArgumentUse.COLLECT_IN_ANOTHER, node)
+        parts = self.parts_of_the_world(value)
+        if parts.shapes:
+            self.knowledge.add(CollectedPartsTopic(), parts)
+
+    def keep_in_field(
+        self, name: str, keeper: DefinitionPlace, value: Value, node: ast.AST
+    ) -> None:
         """
         Tell every unit which parts of the outside world a field is assigned, which its
         annotation does not tell.
@@ -441,9 +493,10 @@ class UnitState:
         :param name: The field's name.
         :param keeper: The class declaring it.
         :param value: What it is assigned.
+        :param node: The step assigning it.
         """
         for shape in value.ordered_shapes:
-            self.defer(shape, value, ArgumentUse.KEEP, (name,), keeper=keeper)
+            self.defer(shape, value, ArgumentUse.KEEP, node, (name,), keeper=keeper)
         parts = self.parts_of_the_world(value)
         if parts.shapes:
             self.knowledge.add(AttributeTopic(name, keeper), parts)

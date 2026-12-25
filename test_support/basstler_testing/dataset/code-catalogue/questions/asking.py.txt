@@ -4,6 +4,7 @@ Functions whose docstrings state the conditions that hold, do not hold and are u
 
 import os
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 NAMES = []
@@ -265,3 +266,39 @@ def returns_argument_through_inner_function(name):
 
     sets_value()
     return value
+
+
+def level_of_first(environments: list[Mapping[str, str]]):
+    """
+    unknown: reads(environment), changes(files)
+    """
+    return environments[0].get("LEVEL")
+
+
+def level_of_the_process():
+    """
+    unknown: reads(environment)
+    """
+    return level_of_first([os.environ])
+
+
+def level_of(environment: Mapping[str, str]):
+    """
+    yes: reads(environment)
+    no: changes(environment)
+    """
+    return environment.get("LEVEL")
+
+
+def level_of_one():
+    """
+    yes: reads(environment)
+    """
+    return level_of(os.environ)
+
+
+def level_of_none():
+    """
+    no: reads(environment)
+    """
+    return level_of({})
