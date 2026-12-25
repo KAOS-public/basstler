@@ -32,7 +32,12 @@ from basstler_testing.executable_stubs import (
 )
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
-from .test_refused_pushes import run_while, run_while_another_writer_saves
+from .test_refused_pushes import (
+    refuse_first_pushes,
+    run_while,
+    run_while_another_writer_saves,
+    save_attempts,
+)
 
 # %% what a session saves
 
@@ -328,6 +333,34 @@ def test_a_session_start_during_a_save_does_not_undo_it(
     assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
     assert put_back == FIRST
     assert document.saved(two_session_repository) == FIRST + "- Ours.\n"
+
+
+@either_section
+def test_a_save_that_stops_after_a_session_start_names_the_copy_of_the_edits(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The session start has replaced what was to be saved, and kept a copy of it.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, FIRST + "- Ours.\n")
+    refuse_first_pushes(
+        two_session_repository, refusals=save_attempts(two_session_repository)
+    )
+
+    stopped = save_while_a_session_starts(two_session_repository, document)
+
+    (copy,) = (
+        two_session_repository.project_root
+        / ".git"
+        / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    ).iterdir()
+    assert stopped.returncode == 1
+    assert copy.name in stopped.stderr
+    assert document.section.within(text=TextFile(path=copy).read()) == (
+        FIRST + "- Ours.\n"
+    )
 
 
 def test_a_session_start_during_a_save_from_a_file_leaves_the_file_the_sessions_own(

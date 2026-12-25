@@ -493,9 +493,22 @@ notes_not_stored_line() {
   echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
-# say_nothing_was_saved: the first line of every refusal of a save.
+# unsaved_copies_directory: prints where session starts keep copies of the edits they replace.
+unsaved_copies_directory() {
+  echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
+}
+
+# say_nothing_was_saved: the first line of every refusal of a save. Names the copy where a
+# session start has replaced the text since the save took it to CONTENT_FILE.
 say_nothing_was_saved() {
-  echo "Nothing was saved, and what you wrote stays where it is." >&2
+  local copy=""
+  [ -z "${SESSION_START:-}" ] || copy="$(find "$(unsaved_copies_directory)" -name '*.md' \
+    -newer "${CONTENT_FILE:-}" 2>/dev/null | sort | head -n 1)" || true
+  if [ -n "${copy}" ]; then
+    echo "Nothing was saved, and a session start replaced CLAUDE.local.md meanwhile. What you wrote is in the copy '${copy}': put it back first." >&2
+  else
+    echo "Nothing was saved, and what you wrote stays where it is." >&2
+  fi
 }
 
 # fetch_notes_from_the_named_repository: fetch_notes_commit from NOTES_REMOTE, the only
@@ -640,7 +653,8 @@ push_save() {
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
     if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
-      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
+      say_nothing_was_saved
       exit 1
     fi
     fetch_notes_to_save || exit 1
