@@ -24,6 +24,7 @@ from basstler.recommender.private_inputs import (
     PreferenceDirection,
 )
 from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WorkActivity
 
 KNOWN_FIRST = Field(union_mode="left_to_right")
@@ -467,6 +468,13 @@ class TodayDocument(PageDocument):
     findings: tuple[PlainFinding, ...] = ()
     """
     What they have to know, at most three.
+    """
+
+    states: Annotated[
+        dict[WorkState, int], Field(exclude_if=lambda given: not given)
+    ] = field(default_factory=dict)
+    """
+    How much open work has reached each state.
     """
 
 

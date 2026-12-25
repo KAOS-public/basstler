@@ -228,6 +228,7 @@ class TodaySection(PageSection):
                 shares=tuple(self._shares()),
                 sources=self._sources,
                 findings=daily_list.plain_findings[: self.most_findings],
+                states=daily_list.states,
             ),
         )
 
