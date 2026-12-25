@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from .fake_database import Collection, FakeDatabase, Refusal
+from .fake_database import Collection, Document, FakeDatabase, Refusal
 from .trial_page import PagePart, TrialPage
 
 SHARES = "This week"
@@ -83,7 +83,7 @@ def test_an_entry_says_what_kind_of_work_it_is_and_how_long_it_takes(
 
     expect(daily_page.page.locator("#recommendations .facts")).to_have_text(
         [
-            "1. Build · Own tools · about an hour",
+            "1. Build · Your own tools · about an hour",
             "2. Decide · Side · about 10 minutes",
             "3. Write · PhD · half a day · about 90 minutes",
         ]
@@ -98,15 +98,20 @@ def test_an_entry_says_how_far_its_goal_is(daily_page: TrialPage):
 
     expect(daily_page.page.locator("#recommendations .goal:visible")).to_have_text(
         [
-            "The soup book, 9 May, 66 days, tight",
-            "The spring fair, 5 March, 1 day, does not fit",
+            "Goal: The soup book, due 9 May, 66 days left, just enough time",
+            "Goal: The spring fair, due 5 March, 1 day left, not enough time",
         ]
     )
 
 
 @pytest.mark.parametrize(
     ("days_left", "words"),
-    [(0, "today"), (-1, "1 day late"), (-12, "12 days late"), (None, "9 May, tight")],
+    [
+        (0, "today"),
+        (-1, "1 day late"),
+        (-12, "12 days late"),
+        (None, "9 May, just enough time"),
+    ],
 )
 def test_a_goal_whose_day_has_come_says_so(
     daily_page: TrialPage, days_left: int | None, words: str
@@ -128,7 +133,7 @@ def test_a_goal_whose_day_has_come_says_so(
 
 def test_the_weeks_shares_are_told_in_words(daily_page: TrialPage):
     """
-    What is done and planned, held against the least and the most, needs no colour.
+    What is planned is never told as reached, and nothing needs its colour.
     """
     daily_page.load()
 
@@ -136,20 +141,51 @@ def test_the_weeks_shares_are_told_in_words(daily_page: TrialPage):
 
     expect(shares).to_contain_text(
         [
-            "5 points done, 3 more planned: 8 in all. 1 short of its least, 9.",
-            "2 points done, 1 more planned: 3 in all.",
-            "4 points done, 3 more planned: 7 in all. 1.5 over its most, 5.5.",
+            "5 points done, 3 more planned. 4 of the minimum of 9 are still to do,"
+            " and 3 of them are planned.",
+            "2 points done, 1 more planned.",
+            "4 points done, 3 more planned. With what is planned it goes 1.5 over the"
+            " maximum of 5.5.",
         ]
     )
-    expect(shares).to_contain_text(["PhD", "Research software", "Own tools"])
+    expect(shares).to_contain_text(["PhD", "Research software", "Your own tools"])
 
 
 @pytest.mark.parametrize(
     ("share", "words"),
     [
-        ({"done": 9, "planned": 0, "least": 9}, "It has its least, 9."),
-        ({"done": 1, "planned": 0, "most": 5}, "Within its most, 5."),
-        ({"planned": 2, "least": 9}, "What is done is not known."),
+        (
+            {"done": 9, "planned": 0, "least": 9},
+            "9 points done, nothing more planned. The minimum of 9 is reached.",
+        ),
+        (
+            {"done": 0, "planned": 12, "least": 10},
+            "0 points done, 12 more planned. 10 of the minimum of 10 are still to do,"
+            " and all of them are planned.",
+        ),
+        (
+            {"done": 8, "planned": 1, "least": 9},
+            "1 of the minimum of 9 is still to do, and it is planned.",
+        ),
+        (
+            {"done": 5, "planned": 0, "least": 9},
+            "4 of the minimum of 9 are still to do, and none of them is planned.",
+        ),
+        (
+            {"done": 5, "least": 9},
+            "5 points done, what is still planned is not known. 4 of the minimum of 9"
+            " are still to do.",
+        ),
+        (
+            {"done": 1, "planned": 0, "most": 5},
+            "It stays within the maximum of 5.",
+        ),
+        ({"done": 7, "planned": 1, "most": 5}, "That is 2 over the maximum of 5."),
+        ({"done": 4, "most": 5}, "is not known. The maximum is 5."),
+        (
+            {"planned": 2, "least": 9},
+            "How much is done is not known, 2 more planned. The minimum is 9.",
+        ),
     ],
 )
 def test_a_share_is_held_against_its_bounds(
@@ -189,6 +225,63 @@ def test_a_source_that_was_not_read_is_named_above_the_list(daily_page: TrialPag
         "Not read this time: The kitchen diary (facts from 1 March),"
         " The shopping lists (never read)."
     )
+
+
+@pytest.mark.parametrize(
+    ("source", "above", "below"),
+    [
+        ({"read_at": None}, "The cellar (never read)", "Never read"),
+        ({}, "The cellar (never read)", "Never read"),
+        (
+            {"read_at": "2030-12-04T05:00:00Z"},
+            "The cellar (facts from 4 December)",
+            "Read 4 December",
+        ),
+        (
+            {"read_at": "last week"},
+            "The cellar (not known when it was read)",
+            "Not known when it was read",
+        ),
+    ],
+)
+def test_a_source_read_never_or_long_ago_is_named_without_a_problem(
+    daily_page: TrialPage, source: Document, above: str, below: str
+):
+    """
+    Nobody has to have written down that something went wrong.
+    """
+    listed = daily_page.database.the_list()
+    listed["madeAt"] = "2031-03-04T06:00:00Z"
+    listed["sources"] = [{"name": "The cellar"} | source]
+    daily_page.load()
+
+    expect(daily_page.page.locator("#sources-missing")).to_have_text(
+        f"Not read this time: {above}."
+    )
+    expect(daily_page.page.locator("#source-entries li p")).to_have_text(below)
+
+
+@pytest.mark.parametrize(
+    ("made_at", "words"),
+    [
+        (None, "Nothing says when this list was made, so it may be old."),
+        ("this morning", "Nothing says when this list was made, so it may be old."),
+        (
+            "2099-01-01T00:00:00Z",
+            "This list says that it was made later than now, so its age is not known.",
+        ),
+    ],
+)
+def test_a_list_of_unknown_age_says_so(
+    daily_page: TrialPage, made_at: str | None, words: str
+):
+    """
+    Not knowing how old it is must not read as new.
+    """
+    daily_page.database.the_list()["madeAt"] = made_at
+    daily_page.load()
+
+    expect(daily_page.page.locator("#notice")).to_have_text(words)
 
 
 def test_every_source_says_when_it_was_read(daily_page: TrialPage):
@@ -254,6 +347,59 @@ def test_a_day_without_entries_says_what_there_is_to_do(
     expect(daily_page.page.locator("#questions li")).to_have_count(2)
 
 
+READ_TODAY = {"name": "The shelf plans", "read_at": "2031-03-04T05:00:00Z"}
+"""
+A source that was read for the list.
+"""
+
+
+@pytest.mark.parametrize(
+    ("changes", "words"),
+    [
+        ({"total": 7}, "Nothing is wrong"),
+        (
+            {"total": 7, "sources": [{"name": "Plans", "read_at": None}]},
+            "Not everything could be read, so something may be missing.",
+        ),
+        ({"total": 40}, "But 33 pieces of work are counted that had no place on it"),
+        ({"total": 7, "shown": "none"}, "It does not say whether that is right."),
+    ],
+)
+def test_an_empty_list_is_right_only_when_nothing_speaks_against_it(
+    daily_page: TrialPage, changes: Document, words: str
+):
+    """
+    Seven pieces are left out for reasons that are named.
+    """
+    listed = daily_page.database.the_list()
+    listed |= {"shown": 0, "madeAt": "2031-03-04T06:00:00Z", "sources": [READ_TODAY]}
+    listed |= changes
+    daily_page.database.documents(collection=Collection.RECOMMENDATIONS).clear()
+    daily_page.load()
+
+    expect(daily_page.page.locator("#list-empty")).to_contain_text(words)
+    is_right = words == "Nothing is wrong"
+    expect(daily_page.page.get_by_text("Nothing is wrong")).to_have_count(int(is_right))
+
+
+def test_an_empty_list_that_cannot_be_read_is_not_called_right(daily_page: TrialPage):
+    """
+    The notice above it says what is wrong.
+    """
+    daily_page.database.the_list()["shown"] = 0
+    daily_page.database.documents(collection=Collection.RECOMMENDATIONS).clear()
+    daily_page.load()
+    daily_page.database.unreadable_collections = {
+        Collection.RECOMMENDATIONS: Refusal.REVOKED
+    }
+    daily_page.deliver_changes()
+
+    expect(daily_page.page.locator("#notice")).to_contain_text(
+        "Some of the saved data cannot be read."
+    )
+    expect(daily_page.page.get_by_text("Nothing is wrong")).to_have_count(0)
+
+
 def test_a_new_collection_that_cannot_be_read_leaves_the_list_alone(
     daily_page: TrialPage,
 ):
@@ -304,8 +450,8 @@ def test_reasons_and_areas_the_page_has_never_heard_of_are_shown(
     entries["rec-c"]["area"] = "PhD, only by the plan's label"
     daily_page.load()
 
-    expect(daily_page.page.locator("#counts")).to_contain_text(
-        "4 hidden: 4 waiting for a goal you have not decided."
+    expect(daily_page.page.locator("#left-out-reasons li").last).to_have_text(
+        "4 waiting for a goal you have not decided."
     )
     expect(daily_page.page.locator("#recommendations .facts").nth(2)).to_contain_text(
         "Write · PhD, only by the plan's label · half a day"

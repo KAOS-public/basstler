@@ -5,6 +5,8 @@ does.
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from playwright.sync_api import Locator, expect
 
@@ -107,6 +109,21 @@ def test_the_header_counts_the_questions_still_open(daily_page: TrialPage):
     option(daily_page, name="No, drop it", number=1).click()
 
     expect(link).to_be_hidden()
+
+
+@pytest.mark.parametrize("proof", [None, {}, {"text": " "}, "it landed"])
+def test_no_answer_is_recommended_without_proof_that_work_is_finished(
+    daily_page: TrialPage, proof: Any
+):
+    """
+    A plan that has not changed is no proof.
+    """
+    asked = daily_page.database.documents(collection=Collection.QUESTIONS)[FINISHED]
+    asked["proof"] = proof
+    daily_page.load()
+
+    expect(option(daily_page, name="Yes, it is finished")).to_be_visible()
+    expect(question(daily_page)).not_to_contain_text("(recommended)")
 
 
 # %% one tap

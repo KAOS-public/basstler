@@ -90,14 +90,16 @@ def test_the_newest_finding_says_how_sure_it_is(daily_page: TrialPage):
     stored = daily_page.database.documents(collection=Collection.FINDINGS)
     newest = stored["finding-new"]
 
-    expect(finding(daily_page).locator("#finding-title")).to_have_text(newest["title"])
-    expect(finding(daily_page)).to_contain_text("measured · how sure: medium")
+    expect(finding(daily_page).locator("#finding-holder h3")).to_have_text(
+        newest["title"]
+    )
+    expect(finding(daily_page)).to_contain_text("counted, not guessed · fairly sure")
     expect(finding(daily_page)).to_contain_text(newest["tryThis"])
     expect(finding(daily_page).get_by_text(newest["evidence"])).to_be_hidden()
-    finding(daily_page).get_by_text("What this is based on").click()
+    finding(daily_page).get_by_text("What this is based on").first.click()
     expect(finding(daily_page).get_by_text(newest["evidence"])).to_be_visible()
     finding(daily_page).get_by_text("Earlier (1)").click()
-    expect(daily_page.page.locator("#finding-earlier li")).to_contain_text(
+    expect(daily_page.page.locator("#finding-earlier > li")).to_contain_text(
         stored["finding-old"]["title"]
     )
 
@@ -114,7 +116,7 @@ def test_a_finding_is_answered_with_one_tap(
     daily_page: TrialPage, name: str, answer: str
 ):
     """
-    A note may follow, and an undo leaves nothing behind.
+    A note may follow, and an undo marks the answer as taken back.
     """
     open_you(daily_page)
     button = finding(daily_page).get_by_role("button", name=name)
@@ -136,7 +138,12 @@ def test_a_finding_is_answered_with_one_tap(
     finding(daily_page).get_by_role("button", name=ButtonName.UNDO).click()
     expect(button).to_have_attribute("aria-pressed", "false")
     daily_page.wait_for_writes(count=3)
-    assert stored == {}
+    assert stored.keys() == {"finding-new"}
+    assert daily_page.database.only_document(collection=Collection.FINDING_ANSWERS) == {
+        "answer": answer,
+        "note": "only in winter",
+        "undone": True,
+    }
 
 
 # %% settings
@@ -190,8 +197,7 @@ def test_a_changed_setting_can_be_changed_again_and_taken_back(daily_page: Trial
 
     expect(setting(daily_page)).to_contain_text(NOT_CONFIRMED)
     daily_page.wait_for_writes(count=3)
-    answers = daily_page.database.documents(collection=Collection.SETTING_ANSWERS)
-    assert answers == {}
+    assert only(collection=Collection.SETTING_ANSWERS) == {"value": 0.4, "undone": True}
 
 
 def test_a_chosen_value_the_list_already_uses_is_simply_in_use(daily_page: TrialPage):
@@ -227,3 +233,31 @@ def test_two_devices_choosing_a_setting_leave_the_later_value(
     assert phone.database.only_document(collection=Collection.SETTING_ANSWERS) == {
         "value": 0.4
     }
+
+
+# %% where a count comes from
+
+
+def test_a_count_names_its_source_and_is_never_added(further_page: TrialPage):
+    """
+    Reviews, chats and the page itself are different bases.
+    """
+    open_you(further_page)
+    counts = further_page.page.locator("#need-count-entries > li .card-kind")
+
+    expect(counts).to_have_text(["From your reviews", "From this page"])
+    expect(
+        further_page.page.get_by_text("Their numbers cannot be compared or added.")
+    ).to_be_visible()
+
+
+def test_a_count_without_a_source_names_none(daily_page: TrialPage):
+    """
+    Nothing is said about sources where the data does not tell them.
+    """
+    open_you(daily_page)
+
+    expect(
+        daily_page.page.locator("#need-count-entries > li .card-kind")
+    ).to_have_count(0)
+    expect(daily_page.page.locator("#need-counts-sources")).to_be_hidden()

@@ -37,40 +37,43 @@
 /* %% page */
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 72px; }
+html { scroll-padding-top: 4.5rem; }
+main { container-type: inline-size; }
 body {
   margin: 0; background: var(--page); color: var(--ink); overflow-x: clip;
-  font: 16px/1.5 "Red Hat Text", system-ui, sans-serif; overflow-wrap: anywhere;
+  font: 1rem/1.5 "Red Hat Text", system-ui, sans-serif; overflow-wrap: anywhere;
 }
-.band { padding: clamp(28px, 5vw, 48px) max(16px, calc((100% - 760px) / 2)); }
+.band { padding: clamp(1.75rem, 5vw, 3rem) max(1rem, calc((100% - 47.5rem) / 2)); }
 .tint { background: var(--tint); }
-header.band { background: var(--night); color: #f1f3ff; padding-block: 14px 6px; }
-header p { margin: 6px 0 0; color: #c9d1f5; }
+#part-today > :first-child { padding-top: 1rem; }
+#sources-missing { margin: 0 0 0.625rem; }
+header.band { background: var(--night); color: #f1f3ff; padding-block: 0.625rem 0.125rem; }
+header p { margin: 0.125rem 0 0; line-height: 1.4; color: #c9d1f5; }
 header .day { color: #fff; font-weight: 700; }
-header a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; color: #7fe3e6; font-weight: 700; }
+header a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.125rem; color: #7fe3e6; font-weight: 700; }
 h1, h2, h3 { font-family: "Red Hat Display", system-ui, sans-serif; line-height: 1.1; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(32px, 7vw, 46px); font-weight: 800; }
-h2 { font-size: clamp(25px, 5vw, 32px); font-weight: 800; }
-h3 { font-size: 21px; font-weight: 700; line-height: 1.2; }
+h1 { font-size: clamp(1.75rem, 7vw, 2.875rem); font-weight: 800; }
+h2 { font-size: clamp(1.5625rem, 5vw, 2rem); font-weight: 800; }
+h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.2; }
 a { color: var(--accent); }
 main a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .soft { color: var(--soft); }
-.small { font-size: 14px; }
-.notice { margin: 0 0 20px; font-weight: 700; color: var(--warning); }
+.small { font-size: 0.875rem; }
+.notice { margin: 0 0 1.25rem; font-weight: 700; color: var(--warning); }
 
 /* %% parts of the page */
 nav {
   position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; background: var(--night);
-  padding: 0 max(8px, calc((100% - 776px) / 2)); border-bottom: 4px solid #4fc1c6;
+  padding: 0 max(0.5rem, calc((100% - 48.5rem) / 2)); border-bottom: 4px solid #4fc1c6;
 }
-nav button { border: 0; border-radius: 8px 8px 0 0; background: none; color: #c9d1f5; padding-inline: 14px; font-weight: 700; }
+nav button { border: 0; border-radius: 8px 8px 0 0; background: none; color: #c9d1f5; padding-inline: min(0.875rem, 3.5vw); font-weight: 700; white-space: nowrap; }
 nav button[aria-current="page"] { background: #4fc1c6; color: #0b1433; }
 nav :focus-visible { outline-color: #7fe3e6; outline-offset: -3px; }
 
 /* %% controls */
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
-  min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--edge); border-radius: 10px;
+  min-height: 44px; padding: 0.5rem 0.75rem; border: 1.5px solid var(--edge); border-radius: 10px;
   background: var(--field); font-weight: 500; line-height: 1.25; cursor: pointer; touch-action: manipulation;
 }
 button:hover { border-color: var(--accent); }
@@ -78,139 +81,157 @@ button[aria-pressed="true"], button.main { background: var(--accent); border-col
 button.plain { border-color: transparent; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 button:disabled { cursor: default; }
 input:not([type="checkbox"]), select, textarea {
-  width: 100%; min-height: 44px; padding: 9px 12px; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--field);
+  width: 100%; min-height: 44px; padding: 0.5625rem 0.75rem; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--field);
 }
 textarea { resize: vertical; }
 ::placeholder { color: var(--soft); opacity: 1; }
-input[type="checkbox"] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+input[type="checkbox"] { width: 1.375rem; height: 1.375rem; flex: none; margin: 0; accent-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 header :focus-visible { outline-color: #7fe3e6; }
 label { display: block; font-weight: 500; margin-bottom: 4px; }
-.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.form { display: grid; gap: 14px; margin-top: 18px; }
-.text-state { margin: 2px 0 0; min-height: 21px; }
-.title-line { margin: 0 0 6px; font-weight: 500; }
+.tick { display: flex; align-items: center; gap: 0.625rem; min-height: 44px; margin: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.form { display: grid; gap: 0.875rem; margin-top: 1.125rem; }
+.text-state { margin: 2px 0 0; min-height: 1.3125rem; }
+.title-line { margin: 0 0 0.375rem; font-weight: 500; }
 
 /* %% recommendations */
 #recommendations { list-style: none; margin: 0; padding: 0; }
-#recommendations > li { padding-block: 28px; border-top: 1px solid var(--line); }
+#recommendations > li { padding-block: 1.75rem; border-top: 1px solid var(--line); }
 #recommendations > li:first-child { padding-top: 0; border-top: 0; }
-#recommendations h2 { font-size: 22px; font-weight: 700; line-height: 1.15; }
-#recommendations > li:first-child h2 { font-size: clamp(28px, 6.4vw, 42px); font-weight: 800; line-height: 1.05; }
-.facts { margin: 0 0 8px; color: var(--soft); font-weight: 500; }
+#recommendations h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+#recommendations > li:first-child h2 { font-size: clamp(1.75rem, 6.4vw, 2.625rem); font-weight: 800; line-height: 1.05; }
+.facts { margin: 0 0 0.5rem; color: var(--soft); font-weight: 500; }
 .facts b { color: var(--accent); }
-.goal { margin: 6px 0 0; font-weight: 700; }
+.goal { margin: 0.375rem 0 0; font-weight: 700; }
 .goal[data-fits="no"] { color: var(--warning); }
-.reason { margin: 12px 0 0; }
+.first-step { margin: 0.25rem 0 0; font-weight: 500; white-space: pre-wrap; }
+.reason { margin: 0.5rem 0 0; }
 .reason a { display: flex; width: fit-content; }
-.basis { display: inline-block; padding: 0 8px; border: 1.5px solid var(--edge); border-radius: 6px; font-size: 13px; line-height: 20px; color: var(--soft); }
+.basis { display: inline-block; padding: 0 0.5rem; border: 1.5px solid var(--edge); border-radius: 6px; font-size: 0.8125rem; line-height: 1.25rem; color: var(--soft); }
 .basis[data-sure="high"] { background: var(--tint); border-color: var(--tint); color: var(--ink); font-weight: 700; }
 .basis[data-sure="none"] { border-style: dashed; }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+.actions button { padding-inline: 0.25rem; }
 .reason a + .basis { margin-bottom: 2px; }
-.saved { margin-top: 12px; padding: 6px 14px; border-radius: 10px; background: var(--tint); }
-.saved-line { display: flex; align-items: center; column-gap: 8px; }
+.saved { margin-top: 0.75rem; padding: 0.375rem 0.875rem; border-radius: 10px; background: var(--tint); }
+.saved-line { display: flex; align-items: center; column-gap: 0.5rem; }
 .saved-line > :first-child { flex: 1; font-weight: 700; }
-.saved-line button { flex: none; padding-inline: 8px; }
-.follow-up { display: grid; gap: 12px; padding-block: 4px 8px; }
-details { margin-top: 10px; }
-summary { min-height: 44px; padding-block: 10px; color: var(--accent); font-weight: 500; cursor: pointer; }
-details h3 { font-size: 17px; margin: 18px 0 8px; }
+.saved-line button { flex: none; padding-inline: 0.5rem; }
+.follow-up { display: grid; gap: 0.75rem; padding-block: 4px 0.5rem; }
+details { margin-top: 0.625rem; }
+summary { min-height: 44px; padding-block: 0.625rem; color: var(--accent); font-weight: 500; cursor: pointer; }
+details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 .reasons { margin: 0; padding: 0; list-style: none; }
 .reasons .reason:first-child { margin-top: 0; }
-.helps { display: grid; gap: 8px; margin: 0; }
-.helps div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
+.helps { display: grid; gap: 0.5rem; margin: 0; }
+.helps div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 4.75rem; gap: 0.625rem; align-items: center; }
 .helps dd { margin: 0; }
-.scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 12px; }
+.scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 0.75rem; }
 .scale i { background: var(--line); }
 .scale i.full { background: var(--accent); }
 .scale.gap { border: 1.5px dashed var(--edge); }
 .scale.gap i { background: none; }
-.command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-top: 8px; }
-.command code { padding: 11px 12px; border-radius: 10px; background: var(--tint); font: 14px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
+.command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: start; margin-top: 0.5rem; }
+.command code { padding: 0.6875rem 0.75rem; border-radius: 10px; background: var(--tint); font: 0.875rem/1.45 ui-monospace, monospace; white-space: pre-wrap; }
 .start { margin: 0; white-space: pre-wrap; }
 .start + .start, .command + .start { margin-top: 4px; }
 
 /* %% questions, findings and settings */
-.cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 26px; }
-.cards p { margin: 6px 0 0; }
+.cards { list-style: none; margin: 1.125rem 0 0; padding: 0; display: grid; gap: 1.625rem; }
+.cards p { margin: 0.375rem 0 0; }
 .cards .card-kind { margin: 0 0 4px; }
-.options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .options button { min-width: 44px; }
 
 /* %% this week's shares */
-.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--soft); }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.legend i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--fill, var(--accent)); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 1rem; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; color: var(--soft); }
+.legend li { display: flex; align-items: center; gap: 0.375rem; }
+.legend i { flex: none; width: 0.875rem; height: 0.875rem; border-radius: 3px; background: var(--fill, var(--accent)); }
 .legend i.planned { border: 1.5px solid var(--accent); background: none; }
 .legend i.least, .legend i.most { width: 0; border-radius: 0; background: none; border-left: 2.5px solid var(--ink); }
 .legend i.most { border-left-style: dashed; }
-.shares { list-style: none; margin: 8px 0 0; padding: 0; }
-.shares li { padding-block: 10px; }
+.shares { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.shares li { padding-block: 0.625rem; }
 .shares p { margin: 0; }
-.meter { position: relative; height: 26px; margin-block: 4px; }
+.meter { position: relative; height: 1.625rem; margin-block: 4px; }
 .meter > * { position: absolute; }
-.meter .done, .meter .planned { top: 5px; height: 16px; left: 0; border-radius: 0 4px 4px 0; }
+.meter .done, .meter .planned { top: 0.3125rem; height: 1rem; left: 0; border-radius: 0 4px 4px 0; }
 .meter .done { background: var(--accent); }
 .meter .planned { border: 1.5px solid var(--accent); }
-.meter .least, .meter .most { top: 0; height: 26px; border-left: 2.5px solid var(--ink); translate: -1px 0; }
+.meter .least, .meter .most { top: 0; height: 1.625rem; border-left: 2.5px solid var(--ink); translate: -1px 0; }
 .meter .most { border-left-style: dashed; }
-.plain-list { margin: 14px 0 0; padding-left: 20px; }
-.plain-list li { margin-top: 6px; }
+.plain-list { margin: 0.875rem 0 0; padding-left: 1.25rem; }
+.plain-list li { margin-top: 0.375rem; }
 
 /* %% the coming weeks */
-#week-rows { list-style: none; margin: 14px 0 0; padding: 0; }
-.week { display: grid; grid-template-columns: 58px minmax(0, 1fr) 62px; gap: 8px; align-items: center; min-height: 38px; font-size: 14px; }
+#week-rows { list-style: none; margin: 0.875rem 0 0; padding: 0; }
+.week { display: grid; grid-template-columns: 3.625rem minmax(0, 1fr) 3.875rem; gap: 0.5rem; align-items: center; min-height: 2.375rem; font-size: 0.875rem; }
 .week .name { font-weight: 700; line-height: 1.15; }
 .week .amount { line-height: 1.15; }
-.stack { position: relative; display: flex; height: 22px; }
+.stack { position: relative; display: flex; height: 1.375rem; }
 .stack i {
   position: relative; flex: none; display: grid; place-items: center; background: var(--fill); color: #000; border-right: 2px solid var(--page);
-  font: 700 13px/1 "Red Hat Text", system-ui, sans-serif;
+  font: 700 0.8125rem/1 "Red Hat Text", system-ui, sans-serif;
 }
 .stack i:last-of-type { border-right: 0; border-radius: 0 4px 4px 0; }
 .stack .holds { position: absolute; top: -8px; bottom: -8px; border-left: 2px dashed var(--ink); translate: -1px 0; }
 .legend i.holds { width: 0; border-radius: 0; background: none; border-left: 2px dashed var(--ink); }
-.goal-day { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding-block: 4px 8px; font-size: 15px; font-weight: 500; }
-.goal-day i { justify-self: end; margin-top: 5px; width: 12px; height: 12px; border: 2px solid var(--ink); rotate: 45deg; }
+.goal-day { display: grid; grid-template-columns: 3.625rem minmax(0, 1fr); gap: 0.5rem; padding-block: 4px 0.5rem; font-size: 0.9375rem; font-weight: 500; }
+.goal-day i { justify-self: end; margin-top: 0.3125rem; width: 0.75rem; height: 0.75rem; border: 2px solid var(--ink); rotate: 45deg; }
 .goal-day.due i { background: var(--ink); }
 .goal-day.missed { color: var(--warning); }
 [data-area] { --fill: var(--area-other); }
 [data-area="PhD"] { --fill: var(--area-phd); }
 [data-area="Research software"] { --fill: var(--area-research); }
-[data-area="Own tools"] { --fill: var(--area-tools); }
+[data-area="Your own tools"] { --fill: var(--area-tools); }
 [data-area="Startup"] { --fill: var(--area-startup); }
 [data-area="Side"] { --fill: var(--area-side); }
 
 /* %% entries, comparisons and preferences */
-.entries { list-style: none; margin: 14px 0 0; padding: 0; }
-.entries li { padding-block: 10px; border-top: 1px solid var(--line); }
+.entries { list-style: none; margin: 0.875rem 0 0; padding: 0; }
+.entries li { padding-block: 0.625rem; border-top: 1px solid var(--line); }
 .entries .saved-line > :first-child { font-weight: 500; }
 .entries p { margin: 0; }
+.overruled { margin: 0.5rem 0 0; font-weight: 500; }
 .failed { margin: 0; color: var(--warning); font-weight: 700; }
-#need-today h3 { margin-top: 26px; }
-#pair-question { margin: 10px 0 14px; }
-.sides { display: grid; gap: 12px; }
-.side { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--tint); }
+#need-today h3 { margin-top: 1.625rem; }
+#pair-question { margin: 0.625rem 0 0.875rem; }
+.sides { display: grid; gap: 0.75rem; }
+.side { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-radius: 12px; background: var(--tint); }
 .side p { margin: 0; flex: 1; }
-.neither { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.pair-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 6px; }
-.two { display: grid; gap: 14px; }
+.neither { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+.pair-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 0.375rem; }
+.two { display: grid; gap: 0.875rem; }
 #new-list {
-  position: fixed; top: 60px; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
+  position: fixed; top: 3.75rem; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
 }
 #unsaved {
-  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  padding: 10px max(16px, calc((100% - 760px) / 2)); background: var(--night); color: #fff; border-top: 3px solid #e8452c;
+  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem;
+  padding: 0.625rem max(1rem, calc((100% - 47.5rem) / 2)); background: var(--night); color: #fff; border-top: 3px solid #e8452c;
 }
-#unsaved span { flex: 1 1 180px; }
+#unsaved span { flex: 1 1 11.25rem; }
 #unsaved button { background: #fff; color: var(--night); border-color: #fff; }
-footer.band { padding-block: 24px 40px; }
+footer.band { padding-block: 1.5rem 2.5rem; }
 footer p { margin: 0; }
 @media (min-width: 600px) {
   .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sides, .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A narrow screen on which the reader made the letters large. */
+@container (max-width: 17rem) {
+  .actions, .neither, .command, .helps div { grid-template-columns: minmax(0, 1fr); }
+  .saved-line, .pair-foot { flex-wrap: wrap; }
+  .saved-line > :first-child { flex-basis: 100%; }
+  .week { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.625rem; padding-block: 0.5rem; }
+  .week .stack { grid-area: 2 / 1 / auto / span 2; }
+  .goal-day { grid-template-columns: 1rem minmax(0, 1fr); }
+  .stack i { font-size: 0.5rem; }
+  .options button, .choices button { padding-inline: 0.375rem; }
+  .saved { padding-inline: 0.5rem; }
+  input[type="date"] { padding-inline: 0.25rem; }
+  h2, #recommendations h2, #recommendations > li:first-child h2 { font-size: 1.25rem; hyphens: auto; }
+  h3 { font-size: 1.125rem; }
 }
 </style>
 </head>
@@ -235,6 +256,10 @@ footer p { margin: 0; }
     <p class="soft small" id="sources-missing" hidden></p>
     <p id="list-empty">Loading the list.</p>
     <ol id="recommendations"></ol>
+    <details id="left-out" hidden>
+      <summary id="left-out-title"></summary>
+      <ul class="plain-list" id="left-out-reasons"></ul>
+    </details>
     <details id="earlier" hidden>
       <summary id="earlier-title"></summary>
       <ul class="entries" id="earlier-entries"></ul>
@@ -253,9 +278,9 @@ footer p { margin: 0; }
   <section class="band" id="shares" aria-labelledby="shares-title" hidden>
     <h2 id="shares-title" tabindex="-1">This week</h2>
     <div id="shares-part">
-      <p class="soft">What you did and what is planned, in points of work.</p>
+      <p class="soft">What you did and what is planned. Points count how much work something is, not how many things there are.</p>
       <ul class="legend" aria-hidden="true">
-        <li><i></i>Done</li><li><i class="planned"></i>Still planned</li><li><i class="least"></i>The least</li><li><i class="most"></i>The most</li>
+        <li><i></i>Done</li><li><i class="planned"></i>Still planned</li><li><i class="least"></i>Minimum</li><li><i class="most"></i>Maximum</li>
       </ul>
       <ul class="shares" id="share-entries"></ul>
     </div>
@@ -287,6 +312,10 @@ footer p { margin: 0; }
       <div id="need-solution-part" hidden>
         <label for="need-solution">A short name for your solution (optional)</label>
         <input id="need-solution" autocomplete="off">
+      </div>
+      <div>
+        <label for="need-readyBy">Does it have to be ready by a day? (optional)</label>
+        <input type="date" id="need-readyBy">
       </div>
       <p class="failed" id="need-hint" role="status" hidden>Write what went wrong first.</p>
       <button class="main" id="need-save">Save</button>
@@ -330,6 +359,10 @@ footer p { margin: 0; }
       <ul class="legend" id="week-legend"></ul>
       <ol id="week-rows"></ol>
       <p id="weeks-note"></p>
+      <div id="paces" hidden>
+        <h3>Your pace</h3>
+        <ul class="plain-list" id="pace-entries"></ul>
+      </div>
       <details>
         <summary>The same weeks in words</summary>
         <ul class="plain-list" id="week-words"></ul>
@@ -345,6 +378,7 @@ footer p { margin: 0; }
   <section class="band" id="need-counts" aria-labelledby="need-counts-title">
     <h2 id="need-counts-title" tabindex="-1">What you needed</h2>
     <p class="soft">It is not a score: it only counts the days on which you wrote a problem down, so what you did not write is missing.</p>
+    <p class="soft" id="need-counts-sources" hidden>Reviews, chats and this page are each counted for themselves. Their numbers cannot be compared or added.</p>
     <p id="need-counts-empty"></p>
     <ul class="cards" id="need-count-entries"></ul>
   </section>
@@ -352,10 +386,10 @@ footer p { margin: 0; }
   <section class="band" id="finding" aria-labelledby="finding-heading" hidden>
     <h2 id="finding-heading" tabindex="-1">How you work</h2>
     <p id="finding-empty" hidden></p>
-    <div id="finding-holder"></div>
+    <div class="cards" id="finding-holder"></div>
     <details id="finding-earlier-part" hidden>
       <summary id="finding-earlier-title"></summary>
-      <ul class="entries" id="finding-earlier"></ul>
+      <ul class="cards" id="finding-earlier"></ul>
     </details>
   </section>
 
@@ -373,7 +407,7 @@ footer p { margin: 0; }
           <select id="preference-area">
             <option value="">Any area</option>
             <option>PhD</option>
-            <option value="own tools">Own tools</option>
+            <option value="own tools">Your own tools</option>
             <option value="research software">Research software</option>
             <option value="startup">Startup</option>
             <option value="side">Side</option>
@@ -427,19 +461,40 @@ const CLAIMED_ELSEWHERE_PAUSE_MILLISECONDS = 500;
 const LONGEST_WAIT_FOR_KEPT_TEXT_MILLISECONDS = 3_000;
 const STALE_AFTER_HOURS = 36;
 const DOUBLE_TAP_MILLISECONDS = 400;
+// A control that moved less than this is still under the finger that aimed at it.
+const SAME_PLACE_PIXELS = 8;
 const TYPING_PAUSE_MILLISECONDS = 800;
 const TYPING_ELSEWHERE_MILLISECONDS = 3_000;
 const PREFERENCE_DAYS = 28;
 const QUESTIONS_A_DAY = 2;
 const UNSENT_KEY = "what-next-unsent";
+const CONTROLS = "a, button, input, label, select, summary, textarea";
+// Which of its options an answer holds, by the name its collection gives the choice.
+const CHOICE_FIELDS = ["option", "answer", "value"];
+// What the reader wrote in an answer or its detail.
+const DAY_FIELDS = ["day", "untilDay"];
+const TEXT_FIELDS = ["note", "instead", "doing", "after", ...DAY_FIELDS];
+// Asking again cannot change these answers of the database.
+const FINAL_REFUSALS = ["revoked", "invalid_argument"];
 
-const AREA_WORDS = { phd: "PhD", "own tools": "Own tools", own_tools: "Own tools", tools: "Own tools", "research software": "Research software", startup: "Startup", side: "Side" };
-const AREA_ORDER = ["PhD", "Research software", "Own tools", "Startup", "Side"];
+const AREA_WORDS = { phd: "PhD", "own tools": "Your own tools", own_tools: "Your own tools", tools: "Your own tools", "research software": "Research software", startup: "Startup", side: "Side" };
+const AREA_ORDER = ["PhD", "Research software", "Your own tools", "Startup", "Side"];
 const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build" };
-const FITS = { yes: "fits", tight: "tight", no: "does not fit" };
-const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?" };
+const FITS = { yes: "enough time", tight: "just enough time", no: "not enough time" };
+const PACE_NOT_KNOWN = "pace not known";
+const POINTS_WORDS = "Points count how much work something is, not how many things there are.";
+const STATES = { half_finished: "half finished", idea: "a new idea" };
+const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?", finish_or_close: "Finish it or stop it?",
+  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time" };
+// What an option lacks an effect without in any question, where the question itself does not say it.
+const NEEDS = {
+  finish: "day", new_day: "day", other_day: "day", not_before: "day",
+  close: "sentence", stop: "sentence", ended: "sentence", dropped: "sentence", leave_out: "sentence",
+};
 const FINDING_ANSWERS = [["right", "That is right"], ["wrong", "That is wrong"], ["try_it", "I will try it"]];
-const FINDING_BASES = { measured: "measured", observed: "noticed, not measured" };
+const FINDING_BASES = { measured: "counted, not guessed", observed: "noticed, not counted" };
+const CONFIDENCES = { low: "not very sure", medium: "fairly sure", high: "quite sure" };
+const NEED_SOURCES = { reviews: "From your reviews", chats: "From your chats", page: "From this page" };
 const NOT_CONFIRMED = "recommended value, not confirmed";
 const COSTS = [["minutes", "Minutes"], ["hours", "Hours"], ["day_or_more", "A day or more"]];
 const WOULD_HAVE_HELPED = "would_have_helped";
@@ -447,15 +502,15 @@ const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELP
 const STRENGTHS_OF_USE = [...STRENGTHS, ["was_there", "I used it because it was there"]];
 const COST_QUESTION = "How much time did you lose without it? (optional)";
 const DIRECTIONS = [["more", "More of this"], ["less", "Less of this"]];
-const POSTPONEMENTS = [["tomorrow", "Until tomorrow"], ["next_week", "Next week"], ["after", "When something is done"], ["never", "Never"]];
+const POSTPONEMENTS = [["tomorrow", "Until tomorrow"], ["next_week", "Next week"], ["day", "Until a day I choose"], ["after", "When something is done"], ["never", "Never"]];
 const CORRECTIONS = [["higher", "Should be higher"], ["lower", "Should be lower"], ["not_here", "Should not be here"]];
 const HELPED = [["work", "Your daily work"], ["phd", "Your PhD"], ["research", "Research in general"], ["tools", "Your tools"]];
 const HELP_LEVELS = { lot: { steps: 3, words: "a lot" }, some: { steps: 2, words: "some" }, little: { steps: 1, words: "little" }, none: { steps: 0, words: "no help found" } };
 const BASES = {
-  measured: { sure: "high", words: "measured" },
+  measured: { sure: "high", words: "counted, not guessed" },
   repeated: { sure: "high", words: "seen several times" },
   once: { sure: "some", words: "seen once" },
-  opinion: { sure: "some", words: "somebody's opinion" },
+  opinion: { sure: "some", words: "an opinion, not a count" },
 };
 const UNKNOWN_BASIS = { sure: "none", words: "not known how sure" };
 const ACTIONS = [
@@ -482,6 +537,8 @@ const isPlainObject = (value) => value !== null && typeof value === "object" && 
 /** What a stored value reads as; anything but a text or a number reads as nothing. */
 const textOf = (value) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
 const fieldsOf = (value) => (isPlainObject(value) ? value : {});
+/** One text or several, as a list. */
+const textsOf = (value) => (Array.isArray(value) ? value : [value]).map(textOf).filter(Boolean);
 const listOf = (value) => (Array.isArray(value) ? value.filter(isPlainObject) : []);
 const wordsOf = (options, value) => options.find(([known]) => known === value)?.[1] ?? "";
 const wordOf = (words, value) => (Object.hasOwn(words, textOf(value)) ? words[value] : "");
@@ -547,15 +604,62 @@ function merged(base, change) {
 class TapGuard {
   constructor() {
     this.ignoredUntil = 0;
+    this.views = [];
+    this.isRedrawing = false;
     document.addEventListener("click", (event) => {
-      if (performance.now() >= this.ignoredUntil) return;
+      if (performance.now() >= this.ignoredUntil && this.isSameAsBefore(event)) return;
       event.preventDefault();
       event.stopPropagation();
     }, true);
   }
 
+  /** Ignore every tap for a moment, as the second one of two quick taps. */
   ignoreSecondTap() {
-    this.ignoredUntil = performance.now() + DOUBLE_TAP_MILLISECONDS;
+    if (!this.isRedrawing) this.ignoredUntil = performance.now() + DOUBLE_TAP_MILLISECONDS;
+  }
+
+  /** Redraw because of news; for a moment a tap counts only on what stood at its place before. */
+  redraw(show) {
+    const view = { until: performance.now() + DOUBLE_TAP_MILLISECONDS, ...TapGuard.view() };
+    this.views = [...this.views.filter(({ until }) => until > performance.now()), view];
+    this.isRedrawing = true;
+    try {
+      show();
+    } finally {
+      this.isRedrawing = false;
+    }
+  }
+
+  /** Where every control in sight stands and what it means, and what lies over the page. */
+  static view() {
+    const controls = [...document.querySelectorAll(CONTROLS)].map((control) => ({ place: control.getBoundingClientRect(), meaning: TapGuard.meaningOf(control) }));
+    return {
+      controls: controls.filter(({ place }) => place.width), scrolled: scrollY,
+      covers: ["unsaved", "new-list"].map((id) => ({ element: byId(id), place: byId(id).getBoundingClientRect() })),
+    };
+  }
+
+  /** A control's words with those of what it is about. */
+  static meaningOf(control) {
+    const about = document.getElementById(control.getAttribute("aria-describedby"));
+    const words = [control, about, control.closest("#pair, .pair-foot, #unsaved")].map((element) => element?.textContent ?? "");
+    return [control.tagName, control.id, control.getAttribute("aria-label") ?? "", ...words].join("|");
+  }
+
+  isSameAsBefore({ target, detail, clientX, clientY }) {
+    const control = target.closest?.(CONTROLS);
+    if (!control) return true;
+    const [place, meaning] = [control.getBoundingClientRect(), TapGuard.meaningOf(control)];
+    const isUnder = ({ left, right, top, bottom }) => clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+    const isAt = (before, top) => Math.abs(top - before.top) < SAME_PLACE_PIXELS && Math.abs(place.left - before.left) < SAME_PLACE_PIXELS;
+    return this.views.filter(({ until }) => until > performance.now()).every(({ controls, covers, scrolled }) => {
+      const before = controls.filter((other) => other.meaning === meaning);
+      // The keyboard reaches a control wherever it stands.
+      if (!detail) return before.length > 0;
+      // A page the reader scrolled in between took its controls along.
+      if (scrollY !== scrolled && before.some((other) => isAt(other.place, place.top + scrollY - scrolled))) return true;
+      return before.some((other) => isAt(other.place, place.top)) && !covers.some((cover) => !cover.element.contains(control) && isUnder(cover.place));
+    });
   }
 }
 
@@ -575,6 +679,7 @@ class SavedData {
     this.confirmed = new Set();
     this.broken = new Set();
     this.changes = new Map();
+    this.overruled = new Map();
     this.holder = newId();
     this.isMissing = false;
     this.isLate = false;
@@ -601,15 +706,21 @@ class SavedData {
   }
 
   follow(database, name) {
+    let stop = null;
     const fail = (error) => {
       this.broken.add(name);
       this.confirmed.delete(name);
       // A listener the platform could not set up is dead, and only a new one recovers.
-      if (error?.code === "unavailable") setTimeout(() => this.follow(database, name), NEXT_RETRY_MILLISECONDS);
+      if (!FINAL_REFUSALS.includes(error?.code)) {
+        setTimeout(() => {
+          stop?.();
+          this.follow(database, name);
+        }, NEXT_RETRY_MILLISECONDS);
+      }
       this.onNews();
     };
     try {
-      database.collection(name).onSnapshot((snapshot) => {
+      stop = database.collection(name).onSnapshot((snapshot) => {
         // An empty document was only claimed by a device about to write it.
         const written = snapshot.docs.filter((document) => SavedData.isWritten(document));
         this.rows[name] = new Map(written.map((document) => [document.id, document.data()]));
@@ -682,7 +793,9 @@ class SavedData {
     const path = `${collection}/${id}`;
     const change = this.changes.get(path) ?? { collection, id, current: null, next: null };
     change.next = SavedData.combined(change.next, operation);
+    change.askedAt = performance.now();
     this.changes.set(path, change);
+    this.overruled.delete(path);
     if (!change.isSending) this.send(path, change);
     this.onChange();
   }
@@ -734,8 +847,10 @@ class SavedData {
     // Another device may have stored something this page has not heard of, and a lost reply hides what arrived.
     await this.read(document, change);
     const stored = this.rows[change.collection].get(change.id);
-    const current = change.failure ? change.current : SavedData.newerThan(stored, change.current);
+    const isJustMade = !change.failure && performance.now() - change.askedAt < LONGEST_SILENCE_MILLISECONDS;
+    const current = isJustMade ? SavedData.newerThan(stored, change.current) : change.current;
     const operation = SavedData.reconciled(change.collection, current, stored);
+    this.rememberOverruled(path, change, current, stored);
     if (!operation) return null;
     if (operation.kind === "delete") await document.delete();
     else await document[operation.kind](operation.body);
@@ -751,7 +866,7 @@ class SavedData {
    * it. The claim ends by itself; a save goes on without it when the database gives none.
    */
   async claim(document) {
-    const isClaimed = async () => (await document.acquire({ holder: this.holder, ttlMs: CLAIM_MILLISECONDS })).acquired;
+    const isClaimed = async () => (await SavedData.inTime(document.acquire({ holder: this.holder, ttlMs: CLAIM_MILLISECONDS }))).acquired;
     try {
       while (!(await isClaimed())) await new Promise((resume) => setTimeout(resume, CLAIMED_ELSEWHERE_PAUSE_MILLISECONDS));
     } catch {
@@ -759,9 +874,22 @@ class SavedData {
     }
   }
 
+  /** Wait for the database, but not for ever: without a connection it may never answer. */
+  static async inTime(answer) {
+    let timer;
+    const silence = new Promise((resume, giveUp) => {
+      timer = setTimeout(() => giveUp(new Error("the database did not answer")), LONGEST_SILENCE_MILLISECONDS);
+    });
+    try {
+      return await Promise.race([answer, silence]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /** Learn from the database itself what one document holds. */
   async read(document, { collection, id }) {
-    const snapshot = await document.get();
+    const snapshot = await SavedData.inTime(document.get());
     if (snapshot.metadata?.fromCache) throw new Error("only a copy could be read");
     if (snapshot.exists && SavedData.isWritten(snapshot)) this.rows[collection].set(id, snapshot.data());
     else this.rows[collection].delete(id);
@@ -777,19 +905,21 @@ class SavedData {
   /** The part of a change that a stored document leaves to be made; nothing when it stands. */
   static reconciled(collection, operation, stored) {
     const { kind, body, madeAt } = operation;
+    const isAnswer = COLLECTIONS_CREATED_ON_SEVERAL_DEVICES.includes(collection);
+    const isChoice = kind === "create" || (kind === "update" && CHOICE_FIELDS.some((name) => body[name] !== undefined));
     if (!stored && body?.undone) return null;
-    if (!stored) return kind === "create" ? { kind: "set", body } : operation;
-    if (kind === "set") return operation;
+    if (!stored) return isChoice ? { kind: "set", body: { at: madeAt, ...body } } : operation;
+    if (kind === "set" && !isAnswer) return operation;
     if (kind === "create" && collection === "pair_answers") return null;
     if (changeTimeOf(stored) > madeAt) return SavedData.missingDetail(body, stored);
-    if (kind === "create" && stored.undone) return { kind: "set", body: SavedData.withDetailOf(stored, body) };
+    if (isChoice && stored.undone) return { kind: "set", body: SavedData.givenAgain(stored, body) };
     if (kind === "create") return { kind: "update", body };
     return operation;
   }
 
-  /** An answer given again, with what was said before its undo. */
-  static withDetailOf(stored, body) {
-    return body.detail ? { ...body, detail: merged(fieldsOf(stored.detail), body.detail) } : body;
+  /** An answer given again: what was said before its undo counts once more. */
+  static givenAgain({ undone, ...stored }, body) {
+    return merged(stored, body);
   }
 
   /** What an older change can still add to a newer document: its detail, or a note to the same choice. */
@@ -803,7 +933,36 @@ class SavedData {
 
   /** Whether a change is about the choice that is stored, or names none. */
   static isSameChoice(body, stored) {
-    return ["option", "answer"].every((name) => body[name] === undefined || body[name] === stored[name]);
+    return CHOICE_FIELDS.every((name) => body[name] === undefined || body[name] === stored[name]);
+  }
+
+  /** Keep what of a change does not count because another device was later, so that the page can say it. */
+  rememberOverruled(path, { collection }, { body, madeAt }, stored) {
+    if (!stored || !body || collection === "pair_answers" || !COLLECTIONS_CREATED_ON_SEVERAL_DEVICES.includes(collection)) return;
+    if (changeTimeOf(stored) <= madeAt) return;
+    const left = merged(stored, fieldsOf(SavedData.missingDetail(body, stored)?.body));
+    const isUndo = Boolean(body.undone);
+    const isChoice = !isUndo && ["action", ...CHOICE_FIELDS].some((name) => body[name] !== undefined);
+    const texts = isUndo ? [] : [[body, left], [fieldsOf(body.detail), fieldsOf(left.detail)]]
+      .flatMap(([own, other]) => TEXT_FIELDS.filter((name) => textOf(own[name]) && own[name] !== other[name]).map((name) => (DAY_FIELDS.includes(name) ? shortDay(own[name]) : own[name])));
+    this.overruled.set(path, {
+      body, texts, isUndo: isUndo && !stored.undone, isChoice: isChoice && (Boolean(stored.undone) || !SavedData.isSameChoice(body, stored)),
+    });
+  }
+
+  /** Say which device's answer counts, when it is not the one given here; wordsFor names an answer. */
+  overruledWords(collection, id, wordsFor) {
+    const overruled = this.overruled.get(`${collection}/${id}`);
+    if (!overruled) return "";
+    const answer = this.documents(collection).get(id);
+    const isAnswered = Boolean(answer) && !answer.undone;
+    const { body, texts, isUndo, isChoice } = overruled;
+    return [
+      isUndo && isAnswered && "Another device answered again later, so that answer counts, not your undo.",
+      isChoice && isAnswered && `Another device answered later, so \u201c${wordsFor(answer)}\u201d counts.`,
+      isChoice && !isAnswered && `Another device took this back later, so \u201c${wordsFor(body)}\u201d does not count.`,
+      texts.length && `Another device was later, so what you wrote here is not saved: \u201c${texts.join("\u201d, \u201c")}\u201d.`,
+    ].filter(Boolean).join(" ");
   }
 
   static reasonOf(error, kind) {
@@ -865,7 +1024,9 @@ class SavedData {
       const stored = this.rows[name].get(change.id);
       const changed = new Map(this.rows[name]);
       SavedData.apply(changed, change.id, SavedData.reconciled(name, change.next, stored));
-      if (SavedData.hasSameContent(changed.get(change.id), stored)) this.changes.delete(path);
+      if (!SavedData.hasSameContent(changed.get(change.id), stored)) continue;
+      this.changes.delete(path);
+      this.rememberOverruled(path, change, change.next, stored);
     }
   }
 
@@ -1004,34 +1165,54 @@ class SavedText {
   static all = new Set();
 
   constructor(label, key, onSave) {
-    this.key = key;
-    this.onSave = onSave;
-    this.stored = "";
-    this.savingState = "";
+    Object.assign(this, { key, onSave, stored: "", savingState: "", isTypedHere: false, isAwaited: false, problemOf: () => "" });
     this.field = build("input", { id: `answer-${nextFieldNumber++}`, autocomplete: "off" });
+    this.label = build("label", { htmlFor: this.field.id }, label);
     this.state = build("p", { className: "text-state small soft", attributes: { role: "status" } });
+    this.saveButton = build("button", { className: "plain", hidden: true, onclick: () => this.save() }, "Save it");
     unsent.follow(key, this.field);
     this.field.addEventListener("input", () => {
       clearTimeout(this.pause);
+      this.isTypedHere = true;
       this.pause = setTimeout(() => this.save(), TYPING_PAUSE_MILLISECONDS);
       this.showState();
     });
     this.field.addEventListener("blur", () => this.save());
-    this.element = build("div", {}, build("label", { htmlFor: this.field.id }, label), this.field, this.state);
+    this.element = build("div", {}, this.label, this.field, build("div", { className: "saved-line" }, this.state, this.saveButton));
     SavedText.all.add(this);
   }
 
+  /** Save what was typed since the page was opened; older text waits for the reader. */
   static saveAll() {
-    for (const text of SavedText.all) text.save();
+    for (const text of SavedText.all) if (text.isTypedHere) text.save();
+  }
+
+  /** Give a text that could not be saved back to its field, where it waits for the reader. */
+  static putBack(key, value) {
+    unsent.set(key, value);
+    for (const text of SavedText.all) if (text.key === key) Object.assign(text, { isTypedHere: false }).field.value = value;
+  }
+
+  text() {
+    return this.field.value.trim();
   }
 
   save() {
     clearTimeout(this.pause);
     if (!this.isUnsent()) return;
-    const text = this.field.value.trim();
-    if (text !== this.stored && !this.onSave(text)) return;
+    const text = this.text();
+    if (this.problemOf(text) || (text !== this.stored && !this.onSave(text))) {
+      this.showState();
+      return;
+    }
+    this.markSaved();
+  }
+
+  /** Take the text as part of a document from here on. */
+  markSaved() {
+    clearTimeout(this.pause);
     unsent.clear(this.key);
-    this.stored = text;
+    Object.assign(this, { stored: this.text(), isTypedHere: false });
     this.showState();
   }
 
@@ -1050,8 +1231,11 @@ class SavedText {
   }
 
   showState() {
-    const words = this.isUnsent() ? "Not saved yet" : this.stored ? this.savingState : "";
+    const isWaiting = this.isUnsent() || this.isAwaited;
+    const problem = this.problemOf(this.text());
+    const words = isWaiting ? ["Not saved yet", problem].filter(Boolean).join(". ") : this.stored ? this.savingState : "";
     if (this.state.textContent !== words) this.state.textContent = words;
+    this.saveButton.hidden = !this.isUnsent() || this.isTypedHere || Boolean(problem);
   }
 }
 
@@ -1084,21 +1268,21 @@ function fill(holder, content, buildRows) {
 
 /** Options of which one tap picks one, kept in the document of what they answer, with a note and an undo. */
 class PickedOption {
-  /**
-   * fieldName names the picked value in the document; hasUndoneMark tells whether an undo
-   * marks the document or removes it.
-   */
-  constructor({ collection, id, fieldName, hasUndoneMark, describedBy }) {
-    Object.assign(this, { collection, id, fieldName, hasUndoneMark, describedBy, shownOptions: "", takenBack: {} });
+  /** fieldName names the picked value in the document. */
+  constructor({ collection, id, fieldName, describedBy }) {
+    Object.assign(this, { collection, id, fieldName, describedBy, known: [], shownOptions: "" });
+    this.path = `${collection}/${id}`;
     this.options = build("div", { className: "options" });
     this.buttons = new Map();
+    this.overruled = build("p", { className: "overruled", hidden: true, attributes: { role: "status" } });
     this.status = build("span", { attributes: { role: "status" } });
-    this.note = new SavedText("Note (optional)", `${collection}/${id}/note`, (note) => this.keepNote(note));
+    this.notes = new Map();
+    this.noteHolder = build("div");
     this.saved = build("div", { className: "saved", hidden: true },
       build("div", { className: "saved-line" }, this.status,
         build("button", { className: "plain", onclick: () => this.undo(), attributes: { "aria-describedby": describedBy } }, "Undo")),
-      this.note.element);
-    this.element = build("div", {}, this.options, this.saved);
+      this.noteHolder);
+    this.element = build("div", {}, this.options, this.overruled, this.saved);
   }
 
   /** The stored answer, or nothing while there is none or it was taken back. */
@@ -1107,61 +1291,155 @@ class PickedOption {
     return answer && !answer.undone ? answer : null;
   }
 
+  /** The picked option that is not saved before its note is written, or nothing. */
+  waiting() {
+    const value = unsent.get(`${this.path}/waiting`);
+    return this.known.some((option) => option.value === value) ? value : undefined;
+  }
+
+  optionOf(value) {
+    return this.known.find((option) => option.value === value);
+  }
+
+  wordsFor(value) {
+    return this.optionOf(value)?.words || textOf(value);
+  }
+
+  /** The field for what goes with an option, or nothing where nothing does; options that need nothing of their own share one. */
+  noteTo(value) {
+    const note = this.optionOf(value)?.note;
+    if (!note) return null;
+    const key = note.isNeeded ? `${this.path}/${note.name}/${value}` : `${this.path}/${note.name}`;
+    if (!this.notes.has(key)) {
+      const text = new SavedText(note.label, key, (written) => this.keepNote(value, written));
+      if (note.name === "day") Object.assign(text.field, { type: "date", min: localDay(new Date()) });
+      this.notes.set(key, Object.assign(text, note));
+    }
+    return this.notes.get(key);
+  }
+
   pick(value) {
     const picked = this.answer();
-    if (picked?.[this.fieldName] === value) return;
-    if (picked) saved.write(this.collection, this.id, { kind: "update", body: { [this.fieldName]: value } });
-    else this.pickFirst(value);
-    this.note.save();
+    if (picked?.[this.fieldName] === value) {
+      this.stopWaiting();
+      this.noteTo(value)?.save();
+      return;
+    }
+    const note = this.noteTo(value);
+    const text = this.noteBefore(value, note);
+    if (note && !note.isUnsent() && !note.text()) note.field.value = text;
+    if (note?.problemOf(text)) {
+      unsent.set(`${this.path}/waiting`, value);
+      saved.onChange();
+      note.field.focus();
+      return;
+    }
+    this.give(value, text);
+    note?.markSaved();
   }
 
-  /** Give the first answer, or one after an undo with the note it had. */
-  pickFirst(value) {
-    const note = textOf(saved.documents(this.collection).get(this.id)?.note ?? this.takenBack.note);
-    const body = { [this.fieldName]: value, at: new Date().toISOString() };
-    if (note) body.note = note;
-    saved.write(this.collection, this.id, { kind: "create", body });
+  /** What the reader wrote to an option before, saved or not, or else what is proposed for it. */
+  noteBefore(value, note) {
+    if (!note) return "";
+    if (note.isUnsent()) return note.text();
+    const before = this.before();
+    const written = this.noteTo(before[this.fieldName]) === note ? textOf(before[note.name]) : note.text();
+    return written || note.proposal || "";
   }
 
-  keepNote(note) {
-    if (this.answer()) saved.write(this.collection, this.id, { kind: "update", body: { note } });
-    return Boolean(this.answer());
+  before() {
+    return saved.documents(this.collection).get(this.id) ?? {};
+  }
+
+  /** Store an option with what goes with it, and nothing of what went with another. */
+  give(value, written) {
+    const isChanged = Boolean(this.answer());
+    const [before, note] = [this.before(), this.noteTo(value)];
+    const body = { [this.fieldName]: value };
+    if (!isChanged) body.at = new Date().toISOString();
+    for (const name of ["note", "day"]) {
+      const wanted = note?.name === name ? written : "";
+      if (isChanged ? wanted !== textOf(before[name]) : wanted || textOf(before[name])) body[name] = wanted || null;
+    }
+    this.stopWaiting();
+    saved.write(this.collection, this.id, { kind: isChanged ? "update" : "create", body });
+  }
+
+  stopWaiting() {
+    unsent.clear(`${this.path}/waiting`);
+  }
+
+  /** Save a note to the option it was written for, and tell whether there is an answer to hold it. */
+  keepNote(value, note) {
+    if (this.waiting() !== undefined && this.noteTo(this.waiting()) === this.noteTo(value)) {
+      this.give(this.waiting(), note);
+      return true;
+    }
+    const answer = this.answer();
+    const field = this.noteTo(value);
+    if (!answer || this.noteTo(answer[this.fieldName]) !== field) return false;
+    saved.write(this.collection, this.id, { kind: "update", body: { [field.name]: note } });
+    return true;
   }
 
   undo() {
-    if (!this.answer()) return;
     tapGuard.ignoreSecondTap();
-    this.note.save();
-    this.takenBack = this.answer();
-    if (this.hasUndoneMark) saved.withdraw(this.collection, this.id);
-    else saved.write(this.collection, this.id, { kind: "delete" });
+    if (this.waiting() !== undefined) {
+      this.stopWaiting();
+      saved.onChange();
+      return;
+    }
+    if (!this.answer()) return;
+    this.noteTo(this.answer()[this.fieldName])?.save();
+    saved.withdraw(this.collection, this.id);
   }
 
-  /** Show the options, each a value with its words, and what was picked; savedWords tells a pick's line. */
-  show(options, { allowsNote, savedWords, settledValue = null }) {
+  /**
+   * Show the options and what was picked. An option is a value with its words and, where
+   * something goes with it, the note: the name of its field in the document, its label,
+   * whether it is needed, what is proposed for it and what is wrong with a text.
+   */
+  show(options, { ending = "", settledValue = null } = {}) {
+    this.known = options;
     this.showOptions(options);
     const answer = this.answer();
-    const value = answer ? answer[this.fieldName] : settledValue;
+    const waiting = this.waiting();
+    const value = waiting ?? (answer ? answer[this.fieldName] : settledValue);
     for (const [known, button] of this.buttons) button.setAttribute("aria-pressed", String(value !== null && known === value));
-    this.saved.hidden = !answer || value === settledValue;
+    showText(this.overruled, saved.overruledWords(this.collection, this.id, (body) => this.wordsFor(body[this.fieldName])));
+    this.saved.hidden = waiting === undefined && (!answer || value === settledValue);
     if (this.saved.hidden) return;
-    const savingState = showSaving(this.status, this.collection, this.id, savedWords(value));
-    this.note.element.hidden = !allowsNote;
-    this.note.show(textOf(answer.note), savingState);
+    const savingState = this.showStatus(waiting, `Saved: ${this.wordsFor(value)}${ending}`);
+    const note = this.noteTo(value);
+    if (this.noteHolder.firstChild !== (note?.element ?? null)) this.noteHolder.replaceChildren(...(note ? [note.element] : []));
+    if (!note) return;
+    note.isAwaited = waiting !== undefined;
+    note.show(waiting === undefined ? textOf(answer[note.name]) : note.stored, savingState);
+  }
+
+  /** Tell how far saving has come; a picked option that waits for its note is not saved at all. */
+  showStatus(waiting, savedWords) {
+    if (waiting === undefined) return showSaving(this.status, this.collection, this.id, savedWords);
+    showText(this.status, `Not saved yet: ${this.wordsFor(waiting)}`);
+    this.status.className = "";
+    return "";
   }
 
   showOptions(options) {
-    const description = JSON.stringify(options);
+    const shown = options.map(({ value, words, isRecommended }) => [value, isRecommended ? `${words} (recommended)` : words]);
+    const description = JSON.stringify(shown);
     if (description === this.shownOptions) return;
     this.shownOptions = description;
-    this.buttons = new Map(options.map(([value, words]) => [value, build("button", {
+    this.buttons = new Map(shown.map(([value, words]) => [value, build("button", {
       onclick: () => this.pick(value), attributes: { "aria-describedby": this.describedBy },
     }, words)]));
     this.options.replaceChildren(...this.buttons.values());
   }
 }
 
-const recommendedWords = ({ text, recommended }) => (recommended ? `${textOf(text)} (recommended)` : textOf(text));
+const FREE_NOTE = { name: "note", label: "Note (optional)" };
+const NEEDED_SENTENCE = { name: "note", label: "Write it in one sentence", isNeeded: true, problemOf: (text) => (text ? "" : "One sentence is needed.") };
+const neededDay = (proposal) => ({ name: "day", label: "By which day?", isNeeded: true, proposal, problemOf: (day) => (day >= localDay(new Date()) ? "" : "Choose a day from today on.") });
 
 // %% one answer to a recommendation
 
@@ -1178,7 +1456,13 @@ class Answer {
       build("div", { className: "saved-line" }, this.status, this.unfold,
         build("button", { className: "plain", onclick: () => this.undo() }, "Undo")),
       this.first, this.more);
+    this.overruled = build("p", { className: "overruled", hidden: true, attributes: { role: "status" } });
     this.isUnfolded = this.hasUnsentText();
+  }
+
+  // One answer is one document on every device, so its id is made of what it answers.
+  documentId() {
+    return `${this.day}:${this.item}:${this.action}`;
   }
 
   hasUnsentText() {
@@ -1204,9 +1488,9 @@ class Answer {
     return Boolean(this.id);
   }
 
-  /** A line of text saved into the detail under its name. */
-  savedText(label, name) {
-    const text = new SavedText(label, `${this.day}/${this.item}/${this.action}/${name}`, (value) => this.keep({ [name]: value }));
+  /** A line of text saved into the detail under its name, as the value it stands for. */
+  savedText(label, name, valueOf = (text) => text) {
+    const text = new SavedText(label, `${this.day}/${this.item}/${this.action}/${name}`, (text) => this.keep({ [name]: valueOf(text) }));
     this.texts.push(text);
     return text;
   }
@@ -1222,8 +1506,7 @@ class Answer {
   /** Save the answer; one given again starts from what was said before its undo. */
   give() {
     if (this.id) return;
-    // One answer is one document on every device, so its id is made of what it answers.
-    const id = `${this.day}:${this.item}:${this.action}`;
+    const id = this.documentId();
     const detail = merged(this.takenBack, fieldsOf(saved.documents("feedback").get(id)?.detail));
     Object.assign(this, { isNew: true, isUnfolded: Object.keys(detail).length > 0 || this.hasUnsentText() });
     saved.write("feedback", id, {
@@ -1266,6 +1549,7 @@ class Answer {
     this.detail = fieldsOf(body.detail);
     this.element.hidden = !id;
     this.button.setAttribute("aria-pressed", String(Boolean(id)));
+    showText(this.overruled, saved.overruledWords("feedback", this.documentId(), () => this.savedWords.replace("Saved: ", "")));
     if (!id) return;
     this.savingState = showSaving(this.status, "feedback", id, this.savedWords);
     this.showFold();
@@ -1300,13 +1584,18 @@ class NeededAnswer extends Answer {
 class NotNowAnswer extends Answer {
   firstQuestion() {
     this.until = this.choices("Until when? (optional)", "until", POSTPONEMENTS,
-      (until) => (until === "after" ? { untilDay: null } : { untilDay: returnDay(until) }));
+      (until) => ({ untilDay: returnDay(until) }));
+    this.untilDay = this.savedText("Until which day?", "untilDay", (day) => day || null);
+    Object.assign(this.untilDay.field, { type: "date", min: dayAfter(1) });
+    this.untilDay.problemOf = (day) => (!day || day >= dayAfter(1) ? "" : "Choose a day from tomorrow on.");
     this.after = this.savedText("What has to be done first? (optional)", "after");
-    return [this.until.element, this.after.element];
+    return [this.until.element, this.untilDay.element, this.after.element];
   }
 
-  showDetail({ until, after }) {
+  showDetail({ until, untilDay, after }) {
     this.until.show(until);
+    this.untilDay.show(until === "day" ? textOf(untilDay) : "", this.savingState);
+    this.untilDay.element.hidden = until !== "day";
     this.after.show(textOf(after), this.savingState);
     this.after.element.hidden = until !== "after";
   }
@@ -1334,6 +1623,8 @@ const ANSWER_CLASSES = { needed: NeededAnswer, not_now: NotNowAnswer, wrong_rank
 
 // %% one recommendation
 
+const isLikely = ({ certainty }) => certainty === "likely";
+
 /** One entry of the list. */
 class Recommendation {
   constructor(item, day) {
@@ -1345,12 +1636,14 @@ class Recommendation {
     this.title = build("h2", { id: `entry-${nextFieldNumber++}`, tabIndex: -1 });
     this.goal = build("p", { className: "goal", hidden: true });
     this.firstReason = build("div");
+    this.firstStep = build("p", { className: "first-step", hidden: true });
+    this.origin = build("div");
     this.summary = build("summary");
     this.more = build("div");
     this.fold = build("details", {}, this.summary, this.more);
-    this.element = build("li", {}, this.facts, this.title, this.goal, this.firstReason,
+    this.element = build("li", {}, this.facts, this.title, this.goal, this.firstReason, this.firstStep,
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
-      ...this.answers.map((answer) => answer.element), this.fold);
+      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.origin, this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
   }
 
@@ -1367,28 +1660,53 @@ class Recommendation {
     const [first, ...others] = listOf(content.reasons);
     const effort = textOf(content.effort);
     const minutes = numberOf(content.minutes) === null || effort.includes("minute") ? "" : `about ${counted(content.minutes, "minute")}`;
-    const facts = [wordOf(KINDS, content.kind), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
+    const facts = [wordOf(KINDS, content.kind), wordOf(STATES, content.state), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
     this.facts.replaceChildren(build("b", {}, `${rank}.`), ` ${facts}`);
     this.title.textContent = textOf(content.title) || "An entry without a title";
     const goal = fieldsOf(content.goal);
-    showText(this.goal, Recommendation.goalWords(goal));
+    const before = textsOf(content.needed_first_for).map((title) => `\u201c${title}\u201d`).join(" and ");
+    showText(this.goal, [Recommendation.goalWords(goal), before && `Needed first for ${before}`].filter(Boolean).join(". "));
     this.goal.dataset.fits = textOf(goal.fits);
     this.firstReason.replaceChildren(first ? Recommendation.reason("p", first) : build("p", { className: "reason soft" }, "No reason was given."));
+    const start = fieldsOf(content.start);
+    const action = textOf(content.next_action);
+    showText(this.firstStep, action ? `Do now: ${action}` : textOf(start.text) && `First step: ${textOf(start.text)}`);
+    this.origin.replaceChildren(...Recommendation.origin(content));
     this.summary.textContent = others.length ? "More reasons, what it helps, how to start" : "What it helps, how to start";
+    const novelty = textsOf(content.why_new);
+    const choice = novelty.length ? [build("h3", {}, "Why this new idea"), ...novelty.map((words) => build("p", { className: "start" }, words))] : [];
     const reasons = others.length ? [build("h3", {}, "Why it is here"),
       build("ul", { className: "reasons" }, ...others.map((reason) => Recommendation.reason("li", reason)))] : [];
     const details = textOf(content.details) ? [build("h3", {}, "Details"), build("p", { className: "start" }, textOf(content.details))] : [];
-    this.more.replaceChildren(...reasons,
+    this.more.replaceChildren(...choice, ...reasons,
       build("h3", {}, "What it helps"), Recommendation.helps(fieldsOf(content.helps)),
-      build("h3", {}, "How to start"), ...Recommendation.start(fieldsOf(content.start)), ...details);
+      build("h3", {}, "How to start"), ...Recommendation.start({ ...start, action }), ...details);
   }
 
-  /** A goal in one line: its name, its day, the days left and whether it still fits. */
+  /** A goal in one line: its name, its day, the days left and whether there is enough time. */
   static goalWords({ title, deadline, days_left: daysLeft, fits }) {
     if (!textOf(title)) return "";
     const days = numberOf(daysLeft);
-    const left = days === null ? "" : days === 0 ? "today" : days < 0 ? `${counted(-days, "day")} late` : counted(days, "day");
-    return [textOf(title), textOf(deadline) && shortDay(deadline), left, wordOf(FITS, fits)].filter(Boolean).join(", ");
+    const left = days === null ? "" : days === 0 ? "today" : days < 0 ? `${counted(-days, "day")} late` : `${counted(days, "day")} left`;
+    return [`Goal: ${textOf(title)}`, textOf(deadline) && `due ${shortDay(deadline)}`, left, wordOf(FITS, fits) || PACE_NOT_KNOWN].filter(Boolean).join(", ");
+  }
+
+  /** The problem the reader named in reviews before this work was planned, with the reviews behind a tap. */
+  static origin({ came_from: cameFrom, problem, days }) {
+    const reviews = listOf(cameFrom);
+    if (!reviews.length) return [];
+    const [maybe, sure] = [reviews.filter(isLikely), reviews.filter((review) => !isLikely(review))];
+    const distinct = new Set(sure.map(({ day }) => textOf(day)).filter(Boolean)).size;
+    const span = numberOf(days) ?? distinct;
+    const words = sure.length
+      ? `You named this problem in ${counted(sure.length, "review")}${span ? ` on ${counted(span, "day")}` : ""}${maybe.length ? `, maybe in ${maybe.length} more` : ""}`
+      : `Maybe you named this problem in ${counted(maybe.length, "review")}`;
+    const linkOf = (review) => {
+      const name = `${isLikely(review) ? "Maybe: review" : "Review"}${textOf(review.day) ? ` of ${shortDay(review.day)}` : ""}`;
+      return build("li", {}, linkTo(review.url, name) || name);
+    };
+    return [build("details", { className: "origin" }, build("summary", {}, words),
+      textOf(problem) ? build("p", { className: "start" }, textOf(problem)) : "", build("ul", { className: "plain-list" }, ...reviews.map(linkOf)))];
   }
 
   static reason(tag, { text, url, basis }) {
@@ -1407,10 +1725,11 @@ class Recommendation {
     }));
   }
 
-  static start({ command, url, text }) {
+  static start({ action, command, url, text }) {
     const link = linkTo(url, "Open the page");
     const parts = [
-      textOf(text) && build("p", { className: "start" }, textOf(text)),
+      action && build("p", { className: "start" }, action),
+      textOf(text) !== action && textOf(text) && build("p", { className: "start" }, textOf(text)),
       textOf(command) && Recommendation.command(textOf(command)),
       link && build("p", { className: "start" }, link),
     ].filter(Boolean);
@@ -1464,8 +1783,8 @@ function mayReplace(newest) {
 function placeList(newest) {
   const isOtherOrder = !shownList || orderOf(newest) !== orderOf(shownList);
   const isOtherDay = textOf(newest.list.day) !== listDay();
-  if (isOtherOrder) SavedText.saveAll();
   shownList = newest;
+  if (isOtherOrder) SavedText.saveAll();
   if (!isOtherOrder) return;
   if (isOtherDay) recommendations.clear();
   for (const [index, [item]] of newest.entries.entries()) {
@@ -1486,9 +1805,17 @@ function ageWords(hours) {
   return hours < 72 ? `${Math.floor(hours)} hours old` : `${Math.floor(hours / 24)} days old`;
 }
 
-/** Say how old something is, once it is too old to be taken as today's. */
+/** Hours from a moment until another, or nothing where one of them is not known. */
+function hoursBetween(earlier, later) {
+  const hours = (new Date(later).getTime() - new Date(textOf(earlier)).getTime()) / 3_600_000;
+  return textOf(earlier) && Number.isFinite(hours) ? hours : null;
+}
+
+/** Say how old something is once it is too old to be taken as today's, and that it may be when nothing tells. */
 function oldWords(subject, madeAt) {
-  const hours = (Date.now() - new Date(textOf(madeAt)).getTime()) / 3_600_000;
+  const hours = hoursBetween(madeAt, Date.now());
+  if (hours === null) return `Nothing says when ${subject.toLowerCase()} was made, so it may be old.`;
+  if (hours < -1) return `${subject} says that it was made later than now, so its age is not known.`;
   return hours > STALE_AFTER_HOURS ? `${subject} is ${ageWords(hours)}. Some of it may no longer be true.` : "";
 }
 
@@ -1496,7 +1823,7 @@ function showHeader() {
   const list = shownList?.list;
   const made = new Date(textOf(list?.madeAt));
   const isDated = !Number.isNaN(made.getTime());
-  const old = oldWords("This list", list?.madeAt);
+  const old = list ? oldWords("This list", list.madeAt) : "";
   const day = readableDay(list?.day, { weekday: "long", day: "numeric", month: "long" });
   showText(byId("made"), [day, isDated ? `made at ${readableTime(made)}` : ""].filter(Boolean).join(", "));
   showText(byId("counts"), list ? countWords(list) : "");
@@ -1506,14 +1833,33 @@ function showHeader() {
   showText(byId("notice"), [old, connectionProblem()].filter(Boolean).join(" "));
 }
 
-/** Where every entry of the total is: shown, further down or hidden, and why. */
-function countWords({ shown, total, hidden: hiddenGroups }) {
-  const hidden = listOf(hiddenGroups).filter(({ count }) => Number(count) > 0);
-  const hiddenCount = hidden.reduce((sum, { count }) => sum + Number(count), 0);
-  const notShown = Number(textOf(total)) - Number(textOf(shown)) - hiddenCount;
-  const reasons = hidden.map(({ reason, count }) => `${count} ${textOf(reason)}`).join(", ");
-  const parts = [textOf(shown) && `${shown} shown`, notShown > 0 && `${notShown} not shown today`, hiddenCount && `${hiddenCount} hidden: ${reasons}`].filter(Boolean);
-  return parts.length ? `${parts.join(", ")}.` : "";
+/** How much there is besides the shown entries, and how much of it was begun. */
+function countWords(list) {
+  const { shown, states } = list;
+  const [begun, ideas] = [numberOf(fieldsOf(states).half_finished), numberOf(fieldsOf(states).idea)];
+  const others = notShown(list) + hiddenOf(list).reduce((sum, { count }) => sum + Number(count), 0);
+  const kept = [begun !== null && `${begun} half finished`, ideas !== null && `${counted(ideas, "idea")} kept`].filter(Boolean).join(", ");
+  return [textOf(shown) && `${shown} on today's list${others ? `, ${others} more not on it` : ""}.`, kept && `${kept}.`].filter(Boolean).join(" ");
+}
+
+const hiddenOf = ({ hidden }) => listOf(hidden).filter(({ count }) => Number(count) > 0);
+/** The entries of the total that are neither shown nor left out for a named reason. */
+const notShown = (list) => Math.max(0, Number(textOf(list.total)) - Number(textOf(list.shown))
+  - hiddenOf(list).reduce((sum, { count }) => sum + Number(count), 0)) || 0;
+
+/** Say why the others are not on the list, and what the words of the header mean. */
+function showLeftOut() {
+  const list = fieldsOf(shownList?.list);
+  const [others, hidden, states] = [notShown(list), hiddenOf(list), fieldsOf(list.states)];
+  const reasons = [others && `${others} had no room today.`, ...hidden.map(({ reason, count }) => `${count} ${textOf(reason)}.`)].filter(Boolean);
+  const meanings = [
+    numberOf(states.half_finished) !== null && "Half finished: you began it, and it has no end yet. That is a fact, not a fault.",
+    numberOf(states.idea) !== null && "Ideas: nobody has begun them. They are kept and never lost.",
+  ].filter(Boolean);
+  const total = others + hidden.reduce((sum, { count }) => sum + Number(count), 0);
+  byId("left-out").hidden = !reasons.length && !meanings.length;
+  byId("left-out-title").textContent = total ? `Why ${total} more are not on it` : "What the numbers above mean";
+  fill(byId("left-out-reasons"), [...reasons, ...meanings], () => [...reasons, ...meanings].map((words) => build("li", {}, words)));
 }
 
 function connectionProblem() {
@@ -1555,7 +1901,7 @@ function showEarlier() {
     const question = fieldsOf(questions.get(id));
     const option = listOf(question.options).find(({ key }) => key === answer.option);
     return {
-      text: textOf(question.title) || "A question that is gone", facts: [shortDay(question.day), textOf(option?.text) || textOf(answer.option), textOf(answer.note)],
+      text: textOf(question.title) || "A question that is gone", facts: [shortDay(question.day), textOf(option?.text) || textOf(answer.option), textOf(answer.note), textOf(answer.day) && `by ${shortDay(answer.day)}`],
       buttons: [["Undo", () => saved.withdraw("question_answers", id)]],
     };
   });
@@ -1569,9 +1915,9 @@ function showEarlier() {
 
 const shortDay = (day) => readableDay(day, { day: "numeric", month: "long" });
 
-function detailFacts({ strength, instead, doing, cost, until, after, should, note }) {
+function detailFacts({ strength, instead, doing, cost, until, untilDay, after, should, note }) {
   return [wordsOf(STRENGTHS_OF_USE, strength), strength === WOULD_HAVE_HELPED && textOf(instead), textOf(doing), wordsOf(COSTS, cost).toLowerCase(),
-    wordsOf(POSTPONEMENTS, until), until === "after" && textOf(after), wordsOf(CORRECTIONS, should), textOf(note)];
+    until === "day" && textOf(untilDay) ? `Until ${shortDay(untilDay)}` : wordsOf(POSTPONEMENTS, until), until === "after" && textOf(after), wordsOf(CORRECTIONS, should), textOf(note)];
 }
 
 function newRecommendation(item, index) {
@@ -1581,16 +1927,24 @@ function newRecommendation(item, index) {
 }
 
 function emptyListWords() {
-  if (saved.isWaitingFor("today", "recommendations")) return "Loading the list.";
-  if (shownList) return "There is nothing on the list today. Nothing is wrong: what waits for you elsewhere stays under Weeks and You.";
   if (saved.isMissing || saved.isBroken("today", "recommendations")) return "";
+  if (saved.isWaitingFor("today", "recommendations")) return "Loading the list.";
+  if (shownList) return `There is nothing on the list today. ${whyNothingIsListed(shownList.list)}`;
   if (today()) return "The list is still being written. It shows here once all its entries have arrived.";
   return "There is no list yet. When one is made, it shows here. You can already use the parts below.";
 }
 
+/** Say whether an empty list is right, as far as the list itself tells. */
+function whyNothingIsListed(list) {
+  if (outdatedSources(list).length) return "Not everything could be read, so something may be missing.";
+  if (notShown(list)) return `But ${notShown(list)} pieces of work are counted that had no place on it, so something may have gone wrong when it was made.`;
+  if (numberOf(list.shown) !== 0) return "It does not say whether that is right.";
+  return "Nothing is wrong: what waits for you elsewhere stays under Weeks and You.";
+}
+
 // %% I just needed something
 
-const NEED_FIELDS = ["problem", "doing", "instead", "solution"].map((name) => [`need-${name}`, byId(`need-${name}`)]);
+const NEED_FIELDS = ["problem", "doing", "instead", "solution", "readyBy"].map((name) => [`need-${name}`, byId(`need-${name}`)]);
 
 /** Choices in the form, where picking the picked one again takes it back. */
 function needChoices(label, key, options) {
@@ -1631,7 +1985,7 @@ function fillNeedForm(need) {
 
 function saveNeed(event) {
   event.preventDefault();
-  const [problem, doing, instead, solution] = NEED_FIELDS.map(([, field]) => field.value.trim());
+  const [problem, doing, instead, solution, readyBy] = NEED_FIELDS.map(([, field]) => field.value.trim());
   byId("need-hint").hidden = Boolean(problem);
   if (!problem) {
     byId("need-problem").focus();
@@ -1642,6 +1996,7 @@ function saveNeed(event) {
   const body = { problem, doing, strength, cost: unsent.get("need-cost") || null, hasSolution, at: new Date().toISOString() };
   if (instead) body.instead = instead;
   if (solution) body.solution = solution;
+  if (readyBy) body.readyBy = readyBy;
   // A need taken back into the form stays the same document, whatever the database has of it.
   const takenBack = unsent.get("need-id");
   fillNeedForm({});
@@ -1676,7 +2031,7 @@ function needsOf(day) {
 function needFacts(need) {
   const solution = need.hasSolution ? ["solution in mind", textOf(need.solution)].filter(Boolean).join(": ") : "";
   const instead = need.strength === WOULD_HAVE_HELPED && textOf(need.instead) ? `instead: ${need.instead}` : "";
-  return [readableTime(new Date(need.at)), textOf(need.doing), wordsOf(STRENGTHS, need.strength), instead, wordsOf(COSTS, need.cost).toLowerCase(), solution];
+  return [readableTime(new Date(need.at)), textOf(need.doing), wordsOf(STRENGTHS, need.strength), instead, wordsOf(COSTS, need.cost).toLowerCase(), solution, textOf(need.readyBy) && `ready by ${shortDay(need.readyBy)}`];
 }
 
 function showNeeds() {
@@ -1690,16 +2045,17 @@ function showNeeds() {
 
 /** Show saved entries as rows, rebuilding them only when one of them changed. */
 function showEntries(holder, entries, collection, describe) {
-  const rows = entries.map(([id, entry]) => [id, entry, saved.failureOf(collection, id)]);
+  const rows = entries.map(([id, entry]) => [id, entry, saved.failureOf(collection, id), saved.overruledWords(collection, id, () => "this")]);
   const description = JSON.stringify(rows);
   if (shownRows.get(holder) === description) return;
   shownRows.set(holder, description);
-  holder.replaceChildren(...rows.map(([id, entry, failure]) => {
+  holder.replaceChildren(...rows.map(([id, entry, failure, overruled]) => {
     const { text, facts, buttons } = describe(id, entry);
     const actions = buttons.map(([words, act]) => build("button", { className: "plain", onclick: () => { tapGuard.ignoreSecondTap(); act(); }, attributes: { "aria-label": `${words}: ${text}` } }, words));
     return build("li", {}, build("div", { className: "saved-line" }, build("span", {}, text), ...actions),
       build("p", { className: "small soft" }, facts.filter(Boolean).join(" · ")),
-      failure ? build("p", { className: "small failed" }, `Not saved: ${failure}`) : "");
+      failure ? build("p", { className: "small failed" }, `Not saved: ${failure}`) : "",
+      overruled ? build("p", { className: "overruled" }, overruled) : "");
   }));
 }
 
@@ -1946,20 +2302,33 @@ function showWeekSoFar() {
   fill(byId("noticed"), noticed, () => noticed.map(({ text, fix }) => build("li", {}, [textOf(text), textOf(fix)].filter(Boolean).join(" "))));
   byId("sources-title").textContent = `Where the facts come from (${sources.length})`;
   fill(byId("source-entries"), sources, () => sources.map(({ name, read_at: readAt, problem }) => build("li", {},
-    build("b", {}, textOf(name)), build("p", { className: "small soft" }, sourceWords(textOf(readAt), textOf(problem))))));
-  const missing = sources.filter(({ problem }) => textOf(problem))
-    .map(({ name, read_at: readAt }) => `${textOf(name)} (${textOf(readAt) ? `facts from ${momentDay(readAt)}` : "never read"})`);
+    build("b", {}, textOf(name)), build("p", { className: "small soft" }, sourceWords(readAt, textOf(problem))))));
+  const missing = outdatedSources(list).map(({ name, read_at: readAt }) => `${textOf(name)} (${dateOf(readAt) ? `facts from ${momentDay(readAt)}` : textOf(readAt) ? "not known when it was read" : "never read"})`);
   showText(byId("sources-missing"), missing.length ? `Not read this time: ${missing.join(", ")}.` : "");
 }
 
+/** The sources the list was made without, or from what was read long before it. */
+function outdatedSources(list) {
+  const madeAt = dateOf(list.madeAt) ?? new Date();
+  return listOf(list.sources).filter(({ read_at: readAt, problem }) => textOf(problem) || (hoursBetween(readAt, madeAt) ?? Infinity) > STALE_AFTER_HOURS);
+}
+
+/** A stored moment, or nothing where it is none. */
+function dateOf(moment) {
+  const date = new Date(textOf(moment));
+  return textOf(moment) && !Number.isNaN(date.getTime()) ? date : null;
+}
+
 function momentDay(moment) {
-  const date = new Date(moment);
-  return Number.isNaN(date.getTime()) ? textOf(moment) : shortDay(localDay(date));
+  const date = dateOf(moment);
+  return date ? shortDay(localDay(date)) : textOf(moment);
 }
 
 function sourceWords(readAt, problem) {
-  if (!problem) return readAt ? `Read ${momentDay(readAt)}` : "Not known when it was read";
-  return `${readAt ? `Last read ${momentDay(readAt)}` : "Never read"}. This time: ${problem}`;
+  const [when, isKnown] = [momentDay(readAt), dateOf(readAt)];
+  if (!textOf(readAt)) return problem ? `Never read. This time: ${problem}` : "Never read";
+  if (!problem) return isKnown ? `Read ${when}` : "Not known when it was read";
+  return `${isKnown ? `Last read ${when}` : "Not known when it was last read"}. This time: ${problem}`;
 }
 
 const largestAmount = (shares) => Math.max(1, ...shares.flatMap(({ done, planned, least, most }) => [
@@ -1977,18 +2346,32 @@ function shareRow({ area, done, planned, least, most }, largest) {
       isDone + isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
       isDone ? part("done", `width: ${width(isDone)}`) : "",
       ...marks.map(([name, points]) => part(name, `left: ${width(points)}`))),
-    build("p", { className: "small" }, shareWords(numberOf(done), isPlanned, numberOf(least), numberOf(most))));
+    build("p", { className: "small" }, shareWords(numberOf(done), numberOf(planned), numberOf(least), numberOf(most))));
 }
 
+/** What is done and what is only planned, each held against the bounds for itself. */
 function shareWords(done, planned, least, most) {
-  if (done === null) return `What is done is not known. ${rounded(planned)} points are planned.`;
-  const sum = rounded(done + planned);
-  const amount = planned ? `${pointWords(done)} done, ${rounded(planned)} more planned: ${sum} in all.` : `${pointWords(done)} done, nothing more planned.`;
-  const bounds = [
-    least !== null && (sum < least ? `${rounded(least - sum)} short of its least, ${rounded(least)}.` : `It has its least, ${rounded(least)}.`),
-    most !== null && (sum > most ? `${rounded(sum - most)} over its most, ${rounded(most)}.` : `Within its most, ${rounded(most)}.`),
-  ];
-  return [amount, ...bounds].filter(Boolean).join(" ");
+  const amount = [
+    done === null ? "How much is done is not known" : `${pointWords(done)} done`,
+    planned === null ? "what is still planned is not known" : planned ? `${rounded(planned)} more planned` : "nothing more planned",
+  ].join(", ");
+  return [`${amount}.`, least !== null && leastWords(done, planned, least), most !== null && mostWords(done, planned, most)].filter(Boolean).join(" ");
+}
+
+function leastWords(done, planned, least) {
+  if (done === null) return `The minimum is ${rounded(least)}.`;
+  if (done >= least) return `The minimum of ${rounded(least)} is reached.`;
+  const missing = rounded(least - done);
+  const covered = planned === null ? null : Math.min(missing, rounded(planned));
+  const plan = covered === null ? "" : covered === missing ? ", and all of them are planned" : covered ? `, and ${covered} of them ${covered === 1 ? "is" : "are"} planned` : ", and none of them is planned";
+  return `${missing} of the minimum of ${rounded(least)} ${missing === 1 ? "is" : "are"} still to do${missing === 1 && covered === 1 ? ", and it is planned" : plan}.`;
+}
+
+function mostWords(done, planned, most) {
+  if (done !== null && done > most) return `That is ${rounded(done - most)} over the maximum of ${rounded(most)}.`;
+  if (done === null || planned === null) return `The maximum is ${rounded(most)}.`;
+  const above = rounded(done + planned - most);
+  return above > 0 ? `With what is planned it goes ${above} over the maximum of ${rounded(most)}.` : `It stays within the maximum of ${rounded(most)}.`;
 }
 
 const pointWords = (points) => counted(rounded(points), "point");
@@ -2001,11 +2384,11 @@ class Question {
     this.kind = build("p", { className: "facts card-kind" });
     this.title = build("h3", { id: `question-${nextFieldNumber++}` });
     this.content = build("div");
-    this.answers = new PickedOption({ collection: "question_answers", id, fieldName: "option", hasUndoneMark: true, describedBy: this.title.id });
+    this.answers = new PickedOption({ collection: "question_answers", id, fieldName: "option", describedBy: this.title.id });
     this.element = build("li", {}, this.kind, this.title, this.content, this.answers.element);
   }
 
-  show({ kind, title, text, why, proof, options, note_allowed: allowsNote }) {
+  show({ kind, title, text, why, proof, options, note_allowed: allowsNote, proposed_day: proposedDay }) {
     showText(this.kind, wordOf(QUESTION_KINDS, kind));
     showText(this.title, textOf(title) || "A question without a title");
     const { text: proofText, url } = fieldsOf(proof);
@@ -2016,10 +2399,14 @@ class Question {
       textOf(why) && build("p", { className: "soft" }, textOf(why)),
     ].filter(Boolean));
     const known = listOf(options);
-    this.answers.show(known.map((option) => [option.key, recommendedWords(option)]), {
-      allowsNote: allowsNote === true,
-      savedWords: (value) => `Saved: ${textOf(known.find(({ key }) => key === value)?.text) || value}`,
-    });
+    const noteOf = ({ key, needs }) => {
+      const need = textOf(needs) || wordOf(NEEDS, key);
+      if (need === "day") return neededDay(textOf(proposedDay));
+      return need === "sentence" ? NEEDED_SENTENCE : allowsNote === true ? FREE_NOTE : null;
+    };
+    // Without proof the page has no opinion on whether work is finished.
+    const mayRecommend = kind !== "finished" || textOf(proofText).trim() !== "";
+    this.answers.show(known.map((option) => ({ value: option.key, words: textOf(option.text), isRecommended: mayRecommend && Boolean(option.recommended), note: noteOf(option) })));
   }
 }
 
@@ -2038,9 +2425,10 @@ function showQuestions() {
   const newest = currentQuestions();
   const ids = newest.map(([id]) => id);
   // Nothing takes the place of a question that is being answered.
-  if (ids.join() !== shownQuestionIds.join() && !isInUse(holder)) {
-    SavedText.saveAll();
+  const isWaiting = shownQuestionIds.some((id) => questions.get(id).answers.waiting() !== undefined);
+  if (ids.join() !== shownQuestionIds.join() && !isInUse(holder) && !isWaiting) {
     shownQuestionIds = ids;
+    SavedText.saveAll();
     for (const id of ids) if (!questions.has(id)) questions.set(id, new Question(id));
     holder.replaceChildren(...ids.map((id) => questions.get(id).element));
     tapGuard.ignoreSecondTap();
@@ -2074,19 +2462,22 @@ const weekDay = (day) => readableDay(day, { weekday: "long", day: "numeric", mon
 
 function showWeeks() {
   const plan = fieldsOf(saved.documents("weeks").get("plan"));
-  const weeks = listOf(plan.weeks).filter(({ monday }) => textOf(monday)).sort((first, second) => first.monday.localeCompare(second.monday));
+  const weeks = listOf(plan.weeks).map((week) => ({ ...week, monday: textOf(week.monday) })).filter(({ monday }) => monday).sort((first, second) => first.monday.localeCompare(second.monday));
   const goals = listOf(plan.goals);
   const words = emptyWords(["weeks"], "Loading the weeks.", "There is no plan of the weeks yet. When one is made, it shows here.");
   showText(byId("weeks-empty"), weeks.length ? "" : words);
-  showText(byId("weeks-old"), oldWords("This plan", plan.madeAt));
+  showText(byId("weeks-old"), weeks.length ? oldWords("This plan", plan.madeAt) : "");
   byId("weeks-part").hidden = !weeks.length;
-  showText(byId("weeks-made"), "Each bar is one week. The numbers in it are points of work.");
+  showText(byId("weeks-made"), `Each bar is one week. ${POINTS_WORDS}`);
   showText(byId("weeks-note"), textOf(plan.note));
   const amounts = weeks.map(weekAmounts);
   const areas = areasOf(amounts);
-  fill(byId("week-legend"), areas, () => [...areas.map((area) => legendRow(area, { "data-area": area })), legendRow("What a week holds", { class: "holds" })]);
+  fill(byId("week-legend"), areas, () => [...areas.map((area) => legendRow(area, { "data-area": area })), legendRow("How much fits in the week", { class: "holds" })]);
   fill(byId("week-rows"), [amounts, goals, localDay(new Date())], () => weekRows(amounts, goals));
   fill(byId("week-words"), amounts, () => amounts.map((week) => build("li", {}, weekWords(week))));
+  const paces = [...listOf(plan.paces), ...(isPlainObject(plan.paceOfAllAreas) ? [{ ...plan.paceOfAllAreas, area: "All areas together" }] : [])];
+  byId("paces").hidden = !paces.length;
+  fill(byId("pace-entries"), paces, () => paces.map((pace) => build("li", {}, paceWords(pace))));
   byId("goals").hidden = !goals.length;
   fill(byId("goal-entries"), goals, () => goals.map(goalRow));
 }
@@ -2143,14 +2534,23 @@ function dayAfterWeek(monday) {
   return localDay(new Date(year, month - 1, date + 7));
 }
 
+/** How much of an area the reader finishes in a week, next to what the plan counts on. */
+function paceWords({ area, planned, finished }) {
+  const { middle, lowest, highest } = fieldsOf(finished);
+  const plan = numberOf(planned) === null ? "" : ` The plan counts on ${rounded(planned)} a week.`;
+  if (numberOf(middle) === null) return `${areaWords(area)}: ${PACE_NOT_KNOWN}.${plan}`;
+  const span = numberOf(lowest) === null || numberOf(highest) === null ? "" : `, between ${rounded(lowest)} and ${rounded(highest)}`;
+  return `${areaWords(area)}: ${pointWords(middle)} finished in a usual week${span}.${plan}`;
+}
+
 /** The days of one goal that belong into the picture. */
-function goalDays({ title, startBy, deadline }) {
-  const name = textOf(title);
-  const isMissed = textOf(startBy) && startBy < localDay(new Date());
+function goalDays(goal) {
+  const [name, startBy, deadline] = [goal.title, goal.startBy, goal.deadline].map(textOf);
+  const isMissed = startBy && startBy < localDay(new Date());
   const missedDay = () => readableDay(startBy, { day: "numeric", month: "long", year: "numeric" });
   return [
-    textOf(startBy) && { day: startBy, className: isMissed ? "missed" : "", words: isMissed ? `${name} should have been started by ${missedDay()}` : `Last day to start ${name}: ${weekDay(startBy)}` },
-    textOf(deadline) && { day: deadline, className: "due", words: `${name} is due: ${weekDay(deadline)}` },
+    startBy && { day: startBy, className: isMissed ? "missed" : "", words: isMissed ? `${name} should have been started by ${missedDay()}` : `Last day to start ${name}: ${weekDay(startBy)}` },
+    deadline && { day: deadline, className: "due", words: `${name} is due: ${weekDay(deadline)}` },
   ].filter(Boolean);
 }
 
@@ -2160,13 +2560,14 @@ function goalDayRow({ day, className, words }, week) {
   return build("li", { className: `goal-day ${className}` }, build("i", { attributes: { "aria-hidden": "true" } }), build("span", {}, `${isLater ? "Later: " : ""}${words}`));
 }
 
-function goalRow({ title, area, deadline, startBy, openPoints, readyPoints, fits, note }) {
-  const facts = [areaWords(area), textOf(deadline) && `due ${shortDay(deadline)}`, wordOf(FITS, fits) || "not known whether it fits"];
+function goalRow({ title, area, deadline, startBy, openPoints, readyPoints, fits, fitsAsPlanned, note }) {
+  const facts = [areaWords(area), textOf(deadline) && `due ${shortDay(deadline)}`, wordOf(FITS, fits) || PACE_NOT_KNOWN];
+  const planned = wordOf(FITS, fitsAsPlanned) && `${wordOf(FITS, fits) ? `At the pace of your last weeks there is ${FITS[fits]}` : "The pace of your last weeks is not known"}; at your planned pace there is ${FITS[fitsAsPlanned]}.`;
   const start = textOf(startBy) ? `Start by ${shortDay(startBy)}.` : "The last day to start is not known.";
   const ready = numberOf(readyPoints) === null ? "" : `, ${rounded(readyPoints)} of them ${readyPoints === 1 ? "is" : "are"} ready to start`;
   const open = numberOf(openPoints) === null ? "How much is open is not known." : `${pointWords(openPoints)} ${openPoints === 1 ? "is" : "are"} open${ready}.`;
   return build("li", {}, build("h3", {}, textOf(title)), build("p", { className: "facts" }, facts.filter(Boolean).join(" · ")),
-    build("p", {}, `${start} ${open}`), textOf(note) ? build("p", { className: "soft" }, textOf(note)) : "");
+    build("p", {}, `${start} ${open}`), planned ? build("p", {}, planned) : "", textOf(note) ? build("p", { className: "soft" }, textOf(note)) : "");
 }
 
 // %% what the reader needed so far
@@ -2175,15 +2576,17 @@ function showNeedCounts() {
   const counts = [...saved.documents("need_counts")].sort(byOrder).map(([, count]) => count);
   const words = emptyWords(["need_counts"], "Loading what you needed.", "Nothing has been counted yet. What you note under \u201cI just needed something\u201d is counted here.");
   showText(byId("need-counts-empty"), counts.length ? "" : words);
+  const sources = new Set(counts.map(({ source }) => wordOf(NEED_SOURCES, source)).filter(Boolean));
+  byId("need-counts-sources").hidden = sources.size < 2;
   fill(byId("need-count-entries"), counts, () => counts.map(needCountRow));
 }
 
-function needCountRow({ title, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
+function needCountRow({ title, source, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
   const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
   const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
   const stoppedWords = stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work";
   const works = listOf(openWork).filter(({ title: name }) => textOf(name));
-  return build("li", {}, build("h3", {}, textOf(title)),
+  return build("li", {}, wordOf(NEED_SOURCES, source) ? build("p", { className: "facts card-kind" }, NEED_SOURCES[source]) : "", build("h3", {}, textOf(title)),
     build("p", {}, `Met on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}${helpedWords}.`),
     textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
     namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
@@ -2195,17 +2598,17 @@ function needCountRow({ title, days, stopped, helped, namedSolution, firstAt, la
 /** What was noticed about how the reader works, and what the reader says to it. */
 class Finding {
   constructor(id) {
-    this.title = build("h3", { id: "finding-title" });
+    this.title = build("h3", { id: `finding-${nextFieldNumber++}` });
     this.facts = build("p", { className: "facts card-kind" });
     this.content = build("div");
     this.evidence = build("p");
     this.fold = build("details", {}, build("summary", {}, "What this is based on"), this.evidence);
-    this.answers = new PickedOption({ collection: "finding_answers", id, fieldName: "answer", hasUndoneMark: false, describedBy: this.title.id });
-    this.element = build("div", { className: "cards" }, build("div", {}, this.facts, this.title, this.content, this.answers.element, this.fold));
+    this.answers = new PickedOption({ collection: "finding_answers", id, fieldName: "answer", describedBy: this.title.id });
+    this.element = build("div", {}, this.facts, this.title, this.content, this.answers.element, this.fold);
   }
 
   show({ week, title, text, evidence, basis, confidence, tryThis }) {
-    const sure = textOf(confidence) ? `how sure: ${textOf(confidence)}` : "not known how sure";
+    const sure = wordOf(CONFIDENCES, confidence) || textOf(confidence) || "not known how sure";
     showText(this.facts, [textOf(week) && `Week of ${shortDay(week)}`, wordOf(FINDING_BASES, basis), sure].filter(Boolean).join(" · "));
     showText(this.title, textOf(title) || "A finding without a title");
     fill(this.content, [text, tryThis], () => [
@@ -2213,35 +2616,33 @@ class Finding {
     ]);
     this.fold.hidden = !textOf(evidence);
     showText(this.evidence, textOf(evidence));
-    this.answers.show(FINDING_ANSWERS, { allowsNote: true, savedWords: (value) => `Saved: ${wordsOf(FINDING_ANSWERS, value)}` });
+    this.answers.show(FINDING_ANSWERS.map(([value, words]) => ({ value, words, note: FREE_NOTE })));
   }
 }
 
 const findings = new Map();
-let shownFindingId = "";
+let shownFindingIds = [];
 
+/** Show the newest finding, and the earlier ones, which can still be answered, folded away. */
 function showFindings() {
   const documents = saved.documents("findings");
-  const ordered = [...documents].sort((first, second) => textOf(second[1].week).localeCompare(textOf(first[1].week)) || byOrder(first, second));
-  const newestId = ordered[0]?.[0] ?? "";
-  const holder = byId("finding-holder");
-  if (newestId !== shownFindingId && !isInUse(holder)) {
+  const ids = [...documents].sort((first, second) => textOf(second[1].week).localeCompare(textOf(first[1].week)) || byOrder(first, second)).map(([id]) => id);
+  const [holder, earlier] = [byId("finding-holder"), byId("finding-earlier")];
+  // Nothing takes the place of a finding that is being answered.
+  if (ids.join() !== shownFindingIds.join() && !isInUse(holder) && !isInUse(earlier)) {
+    shownFindingIds = ids;
     SavedText.saveAll();
-    shownFindingId = newestId;
-    if (newestId && !findings.has(newestId)) findings.set(newestId, new Finding(newestId));
-    holder.replaceChildren(...(newestId ? [findings.get(newestId).element] : []));
+    for (const id of ids) if (!findings.has(id)) findings.set(id, new Finding(id));
+    const [newest, ...others] = ids.map((id) => findings.get(id).element);
+    holder.replaceChildren(...(newest ? [newest] : []));
+    earlier.replaceChildren(...others.map((element) => build("li", {}, element)));
     tapGuard.ignoreSecondTap();
   }
-  if (documents.has(shownFindingId)) findings.get(shownFindingId).show(documents.get(shownFindingId));
+  for (const id of shownFindingIds) if (documents.has(id)) findings.get(id).show(documents.get(id));
   showText(byId("finding-empty"), saved.isBroken("findings", "finding_answers") ? emptyWords(["findings", "finding_answers"], "", "") : "");
-  byId("finding").hidden = !shownFindingId && byId("finding-empty").hidden;
-  const earlier = ordered.filter(([id]) => id !== shownFindingId);
-  const answers = saved.documents("finding_answers");
-  byId("finding-earlier-part").hidden = !earlier.length;
-  byId("finding-earlier-title").textContent = `Earlier (${earlier.length})`;
-  fill(byId("finding-earlier"), earlier.map(([id, finding]) => [finding, answers.get(id)]), () => earlier.map(([id, { title, text, week }]) => build("li", {},
-    build("b", {}, textOf(title)), build("p", {}, textOf(text)),
-    build("p", { className: "small soft" }, [shortDay(week), wordsOf(FINDING_ANSWERS, answers.get(id)?.answer) || "no answer"].filter(Boolean).join(" · ")))));
+  byId("finding").hidden = !shownFindingIds.length && byId("finding-empty").hidden;
+  byId("finding-earlier-part").hidden = shownFindingIds.length < 2;
+  byId("finding-earlier-title").textContent = `Earlier (${shownFindingIds.length - 1})`;
 }
 
 // %% settings
@@ -2252,7 +2653,7 @@ class Setting {
     this.title = build("h3", { id: `setting-${nextFieldNumber++}` });
     this.text = build("p");
     this.state = build("p", { className: "soft" });
-    this.answers = new PickedOption({ collection: "setting_answers", id, fieldName: "value", hasUndoneMark: false, describedBy: this.title.id });
+    this.answers = new PickedOption({ collection: "setting_answers", id, fieldName: "value", describedBy: this.title.id });
     this.element = build("li", {}, this.title, this.text, this.state, this.answers.element);
   }
 
@@ -2265,9 +2666,8 @@ class Setting {
     showText(this.text, textOf(text));
     const isReplaced = answer && !(isConfirmed && answer.value === value);
     showText(this.state, isReplaced ? "" : `In use: ${wordsFor(value)}, ${isConfirmed ? "confirmed" : NOT_CONFIRMED}`);
-    this.answers.show(known.map((option) => [option.value, recommendedWords(option)]), {
-      allowsNote: false, settledValue: isConfirmed ? value : null,
-      savedWords: (picked) => `Saved: ${wordsFor(picked)}. It counts from the next list.`,
+    this.answers.show(known.map((option) => ({ value: option.value, words: textOf(option.text), isRecommended: Boolean(option.recommended) })), {
+      settledValue: isConfirmed ? value : null, ending: ". It counts from the next list.",
     });
   }
 }
@@ -2316,11 +2716,26 @@ function retry() {
 function discardFailed() {
   tapGuard.ignoreSecondTap();
   for (const { collection, id, operation: { kind, body } } of saved.discardFailed()) {
+    putBackTexts(collection, id, fieldsOf(body));
     if (!["create", "set"].includes(kind) || body.undone) continue;
     if (collection === "needs") returnNeed(id, body, "Not saved");
     if (collection === "preferences") removedPreferences.add(id, body, `Not saved: ${textOf(body.text)}`);
   }
   saved.onChange();
+}
+
+/** Give what was written to an answer back to the fields it came from. */
+function putBackTexts(collection, id, body) {
+  if (collection === "feedback") {
+    const [day, ...rest] = id.split(":");
+    const [action, item] = [rest.pop(), rest.join(":")];
+    for (const name of TEXT_FIELDS) if (textOf(fieldsOf(body.detail)[name])) SavedText.putBack(`${day}/${item}/${action}/${name}`, body.detail[name]);
+    return;
+  }
+  if (!["question_answers", "finding_answers"].includes(collection)) return;
+  const card = (collection === "question_answers" ? questions : findings).get(id);
+  const field = card?.answers.noteTo(body.option ?? body.answer ?? card.answers.before()[card.answers.fieldName]) ?? { name: "note", key: `${collection}/${id}/note` };
+  if (textOf(body[field.name])) SavedText.putBack(field.key, body[field.name]);
 }
 
 // %% start
@@ -2338,12 +2753,31 @@ function showPart(name) {
   scrollTo(0, Math.min(scrollY, document.querySelector("header").offsetHeight));
 }
 
-/** Show all there is, moving the focus to the nearest heading when its control went away. */
+let isShowing = false;
+let isStale = false;
+
+/** Show all there is; what changes while it is being shown is shown right after, never in between. */
 function showEverything() {
+  isStale = true;
+  if (isShowing) return;
+  isShowing = true;
+  try {
+    while (isStale) {
+      isStale = false;
+      showParts();
+    }
+  } finally {
+    isShowing = false;
+  }
+}
+
+/** Show every part, moving the focus to the nearest heading when its control went away. */
+function showParts() {
   const focused = document.activeElement;
   const home = focused?.closest("#recommendations > li, section");
   showList();
   showHeader();
+  showLeftOut();
   showQuestions();
   showWeekSoFar();
   showEarlier();
@@ -2358,18 +2792,9 @@ function showEverything() {
   if (home && !focused.offsetParent) home.querySelector("h2")?.focus({ preventScroll: true });
 }
 
-/** What decides which control a tap reaches: how long the page is and what lies over it. */
-function layout() {
-  const [bar, newList] = [byId("unsaved"), byId("new-list")];
-  const options = [...document.querySelectorAll(".options button")].map((button) => button.textContent);
-  return JSON.stringify([document.documentElement.scrollHeight, bar.hidden || bar.innerHTML, newList.hidden, options]);
-}
-
 /** Show what came by itself; it must not catch a tap aimed at what stood there before. */
 function showNews() {
-  const before = layout();
-  showEverything();
-  if (layout() !== before) tapGuard.ignoreSecondTap();
+  tapGuard.redraw(showEverything);
 }
 
 let hasStarted = false;

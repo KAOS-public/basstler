@@ -34,6 +34,7 @@ def need() -> Document:
         "cost": "minutes",
         "hasSolution": True,
         "solution": "kitchen timer",
+        "readyBy": "2031-05-04",
     }
 
 
@@ -51,6 +52,9 @@ def write_need(trial_page: TrialPage, need: Document) -> Locator:
     form.get_by_role("button", name="Minutes").click()
     form.locator("#need-has-solution").check()
     form.locator("#need-solution").fill(need["solution"])
+    form.get_by_label("Does it have to be ready by a day? (optional)").fill(
+        need["readyBy"]
+    )
     form.locator("#need-save").click()
     entries = trial_page.page.locator("#need-entries li")
     expect(entries).to_contain_text([need["problem"]])

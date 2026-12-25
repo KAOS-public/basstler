@@ -5,8 +5,8 @@
       "shown": 3,
       "total": 40,
       "hidden": [
-        { "reason": "handed over", "count": 5 },
-        { "reason": "put off", "count": 2 }
+        { "reason": "handed over to someone else", "count": 5 },
+        { "reason": "put off by you", "count": 2 }
       ],
       "note": "Two entries changed places since yesterday.",
       "footer": "This list is made anew every morning."

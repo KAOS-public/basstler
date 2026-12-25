@@ -70,6 +70,7 @@
   };
 
   const read = async (path) => {
+    while (await window.areFakeReadsHeld()) await wait();
     const { body, isFromCache, refusal } = await window.readFakeDocument(path);
     if (refusal) refuse(refusal);
     const metadata = { fromCache: isFromCache, hasPendingWrites: false };

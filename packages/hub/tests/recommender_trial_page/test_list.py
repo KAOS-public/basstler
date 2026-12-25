@@ -40,12 +40,16 @@ def test_only_the_entries_of_the_lists_day_are_shown_in_order(trial_page: TrialP
 
 def test_every_entry_of_the_total_is_accounted_for(trial_page: TrialPage):
     """
-    The header says where the entries are that are neither shown nor hidden.
+    The header says how many are not on the list, and a line below it why.
     """
     trial_page.load()
 
     expect(trial_page.page.locator("#counts")).to_have_text(
-        "3 shown, 30 not shown today, 7 hidden: 5 handed over, 2 put off."
+        "3 on today's list, 37 more not on it."
+    )
+    trial_page.page.get_by_text("Why 37 more are not on it").click()
+    expect(trial_page.page.locator("#left-out-reasons li")).to_have_text(
+        ["30 had no room today.", "5 handed over to someone else.", "2 put off by you."]
     )
 
 

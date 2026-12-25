@@ -73,3 +73,12 @@ def daily_page(device: Device) -> TrialPage:
     """
     device.database.answer_everything_from(other=FakeDatabase.with_daily_samples())
     return device.new_tab()
+
+
+@pytest.fixture
+def further_page(device: Device) -> TrialPage:
+    """
+    :return: The page over the daily documents with all they may hold, not yet loaded.
+    """
+    device.database.answer_everything_from(other=FakeDatabase.with_further_samples())
+    return device.new_tab()
