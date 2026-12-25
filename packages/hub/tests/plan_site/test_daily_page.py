@@ -1189,6 +1189,23 @@ def test_whether_what_would_be_listed_is_finished_is_asked_before_other_question
     assert [question.work for question in questions.values()][:1] == [held_off.work]
 
 
+def test_a_question_that_keeps_work_off_the_list_is_asked_again_before_others(
+    mornings: AskingMornings,
+):
+    """
+    Until it is answered, even when other work would fill the list by now.
+    """
+    held_off = replace(LIKELY_END, holds_off_entry=True)
+    mornings.ask(GOAL_DECISION, BEGUN_WORK, day=MONDAY)
+    mornings.ask(GOAL_DECISION, held_off, BEGUN_WORK, day=MONDAY + timedelta(days=1))
+
+    questions = mornings.ask(
+        GOAL_DECISION, LIKELY_END, BEGUN_WORK, day=MONDAY + timedelta(days=2)
+    )
+
+    assert kinds_of(questions) == [QuestionKind.FINISH_OR_CLOSE, QuestionKind.FINISHED]
+
+
 def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornings):
     """
     Under its name and before a new one, while there is still reason to ask it.
