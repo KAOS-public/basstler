@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -536,6 +536,39 @@ def test_a_file_written_anew_after_the_session_start_does_not_replace_the_notes(
 
     assert saving.returncode == 1
     assert NOTES.saved(two_session_repository) == FIRST
+
+
+# %% another branch checked out during a session
+
+
+def test_a_session_start_after_changing_branch_loads_that_branch_s_progress(
+    two_session_repository: ScratchRepository,
+):
+    """
+    What was saved for the branch checked out takes the place of the section of the
+    branch before, whose saved progress stays as it was.
+    """
+    next_branch = "next-work-branch"
+    next_progress = replace(
+        PROGRESS,
+        saved_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
+        / f"{next_branch}{FileSuffix.MARKDOWN}",
+    )
+    next_progress.save_from_another_session(two_session_repository, MIDDLE)
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    before = PROGRESS.save(two_session_repository)
+    two_session_repository.run_git("switch", "--create", next_branch)
+
+    next_progress.start_session(two_session_repository)
+    loaded = next_progress.text(two_session_repository)
+    next_progress.edit(two_session_repository, loaded + LAST)
+    after = next_progress.save(two_session_repository)
+
+    assert (before.returncode, after.returncode) == (0, 0), after.stderr
+    assert loaded == MIDDLE
+    assert PROGRESS.saved(two_session_repository) == FIRST
+    assert next_progress.saved(two_session_repository) == MIDDLE + LAST
 
 
 # %% progress from a file
