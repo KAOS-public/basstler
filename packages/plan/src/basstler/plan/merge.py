@@ -457,13 +457,17 @@ class PlanMerge:
     def edits_outside_items(self) -> tuple[PlanPart, ...]:
         """
         Every part other than an item that another writer changed since the session read
-        the plan.
+        the plan, to a value the session's edit does not hold.
         """
         return tuple(
             part
             for part in PlanPart.every_part_of(self.latest, self.read)
             if not isinstance(part, ItemPart)
-            and part.value_in(version=self.latest) != part.value_in(version=self.read)
+            and part.value_in(version=self.latest)
+            not in (
+                part.value_in(version=self.read),
+                part.value_in(version=self.session),
+            )
         )
 
     @cached_property

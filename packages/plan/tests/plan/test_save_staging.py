@@ -291,6 +291,20 @@ def test_a_save_never_removes_a_plan_another_writer_edited_since_it_was_read(
     assert {path: path.read_bytes() for path in plan_directory.iterdir()} == before
 
 
+@pytest.mark.parametrize("edit", [retitle, add_standing_rule])
+def test_a_save_that_finishes_every_item_of_a_plan_the_session_edited_removes_it(
+    plan: LandedItemsPlan, tmp_path: Path, edit: Callable[[Path], None]
+):
+    """
+    An edit the session itself saved since it read the plan is no other writer's.
+    """
+    save = finishing_save(plan, tmp_path)
+    edit(save.session)
+    edit(save.destination.manifest.parent)
+
+    assert save.stage() is StagedPlan.REMOVED
+
+
 def test_a_save_from_a_checkout_of_another_repository_writes_nothing(
     plan: LandedItemsPlan, tmp_path: Path
 ):
