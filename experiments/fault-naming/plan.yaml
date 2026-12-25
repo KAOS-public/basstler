@@ -67,7 +67,7 @@ main_measure:
 runs:
   # The gate: only the 20 faults the plain reader missed.
   - solutions: [effects-alone, examples-alone]
-    seeds: 1
+    seeds: [1]
     cases: [
       narwhals-7dc193c, agents-b62fc86, pypdf-6353efe, pypdf-8cd1b79, pypdf-a3061e3, fastmcp-
       edc991e, agents-2e66aa0, fastmcp-b5c9b56, agents-d33794a, fastmcp-9f5d434, fastmcp-21dc2a0,
@@ -75,7 +75,7 @@ runs:
       sqlalchemy-6793728, agents-28d9e74, django-537c6df, nicegui-cb94767]
   # The 50 faults, twice: 20 missed, 20 found, 10 that no reader has seen.
   - solutions: [plain, plain-several, effects, examples]
-    seeds: 2
+    seeds: [1, 2]
     cases: [
       narwhals-7dc193c, agents-b62fc86, pypdf-6353efe, pypdf-8cd1b79, pypdf-a3061e3, fastmcp-
       edc991e, agents-2e66aa0, fastmcp-b5c9b56, agents-d33794a, fastmcp-9f5d434, fastmcp-21dc2a0,
@@ -89,7 +89,7 @@ runs:
       fastmcp-589eca2, fastmcp-e54bc65, icalendar-0a16c35, sqlglot-b33976b, xarray-76ebde3]
   # The 20 harmless changes, once.
   - solutions: [plain, plain-several, effects, examples]
-    seeds: 1
+    seeds: [1]
     cases: [
       sqlalchemy-f169378, django-4e7c04f, agents-08e5c43, fastmcp-6330655, narwhals-4589b4d,
       agents-7d4a044, fastmcp-57fb604, fastmcp-58d903c, agents-e272023, pytest-ad95806,
