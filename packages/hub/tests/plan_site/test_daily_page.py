@@ -127,7 +127,6 @@ from basstler.recommender.work_findings import (
     WorkFinding,
     WorkFindings,
 )
-from basstler.recommender.wording import QuotedWords
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
@@ -2279,10 +2278,14 @@ def test_what_the_owner_said_of_needing_an_entry_is_quoted(
     making: PageMaking, strength: NeedStrength, introduction: str | None
 ):
     """
-    First, and not when they could do without it.
+    With enough of a long answer to hold its point, and not when they could do without
+    it.
     """
     work = making.daily_list.entries[0].work
-    words = "I would have started the plan without checking it"
+    words = (
+        "It decides what the plan is for, and I would have started the plan as it "
+        "stood without checking it"
+    )
     problem = Problem(
         identifier=Problem.identifier_of_work(work=work),
         statement="What it would have solved",
@@ -2295,7 +2298,7 @@ def test_what_the_owner_said_of_needing_an_entry_is_quoted(
     assert [
         (reason.text.startswith(introduction or "You said on"), reason.basis)
         for reason in entry.reasons
-        if QuotedWords(words=words).text in reason.text
+        if words in reason.text
     ] == ([] if introduction is None else [(True, EvidenceBasis.ONCE)])
 
 

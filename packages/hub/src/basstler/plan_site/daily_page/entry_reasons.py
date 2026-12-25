@@ -86,6 +86,11 @@ class EntryReasons:
     How many reasons an entry shows.
     """
 
+    most_told_words: int = 30
+    """
+    How many words of an answer about needing the entry are quoted.
+    """
+
     @property
     def shown(self) -> tuple[ShownReason, ...]:
         """
@@ -147,11 +152,12 @@ class EntryReasons:
             words = need.instead or need.doing
             if words and need.strength in TEXT_BY_NEED_STRENGTH:
                 told_day = PlainDay(named_day=need.day, day=self.facts.day).text
+                quoted = QuotedWords(words=words, most_words=self.most_told_words)
                 yield ShownReason(
                     text=(
                         f"You said on {told_day} that "
                         f"{TEXT_BY_NEED_STRENGTH[need.strength]}: "
-                        f"{QuotedWords(words=words).text}"
+                        f"{quoted.text}"
                     ),
                     basis=EvidenceBasis.ONCE,
                 )
