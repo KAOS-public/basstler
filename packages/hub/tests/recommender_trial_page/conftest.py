@@ -64,3 +64,12 @@ def trial_page(device: Device) -> TrialPage:
     :return: The trial page on the reader's device, not yet loaded.
     """
     return device.new_tab()
+
+
+@pytest.fixture
+def daily_page(device: Device) -> TrialPage:
+    """
+    :return: The page over all the daily documents, not yet loaded.
+    """
+    device.database.answer_everything_from(other=FakeDatabase.with_daily_samples())
+    return device.new_tab()

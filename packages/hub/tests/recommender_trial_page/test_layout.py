@@ -10,7 +10,14 @@ import pytest
 from playwright.sync_api import expect
 
 from .fake_database import Availability, Collection, FakeDatabase
-from .trial_page import ButtonName, ColorScheme, PageScript, TrialPage, Viewport
+from .trial_page import (
+    ButtonName,
+    ColorScheme,
+    PagePart,
+    PageScript,
+    TrialPage,
+    Viewport,
+)
 
 HOSTILE_TEXT = '<img src=x onerror="throw new Error()"><b>bold</b>'
 """
@@ -57,6 +64,36 @@ def changed_everywhere(*, text: str) -> FakeDatabase:
     return database
 
 
+def changed_every_day(*, text: str) -> FakeDatabase:
+    """
+    :return: The daily documents with *text* in place of every text shown.
+    """
+    database = FakeDatabase.with_daily_samples()
+    listed = database.the_list()
+    listed["findings"] = [{"text": text, "fix": text}]
+    listed["sources"] = [{"name": text, "read_at": text, "problem": text}]
+    listed["shares"] = [{"area": text, "done": 2, "planned": 1, "least": 2, "most": 4}]
+    for entry in database.documents(collection=Collection.RECOMMENDATIONS).values():
+        entry["goal"] = {"title": text, "deadline": text, "days_left": 3, "fits": text}
+    for question in database.documents(collection=Collection.QUESTIONS).values():
+        question |= {"title": text, "text": text, "why": text, "kind": text}
+        question["proof"] = {"text": text, "url": text}
+        question["options"] = [{"key": "one", "text": text, "recommended": True}]
+    plan = database.the_week_plan()
+    plan["note"] = text
+    plan["weeks"][0]["areas"] = [{"area": text, "points": 40}]
+    plan["goals"][0] |= {"title": text, "area": text, "note": text}
+    for finding in database.documents(collection=Collection.FINDINGS).values():
+        finding |= dict.fromkeys(["title", "text", "evidence", "tryThis"], text)
+    for count in database.documents(collection=Collection.NEED_COUNTS).values():
+        count |= {"title": text, "wordsShown": text}
+        count["openWork"] = [{"title": text, "url": text}]
+    for setting in database.documents(collection=Collection.SETTINGS).values():
+        setting |= {"title": text, "text": text}
+        setting["options"] = [{"value": 1, "text": text, "recommended": True}]
+    return database
+
+
 # %% every screen and theme
 
 
@@ -72,6 +109,9 @@ def changed_everywhere(*, text: str) -> FakeDatabase:
         pytest.param(FakeDatabase.with_samples, id="full"),
         pytest.param(lambda: changed_everywhere(text=LONG_TITLE), id="long"),
         pytest.param(lambda: changed_everywhere(text=HOSTILE_TEXT), id="hostile"),
+        pytest.param(FakeDatabase.with_daily_samples, id="daily"),
+        pytest.param(lambda: changed_every_day(text=LONG_TITLE), id="long daily"),
+        pytest.param(lambda: changed_every_day(text=HOSTILE_TEXT), id="hostile daily"),
     ],
 )
 def test_the_page_fits_the_screen_and_every_finger_and_eye(
@@ -93,15 +133,25 @@ def test_the_page_fits_the_screen_and_every_finger_and_eye(
         trial_page.button(name=ButtonName.WRONG_PLACE).click()
     trial_page.run(script=PageScript.UNFOLD_EVERYTHING)
 
-    assert trial_page.run(script=PageScript.FITS_ITS_WIDTH)
-    assert trial_page.run(script=PageScript.TARGETS_TOO_SMALL) == []
-    assert trial_page.run(script=PageScript.TEXTS_HARD_TO_READ) == []
+    for part in PagePart:
+        trial_page.open_part(part=part)
+        assert trial_page.run(script=PageScript.FITS_ITS_WIDTH)
+        assert trial_page.run(script=PageScript.TARGETS_TOO_SMALL) == []
+        assert trial_page.run(script=PageScript.TEXTS_HARD_TO_READ) == []
 
 
-def test_a_phone_shows_what_an_entry_asks_without_unfolding(trial_page: TrialPage):
+@pytest.mark.parametrize("has_daily_facts", [False, True])
+def test_a_phone_shows_what_an_entry_asks_without_unfolding(
+    trial_page: TrialPage, has_daily_facts: bool
+):
     """
-    The first screen holds the first entry's title, its first reason and all buttons.
+    The first screen holds the first entry's title, its first reason and all buttons,
+    also when it serves a goal and there are questions to answer.
     """
+    if has_daily_facts:
+        daily = FakeDatabase.with_daily_samples()
+        trial_page.database.answer_everything_from(other=daily)
+        del trial_page.database.the_list()["sources"]
     trial_page.load(viewport=Viewport.PHONE)
     first_entry = trial_page.page.locator("#recommendations > li").first
     content = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)[

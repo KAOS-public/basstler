@@ -10,7 +10,7 @@ import pytest
 from playwright.sync_api import expect
 
 from .fake_database import Collection, Document
-from .trial_page import ButtonName, Device, TrialPage
+from .trial_page import ButtonName, Device, PagePart, TrialPage
 
 NOTE_LABEL = "Note (optional)"
 """
@@ -176,15 +176,22 @@ def test_a_comparison_only_claimed_elsewhere_is_still_asked(trial_page: TrialPag
 
 
 @pytest.mark.parametrize(
-    ("collection", "holder", "button", "change"),
+    ("collection", "part", "holder", "button", "change"),
     [
-        (Collection.NEEDS, "#need-entries", "Undo", {"undone": True}),
-        (Collection.PREFERENCES, "#preference-entries", "End", {"ended": True}),
+        (Collection.NEEDS, PagePart.TODAY, "#need-entries", "Undo", {"undone": True}),
+        (
+            Collection.PREFERENCES,
+            PagePart.YOU,
+            "#preference-entries",
+            "End",
+            {"ended": True},
+        ),
     ],
 )
 def test_a_change_is_merged_into_what_an_unheard_device_stored(
     two_devices: TwoDevices,
     collection: Collection,
+    part: PagePart,
     holder: str,
     button: str,
     change: Document,
@@ -200,7 +207,7 @@ def test_a_change_is_merged_into_what_an_unheard_device_stored(
     phone.deliver_changes()
     documents["one"]["doing"] = "baking"
 
-    phone.wait_out_second_tap()
+    phone.open_part(part=part)
     phone.page.locator(holder).get_by_role("button", name=button).click()
     phone.wait_for_writes(count=1)
 
@@ -220,8 +227,8 @@ def test_a_new_entry_reads_its_document_before_it_is_stored(trial_page: TrialPag
     trial_page.load()
     trial_page.page.locator("#need-problem").fill("no timer")
     trial_page.page.locator("#need-save").click()
+    trial_page.open_part(part=PagePart.YOU)
     trial_page.page.locator("#preference-text").fill("fewer lamps")
-    trial_page.wait_out_second_tap()
     trial_page.page.locator("#preference-save").click()
     trial_page.wait_for_writes(count=2)
 
