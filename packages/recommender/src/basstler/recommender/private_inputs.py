@@ -5,7 +5,7 @@ one file per kind, a missing file meaning that nothing of its kind is known.
 
 from __future__ import annotations
 
-from abc import ABC
+from abc import ABC, abstractmethod
 from datetime import date
 from enum import StrEnum
 from functools import cached_property
@@ -25,7 +25,10 @@ from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.github.repository import HasRepository, IssueReference
 from basstler.plan.tracking_issue import NewPlanTrackingIssue, PlanTrackingPost
 from basstler.plan.work_classification import WorkKind
-from basstler.recommender.exceptions import PreferenceMatchesNothing
+from basstler.recommender.exceptions import (
+    PreferenceMatchesNothing,
+    WorkComparedWithItself,
+)
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import (
     HasFocusAreaName,
@@ -573,7 +576,29 @@ Two pieces of work, whichever way round.
 """
 
 
-class WorkComparison(PolicySection):
+class HasWorkPair(PolicySection, ABC):
+    """
+    An input about two pieces of work.
+    """
+
+    @property
+    @abstractmethod
+    def pair(self) -> WorkPair:
+        """
+        The two pieces of work.
+        """
+
+    @property
+    def pair_name(self) -> frozenset[str]:
+        """
+        The names of :attr:`pair`, the same whichever letter case they are written in.
+        """
+        return frozenset(
+            WorkReferenceText().caseless_name_of(reference=work) for work in self.pair
+        )
+
+
+class WorkComparison(HasWorkPair):
     """
     Which of two pieces of work the owner would do first.
     """
@@ -588,12 +613,32 @@ class WorkComparison(PolicySection):
     The one that can wait.
     """
 
+    @pydantic.model_validator(mode="after")
+    def refuse_one_work_twice(self) -> Self:
+        """
+        :raises WorkComparedWithItself: If both are the same piece of work.
+        :return: The comparison.
+        """
+        if len(self.pair_name) == 2:
+            return self
+        raise WorkComparedWithItself(
+            work_name=WorkReferenceText().write(owned=self.preferred)
+        )
+
     @property
     def pair(self) -> WorkPair:
-        """
-        The two pieces of work.
-        """
         return frozenset((self.preferred, self.other))
+
+    @property
+    def written_name(self) -> str:
+        """
+        The comparison in words, its work as the file names it.
+        """
+        preferred, other = (
+            WorkReferenceText().write(owned=work)
+            for work in (self.preferred, self.other)
+        )
+        return f"{preferred} before {other}"
 
 
 class WorkComparisons(
@@ -609,11 +654,12 @@ class WorkComparisons(
     """
 
     @cached_property
-    def last_by_pair(self) -> dict[WorkPair, WorkComparison]:
+    def last_by_pair_name(self) -> dict[frozenset[str], WorkComparison]:
         """
-        The last comparison of each pair, which replaces the earlier ones.
+        The last comparison of each pair, which replaces the earlier ones, by its
+        :attr:`~HasWorkPair.pair_name`.
         """
-        return {comparison.pair: comparison for comparison in self.comparisons}
+        return {comparison.pair_name: comparison for comparison in self.comparisons}
 
 
 # %% issues

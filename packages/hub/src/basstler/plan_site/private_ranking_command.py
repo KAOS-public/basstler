@@ -22,12 +22,16 @@ from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitWeights
 from basstler.recommender.day_plan import DayPlanner
-from basstler.recommender.exceptions import JudgementsMayKnowOutcome
+from basstler.recommender.exceptions import (
+    AnswersToNoQuestion,
+    JudgementsMayKnowOutcome,
+)
 from basstler.recommender.order_catalogue import OrderCatalogue
 from basstler.recommender.order_comparison import (
+    AnsweredQuestions,
     OrderContest,
     OrderPairing,
-    OrderScorer,
+    PairOrigin,
     QuestionKey,
 )
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -268,10 +272,13 @@ def draw_questions(
         most_pairs_per_work=most_pairs_per_work,
     )
     key.write_with_questions(tasks=pairing.tasks, folder=settings.private_folder)
+    disagreement_count = sum(
+        drawn.origin is PairOrigin.DISAGREEMENT for drawn in key.drawn_pairs
+    )
     logger.info(
         f"{first} and {second} disagree on {len(pairing.disagreements)} of "
-        f"{len(pairing.pairs)} pairs; {len(key.disagreement_pairs)} of these and "
-        f"{len(key.drawn_pairs) - len(key.disagreement_pairs)} random pairs drawn"
+        f"{len(pairing.pairs)} pairs; {disagreement_count} of these and "
+        f"{len(key.drawn_pairs) - disagreement_count} random pairs drawn"
     )
     for order in (pairing.first_order, pairing.second_order):
         logger.info(
@@ -284,40 +291,42 @@ def draw_questions(
 @private_ranking_app.command(name="score-orders")
 def score_orders(settings: ComparisonSettings) -> None:
     """
-    Print how often each order agrees with the owner's comparisons, those drawn because
-    two orders disagree left out, and two tests over the latter.
+    Print how many questions are answered, how often each order agrees with the answers
+    to the random pairs, and two tests over the answers to the pairs two orders disagree
+    on. Every answer counts, also once its work has left the ranking.
 
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If a file read is broken.
     """
-    key = QuestionKey.read_from(folder=settings.private_folder)
-    comparisons = WorkComparisons.read_from(folder=settings.private_folder)
-    unanswered_count = sum(
-        drawn.pair not in comparisons.last_by_pair for drawn in key.drawn_pairs
+    questions = AnsweredQuestions(
+        key=QuestionKey.read_from(folder=settings.private_folder),
+        comparisons=WorkComparisons.read_from(folder=settings.private_folder),
     )
-    logger.info(f"{unanswered_count} of {len(key.drawn_pairs)} questions unanswered")
-    scorer = OrderScorer(
-        tasks=settings.compared_tasks(),
-        comparisons=tuple(
-            comparison
-            for pair, comparison in comparisons.last_by_pair.items()
-            if pair not in key.disagreement_pairs
-        ),
-    )
+    for line in questions.count_lines():
+        logger.info(line)
+    if questions.answers_to_no_question:
+        finding = AnswersToNoQuestion(
+            file_name=questions.comparisons.file_name,
+            pair_names=tuple(
+                comparison.written_name
+                for comparison in questions.answers_to_no_question
+            ),
+        )
+        logger.warning(str(finding))
+    tasks = settings.compared_tasks()
     for order in settings.order_catalogue().order_by_strategy.values():
-        agreement = scorer.score(order=order)
+        agreement = questions.score(order=order, tasks=tasks)
         logger.info(
             f"{agreement.strategy}: agrees with {agreement.agreed_count}, disagrees "
             f"with {agreement.disagreed_count}, undecided "
             f"{agreement.undecided_count}, not compared {agreement.not_compared_count}"
         )
-    compared = {task.work_reference for task in scorer.tasks}
     for first, second in combinations(OrderStrategy, 2):
         contest = OrderContest.from_answers(
             first_strategy=first,
             second_strategy=second,
-            drawn_pairs=[drawn for drawn in key.drawn_pairs if drawn.pair <= compared],
-            comparisons=comparisons,
+            drawn_pairs=questions.key.drawn_pairs,
+            comparisons=questions.comparisons,
         )
         sign_test = contest.sign_test
         if sign_test.answer_count == 0:

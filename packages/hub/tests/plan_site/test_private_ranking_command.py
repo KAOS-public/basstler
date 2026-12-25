@@ -33,18 +33,27 @@ from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import HiddenReason, ListingReason
 from basstler.recommender.exceptions import (
+    AnswersToNoQuestion,
     JudgementsMayKnowOutcome,
     PrivateFolderMissing,
 )
-from basstler.recommender.order_comparison import PairOrigin, PairQuestions, QuestionKey
+from basstler.recommender.order_comparison import (
+    DrawnPair,
+    PairOrigin,
+    PairQuestions,
+    QuestionKey,
+)
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
     BenefitSize,
+    Corrections,
     EvidenceBasis,
     JudgedText,
     Problems,
     SetAsideReason,
+    WorkComparison,
+    WorkComparisons,
 )
 from basstler.recommender.work_order import OrderStrategy
 from basstler.recommender.work_task import WaitingReason
@@ -382,33 +391,132 @@ def test_a_draw_of_an_impossible_count_is_refused(
         )
 
 
-def test_the_score_tests_answers_to_drawn_disagreements_and_counts_the_others(
+@pytest.fixture
+def drawn_pairs(
+    open_work: ComparisonSettings, capsys: pytest.CaptureFixture[str]
+) -> tuple[DrawnPair, ...]:
+    """
+    Every pair of the dataset's judged work drawn: five at random, then the pairs left
+    that the benefit order and today's order disagree on.
+    """
+    draw_questions(open_work, disagreements=40, random_pairs=5, most_pairs_per_work=5)
+    capsys.readouterr()
+    return QuestionKey.read_from(folder=open_work.private_folder).drawn_pairs
+
+
+def choice_of(strategy: OrderStrategy, *, drawn: DrawnPair) -> WorkComparison:
+    """
+    :param strategy: One of the two strategies the pair was drawn for.
+    :param drawn: A pair it tells apart.
+    :return: The answer of an owner who agrees with it.
+    """
+    if strategy in drawn.left_first_by:
+        return WorkComparison(preferred=drawn.left, other=drawn.right)
+    return WorkComparison(preferred=drawn.right, other=drawn.left)
+
+
+def answer(*comparisons: WorkComparison, folder: Path) -> None:
+    """
+    :param comparisons: The owner's only comparisons.
+    :param folder: The private folder to write them to.
+    """
+    TextFile(path=folder / WorkComparisons.file_name).write(
+        text=json.dumps(WorkComparisons(comparisons=comparisons).to_json())
+    )
+
+
+def test_the_score_counts_every_answered_question_after_its_work_has_left(
     open_work: ComparisonSettings,
     private_folder: Path,
+    drawn_pairs: tuple[DrawnPair, ...],
+    tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ):
     """
-    The one comparison about a drawn disagreement sides with the benefit order and is in
-    the sign test alone; one of the other two is about work nobody judged.
+    Every question is answered as the benefit order would, which cannot tell one random
+    pair apart. Then all judged work leaves the ranking, and the folder forgets it.
     """
-    draw_questions(open_work, disagreements=40, random_pairs=0, most_pairs_per_work=5)
-    drawn_pairs = QuestionKey.read_from(folder=private_folder).drawn_pairs
-    capsys.readouterr()
+    answers = [choice_of(OrderStrategy.BENEFIT, drawn=drawn) for drawn in drawn_pairs]
+    answer(*answers, folder=private_folder)
+    score_orders(open_work)
+    before = capsys.readouterr().out.splitlines()
+
+    ranking = json.loads(TextFile(path=open_work.work_file).read())
+    emptied = tmp_path / "recommendations.json"
+    TextFile(path=emptied).write(text=json.dumps({**ranking, "tasks": []}))
+    for inputs in (BenefitJudgements, Corrections):
+        (private_folder / inputs.file_name).unlink()
+    score_orders(replace(open_work, work_file=emptied))
+    after = capsys.readouterr().out.splitlines()
+
+    [contest] = [line for line in before if line.startswith("benefit against today")]
+    assert contest.startswith(f"benefit against today: {len(drawn_pairs) - 5} to 0, ")
+    assert contest in after
+    agreements = [line for line in before if line.startswith(("benefit: ", "today: "))]
+    assert agreements[0] == (
+        "benefit: agrees with 4, disagrees with 0, undecided 1, not compared 0"
+    )
+    assert set(agreements) <= set(after)
+    assert (
+        "smallest-first: agrees with 0, disagrees with 0, undecided 0, not compared 5"
+        in after
+    )
+
+
+def test_the_score_accounts_for_every_question_and_every_answer(
+    open_work: ComparisonSettings,
+    private_folder: Path,
+    drawn_pairs: tuple[DrawnPair, ...],
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    One disagreement answered twice, one random pair once in another letter case, and
+    one pair with a misspelt name.
+    """
+    random_pair, disagreement = (
+        next(drawn for drawn in drawn_pairs if drawn.origin is origin)
+        for origin in (PairOrigin.RANDOM, PairOrigin.DISAGREEMENT)
+    )
+    changed_mind, kept = (
+        choice_of(strategy, drawn=disagreement)
+        for strategy in (OrderStrategy.TODAY, OrderStrategy.BENEFIT)
+    )
+    chosen = choice_of(OrderStrategy.BENEFIT, drawn=random_pair)
+    in_capitals = WorkComparisons.from_json(
+        data={
+            "comparisons": [
+                {side: name.upper() for side, name in chosen.to_json().items()}
+            ]
+        }
+    ).comparisons[0]
+    misspelt = replace(
+        kept,
+        preferred=ItemReference(
+            notes_repository=RANKING.tasks[0].repository,
+            plan_id="thesis",
+            item_identifier="evaluation-chaptr",
+        ),
+    )
+    answer(changed_mind, kept, in_capitals, misspelt, folder=private_folder)
 
     score_orders(open_work)
 
-    assert {drawn.origin for drawn in drawn_pairs} == {PairOrigin.DISAGREEMENT}
-    printed = capsys.readouterr().out.splitlines()
+    printed = capsys.readouterr()
+    disagreement_count = len(drawn_pairs) - 5
+    assert printed.out.splitlines()[:3] == [
+        f"disagreement: {disagreement_count} drawn, 1 answered, "
+        f"{disagreement_count - 1} unanswered",
+        "random: 5 drawn, 1 answered, 4 unanswered",
+        "4 answers given: 2 counted, 1 replaced by a later one, 1 to no question drawn",
+    ]
     assert (
-        "today: agrees with 1, disagrees with 0, undecided 0, not compared 1" in printed
+        "benefit: agrees with 1, disagrees with 0, undecided 0, not compared 0"
+        in printed.out.splitlines()
     )
-    assert (
-        f"{len(drawn_pairs) - 1} of {len(drawn_pairs)} questions unanswered" in printed
+    finding = AnswersToNoQuestion(
+        file_name=WorkComparisons.file_name, pair_names=(misspelt.written_name,)
     )
-    assert (
-        "benefit against today: 1 to 0, p = 1.000 against random orders of the work, "
-        "1.000 by the sign test, which takes every answer as independent"
-    ) in printed
+    assert printed.err.splitlines() == str(finding).splitlines()
 
 
 @pytest.mark.parametrize(

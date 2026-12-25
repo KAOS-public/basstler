@@ -17,15 +17,16 @@ from pathlib import Path
 from random import Random
 from typing import Annotated
 
-from pydantic import ConfigDict
+from pydantic import AfterValidator, ConfigDict
 
 from basstler.github.repository import IssueReference
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.exceptions import QuestionsAlreadyDrawn
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.priority_policy import PolicySection
+from basstler.recommender.priority_policy import NamedPolicyEntry, PolicySection
 from basstler.recommender.private_inputs import (
+    HasWorkPair,
     HasWorkReference,
     PrivateInputs,
     WorkComparison,
@@ -97,7 +98,7 @@ class PairQuestions(
     """
 
 
-class DrawnPair(PolicySection):
+class DrawnPair(NamedPolicyEntry, HasWorkPair):
     """
     What a question must not tell: why its pair was drawn and what the orders say.
     """
@@ -129,10 +130,11 @@ class DrawnPair(PolicySection):
 
     @property
     def pair(self) -> WorkPair:
-        """
-        The two pieces of work.
-        """
         return frozenset((self.left, self.right))
+
+    @property
+    def distinguishing_name(self) -> str:
+        return " and ".join(sorted(self.pair_name))
 
 
 class QuestionKey(
@@ -144,20 +146,23 @@ class QuestionKey(
     .. warning:: It must stay hidden from the owner until they answered.
     """
 
-    drawn_pairs: tuple[DrawnPair, ...] = ()
+    drawn_pairs: Annotated[
+        tuple[DrawnPair, ...], AfterValidator(NamedPolicyEntry.refuse_repeated_names)
+    ] = ()
     """
-    Each question's pair, in the order they are asked about.
+    Each question's pair, in the order they are asked about; an answer counts once.
     """
 
     @property
-    def disagreement_pairs(self) -> frozenset[WorkPair]:
+    def strategies(self) -> frozenset[OrderStrategy]:
         """
-        Each pair asked about because two orders disagree on it.
+        The strategies the pairs were drawn to compare, whose word on every pair the key
+        keeps.
         """
         return frozenset(
-            drawn.pair
+            strategy
             for drawn in self.drawn_pairs
-            if drawn.origin is PairOrigin.DISAGREEMENT
+            for strategy in (*drawn.left_first_by, *drawn.right_first_by)
         )
 
     def questions_about(self, *, tasks: Iterable[AssessedTask]) -> PairQuestions:
@@ -393,6 +398,100 @@ class OrderPairing:
 # %% what the answers show
 
 
+class ComparisonOutcome(Enum):
+    """
+    How an order stands to one of the owner's comparisons.
+    """
+
+    AGREED = "agreed"
+    """
+    It puts the work the owner prefers first.
+    """
+
+    DISAGREED = "disagreed"
+    """
+    It puts the other work first.
+    """
+
+    UNDECIDED = "undecided"
+    """
+    It cannot tell the two apart.
+    """
+
+    NOT_COMPARED = "not compared"
+    """
+    It was not given both.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnsweredPair:
+    """
+    A drawn pair with the owner's answer.
+    """
+
+    drawn: DrawnPair
+    """
+    The pair, as the key holds it.
+    """
+
+    comparison: WorkComparison
+    """
+    The answer, its work as the key names it.
+    """
+
+    @classmethod
+    def match_answers(
+        cls, *, drawn_pairs: Iterable[DrawnPair], comparisons: WorkComparisons
+    ) -> tuple[AnsweredPair, ...]:
+        """
+        :param drawn_pairs: The pairs asked about.
+        :param comparisons: The owner's comparisons, of which the last of a pair counts.
+        :return: Those answered.
+        """
+        answers = (
+            (drawn, comparisons.last_by_pair_name.get(drawn.pair_name))
+            for drawn in drawn_pairs
+        )
+        return tuple(
+            cls(drawn=drawn, comparison=cls._name_as_drawn(drawn=drawn, given=given))
+            for drawn, given in answers
+            if given is not None
+        )
+
+    @staticmethod
+    def _name_as_drawn(*, drawn: DrawnPair, given: WorkComparison) -> WorkComparison:
+        """
+        :param drawn: A pair.
+        :param given: The owner's comparison of it.
+        :return: The comparison, its work as *drawn* names it.
+        """
+        work_reference_text = WorkReferenceText()
+        left_name, preferred_name = (
+            work_reference_text.caseless_name_of(reference=work)
+            for work in (drawn.left, given.preferred)
+        )
+        if left_name == preferred_name:
+            return WorkComparison(preferred=drawn.left, other=drawn.right)
+        return WorkComparison(preferred=drawn.right, other=drawn.left)
+
+    def outcome_of(self, *, strategy: OrderStrategy) -> ComparisonOutcome:
+        """
+        :param strategy: One of the :attr:`~QuestionKey.strategies` of the key.
+        :return: How its order stood to the answer when the pair was drawn.
+        """
+        first_by, other_first_by = (
+            (self.drawn.left_first_by, self.drawn.right_first_by)
+            if self.comparison.preferred == self.drawn.left
+            else (self.drawn.right_first_by, self.drawn.left_first_by)
+        )
+        if strategy in first_by:
+            return ComparisonOutcome.AGREED
+        if strategy in other_first_by:
+            return ComparisonOutcome.DISAGREED
+        return ComparisonOutcome.UNDECIDED
+
+
 @dataclass(frozen=True, kw_only=True)
 class SignTest:
     """
@@ -494,21 +593,23 @@ class OrderContest:
             contested_pairs=tuple(
                 ContestedPair(
                     first_choice=(
-                        drawn.left
-                        if first_strategy in drawn.left_first_by
-                        else drawn.right
+                        answered.drawn.left
+                        if first_strategy in answered.drawn.left_first_by
+                        else answered.drawn.right
                     ),
                     second_choice=(
-                        drawn.right
-                        if first_strategy in drawn.left_first_by
-                        else drawn.left
+                        answered.drawn.right
+                        if first_strategy in answered.drawn.left_first_by
+                        else answered.drawn.left
                     ),
-                    preferred=comparisons.last_by_pair[drawn.pair].preferred,
+                    preferred=answered.comparison.preferred,
                 )
-                for drawn in drawn_pairs
-                if drawn.origin is PairOrigin.DISAGREEMENT
-                and {drawn.left_first_by, drawn.right_first_by} == strategies
-                and drawn.pair in comparisons.last_by_pair
+                for answered in AnsweredPair.match_answers(
+                    drawn_pairs=drawn_pairs, comparisons=comparisons
+                )
+                if answered.drawn.origin is PairOrigin.DISAGREEMENT
+                and {answered.drawn.left_first_by, answered.drawn.right_first_by}
+                == strategies
             ),
         )
 
@@ -563,32 +664,6 @@ class OrderContest:
         ]
 
 
-class ComparisonOutcome(Enum):
-    """
-    How an order stands to one of the owner's comparisons.
-    """
-
-    AGREED = "agreed"
-    """
-    It puts the work the owner prefers first.
-    """
-
-    DISAGREED = "disagreed"
-    """
-    It puts the other work first.
-    """
-
-    UNDECIDED = "undecided"
-    """
-    It cannot tell the two apart.
-    """
-
-    NOT_COMPARED = "not compared"
-    """
-    It was not given both.
-    """
-
-
 @dataclass(frozen=True, kw_only=True)
 class OrderAgreement:
     """
@@ -620,6 +695,24 @@ class OrderAgreement:
     How many are about work it was not given.
     """
 
+    @classmethod
+    def from_outcomes(
+        cls, *, strategy: OrderStrategy, outcomes: Iterable[ComparisonOutcome]
+    ) -> OrderAgreement:
+        """
+        :param strategy: The order's strategy.
+        :param outcomes: How it stands to each of the comparisons.
+        :return: How often it stands which way.
+        """
+        outcome_counts = Counter(outcomes)
+        return cls(
+            strategy=strategy,
+            agreed_count=outcome_counts[ComparisonOutcome.AGREED],
+            disagreed_count=outcome_counts[ComparisonOutcome.DISAGREED],
+            undecided_count=outcome_counts[ComparisonOutcome.UNDECIDED],
+            not_compared_count=outcome_counts[ComparisonOutcome.NOT_COMPARED],
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class OrderScorer:
@@ -646,16 +739,12 @@ class OrderScorer:
         :return: How often it agrees with the owner.
         """
         places = order.places_of(tasks=self.tasks)
-        outcomes = Counter(
-            self._outcome_of(comparison=comparison, places=places)
-            for comparison in self.comparisons
-        )
-        return OrderAgreement(
+        return OrderAgreement.from_outcomes(
             strategy=order.strategy,
-            agreed_count=outcomes[ComparisonOutcome.AGREED],
-            disagreed_count=outcomes[ComparisonOutcome.DISAGREED],
-            undecided_count=outcomes[ComparisonOutcome.UNDECIDED],
-            not_compared_count=outcomes[ComparisonOutcome.NOT_COMPARED],
+            outcomes=(
+                self._outcome_of(comparison=comparison, places=places)
+                for comparison in self.comparisons
+            ),
         )
 
     @staticmethod
@@ -674,3 +763,94 @@ class OrderScorer:
         if places[comparison.preferred] < places[comparison.other]:
             return ComparisonOutcome.AGREED
         return ComparisonOutcome.DISAGREED
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnsweredQuestions:
+    """
+    The questions drawn, held against every comparison the owner gave.
+    """
+
+    key: QuestionKey
+    """
+    The key to the questions.
+    """
+
+    comparisons: WorkComparisons
+    """
+    The owner's comparisons.
+    """
+
+    @cached_property
+    def answered_pairs(self) -> tuple[AnsweredPair, ...]:
+        """
+        Each answered question.
+        """
+        return AnsweredPair.match_answers(
+            drawn_pairs=self.key.drawn_pairs, comparisons=self.comparisons
+        )
+
+    @cached_property
+    def answers_to_no_question(self) -> tuple[WorkComparison, ...]:
+        """
+        The comparisons about a pair that was never drawn.
+        """
+        drawn_names = {drawn.pair_name for drawn in self.key.drawn_pairs}
+        return tuple(
+            comparison
+            for comparison in self.comparisons.comparisons
+            if comparison.pair_name not in drawn_names
+        )
+
+    def count_lines(self) -> Iterator[str]:
+        """
+        :return: How many questions of each origin are answered, then what became of
+            every comparison given.
+        """
+        drawn_counts, answered_counts = (
+            Counter(drawn.origin for drawn in drawn_pairs)
+            for drawn_pairs in (
+                self.key.drawn_pairs,
+                (answered.drawn for answered in self.answered_pairs),
+            )
+        )
+        for origin in PairOrigin:
+            yield (
+                f"{origin}: {drawn_counts[origin]} drawn, {answered_counts[origin]} "
+                f"answered, {drawn_counts[origin] - answered_counts[origin]} unanswered"
+            )
+        given_count = len(self.comparisons.comparisons)
+        unasked_count = len(self.answers_to_no_question)
+        replaced_count = given_count - unasked_count - len(self.answered_pairs)
+        yield (
+            f"{given_count} answers given: {len(self.answered_pairs)} counted, "
+            f"{replaced_count} replaced by a later one, {unasked_count} to no question "
+            "drawn"
+        )
+
+    def score(
+        self, *, order: WorkOrder, tasks: tuple[AssessedTask, ...]
+    ) -> OrderAgreement:
+        """
+        :param order: An order.
+        :param tasks: The work it can still be given.
+        :return: How often it agrees with the answers to the random pairs: by the key
+            when they were drawn for it, else by where it puts *tasks*.
+        """
+        answered_pairs = [
+            answered
+            for answered in self.answered_pairs
+            if answered.drawn.origin is PairOrigin.RANDOM
+        ]
+        if order.strategy in self.key.strategies:
+            return OrderAgreement.from_outcomes(
+                strategy=order.strategy,
+                outcomes=(
+                    answered.outcome_of(strategy=order.strategy)
+                    for answered in answered_pairs
+                ),
+            )
+        return OrderScorer(
+            tasks=tasks,
+            comparisons=tuple(answered.comparison for answered in answered_pairs),
+        ).score(order=order)

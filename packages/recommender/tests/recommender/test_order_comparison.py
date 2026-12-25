@@ -14,10 +14,11 @@ from math import sqrt
 from pathlib import Path
 from random import Random
 
+import pydantic
 import pytest
 
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
-from basstler.recommender.exceptions import QuestionsAlreadyDrawn
+from basstler.recommender.exceptions import QuestionsAlreadyDrawn, RepeatedName
 from basstler.recommender.order_comparison import (
     ContestedPair,
     DrawnPair,
@@ -301,6 +302,25 @@ def test_drawn_questions_and_key_are_never_drawn_over(
 
     assert refused.value.file == tmp_path / earlier.file_name
     assert [file.name for file in tmp_path.iterdir()] == [earlier.file_name]
+
+
+def test_a_key_holding_a_pair_twice_is_refused():
+    """
+    Whichever way round, since its one answer would count twice.
+    """
+    first, second = (OrderStrategy.SMALLEST_FIRST,), (OrderStrategy.TODAY,)
+
+    with pytest.raises(pydantic.ValidationError) as refused:
+        QuestionKey(
+            drawn_pairs=(
+                DrawnPair(SMALL, LARGE_BUG, PairOrigin.RANDOM, first, second),
+                DrawnPair(LARGE_BUG, SMALL, PairOrigin.RANDOM, second, first),
+            )
+        )
+
+    assert [type(error["ctx"]["error"]) for error in refused.value.errors()] == [
+        RepeatedName
+    ]
 
 
 def test_what_the_owner_reads_tells_nothing_of_the_orders(tmp_path: Path):

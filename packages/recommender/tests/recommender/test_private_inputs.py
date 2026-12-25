@@ -21,6 +21,7 @@ from basstler.recommender.exceptions import (
     PreferenceMatchesNothing,
     PrivateFolderMissing,
     RepeatedName,
+    WorkComparedWithItself,
 )
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
@@ -171,6 +172,20 @@ def test_a_number_is_no_day():
 
     assert [error["loc"] for error in refused.value.errors()] == [
         ("corrections", 0, "deadline")
+    ]
+
+
+def test_work_compared_with_itself_is_refused():
+    """
+    In whichever letter case.
+    """
+    comparison = {"preferred": "owner/repo:plan/item", "other": "Owner/repo:plan/Item"}
+
+    with pytest.raises(pydantic.ValidationError) as refused:
+        WorkComparisons.from_json(data={"comparisons": [comparison]})
+
+    assert [type(error["ctx"]["error"]) for error in refused.value.errors()] == [
+        WorkComparedWithItself
     ]
 
 

@@ -316,6 +316,24 @@ class CorrectionNamesNoSizeBucket(PolicyViolation):
         return f"name one of {', '.join(self.declared_bucket_names)}"
 
 
+@dataclass(kw_only=True)
+class WorkComparedWithItself(PolicyViolation):
+    """
+    Raised when a comparison names one piece of work twice.
+    """
+
+    work_name: str
+    """
+    The work, as the comparison names the preferred one.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.work_name} is compared with itself"
+
+    def suggest_correction(self) -> str:
+        return "name the two pieces of work the question shows"
+
+
 # %% what a ranked task lacks
 
 
@@ -752,6 +770,33 @@ class JudgementsMayKnowOutcome(DataclassException):
             "judge it anew from the text before the work began alone, and say "
             "so with judged_from"
         )
+
+
+@dataclass(kw_only=True)
+class AnswersToNoQuestion(DataclassException):
+    """
+    Raised as a finding when comparisons are about pairs that were never drawn, which no
+    score counts.
+    """
+
+    file_name: str
+    """
+    The file holding the comparisons.
+    """
+
+    pair_names: tuple[str, ...]
+    """
+    Each such comparison, as the file names its work.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.file_name} answers no question that was drawn with "
+            f"{'; '.join(self.pair_names)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "copy both names from the question, or remove the answer"
 
 
 @dataclass(kw_only=True)
