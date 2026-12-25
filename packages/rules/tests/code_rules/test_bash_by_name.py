@@ -50,6 +50,15 @@ def test_the_located_bash_and_a_tuple_of_names_are_not_reported():
     assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
 
 
+def test_a_record_of_a_finished_run_is_not_reported():
+    """
+    The class :mod:`subprocess` records a finished run in takes the command line under
+    the same keyword as the functions running one, and starts nothing.
+    """
+    snippet = MarkedSnippet(path=BashByNameSnippet.FINISHED_RUN)
+    assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
+
+
 # %% what the fix leaves
 
 

@@ -36,7 +36,7 @@ def call_stopped_on_runs(
         command=ProgramCall(
             program=sys.executable,
             arguments=(
-                str(DatasetLocation.CONSOLE_PROGRAM_STOPPED),
+                DatasetLocation.CONSOLE_PROGRAM_STOPPED.as_posix(),
                 str(run_records),
                 str(stopped_runs),
             ),

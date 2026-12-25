@@ -12,6 +12,7 @@ import sys
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -641,14 +642,17 @@ class PackageAtCommit:
             its distributions declare there; none when it holds no distributions.
         """
         self.directory = Path(tempfile.mkdtemp())
-        self.git.run(
-            "worktree",
-            "add",
-            GitOption.DETACH,
-            GitOption.QUIET,
-            str(self.directory),
-            self.commit,
-        )
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.push(self)
+            self.git.run(
+                "worktree",
+                "add",
+                GitOption.DETACH,
+                GitOption.QUIET,
+                self.directory.as_posix(),
+                self.commit,
+            )
+            removal_unless_added.pop_all()
         workspace = Workspace(
             root=self.directory
             / self.workspace_root.resolve().relative_to(

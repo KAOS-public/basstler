@@ -225,6 +225,11 @@ class AddressOfNoRepository(StrEnum):
     Text of more than one line.
     """
 
+    SPACE_BEFORE_AN_ADDRESS = " https://notes.example/owner/project-notes"
+    """
+    An address in quotes that starts with a space.
+    """
+
     NOTHING = ""
     """
     No text.

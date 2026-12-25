@@ -44,13 +44,28 @@ PATH_CLASSES = frozenset({Path.__name__, PurePath.__name__})
 The :mod:`pathlib` classes whose call gives a path.
 """
 
+PATH_CONSTRUCTORS = PATH_CLASSES | {
+    f"{Path.__name__}.{Path.cwd.__name__}",
+    f"{Path.__name__}.{Path.home.__name__}",
+}
+"""
+What :mod:`pathlib` offers to make a path from no other path.
+"""
+
 PATH_METHODS = frozenset(
     {
-        PurePath.with_name.__name__,
-        PurePath.with_suffix.__name__,
+        PurePath.joinpath.__name__,
         PurePath.relative_to.__name__,
-        Path.resolve.__name__,
+        PurePath.with_name.__name__,
+        PurePath.with_segments.__name__,
+        PurePath.with_stem.__name__,
+        PurePath.with_suffix.__name__,
         Path.absolute.__name__,
+        Path.expanduser.__name__,
+        Path.readlink.__name__,
+        Path.rename.__name__,
+        Path.replace.__name__,
+        Path.resolve.__name__,
     }
 )
 """
@@ -124,7 +139,7 @@ class EnumeratedPath(PathExpression):
 
 class ConstructedPath(PathExpression):
     """
-    A call of a :mod:`pathlib` class.
+    A call of one of :data:`PATH_CONSTRUCTORS`.
     """
 
     @classmethod
@@ -134,8 +149,8 @@ class ConstructedPath(PathExpression):
         return isinstance(expression, libcst.Call) and get_full_name_for_node(
             expression.func
         ) in {
-            *PATH_CLASSES,
-            *(f"{pathlib.__name__}.{name}" for name in PATH_CLASSES),
+            *PATH_CONSTRUCTORS,
+            *(f"{pathlib.__name__}.{name}" for name in PATH_CONSTRUCTORS),
         }
 
 
@@ -300,12 +315,12 @@ class ConvertedPath(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[ConvertedPath]:
-        for occurrence in StringConversion.found_in(module=module):
-            conversion = libcst.ensure_type(occurrence.node, libcst.Call)
+        for node in StringConversion.nodes_in(module=module):
+            conversion = libcst.ensure_type(node, libcst.Call)
             if PathExpression.describes(
                 expression=conversion.args[0].value, enumeration_names=enumeration_names
             ):
-                yield cls(location=occurrence.location, node=conversion)
+                yield cls(location=module.positions[node], node=conversion)
 
     @property
     def posix_text(self) -> libcst.BaseExpression:
@@ -331,14 +346,12 @@ class InterpolatedPath(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[InterpolatedPath]:
-        for occurrence in PlainInterpolation.found_in(module=module):
-            interpolation = libcst.ensure_type(
-                occurrence.node, libcst.FormattedStringExpression
-            )
+        for node in PlainInterpolation.nodes_in(module=module):
+            interpolation = libcst.ensure_type(node, libcst.FormattedStringExpression)
             if PathExpression.describes(
                 expression=interpolation.expression, enumeration_names=enumeration_names
             ):
-                yield cls(location=occurrence.location, node=interpolation)
+                yield cls(location=module.positions[node], node=interpolation)
 
     @property
     def posix_text(self) -> libcst.FormattedStringExpression:
@@ -362,6 +375,8 @@ class RelativePathText(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[RelativePathText]:
+        if os.path.relpath.__name__ not in module.module.code:
+            return
         wrapped = {
             libcst.ensure_type(occurrence.node, libcst.Call).args[0].value
             for occurrence in WrappedRelativePath.found_in(module=module)

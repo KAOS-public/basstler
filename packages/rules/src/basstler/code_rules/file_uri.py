@@ -261,6 +261,14 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     """
 
     @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the scheme.
+        """
+        return (FILE_SCHEME,)
+
+    @classproperty
     def fix(cls) -> CodeFix[PathAfterFileScheme]:
         return AsUriFix()
 
