@@ -165,7 +165,7 @@ class StackUpstreamCheck(SetupCheck):
 class UpstreamReviewsActionCheck(SetupCheck):
     """
     The fork's upstream-reviews Action, where it is installed, runs the session's
-    release.
+    release or a newer one.
     """
 
     @classproperty
@@ -207,10 +207,10 @@ class UpstreamReviewsActionCheck(SetupCheck):
             f"{ActionBranch.install_module_options(branch_or_tag=branch_or_tag)}"
         )
         match state:
-            case InstallationState.CURRENT:
+            case InstallationState.CURRENT | InstallationState.NEWER:
                 return CheckResult(
                     status=CheckStatus.OK,
-                    detail=f"'{fork}' runs basstler {branch_or_tag}'s Action on "
+                    detail=f"'{fork}' runs basstler {installed}'s Action on "
                     f"{branch.name}",
                 )
             case InstallationState.STALE:
