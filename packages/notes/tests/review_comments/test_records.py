@@ -93,6 +93,30 @@ def test_a_thread_whose_comments_are_all_gone_is_left_out():
 # %% the saved form
 
 
+def test_a_record_saved_without_its_comments_states_still_reads():
+    """
+    The records saved so far hold submitted comments only and name no state.
+    """
+    record = PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST,
+        threads=make_reader(pull_request_responses()).read_review_threads(
+            pull_request_number=NUMBER
+        ),
+        read_at=READ_AT,
+    )
+    saved = record.to_json()
+    for thread in saved["threads"].values():
+        for comment in thread["comments"]:
+            comment.pop("state", None)
+
+    assert (
+        PullRequestReviewRecord.from_json(
+            data=saved, read=HasRepository(repository=UPSTREAM)
+        )
+        == record
+    )
+
+
 def test_a_record_reads_back_from_its_saved_form_in_its_repository():
     """
     The saved form names the pull request by number; its repository is the notes'.

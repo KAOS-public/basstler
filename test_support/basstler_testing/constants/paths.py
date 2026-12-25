@@ -106,6 +106,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that records each run of the tests on main in its failure issue.
     """
 
+    RELEASE_LABEL_WORKFLOW = WORKFLOWS / "release-label.yml"
+    """
+    The workflow that compares a pull request's release label with its description.
+    """
+
     SUITE_READS_WORKFLOW = WORKFLOWS / "suite-reads.yml"
     """
     The workflow that records what each suite reads, on every push to main.
@@ -258,6 +263,12 @@ class DatasetLocation(PathEnumeration):
     """
     A pre-push hook that runs the saving script again while the first save pushes, as
     another session of the same clone does.
+    """
+
+    MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
+    """
+    A hook that runs a git command in another worktree while git works in this one, as
+    somebody working there does.
     """
 
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
@@ -439,6 +450,13 @@ class DatasetLocation(PathEnumeration):
     The input of a ``Stop`` hook whose turn ends with only a shell command running.
     """
 
+    SESSION_START_AFTER_COMPACTION = (
+        DIRECTORY / "session-start-hook-input" / "after-compaction.json"
+    )
+    """
+    The input of a ``SessionStart`` hook that runs because the session was compacted.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -555,23 +573,15 @@ class DatasetLocation(PathEnumeration):
     hook script.
     """
 
-    DISPATCH_CHECK_NEEDS_SETUP_STUB = STUBS / "dispatch_check_needs_setup.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.dispatch_check`, reporting a
-    dispatch that needs setup.
-    """
-
-    DISPATCH_CHECK_WITH_OTHER_REPOSITORY_STUB = (
-        STUBS / "dispatch_check_with_other_repository.py"
-    )
-    """
-    A module standing in for :mod:`basstler.plan_site.dispatch_check`, reporting a
-    dispatch that starts the build and a second repository that does not.
-    """
-
     BUILD_START_STUB = STUBS / "build_start_prints_its_name.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
+    """
+
+    SIGNER_STUB = STUBS / "gpg.sh"
+    """
+    Stands in for the ``gpg`` git signs a commit with, without a key to check a
+    signature by.
     """
 
     GIT_IDENTITY_OF_A_COLLEAGUE_STUB = STUBS / "git_identity_of_a_colleague.py"
@@ -580,18 +590,18 @@ class DatasetLocation(PathEnumeration):
     identity path of a colleague who does not own the notes repository.
     """
 
-    BUILD_START_NEEDS_ACCESS_STUB = STUBS / "build_start_needs_access.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, saying this session
-    cannot start the build yet.
-    """
-
-    BUILD_START_NEEDS_ACCESS_WINDOWS_LINES_STUB = (
-        STUBS / "build_start_needs_access_windows_lines.py"
+    GIT_IDENTITY_AFTER_AN_INSTALL_STUB = (
+        STUBS / "git_identity_of_a_colleague_after_an_install.py"
     )
     """
-    :attr:`BUILD_START_NEEDS_ACCESS_STUB` with its lines ending in a carriage return and
-    a line feed, as Python writes them on Windows.
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing until a file is there.
+    """
+
+    GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB = (
+        STUBS / "git_identity_of_a_colleague_from_its_second_run.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing the first time it runs.
     """
 
     DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
@@ -603,21 +613,19 @@ class DatasetLocation(PathEnumeration):
     them on Windows.
     """
 
-    BUILD_START_FAILS_STUB = STUBS / "build_start_fails.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, failing before it can
-    tell whether the session can start the build.
-    """
-
-    BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
-    session can start the build.
-    """
-
     FAILING_CHECK_SETUP_STUB = STUBS / "check_setup_fails.sh"
     """
     A script standing in for check-setup.sh, failing before it prints a report.
+    """
+
+    WINDOWS_LINES = DIRECTORY / "windows-lines"
+    """
+    The directory a Python finding it on its path prints Windows' line ends for.
+    """
+
+    MODULE_FAILING_TO_IMPORT_STUB = STUBS / "module_failing_to_import.py"
+    """
+    A module that cannot be imported, as one of a package only half installed.
     """
 
     INTERPRETER_LOGGING_ITS_RUNS_STUB = STUBS / "interpreter_logging_its_runs.sh"
@@ -629,17 +637,6 @@ class DatasetLocation(PathEnumeration):
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
-    """
-
-    SETUP_CHECK_FAILING_STUB = STUBS / "check_setup_failing.sh"
-    """
-    Stands in for a check-setup.sh that stops before its first row.
-    """
-
-    SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
-    """
-    A script standing in for the setup check, which needs setup until the file of
-    :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
     """
 
     PULL_REQUEST_SOURCE_RECORDING = STUBS / "pull_request_source_from_recording.py"
@@ -657,18 +654,6 @@ class DatasetLocation(PathEnumeration):
     """
     A module standing in for :mod:`basstler.personal_notes.access`, printing its name as
     the missing access.
-    """
-
-    NOTES_ACCESS_FAILS_STUB = STUBS / "notes_access_fails.py"
-    """
-    A module standing in for :mod:`basstler.personal_notes.access`, failing before it can
-    tell whether the session reaches the notes repository.
-    """
-
-    NOTES_ACCESS_REACHED_STUB = STUBS / "notes_access_has_access.py"
-    """
-    A module standing in for :mod:`basstler.personal_notes.access`, saying nothing: the
-    session reaches the notes repository.
     """
 
     REVIEW_TRIAGE = DIRECTORY / "review-triage"
@@ -692,6 +677,38 @@ class DatasetLocation(PathEnumeration):
     A catalogue of two confirmed review criteria, the second refining the first.
     """
 
+    RELEASE_DECLARATIONS = DIRECTORY / "release-declarations"
+    """
+    Pull request descriptions, each declaring a release.
+    """
+
+    MINOR_BESIDE_NO_LABEL_LINES = (
+        RELEASE_DECLARATIONS / "minor-beside-no-label-lines.md"
+    )
+    """
+    A minor release, beside lines about pull requests without a label.
+    """
+
+    PATCH_BESIDE_FENCED_CODE = RELEASE_DECLARATIONS / "patch-beside-fenced-code.md"
+    """
+    A patch, beside higher releases declared inside fenced code blocks.
+    """
+
+    PATCH_BESIDE_INDENTED_CODE = RELEASE_DECLARATIONS / "patch-beside-indented-code.md"
+    """
+    A patch, beside higher releases declared inside indented code blocks.
+    """
+
+    MINOR_LANDING_PARTS = RELEASE_DECLARATIONS / "minor-landing-parts.md"
+    """
+    The release of each pull request a landing holds, the highest a minor one.
+    """
+
+    PATCH_EDITED_TO_MINOR = RELEASE_DECLARATIONS / "patch-edited-to-minor.md"
+    """
+    A patch, corrected to a minor release on the same line.
+    """
+
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
     """
     A plan whose one item depends on a merged item, a draft item and an item of
@@ -707,6 +724,53 @@ class DatasetLocation(PathEnumeration):
     """
     Entries of an item's ``sources`` that are no CSL item of a web page, each under what
     is wrong with it.
+    """
+
+    PLAN_WITHOUT_ITEMS = DIRECTORY / "plan-without-items.yaml"
+    """
+    A plan no item was added to yet, with a section after its empty list of items.
+    """
+
+    PLAN_ITEM_OPENINGS = DIRECTORY / "plan-item-openings.yaml"
+    """
+    A plan whose items open with a quoted id, a commented id, or another key.
+    """
+
+    PLAN_ITEM_COMMENTS = DIRECTORY / "plan-item-comments.yaml"
+    """
+    A plan with a comment below each kind of value, indented deeper than its field.
+    """
+
+    UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
+    """
+    A package's sources in ``src``, not installed, and a module importing from it.
+    """
+
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
+    LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS = MANIFEST_CHANGES / "counted-above-the-items"
+    """
+    Plans with one landed item and no count of them yet, one directory per way of
+    writing the key of the items, each with the plan before and after a save.
+    """
+
+    PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
+    """
+    Plans written in ways that leave no single place to change, one per way.
+    """
+
+    PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
+    """
+    A plan whose one item is written in braces on one line.
+    """
+
+    PLAN_WITH_UNKNOWN_KEY = DIRECTORY / "plan-with-unknown-key.yaml"
+    """
+    A plan whose one item opens with a comment and nests notes in a key the schema does
+    not name.
     """
 
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
@@ -770,6 +834,11 @@ class DatasetLocation(PathEnumeration):
     """
     A directory that reads as installed distributions once it is on ``sys.path``, holding one
     whose name is spelled with every separator a distribution name may use.
+    """
+
+    MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
+    """
+    A module that cannot be imported, as after an install that broke halfway.
     """
 
     ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
@@ -915,6 +984,22 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     )
     """
     The last page: #12, whose one review thread is resolved.
+    """
+
+    OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE = (
+        DIRECTORY / "open-pull-request-threads-beyond-one-page.json"
+    )
+    """
+    Two pull requests with more review threads than one answer holds: every thread read
+    of #13 is resolved, the one read of #14 is not.
+    """
+
+    OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT = (
+        DIRECTORY / "open-pull-request-threads-with-a-draft.json"
+    )
+    """
+    One pull request, #15, with two threads not resolved, one of them opened by a
+    comment that is not submitted.
     """
 
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
@@ -1342,6 +1427,27 @@ class BashByNameSnippet(PathEnumeration):
     """
 
 
+class NestedMainWorkSnippet(PathEnumeration):
+    """
+    Source files the check for nested main work reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "nested-main-work"
+    """
+    The directory holding them.
+    """
+
+    NESTED = DIRECTORY / "nested.py"
+    """
+    Main work nested in conditions whose other case only leaves.
+    """
+
+    LEFT_ALONE = DIRECTORY / "left-alone.py"
+    """
+    Conditions that hold code and are not reported.
+    """
+
+
 class CodeModificationSnippet(PathEnumeration):
     """
     Source files the code modification tests change.
@@ -1447,6 +1553,39 @@ class TextFileSnippet(PathEnumeration):
     """
 
 
+class ProgramToFix(PathEnumeration):
+    """
+    Programs that break rules and print what each place that may be fixed gives, which
+    is to stay the same once they are fixed.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "programs-to-fix"
+    """
+    The directory holding them.
+    """
+
+    TEXT_FILES = DIRECTORY / "text-files.py"
+    """
+    Text and bytes read and written through functions and methods named alike.
+    """
+
+    FILE_URLS = DIRECTORY / "file-urls.py"
+    """
+    Paths, hosts and texts put after ``file://``.
+    """
+
+    UNPROVED_NAMES = DIRECTORY / "unproved-names.py"
+    """
+    Functions and methods named as those of files and paths, of what the program does
+    not prove to be one.
+    """
+
+    OWN_MODULES = DIRECTORY / "own-modules.py"
+    """
+    Functions of objects that have the name of a module.
+    """
+
+
 class RelocationTree(PathEnumeration):
     """
     Source trees the module relocation tests move modules in.
@@ -1487,6 +1626,54 @@ class RuleFixExample(PathEnumeration):
     """
     A directory for each fixable checker, named after its class, holding one directory
     per example with a :class:`RuleFixExampleFile` of each kind.
+    """
+
+
+class ProjectToFix(PathEnumeration):
+    """
+    Projects whose code breaks the same rules, each holding its metadata and a
+    :class:`RuleFixExampleFile` of each kind.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "fixes-by-project"
+    """
+    The directory holding them.
+    """
+
+    WITHOUT_BASSTLER = DIRECTORY / "without-basstler"
+    """
+    A project that does not name basstler.
+    """
+
+    DEVELOPING_WITH_BASSTLER = DIRECTORY / "developing-with-basstler"
+    """
+    A project whose development alone needs basstler.
+    """
+
+    REQUIRING_BASSTLER = DIRECTORY / "requiring-basstler"
+    """
+    A project whose code needs basstler.
+    """
+
+
+class ProjectMetadataSnippets(PathEnumeration):
+    """
+    Directories of ``pyproject.toml`` texts, by what they tell of basstler.
+    """
+
+    DIRECTORY = ProjectToFix.DIRECTORY / "metadata"
+    """
+    The directory holding them.
+    """
+
+    NAMING_BASSTLER = DIRECTORY / "names-basstler"
+    """
+    Projects that basstler is certainly installed with.
+    """
+
+    NOT_NAMING_BASSTLER = DIRECTORY / "does-not-name-basstler"
+    """
+    Projects that basstler may be missing from, some of them written wrongly.
     """
 
 
@@ -1583,11 +1770,58 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares one session-start check, which answers.
     """
 
+    PACKAGE_STEPS = DIRECTORY / "package-steps"
+    """
+    A project whose playbook module declares only the session start's steps about the
+    installed package.
+    """
+
+    SESSION_START_SLOW_CHANGE = DIRECTORY / "session-start-slow-change"
+    """
+    A project whose playbook module declares one step, whose change of the checkout takes
+    a while.
+    """
+
+    PACKAGE_INSTALL_SEEN = DIRECTORY / "package-install-seen"
+    """
+    A project whose playbook module declares the removal of abandoned environments and a
+    check of whether the package was installed, but no look for what is missing.
+    """
+
+    PACKAGE_COMPLETED_MEANWHILE = DIRECTORY / "package-completed-meanwhile"
+    """
+    A project whose playbook module declares the steps about the installed package, and
+    lacks a module the first time it is read.
+    """
+
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
-    A project whose playbook module declares a step that takes a while to write what
-    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
-    verdict.
+    A project whose playbook module declares a step that takes a while to write what its
+    only setup check reads, and the setup verdict.
+    """
+
+    SETUP_CHECK_HANGING = DIRECTORY / "setup-check-hanging"
+    """
+    A project whose playbook module declares the default components, one setup check
+    replaced by a check that hangs.
+    """
+
+    SETUP_CHECK_OTHER_REPOSITORIES = DIRECTORY / "setup-check-other-repositories"
+    """
+    A project whose playbook module declares one setup check alone, which also reports on
+    other repositories.
+    """
+
+    SETUP_CHECK_WITHOUT_NOTES = DIRECTORY / "setup-check-without-notes"
+    """
+    A project whose playbook module declares the default components without the setup
+    checks of the notes branch and the notes file.
+    """
+
+    GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
+    """
+    A project whose playbook module declares one session-start check, which reports how
+    long a git network command may take in all.
     """
 
     SETUP_VERDICT = DIRECTORY / "setup-verdict"
@@ -1641,6 +1875,11 @@ class TextFileUsageSnippet(PathEnumeration):
     and in the locale encoding.
     """
 
+    OTHER_OBJECTS = DIRECTORY / "other-objects.py"
+    """
+    Calls of an object that the file does not show to be a path.
+    """
+
     KEPT_CALLS = DIRECTORY / "kept-calls.py"
     """
     Reads and writes a text file cannot do: another encoding, error handling and
@@ -1684,6 +1923,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Text read and written in an encoding the call names or may be given by the
     arguments it unpacks, marked as violations.
+    """
+
+    UNCERTAIN_FUNCTIONS = DIRECTORY / "uncertain-functions.py"
+    """
+    Calls of functions and methods named as those reading and writing text that may be
+    others, marked as violations, and one that opens no file.
     """
 
     OTHER_CALLS = DIRECTORY / "other-calls.py"
@@ -1748,6 +1993,12 @@ class FileUriSnippet(PathEnumeration):
     """
     File URLs built from text, from paths changed as text and from paths that may be
     relative, marked as violations.
+    """
+
+    UNPROVED_PATHS = DIRECTORY / "unproved-paths.py"
+    """
+    File URLs built from paths that nothing in the file shows to be absolute: an
+    argument, a joined path and an attribute.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"
@@ -1859,6 +2110,11 @@ class PackageBoundarySnippet(PathEnumeration):
     UNLISTED_IMPORT = LOWER_DISTRIBUTION / "src" / "basstler" / "low" / "upward.py"
     """
     The lower distribution importing the higher one.
+    """
+
+    IMPORT_FORMS = DIRECTORY / "import-forms" / "import_forms.py"
+    """
+    A file outside both distributions holding every form of import statement.
     """
 
 
@@ -2098,6 +2354,11 @@ class SuiteInstallProgram(PathEnumeration):
     FAILING = DIRECTORY / "failing_install.py"
     """
     Prints why it failed and exits with an error.
+    """
+
+    PRINTING_DIRECTORY = DIRECTORY / "printing_directory_install.py"
+    """
+    Prints the directory it runs in.
     """
 
 

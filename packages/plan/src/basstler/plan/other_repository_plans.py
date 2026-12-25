@@ -90,6 +90,7 @@ class NotesBranchPlansReader(RepositoryPlansReader):
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.LATEST_COMMIT_ONLY,
+            GitOption.END_OF_OPTIONS,
             repository.clone_url_under(root=self.remote_root),
             f"+{notes_branch.reference}:{FetchedBranchReference.PERSONAL_NOTES}",
         )

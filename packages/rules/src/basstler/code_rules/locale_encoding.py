@@ -5,6 +5,8 @@ which on Windows is a code page that cannot encode most of Unicode, and fixes it
 
 from __future__ import annotations
 
+import builtins
+import io
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -12,6 +14,7 @@ from encodings import normalize_encoding
 from encodings.aliases import aliases
 from enum import StrEnum
 from typing import override
+import webbrowser
 
 import libcst
 from libcst import matchers
@@ -30,6 +33,7 @@ from basstler.code_rules.fixes import (
     KeywordArgumentFix,
     UnfixablePlace,
 )
+from basstler.code_rules.known_expressions import KnownPaths
 from basstler.text_file import UTF_8
 
 # %% what reads and writes text
@@ -167,6 +171,12 @@ class OutputDecodingFunction(StrEnum):
     """
     :func:`subprocess.getstatusoutput`.
     """
+
+
+OPEN_IN_BROWSER = f"{webbrowser.__name__}.{webbrowser.open.__name__}"
+"""
+The full name of the function that opens a page in the browser, and no file.
+"""
 
 
 class ModeLetter(StrEnum):
@@ -502,24 +512,71 @@ class CompressedTextOpen(CodePattern):
 
 class OpenFunctionCall(CodePattern):
     """
-    A call of the function :func:`open`, also by its name in :mod:`io`.
+    A call of the function :func:`open`, also by its name in :mod:`io` or :mod:`builtins`.
 
-        >>> OpenFunctionCall.sources_in(source="import io; open(a); io.open(a); path.open()")
-        ['open(a)', 'io.open(a)']
+        >>> source = "import io; open(a); io.open(a); path.open(); open(b).read()"
+        >>> OpenFunctionCall.sources_in(source=source)
+        ['open(a)', 'io.open(a)', 'open(b)']
     """
 
     @classproperty
-    def reference_through_io(cls) -> matchers.MatchMetadataIfTrue:
+    def certain_reference(cls) -> matchers.OneOf:
         """
-        The matcher of the function called by its name in :mod:`io`.
+        The matcher of a name of the function itself, not of another one named so.
         """
-        return ReferenceTo(qualified_name=f"io.{TextFunction.OPEN}").exact_matcher
+        return cls.named_as(
+            reference=matchers.OneOf(
+                *(
+                    ReferenceTo(qualified_name=name).sole_matcher
+                    for name in cls.qualified_names
+                )
+            )
+        )
+
+    @classproperty
+    def qualified_names(cls) -> tuple[str, ...]:
+        """
+        The full names of the function.
+        """
+        return tuple(
+            f"{module.__name__}.{TextFunction.OPEN}" for module in (builtins, io)
+        )
+
+    @classproperty
+    def full_name(cls) -> matchers.OneOf:
+        """
+        The matcher of one of :attr:`qualified_names`, which the methods of what the
+        function returns have too.
+        """
+        return matchers.OneOf(
+            *(
+                ReferenceTo(qualified_name=name).exact_matcher
+                for name in cls.qualified_names
+            )
+        )
+
+    @staticmethod
+    def named_as(*, reference: matchers.OneOf) -> matchers.OneOf:
+        """
+        :param reference: The matcher of what the name refers to.
+        :return: The matcher of such a name or member of a module, but of no method of
+            what the function returns.
+        """
+        return matchers.OneOf(
+            matchers.Name(metadata=reference),
+            matchers.Attribute(
+                value=matchers.Name(),
+                attr=matchers.Name(TextFunction.OPEN),
+                metadata=reference,
+            ),
+        )
 
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
             func=matchers.OneOf(
-                matchers.Name(TextFunction.OPEN), cls.reference_through_io
+                matchers.Name(TextFunction.OPEN),
+                cls.named_as(reference=cls.full_name),
             )
         )
 
@@ -539,8 +596,9 @@ class OpenMethodCall(CodePattern):
                 attr=matchers.Name(TextFunction.OPEN),
                 metadata=matchers.DoesNotMatch(
                     matchers.OneOf(
-                        OpenFunctionCall.reference_through_io,
+                        OpenFunctionCall.full_name,
                         CompressedFileOpener.matcher,
+                        ReferenceTo(qualified_name=OPEN_IN_BROWSER).exact_matcher,
                     )
                 ),
             )
@@ -626,6 +684,9 @@ class ComputedModeOpen(CodePattern):
         ['open(path, mode)']
         >>> ComputedModeOpen.sources_in(source="path.open('r' if text else 'rb')")
         ["path.open('r' if text else 'rb')"]
+        >>> source = "import io as i; from io import open as o; i.open(path, mode); o(path, mode)"
+        >>> ComputedModeOpen.sources_in(source=source)
+        ['i.open(path, mode)', 'o(path, mode)']
     """
 
     @classproperty
@@ -737,6 +798,26 @@ class PositionalEncoding(CodePattern):
         )
 
 
+class TextFunctionReference(CodePattern):
+    """
+    A name of a function that certainly takes an encoding.
+
+        >>> source = "import subprocess, os; open; os.open; path.open; subprocess.run"
+        >>> TextFunctionReference.sources_in(source=source)
+        ['open', 'subprocess.run']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        return matchers.OneOf(
+            OpenFunctionCall.certain_reference,
+            *(
+                ReferenceTo(qualified_name=function).sole_matcher
+                for function in (*CompressedFileFunction, *OutputDecodingFunction)
+            ),
+        )
+
+
 class LocaleTextCall(CodePattern):
     """
     A call that reads or writes text without naming UTF-8 as its encoding.
@@ -768,6 +849,20 @@ class ReasonToLeave(StrEnum):
     NAMED_ENCODING = "the text may well be in the encoding named"
     """
     The call names another encoding, which naming UTF-8 does not change the text to.
+    """
+
+    OTHER_FUNCTION = (
+        "it may call another function or method of that name, which takes no encoding"
+    )
+    """
+    The file does not show that the call is one of :func:`open` or of a path.
+    """
+
+    STAR_IMPORT = (
+        "the star import may give the name to another function, which takes no encoding"
+    )
+    """
+    The file imports every name of a module, which hides what a name stands for.
     """
 
     COMPUTED_MODE = "the mode may be a binary one, which takes no encoding"
@@ -822,8 +917,9 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[CallLackingKeywordArgument]:
+        paths = KnownPaths(module=module)
         for call in self.calls_in(module=module):
-            if self.reason_to_leave(call=call, module=module) is None:
+            if self.reason_to_leave(call=call, paths=paths) is None:
                 yield call
 
     @override
@@ -831,8 +927,9 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
         """
         :meth:`FixableChecker.unfixable_places`: calls UTF-8 may be wrong for.
         """
+        paths = KnownPaths(module=module)
         for call in self.calls_in(module=module):
-            reason = self.reason_to_leave(call=call, module=module)
+            reason = self.reason_to_leave(call=call, paths=paths)
             if reason is not None:
                 yield UnfixablePlace(location=call.location, reason=reason)
 
@@ -858,19 +955,30 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
                 ),
             )
 
-    @staticmethod
+    @classmethod
     def reason_to_leave(
-        *, call: CallLackingKeywordArgument, module: PositionedModule
+        cls, *, call: CallLackingKeywordArgument, paths: KnownPaths
     ) -> ReasonToLeave | None:
         """
-        :param call: A call in *module* that breaks the rule.
-        :param module: The module.
+        :param call: A call that breaks the rule.
+        :param paths: The paths of the module holding it.
         :return: Why the fix leaves it, ``None`` where it does not.
         """
+        metadata = paths.module.metadata
         superseded = call.superseded_argument
+        if superseded and OtherEncoding.is_other_encoding(superseded.value):
+            return ReasonToLeave.NAMED_ENCODING
+        if not cls.takes_encoding(function=call.node.func, paths=paths):
+            return (
+                ReasonToLeave.STAR_IMPORT
+                if paths.untraced_bindings.any_name
+                else ReasonToLeave.OTHER_FUNCTION
+            )
+        if ComputedModeOpen.matches(node=call.node, metadata=metadata):
+            return ReasonToLeave.COMPUTED_MODE
         if superseded is None:
             handling = SubprocessErrorHandling.captures(
-                node=call.node, metadata=module.metadata
+                node=call.node, metadata=metadata
             )
             if handling is not None and not (
                 ExpressionSyntax(
@@ -878,13 +986,23 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
                 ).literal_text
             ):
                 return ReasonToLeave.COMPUTED_ERROR_HANDLING
-        elif OtherEncoding.is_other_encoding(superseded.value):
-            return ReasonToLeave.NAMED_ENCODING
-        elif ComputedModeOpen.matches(node=call.node, metadata=module.metadata):
-            return ReasonToLeave.COMPUTED_MODE
         if any(UnpackedArgument.matches(node=argument) for argument in call.node.args):
             return ReasonToLeave.UNPACKED_ARGUMENTS
         return None
+
+    @staticmethod
+    def takes_encoding(*, function: libcst.BaseExpression, paths: KnownPaths) -> bool:
+        """
+        :param function: What a :class:`LocaleTextCall` calls.
+        :param paths: The paths of the module holding it.
+        :return: Whether it is certainly a function, or a method of a path, that takes
+            an encoding.
+        """
+        if TextFunctionReference.matches(node=function, metadata=paths.module.metadata):
+            return not paths.untraced_bindings.may_bind(reference=function)
+        return isinstance(function, libcst.Attribute) and paths.include(
+            expression=function.value
+        )
 
     @staticmethod
     def lacks_encoding(*, call: libcst.Call, module: PositionedModule) -> bool:

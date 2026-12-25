@@ -23,6 +23,8 @@ from basstler.playbook.session_start import (
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import SessionStartStepVariable
+
 # %% steps that answer
 
 
@@ -94,6 +96,33 @@ class ListingCheck(Check):
         return StepReport(
             line=super().run(project_root=project_root).line, details=self.details
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileCheck(Check):
+    """
+    A check saying whether the file :attr:`SessionStartStepVariable.CHECKED_FILE` names
+    is there.
+    """
+
+    line: str = "is there"
+    """
+    What its row says where the file is there.
+    """
+
+    line_without_file: str = "is not there"
+    """
+    What its row says where it is not.
+    """
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, saying :attr:`line_without_file` where there is no file.
+        """
+        report = super().run(project_root=project_root)
+        if Path(os.environ[SessionStartStepVariable.CHECKED_FILE]).exists():
+            return report
+        return StepReport(line=self.line_without_file)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -179,6 +208,11 @@ class CheckoutChange(ChangingStep):
     Set once the preparation is over.
     """
 
+    begun_file: str = "begun.txt"
+    """
+    The file it writes when the change begins, relative to the project's root.
+    """
+
     changed_file: str = "changed.txt"
     """
     The file it writes, relative to the project's root.
@@ -202,6 +236,7 @@ class CheckoutChange(ChangingStep):
         :param project_root: The checkout to write to.
         :return: The step's row, once the file is written.
         """
+        TextFile(path=project_root / self.begun_file).write(text="")
         time.sleep(self.changing_seconds)
         TextFile(path=project_root / self.changed_file).write(text=self.line)
         return StepReport(line=self.line)

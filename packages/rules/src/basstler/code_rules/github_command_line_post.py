@@ -26,6 +26,11 @@ COMMAND_LINE = "gh"
 The name GitHub's command line is started by.
 """
 
+SENTENCE_PUNCTUATION = "().,;:!?"
+"""
+What stands around the words of a sentence, and around few arguments of a command.
+"""
+
 # %% the subcommands that post
 
 
@@ -234,7 +239,7 @@ class CommandLineWords:
         """
         :param command: The words of a command the command line begins with.
         :return: Whether a sentence follows them, not the arguments of a command: more
-            than one word of letters alone.
+            than one word of letters, punctuation around it aside.
 
         >>> def goes_on(line: str) -> bool:
         ...     return CommandLineWords(words=tuple(line.split())).go_on_as_prose(
@@ -242,11 +247,15 @@ class CommandLineWords:
         ...     )
         >>> [goes_on(line) for line in ("issue comment is left out", "issue comment 7")]
         [True, False]
+        >>> goes_on("issue comment (needs a body)")
+        True
         >>> [goes_on(line) for line in ("issue comment", "issue comment name --web")]
         [False, False]
         """
         following = self.words[self.words.index(command[-1]) + 1 :][:2]
-        return len(following) == 2 and all(word.isalpha() for word in following)
+        return len(following) == 2 and all(
+            word.strip(SENTENCE_PUNCTUATION).isalpha() for word in following
+        )
 
 
 # %% the check

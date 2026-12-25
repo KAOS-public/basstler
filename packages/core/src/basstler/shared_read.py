@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from threading import Lock
 from typing import Any, ClassVar
 
+from basstler.interruption import InterruptibleThreads
+
 
 @dataclass(frozen=True, kw_only=True)
 class SharedRead[Answer](ABC):
@@ -50,4 +52,5 @@ class SharedRead[Answer](ABC):
                 self.answers[self] = executor.submit(self.read)
                 executor.shutdown(wait=False)
             answer = self.answers[self]
-        return answer.result()
+        with InterruptibleThreads():
+            return answer.result()

@@ -55,6 +55,25 @@ def test_what_may_be_no_absolute_path_is_reported_without_a_fix():
     assert fixed.result.code == source_file.read()
 
 
+def test_a_path_not_shown_to_be_absolute_is_reported_without_a_fix():
+    """
+    An argument, a joined path and an attribute may hold a relative path or text, so the
+    string is left as it is.
+    """
+    snippet = MarkedSnippet(path=FileUriSnippet.UNPROVED_PATHS)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert snippet.reported_code(checker=FileUriChecker()) == [
+        'subprocess.run(["git", "clone", f"file://{remote}", "clone"], check=True)',
+        'return f"file://{root / page}"',
+        'return f"file://{self.path}"',
+    ]
+    fixed = SourceFixer(checkers=(FileUriChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
+
+
 def test_other_urls_are_not_reported():
     """
     URLs that are anything but ``file://`` and one unconverted path are left alone.
