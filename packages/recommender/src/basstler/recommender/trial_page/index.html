@@ -47,6 +47,7 @@ h1 { font-size: clamp(32px, 7vw, 46px); font-weight: 800; }
 h2 { font-size: clamp(25px, 5vw, 32px); font-weight: 800; }
 h3 { font-size: 21px; font-weight: 700; line-height: 1.2; }
 a { color: var(--accent); }
+main a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .soft { color: var(--soft); }
 .small { font-size: 14px; }
 .notice { margin: 0 0 20px; font-weight: 700; color: var(--warning); }
@@ -54,8 +55,8 @@ a { color: var(--accent); }
 /* %% controls */
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
-  min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--edge); border-radius: 10px;
-  background: var(--field); font-weight: 500; cursor: pointer; touch-action: manipulation;
+  min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--edge); border-radius: 10px;
+  background: var(--field); font-weight: 500; line-height: 1.25; cursor: pointer; touch-action: manipulation;
 }
 button:hover { border-color: var(--accent); }
 button[aria-pressed="true"], button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
@@ -73,7 +74,7 @@ label { display: block; font-weight: 500; margin-bottom: 4px; }
 .tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .form { display: grid; gap: 14px; margin-top: 18px; }
-.with-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.text-state { margin: 2px 0 0; min-height: 21px; }
 .title-line { margin: 0 0 6px; font-weight: 500; }
 
 /* %% recommendations */
@@ -85,15 +86,17 @@ label { display: block; font-weight: 500; margin-bottom: 4px; }
 .facts { margin: 0 0 8px; color: var(--soft); font-weight: 500; }
 .facts b { color: var(--accent); }
 .reason { margin: 12px 0 0; }
+.reason a { display: flex; width: fit-content; }
 .basis { display: inline-block; padding: 0 8px; border: 1.5px solid var(--edge); border-radius: 6px; font-size: 13px; line-height: 20px; color: var(--soft); }
 .basis[data-sure="high"] { background: var(--tint); border-color: var(--tint); color: var(--ink); font-weight: 700; }
 .basis[data-sure="none"] { border-style: dashed; }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.saved { margin-top: 12px; padding: 10px 14px 14px; border-radius: 10px; background: var(--tint); }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.reason a + .basis { margin-bottom: 2px; }
+.saved { margin-top: 12px; padding: 6px 14px; border-radius: 10px; background: var(--tint); }
 .saved-line { display: flex; align-items: center; column-gap: 8px; }
 .saved-line > :first-child { flex: 1; font-weight: 700; }
-.saved-line button { flex: none; }
-.follow-up { display: grid; gap: 14px; }
+.saved-line button { flex: none; padding-inline: 8px; }
+.follow-up { display: grid; gap: 12px; padding-block: 4px 8px; }
 details { margin-top: 10px; }
 summary { min-height: 44px; padding-block: 10px; color: var(--accent); font-weight: 500; cursor: pointer; }
 details h3 { font-size: 17px; margin: 18px 0 8px; }
@@ -110,7 +113,7 @@ details h3 { font-size: 17px; margin: 18px 0 8px; }
 .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-top: 8px; }
 .command code { padding: 11px 12px; border-radius: 10px; background: var(--tint); font: 14px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
 .start { margin: 0; white-space: pre-wrap; }
-.start + .start, .command + .start { margin-top: 10px; }
+.start + .start, .command + .start { margin-top: 4px; }
 
 /* %% entries, comparisons and preferences */
 .entries { list-style: none; margin: 14px 0 0; padding: 0; }
@@ -127,6 +130,9 @@ details h3 { font-size: 17px; margin: 18px 0 8px; }
 .neither { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .pair-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 6px; }
 .two { display: grid; gap: 14px; }
+#new-list {
+  position: fixed; top: 8px; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
+}
 #unsaved {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
   padding: 10px max(16px, calc((100% - 760px) / 2)); background: var(--night); color: #fff; border-top: 3px solid #e8452c;
@@ -149,11 +155,16 @@ footer p { margin: 0; }
   <p id="note"></p>
   <a href="#need" id="to-need">I just needed something</a>
 </header>
+<button class="main" id="new-list" hidden>A new list is ready. Show it</button>
 <main>
   <section class="band" aria-label="The list">
     <p class="notice" id="notice" role="status" hidden></p>
     <p id="list-empty">Loading the list.</p>
     <ol id="recommendations"></ol>
+    <details id="earlier" hidden>
+      <summary id="earlier-title"></summary>
+      <ul class="entries" id="earlier-entries"></ul>
+    </details>
   </section>
 
   <section class="band tint" id="need" aria-labelledby="need-title">
@@ -175,7 +186,7 @@ footer p { margin: 0; }
       <div id="need-cost"></div>
       <label class="tick"><input type="checkbox" id="need-has-solution">I already have a solution in mind</label>
       <div id="need-solution-part" hidden>
-        <label for="need-solution">What would you call it? (optional)</label>
+        <label for="need-solution">A short name for your solution (optional)</label>
         <input id="need-solution" autocomplete="off">
       </div>
       <p class="failed" id="need-hint" role="status" hidden>Write what went wrong first.</p>
@@ -185,10 +196,12 @@ footer p { margin: 0; }
       <h3>Today</h3>
       <ul class="entries" id="need-entries"></ul>
     </div>
+    <div class="saved-line" id="need-undo-line" role="status" hidden><span id="need-undo-text"></span><button class="plain" id="need-undo">Bring it back</button></div>
   </section>
 
   <section class="band" id="comparisons" aria-labelledby="comparisons-title">
     <h2 id="comparisons-title">One minute of comparisons</h2>
+    <p class="soft">Your answers show whether the list is in the right order.</p>
     <p id="pair-empty">Loading the comparisons.</p>
     <div id="pair" hidden>
       <h3 id="pair-question"></h3>
@@ -227,7 +240,7 @@ footer p { margin: 0; }
           </select>
         </div>
         <div>
-          <label for="preference-until">Until</label>
+          <label for="preference-until">Stop using this after</label>
           <input type="date" id="preference-until">
         </div>
       </div>
@@ -244,9 +257,9 @@ footer p { margin: 0; }
   </section>
 </main>
 <footer class="band">
-  <p class="soft">Some entries come from a comparison rule, to test the list. After you have judged them, this page tells you which ones.</p>
+  <p class="soft">Some entries come from the older rule, to compare the two. When the trial ends, your board lists which ones.</p>
 </footer>
-<div id="unsaved" role="status" hidden><span id="unsaved-text"></span><button id="unsaved-retry">Try again</button></div>
+<div id="unsaved" role="status" hidden><span id="unsaved-text"></span><button id="unsaved-retry">Try again</button><button id="unsaved-discard">Discard</button></div>
 
 <script>
 {
@@ -257,6 +270,8 @@ const LONGEST_SILENCE_MILLISECONDS = 10_000;
 const LONGEST_WAIT_FOR_KEPT_TEXT_MILLISECONDS = 3_000;
 const STALE_AFTER_HOURS = 36;
 const DOUBLE_TAP_MILLISECONDS = 400;
+const TYPING_PAUSE_MILLISECONDS = 800;
+const TYPING_ELSEWHERE_MILLISECONDS = 3_000;
 const PREFERENCE_DAYS = 28;
 const UNSENT_KEY = "what-next-unsent";
 
@@ -265,6 +280,7 @@ const COSTS = [["minutes", "Minutes"], ["hours", "Hours"], ["day_or_more", "A da
 const WOULD_HAVE_HELPED = "would_have_helped";
 const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELPED, "It would have helped"]];
 const STRENGTHS_OF_USE = [...STRENGTHS, ["was_there", "I used it because it was there"]];
+const COST_QUESTION = "How much time did you lose without it? (optional)";
 const DIRECTIONS = [["more", "More of this"], ["less", "Less of this"]];
 const POSTPONEMENTS = [["tomorrow", "Until tomorrow"], ["next_week", "Next week"], ["after", "When something is done"], ["never", "Never"]];
 const CORRECTIONS = [["higher", "Should be higher"], ["lower", "Should be lower"], ["not_here", "Should not be here"]];
@@ -272,16 +288,16 @@ const HELPED = [["work", "Your daily work"], ["phd", "Your PhD"], ["research", "
 const HELP_LEVELS = { lot: { steps: 3, words: "a lot" }, some: { steps: 2, words: "some" }, little: { steps: 1, words: "little" } };
 const BASES = {
   measured: { sure: "high", words: "measured" },
-  repeated: { sure: "high", words: "happened several times" },
-  once: { sure: "some", words: "happened once" },
-  opinion: { sure: "some", words: "an opinion" },
+  repeated: { sure: "high", words: "seen several times" },
+  once: { sure: "some", words: "seen once" },
+  opinion: { sure: "some", words: "somebody's opinion" },
 };
 const UNKNOWN_BASIS = { sure: "none", words: "not known how sure" };
 const ACTIONS = [
-  { action: "needed", button: "I needed this", savedWords: "Saved: you needed this" },
+  { action: "needed", button: "I needed this today", savedWords: "Saved: you needed it" },
   { action: "not_now", button: "Not now", savedWords: "Saved: not now" },
-  { action: "wrong_rank", button: "Wrong rank", savedWords: "Saved: wrong rank" },
-  { action: "done", button: "Done", savedWords: "Saved: done" },
+  { action: "wrong_rank", button: "Wrong place in the list", savedWords: "Saved: wrong place" },
+  { action: "done", button: "I did it", savedWords: "Saved: you did it" },
 ];
 
 // %% small helpers
@@ -354,7 +370,29 @@ function merged(base, change) {
   return result;
 }
 
+// %% second taps
+
+/** Ignores taps for a moment after something moved under the finger. */
+class TapGuard {
+  constructor() {
+    this.ignoredUntil = 0;
+    document.addEventListener("click", (event) => {
+      if (performance.now() >= this.ignoredUntil) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  }
+
+  ignoreSecondTap() {
+    this.ignoredUntil = performance.now() + DOUBLE_TAP_MILLISECONDS;
+  }
+}
+
+const tapGuard = new TapGuard();
+
 // %% saved data
+
+const changeTimeOf = (document) => textOf(document?.changedAt ?? document?.at);
 
 /** The database's documents, with the page's own unsaved changes laid over them. */
 class SavedData {
@@ -362,6 +400,8 @@ class SavedData {
     this.onChange = onChange;
     this.rows = Object.fromEntries(COLLECTIONS.map((name) => [name, new Map()]));
     this.answered = new Set();
+    this.confirmed = new Set();
+    this.confirmationWaiters = [];
     this.changes = new Map();
     this.isMissing = false;
     this.isBroken = false;
@@ -391,6 +431,7 @@ class SavedData {
   follow(database, name) {
     const fail = () => {
       this.isBroken = true;
+      this.releaseConfirmationWaiters();
       this.onChange();
     };
     try {
@@ -398,7 +439,7 @@ class SavedData {
         this.rows[name] = new Map(snapshot.docs.map((document) => [document.id, document.data() ?? {}]));
         const isConfirmed = !snapshot.metadata?.fromCache;
         if (isConfirmed || snapshot.docs.length) this.answered.add(name);
-        if (isConfirmed) this.forgetSatisfiedChanges(name);
+        if (isConfirmed) this.confirm(name);
         this.onChange();
       }, fail);
     } catch {
@@ -408,6 +449,27 @@ class SavedData {
 
   isWaitingFor(...names) {
     return !this.isMissing && !this.isBroken && names.some((name) => !this.answered.has(name));
+  }
+
+  /** Take a collection's documents as the database's own answer, not a copy of an earlier visit. */
+  confirm(name) {
+    this.confirmed.add(name);
+    this.forgetSatisfiedChanges(name);
+    this.releaseConfirmationWaiters();
+  }
+
+  hasConfirmed(...names) {
+    return names.every((name) => this.confirmed.has(name));
+  }
+
+  releaseConfirmationWaiters() {
+    for (const release of this.confirmationWaiters.splice(0)) release();
+  }
+
+  async waitForConfirmation(name) {
+    while (!this.isBroken && !this.confirmed.has(name)) {
+      await new Promise((release) => this.confirmationWaiters.push(release));
+    }
   }
 
   /** Every document of a collection as the reader last left it, by id. */
@@ -423,18 +485,27 @@ class SavedData {
   static apply(documents, id, operation) {
     if (!operation) return;
     if (operation.kind === "delete") documents.delete(id);
-    else if (operation.kind === "set") documents.set(id, operation.body);
+    else if (operation.kind !== "update") documents.set(id, operation.body);
     else documents.set(id, merged(documents.get(id) ?? {}, operation.body));
   }
 
   static combined(earlier, later) {
     if (!earlier || !later) return earlier ?? later;
+    // A document whose deletion has not arrived is still there and has to be replaced.
+    if (earlier.kind === "delete" && later.kind === "create") return { ...later, kind: "set" };
     if (later.kind !== "update") return later;
-    return { kind: earlier.kind, body: merged(earlier.body ?? {}, later.body) };
+    return { kind: earlier.kind, body: merged(earlier.body ?? {}, later.body), madeAt: later.madeAt };
   }
 
-  /** Save a change; changes to one document go out one after the other. */
-  write(collection, id, operation) {
+  /**
+   * Save a change; changes to one document go out one after the other. To "create" gives way
+   * to a document stored meanwhile, to "set" replaces it.
+   */
+  write(collection, id, { kind, body }) {
+    // What the reader changes on purpose is newer than what is shown, whatever another device's clock said.
+    const madeAt = [new Date().toISOString(), changeTimeOf(this.rows[collection].get(id))].sort().at(-1);
+    const operation = { kind, body, madeAt };
+    if (body && collection !== "pair_answers") operation.body = { ...body, changedAt: operation.madeAt };
     const path = `${collection}/${id}`;
     const change = this.changes.get(path) ?? { collection, id, current: null, next: null };
     change.next = SavedData.combined(change.next, operation);
@@ -444,7 +515,7 @@ class SavedData {
   }
 
   async send(path, change) {
-    Object.assign(change, { isSending: true, isSlow: false, failure: "" });
+    Object.assign(change, { isSending: true, isSlow: false, isHopeless: false, failure: "" });
     const slow = setTimeout(() => {
       change.isSlow = true;
       this.onChange();
@@ -454,9 +525,10 @@ class SavedData {
       change.current = change.next;
       change.next = null;
       try {
-        await this.deliver(path, change.current);
-        SavedData.apply(this.rows[change.collection], change.id, change.current);
+        const operation = await this.deliver(path, change);
+        SavedData.apply(this.rows[change.collection], change.id, operation);
       } catch (error) {
+        change.isHopeless = error?.code === "invalid_argument";
         change.failure = SavedData.reasonOf(error);
         change.next = SavedData.combined(change.current, change.next);
       }
@@ -464,21 +536,45 @@ class SavedData {
     }
     clearTimeout(slow);
     change.isSending = false;
-    const isWithdrawnBeforeSaving = change.next?.kind === "set" && change.next.body.undone;
+    const isWithdrawnBeforeSaving = change.next?.kind === "create" && change.next.body.undone;
     if (!change.failure || isWithdrawnBeforeSaving) this.changes.delete(path);
     this.onChange();
   }
 
-  async deliver(path, operation) {
+  /** Send a change as far as nothing newer is stored, and tell what was sent. */
+  async deliver(path, change) {
     const database = await this.connection;
     if (!database) throw new Error("there is no database");
+    await this.waitForConfirmation(change.collection);
+    const operation = SavedData.reconciled(change.collection, change.current, this.rows[change.collection].get(change.id));
+    if (!operation) return null;
     const document = database.doc(path);
     if (operation.kind === "delete") await document.delete();
     else await document[operation.kind](operation.body);
+    return operation;
+  }
+
+  /** The part of a change that a stored document leaves to be made; nothing when it stands. */
+  static reconciled(collection, operation, stored) {
+    const { kind, body, madeAt } = operation;
+    if (!stored) return kind === "create" ? { kind: "set", body } : operation;
+    if (kind === "set") return operation;
+    if (kind === "create" && collection === "pair_answers") return null;
+    if (changeTimeOf(stored) > madeAt) return SavedData.missingDetail(body, stored);
+    if (kind === "create") return { kind: stored.undone ? "set" : "update", body };
+    return operation;
+  }
+
+  /** What an older change can still add to the detail of a newer document. */
+  static missingDetail(body, stored) {
+    if (stored.undone || !body?.detail) return null;
+    const detail = merged(body.detail, fieldsOf(stored.detail));
+    return SavedData.hasSameContent(detail, stored.detail) ? null : { kind: "update", body: { detail } };
   }
 
   static reasonOf(error) {
     if (error?.code === "quota_exceeded") return "the storage is full";
+    if (error?.code === "invalid_argument") return "the entry was deleted somewhere else, or may not be changed";
     if (error?.code === "resource_exhausted") return "too many changes at once";
     return "the saved data could not be reached";
   }
@@ -496,6 +592,12 @@ class SavedData {
 
   retry() {
     for (const [path, change] of this.changes) if (change.failure) this.send(path, change);
+  }
+
+  /** Drop the changes no further try can save. */
+  discardHopeless() {
+    for (const [path, change] of this.changes) if (change.isHopeless) this.changes.delete(path);
+    this.onChange();
   }
 
   failureOf(collection, id) {
@@ -526,9 +628,10 @@ class SavedData {
   forgetSatisfiedChanges(name) {
     for (const [path, change] of this.changes) {
       if (change.collection !== name || !change.isRestored || change.isSending) continue;
+      const stored = this.rows[name].get(change.id);
       const changed = new Map(this.rows[name]);
-      SavedData.apply(changed, change.id, change.next);
-      if (SavedData.hasSameContent(changed.get(change.id), this.rows[name].get(change.id))) this.changes.delete(path);
+      SavedData.apply(changed, change.id, SavedData.reconciled(name, change.next, stored));
+      if (SavedData.hasSameContent(changed.get(change.id), stored)) this.changes.delete(path);
     }
   }
 
@@ -541,22 +644,36 @@ class SavedData {
 
 // %% unsent text
 
-/** What the reader has typed or picked but not saved, kept across a reload of the page. */
+/**
+ * What the reader has typed or picked but not saved, kept across a reload of the page. Tabs
+ * of one browser share the storage, so each changes only what is its own there.
+ */
 class Unsent {
   constructor() {
     this.values = {};
     this.changes = () => [];
+    this.storedPaths = new Set();
   }
 
-  restore(kept) {
-    this.values = { ...fieldsOf(kept?.values) };
+  /** Take over what the browser kept and what the viewer carried over, the latter first. */
+  restore(carried) {
+    const stored = Unsent.stored();
+    this.values = { ...stored.values, ...fieldsOf(carried?.values) };
+    const changes = new Map([...listOf(stored.changes), ...listOf(carried?.changes)].map((change) => [Unsent.pathOf(change), change]));
+    this.storedPaths = new Set(changes.keys());
+    return [...changes.values()];
+  }
+
+  static pathOf({ collection, id }) {
+    return `${collection}/${id}`;
   }
 
   static stored() {
     try {
-      return fieldsOf(JSON.parse(localStorage.getItem(UNSENT_KEY)));
+      const { values, changes } = fieldsOf(JSON.parse(localStorage.getItem(UNSENT_KEY)));
+      return { values: fieldsOf(values), changes: listOf(changes) };
     } catch {
-      return {};
+      return { values: {}, changes: [] };
     }
   }
 
@@ -564,12 +681,27 @@ class Unsent {
     return { values: this.values, changes: this.changes() };
   }
 
-  store() {
+  /** Change what the browser keeps, leaving alone what other tabs put there. */
+  updateStored(change) {
+    const stored = Unsent.stored();
+    change(stored);
     try {
-      localStorage.setItem(UNSENT_KEY, JSON.stringify(this.state()));
+      localStorage.setItem(UNSENT_KEY, JSON.stringify(stored));
     } catch {
       // The browser keeps nothing for this page: only a reload loses the text.
     }
+  }
+
+  /** Keep this tab's unsaved changes, and forget the ones it has saved. */
+  storeChanges() {
+    const changes = this.changes();
+    if (!changes.length && !this.storedPaths.size) return;
+    const own = new Set(changes.map(Unsent.pathOf));
+    this.updateStored((stored) => {
+      const others = stored.changes.filter((change) => !own.has(Unsent.pathOf(change)) && !this.storedPaths.has(Unsent.pathOf(change)));
+      stored.changes = [...others, ...changes];
+    });
+    this.storedPaths = own;
   }
 
   get(key) {
@@ -578,24 +710,28 @@ class Unsent {
 
   set(key, value) {
     this.values[key] = value;
-    this.store();
+    this.updateStored((stored) => { stored.values[key] = value; });
   }
 
   clear(...keys) {
+    const own = { ...this.values };
     for (const key of keys) delete this.values[key];
-    this.store();
+    this.updateStored((stored) => {
+      for (const key of keys) if (JSON.stringify(stored.values[key]) === JSON.stringify(own[key])) delete stored.values[key];
+    });
   }
 
   /** Keep what is typed into a field, and put back what was typed before. */
   follow(key, field) {
-    field.value = this.get(key) ?? "";
+    if (field.value) this.set(key, field.value);
+    else field.value = this.get(key) ?? "";
     field.addEventListener("input", () => this.set(key, field.value));
   }
 }
 
 const unsent = new Unsent();
 const saved = new SavedData(() => {
-  unsent.store();
+  unsent.storeChanges();
   showEverything();
 });
 unsent.changes = () => saved.unsent();
@@ -621,37 +757,59 @@ class Choices {
   }
 }
 
-/** One line of text with a button that saves it. */
+/** One line of text that saves itself when the reader pauses or leaves it. */
 class SavedText {
+  static all = new Set();
+
   constructor(label, key, onSave) {
     this.key = key;
+    this.onSave = onSave;
     this.stored = "";
+    this.savingState = "";
     this.field = build("input", { id: `answer-${nextFieldNumber++}`, autocomplete: "off" });
-    this.button = build("button", {}, "Save");
+    this.state = build("p", { className: "text-state small soft", attributes: { role: "status" } });
     unsent.follow(key, this.field);
-    this.field.addEventListener("input", () => this.showButton());
-    const submit = (event) => {
-      event.preventDefault();
-      if (this.button.disabled) return;
-      this.stored = this.field.value.trim();
-      unsent.clear(key);
-      onSave(this.stored);
-    };
-    this.element = build("form", { onsubmit: submit },
-      build("label", { htmlFor: this.field.id }, label), build("div", { className: "with-button" }, this.field, this.button));
+    this.field.addEventListener("input", () => {
+      clearTimeout(this.pause);
+      this.pause = setTimeout(() => this.save(), TYPING_PAUSE_MILLISECONDS);
+      this.showState();
+    });
+    this.field.addEventListener("blur", () => this.save());
+    this.element = build("div", {}, build("label", { htmlFor: this.field.id }, label), this.field, this.state);
+    SavedText.all.add(this);
   }
 
-  show(stored) {
-    this.stored = stored;
-    const isBeingEdited = document.activeElement === this.field || unsent.get(this.key) !== undefined;
-    if (!isBeingEdited && this.field.value !== stored) this.field.value = stored;
-    this.showButton();
+  static saveAll() {
+    for (const text of SavedText.all) text.save();
   }
 
-  showButton() {
+  save() {
+    clearTimeout(this.pause);
+    if (!this.isUnsent()) return;
     const text = this.field.value.trim();
-    this.button.disabled = text === this.stored;
-    this.button.textContent = text && text === this.stored ? "Saved" : "Save";
+    if (text !== this.stored) this.onSave(text);
+    unsent.clear(this.key);
+    this.stored = text;
+    this.showState();
+  }
+
+  isUnsent() {
+    return unsent.get(this.key) !== undefined;
+  }
+
+  /** Show the text the document holds, and how far saving that document has come. */
+  show(stored, savingState) {
+    this.savingState = savingState;
+    if (!this.isUnsent()) {
+      this.stored = stored;
+      if (document.activeElement !== this.field && this.field.value !== stored) this.field.value = stored;
+    }
+    this.showState();
+  }
+
+  showState() {
+    const words = this.isUnsent() ? "Not saved yet" : this.stored ? this.savingState : "";
+    if (this.state.textContent !== words) this.state.textContent = words;
   }
 }
 
@@ -659,106 +817,158 @@ class SavedText {
 
 /** What the reader answered with one of an entry's buttons, and its undo. */
 class Answer {
-  constructor(item, { action, button, savedWords }) {
-    this.item = item;
-    this.action = action;
-    this.savedWords = savedWords;
-    this.id = "";
+  constructor(item, day, { action, button, savedWords }) {
+    Object.assign(this, { item, day, action, savedWords, id: "", savingState: "", isNew: false, isUnfolded: false, detail: {}, texts: [] });
     this.button = build("button", { onclick: () => this.give() }, button);
     this.status = build("span", { attributes: { role: "status" } });
+    this.first = build("div", { className: "follow-up" }, ...this.firstQuestion());
+    this.more = build("div", { className: "follow-up" }, ...this.moreQuestions());
+    this.unfold = build("button", { className: "plain", onclick: () => this.toggle() });
     this.element = build("div", { className: "saved", hidden: true },
-      build("div", { className: "saved-line" }, this.status,
-        build("button", { className: "plain", onclick: () => saved.withdraw("feedback", this.id) }, "Undo")),
-      build("div", { className: "follow-up" }, ...this.followUp()));
+      build("div", { className: "saved-line" }, this.status, this.unfold,
+        build("button", { className: "plain", onclick: () => this.undo() }, "Undo")),
+      this.first, this.more);
+    this.isUnfolded = this.texts.some((text) => text.isUnsent());
   }
 
-  /** The parts of the optional question that follows. */
-  followUp() {
+  /** The parts of the optional question shown right after the tap. */
+  firstQuestion() {
     return [];
   }
 
-  /** Show in the optional question what was already answered. */
+  /** The parts that wait behind "Add more". */
+  moreQuestions() {
+    return [];
+  }
+
+  /** Show in the optional questions what was already answered. */
   showDetail() {}
 
   keep(detail) {
-    saved.write("feedback", this.id, { kind: "update", body: { detail } });
+    if (this.id) saved.write("feedback", this.id, { kind: "update", body: { detail } });
   }
 
   /** A line of text saved into the detail under its name. */
   savedText(label, name) {
-    return new SavedText(label, `${this.item}/${this.action}/${name}`, (text) => this.keep({ [name]: text }));
+    const text = new SavedText(label, `${this.day}/${this.item}/${this.action}/${name}`, (value) => this.keep({ [name]: value }));
+    this.texts.push(text);
+    return text;
+  }
+
+  /** Choices saved into the detail under their name; picking the picked one takes it back. */
+  choices(label, name, options, effectsOf = () => ({})) {
+    return new Choices(label, options, (value) => {
+      const picked = this.detail[name] === value ? null : value;
+      this.keep({ [name]: picked, ...effectsOf(picked) });
+    });
   }
 
   give() {
     if (this.id) return;
-    saved.write("feedback", newId(), {
-      kind: "set", body: { item: this.item, day: listDay(), action: this.action, detail: {}, at: new Date().toISOString() },
+    this.isNew = true;
+    // One answer is one document on every device, so its id is made of what it answers.
+    saved.write("feedback", `${this.day}:${this.item}:${this.action}`, {
+      kind: "create", body: { item: this.item, day: this.day, action: this.action, detail: {}, at: new Date().toISOString() },
     });
+  }
+
+  undo() {
+    tapGuard.ignoreSecondTap();
+    for (const text of this.texts) text.save();
+    Object.assign(this, { isNew: false, isUnfolded: false });
+    saved.withdraw("feedback", this.id);
+  }
+
+  hidesSomething() {
+    return this.more.childElementCount ? !this.isUnfolded : !(this.isNew || this.isUnfolded);
+  }
+
+  toggle() {
+    this.isUnfolded = this.hidesSomething();
+    this.isNew = false;
+    this.showFold();
+  }
+
+  showFold() {
+    this.first.hidden = !this.first.childElementCount || !(this.isNew || this.isUnfolded);
+    this.more.hidden = !this.more.childElementCount || !this.isUnfolded;
+    this.unfold.hidden = !this.first.childElementCount;
+    this.unfold.setAttribute("aria-expanded", String(!this.hidesSomething()));
+    this.unfold.textContent = this.hidesSomething() ? "Add more" : "Less";
   }
 
   show(feedback) {
     const [id, body] = feedback.filter(([, entry]) => entry.action === this.action).sort(byTime).at(-1) ?? ["", {}];
     this.id = id;
+    this.detail = fieldsOf(body.detail);
     this.element.hidden = !id;
     this.button.setAttribute("aria-pressed", String(Boolean(id)));
     if (!id) return;
     const failure = saved.failureOf("feedback", id);
-    const words = saved.isSaving("feedback", id) ? "Saving" : this.savedWords;
-    showText(this.status, failure ? `Not saved: ${failure}` : words);
+    const isSaving = saved.isSaving("feedback", id);
+    this.savingState = failure ? "Not saved" : isSaving ? "Saving" : "Saved";
+    showText(this.status, failure ? `Not saved: ${failure}` : isSaving ? "Saving" : this.savedWords);
     this.status.className = failure ? "failed" : "";
-    this.showDetail(fieldsOf(body.detail));
+    this.showFold();
+    this.showDetail(this.detail);
   }
 }
 
 /** The entry was needed: how much, for what, and what lacking it cost. */
 class NeededAnswer extends Answer {
-  followUp() {
-    this.strength = new Choices("How much did you need it? (optional)", STRENGTHS_OF_USE, (strength) => {
-      this.keep(strength === WOULD_HAVE_HELPED ? { strength } : { strength, instead: null });
-    });
+  firstQuestion() {
+    this.strength = this.choices("How much did you need it? (optional)", "strength", STRENGTHS_OF_USE,
+      (strength) => (strength === WOULD_HAVE_HELPED ? {} : { instead: null }));
     this.instead = this.savedText("What did you do instead? (optional)", "instead");
+    return [this.strength.element, this.instead.element];
+  }
+
+  moreQuestions() {
     this.doing = this.savedText("What were you doing? (optional)", "doing");
-    this.cost = new Choices("What did it cost you? (optional)", COSTS, (cost) => this.keep({ cost }));
-    return [this.strength.element, this.instead.element, this.doing.element, this.cost.element];
+    this.cost = this.choices(COST_QUESTION, "cost", COSTS);
+    return [this.doing.element, this.cost.element];
   }
 
   showDetail({ strength, instead, doing, cost }) {
     this.strength.show(strength);
-    this.instead.show(textOf(instead));
+    this.instead.show(textOf(instead), this.savingState);
     this.instead.element.hidden = strength !== WOULD_HAVE_HELPED;
-    this.doing.show(textOf(doing));
+    this.doing.show(textOf(doing), this.savingState);
     this.cost.show(cost);
   }
 }
 
 /** The entry is put off: until when. */
 class NotNowAnswer extends Answer {
-  followUp() {
-    this.until = new Choices("Until when? (optional)", POSTPONEMENTS, (until) => {
-      this.keep(until === "after" ? { until, untilDay: null } : { until, untilDay: returnDay(until), after: null });
-    });
-    this.after = this.savedText("What has to be done first?", "after");
+  firstQuestion() {
+    this.until = this.choices("Until when? (optional)", "until", POSTPONEMENTS,
+      (until) => (until === "after" ? { untilDay: null } : { untilDay: returnDay(until), after: null }));
+    this.after = this.savedText("What has to be done first? (optional)", "after");
     return [this.until.element, this.after.element];
   }
 
   showDetail({ until, after }) {
     this.until.show(until);
-    this.after.show(textOf(after));
+    this.after.show(textOf(after), this.savingState);
     this.after.element.hidden = until !== "after";
   }
 }
 
 /** The entry stands at the wrong place: where it belongs. */
 class WrongRankAnswer extends Answer {
-  followUp() {
-    this.should = new Choices("Where should it be? (optional)", CORRECTIONS, (should) => this.keep({ should }));
+  firstQuestion() {
+    this.should = this.choices("Where should it be? (optional)", "should", CORRECTIONS);
+    return [this.should.element];
+  }
+
+  moreQuestions() {
     this.note = this.savedText("Note (optional)", "note");
-    return [this.should.element, this.note.element];
+    return [this.note.element];
   }
 
   showDetail({ should, note }) {
     this.should.show(should);
-    this.note.show(textOf(note));
+    this.note.show(textOf(note), this.savingState);
   }
 }
 
@@ -768,9 +978,9 @@ const ANSWER_CLASSES = { needed: NeededAnswer, not_now: NotNowAnswer, wrong_rank
 
 /** One entry of the list. */
 class Recommendation {
-  constructor(item) {
+  constructor(item, day) {
     this.shownContent = "";
-    this.answers = ACTIONS.map((action) => new ANSWER_CLASSES[action.action](item, action));
+    this.answers = ACTIONS.map((action) => new ANSWER_CLASSES[action.action](item, day, action));
     this.facts = build("p", { className: "facts" });
     this.title = build("h2");
     this.firstReason = build("div");
@@ -808,8 +1018,8 @@ class Recommendation {
 
   static reason(tag, { text, url, basis }) {
     const { sure, words } = Object.hasOwn(BASES, textOf(basis)) ? BASES[basis] : UNKNOWN_BASIS;
-    return build(tag, { className: "reason" }, textOf(text), " ", linkTo(url, "See the evidence"), " ",
-      build("span", { className: "basis", attributes: { "data-sure": sure } }, words));
+    return build(tag, { className: "reason" }, textOf(text), " ",
+      build("span", { className: "basis", attributes: { "data-sure": sure } }, words), linkTo(url, "See the evidence"));
   }
 
   static helps(levels) {
@@ -853,27 +1063,73 @@ class Recommendation {
 
 const recommendations = new Map();
 const today = () => saved.documents("today").get("list");
-const listDay = () => textOf(today()?.day);
+const listDay = () => textOf(shownList?.list.day);
+let shownList = null;
+let isListConfirmed = false;
+let hasReaderActed = false;
+
+/** The newest day's list with its entries in order, or nothing while there is none. */
+function newestList() {
+  const list = today();
+  if (!list) return null;
+  const entries = [...saved.documents("recommendations")].filter(([, entry]) => textOf(entry.day) === textOf(list.day))
+    .sort(([, first], [, second]) => Number(first.order) - Number(second.order));
+  return entries.length || saved.hasConfirmed("recommendations") ? { list, entries } : null;
+}
+
+const orderOf = ({ list, entries }) => JSON.stringify([textOf(list.day), ...entries.map(([item]) => item)]);
+
+/** Whether a list may take the place of the shown one without moving anything under the reader. */
+function mayReplace(newest) {
+  if (!shownList?.entries.length || orderOf(newest) === orderOf(shownList)) return true;
+  return !isListConfirmed && !hasReaderActed;
+}
+
+function placeList(newest) {
+  const isOtherOrder = !shownList || orderOf(newest) !== orderOf(shownList);
+  const isOtherDay = textOf(newest.list.day) !== listDay();
+  if (isOtherOrder) SavedText.saveAll();
+  shownList = newest;
+  if (!isOtherOrder) return;
+  if (isOtherDay) recommendations.clear();
+  for (const [index, [item]] of newest.entries.entries()) {
+    if (!recommendations.has(item)) recommendations.set(item, newRecommendation(item, index));
+  }
+  byId("recommendations").replaceChildren(...newest.entries.map(([item]) => recommendations.get(item).element));
+  tapGuard.ignoreSecondTap();
+}
+
+function replaceList() {
+  placeList(newestList());
+  showEverything();
+  scrollTo(0, 0);
+}
 
 function ageWords(hours) {
   return hours < 72 ? `${Math.floor(hours)} hours old` : `${Math.floor(hours / 24)} days old`;
 }
 
 function showHeader() {
-  const list = today();
+  const list = shownList?.list;
   const made = new Date(textOf(list?.madeAt));
   const isDated = !Number.isNaN(made.getTime());
   const day = readableDay(list?.day, { weekday: "long", day: "numeric", month: "long" });
   showText(byId("made"), [day, isDated ? `made at ${readableTime(made)}` : ""].filter(Boolean).join(", "));
-  const hidden = listOf(list?.hidden).filter(({ count }) => Number(count) > 0);
-  const hiddenCount = hidden.reduce((sum, { count }) => sum + Number(count), 0);
-  const reasons = hidden.map(({ reason, count }) => `${count} ${textOf(reason)}`).join(", ");
-  const shown = textOf(list?.shown) && textOf(list?.total) ? `${list.shown} of ${list.total} shown.` : "";
-  showText(byId("counts"), [shown, hiddenCount ? `${hiddenCount} hidden: ${reasons}.` : ""].filter(Boolean).join(" "));
+  showText(byId("counts"), list ? countWords(list) : "");
   showText(byId("note"), textOf(list?.note));
   const hours = (Date.now() - made.getTime()) / 3_600_000;
   const stale = isDated && hours > STALE_AFTER_HOURS ? `This list is ${ageWords(hours)}. Some of it may no longer be true.` : "";
   showText(byId("notice"), [stale, connectionProblem()].filter(Boolean).join(" "));
+}
+
+/** Where every entry of the total is: shown, further down or hidden, and why. */
+function countWords({ shown, total, hidden: hiddenGroups }) {
+  const hidden = listOf(hiddenGroups).filter(({ count }) => Number(count) > 0);
+  const hiddenCount = hidden.reduce((sum, { count }) => sum + Number(count), 0);
+  const furtherDown = Number(textOf(total)) - Number(textOf(shown)) - hiddenCount;
+  const reasons = hidden.map(({ reason, count }) => `${count} ${textOf(reason)}`).join(", ");
+  const parts = [textOf(shown) && `${shown} shown`, furtherDown > 0 && `${furtherDown} further down`, hiddenCount && `${hiddenCount} hidden: ${reasons}`].filter(Boolean);
+  return parts.length ? `${parts.join(", ")}.` : "";
 }
 
 function connectionProblem() {
@@ -884,35 +1140,47 @@ function connectionProblem() {
 }
 
 function showList() {
-  const day = listDay();
-  const entries = [...saved.documents("recommendations")].filter(([, entry]) => day && textOf(entry.day) === day)
-    .sort(([, first], [, second]) => Number(first.order) - Number(second.order));
+  const newest = newestList();
+  if (newest && mayReplace(newest)) placeList(newest);
+  isListConfirmed = saved.hasConfirmed("today", "recommendations");
+  byId("new-list").hidden = !newest?.entries.length || orderOf(newest) === orderOf(shownList);
+  const entries = shownList?.entries ?? [];
   showText(byId("list-empty"), entries.length ? "" : emptyListWords());
-  const feedback = [...saved.documents("feedback")].filter(([, answer]) => answer.day === day && !answer.undone);
+  const feedback = [...saved.documents("feedback")].filter(([, answer]) => answer.day === listDay() && !answer.undone);
   for (const [index, [item, entry]] of entries.entries()) {
-    if (!recommendations.has(item)) recommendations.set(item, newRecommendation(item, index));
     recommendations.get(item).show(entry, index + 1, feedback.filter(([, answer]) => answer.item === item));
   }
-  placeRecommendations(entries.map(([item]) => recommendations.get(item).element));
 }
 
-/** Put the entries in their order, unless that would take the focus from a field being typed in. */
-function placeRecommendations(elements) {
-  const holder = byId("recommendations");
-  const isInPlace = elements.length === holder.children.length && elements.every((element, index) => holder.children[index] === element);
-  const isTyping = holder.contains(document.activeElement) && document.activeElement.matches("input");
-  if (!isInPlace && !isTyping) holder.replaceChildren(...elements);
+/** Show the answers to the list before the shown one, each with its undo. */
+function showEarlierAnswers() {
+  const answers = [...saved.documents("feedback")].filter(([, answer]) => !answer.undone && textOf(answer.day) < listDay());
+  const day = answers.map(([, answer]) => textOf(answer.day)).sort().at(-1);
+  const latest = answers.filter(([, answer]) => textOf(answer.day) === day).sort(byTime);
+  const entries = saved.documents("recommendations");
+  byId("earlier").hidden = !latest.length;
+  byId("earlier-title").textContent = `Your answers on ${readableDay(day, { day: "numeric", month: "long" })} (${latest.length})`;
+  showEntries(byId("earlier-entries"), latest, "feedback", (id, answer) => ({
+    text: textOf(entries.get(answer.item)?.title) || "An entry that is gone",
+    facts: [ACTIONS.find(({ action }) => action === answer.action)?.button, ...detailFacts(fieldsOf(answer.detail))],
+    buttons: [["Undo", () => saved.withdraw("feedback", id)]],
+  }));
+}
+
+function detailFacts({ strength, instead, doing, cost, until, after, should, note }) {
+  return [wordsOf(STRENGTHS_OF_USE, strength), textOf(instead), textOf(doing), wordsOf(COSTS, cost).toLowerCase(),
+    wordsOf(POSTPONEMENTS, until), textOf(after), wordsOf(CORRECTIONS, should), textOf(note)];
 }
 
 function newRecommendation(item, index) {
-  const recommendation = new Recommendation(item);
+  const recommendation = new Recommendation(item, listDay());
   recommendation.fold.open = index === 0 && matchMedia("(min-width: 900px)").matches;
   return recommendation;
 }
 
 function emptyListWords() {
   if (saved.isWaitingFor("today", "recommendations")) return "Loading the list.";
-  if (today()) return "The list for this day has no entries.";
+  if (shownList) return "The list for this day has no entries.";
   if (saved.isMissing || saved.isBroken) return "";
   return "There is no list yet. When one is made, it shows here. You can already use the parts below.";
 }
@@ -932,7 +1200,7 @@ function needChoices(label, key, options) {
 }
 
 const needStrength = needChoices("How much did you need it? (optional)", "need-strength", STRENGTHS);
-const needCost = needChoices("What did it cost you? (optional)", "need-cost", COSTS);
+const needCost = needChoices(COST_QUESTION, "need-cost", COSTS);
 
 function showNeedForm() {
   needStrength.show(unsent.get("need-strength"));
@@ -942,15 +1210,19 @@ function showNeedForm() {
   byId("need-solution-part").hidden = !unsent.get("need-has-solution");
 }
 
+function keepOrClear(key, value) {
+  if (value) unsent.set(key, value);
+  else unsent.clear(key);
+}
+
 function fillNeedForm(need) {
   for (const [key, field] of NEED_FIELDS) {
     field.value = textOf(need[key.slice("need-".length)]);
-    if (field.value) unsent.set(key, field.value);
-    else unsent.clear(key);
+    keepOrClear(key, field.value);
   }
-  unsent.set("need-strength", textOf(need.strength));
-  unsent.set("need-cost", textOf(need.cost));
-  unsent.set("need-has-solution", Boolean(need.hasSolution));
+  keepOrClear("need-strength", textOf(need.strength));
+  keepOrClear("need-cost", textOf(need.cost));
+  keepOrClear("need-has-solution", Boolean(need.hasSolution));
   showNeedForm();
 }
 
@@ -968,13 +1240,16 @@ function saveNeed(event) {
   if (strength === WOULD_HAVE_HELPED && instead) body.instead = instead;
   if (hasSolution && solution) body.solution = solution;
   fillNeedForm({});
-  saved.write("needs", newId(), { kind: "set", body });
+  tapGuard.ignoreSecondTap();
+  saved.write("needs", newId(), { kind: "create", body });
 }
 
-/** Take an entry back, returning its text to the form unless something else is being written. */
+/** Take an entry back, returning its text to the form or, when that is in use, to an undo. */
 function undoNeed(id, need) {
   saved.withdraw("needs", id);
-  if (!byId("need-problem").value.trim()) fillNeedForm(need);
+  const isFormInUse = NEED_FIELDS.some(([, field]) => field.value.trim());
+  if (isFormInUse) removedNeeds.add(id, need, `Taken back: ${textOf(need.problem)}`);
+  else fillNeedForm(need);
 }
 
 function needFacts(need) {
@@ -987,6 +1262,7 @@ function showNeeds() {
   const day = localDay(new Date());
   const needs = [...saved.documents("needs")].filter(([, need]) => !need.undone && localDay(new Date(need.at)) === day).sort(byTime).reverse();
   byId("need-today").hidden = !needs.length;
+  removedNeeds.show();
   showEntries(byId("need-entries"), needs, "needs", (id, need) => ({
     text: textOf(need.problem), facts: needFacts(need), buttons: [["Undo", () => undoNeed(id, need)]],
   }));
@@ -1004,12 +1280,48 @@ function showEntries(holder, entries, collection, describe) {
   shownRows.set(holder, description);
   holder.replaceChildren(...rows.map(([id, entry, failure]) => {
     const { text, facts, buttons } = describe(id, entry);
-    const actions = buttons.map(([words, act]) => build("button", { className: "plain", onclick: act, attributes: { "aria-label": `${words}: ${text}` } }, words));
+    const actions = buttons.map(([words, act]) => build("button", { className: "plain", onclick: () => { tapGuard.ignoreSecondTap(); act(); }, attributes: { "aria-label": `${words}: ${text}` } }, words));
     return build("li", {}, build("div", { className: "saved-line" }, build("span", {}, text), ...actions),
       build("p", { className: "small soft" }, facts.filter(Boolean).join(" · ")),
       failure ? build("p", { className: "small failed" }, `Not saved: ${failure}`) : "");
   }));
 }
+
+/** The entries taken away today, brought back one by one, the last one first. */
+class RemovedEntries {
+  constructor(collection, prefix) {
+    this.collection = collection;
+    this.key = `${prefix}-removed`;
+    this.line = byId(`${prefix}-undo-line`);
+    this.text = byId(`${prefix}-undo-text`);
+    byId(`${prefix}-undo`).addEventListener("click", () => this.bringBackLast());
+  }
+
+  ofToday() {
+    return listOf(unsent.get(this.key)).filter(({ day }) => day === localDay(new Date()));
+  }
+
+  add(id, body, words) {
+    unsent.set(this.key, [...this.ofToday(), { id, body, words, day: localDay(new Date()) }]);
+    this.show();
+  }
+
+  bringBackLast() {
+    tapGuard.ignoreSecondTap();
+    const { id, body } = this.ofToday().at(-1);
+    keepOrClear(this.key, this.ofToday().slice(0, -1));
+    saved.write(this.collection, id, { kind: "set", body });
+  }
+
+  show() {
+    const last = this.ofToday().at(-1);
+    this.line.hidden = !last;
+    this.text.textContent = last?.words ?? "";
+  }
+}
+
+const removedNeeds = new RemovedEntries("needs", "need");
+const removedPreferences = new RemovedEntries("preferences", "preference");
 
 // %% comparisons
 
@@ -1019,6 +1331,15 @@ class ReadingClock {
     this.total = 0;
     this.runningSince = null;
     this.isInView = false;
+    this.elsewhereUntil = 0;
+  }
+
+  /** Stand still for a while: the reader is typing somewhere else. */
+  waitForTyping() {
+    this.elsewhereUntil = performance.now() + TYPING_ELSEWHERE_MILLISECONDS;
+    this.update();
+    clearTimeout(this.typing);
+    this.typing = setTimeout(() => this.update(), TYPING_ELSEWHERE_MILLISECONDS);
   }
 
   restart() {
@@ -1028,7 +1349,7 @@ class ReadingClock {
   }
 
   update() {
-    const isRunning = this.isInView && !document.hidden;
+    const isRunning = this.isInView && !document.hidden && performance.now() >= this.elsewhereUntil;
     if (isRunning && this.runningSince === null) this.runningSince = performance.now();
     if (isRunning || this.runningSince === null) return;
     this.total += performance.now() - this.runningSince;
@@ -1053,8 +1374,8 @@ function currentPairs() {
 function showPairs() {
   const pairs = currentPairs();
   const answers = saved.documents("pair_answers");
-  // Without the earlier answers, a comparison already judged would be asked again.
-  const isWaiting = !saved.isMissing && !(saved.answered.has("pairs") && saved.answered.has("pair_answers"));
+  // Only the database itself knows every earlier answer; a copy may ask for one again.
+  const isWaiting = !saved.isMissing && !saved.hasConfirmed("pairs", "pair_answers");
   const index = isWaiting ? -1 : pairs.findIndex(({ id }) => !answers.has(id));
   const isFinished = !isWaiting && pairs.length > 0 && index < 0;
   showText(byId("pair-empty"), isWaiting ? (saved.isBroken ? "The comparisons cannot be read right now." : "Loading the comparisons.") : pairs.length ? "" : "There are no comparisons yet.");
@@ -1082,25 +1403,29 @@ function showPair(pair) {
 
 function answerPair(answer) {
   if (!shownPair) return;
-  saved.write("pair_answers", shownPair.id, {
-    kind: "set", body: { answer, ms: clock.milliseconds(), at: new Date().toISOString() },
-  });
+  const body = { answer, ms: clock.milliseconds(), at: new Date().toISOString() };
+  const againKey = `again/${shownPair.id}`;
+  if (unsent.get(againKey)) body.again = true;
+  unsent.clear(againKey);
+  saved.write("pair_answers", shownPair.id, { kind: "create", body });
 }
 
 function undoLastPair() {
   const answers = saved.documents("pair_answers");
   const ids = new Set(currentPairs().map(({ id }) => id));
   const last = [...answers].filter(([id]) => ids.has(id)).sort(byTime).at(-1);
-  if (last) saved.write("pair_answers", last[0], { kind: "delete" });
+  if (!last) return;
+  tapGuard.ignoreSecondTap();
+  unsent.set(`again/${last[0]}`, true);
+  saved.write("pair_answers", last[0], { kind: "delete" });
 }
 
 // %% preferences
 
-const preferenceDirection = new Choices("Direction", DIRECTIONS, (value) => {
+const preferenceDirection = new Choices("Should there be more or less of it?", DIRECTIONS, (value) => {
   unsent.set("preference-direction", value);
   preferenceDirection.show(value);
 });
-let undoablePreference = null;
 
 /** Show the default end date, counted from now, unless the reader chose one. */
 function showPreferenceForm() {
@@ -1127,19 +1452,19 @@ function savePreference(event) {
   unsent.clear("preference-text", "preference-area", "preference-direction", "preference-until");
   byId("preference-text").value = "";
   byId("preference-area").value = "";
-  undoablePreference = null;
-  saved.write("preferences", newId(), { kind: "set", body });
+  tapGuard.ignoreSecondTap();
+  saved.write("preferences", newId(), { kind: "create", body });
 }
 
 function changePreference(id, before, operation, words) {
-  undoablePreference = { id, before, words };
+  removedPreferences.add(id, before, `${words}: ${textOf(before.text)}`);
   saved.write("preferences", id, operation);
 }
 
 function describePreference(id, preference) {
   const until = textOf(preference.until) ? `until ${readableDay(preference.until, { day: "numeric", month: "long", year: "numeric" })}` : "";
-  const end = ["End", () => changePreference(id, preference, { kind: "update", body: { ended: true } }, "Ended.")];
-  const remove = ["Delete", () => changePreference(id, preference, { kind: "delete" }, "Deleted.")];
+  const end = ["End", () => changePreference(id, preference, { kind: "update", body: { ended: true } }, "Ended")];
+  const remove = ["Delete", () => changePreference(id, preference, { kind: "delete" }, "Deleted")];
   return {
     text: textOf(preference.text), facts: [wordsOf(DIRECTIONS, preference.direction), areaWords(preference.area), until],
     buttons: isOver(preference) ? [remove] : [end, remove],
@@ -1160,33 +1485,34 @@ function showPreferences() {
   showText(byId("preference-empty"), saved.isWaitingFor("preferences") ? "Loading your preferences." : active.length ? "" : "No preferences yet.");
   byId("preference-ended-part").hidden = !over.length;
   byId("preference-ended-title").textContent = `Ended (${over.length})`;
-  byId("preference-undo-line").hidden = !undoablePreference;
-  byId("preference-undo-text").textContent = undoablePreference?.words ?? "";
-}
-
-function undoPreferenceChange() {
-  const { id, before } = undoablePreference;
-  undoablePreference = null;
-  saved.write("preferences", id, { kind: "set", body: before });
+  removedPreferences.show();
 }
 
 // %% changes that are not saved
 
 function showUnsaved() {
   const changes = [...saved.changes.values()];
-  const failedCount = changes.filter(({ failure }) => failure).length;
+  const failed = changes.filter(({ failure }) => failure);
+  const hopelessCount = failed.filter(({ isHopeless }) => isHopeless).length;
   const isSlow = changes.some((change) => change.isSending && change.isSlow);
-  const failedWords = failedCount === 1 ? "1 change is not saved. Your text is kept here." : `${failedCount} changes are not saved. Your text is kept here.`;
-  byId("unsaved-text").textContent = failedCount ? failedWords : "Still saving. Keep this page open.";
-  byId("unsaved-retry").hidden = !failedCount;
-  byId("unsaved").hidden = !failedCount && !isSlow;
+  byId("unsaved-text").textContent = failed.length ? unsavedWords(failed.length, hopelessCount) : "Still saving. Keep this page open.";
+  byId("unsaved-retry").hidden = failed.length === hopelessCount;
+  byId("unsaved-discard").hidden = !hopelessCount;
+  byId("unsaved").hidden = !failed.length && !isSlow;
+}
+
+function unsavedWords(failedCount, hopelessCount) {
+  const changes = failedCount === 1 ? "1 change is not saved." : `${failedCount} changes are not saved.`;
+  if (!hopelessCount) return `${changes} Your text is kept here.`;
+  return `${changes} ${hopelessCount} cannot be saved: the entry was deleted somewhere else, or may not be changed.`;
 }
 
 // %% start
 
 function showEverything() {
-  showHeader();
   showList();
+  showHeader();
+  showEarlierAnswers();
   showNeeds();
   showPairs();
   showPreferences();
@@ -1195,12 +1521,10 @@ function showEverything() {
 
 let hasStarted = false;
 
-function start(kept) {
+function start(carried) {
   if (hasStarted) return;
   hasStarted = true;
-  const before = kept?.values ? kept : Unsent.stored();
-  unsent.restore(before);
-  saved.restore(listOf(before.changes));
+  saved.restore(unsent.restore(carried));
   for (const [key, field] of NEED_FIELDS) unsent.follow(key, field);
   for (const key of ["preference-text", "preference-area", "preference-until"]) unsent.follow(key, byId(key));
   showNeedForm();
@@ -1215,23 +1539,30 @@ byId("need-problem").addEventListener("input", () => { byId("need-hint").hidden 
 byId("need-has-solution").addEventListener("change", (event) => {
   unsent.set("need-has-solution", event.target.checked);
   showNeedForm();
+  // The new field would otherwise open behind the button that stays in sight.
+  if (event.target.checked) byId("need-solution").scrollIntoView({ block: "center" });
 });
 byId("to-need").addEventListener("click", () => setTimeout(() => byId("need-problem").focus({ preventScroll: true })));
 byId("preference-form").addEventListener("submit", savePreference);
 byId("preference-text").addEventListener("input", () => { byId("preference-hint").hidden = true; });
-byId("preference-undo").addEventListener("click", undoPreferenceChange);
 byId("pair-undo").addEventListener("click", undoLastPair);
 for (const button of byId("pair").querySelectorAll("button")) button.addEventListener("click", () => answerPair(button.dataset.answer));
 byId("unsaved-retry").addEventListener("click", () => saved.retry());
-byId("recommendations").addEventListener("focusout", () => setTimeout(showList));
+byId("unsaved-discard").addEventListener("click", () => saved.discardHopeless());
+byId("new-list").addEventListener("click", replaceList);
+for (const event of ["pointerdown", "keydown"]) document.addEventListener(event, () => { hasReaderActed = true; }, true);
+for (const event of ["focusin", "input"]) {
+  document.addEventListener(event, ({ target }) => { if (target.matches("input, textarea, select")) clock.waitForTyping(); });
+}
 document.addEventListener("visibilitychange", () => {
   clock.update();
-  if (!document.hidden) showEverything();
+  if (document.hidden) SavedText.saveAll();
+  if (hasStarted && !document.hidden) showEverything();
 });
 const viewObserver = new IntersectionObserver((entries) => {
   clock.isInView = entries.at(-1).isIntersecting;
   clock.update();
-}, { threshold: 0.4 });
+});
 viewObserver.observe(byId("pair"));
 
 if (window.claude?.hot?.ready) {

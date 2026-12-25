@@ -55,15 +55,22 @@
     }
   },
   "pairs": {
+    "pair-secret-0": {
+      "set": "secret-set-9",
+      "order": 1,
+      "question": "Which of these would help you more?",
+      "left": { "title": "An older question", "text": "It belongs to an earlier set." },
+      "right": { "title": "Its other side", "text": "It is not asked any more." }
+    },
     "pair-secret-1": {
-      "set": "secret-set",
+      "set": "secret-set-10",
       "order": 1,
       "question": "Which of these would help you more?",
       "left": { "title": "Oil the door", "text": "It creaks each morning." },
       "right": { "title": "Fix the lamp", "text": "It flickers in the evening." }
     },
     "pair-secret-2": {
-      "set": "secret-set",
+      "set": "secret-set-10",
       "order": 2,
       "question": "Which of these helped you more?",
       "left": { "title": "The new shelf", "text": "It holds the pans." },

@@ -1,0 +1,259 @@
+"""
+Tests for the trial page's comparisons: which one is asked, what an answer holds and how
+its time is counted.
+"""
+
+from __future__ import annotations
+
+import pytest
+from playwright.sync_api import expect
+
+from .fake_database import Collection, Document
+from .trial_page import ButtonName, PageScript, TrialPage
+
+FIRST_PAIR, SECOND_PAIR = "pair-secret-1", "pair-secret-2"
+"""
+The newest set's comparisons, in order.
+"""
+
+READING_MILLISECONDS = 5_000
+"""
+How long the reader looks at a comparison.
+"""
+
+SLACK_MILLISECONDS = 2_500
+"""
+The most the test itself adds to a reading time.
+"""
+
+
+def answers_of(trial_page: TrialPage) -> dict[str, Document]:
+    """
+    :return: The stored answers by the comparison they answer.
+    """
+    return trial_page.database.documents(collection=Collection.PAIR_ANSWERS)
+
+
+def look_at_comparison(trial_page: TrialPage) -> None:
+    """
+    Bring the comparison into view and let the page notice.
+    """
+    trial_page.page.locator("#comparisons-title").scroll_into_view_if_needed()
+    trial_page.page.locator("#pair").scroll_into_view_if_needed()
+    trial_page.page.wait_for_timeout(100)
+
+
+# %% asking and answering
+
+
+def test_the_newest_set_is_answered_one_by_one_and_undone(trial_page: TrialPage):
+    """
+    An answer brings the next comparison, and undoing it brings the last one back.
+    """
+    trial_page.load()
+    progress = trial_page.comparison_progress()
+    expect(progress).to_have_text("1 of 2")
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(progress).to_have_text("2 of 2")
+    trial_page.button(name=ButtonName.CANNOT_TELL).click()
+    expect(progress).to_have_text("All 2 are answered.")
+    trial_page.wait_for_writes(count=2)
+    answers = answers_of(trial_page)
+    assert {name: answer["answer"] for name, answer in answers.items()} == {
+        FIRST_PAIR: "left",
+        SECOND_PAIR: "cannot_tell",
+    }
+
+    trial_page.reload()
+    trial_page.button(name=ButtonName.UNDO_COMPARISON).click()
+
+    expect(progress).to_have_text("2 of 2")
+    trial_page.wait_for_writes(count=3)
+    assert list(answers) == [FIRST_PAIR]
+
+
+@pytest.mark.parametrize(
+    ("name", "answer"), [(ButtonName.LEFT, "left"), (ButtonName.RIGHT, "right")]
+)
+def test_each_side_is_answered_by_its_own_button(
+    trial_page: TrialPage, name: ButtonName, answer: str
+):
+    """
+    The button below a side stands for that side.
+    """
+    trial_page.load()
+
+    trial_page.button(name=name).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=1)
+    assert answers_of(trial_page)[FIRST_PAIR]["answer"] == answer
+
+
+def test_a_double_tap_answers_one_comparison(trial_page: TrialPage):
+    """
+    The next comparison appears under the finger and must not be answered by it.
+    """
+    trial_page.load()
+
+    trial_page.button(name=ButtonName.LEFT).dblclick()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=1)
+    assert list(answers_of(trial_page)) == [FIRST_PAIR]
+
+
+def test_a_double_tap_on_undo_takes_back_one_comparison(trial_page: TrialPage):
+    """
+    One undo is one answer.
+    """
+    trial_page.load()
+    for progress, name in [
+        ("1 of 2", ButtonName.LEFT),
+        ("2 of 2", ButtonName.LEFT),
+    ]:
+        expect(trial_page.comparison_progress()).to_have_text(progress)
+        trial_page.button(name=name).click()
+    expect(trial_page.comparison_progress()).to_have_text("All 2 are answered.")
+
+    trial_page.button(name=ButtonName.UNDO_COMPARISON).dblclick()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=3)
+    assert list(answers_of(trial_page)) == [FIRST_PAIR]
+
+
+def test_no_comparison_is_asked_from_a_copy_of_an_earlier_visit(trial_page: TrialPage):
+    """
+    Such a copy may miss the last answers and would ask for them again.
+    """
+    answered = {"answer": "left", "ms": 8_000, "at": "2031-03-04T03:00:00Z"}
+    answers_of(trial_page).update({FIRST_PAIR: answered, SECOND_PAIR: answered})
+    trial_page.database.cached_collections = {
+        Collection.PAIR_ANSWERS: {FIRST_PAIR: answered}
+    }
+    trial_page.load()
+    expect(trial_page.titles()).to_have_count(3)
+    expect(trial_page.page.locator("#pair")).to_be_hidden()
+
+    trial_page.database.cached_collections = {}
+    trial_page.deliver_changes()
+
+    expect(trial_page.comparison_progress()).to_have_text("All 2 are answered.")
+
+
+def test_a_failed_answer_never_replaces_a_stored_one(trial_page: TrialPage):
+    """
+    An answer given meanwhile on another device stands, whichever was first.
+    """
+    trial_page.load()
+    trial_page.database.refuses_writes = True
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.unsaved_bar()).to_be_visible()
+    stored = {"answer": "right", "ms": 8_000, "at": "2021-03-04T03:00:00Z"}
+    answers_of(trial_page)[FIRST_PAIR] = stored
+    trial_page.database.refuses_writes = False
+
+    trial_page.deliver_changes()
+    trial_page.button(name=ButtonName.TRY_AGAIN).click()
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    trial_page.wait_out_second_tap()
+
+    assert trial_page.database.write_count == 1
+    assert answers_of(trial_page) == {FIRST_PAIR: stored}
+
+
+def test_nothing_on_the_page_names_a_comparisons_set_or_identifier(
+    trial_page: TrialPage,
+):
+    """
+    Either could tell the reader which rule proposed which side.
+    """
+    trial_page.load()
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+
+    assert "secret" not in trial_page.page.content()
+
+
+# %% the reading time
+
+
+def test_only_the_time_in_view_counts_and_each_comparison_starts_anew(
+    trial_page: TrialPage,
+):
+    """
+    Waiting below the screen, or behind another application, is no reading.
+    """
+    trial_page.load()
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+    trial_page.pass_time(milliseconds=60_000)
+    look_at_comparison(trial_page)
+    trial_page.pass_time(milliseconds=READING_MILLISECONDS)
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+    trial_page.run(script=PageScript.HIDE)
+    trial_page.pass_time(milliseconds=60_000)
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.comparison_progress()).to_have_text("All 2 are answered.")
+
+    trial_page.wait_for_writes(count=2)
+    answers = answers_of(trial_page)
+    first_time, second_time = answers[FIRST_PAIR]["ms"], answers[SECOND_PAIR]["ms"]
+    assert 0 <= first_time - READING_MILLISECONDS < SLACK_MILLISECONDS
+    assert second_time < SLACK_MILLISECONDS
+
+
+def test_a_comparison_taller_than_the_screen_counts(trial_page: TrialPage):
+    """
+    Any visible part of it is enough.
+    """
+    pair = trial_page.database.documents(collection=Collection.PAIRS)[FIRST_PAIR]
+    for side in ("left", "right"):
+        pair[side]["text"] = "It creaks each morning when somebody leaves. " * 60
+    trial_page.load()
+    look_at_comparison(trial_page)
+    trial_page.pass_time(milliseconds=READING_MILLISECONDS)
+
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=1)
+    assert answers_of(trial_page)[FIRST_PAIR]["ms"] >= READING_MILLISECONDS
+
+
+def test_typing_elsewhere_is_no_reading(trial_page: TrialPage):
+    """
+    The time stands still while the reader writes a preference beside the comparison.
+    """
+    trial_page.load()
+    look_at_comparison(trial_page)
+    field = trial_page.page.locator("#preference-text")
+    for letter in "quiet":
+        field.press_sequentially(letter)
+        trial_page.pass_time(milliseconds=1_000)
+
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=1)
+    assert answers_of(trial_page)[FIRST_PAIR]["ms"] < SLACK_MILLISECONDS
+
+
+def test_an_answer_given_after_an_undo_says_so(trial_page: TrialPage):
+    """
+    Its time holds only the second reading.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.LEFT).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+    trial_page.wait_for_writes(count=1)
+    assert "again" not in answers_of(trial_page)[FIRST_PAIR]
+    trial_page.button(name=ButtonName.UNDO_COMPARISON).click()
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")
+    trial_page.wait_out_second_tap()
+
+    trial_page.button(name=ButtonName.RIGHT).click()
+    expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+    trial_page.wait_for_writes(count=3)
+    assert answers_of(trial_page)[FIRST_PAIR]["again"] is True

@@ -1,0 +1,211 @@
+"""
+Tests for the trial page's list: which entries it shows, what it says about them and how
+a new list takes its place.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+import pytest
+from playwright.sync_api import expect
+
+from .fake_database import Collection, FakeDatabase
+from .trial_page import ButtonName, PageScript, TrialPage, Viewport
+
+NEXT_DAY = "2031-03-05"
+"""
+The day after the sample list's.
+"""
+
+NEW_TITLE = "Wash the blue teapot"
+"""
+The title of the new list's one entry.
+"""
+
+# %% the shown entries
+
+
+def test_only_the_entries_of_the_lists_day_are_shown_in_order(trial_page: TrialPage):
+    """
+    An entry of an earlier list stays in the database and off the page.
+    """
+    trial_page.load()
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+
+    expect(trial_page.titles()).to_have_text(
+        [entries[name]["title"] for name in ["rec-a", "rec-b", "rec-c"]]
+    )
+
+
+def test_every_entry_of_the_total_is_accounted_for(trial_page: TrialPage):
+    """
+    The header says where the entries are that are neither shown nor hidden.
+    """
+    trial_page.load()
+
+    expect(trial_page.page.locator("#counts")).to_have_text(
+        "3 shown, 30 further down, 7 hidden: 5 handed over, 2 put off."
+    )
+
+
+def test_a_help_that_is_not_known_looks_like_a_gap(trial_page: TrialPage):
+    """
+    Not knowing whether something helps must not read as it helping little.
+    """
+    trial_page.load(viewport=Viewport.DESKTOP)
+    helps = trial_page.page.locator("#recommendations > li").first.locator(".helps div")
+
+    expect(helps).to_contain_text(["a lot", "some", "little", "not known"])
+    assert helps.evaluate_all(PageScript.FILLED_STEPS.source) == [3, 2, 1, 0]
+    expect(helps.nth(3).locator(".gap")).to_have_count(1)
+
+
+@pytest.mark.parametrize(
+    ("age", "is_old"),
+    [(timedelta(hours=35), False), (timedelta(hours=37), True)],
+)
+def test_an_old_list_says_so(trial_page: TrialPage, age: timedelta, is_old: bool):
+    """
+    A list older than a day and a half says how old it is.
+    """
+    trial_page.database.answer_everything_from(other=FakeDatabase.with_samples(age=age))
+    trial_page.load()
+    expect(trial_page.titles()).to_have_count(3)
+
+    expect(trial_page.page.get_by_text("This list is 37 hours old")).to_have_count(
+        int(is_old)
+    )
+
+
+# %% a new list
+
+
+def test_a_new_list_waits_for_the_reader(trial_page: TrialPage):
+    """
+    A tap aimed at an entry still counts for that entry when a new list has arrived.
+    """
+    trial_page.load()
+    day = trial_page.database.the_list()["day"]
+
+    trial_page.database.make_new_list(day=NEXT_DAY)
+    trial_page.deliver_changes()
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
+
+    expect(trial_page.titles()).to_have_count(3)
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert (feedback["item"], feedback["day"]) == ("rec-a", day)
+
+    trial_page.button(name=ButtonName.NEW_LIST).click()
+
+    expect(trial_page.titles()).to_have_text([NEW_TITLE])
+    expect(trial_page.button(name=ButtonName.NEW_LIST)).to_be_hidden()
+
+
+def test_a_fresh_load_shows_the_newest_list_at_once(trial_page: TrialPage):
+    """
+    A copy of an earlier visit gives way to the database's answer without a question.
+    """
+    trial_page.database.cached_collections = FakeDatabase.with_samples().collections
+    trial_page.database.make_new_list(day=NEXT_DAY)
+    trial_page.load()
+    expect(trial_page.titles()).to_have_count(3)
+
+    trial_page.database.cached_collections = {}
+    trial_page.deliver_changes()
+
+    expect(trial_page.titles()).to_have_text([NEW_TITLE])
+    expect(trial_page.button(name=ButtonName.NEW_LIST)).to_be_hidden()
+
+
+def test_a_day_whose_entries_have_not_arrived_is_not_offered(trial_page: TrialPage):
+    """
+    The old list stays while the new one is still empty.
+    """
+    trial_page.load()
+
+    trial_page.database.the_list()["day"] = NEXT_DAY
+    trial_page.deliver_changes()
+
+    expect(trial_page.titles()).to_have_count(3)
+    expect(trial_page.button(name=ButtonName.NEW_LIST)).to_be_hidden()
+
+
+def test_answers_to_the_earlier_list_stay_undoable(trial_page: TrialPage):
+    """
+    After a change of list, the answers to the last one are folded away below the new.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
+    trial_page.database.make_new_list(day=NEXT_DAY)
+    trial_page.reload()
+    expect(trial_page.titles()).to_have_text([NEW_TITLE])
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+
+    trial_page.page.get_by_text("Your answers on 4 March (1)").click()
+    earlier = trial_page.page.locator("#earlier-entries li")
+    expect(earlier).to_contain_text(entries["rec-a"]["title"])
+    earlier.get_by_role("button").click()
+
+    expect(earlier).to_have_count(0)
+    trial_page.wait_for_writes(count=2)
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert feedback["undone"]
+
+
+def test_an_entry_kept_for_the_next_day_starts_without_an_answer(trial_page: TrialPage):
+    """
+    An answer counts for the day it was given on, also when the entry comes back.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+    entries["rec-a"]["day"] = NEXT_DAY
+    trial_page.database.the_list()["day"] = NEXT_DAY
+
+    trial_page.reload()
+
+    expect(trial_page.titles()).to_have_text([entries["rec-a"]["title"]])
+    expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
+        "aria-pressed", "false"
+    )
+
+
+def test_new_words_for_an_entry_leave_the_field_being_typed_in_alone(
+    trial_page: TrialPage,
+):
+    """
+    An entry that is only reworded changes in place, without the focus or the text.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    trial_page.button(name=ButtonName.ADD_MORE).click()
+    note = trial_page.field(label="Note (optional)")
+    note.press_sequentially("half a sen")
+
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+    entries["rec-a"]["title"] = "Label every jar"
+    trial_page.deliver_changes()
+    expect(trial_page.titles().first).to_have_text("Label every jar")
+    trial_page.page.keyboard.type("tence")
+
+    expect(note).to_be_focused()
+    expect(note).to_have_value("half a sentence")
+
+
+# %% what the page promises
+
+
+def test_the_footer_says_where_the_older_rule_is_named(trial_page: TrialPage):
+    """
+    The page itself never tells which entries came from the older rule.
+    """
+    trial_page.load()
+
+    expect(trial_page.page.locator("footer")).to_have_text(
+        "Some entries come from the older rule, to compare the two. When the trial ends, "
+        "your board lists which ones."
+    )

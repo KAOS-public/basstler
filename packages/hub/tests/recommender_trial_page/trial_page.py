@@ -1,210 +1,206 @@
 """
-The trial page as its tests open it: the database behind it and the ways it is shown.
+The trial page as its tests open it: a reader's devices, their tabs and what the page's
+controls are called.
 """
 
 from __future__ import annotations
 
-import json
-from collections.abc import Iterator
-from copy import deepcopy
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
-from enum import StrEnum
-from pathlib import Path
+from enum import Enum, StrEnum
 from typing import Any
 
-from playwright.sync_api import Error, Locator, Page, ViewportSize
+from basstler_testing.browser_fixtures import PAGE_TIMEOUT_MILLISECONDS
+from playwright.sync_api import BrowserContext, Error, Locator, Page, ViewportSize
 
 from basstler.recommender.locations import RecommenderPageFile
 from basstler.text_file import TextFile
 
-# %% the page's database
+from .fake_database import TEST_FILES, Availability, Collection, FakeDatabase
 
-TEST_FILES = Path(__file__).parent
-"""
-The directory of the scripts and sample documents these tests read.
-"""
+# %% fixed words
 
 
-class Availability(StrEnum):
-    """
-    How the database answers the page asking for it.
-    """
-
-    OPEN = "open"
-    """
-    The page gets the database.
-    """
-
-    MISSING = "missing"
-    """
-    The page is told there is none.
-    """
-
-    SILENT = "silent"
-    """
-    The page is never answered.
-    """
-
-
-class Collection(StrEnum):
-    """
-    The database's collections the page writes or the tests change.
-    """
-
-    TODAY = "today"
-    """
-    The one document describing the day's list.
-    """
-
-    RECOMMENDATIONS = "recommendations"
-    """
-    The entries of every day's list.
-    """
-
-    FEEDBACK = "feedback"
-    """
-    The answers to the list's entries.
-    """
-
-    NEEDS = "needs"
-    """
-    What was missing during other work.
-    """
-
-    PAIRS = "pairs"
-    """
-    The comparisons to answer.
-    """
-
-    PAIR_ANSWERS = "pair_answers"
-    """
-    The answers to the comparisons.
-    """
-
-    PREFERENCES = "preferences"
-    """
-    What the list should take into account.
-    """
-
-
-@dataclass
-class FakeDatabase:
-    """
-    The documents behind the page, kept in the test's process so a reload keeps them.
-    """
-
-    collections: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
-    """
-    Each collection's documents by their identifier.
-    """
-
-    availability: Availability = Availability.OPEN
-    """
-    How the page asking for the database is answered.
-    """
-
-    refuses_writes: bool = False
-    """
-    Whether every write fails.
-    """
-
-    write_count: int = 0
-    """
-    How many writes the page has tried.
-    """
-
-    @classmethod
-    def with_samples(cls, *, age: timedelta = timedelta(hours=1)) -> FakeDatabase:
-        """
-        :param age: How long ago the day's list was made.
-        :return: A database holding the sample documents.
-        """
-        collections = json.loads(
-            TextFile(path=TEST_FILES / "sample_documents.json").read()
-        )
-        made_at = (datetime.now(tz=UTC) - age).isoformat()
-        collections[Collection.TODAY]["list"]["madeAt"] = made_at
-        return cls(collections=collections)
-
-    def documents(self, *, collection: str) -> dict[str, dict[str, Any]]:
-        """
-        :return: The documents of *collection* by their identifier.
-        """
-        return self.collections.setdefault(collection, {})
-
-    def only_document(self, *, collection: Collection) -> dict[str, Any]:
-        """
-        :return: The one document *collection* holds, without the time it was saved at.
-        """
-        (document,) = self.documents(collection=collection).values()
-        return {name: value for name, value in document.items() if name != "at"}
-
-    def write(self, kind: str, path: str, body: dict[str, Any] | None) -> str | None:
-        """
-        :param kind: What the page does to the document: set, update or delete it.
-        :param path: The document's collection and identifier.
-        :param body: What the page writes.
-        :return: The code the write is refused with, or nothing when it is done.
-        """
-        self.write_count += 1
-        collection, identifier = path.split("/")
-        documents = self.documents(collection=collection)
-        if self.refuses_writes:
-            return "unavailable"
-        if kind == "delete":
-            documents.pop(identifier, None)
-        elif kind == "set":
-            documents[identifier] = body
-        elif identifier not in documents:
-            return "invalid_argument"
-        else:
-            self.merge(document=documents[identifier], change=body)
-        return None
-
-    def merge(self, *, document: dict[str, Any], change: dict[str, Any]) -> None:
-        """
-        Change *document* as the real database's update does: objects field by field.
-        """
-        for name, value in change.items():
-            if isinstance(value, dict) and isinstance(document.get(name), dict):
-                self.merge(document=document[name], change=value)
-            else:
-                document[name] = value
-
-
-# %% the page in the browser
-
-
-class Viewport(StrEnum):
+class Viewport(Enum):
     """
     The screens the page is shown on.
     """
 
-    PHONE = "phone"
+    PHONE = ViewportSize(width=360, height=740)
     """
     A narrow phone.
     """
 
-    DESKTOP = "desktop"
+    DESKTOP = ViewportSize(width=1280, height=900)
     """
     A desktop's window.
     """
 
+
+class ColorScheme(StrEnum):
+    """
+    The viewer's theme.
+    """
+
+    LIGHT = "light"
+    """
+    Dark text on a light ground.
+    """
+
+    DARK = "dark"
+    """
+    Light text on a dark ground.
+    """
+
+
+class ButtonName(StrEnum):
+    """
+    What the page's buttons say.
+    """
+
+    NEEDED = "I needed this today"
+    """
+    The entry was needed.
+    """
+
+    NOT_NOW = "Not now"
+    """
+    The entry is put off.
+    """
+
+    WRONG_PLACE = "Wrong place in the list"
+    """
+    The entry stands too high or too low.
+    """
+
+    DONE = "I did it"
+    """
+    The entry is finished.
+    """
+
+    UNDO = "Undo"
+    """
+    Take back a saved answer.
+    """
+
+    ADD_MORE = "Add more"
+    """
+    Show the questions waiting behind the first.
+    """
+
+    NEW_LIST = "A new list is ready. Show it"
+    """
+    Replace the shown list by the newest.
+    """
+
+    TRY_AGAIN = "Try again"
+    """
+    Send the changes that failed once more.
+    """
+
+    DISCARD = "Discard"
+    """
+    Drop the changes that can never be saved.
+    """
+
+    WOULD_HAVE_HELPED = "It would have helped"
+    """
+    The need was there and work went on without it.
+    """
+
+    WAS_THERE = "I used it because it was there"
+    """
+    There was no need.
+    """
+
+    LEFT = "This one"
+    """
+    The comparison's left side is chosen.
+    """
+
+    RIGHT = "That one"
+    """
+    The comparison's right side is chosen.
+    """
+
+    CANNOT_TELL = "I cannot tell"
+    """
+    The comparison has no answer.
+    """
+
+    UNDO_COMPARISON = "Undo the last answer"
+    """
+    Ask the last comparison again.
+    """
+
+
+class PageScript(Enum):
+    """
+    The scripts the tests run in the page, each a function in a file of its own.
+    """
+
+    DELIVER_CHANGES = TEST_FILES / "deliver_fake_database.js"
+    """
+    Tell the page's listeners what the database holds now.
+    """
+
+    HIDE = TEST_FILES / "hide_the_page.js"
+    """
+    Make the page believe the reader went to another application.
+    """
+
+    UNFOLD_EVERYTHING = TEST_FILES / "unfold_everything.js"
+    """
+    Open every folded part.
+    """
+
+    FILLED_STEPS = TEST_FILES / "filled_steps_of_each_help.js"
+    """
+    Count the filled steps of each scale.
+    """
+
+    TARGETS_TOO_SMALL = TEST_FILES / "targets_too_small_to_tap.js"
+    """
+    Name the controls a finger would miss.
+    """
+
+    TEXTS_HARD_TO_READ = TEST_FILES / "texts_hard_to_read.js"
+    """
+    Name the texts with too little contrast.
+    """
+
+    FITS_ITS_WIDTH = TEST_FILES.parent / "plan_site" / "page_fits_its_width.js"
+    """
+    Tell whether the page needs no sideways scrolling.
+    """
+
     @property
-    def size(self) -> ViewportSize:
+    def source(self) -> str:
         """
-        The screen's size in pixels.
+        The script's text.
         """
-        if self is Viewport.PHONE:
-            return ViewportSize(width=360, height=740)
-        return ViewportSize(width=1280, height=900)
+        return TextFile(path=self.value).read()
+
+
+SECOND_TAP_MILLISECONDS = 500
+"""
+A pause after which the page takes a tap for a new one.
+"""
+
+POLL_MILLISECONDS = 20
+"""
+A pause between two looks at the database, in which the page's script can run.
+"""
+
+
+# %% the reader's devices
 
 
 @dataclass(kw_only=True)
 class TrialPage:
     """
-    The trial page open in a browser, with its database.
+    The trial page in one tab of a device.
     """
 
     page: Page
@@ -212,14 +208,158 @@ class TrialPage:
     The browser's page.
     """
 
+    device: Device
+    """
+    The device it is open on.
+    """
+
+    @property
+    def database(self) -> FakeDatabase:
+        """
+        The documents behind the page.
+        """
+        return self.device.database
+
+    def load(
+        self,
+        *,
+        viewport: Viewport = Viewport.PHONE,
+        color_scheme: ColorScheme = ColorScheme.LIGHT,
+    ) -> TrialPage:
+        """
+        :param viewport: The screen the page is shown on.
+        :param color_scheme: The viewer's theme.
+        :return: This page, loaded and past the moment in which it ignores taps.
+        """
+        self.page.set_viewport_size(viewport.value)
+        self.page.emulate_media(color_scheme=color_scheme)
+        self.page.clock.install()
+        with self.waiting_for_documents():
+            self.page.goto(RecommenderPageFile.TRIAL.as_uri())
+        return self
+
+    def reload(self) -> None:
+        """
+        Load the page again, past the moment in which it ignores taps.
+        """
+        with self.waiting_for_documents():
+            self.page.reload()
+
+    @contextmanager
+    def waiting_for_documents(self) -> Iterator[None]:
+        """
+        Do what loads the page, then wait until the database has answered every
+        listener.
+        """
+        read_count = self.database.read_count
+        yield
+        if self.database.availability == Availability.OPEN:
+            self.wait_until(
+                condition=lambda: (
+                    self.database.read_count >= read_count + len(Collection)
+                )
+            )
+        self.wait_out_second_tap()
+
+    def wait_for_writes(self, *, count: int) -> None:
+        """
+        Wait until the database has answered *count* writes since the test began.
+        """
+        self.wait_until(condition=lambda: self.database.finished_write_count >= count)
+
+    def try_again(self) -> None:
+        """
+        Send the one failed change again and wait for the answer.
+        """
+        count = self.database.finished_write_count + 1
+        self.button(name=ButtonName.TRY_AGAIN).click()
+        self.wait_for_writes(count=count)
+
+    def wait_until(self, *, condition: Callable[[], bool]) -> None:
+        """
+        Let the page run until *condition* holds, or fail.
+        """
+        for _ in range(PAGE_TIMEOUT_MILLISECONDS // POLL_MILLISECONDS):
+            if condition():
+                return
+            self.page.wait_for_timeout(POLL_MILLISECONDS)
+        assert condition()
+
+    def wait_out_second_tap(self) -> None:
+        """
+        Let the page's clock pass the moment in which it takes a tap for a second one.
+        """
+        self.page.wait_for_timeout(POLL_MILLISECONDS)
+        self.pass_time(milliseconds=SECOND_TAP_MILLISECONDS)
+
+    def pass_time(self, *, milliseconds: int) -> None:
+        """
+        Put the page's clock forward.
+        """
+        self.page.clock.fast_forward(milliseconds)
+
+    def run(self, *, script: PageScript) -> Any:
+        """
+        :return: What *script* answers in the page.
+        """
+        return self.page.evaluate(script.source)
+
+    def deliver_changes(self) -> None:
+        """
+        Send the page the documents as the database holds them now.
+        """
+        self.run(script=PageScript.DELIVER_CHANGES)
+
+    def button(self, *, name: ButtonName) -> Locator:
+        """
+        :return: The first visible button on the page called *name*.
+        """
+        return self.page.get_by_role("button", name=name, exact=True).first
+
+    def field(self, *, label: str) -> Locator:
+        """
+        :return: The first field on the page labelled *label*.
+        """
+        return self.page.get_by_label(label, exact=True).first
+
+    def titles(self) -> Locator:
+        """
+        :return: The titles of the list's entries.
+        """
+        return self.page.locator("#recommendations h2")
+
+    def unsaved_bar(self) -> Locator:
+        """
+        :return: The bar naming what is not saved.
+        """
+        return self.page.locator("#unsaved")
+
+    def comparison_progress(self) -> Locator:
+        """
+        :return: The line telling which comparison is asked.
+        """
+        return self.page.locator("#pair-progress")
+
+
+@dataclass(kw_only=True)
+class Device:
+    """
+    A reader's device: a browser whose tabs share what they store.
+    """
+
+    context: BrowserContext
+    """
+    The browser's session.
+    """
+
     database: FakeDatabase
     """
-    The documents behind it.
+    The documents behind every page opened on it.
     """
 
     errors: list[Error] = field(default_factory=list)
     """
-    The errors the page's scripts raised and did not handle.
+    The errors the pages' scripts raised and did not handle.
     """
 
     carried_state: dict[str, Any] = field(default_factory=dict)
@@ -227,59 +367,33 @@ class TrialPage:
     What the viewer carries over a reload for the page, once it does so.
     """
 
-    def load(
-        self, *, viewport: Viewport = Viewport.PHONE, color_scheme: str = "light"
-    ) -> TrialPage:
+    def __post_init__(self) -> None:
+        expose = self.context.expose_function
+        expose("readFakeCollection", lambda name: self.database.read(name))
+        expose("startFakeWrite", lambda path: self.database.start_write(path))
+        expose("areFakeWritesHeld", lambda: self.database.holds_writes)
+        expose("finishFakeWrite", lambda *write: self.database.finish_write(*write))
+        expose("fakeDatabaseAvailability", lambda: self.database.availability)
+        self.context.on("weberror", lambda raised: self.errors.append(raised.error))
+        self.context.add_init_script(path=TEST_FILES / "fake_database.js")
+
+    def new_tab(self) -> TrialPage:
         """
-        :param viewport: The screen the page is shown on.
-        :param color_scheme: The viewer's theme, light or dark.
-        :return: This page, loaded.
+        :return: The trial page in a new tab, not yet loaded.
         """
-        self.page.set_viewport_size(viewport.size)
-        self.page.emulate_media(color_scheme=color_scheme)
-        self.page.on("pageerror", lambda error: self.errors.append(error))
-        self.page.expose_function(
-            "readFakeCollection",
-            lambda name: deepcopy(self.database.documents(collection=name)),
-        )
-        self.page.expose_function("writeFakeDocument", self.database.write)
-        self.page.expose_function(
-            "fakeDatabaseAvailability", lambda: self.database.availability
-        )
-        self.page.add_init_script(path=TEST_FILES / "fake_database.js")
-        self.page.goto(RecommenderPageFile.TRIAL.as_uri())
-        return self
+        return TrialPage(page=self.context.new_page(), device=self)
 
     def let_viewer_carry_state(self) -> None:
         """
-        Reload the page in a viewer that carries its state over every further reload, and
-        whose browser keeps nothing for it.
+        Let every page loaded from now on have its state carried over a reload by the
+        viewer, in a browser that keeps nothing for it.
         """
-        self.page.expose_function("carryState", self.carry_state)
-        self.page.expose_function("readCarriedState", lambda: self.carried_state)
-        self.page.add_init_script(path=TEST_FILES / "fake_hot_reload.js")
-        self.page.reload()
+        self.context.expose_function("carryState", self.carry_state)
+        self.context.expose_function("readCarriedState", lambda: self.carried_state)
+        self.context.add_init_script(path=TEST_FILES / "fake_hot_reload.js")
 
     def carry_state(self, state: dict[str, Any]) -> None:
         """
         :param state: What the page wants back after a reload.
         """
         self.carried_state = state
-
-    def deliver_changes(self) -> None:
-        """
-        Send the page the documents as the test changed them.
-        """
-        self.page.evaluate("deliverFakeDatabase()")
-
-    def button(self, *, name: str) -> Locator:
-        """
-        :return: The first button on the page reading *name*.
-        """
-        return self.page.get_by_role("button", name=name, exact=True).first
-
-    def entries(self) -> Iterator[Locator]:
-        """
-        :return: The list's entries, in the order shown.
-        """
-        yield from self.page.locator("#recommendations > li").all()
