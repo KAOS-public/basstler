@@ -72,7 +72,7 @@ class FileRewrite:
         Write every file the action changes, once the action is applied to all of them,
         and name each one written.
 
-        :return: Whether any file was written.
+        :return: The exit status that says whether any file was written.
         """
         root = Path()
         tree = SourceTree.read(root=root, paths=self.paths)
