@@ -50,7 +50,7 @@ the flags go into the pull request description. No git or code in this step.
 ```bash
 git checkout -b <branch> <base-branch>
 git commit --allow-empty -m "Bootstrap <item-id>"
-git push -u origin HEAD
+git push -u origin refs/heads/<branch>:refs/heads/<branch>
 # create the draft pull request yourself, so it is yours, then:
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap open --plan <plan-id> \
     --item <item-id> --branch <branch> --base <base-branch> \
