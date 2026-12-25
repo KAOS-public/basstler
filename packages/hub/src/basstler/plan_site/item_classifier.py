@@ -210,16 +210,17 @@ class ItemClassifier(HasPublishedPlanPages):
     ) -> bool:
         """
         :return: Whether the branch the item's pull request is stacked on is a default
-            branch, or the branch of a plan item in the same repository that has merged.
+            branch, or the branch of a plan item that has merged in the same repository
+            or in the upstream it contributes to.
         """
-        repository = self.plan.repository_of(item=item)
+        repositories = (self.plan.repository_of(item=item), lineage.upstream_repository)
         return record.base in (
             lineage.fork_default_branch,
             lineage.upstream_default_branch,
         ) or any(
             candidate.branch == record.base
             and candidate.live_state is LiveState.MERGED
-            and self.plan.repository_of(item=candidate) == repository
+            and self.plan.repository_of(item=candidate) in repositories
             for candidate in self.plan.items
         )
 

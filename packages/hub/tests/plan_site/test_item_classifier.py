@@ -127,32 +127,42 @@ def test_an_item_met_by_the_rate_limit_is_shown_as_not_checked_with_when_to_try_
 # %% the base a pull request is stacked on
 
 
-def test_a_branch_merged_in_another_repository_does_not_land_the_base():
+@pytest.mark.parametrize(
+    ("merged_in", "blockers"),
+    [
+        (
+            Repository(owner="another-owner", name="another-project"),
+            [PromotionBlocker.PARENT_NOT_LANDED],
+        ),
+        (LINEAGE.upstream_repository, []),
+    ],
+    ids=["another repository", "the upstream"],
+)
+def test_a_base_lands_with_an_item_merged_in_the_upstream_but_not_elsewhere(
+    merged_in: Repository, blockers: list[PromotionBlocker]
+):
     """
-    A merged item in another repository does not land the branch of the same name a pull
-    request is stacked on.
+    A branch a fork's pull request is stacked on has landed once it merged in the
+    upstream, not once a branch of its name merged in an unrelated repository.
     """
     child = item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)
-    namesake = item(PARENT_BRANCH, ItemStatus.DONE, pull_request_number=2)
-    another_repository = Repository(owner="another-owner", name="another-project")
-    namesake.repository = str(another_repository)
+    parent = item(PARENT_BRANCH, ItemStatus.DONE, pull_request_number=2)
+    parent.repository = str(merged_in)
     record = a_ready_record(base=PARENT_BRANCH)
     source = RecordedPullRequestSource(
         records={
             PullRequestReference(repository=FORK, number=1): record,
-            PullRequestReference(
-                repository=another_repository, number=2
-            ): a_ready_record(
+            PullRequestReference(repository=merged_in, number=2): a_ready_record(
                 state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
             ),
         },
         fork_lineages={FORK: LINEAGE},
     )
-    page = a_page(record, [child, namesake])
+    page = a_page(record, [child, parent])
     page.live_pull_requests = source.live_pull_requests_of(
         references=list(source.records)
     )
     promotion = promotion_of_first_item(page)
 
-    assert namesake.live_state is LiveState.MERGED
-    assert promotion.blockers == [PromotionBlocker.PARENT_NOT_LANDED]
+    assert parent.live_state is LiveState.MERGED
+    assert promotion.blockers == blockers
