@@ -183,15 +183,11 @@ class AnnotatedType:
                 annotation=sides[0], type_variables=type_variables
             )
         if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
-            reference = PythonSource.from_text(text=annotation.value)
-            if not (
-                reference.parses
-                and len(reference.tree.body) == 1
-                and isinstance(reference.tree.body[0], ast.Expr)
-            ):
+            expression = PythonSource.parse_expression(text=annotation.value)
+            if expression is None:
                 return None
             return cls.from_annotation(
-                annotation=reference.tree.body[0].value, type_variables=type_variables
+                annotation=expression, type_variables=type_variables
             )
         if isinstance(annotation, (ast.Name, ast.Attribute)):
             name = PythonSource.referenced_name(expression=annotation)
@@ -943,7 +939,24 @@ class PythonSource:
         if isinstance(expression, ast.Call):
             return PythonSource.referenced_name(expression=expression.func)
         if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
-            return expression.value.split("[")[0].split(".")[-1].strip()
+            annotation = PythonSource.parse_expression(text=expression.value)
+            if annotation is None:
+                return None
+            return PythonSource.referenced_name(expression=annotation)
+        return None
+
+    @staticmethod
+    def parse_expression(*, text: str) -> ast.expr | None:
+        """
+        :param text: The text of a string annotation.
+        :return: The one expression it holds, ``None`` when it holds anything else.
+        """
+        source = PythonSource.from_text(text=text)
+        if not source.parses:
+            return None
+        match source.tree.body:
+            case [ast.Expr(value=expression)]:
+                return expression
         return None
 
     @staticmethod
