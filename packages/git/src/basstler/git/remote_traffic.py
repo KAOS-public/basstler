@@ -24,18 +24,6 @@ from basstler.git.locations import RemoteTrafficDirectory, RemoteTrafficFile
 if sys.platform != "win32":
     import fcntl
 
-PACK_SIGNATURE = b"PACK" + (2).to_bytes(4)
-"""
-What a pack begins with, its version included.
-
-The number of its objects follows.
-"""
-
-OBJECT_COUNT_SIZE = 4
-"""
-How many bytes hold the number of a pack's objects.
-"""
-
 # %% the traffic
 
 
@@ -53,16 +41,6 @@ class RemoteTraffic(ABC):
     last_seen: float = field(default_factory=time.monotonic)
     """
     When traffic was last found, or the command started, on the monotonic clock.
-    """
-
-    received_object_count: int = 0
-    """
-    How many objects the pack holds that the command began to receive, 0 before one.
-    """
-
-    latest_notes: bytes = b""
-    """
-    The end of what git noted, in which the start of a pack may be cut off.
     """
 
     @classmethod
@@ -94,19 +72,6 @@ class RemoteTraffic(ABC):
         return dict.fromkeys(
             (GitVariable.TRACE_PACKETS, GitVariable.TRACE_PACKFILE), self.destination
         )
-
-    def take(self, notes: bytes) -> None:
-        """
-        :param notes: What git noted since the last notes taken.
-        """
-        self.last_seen = time.monotonic()
-        if self.received_object_count > 0:
-            return
-        noted = self.latest_notes + notes
-        _, _, pack = noted.partition(PACK_SIGNATURE)
-        if len(pack) >= OBJECT_COUNT_SIZE:
-            self.received_object_count = int.from_bytes(pack[:OBJECT_COUNT_SIZE])
-        self.latest_notes = noted[-len(PACK_SIGNATURE) - OBJECT_COUNT_SIZE :]
 
     def has_been_silent_for(self, *, limit: timedelta) -> bool:
         """
@@ -172,8 +137,8 @@ class PipedRemoteTraffic(RemoteTraffic):
 
         :param read_descriptor: The end of the pipe to read from.
         """
-        while notes := os.read(read_descriptor, 1024 * 1024):
-            self.take(notes)
+        while os.read(read_descriptor, 1024 * 1024):
+            self.last_seen = time.monotonic()
         os.close(read_descriptor)
 
 
@@ -234,7 +199,7 @@ class FiledRemoteTraffic(RemoteTraffic):
         """
         :meth:`RemoteTraffic.has_been_silent_for`, looking at the file first.
         """
-        if notes := self.trace.read_bytes():
+        if self.trace.stat().st_size > 0:
             self.trace.write_bytes(b"")
-            self.take(notes)
+            self.last_seen = time.monotonic()
         return super().has_been_silent_for(limit=limit)

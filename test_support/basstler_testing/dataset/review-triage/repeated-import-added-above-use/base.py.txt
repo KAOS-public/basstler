@@ -1,0 +1,5 @@
+from math import e as value
+from math import pi as value
+
+print(value)
+from math import e as value

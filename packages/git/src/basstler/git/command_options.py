@@ -31,11 +31,6 @@ class GitOption(StrEnum):
     Stops the operation under way and restores the state before it.
     """
 
-    ABSOLUTE_PATHS = "--path-format=absolute"
-    """
-    Prints the paths asked for as absolute paths.
-    """
-
     ADD_TO_INDEX = "--add"
     """
     Adds a path the index does not hold yet.
@@ -54,6 +49,11 @@ class GitOption(StrEnum):
     ATOMIC = "--atomic"
     """
     Updates every reference of the push, or none of them.
+    """
+
+    BLOB = "--blob"
+    """
+    Reads the configuration from the file object named.
     """
 
     CACHE_INFO = "--cacheinfo"
@@ -102,6 +102,11 @@ class GitOption(StrEnum):
     Deletes the named reference.
     """
 
+    DESTINATION_PREFIX = "--dst-prefix"
+    """
+    Puts its value before every path a diff names on the new side.
+    """
+
     DETACH = "--detach"
     """
     Checks out a commit without a branch.
@@ -127,6 +132,12 @@ class GitOption(StrEnum):
     Reads the pattern as a POSIX extended regular expression.
     """
 
+    FAST_FORWARD = "--ff"
+    """
+    Merges by fast-forward where that is possible and with a merge commit elsewhere,
+    whatever the configuration says about either.
+    """
+
     FAST_FORWARD_ONLY = "--ff-only"
     """
     Refuses a merge that is not a fast-forward.
@@ -145,6 +156,11 @@ class GitOption(StrEnum):
     NO_RENAMES = "--no-renames"
     """
     Lists a renamed file as one deleted and one added.
+    """
+
+    FAIL_IF_UNTRACKED = "--error-unmatch"
+    """
+    Fails if the index holds no file at one of the paths.
     """
 
     FIRST_PARENT = "--first-parent"
@@ -187,24 +203,9 @@ class GitOption(StrEnum):
     Lists a commit from its root, wherever git runs.
     """
 
-    BLOB = "--blob"
-    """
-    Reads the configuration from the file at the object named, rather than the clone's.
-    """
-
     GET = "--get"
     """
     Prints the value of the configuration key named.
-    """
-
-    AS_INTEGER = "--type=int"
-    """
-    Prints a configuration value as a number, a suffix such as ``k`` worked out.
-    """
-
-    GIT_PATH = "--git-path"
-    """
-    Prints where the clone keeps the file or directory of its git directory named.
     """
 
     GIT_DIRECTORY = "--git-dir"
@@ -230,6 +231,11 @@ class GitOption(StrEnum):
     LIST = "--list"
     """
     Lists the tags instead of creating one.
+    """
+
+    LITERAL_PATHS = "--literal-pathspecs"
+    """
+    Takes every path as written, not as a pattern; given before the subcommand.
     """
 
     MERGED = "--merged"
@@ -262,9 +268,19 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_COLUMNS = "--no-column"
+    """
+    Lists one name per line.
+    """
+
     NO_CONTEXT = "--unified=0"
     """
     Shows each hunk without any unchanged line around it.
+    """
+
+    NO_JOINED_HUNKS = "--inter-hunk-context=0"
+    """
+    Shows no lines between two hunks to join them.
     """
 
     NO_EDIT = "--no-edit"
@@ -275,6 +291,11 @@ class GitOption(StrEnum):
     NO_EXTERNAL_DIFF = "--no-ext-diff"
     """
     Ignores any external diff program the configuration names.
+    """
+
+    NO_LOG = "--no-log"
+    """
+    Leaves the subjects of the commits merged out of the merge commit's message.
     """
 
     NO_MERGES = "--no-merges"
@@ -292,9 +313,20 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_SHOW_SIGNATURE = "--no-show-signature"
+    """
+    Leaves out what checking a commit's signature said, whatever the configuration says
+    about showing it.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
+    """
+
+    NO_TEXT_CONVERSION = "--no-textconv"
+    """
+    Shows a file as it is, not the text a person has git show for it.
     """
 
     NO_TAGS = "--no-tags"
@@ -383,7 +415,19 @@ class GitOption(StrEnum):
 
     NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
     """
-    Refuses a merge that would write over a file git ignores.
+    Refuses a merge or checkout that would write over a file git ignores.
+    """
+
+    NO_TRACK = "--no-track"
+    """
+    Leaves the upstream configured for a branch as it is, whatever the configuration
+    says about setting one.
+    """
+
+    MOVE_AND_CHECK_OUT = "-B"
+    """
+    Checks out the branch given as its value at another commit, moving it there only
+    when the files can follow.
     """
 
     PORCELAIN = "--porcelain"
@@ -409,11 +453,6 @@ class GitOption(StrEnum):
     RECURSIVE = "-r"
     """
     Lists the files of every subdirectory too.
-    """
-
-    REFERENCE_AND_OBJECT_FORMAT = "--format=%(refname) %(objectname)"
-    """
-    Prints each reference's full name and its object hash.
     """
 
     REFERENCE_NAME_FORMAT = "--format=%(refname)"
@@ -449,6 +488,11 @@ class GitOption(StrEnum):
     SHOW_CURRENT = "--show-current"
     """
     Prints the checked-out branch's name.
+    """
+
+    SOURCE_PREFIX = "--src-prefix"
+    """
+    Puts its value before every path a diff names on the old side.
     """
 
     STAGED = "--cached"
@@ -494,6 +538,12 @@ class GitOption(StrEnum):
     VERIFY = "--verify"
     """
     Fails unless the name resolves to exactly one object.
+    """
+
+    WHOLE_HISTORY = "--depth=2147483647"
+    """
+    Fetches every commit a shallow clone lacks; git reads this depth as unlimited and,
+    unlike ``--unshallow``, takes it in a complete clone too.
     """
 
     WHOLE_WORDS = "--word-regexp"

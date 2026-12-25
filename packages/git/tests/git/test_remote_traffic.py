@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.locations import RemoteTrafficDirectory
-from basstler.git.remote_traffic import PACK_SIGNATURE, FiledRemoteTraffic
+from basstler.git.remote_traffic import FiledRemoteTraffic
 
 # %% traffic noted in a file
 
@@ -44,31 +44,6 @@ def test_a_file_written_to_ends_the_silence_and_is_emptied(
 
     assert (silent_before, silent_after, size) == (True, False, 0)
     assert list(temporary_directory.iterdir()) == []
-
-
-# %% the pack a command receives
-
-
-def test_the_objects_of_a_pack_are_counted_in_notes_taken_in_parts(
-    temporary_directory: Path,
-) -> None:
-    """
-    A packet that only names a pack is none, and what follows the count changes nothing.
-    """
-    pack = PACK_SIGNATURE + (300).to_bytes(4)
-    counts = []
-    with FiledRemoteTraffic.watched() as traffic:
-        for notes in (
-            b"packet: fetch< PACK ...",
-            pack[:6],
-            pack[6:10],
-            pack[10:],
-            pack,
-        ):
-            traffic.take(notes)
-            counts.append(traffic.received_object_count)
-
-    assert counts == [0, 0, 0, 300, 300]
 
 
 # %% files left behind

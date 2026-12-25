@@ -7,6 +7,7 @@ from __future__ import annotations
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
+    running_shell_process_id,
 )
 from basstler_testing.notes_fixtures import (
     git_calls,
@@ -24,6 +25,7 @@ __all__ = [
     "notes_repository",
     "package_environment_of_the_suite",
     "python3_directory",
+    "running_shell_process_id",
     "scratch_repository",
     "session_in_another_project",
 ]

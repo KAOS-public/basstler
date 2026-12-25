@@ -20,6 +20,7 @@ from basstler.locations import (
     RepositoryStateLocation,
 )
 from basstler.plugin_root import PluginRoot
+from basstler.repository_address import RepositoryAddress
 from basstler.text_file import TextFile
 
 
@@ -138,10 +139,36 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's own release, else ``main``.
     """
 
+    RECORD_COMPLETE_PACKAGE = "record_complete_package"
+    """
+    Records that the package's environment holds everything declared when
+    :attr:`PACKAGE_DECLARATIONS_DIGEST` printed its argument.
+    """
+
+    PACKAGE_DECLARATIONS_DIGEST = "package_declarations_digest"
+    """
+    Prints a checksum of what the checkout's distributions declare.
+    """
+
     PLUGIN_CONTENT_DIGEST = "plugin_content_digest"
     """
     Prints a checksum of the plugin's hooks, skills and manifest, which changes whenever
     the plugin is synced at another commit.
+    """
+
+    ENSURE_BASSTLER_PACKAGE = "ensure_basstler_package"
+    """
+    Installs what the package's environment is missing, also after an install failed.
+    """
+
+    ACQUIRE_INSTALL_LOCK = "acquire_basstler_install_lock"
+    """
+    Takes the install lock, or fails saying why in a variable.
+    """
+
+    INSTALL_PACKAGE_AFTER = "install_basstler_package_after"
+    """
+    Installs what the package's environment is missing once a process has ended.
     """
 
     READY_BASSTLER_PYTHON = "ready_basstler_python"
@@ -324,12 +351,19 @@ class PersonalNotesSettingSpecification:
         """
         :param project_root: The clone session start followed the pointer in.
         :return: The value session start last recorded from the pointer, or ``None``
-            when it recorded none.
+            when it recorded none that names a repository.
         """
         record = self.pointer_record_file(project_root=project_root)
         if record is None or not record.is_file():
             return None
-        return TextFile(path=record).read().strip() or None
+        recorded = TextFile(path=record).read().strip()
+        configured_url = git_value(
+            project_root, "config", "--get", f"remote.{recorded}.url"
+        )
+        is_followed = RepositoryAddress(text=recorded).can_be_pointed_to(
+            configured_url=configured_url
+        )
+        return recorded if is_followed else None
 
     def pointer_record_file(self, *, project_root: Path) -> Path | None:
         """
@@ -339,12 +373,10 @@ class PersonalNotesSettingSpecification:
         """
         if self.pointer_record is None:
             return None
-        common_directory = git_value(
-            project_root, "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
+        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
         if common_directory is None:
             return None
-        return Path(common_directory) / self.pointer_record
+        return Path(project_root, common_directory) / self.pointer_record
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

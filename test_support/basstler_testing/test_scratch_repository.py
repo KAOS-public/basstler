@@ -1,6 +1,6 @@
 """
-Tests for :mod:`basstler_testing.scratch_repository`: that a scratch repository works the
-same whatever the machine's own git settings are.
+Tests for :mod:`basstler_testing.scratch_repository`: that a scratch repository works
+the same whatever the machine's own git settings are.
 """
 
 from __future__ import annotations

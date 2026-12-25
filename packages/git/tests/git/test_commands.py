@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import os
 import random
+import signal
 import subprocess
 import sys
-import threading
 import time
 from dataclasses import replace
 from datetime import timedelta
@@ -22,19 +22,25 @@ from basstler.git.commands import (
     GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
+    TimedOutStatus,
 )
 from basstler.git.command_options import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
 from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 from basstler_testing.waiting import wait_until
 
@@ -168,6 +174,32 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
 
 
+# %% a file the repository holds
+
+
+def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None:
+    """
+    A file only lying in the repository is not, nor one of a repository within it, nor
+    one whose name read as a pattern matches a file that is.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    inner = GitCommandRunner(working_directory=tmp_path / "inner")
+    inner.working_directory.mkdir()
+    names = ("added.txt", "lying.txt", "adde[d].txt")
+    for directory, name in [
+        *((git.working_directory, name) for name in names),
+        (inner.working_directory, "added.txt"),
+    ]:
+        TextFile(path=directory / name).write(text="text")
+    for repository in (git, inner):
+        repository.run("init", "--quiet")
+        repository.run("add", "added.txt")
+
+    assert [name for name in names if git.tracks(file=tmp_path / name)] == ["added.txt"]
+    assert not git.tracks(file=inner.working_directory / "added.txt")
+    assert inner.tracks(file=inner.working_directory / "added.txt")
+
+
 # %% merging two commits
 
 
@@ -218,6 +250,71 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert (merge.first_parent, merge.second_parent) == (first, second)
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
+    )
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_repository_s_state_is_kept_in_one_place_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    In the repository's own git directory, from the checkout and from a worktree.
+    """
+    git = fork_checkout.git
+    worktree = tmp_path / "topic"
+    git.run("worktree", "add", "--quiet", "-b", "topic", worktree.as_posix())
+    location = RepositoryStateLocation.DIRECTORY
+
+    assert [
+        replace(git, working_directory=directory).repository_state_path(
+            location=location
+        )
+        for directory in (git.working_directory, worktree)
+    ] == [(git.working_directory / ".git" / location).resolve()] * 2
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Taken for no worktree, it would be left out and its branch moved under it.
+    """
+    worktree = tmp_path / "topic"
+    fork_checkout.git.run(
+        "worktree", "add", "--quiet", "-b", "topic", worktree.as_posix()
+    )
+
+    assert fork_checkout.git.worktree_holding(branch="topic") == worktree.resolve()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) -> None:
+    """
+    Git before 2.38 cannot merge without a working tree.
+    """
+    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+
+
+def test_the_common_directory_is_the_same_through_a_link(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Git names it relative to the checkout as it was reached.
+    """
+    git = fork_checkout.git
+    link = tmp_path / "link"
+    link.symlink_to(git.working_directory, target_is_directory=True)
+
+    assert (
+        replace(git, working_directory=link).common_directory()
+        == (git.working_directory / ".git").resolve()
     )
 
 
@@ -321,6 +418,22 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     assert result.timed_out
     with pytest.raises(GitCommandTimedOut):
         result.raise_if_failed()
+
+
+def test_a_command_stopped_at_the_timeout_does_not_blame_the_credential() -> None:
+    """
+    A remote that refused it would have answered.
+    """
+    timed_out = GitCommandTimedOut(
+        status=TimedOutStatus.TIMED_OUT,
+        detail="no answer within 10 s",
+        arguments=("fetch", "origin"),
+    )
+
+    correction = timed_out.suggest_correction()
+
+    assert "credential" not in correction
+    assert "`git fetch origin`" in correction
 
 
 def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
@@ -531,60 +644,6 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
     assert elapsed > impatient_reader.network_timeout
 
 
-# %% what a stopped fetch leaves behind
-
-
-@pytest.mark.parametrize("transport", SlowTransport)
-def test_a_stopped_fetch_leaves_no_unfinished_pack_of_its_own(
-    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
-) -> None:
-    """
-    A pack another fetch is still writing stays.
-    """
-    # Git otherwise unpacks so few objects one by one, without a pack.
-    impatient_reader.run("config", "fetch.unpackLimit", "1")
-    packs = impatient_reader.working_directory / ".git" / "objects" / "pack"
-    pack_of_another_fetch = packs / "tmp_pack_other1"
-    pack_of_another_fetch.touch()
-    upload_pack = SlowUploadPack(
-        repository=slow_repository, bytes_before_silence=100_000
-    )
-
-    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
-        result = impatient_reader.fetch_branch(
-            location=address, branch="notes", tracking_remote="slow"
-        )
-
-    assert result.timed_out
-    assert list(packs.glob("tmp_pack_*")) == [pack_of_another_fetch]
-
-
-def test_a_stopped_fetch_of_few_objects_leaves_a_pack_begun_meanwhile(
-    slow_repository: Path, impatient_reader: GitCommandRunner
-) -> None:
-    """
-    Git unpacks few objects one by one, so the pack is another fetch's.
-    """
-    impatient_reader.run("config", "fetch.unpackLimit", "1000000")
-    packs = impatient_reader.working_directory / ".git" / "objects" / "pack"
-    pack_of_another_fetch = packs / "tmp_pack_other1"
-    begins_meanwhile = threading.Timer(interval=1, function=pack_of_another_fetch.touch)
-    upload_pack = SlowUploadPack(
-        repository=slow_repository, bytes_before_silence=100_000
-    )
-
-    with SlowTransport.LOCAL.serve(
-        upload_pack=upload_pack, reader=impatient_reader
-    ) as address:
-        begins_meanwhile.start()
-        result = impatient_reader.fetch_branch(
-            location=address, branch="notes", tracking_remote="slow"
-        )
-
-    assert result.timed_out
-    assert list(packs.glob("tmp_pack_*")) == [pack_of_another_fetch]
-
-
 # %% a limit on the whole command
 
 
@@ -674,3 +733,48 @@ def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
 
     assert leaving.returncode == 1
     assert list(temporary_directory.iterdir()) == []
+
+
+# %% a process that is interrupted while the command it watches runs
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    Git runs in a session of its own, which Ctrl-C in the terminal does not reach.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    git_directory = impatient_reader.working_directory / ".git"
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        interrupted = InterruptedCommand.run(
+            [
+                sys.executable,
+                basstler_testing.interrupted_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+            ],
+            directory=tmp_path,
+            environment={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+            is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
+        )
+
+    assert interrupted.exit_status == -signal.SIGINT
+    assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
+    assert list(temporary_directory.iterdir()) == []
+    assert list(git_directory.rglob("*.lock")) == []

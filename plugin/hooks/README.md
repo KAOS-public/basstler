@@ -184,9 +184,12 @@ Override only what you need:
 
   With neither the git config nor the variable set, session start reads it and every notes read
   and write of the clone goes to that repository - a fresh clone needs no configuration. The
-  pointer is followed one hop: one naming `origin` itself, or naming nothing, is refused and the
-  notes stay on `origin`, and a notes repository that holds a pointer of its own is reported, never
-  followed. The session-start summary's `notes repository` line says which happened.
+  pointer is followed one hop: with one naming `origin` itself the notes stay on `origin`, and a
+  notes repository that holds a pointer of its own is reported, never followed. A pointer names a
+  repository by its network address or by a remote of the clone; a path belongs in your own git
+  config or variable. With one that names no repository, or one of `origin`'s name at another
+  address, the notes are read from `origin` and nothing is saved until the pointer is corrected or
+  removed. The session-start summary's `notes repository` line says which happened.
 - **Branch** — when several people share one remote and you don't want to collide on the default.
 - **Path** — rarely needed.
 
@@ -212,8 +215,15 @@ If the resolved remote doesn't have the notes branch, the hook tries one more: t
 currently checked-out branch already tracks. That covers the common case of a fork added under some
 name other than `origin`, with no configuration at all.
 
-Reads use the fallback; `create-personal-notes-branch.sh` never creates there. `save-personal-notes.sh`
-writes back to whichever remote actually served the notes, and the header always names it.
+Reads use the fallback; `create-personal-notes-branch.sh` never creates there. A save writes back to
+whichever remote actually served the notes, and the header always names it.
+
+### Saves go only to the notes repository that is named
+
+Once the git config, the variable or `origin`'s pointer names a remote other than `origin`, every
+save goes there and nowhere else. A save that cannot reach that repository fails, leaves what you
+wrote where it is, names the repository and says how to reach it; the session start says so too. A
+setting that names a remote the clone does not have names no repository, so the fallback serves.
 
 ## Starting from a fresh base
 

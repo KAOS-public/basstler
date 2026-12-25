@@ -136,11 +136,17 @@ local state. It sits beside the v2 tools above until the items replacing them re
 - `basstler stack restack <branch>` or `--pull-request N` rebases the commits of each branch
   of the stack in a worktree of their own, which moves no branch. It pushes every moved
   branch in one atomic push, leased on the commit it fetched, moves the checkout's copy of
-  what it published, and retargets each pull request whose base landed. A conflict is reported on the branch whose commit conflicts, never
-  resolved; the branches above it are reported blocked. A branch that has to move while
-  another worktree has it checked out, or is rebasing or bisecting it, stays where it is and
-  is reported as `checked-out-elsewhere`, with git's message naming that worktree. The
-  command exits `10` when any branch was left behind.
+  what it published, and retargets each pull request whose base landed. A conflict is
+  reported on the branch whose commit conflicts, never resolved; the branches above it are
+  reported blocked. A branch that has to move while another worktree has it checked out, or
+  is rebasing or bisecting it, stays where it is and is reported as
+  `checked-out-elsewhere`, with git's message naming that worktree. One git cannot write is
+  reported as `local-copy-not-writable`. The command exits `10` when any branch was left
+  behind.
+- The checkout stays on its branch while it works. A copy that cannot follow its published
+  branch - somebody committed on it meanwhile, or a changed, untracked or ignored file is in
+  the way - stays where it is. `unmoved_local_copy` then gives git's reason and the arguments
+  of the git command that moves it, commits made meanwhile included.
 
 ## The state machine (your approval gate)
 

@@ -253,6 +253,19 @@ def test_the_latest_release_is_the_highest_tag_the_commit_contains(released_chec
     )
 
 
+def test_releases_are_read_though_git_lists_tags_in_columns(released_checkout):
+    """
+    Git then prints several tags on one line, also into a pipe.
+    """
+    latest = version(ReleaseSampleVersion.UNMERGED)
+    released_checkout.git.run("tag", latest.tag)
+    released_checkout.git.run("config", "column.ui", "always")
+
+    release = release_of(released_checkout)
+
+    assert (release.latest_release(), release.is_released()) == (latest, True)
+
+
 def test_there_is_no_latest_release_before_the_first(tmp_path):
     """There is no latest release before the first."""
     repository = ScratchRepository.create(parent_directory=tmp_path)

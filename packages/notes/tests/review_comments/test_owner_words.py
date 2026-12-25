@@ -63,6 +63,7 @@ def review(author: GitHubAccount, body: str) -> dict:
         state=ReviewState.COMMENTED,
         body=body,
         submitted_at=WRITTEN_AT.isoformat(),
+        commit=None,
     ).to_json()
 
 
@@ -179,6 +180,7 @@ def test_a_pending_review_is_left_out():
         state=ReviewState.PENDING,
         body=None,
         submitted_at=None,
+        commit=None,
     ).to_json()
 
     assert owner_texts([pending], []) == []

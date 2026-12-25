@@ -1,10 +1,11 @@
 """
-The pointer origin's notes branch holds when the notes live in a repository of their
-own: reading it, and recording the repository it names for every later notes command.
+The pointer a notes branch holds when the notes live in a repository of their own:
+reading it, and recording the repository it names for every later notes command.
 """
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -14,6 +15,7 @@ from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
+from basstler.repository_address import RepositoryAddress
 from basstler.shell_configuration import (
     FetchedBranchReference,
     PersonalNotesSetting,
@@ -21,10 +23,10 @@ from basstler.shell_configuration import (
 )
 from basstler.text_file import TextFile
 
-POINTER_KEY = "notes.repository"
+NOTES_REPOSITORY_POINTER_KEY = "notes.repository"
 """
-The key naming the repository in the pointer, a file in git's config format; the shell
-configuration's ``NOTES_REPOSITORY_POINTER_KEY``.
+The key naming the notes repository in the pointer on ``origin``'s notes branch, which
+the shell configuration's ``NOTES_REPOSITORY_POINTER_KEY`` spells the same.
 """
 
 # %% what a pointer says
@@ -32,7 +34,8 @@ configuration's ``NOTES_REPOSITORY_POINTER_KEY``.
 
 class PointerState(StrEnum):
     """
-    What became of the pointer, as session-start.sh reads it.
+    What is known of a pointer, each value the one the shell configuration's
+    ``NOTES_REPOSITORY_POINTER_STATE`` has.
     """
 
     OVERRIDDEN = "overridden"
@@ -42,66 +45,116 @@ class PointerState(StrEnum):
 
     NOT_READ = "not-read"
     """
-    Origin's notes branch could not be fetched, so the last record stands.
+    The notes branch could not be fetched, so the last record stands.
     """
 
     NONE = "none"
     """
-    Origin's notes branch holds no pointer.
+    The notes branch holds no pointer.
     """
 
-    FOLLOWED = "followed"
+    NAMES_ANOTHER_REPOSITORY = "followed"
     """
-    The pointer names the repository the notes are now read from.
-    """
-
-    NAMES_ORIGIN = "names-origin"
-    """
-    The pointer names origin itself, which is refused.
+    It names the repository the notes live in.
     """
 
-    UNREADABLE = "unreadable"
+    NAMES_ITS_OWN_REPOSITORY = "names-origin"
     """
-    The pointer names no repository.
+    It names the repository that holds it, so it moves the notes nowhere.
     """
 
-    POINTS_ON = "points-on"
+    NAMES_NO_OTHER_REPOSITORY = "unreadable"
     """
-    The repository followed holds a pointer of its own, which is not followed.
+    It holds no repository's address, or one of the same name at another address.
     """
 
 
 @dataclass(frozen=True, kw_only=True)
 class NotesRepositoryPointer:
     """
-    What origin's notes branch says about where the notes live.
+    What a notes branch says about where the notes live.
     """
 
     state: PointerState
     """
-    What became of it.
+    What is known of it.
     """
 
-    repository_url: str | None = None
+    repository_address: str | None = None
     """
-    The URL or path it names, ``None`` where it names none or was not read.
+    The URL or the remote of the clone it names, ``None`` where it names none or was not
+    read.
     """
+
+    @classmethod
+    def at_commit(
+        cls, *, git: GitCommandRunner, commit: str, remote: str
+    ) -> NotesRepositoryPointer:
+        """
+        :param git: The clone that fetched the commit.
+        :param commit: A commit of the notes branch.
+        :param remote: The remote that served it, a name or a URL.
+        :return: The pointer the commit holds.
+        """
+        pointer = f"{commit}:{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}"
+        if not git.attempt("cat-file", GitOption.OBJECT_EXISTS, pointer).succeeded:
+            return cls(state=PointerState.NONE)
+        pointed = git.attempt(
+            "config",
+            GitOption.BLOB,
+            pointer,
+            GitOption.GET,
+            NOTES_REPOSITORY_POINTER_KEY,
+        ).output
+        configured_url = git.configured_remote_url(remote=pointed)
+        served_url = git.configured_remote_url(remote=remote) or remote
+        if pointed != served_url and not RepositoryAddress(
+            text=pointed
+        ).can_be_pointed_to(configured_url=configured_url):
+            return cls(state=PointerState.NAMES_NO_OTHER_REPOSITORY)
+        return cls(
+            state=cls._state_of(
+                pointed_url=configured_url or pointed, served_url=served_url
+            ),
+            repository_address=pointed,
+        )
+
+    @staticmethod
+    def _state_of(*, pointed_url: str, served_url: str) -> PointerState:
+        """
+        :param pointed_url: The URL of the repository a pointer names.
+        :param served_url: The URL of the repository that holds the pointer.
+        :return: How the two are related.
+        """
+        if pointed_url == served_url or RepositoryAddress(
+            text=pointed_url
+        ).names_the_same_repository_as(other=RepositoryAddress(text=served_url)):
+            return PointerState.NAMES_ITS_OWN_REPOSITORY
+        if all(
+            Repository.names_a_repository(url=url) for url in (pointed_url, served_url)
+        ) and Repository.from_remote_url(url=pointed_url) == Repository.from_remote_url(
+            url=served_url
+        ):
+            return PointerState.NAMES_NO_OTHER_REPOSITORY
+        return PointerState.NAMES_ANOTHER_REPOSITORY
 
     @property
-    def shown_repository_url(self) -> str | None:
+    def shown_repository_address(self) -> str | None:
         """
-        :attr:`repository_url` without any credential.
+        :attr:`repository_address` without any credential.
         """
-        if self.repository_url is None:
+        if self.repository_address is None:
             return None
-        return CredentialRedaction.from_environment().redacted(text=self.repository_url)
+        return CredentialRedaction.from_environment().redacted(
+            text=self.repository_address
+        )
 
     @property
     def holds_credential(self) -> bool:
         """
-        Whether :attr:`repository_url` holds a credential.
+        Whether :attr:`repository_address` holds a credential.
         """
-        return self.shown_repository_url != self.repository_url
+        return self.shown_repository_address != self.repository_address
 
 
 # %% following it
@@ -110,7 +163,7 @@ class NotesRepositoryPointer:
 @dataclass(frozen=True, kw_only=True)
 class NotesRepositoryPointerFollower:
     """
-    Reads a clone's pointer and records the repository it names.
+    Reads the pointer of a clone's origin and records the repository it names.
     """
 
     git: GitCommandRunner
@@ -135,9 +188,11 @@ class NotesRepositoryPointerFollower:
         repository its pointer names, forgetting the one recorded before.
 
         :return: The pointer, unread where a setting names the notes remote.
+        :raises OSError: If the clone's git directory cannot be written.
         """
         if self._remote_is_configured():
             return NotesRepositoryPointer(state=PointerState.OVERRIDDEN)
+        reference = FetchedBranchReference.NOTES_REPOSITORY_POINTER
         branch_name = PersonalNotesSetting.BRANCH.resolve(
             project_root=self.git.working_directory, environment=self.environment
         )
@@ -145,12 +200,14 @@ class NotesRepositoryPointerFollower:
             RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             self.origin,
-            f"+refs/heads/{branch_name}:"
-            f"{FetchedBranchReference.NOTES_REPOSITORY_POINTER}",
+            f"+refs/heads/{branch_name}:{reference}",
         ).succeeded:
             return NotesRepositoryPointer(state=PointerState.NOT_READ)
-        pointer = self._read_fetched()
+        pointer = NotesRepositoryPointer.at_commit(
+            git=self.git, commit=reference, remote=self.origin
+        )
         self._record(pointer=pointer)
         return pointer
 
@@ -166,56 +223,18 @@ class NotesRepositoryPointerFollower:
             PersonalNotesSettingSource.ENVIRONMENT_VARIABLE,
         )
 
-    def _read_fetched(self) -> NotesRepositoryPointer:
-        """
-        :return: The pointer on origin's notes branch as just fetched.
-        """
-        reference = FetchedBranchReference.NOTES_REPOSITORY_POINTER
-        pointer_path = ProjectLocation.NOTES_REPOSITORY_POINTER
-        if self.git.file_at(commit=reference, path=pointer_path) is None:
-            return NotesRepositoryPointer(state=PointerState.NONE)
-        repository_url = self.git.attempt(
-            "config",
-            GitOption.BLOB,
-            reference.file_at(path=pointer_path),
-            GitOption.GET,
-            POINTER_KEY,
-        ).output
-        if not repository_url:
-            return NotesRepositoryPointer(state=PointerState.UNREADABLE)
-        return NotesRepositoryPointer(
-            state=(
-                PointerState.NAMES_ORIGIN
-                if self._is_origin(repository_url=repository_url)
-                else PointerState.FOLLOWED
-            ),
-            repository_url=repository_url,
-        )
-
-    def _is_origin(self, *, repository_url: str) -> bool:
-        """
-        :param repository_url: The URL or path the pointer names.
-        :return: Whether origin is the same repository, by its URL where either names
-            no ``owner/name``.
-        """
-        origin_url = self.git.configured_remote_url(remote=self.origin) or ""
-        urls = (repository_url, origin_url)
-        if not all(Repository.names_a_repository(url=url) for url in urls):
-            return repository_url == origin_url
-        pointed, origin = (
-            Repository.from_remote_url(url=url).full_name.casefold() for url in urls
-        )
-        return pointed == origin
-
     def _record(self, *, pointer: NotesRepositoryPointer) -> None:
         """
-        :param pointer: The pointer just read, recorded only where it is followed.
+        :param pointer: The pointer just read. The record of another repository is moved
+            into place whole, so no other session finds it missing.
         """
         record = PersonalNotesSetting.REMOTE.pointer_record_file(
             project_root=self.git.working_directory
         )
-        if pointer.state is not PointerState.FOLLOWED:
+        if pointer.state is not PointerState.NAMES_ANOTHER_REPOSITORY:
             record.unlink(missing_ok=True)
             return
         record.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=record).write(text=f"{pointer.repository_url}\n")
+        written = record.with_name(f"{record.name}.{os.getpid()}")
+        TextFile(path=written).write(text=f"{pointer.repository_address}\n")
+        written.replace(record)

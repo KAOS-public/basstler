@@ -192,7 +192,13 @@ class WorkOpener:
             GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
-        checkout.run_git("push", GitOption.SET_UPSTREAM, self.remote, request.branch)
+        checkout.run_git(
+            "push",
+            GitOption.SET_UPSTREAM,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
+            request.branch,
+        )
 
     def open(
         self,
