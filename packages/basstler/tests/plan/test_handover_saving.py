@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 
 from basstler.locations import ProjectLocation
-from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan import handover_command
 from basstler.plan.dependencies import DependencyReference, ItemReference
 from basstler.plan.exceptions import (
@@ -242,7 +243,7 @@ def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch
     assert {
         branch: TextFile(
             path=checkout
-            / PlanProjectLocation.PULL_REQUEST_PROGRESS
+            / PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
             / PlanHandover.progress_note_path(branch=branch)
         ).read()
         for branch in dataset_handover.progress_notes
@@ -306,9 +307,11 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
     )
     assert [
         path.relative_to(
-            checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS
+            checkout / PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         ).as_posix()
-        for path in (checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS).rglob("*")
+        for path in (
+            checkout / PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
+        ).rglob("*")
         if path.is_file()
     ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
 

@@ -34,7 +34,7 @@ from basstler.locations import (
     PluginLocation,
     WorkflowLocation,
 )
-from basstler.plan.locations import PlanProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.package_layout import (
     PackageModule,
@@ -539,11 +539,11 @@ def test_the_shell_keeps_what_each_remote_served_where_the_package_reads_it(
 
 def test_the_shell_keeps_progress_notes_where_the_package_reads_them():
     """
-    :attr:`PlanProjectLocation.PULL_REQUEST_PROGRESS` mirrors ``PR_PROGRESS_DIRECTORY``.
+    :attr:`PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS` mirrors ``PR_PROGRESS_DIRECTORY``.
     """
     assert (
         configuration_value(ConfigurationVariable.PULL_REQUEST_PROGRESS_DIRECTORY)
-        == PlanProjectLocation.PULL_REQUEST_PROGRESS.as_posix()
+        == PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS.as_posix()
     )
 
 

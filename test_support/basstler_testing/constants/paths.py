@@ -8,6 +8,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.locations import PackageLocation, PathEnumeration, ProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 
 
 class RepositoryLocation(PathEnumeration):
@@ -1127,7 +1128,7 @@ class PersonalNotesPath(PathEnumeration):
     reads a plan out of.
     """
 
-    PULL_REQUEST_PROGRESS = ProjectLocation.PERSONAL_NOTES / "pr-progress"
+    PULL_REQUEST_PROGRESS = PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
     """
     The directory holding each pull request branch's progress notes, by branch name.
     """

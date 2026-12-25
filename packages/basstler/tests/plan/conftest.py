@@ -11,7 +11,8 @@ import pytest
 
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
-from basstler.plan.locations import PlanProjectLocation, PlanPluginLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
+from basstler.plan.locations import PlanPluginLocation
 from basstler.plan.handover import PlanHandover
 import basstler.github
 from basstler.plan.model import PlanDocument
@@ -43,7 +44,7 @@ def notes_branch_files(handover: PlanHandover) -> dict[Path, str]:
     :return: Its plans, progress notes and rules at the paths a notes branch holds them.
     """
     files = {
-        PlanProjectLocation.PULL_REQUEST_PROGRESS
+        PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         / handover.progress_note_path(branch=branch): note
         for branch, note in handover.progress_notes.items()
     }
@@ -103,7 +104,7 @@ def exporting_repository(
     """
     notes = notes_branch_files(dataset_handover)
     notes[
-        PlanProjectLocation.PULL_REQUEST_PROGRESS
+        PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         / PlanHandover.progress_note_path(branch=UNRELATED_BRANCH)
     ] = TextFile(path=DatasetLocation.UNRELATED_PROGRESS_NOTE).read()
     return handover_repository(scratch_repository, notes, plans_repository())
