@@ -96,6 +96,46 @@ def test_a_class_of_the_same_name_elsewhere_is_not_the_listed_one(
     )
 
 
+@pytest.mark.parametrize(
+    ("path", "is_the_listed_one"),
+    [(Path("shop/use.py"), False), (Path("basstler/git/use.py"), True)],
+)
+def test_a_relative_import_is_read_from_the_file_holding_it(
+    repository_root: Path, path: Path, is_the_listed_one: bool
+):
+    """
+    ``.branch`` names the listed module only beside it.
+    """
+    file = listing_project_file(
+        root=repository_root,
+        path=path,
+        content=PrimitiveForConceptSnippet.RELATIVE_IMPORT,
+        listed=PrimitiveForConceptSnippet.CONCEPTS,
+    )
+    snippet = MarkedSnippet(path=file)
+    assert snippet.reported_code(checker=PrimitiveForConceptChecker()) == (
+        [] if is_the_listed_one else snippet.marked_code
+    )
+
+
+def test_a_module_inside_another_package_is_not_the_listed_one(repository_root: Path):
+    """
+    ``vendor.basstler.git.branch`` only ends in the listed module's name.
+    """
+    file = listing_project_file(
+        root=repository_root,
+        path=Path("vendor/basstler/git/branch.py"),
+        content=PrimitiveForConceptSnippet.LOOKALIKE,
+        listed=PrimitiveForConceptSnippet.CONCEPTS,
+    )
+    for package in ("vendor", "vendor/basstler", "vendor/basstler/git"):
+        TextFile(path=repository_root / package / "__init__.py").write(text="")
+    snippet = MarkedSnippet(path=file)
+    assert snippet.reported_code(checker=PrimitiveForConceptChecker()) == (
+        snippet.marked_code
+    )
+
+
 def test_the_message_names_the_class_the_project_lists(repository_root: Path):
     """
     Another class of basstler is named ``Commit``, which holds a commit's checks.

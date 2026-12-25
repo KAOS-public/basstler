@@ -24,7 +24,7 @@ from libcst.metadata import (
     QualifiedNameProvider,
     QualifiedNameSource,
 )
-from pydantic import ConfigDict
+from pydantic import AliasPath, ConfigDict
 
 from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
@@ -73,7 +73,10 @@ class ConceptClass:
         module_file = path.resolve().with_suffix("")
         if module_file.name == "__init__":
             module_file = module_file.parent
-        return module_file.as_posix().endswith(f"/{self.module_name.replace('.', '/')}")
+        parts = tuple(self.module_name.split("."))
+        if module_file.parts[-len(parts) :] != parts:
+            return False
+        return not (module_file.parents[len(parts) - 1] / "__init__.py").is_file()
 
     def is_among(self, *, classes: Iterable[type]) -> bool:
         """
@@ -101,7 +104,12 @@ class ConceptClass:
         if name.source is QualifiedNameSource.LOCAL:
             return name.name == self.class_name and self.is_defined_in(path=path)
         if name.name.startswith("."):
-            return self.import_path.endswith(f".{name.name.lstrip('.')}")
+            relative = name.name.lstrip(".")
+            package = path.resolve().parents[len(name.name) - len(relative) - 1]
+            module_name, _, class_name = relative.rpartition(".")
+            return class_name == self.class_name and self.is_defined_in(
+                path=package.joinpath(*module_name.split("."))
+            )
         return name.name == self.import_path
 
 
@@ -166,6 +174,11 @@ class AnnotatedValue:
     The function it is a parameter of, or the property it is the value of.
     """
 
+    assigned: libcst.BaseExpression | None = None
+    """
+    What a field is given where it is declared.
+    """
+
     @property
     def is_parameter(self) -> bool:
         """
@@ -215,6 +228,7 @@ class AnnotatedValue:
                     name=node.target,
                     annotation=node.annotation.annotation,
                     definitions=around(node),
+                    assigned=node.value,
                 )
                 if value.enclosing_class and isinstance(node.target, libcst.Name):
                     yield value
@@ -225,6 +239,7 @@ class AnnotatedValue:
                         name=node.target.attr,
                         annotation=node.annotation.annotation,
                         definitions=around(node)[:-1],
+                        assigned=node.value,
                     )
             if not isinstance(node, libcst.FunctionDef):
                 continue
@@ -253,7 +268,11 @@ class AnnotatedValue:
     def is_plain_text(self) -> bool:
         """
         Whether its type is ``str``, alone, optional or annotated, quoted or not.
+
+        A bare ``Final`` takes the type of what is assigned.
         """
+        if matchers.matches(self.annotation, matchers.Name("Final")):
+            return isinstance(self.assigned, libcst.SimpleString)
         return self.is_text_type(expression=self.annotation)
 
     @classmethod
@@ -372,7 +391,12 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
             value.name.value in inspect.get_annotations(base)
             or (
                 value.name.value in vars(base)
-                and not inspect.isroutine(vars(base)[value.name.value])
+                and (
+                    isinstance(
+                        vars(base)[value.name.value], cached_property | classproperty
+                    )
+                    or not inspect.isroutine(vars(base)[value.name.value])
+                )
             )
             for base in bases
         )
@@ -392,6 +416,7 @@ class PrimitiveForConceptChecker(SyntaxTreeChecker):
         return payload_field is not None and payload_field.validation_alias in (
             None,
             value.name.value,
+            AliasPath(value.name.value),
         )
 
     @staticmethod

@@ -6,11 +6,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from functools import cached_property
 from typing import TypedDict
 
-from pydantic import ConfigDict
+from pydantic import AliasPath, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
+from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
@@ -118,3 +120,50 @@ class TrackedBranch(Branch[Remote]):
         """
         Read it.
         """
+
+
+class PathPayload(ValidatedJSONModel):
+    """
+    A field whose alias path is its name.
+    """
+
+    branch: str = Field(validation_alias=AliasPath("branch"))
+    """
+    The key.
+    """
+
+
+class Computing:
+    """
+    Declares properties its subclasses redeclare.
+    """
+
+    @cached_property
+    def branch(self) -> int:
+        """
+        Read once.
+        """
+        return 0
+
+    @classproperty
+    def repository(cls) -> int:
+        """
+        Read on the class.
+        """
+        return 0
+
+
+class Overriding(Computing):
+    """
+    Redeclares what its base named.
+    """
+
+    branch: str = ""
+    """
+    The base's name.
+    """
+
+    repository: str = ""
+    """
+    The base's name.
+    """

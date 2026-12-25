@@ -1417,6 +1417,11 @@ class PrimitiveForConceptSnippet(PathEnumeration):
     A class that shares its name and its module's name with a listed one.
     """
 
+    RELATIVE_IMPORT = DIRECTORY / "relative_import.py"
+    """
+    Text handed to a class imported by a relative module name.
+    """
+
     CONCEPTS = DIRECTORY / "concepts.json"
     """
     The list the reported and the left alone values are judged by.

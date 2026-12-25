@@ -76,6 +76,11 @@ class Stored:
     Given to the initializer.
     """
 
+    account: Final = ""  # violation
+    """
+    Text by what it is given.
+    """
+
     def __init__(self, text: str) -> None:
         self.account: str = text  # violation
 
