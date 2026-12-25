@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from datetime import date
+from enum import StrEnum
 from itertools import combinations
 from pathlib import Path
 
@@ -28,7 +29,13 @@ from basstler.recommender.order_comparison import (
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkComparisons
+from basstler.recommender.recorded_items import (
+    RecordedEnd,
+    RecordedItem,
+    RecordedItemTask,
+)
 from basstler.recommender.work_order import OrderStrategy
+from basstler.recommender.work_task import WorkTask
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -44,12 +51,7 @@ This module's logger, which is also what its commands print through.
 @dataclass(frozen=True, kw_only=True)
 class PrivateRankingSettings:
     """
-    Whose open work is ordered, by what and for which day.
-    """
-
-    recommendations: Path
-    """
-    The ranking a site build wrote, ``recommendations.json``.
+    What orders work, and for which day.
     """
 
     private_folder: Path
@@ -72,15 +74,6 @@ class PrivateRankingSettings:
     What the random order and the drawn questions are made from.
     """
 
-    def published_ranking(self) -> Recommendations:
-        """
-        :raises pydantic.ValidationError: If the file holds no ranking.
-        :return: The ranking.
-        """
-        return Recommendations.from_json(
-            data=json.loads(TextFile(path=self.recommendations).read())
-        )
-
     def owner_policy(self) -> PriorityPolicy:
         """
         :raises pydantic.ValidationError: If the file breaks a rule of the policy.
@@ -100,21 +93,77 @@ class PrivateRankingSettings:
             seed=self.seed,
         )
 
-    def orderable_tasks(self) -> tuple[AssessedTask, ...]:
+
+class ComparedWork(StrEnum):
+    """
+    Which work orders are compared on, and so what kind of file holds it.
+    """
+
+    PUBLISHED = "published"
+    """
+    The open work of a site's ``recommendations.json``, with all the owner knows of it.
+    """
+
+    RECORDED = "recorded"
+    """
+    Every item of a record, finished or not, as known before its work began.
+    """
+
+    FINISHED = "finished"
+    """
+    The finished items of a record, as known before their work began.
+    """
+
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class ComparisonSettings(PrivateRankingSettings):
+    """
+    What orders are compared on.
+    """
+
+    work_file: Path
+    """
+    The file holding the work.
+    """
+
+    compared_work: ComparedWork = ComparedWork.PUBLISHED
+    """
+    Which work of what kind of file.
+    """
+
+    def compared_tasks(self) -> tuple[AssessedTask, ...]:
         """
         :raises PrivateFolderMissing: If there is no private folder.
         :raises pydantic.ValidationError: If a file read is broken.
-        :return: The tasks a day's list may hold to work on, first published first.
+        :return: The tasks whose benefit was judged and that are not set aside.
         """
-        assessed = OwnerKnowledge.read_from(folder=self.private_folder).assess(
-            tasks=PublishedTask.every_task_of(recommendations=self.published_ranking()),
-            policy=self.owner_policy(),
-            day=self.day,
+        knowledge = OwnerKnowledge.read_from(folder=self.private_folder)
+        if self.compared_work is not ComparedWork.PUBLISHED:
+            # Corrections, preferences and problems may date from after the start.
+            knowledge = OwnerKnowledge(benefits=knowledge.benefits)
+        assessed = knowledge.assess(
+            tasks=self._work_tasks(), policy=self.owner_policy(), day=self.day
         )
         return tuple(
             task
             for task in assessed
             if task.is_benefit_known and not task.is_never_listed
+        )
+
+    def _work_tasks(self) -> tuple[WorkTask, ...]:
+        """
+        :return: The tasks :attr:`work_file` holds.
+        """
+        if self.compared_work is ComparedWork.PUBLISHED:
+            return PublishedTask.every_task_of(
+                recommendations=Recommendations.read_from(file=self.work_file)
+            )
+        return tuple(
+            RecordedItemTask(repository=item.repository, recorded=item)
+            for item in RecordedItem.read_every(file=self.work_file)
+            if self.compared_work is ComparedWork.RECORDED
+            or item.end is RecordedEnd.LANDED
         )
 
 
@@ -130,19 +179,21 @@ The commands, which the ``recommender`` group mounts beside its own.
 def write_daily_list(
     settings: PrivateRankingSettings,
     *,
+    recommendations: Path,
     output: Path,
     strategy: tuple[OrderStrategy, ...] = (OrderStrategy.BENEFIT,),
 ) -> None:
     """
     Write the day's short list as JSON.
 
+    :param recommendations: The ranking a site build wrote, ``recommendations.json``.
     :param output: The file to write. It holds private judgements.
     :param strategy: Each order proposing entries; several take turns.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If a file read is broken.
     """
     knowledge = OwnerKnowledge.read_from(folder=settings.private_folder)
-    recommendations = settings.published_ranking()
+    ranking = Recommendations.read_from(file=recommendations)
     catalogue = settings.order_catalogue()
     plan = DayPlanner(
         policy=catalogue.policy,
@@ -150,8 +201,8 @@ def write_daily_list(
         benefit_order=catalogue.benefit_order,
         orders=tuple(catalogue.order_by_strategy[chosen] for chosen in strategy),
     ).plan(
-        tasks=PublishedTask.every_task_of(recommendations=recommendations),
-        waiting=recommendations.waiting,
+        tasks=PublishedTask.every_task_of(recommendations=ranking),
+        waiting=ranking.waiting,
     )
     daily_list = DailyList.from_day_plan(plan=plan)
     TextFile(path=output).write(
@@ -164,7 +215,7 @@ def write_daily_list(
 
 @private_ranking_app.command(name="draw-questions")
 def draw_questions(
-    settings: PrivateRankingSettings,
+    settings: ComparisonSettings,
     *,
     first: OrderStrategy = OrderStrategy.BENEFIT,
     second: OrderStrategy = OrderStrategy.TODAY,
@@ -186,7 +237,7 @@ def draw_questions(
     pairing = OrderPairing(
         first_order=order_by_strategy[first],
         second_order=order_by_strategy[second],
-        tasks=settings.orderable_tasks(),
+        tasks=settings.compared_tasks(),
     )
     questions = pairing.draw_questions(
         disagreement_count=disagreements, random_count=random_pairs, seed=settings.seed
@@ -199,7 +250,7 @@ def draw_questions(
 
 
 @private_ranking_app.command(name="score-orders")
-def score_orders(settings: PrivateRankingSettings) -> None:
+def score_orders(settings: ComparisonSettings) -> None:
     """
     Print how often each order agrees with the owner's comparisons, those drawn because
     two orders disagree left out, and a sign test over the latter.
@@ -210,7 +261,7 @@ def score_orders(settings: PrivateRankingSettings) -> None:
     questions = PairQuestions.read_from(folder=settings.private_folder)
     comparisons = WorkComparisons.read_from(folder=settings.private_folder).comparisons
     scorer = OrderScorer(
-        tasks=settings.orderable_tasks(),
+        tasks=settings.compared_tasks(),
         comparisons=tuple(
             comparison
             for comparison in comparisons
@@ -221,14 +272,19 @@ def score_orders(settings: PrivateRankingSettings) -> None:
         agreement = scorer.score(order=order)
         logger.info(
             f"{agreement.strategy}: agrees with {agreement.agreed_count}, disagrees "
-            f"with {agreement.disagreed_count}, not compared "
-            f"{agreement.not_compared_count}"
+            f"with {agreement.disagreed_count}, undecided "
+            f"{agreement.undecided_count}, not compared {agreement.not_compared_count}"
         )
+    compared = {task.work_reference for task in scorer.tasks}
     for first, second in combinations(OrderStrategy, 2):
         sign_test = SignTest.from_answers(
             first_strategy=first,
             second_strategy=second,
-            questions=questions.questions,
+            questions=(
+                question
+                for question in questions.questions
+                if question.pair <= compared
+            ),
             comparisons=comparisons,
         )
         if sign_test.answer_count == 0:

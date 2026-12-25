@@ -8,6 +8,7 @@ from datetime import date
 from enum import StrEnum
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.recommendations import RankingFinding
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import FeatureContribution, WorkFeature
@@ -133,6 +134,12 @@ class DailyListEntry(ValidatedJSONModel):
     The area it counts for, ``None`` when nothing says.
     """
 
+    kind: WorkKind | None
+    """
+    What the work does to the code, ``None`` when nothing says; an issue is a bug only
+    when labelled as one.
+    """
+
     effort: EntryEffort
     """
     What it takes.
@@ -192,6 +199,7 @@ class DailyListEntry(ValidatedJSONModel):
             order=place,
             title=task.title,
             focus_area_name=task.focus_area_name,
+            kind=task.known_kind,
             effort=EntryEffort(
                 size_bucket_name=(
                     None if task.size_bucket is None else task.size_bucket.name

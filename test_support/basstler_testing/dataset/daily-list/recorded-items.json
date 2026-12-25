@@ -1,0 +1,78 @@
+[
+  {
+    "repository": "owner/repo",
+    "plan": "thesis",
+    "id": "figure-script",
+    "title": "Draw every figure from its data",
+    "kind": "maintenance",
+    "size": "S",
+    "text_before_start": {
+      "as_of": "2029-11-05T09:00:00+00:00",
+      "already_started_when_first_seen": false,
+      "title": "Draw every figure from its data",
+      "notes": null,
+      "depends_on": [],
+      "blockers": null,
+      "kind": null,
+      "size": null
+    },
+    "end": "landed"
+  },
+  {
+    "repository": "owner/repo",
+    "plan": "toolbox",
+    "id": "faster-build",
+    "title": "Cache the simulator's build",
+    "kind": "maintenance",
+    "size": "M",
+    "text_before_start": {
+      "as_of": "2029-11-05T09:00:00+00:00",
+      "already_started_when_first_seen": false,
+      "title": "Cache the simulator's build",
+      "notes": null,
+      "depends_on": [],
+      "blockers": null,
+      "kind": null,
+      "size": null
+    },
+    "end": "landed"
+  },
+  {
+    "repository": "owner/repo",
+    "plan": "thesis",
+    "id": "evaluation-chapter",
+    "title": "Write the evaluation chapter",
+    "kind": null,
+    "size": null,
+    "text_before_start": {
+      "as_of": "2029-11-05T09:00:00+00:00",
+      "already_started_when_first_seen": true,
+      "title": "Write the evaluation chapter",
+      "notes": null,
+      "depends_on": [],
+      "blockers": null,
+      "kind": null,
+      "size": null
+    },
+    "end": "landed"
+  },
+  {
+    "repository": "owner/repo",
+    "plan": "toolbox",
+    "id": "new-theme",
+    "title": "A new theme for the pages",
+    "kind": "feature",
+    "size": "L",
+    "text_before_start": {
+      "as_of": "2029-11-05T09:00:00+00:00",
+      "already_started_when_first_seen": false,
+      "title": "A new theme for the pages",
+      "notes": null,
+      "depends_on": [],
+      "blockers": null,
+      "kind": "feature",
+      "size": "L"
+    },
+    "end": "open"
+  }
+]

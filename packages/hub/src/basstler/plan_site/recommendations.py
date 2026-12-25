@@ -5,10 +5,12 @@ the ranking from, and the hub's panel showing it.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -34,6 +36,7 @@ from basstler.recommender.work_task import (
     WaitingWork,
     WorkTask,
 )
+from basstler.text_file import TextFile
 
 # %% where a task is taken up
 
@@ -290,6 +293,15 @@ class Recommendations(ValidatedJSONModel):
     The most of the owner's pull requests that may wait for review while new work
     starts.
     """
+
+    @classmethod
+    def read_from(cls, *, file: Path) -> Recommendations:
+        """
+        :param file: The file a site build wrote.
+        :raises pydantic.ValidationError: If it holds no ranking.
+        :return: The ranking.
+        """
+        return cls.from_json(data=json.loads(TextFile(path=file).read()))
 
     @classmethod
     def from_ranked_work(

@@ -2162,6 +2162,11 @@ class DailyListDataset(PathEnumeration):
     The open work, as a site build ranked it.
     """
 
+    RECORDED_ITEMS = DIRECTORY / "recorded-items.json"
+    """
+    Plan items, finished and open, as they stood before their work began.
+    """
+
 
 class PriorityPolicyFile(PathEnumeration):
     """

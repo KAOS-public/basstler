@@ -217,6 +217,17 @@ comes only from your corrections.
 To compare two orders, `draw-questions` draws pairs they disagree on and other pairs into
 `questions.json`. Decide on how many beforehand, answer in `comparisons.json` without
 looking at which order puts which first, then `score-orders` prints a two-sided sign test.
+Both take the work from `--work-file`, whose content `--compared-work` names:
+
+| `--compared-work` | What the file holds |
+|---|---|
+| `published` | A `recommendations.json`; every file of the private folder counts. |
+| `recorded`, `finished` | A JSON list of plan items, each with its `repository`, `plan`, `id`, `end` and `text_before_start`; `finished` takes only those whose `end` is `landed`. |
+
+A recorded item is ordered only by what stood in its plan before its work began and by its
+benefit judgements. A kind or size it lacked then stays missing for every order, and an item
+already started when first written down is left out. Two pieces of work an order cannot tell
+apart are neither a disagreement nor a point for or against it.
 
 ## Size buckets
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -14,15 +15,20 @@ import pytest
 
 from basstler.github.repository import IssueReference
 from basstler.plan.dependencies import ItemReference
+from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.daily_list import DailyList, UnjudgedBenefit
 from basstler.plan_site.private_ranking_command import (
+    ComparedWork,
+    ComparisonSettings,
     PrivateRankingSettings,
     draw_questions,
     score_orders,
     write_daily_list,
 )
 from basstler.plan_site.published_task import PublishedTask
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import HiddenReason, ListingReason
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.order_comparison import PairOrigin, PairQuestions
@@ -44,6 +50,11 @@ EVALUATION_CHAPTER = "Write the evaluation chapter"
 The title of the dataset's largest thesis item.
 """
 
+RANKING = Recommendations.read_from(file=DailyListDataset.RECOMMENDATIONS.value)
+"""
+The dataset's published ranking.
+"""
+
 
 @pytest.fixture
 def private_folder(tmp_path: Path) -> Path:
@@ -60,13 +71,25 @@ def private_folder(tmp_path: Path) -> Path:
 @pytest.fixture
 def settings(private_folder: Path) -> PrivateRankingSettings:
     """
-    The dataset's ranking, private folder and policy on the dataset's Monday.
+    The dataset's private folder and policy on the dataset's Monday.
     """
     return PrivateRankingSettings(
-        recommendations=DailyListDataset.RECOMMENDATIONS.value,
         private_folder=private_folder,
         policy=PriorityPolicyFile.DAILY_LIST.value,
         day=date(2030, 1, 21),
+    )
+
+
+@pytest.fixture
+def open_work(settings: PrivateRankingSettings) -> ComparisonSettings:
+    """
+    The dataset's published ranking to compare orders on.
+    """
+    return ComparisonSettings(
+        private_folder=settings.private_folder,
+        policy=settings.policy,
+        day=settings.day,
+        work_file=DailyListDataset.RECOMMENDATIONS.value,
     )
 
 
@@ -90,23 +113,24 @@ def written_list(
     :param strategy: The orders proposing entries.
     :return: The list, read back from the file.
     """
-    write_daily_list(settings, output=output, strategy=strategy)
+    write_daily_list(
+        settings,
+        recommendations=DailyListDataset.RECOMMENDATIONS.value,
+        output=output,
+        strategy=strategy,
+    )
     return DailyList.from_json(data=json.loads(TextFile(path=output).read()))
 
 
 # %% the published ranking
 
 
-def test_every_published_task_names_the_work_its_page_shows(
-    settings: PrivateRankingSettings,
-):
+def test_every_published_task_names_the_work_its_page_shows():
     """
     An item's card, ``.../owner/repo/toolbox/#item-faster-build``, and an issue's page,
     ``.../issues/4``.
     """
-    issue_task, *_, item_task = PublishedTask.every_task_of(
-        recommendations=settings.published_ranking()
-    )[:5]
+    issue_task, *_, item_task = PublishedTask.every_task_of(recommendations=RANKING)[:5]
 
     assert issue_task.work_reference == IssueReference(
         repository=issue_task.repository, number=4
@@ -125,9 +149,8 @@ def test_todays_order_of_a_published_ranking_is_the_ranking(
     Given last ranked first; only the issues, which today's order holds equal, keep
     that order.
     """
-    ranking = settings.published_ranking()
     tasks = OwnerKnowledge().assess(
-        tasks=reversed(PublishedTask.every_task_of(recommendations=ranking)),
+        tasks=reversed(PublishedTask.every_task_of(recommendations=RANKING)),
         policy=settings.owner_policy(),
         day=settings.day,
     )
@@ -135,7 +158,7 @@ def test_todays_order_of_a_published_ranking_is_the_ranking(
     issue_count = sum(isinstance(task.work_reference, IssueReference) for task in tasks)
 
     assert [task.title for task in today.arrange(tasks=tasks)][issue_count:] == [
-        task.title for task in ranking.tasks
+        task.title for task in RANKING.tasks
     ][issue_count:]
 
 
@@ -230,17 +253,11 @@ def test_an_entrys_reasons_carry_their_basis_evidence_and_counter_argument(
     )
 
 
-def test_an_entry_gives_the_published_command_and_page(
-    settings: PrivateRankingSettings, daily_list: DailyList
-):
+def test_an_entry_gives_the_published_command_and_page(daily_list: DailyList):
     """
     As the site offers them.
     """
-    [published] = [
-        task
-        for task in settings.published_ranking().tasks
-        if task.title == EVALUATION_CHAPTER
-    ]
+    [published] = [task for task in RANKING.tasks if task.title == EVALUATION_CHAPTER]
     chapter = daily_list.entries[1]
 
     assert (chapter.start_command, chapter.page_url) == (
@@ -273,7 +290,7 @@ def test_a_mistyped_private_folder_writes_no_list(
     shutil.move(settings.private_folder, tmp_path / "moved")
 
     with pytest.raises(PrivateFolderMissing):
-        write_daily_list(settings, output=tmp_path / "list.json")
+        written_list(settings, output=tmp_path / "list.json")
 
     assert not (tmp_path / "list.json").exists()
 
@@ -282,22 +299,22 @@ def test_a_mistyped_private_folder_writes_no_list(
 
 
 def test_drawn_questions_are_about_work_the_list_may_hold(
-    settings: PrivateRankingSettings, private_folder: Path
+    open_work: ComparisonSettings, private_folder: Path
 ):
     """
     The six judged tasks make fifteen pairs, all of them asked about.
     """
-    draw_questions(settings, disagreements=40, random_pairs=40)
+    draw_questions(open_work, disagreements=40, random_pairs=40)
     questions = PairQuestions.read_from(folder=private_folder).questions
 
     assert {work for question in questions for work in question.pair} == {
-        task.work_reference for task in settings.orderable_tasks()
+        task.work_reference for task in open_work.compared_tasks()
     }
     assert len(questions) == 15
 
 
 def test_the_score_tests_answers_to_drawn_disagreements_and_counts_the_others(
-    settings: PrivateRankingSettings,
+    open_work: ComparisonSettings,
     private_folder: Path,
     capsys: pytest.CaptureFixture[str],
 ):
@@ -305,13 +322,74 @@ def test_the_score_tests_answers_to_drawn_disagreements_and_counts_the_others(
     The one comparison about a drawn disagreement sides with the benefit order and is in
     the sign test alone; one of the other two is about work nobody judged.
     """
-    draw_questions(settings, disagreements=40, random_pairs=0)
+    draw_questions(open_work, disagreements=40, random_pairs=0)
     questions = PairQuestions.read_from(folder=private_folder).questions
     capsys.readouterr()
 
-    score_orders(settings)
+    score_orders(open_work)
 
     assert {question.origin for question in questions} == {PairOrigin.DISAGREEMENT}
     printed = capsys.readouterr().out.splitlines()
-    assert "today: agrees with 1, disagrees with 0, not compared 1" in printed
+    assert (
+        "today: agrees with 1, disagrees with 0, undecided 0, not compared 1" in printed
+    )
     assert "benefit against today: 1 to 0, p = 1.000" in printed
+
+
+@pytest.mark.parametrize(
+    ("compared_work", "identifiers"),
+    [
+        (ComparedWork.RECORDED, ["figure-script", "faster-build", "new-theme"]),
+        (ComparedWork.FINISHED, ["figure-script", "faster-build"]),
+    ],
+)
+def test_recorded_items_are_compared_by_what_was_known_before_they_began(
+    open_work: ComparisonSettings, compared_work: ComparedWork, identifiers: list[str]
+):
+    """
+    The record's later kind and size, and the folder's corrections and preferences, are
+    left out; so is the item whose work had begun before it was written down.
+    """
+    recorded_work = replace(
+        open_work,
+        work_file=DailyListDataset.RECORDED_ITEMS.value,
+        compared_work=compared_work,
+    )
+    tasks = recorded_work.compared_tasks()
+
+    assert [task.work_reference.item_identifier for task in tasks] == identifiers
+    assert {
+        (task.known_kind, task.size_bucket, task.focus_area_name) for task in tasks[:2]
+    } == {(None, None, None)}
+    assert {
+        contribution.feature
+        for task in tasks
+        for contribution in recorded_work.order_catalogue().benefit_order.explain(
+            task=task
+        )
+        if contribution.feature in WorkFeature
+    } <= {WorkFeature.EFFORT}
+
+
+def test_an_issue_not_labelled_a_bug_is_listed_without_a_kind(
+    settings: PrivateRankingSettings, private_folder: Path, tmp_path: Path
+):
+    """
+    The ranking calls every issue a bug; the folder's description of issue 7 does not.
+    """
+    judgements = BenefitJudgements.read_from(folder=private_folder).judgements
+    timetable = replace(
+        judgements[-1],
+        work=IssueReference(repository=judgements[-1].work.repository, number=7),
+    )
+    TextFile(path=private_folder / BenefitJudgements.file_name).write(
+        text=json.dumps(
+            BenefitJudgements(judgements=(judgements[-1], timetable)).to_json()
+        )
+    )
+    daily_list = written_list(settings, output=tmp_path / "list.json")
+
+    assert {entry.title: entry.kind for entry in daily_list.entries[:2]} == {
+        "Calendar export loses an appointment": WorkKind.BUG,
+        "Print the weekly timetable": None,
+    }
