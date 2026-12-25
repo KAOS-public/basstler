@@ -172,20 +172,9 @@ class AreaPace:
     @property
     def planned(self) -> float:
         """
-        The points a day the week plans for the area: its least share, else its most
-        share, else what the other areas' least shares leave, all when that is nothing.
+        The points a day the week plans for the area.
         """
-        week_points = (
-            self.ledger.least_points_of(area_name=self.focus_area_name)
-            or self.ledger.most_points_of(area_name=self.focus_area_name)
-            or self.ledger.planned_points_of_the_week
-            - sum(
-                self.ledger.least_points_of(area_name=target.focus_area_name)
-                for target in self.ledger.policy.weekly_targets
-            )
-            or self.ledger.planned_points_of_the_week
-        )
-        return week_points / self.ledger.rhythm.working_days_per_week
+        return self.ledger.points_planned_a_day_for(area_name=self.focus_area_name)
 
     @property
     def planned_week(self) -> float:

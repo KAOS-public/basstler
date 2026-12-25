@@ -16,7 +16,6 @@ from basstler.plan_site.daily_list import ListedQuestion
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask
-from basstler.recommender.goal_outlook import AreaPace
 from basstler.recommender.goals import WorkResult
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_answers import (
@@ -484,7 +483,9 @@ class QuestionsSection(PageSection):
             plan for its area.
         """
         ledger = self.facts.ledger
-        pace = AreaPace(ledger=ledger, focus_area_name=task.focus_area_name)
-        points_a_week = pace.planned * ledger.rhythm.working_days_per_week
+        points_a_week = (
+            ledger.points_planned_a_day_for(area_name=task.focus_area_name)
+            * ledger.rhythm.working_days_per_week
+        )
         weeks = int(task.ledger_points // points_a_week) + 1
         return self.facts.monday + timedelta(weeks=weeks, days=4)

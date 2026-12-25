@@ -276,9 +276,9 @@ class WeeklyLedger:
             return 0
         return round(least_points - self.points_of(area_name=area_name), 6)
 
-    def least_points_of(self, *, area_name: str) -> float:
+    def least_points_of(self, *, area_name: str | None) -> float:
         """
-        :param area_name: A focus area.
+        :param area_name: A focus area, ``None`` for work serving none.
         :return: The points of a week its least share is, 0 when it has none.
         """
         target = self.target_of(area_name=area_name)
@@ -305,6 +305,25 @@ class WeeklyLedger:
             missing_points / working_days_left,
             self.policy.daily_queue.maximum_point_budget_for_the_day,
         )
+
+    def points_planned_a_day_for(self, *, area_name: str | None) -> float:
+        """
+        :param area_name: A focus area, ``None`` for work serving none.
+        :return: The points a working day the week plans for it: its least share, else
+            its most share, else what the other areas' least shares leave, all when that
+            is nothing.
+        """
+        week_points = (
+            self.least_points_of(area_name=area_name)
+            or self.most_points_of(area_name=area_name)
+            or self.planned_points_of_the_week
+            - sum(
+                self.least_points_of(area_name=target.focus_area_name)
+                for target in self.policy.weekly_targets
+            )
+            or self.planned_points_of_the_week
+        )
+        return week_points / self.rhythm.working_days_per_week
 
     # %% planning
 
