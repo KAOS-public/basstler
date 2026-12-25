@@ -205,15 +205,16 @@ ask_remote() {
     return
   fi
   [ -z "$(seconds_without_answer "${remote}")" ] || return 1
-  # A file, as a pipe would wait for every process that git's ssh leaves behind.
-  errors="$(mktemp)" || return 1
+  # A file, as a pipe would wait for every process that git's ssh leaves behind. Without
+  # one, git still gives up, and which remote was silent stays unknown.
+  errors="$(mktemp 2>/dev/null)" || errors=""
   # Set as variables, as only those go before a personal limit for one address.
   if LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" \
-      git "$@" 2> "${errors}"; then
+      git "$@" 2> "${errors:-/dev/null}"; then
     rm -f "${errors}" || true
     return 0
   fi
-  reason="$(cat "${errors}")"
+  reason="$(cat "${errors:-/dev/null}")"
   rm -f "${errors}" || true
   case "${reason}" in
     *"Operation too slow"*) seconds="${NETWORK_LIMIT_SECONDS}" ;;

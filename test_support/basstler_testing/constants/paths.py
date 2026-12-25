@@ -628,6 +628,13 @@ class DatasetLocation(PathEnumeration):
     A module that cannot be imported, as one of a package only half installed.
     """
 
+    MODULE_FAILING_AFTER_ITS_FIRST_ROW_STUB = (
+        STUBS / "module_failing_after_its_first_row.py"
+    )
+    """
+    The module that fetches a session's notes, failing before it has printed every row.
+    """
+
     INTERPRETER_LOGGING_ITS_RUNS_STUB = STUBS / "interpreter_logging_its_runs.sh"
     """
     A script standing in for the package environment's interpreter, logging each run

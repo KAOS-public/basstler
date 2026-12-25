@@ -72,6 +72,12 @@ class NotesSourceReference(StrEnum):
     shell configuration's ``UPSTREAM_NOTES_SOURCES``.
     """
 
+    ADDRESSES = "refs/basstler/personal-notes-source/address"
+    """
+    The directory of one reference per address the package fetched the notes from, which
+    names that address by a digest. The shell configuration writes none.
+    """
+
 
 class ShellConfigurationFunction(StrEnum):
     """
@@ -356,7 +362,7 @@ class PersonalNotesSettingSpecification:
         record = self.pointer_record_file(project_root=project_root)
         if record is None or not record.is_file():
             return None
-        recorded = TextFile(path=record).read().strip()
+        recorded = TextFile(path=record).read().rstrip("\n")
         configured_url = git_value(
             project_root, "config", "--get", f"remote.{recorded}.url"
         )
