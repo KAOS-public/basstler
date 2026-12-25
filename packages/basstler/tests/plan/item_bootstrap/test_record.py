@@ -277,6 +277,26 @@ def test_recording_an_existing_item_replaces_its_dependencies(
     ] == [replacement.text]
 
 
+def test_a_dependency_named_twice_is_written_and_reported_once(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The report names the dependencies the item has afterwards, so one that was replaced
+    is seen to be gone.
+    """
+    dependency = ItemReference(item_identifier=SECOND_ITEM)
+
+    report = record_request(
+        bootstrap_repository, depends_on=[dependency, dependency]
+    ).record(project_root=bootstrap_repository.project_root)
+
+    written = published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ]
+    assert written == [dependency.text]
+    assert report.to_json()[ManifestKey.DEPENDS_ON.key] == written
+
+
 def test_recording_without_dependencies_leaves_the_items_dependencies(
     bootstrap_repository: ScratchRepository,
 ):

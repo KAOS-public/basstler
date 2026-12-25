@@ -77,6 +77,11 @@ class BootstrapReport(OperationReport):
     How many paragraphs the written note reads as, when one was written.
     """
 
+    depends_on: tuple[str, ...] | None = None
+    """
+    What the item depends on as written, when it was set.
+    """
+
     @property
     def exit_code(self) -> PlanItemBootstrapExitCode:
         return PlanItemBootstrapExitCode.SUCCESS
@@ -96,4 +101,6 @@ class BootstrapReport(OperationReport):
             document[ReportKey.PULL_REQUEST_URL] = self.pull_request_url
         if self.note_paragraphs is not None:
             document[ReportKey.NOTE_PARAGRAPHS] = self.note_paragraphs
+        if self.depends_on is not None:
+            document[ManifestKey.DEPENDS_ON.key] = list(self.depends_on)
         return document

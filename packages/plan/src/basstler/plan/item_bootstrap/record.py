@@ -104,16 +104,15 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
         return {key: value for key, value in values.items() if value is not None}
 
     @property
-    def depends_on_value(self) -> dict[ManifestKey, list[str]]:
+    def depends_on_value(self) -> dict[ManifestKey, tuple[str, ...]]:
         """
-        :return: The manifest value to write for :attr:`depends_on`, empty when it is
-            not set.
+        :return: The manifest value to write for :attr:`depends_on`, each entry once,
+            empty when it is not set.
         """
         if self.depends_on is None:
             return {}
-        return {
-            ManifestKey.DEPENDS_ON: [reference.text for reference in self.depends_on]
-        }
+        entries = dict.fromkeys(reference.text for reference in self.depends_on)
+        return {ManifestKey.DEPENDS_ON: tuple(entries)}
 
     def render_new_item(self, *, indentation: ItemIndentation) -> str:
         """
@@ -207,4 +206,5 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             created_item=created_item,
+            depends_on=self.depends_on_value.get(ManifestKey.DEPENDS_ON),
         )
