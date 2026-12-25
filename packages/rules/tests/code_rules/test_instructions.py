@@ -108,6 +108,7 @@ def test_the_checkers_are_those_of_the_checked_rules():
     The checkers the repository's rules declare, in the order the rules are listed.
     """
     assert RuleModule(module=rules).checkers == (
+        code_quality.NamingRules.NO_LISTED_ABBREVIATIONS.checker,
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
         code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,

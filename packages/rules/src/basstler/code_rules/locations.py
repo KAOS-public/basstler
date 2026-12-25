@@ -39,13 +39,25 @@ class CodeRulesPackageLocation(PackageFile):
     address within a repository.
     """
 
+    ABBREVIATIONS = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "abbreviations.json"
+    )
+    """
+    The abbreviations no name may use, each with the word it stands for.
+    """
+
 
 class CodeRulesProjectLocation(ProjectFile):
     """
-    The files the code rules write in a project.
+    The files of a project the code rules write or read.
     """
 
     AGENTS_INSTRUCTIONS = Path("AGENTS.md")
     """
     The instructions agents read, generated from :mod:`basstler.code_rules.rules`.
+    """
+
+    ABBREVIATIONS = Path("basstler_abbreviations.json")
+    """
+    A project's own changes to the abbreviations no name may use.
     """

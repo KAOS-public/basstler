@@ -69,6 +69,7 @@
 - Use the plain word every reader already knows. Use a specialist, metaphorical or in-house term only where it is genuinely the precise word, never as shorthand between the people who were in the discussion
 - Where the domain or file format already has a word for something, use that word
 - Never abbreviate an identifier
+- No name outside the tests holds an abbreviation basstler lists, such as `cfg` or `msg`; a project adds to the list and allows entries of it in `basstler_abbreviations.json` at its repository's root (checked by `basstler code-rules check`)
 - A name says *what* a thing is or does - never *how* it does it, *when* it runs, or the layer or mechanism it is built on. Keep it short
 - A name whose meaning has to be looked up elsewhere is wrong. Never adopt another system's vocabulary as an identifier of ours: name the thing for what it is here, and explain a foreign shape in the docstring
 - Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, not for the shape of its value
