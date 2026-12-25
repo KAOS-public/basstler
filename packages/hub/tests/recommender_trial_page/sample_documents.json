@@ -1,0 +1,73 @@
+{
+  "today": {
+    "list": {
+      "day": "2031-03-04",
+      "shown": 3,
+      "total": 40,
+      "hidden": [
+        { "reason": "handed over", "count": 5 },
+        { "reason": "put off", "count": 2 }
+      ],
+      "note": "Two entries changed places since yesterday."
+    }
+  },
+  "recommendations": {
+    "rec-a": {
+      "day": "2031-03-04",
+      "order": 1,
+      "title": "Label the jars on the top shelf",
+      "area": "own tools",
+      "effort": "about an hour",
+      "reasons": [
+        { "text": "You looked for the salt four times last week.", "url": "https://example.org/salt", "basis": "repeated" },
+        { "text": "Looking took 3 minutes each time.", "basis": "measured" },
+        { "text": "The jars look alike.", "basis": "unknown" }
+      ],
+      "helps": { "work": "lot", "phd": "some", "research": "little", "tools": "unknown" },
+      "start": { "command": "print-labels --shelf top", "url": "https://example.org/labels", "text": "Print the labels first." },
+      "details": "The label printer is in the second drawer."
+    },
+    "rec-b": {
+      "day": "2031-03-04",
+      "order": 2,
+      "title": "Sharpen the bread knife",
+      "area": "side",
+      "effort": "ten minutes",
+      "reasons": [{ "text": "It tore the last loaf.", "basis": "once" }],
+      "helps": { "work": "little" },
+      "start": {}
+    },
+    "rec-c": {
+      "day": "2031-03-04",
+      "order": 3,
+      "title": "Write down the soup recipe",
+      "area": "PhD",
+      "effort": "half a day",
+      "reasons": [{ "text": "Two guests asked for it.", "basis": "opinion" }]
+    },
+    "rec-old": {
+      "day": "2031-03-03",
+      "order": 1,
+      "title": "An entry of the day before",
+      "area": "side",
+      "effort": "an hour",
+      "reasons": []
+    }
+  },
+  "pairs": {
+    "pair-secret-1": {
+      "set": "secret-set",
+      "order": 1,
+      "question": "Which of these would help you more?",
+      "left": { "title": "Oil the door", "text": "It creaks each morning." },
+      "right": { "title": "Fix the lamp", "text": "It flickers in the evening." }
+    },
+    "pair-secret-2": {
+      "set": "secret-set",
+      "order": 2,
+      "question": "Which of these helped you more?",
+      "left": { "title": "The new shelf", "text": "It holds the pans." },
+      "right": { "title": "The timer", "text": "It rings when the bread is done." }
+    }
+  }
+}
