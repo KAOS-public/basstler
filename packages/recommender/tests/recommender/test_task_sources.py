@@ -5,6 +5,8 @@ repository's plans and issues, and what it reports as waiting on someone else.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 import yaml
 
@@ -16,6 +18,7 @@ from basstler.github.pull_request_state import (
 from basstler.github.states import CombinedCheckState
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey, PlanDocument
+from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.task_source import (
     IssueSource,
     PullRequestStageSource,
@@ -529,6 +532,23 @@ def test_an_issue_nobody_else_is_assigned_to_is_a_task():
         IssueTask(repository=REPOSITORY, issue=issues.unassigned),
         IssueTask(repository=REPOSITORY, issue=issues.assigned_to_owner),
     ]
+
+
+def test_the_tracking_issue_of_a_plan_no_longer_kept_is_no_task():
+    """
+    A plan whose every item landed is removed from the notes while its tracking issue,
+    which is no work item, stays open.
+    """
+    own = RecordedIssues.read().opened_by_owner
+    left_open = replace(
+        own,
+        title=NewPlanTrackingIssue.from_plan(
+            repository=REPOSITORY,
+            plan_identifier="landed",
+            plan_address=REPOSITORY.url,
+        ).title,
+    )
+    assert IssueSource().tasks_in(work=repository_work(issues=(left_open,))) == []
 
 
 def test_the_owners_own_issue_no_plan_is_tracked_in_is_a_task():
