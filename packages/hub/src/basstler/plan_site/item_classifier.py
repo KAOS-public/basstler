@@ -196,7 +196,9 @@ class ItemClassifier(HasPublishedPlanPages):
                 in_review=record.upstream_link is not None
                 or item.branch in upstream_pull_requests,
             ),
-            parent_landed=self._base_has_landed(record=record, lineage=lineage),
+            parent_landed=self._base_has_landed(
+                item=item, record=record, lineage=lineage
+            ),
             withheld=record.conflicts_with_base(
                 needs_resolution_label=self.needs_resolution_label
             ),
@@ -204,17 +206,20 @@ class ItemClassifier(HasPublishedPlanPages):
         )
 
     def _base_has_landed(
-        self, *, record: PullRequestRecord, lineage: ForkLineage
+        self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
     ) -> bool:
         """
-        :return: Whether the branch a pull request is stacked on is a default branch, or
-            the branch of a plan item that has merged.
+        :return: Whether the branch the item's pull request is stacked on is a default
+            branch, or the branch of a plan item in the same repository that has merged.
         """
+        repository = self.plan.repository_of(item=item)
         return record.base in (
             lineage.fork_default_branch,
             lineage.upstream_default_branch,
         ) or any(
-            candidate.branch == record.base and candidate.live_state is LiveState.MERGED
+            candidate.branch == record.base
+            and candidate.live_state is LiveState.MERGED
+            and self.plan.repository_of(item=candidate) == repository
             for candidate in self.plan.items
         )
 

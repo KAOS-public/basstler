@@ -180,22 +180,46 @@ def test_the_link_names_the_upstream_repository_on_hover():
     )
 
 
+def a_page_stacked_on_a_merged_item(parent_repository: Repository) -> PlanPage:
+    """
+    :param parent_repository: The repository the merged item's pull request is in.
+    :return: The page of a plan whose first item's pull request in the fork is based on
+        a branch named like the merged item's.
+    """
+    parent = item("parent", ItemStatus.DONE, pull_request_number=2)
+    parent.branch = PARENT_BRANCH
+    parent.repository = str(parent_repository)
+    page = a_page(
+        a_ready_record(base=PARENT_BRANCH),
+        [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1), parent],
+    )
+    page.live_pull_requests.pull_requests_by_repository.setdefault(
+        str(parent_repository), {}
+    )["2"] = a_ready_record(
+        state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
+    )
+    return page
+
+
 def test_a_pull_request_stacked_on_a_merged_item_is_promotable():
     """
     A pull request stacked on a merged item is promotable.
     """
-    items = [
-        item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
-        item("parent", ItemStatus.DONE, pull_request_number=2),
-    ]
-    items[1].branch = PARENT_BRANCH
-    page = a_page(a_ready_record(base=PARENT_BRANCH), items)
-    page.live_pull_requests.pull_requests_by_repository[str(FORK)]["2"] = (
-        a_ready_record(
-            state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
-        )
-    )
+    page = a_page_stacked_on_a_merged_item(parent_repository=FORK)
     assert promotion_of_first_item(page).blockers == []
+
+
+def test_a_branch_merged_in_another_repository_does_not_land_the_base():
+    """
+    A merged item in another repository does not land the branch of the same name a pull
+    request is stacked on.
+    """
+    page = a_page_stacked_on_a_merged_item(
+        parent_repository=Repository(owner="another-owner", name="another-project")
+    )
+    assert promotion_of_first_item(page).blockers == [
+        PromotionBlocker.PARENT_NOT_LANDED
+    ]
 
 
 # %% a disabled button
