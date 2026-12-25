@@ -19,6 +19,7 @@ from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
 )
 
 from .plan_page_builders import (
@@ -74,7 +75,7 @@ def test_action_set_when_dependency_is_open_and_ready_for_review():
     A dependency whose pull request is ready for review lets its dependent start.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -94,7 +95,7 @@ def test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft():
     A dependency whose pull request is a draft holds its dependent's button back.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -196,7 +197,7 @@ def test_no_pending_start_for_an_item_of_a_handed_over_plan():
     Nor does the page offer to start an item once its draft dependency moves on.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }

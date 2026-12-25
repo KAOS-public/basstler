@@ -404,7 +404,7 @@ class ItemLiveContext:
         """
         return LiveState.classify(
             pull_request_number=self.item.pull_request_number,
-            repository=str(self.repository),
+            repository=self.repository,
             live_pull_requests=self.live_pull_requests,
         )
 
@@ -413,9 +413,9 @@ class ItemLiveContext:
         """
         The item's pull request, once :attr:`live_state` says it exists.
         """
-        return self.live_pull_requests.pull_requests_by_repository[
-            str(self.repository)
-        ][str(self.item.pull_request_number)]
+        return self.live_pull_requests.pull_requests_by_repository[self.repository][
+            str(self.item.pull_request_number)
+        ]
 
     @cached_property
     def review_state(self) -> UpstreamPullRequestSnapshot:

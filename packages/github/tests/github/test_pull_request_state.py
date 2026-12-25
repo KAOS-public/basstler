@@ -60,13 +60,14 @@ def test_classified_live_state_is_closed_unmerged_for_a_closed_unlabeled_pull_re
     """
     Classified live state is closed unmerged for a closed unlabeled pull request.
     """
+    repository = Repository(owner="owner", name="repo")
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=RestPullRequestState.CLOSED)}
+        repository: {"1": PullRequestRecord(state=RestPullRequestState.CLOSED)}
     }
     assert (
         LiveState.classify(
             pull_request_number=1,
-            repository="owner/repo",
+            repository=repository,
             live_pull_requests=LivePullRequests(
                 pull_requests_by_repository=pull_requests_by_repository
             ),
@@ -86,7 +87,7 @@ def test_classified_live_state_is_repository_unreadable_on_a_repository_not_read
     assert (
         LiveState.classify(
             pull_request_number=1,
-            repository=str(repository),
+            repository=repository,
             live_pull_requests=live_pull_requests,
         )
         is LiveState.REPOSITORY_UNREADABLE
@@ -304,9 +305,27 @@ def test_pull_request_data_parsing_parses_every_repository_and_number():
     pull_requests_by_repository = PullRequestRecord.parse_by_repository(
         raw_pull_request_data={"owner/repo": {"1": {"state": "open", "draft": True}}}
     )
-    assert pull_requests_by_repository["owner/repo"]["1"] == PullRequestRecord(
-        state=RestPullRequestState.OPEN, draft=True
+    assert pull_requests_by_repository[Repository(owner="owner", name="repo")][
+        "1"
+    ] == PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+
+
+def test_pull_request_data_parsing_joins_the_records_of_one_repository_in_two_spellings():
+    """
+    Pull requests listed under two letter cases of one repository are all kept.
+    """
+    pull_requests_by_repository = PullRequestRecord.parse_by_repository(
+        raw_pull_request_data={
+            "owner/repo": {"1": {"state": "open"}},
+            "Owner/Repo": {"2": {"state": "open", "draft": True}},
+        }
     )
+    assert pull_requests_by_repository == {
+        Repository(owner="owner", name="repo"): {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN),
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
+        }
+    }
 
 
 def test_pull_request_data_parsing_reports_repository_and_number_for_a_missing_state():
