@@ -1,0 +1,15 @@
+Steps left: 5
+Cannot finish while deferred: delivery-plan/announcement
+1. delivery-plan/assembly (in progress; https://github.com/example/delivery/pull/11 Open · Draft)
+   Put the parts together
+2. groundwork-plan/interface (not started; can start now)
+   The interface both plans share
+3. groundwork-plan/storage (in progress; https://github.com/example/groundwork/pull/21 Open · Draft)
+   The storage behind the interface
+   Waits for: groundwork-plan/interface
+4. delivery-plan/announcement (deferred)
+   Tell the users, once somebody has time
+5. delivery-plan/release (blocked)
+   Release what was built
+   Waits for: delivery-plan/assembly, groundwork-plan/storage, delivery-plan/announcement
+   Blocked by: The signing key is not there yet

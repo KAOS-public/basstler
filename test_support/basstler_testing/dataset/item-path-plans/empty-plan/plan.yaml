@@ -1,0 +1,13 @@
+schema_version: 1
+id: empty-plan
+title: The Empty Plan
+description: A plan whose items are not written down yet.
+default_repository: example/delivery
+waves:
+- id: wave-1
+  name: Wave One
+tracks:
+- id: track-1
+  name: Track One
+  wave: wave-1
+items: []

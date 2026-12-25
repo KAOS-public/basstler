@@ -22,6 +22,7 @@ from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
 
 if TYPE_CHECKING:
+    from basstler.plan.dependencies import DependencyReference
     from basstler.plan.merge import PlanPart
 
 # %% the plan changed since it was read
@@ -291,6 +292,27 @@ class TrackingIssueAlreadyRecordedError(DataclassException, RuntimeError):
             "Use the recorded issue, or remove tracking_issue from the plan first if "
             "that issue is gone."
         )
+
+
+# %% no path to an item
+
+
+@dataclass(kw_only=True)
+class UnknownPathTargetError(DataclassException, LookupError):
+    """
+    Raised when the path to an item is asked for that no readable plan holds.
+    """
+
+    target: DependencyReference
+    """
+    The item asked for.
+    """
+
+    def error_message(self) -> str:
+        return f"no plan that could be read holds an item {self.target.text!r}"
+
+    def suggest_correction(self) -> str:
+        return "Name it <plan-id>/<item-id>, as in plan.yaml. A landed item is removed."
 
 
 # %% plan validation

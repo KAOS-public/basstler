@@ -1,0 +1,121 @@
+schema_version: 1
+id: delivery-plan
+title: The Delivery Plan
+description: One item for each case a path to an item can meet.
+default_repository: example/delivery
+waves:
+- id: wave-1
+  name: Wave One
+tracks:
+- id: track-1
+  name: Track One
+  wave: wave-1
+items:
+- id: release
+  title: Release what was built
+  track: track-1
+  status: blocked
+  difficulty: routine
+  depends_on:
+  - assembly
+  - groundwork-plan/storage
+  - announcement
+  blockers:
+  - The signing key is not there yet
+- id: assembly
+  title: Put the parts together
+  track: track-1
+  status: in progress
+  difficulty: routine
+  pull_request_number: 11
+  depends_on:
+  - landed-part
+- id: landed-part
+  title: A part that is done, on work nobody finished
+  track: track-1
+  status: done
+  difficulty: routine
+  depends_on:
+  - abandoned-work
+- id: abandoned-work
+  title: Work the landed part did without
+  track: track-1
+  status: not started
+  difficulty: routine
+  blockers:
+  - Nobody knows whether it is still wanted
+- id: announcement
+  title: Tell the users, once somebody has time
+  track: track-1
+  status: deferred
+  difficulty: routine
+- id: on-every-groundwork-item
+  title: Work that needs the whole groundwork plan
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - groundwork-plan/*
+- id: first-of-circle
+  title: Waits for the second
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - second-of-circle
+- id: second-of-circle
+  title: Waits for the first
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - first-of-circle
+- id: on-a-missing-item
+  title: Work on an item no plan holds
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - groundwork-plan/removed
+- id: on-an-empty-plan
+  title: Work on a plan that holds nothing yet
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - empty-plan/*
+- id: on-other-notes
+  title: Work on an item of another repository's notes
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - another-owner/other-notes:other-plan/foreign-draft
+- id: on-unreadable-notes
+  title: Work on notes that cannot be read
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - another-owner/unreadable-notes:other-plan/foreign-done
+- id: on-a-handed-over-item
+  title: Work on an item someone else works on
+  track: track-1
+  status: not started
+  difficulty: routine
+  depends_on:
+  - handed-over-plan/entrusted-work
+- id: on-work-not-handed-over
+  title: Work that stacked on a plan its sender kept
+  track: track-1
+  status: not started
+  difficulty: routine
+  external_dependencies:
+  - reference: sender-plan/kept-work
+    title: Work the sender kept
+    status: in progress
+    plan_description: The sender's own plan.
+  - reference: sender-plan/finished-work
+    title: Work the sender finished
+    status: done
+    plan_description: The sender's own plan.
