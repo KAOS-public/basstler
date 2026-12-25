@@ -758,6 +758,76 @@ def test_a_merge_that_cannot_be_recorded_says_what_to_do_and_goes_through_after_
     assert document.saved(two_session_repository) == both
 
 
+# %% scripts updated since the session started
+
+
+def keep_records_as_versions_before(repository: ScratchRepository) -> None:
+    """
+    Turn the records of what was read into those of the versions that kept one for the
+    section and the file.
+
+    :param repository: The repository whose session start wrote the records.
+    """
+    records = "refs/worktree/basstler/read-notes/"
+    listed = repository.run_git(
+        "for-each-ref", "--format=%(refname) %(objectname)", records
+    ).stdout.splitlines()
+    for reference, text in map(str.split, listed):
+        repository.run_git("update-ref", "-d", reference)
+        repository.run_git(
+            "update-ref", f"{records}{PurePosixPath(reference).name}", text
+        )
+
+
+@either_section
+def test_a_save_after_an_update_of_the_scripts_knows_what_was_read(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The session started with the earlier scripts, and both sessions' changes are kept.
+    """
+    document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    document.start_session(two_session_repository)
+    keep_records_as_versions_before(two_session_repository)
+    document.save_from_another_session(
+        two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+    )
+    document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+
+    saving = document.save(two_session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        document.saved(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    )
+
+
+def test_progress_from_a_file_after_an_update_of_the_scripts_knows_what_was_read(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The one record of the earlier scripts stands for the file too.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    PROGRESS.start_session(two_session_repository)
+    keep_records_as_versions_before(two_session_repository)
+    PROGRESS.save_from_another_session(
+        two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+    )
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text=FIRST + MIDDLE + "- Ours.\n")
+
+    saving = PROGRESS.save(
+        two_session_repository,
+        *("--branch", ScratchBranch.WORK, "--source", source.path.as_posix()),
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        PROGRESS.saved(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    )
+
+
 # %% notes written without the section
 
 

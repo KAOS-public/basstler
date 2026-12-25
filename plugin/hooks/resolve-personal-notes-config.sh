@@ -706,9 +706,9 @@ replace_local_instructions_section() {
 }
 
 # READ_NOTES_REFERENCES: the refs of what this worktree last read or saved of the notes
-# branch, one per path. The sections of CLAUDE.local.md have refs of their own, since a
-# save from another file leaves them as they are.
-SECTION_NOTES_REFERENCES="refs/worktree/basstler/read-notes/of-sections/"
+# branch, one per path. A file saved from has refs of its own, since saving it leaves the
+# sections of CLAUDE.local.md as they are, whose refs earlier versions used for both.
+SECTION_NOTES_REFERENCES="refs/worktree/basstler/read-notes/"
 FILE_NOTES_REFERENCES="refs/worktree/basstler/read-notes/of-files/"
 READ_NOTES_REFERENCES="${SECTION_NOTES_REFERENCES}"
 
@@ -720,9 +720,18 @@ read_notes_reference() {
     "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
+# recorded_notes_reference <path>: prints that ref, or the section's where a file has none.
+recorded_notes_reference() {
+  local reference
+  reference="$(read_notes_reference "$1")"
+  git show-ref --verify --quiet "${reference}" \
+    || reference="$(READ_NOTES_REFERENCES="${SECTION_NOTES_REFERENCES}" read_notes_reference "$1")"
+  printf '%s\n' "${reference}"
+}
+
 # read_notes_text <path>: prints that text, and nothing where none is recorded.
 read_notes_text() {
-  git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null || true
+  git cat-file blob "$(recorded_notes_reference "$1")" 2>/dev/null || true
 }
 
 # record_read_notes <path>: records the text on standard input as that text. What a section
@@ -780,7 +789,7 @@ merge_saved_notes() {
     return 1
   fi
   reason="another session changed the same lines of '${path}' on '${NOTES_BRANCH}'."
-  git show-ref --verify --quiet "$(read_notes_reference "${path}")" \
+  git show-ref --verify --quiet "$(recorded_notes_reference "${path}")" \
     || reason="'${NOTES_BRANCH}' holds another '${path}', which this worktree has no record of reading."
   "$@" "${file}"
   if ! record_read_notes "${path}" < "${saved_text}"; then
