@@ -18,10 +18,14 @@ from basstler.code_catalogue.effects.certainty import (
 from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.knowledge import (
     HELD_DEPTH,
+    AttributeTopic,
     CommitKnowledge,
 )
+from basstler.code_catalogue.effects.library import WORLD_CLASSES
 from basstler.code_catalogue.effects.observations import (
+    ANY_NUMBER,
     EVERY_ASPECT,
+    ArgumentUse,
     Aspect,
     CallEdge,
     DeferredUse,
@@ -32,6 +36,7 @@ from basstler.code_catalogue.effects.observations import (
     Observations,
     Occurrence,
     OutsideCall,
+    PassedCount,
     PassedValue,
     Spot,
     StoredValue,
@@ -40,6 +45,7 @@ from basstler.code_catalogue.effects.values import (
     origins_of,
     NOTHING,
     UNDECIDED_OBJECT,
+    ArgumentOrigin,
     ArgumentShape,
     ClassShape,
     CreatedOrigin,
@@ -255,6 +261,11 @@ class UnitState:
     The called unit whose use of an argument is being followed.
     """
 
+    followed: DeferredUse | None = None
+    """
+    That use, ``None`` while the unit's own steps are read.
+    """
+
     is_in_library: bool = False
     """
     Whether what is followed is done by a function of the library that :attr:`through`
@@ -383,6 +394,97 @@ class UnitState:
             self.observed.gaps,
             (Gap(reason, aspects, called_name, may_call_back, argument), guards),
             self.occurrence(node, Certainty.resting_on((), (reason,)), guards),
+        )
+
+    def defer(
+        self,
+        shape: Shape,
+        value: Value,
+        use: ArgumentUse,
+        names: tuple[str, ...] = (),
+        passed: PassedCount = ANY_NUMBER,
+        keeper: DefinitionPlace | None = None,
+    ) -> None:
+        """
+        Leave a use of an argument to the callers, when they may know more of its class.
+
+        :param shape: One thing the argument may be.
+        :param value: The argument.
+        :param use: What is done with it.
+        :param names: As :attr:`DeferredUse.names`.
+        :param passed: As :attr:`DeferredUse.passed`.
+        :param keeper: As :attr:`DeferredUse.keeper`.
+        """
+        guards = self.guards_of_use
+        if isinstance(shape, ArgumentShape):
+            self.deferred.add(
+                DeferredUse(shape.name, use, names, passed, guards, keeper)
+            )
+        elif self.may_be_of_the_world(shape):
+            self.deferred.update(
+                DeferredUse(name, use, names, passed, guards, keeper, is_annotated=True)
+                for name in self.arguments_in(value)
+            )
+
+    @property
+    def guards_of_use(self) -> tuple[Guard, ...]:
+        """
+        What stands around the step being read in the unit that contains it.
+        """
+        return self.guards if self.followed is None else self.followed.guards
+
+    def keep_in_field(self, name: str, keeper: DefinitionPlace, value: Value) -> None:
+        """
+        Tell every unit which parts of the outside world a field is assigned, which its
+        annotation does not tell.
+
+        :param name: The field's name.
+        :param keeper: The class declaring it.
+        :param value: What it is assigned.
+        """
+        for shape in value.ordered_shapes:
+            self.defer(shape, value, ArgumentUse.KEEP, (name,), keeper=keeper)
+        parts = self.parts_of_the_world(value)
+        if parts.shapes:
+            self.knowledge.add(AttributeTopic(name, keeper), parts)
+
+    @staticmethod
+    def parts_of_the_world(value: Value) -> Value:
+        """
+        :param value: A value.
+        :return: It as far as it is known to be a part of the outside world.
+        """
+        return replace(
+            value,
+            shapes=frozenset(
+                shape
+                for shape in value.shapes
+                if isinstance(shape, InstanceShape)
+                and shape.class_place.qualified_name in WORLD_CLASSES
+            ),
+        )
+
+    def may_be_of_the_world(self, shape: Shape) -> bool:
+        """
+        :param shape: What an object is annotated as.
+        :return: Whether a part of the outside world may be passed for it.
+        """
+        return isinstance(shape, InstanceShape) and any(
+            shape.class_place != world
+            and self.knowledge.classes.is_subclass(world, shape.class_place)
+            for world in map(DefinitionPlace, WORLD_CLASSES)
+        )
+
+    @staticmethod
+    def arguments_in(value: Value) -> frozenset[str]:
+        """
+        :param value: A value.
+        :return: The names of the unit's parameters whose own argument it may be.
+        """
+        return frozenset(
+            reference.origin.name
+            for reference in value.references
+            if isinstance(reference.origin, ArgumentOrigin) and not reference.is_within
         )
 
     def note_possible_raise(self, name: str, node: ast.AST) -> None:

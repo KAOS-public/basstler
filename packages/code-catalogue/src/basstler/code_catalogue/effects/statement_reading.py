@@ -16,6 +16,7 @@ from basstler.code_catalogue.effects.call_reading import (
     LENGTH_METHODS,
     SUBCLASS_HOOK,
     CallArguments,
+    catching,
 )
 from basstler.code_catalogue.effects.certainty import (
     Assumption,
@@ -858,11 +859,7 @@ class StatementReading(ExpressionReading):
         handlers = tuple(
             self.handler(one, isinstance(node, ast.TryStar)) for one in node.handlers
         )
-        final = (
-            (Guard(may_discard=self.leaves(node.finalbody), may_replace=True),)
-            if node.finalbody
-            else ()
-        )
+        final = (self.guard_of_final(node.finalbody),) if node.finalbody else ()
         whole = TriedBlock()
         self.tried_blocks.append(whole)
         block = TriedBlock()
@@ -925,6 +922,19 @@ class StatementReading(ExpressionReading):
             known = around.variables.get(name)
             path.variables[name] = value if known is None else known.joined(value)
         return path
+
+    def guard_of_final(self, body: list[ast.stmt]) -> Guard:
+        """
+        :param body: A final block.
+        :return: What it does with an exception.
+        """
+        always_leaves = any(
+            isinstance(statement, (ast.Return, ast.Break, ast.Continue))
+            for statement in body
+        )
+        if always_leaves:
+            return replace(catching(BASE_EXCEPTION), may_replace=True)
+        return Guard(may_discard=self.leaves(body), may_replace=True)
 
     @staticmethod
     def leaves(body: list[ast.stmt]) -> bool:

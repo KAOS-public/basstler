@@ -1,0 +1,261 @@
+"""
+Parts of the outside world passed as something their annotation does not name.
+"""
+
+import os
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
+from dataclasses import dataclass
+from typing import IO, TextIO
+
+
+def gets_name(environment: Mapping[str, str]):
+    """
+    calls: collections.abc.Mapping.get
+    """
+    return environment.get("NAME")
+
+
+def takes_name(environment: Mapping[str, str]):
+    """
+    raises: builtins.KeyError or a subclass?
+    """
+    return environment["NAME"]
+
+
+def takes_name_or_nothing(environment: Mapping[str, str]):
+    """
+    """
+    try:
+        return environment["NAME"]
+    except LookupError:
+        return None
+
+
+def asks_for_name(environment: Mapping[str, str]):
+    """
+    """
+    return "NAME" in environment
+
+
+def hands_on(environment: Mapping[str, str]):
+    """
+    calls: widening.gets_name
+    """
+    return gets_name(environment)
+
+
+def hands_on_anything(environment):
+    """
+    calls: widening.gets_name
+    """
+    return gets_name(environment)
+
+
+def sets_name(environment: MutableMapping[str, str]):
+    """
+    changes: argument environment
+    """
+    environment["NAME"] = "one"
+
+
+def passes_environment():
+    """
+    calls: os.environ.get, widening.gets_name
+    reads: environment
+    """
+    return gets_name(os.environ)
+
+
+def passes_environment_by_name():
+    """
+    calls: os.environ.get, widening.gets_name
+    reads: environment
+    """
+    return gets_name(environment=os.environ)
+
+
+def passes_environment_to_what_takes():
+    """
+    calls: os.environ.__getitem__, widening.takes_name
+    reads: environment
+    raises: builtins.KeyError or a subclass?
+    """
+    return takes_name(os.environ)
+
+
+def passes_environment_to_what_catches():
+    """
+    calls: os.environ.__getitem__, widening.takes_name_or_nothing
+    reads: environment
+    """
+    return takes_name_or_nothing(os.environ)
+
+
+def passes_environment_to_what_asks():
+    """
+    calls: os.environ.__contains__, widening.asks_for_name
+    reads: environment
+    """
+    return asks_for_name(os.environ)
+
+
+def passes_environment_through_two():
+    """
+    calls: os.environ.get, widening.hands_on
+    reads: environment
+    """
+    return hands_on(os.environ)
+
+
+def passes_environment_through_what_says_nothing():
+    """
+    calls: os.environ.get, widening.hands_on_anything
+    reads: environment
+    """
+    return hands_on_anything(os.environ)
+
+
+def passes_environment_to_what_sets():
+    """
+    calls: os.environ.__setitem__, widening.sets_name
+    changes: an unknown object, environment
+    raises: builtins.ValueError or a subclass?
+    """
+    sets_name(os.environ)
+
+
+def passes_a_copy():
+    """
+    calls: builtins.dict, os.environ.__getitem__, os.environ.keys, widening.gets_name
+    reads: environment
+    raises: builtins.KeyError or a subclass?, builtins.ValueError or a subclass?
+    """
+    return gets_name(dict(os.environ))
+
+
+def passes_names():
+    """
+    calls: widening.gets_name
+    """
+    return gets_name({"NAME": "one"})
+
+
+def counts_lines(lines: Iterable[str]):
+    """
+    calls: builtins.sum
+    """
+    return sum(1 for _line in lines)
+
+
+def reads_text(stream: TextIO):
+    """
+    open: unknown class read
+    """
+    return stream.read()
+
+
+def reads_any_text(stream: IO[str]):
+    """
+    open: unknown class read
+    """
+    return stream.read()
+
+
+def passes_a_file():
+    """
+    calls: builtins.open, io.IOBase.__enter__, io.IOBase.__exit__, io.IOBase.__iter__, io.IOBase.__next__, widening.counts_lines
+    reads: files
+    raises: builtins.LookupError or a subclass?, builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    with open("names") as file:
+        return counts_lines(file)
+
+
+def passes_a_file_as_a_stream():
+    """
+    calls: builtins.open, io.IOBase.__enter__, io.IOBase.__exit__, io.IOBase.read, widening.reads_text
+    reads: files
+    raises: builtins.LookupError or a subclass?, builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    with open("names") as file:
+        return reads_text(file)
+
+
+@dataclass
+class Account:
+    """
+    Someone the environment tells of.
+    """
+
+    environment: Mapping[str, str]
+    """
+    What tells of them.
+    """
+
+    def name(self):
+        """
+        calls: collections.abc.Mapping.get, os.environ.get
+        reads: environment, field widening.Account.environment of argument self
+        """
+        return self.environment.get("NAME")
+
+
+def names_account():
+    """
+    calls: widening.Account.name
+    reads: environment, field widening.Account.environment of an object it creates
+    """
+    return Account(os.environ).name()
+
+
+def opens_account(environment: Mapping[str, str]):
+    """
+    """
+    return Account(environment)
+
+
+def names_opened_account():
+    """
+    calls: widening.Account.name, widening.opens_account
+    reads: environment, field widening.Account.environment of an object it creates
+    """
+    return opens_account(os.environ).name()
+
+
+def takes_first(rows: Sequence[bytes]):
+    """
+    calls: widening.Rows.__getitem__
+    changes: files
+    raises: builtins.IndexError or a subclass?, builtins.OSError or a subclass?
+    """
+    return rows[0]
+
+
+class Rows(Sequence[bytes]):
+    """
+    A sequence whose code changes a file.
+    """
+
+    def __getitem__(self, index):
+        """
+        calls: builtins.str, os.remove
+        changes: files
+        raises: builtins.OSError or a subclass?
+        """
+        os.remove(str(index))
+        return b""
+
+    def __len__(self):
+        """
+        """
+        return 0
+
+
+def passes_own_sequence():
+    """
+    calls: widening.takes_first
+    changes: files
+    raises: builtins.IndexError or a subclass?, builtins.OSError or a subclass?
+    """
+    return takes_first(Rows())
+

@@ -521,6 +521,11 @@ class ArgumentUse(StrEnum):
     Reads one of its attributes, which may be a property.
     """
 
+    KEEP = "keep"
+    """
+    Assigns it to a field.
+    """
+
     CHANGE_IN_PLACE = "change in place"
     """
     Applies an augmented assignment, which changes some objects and replaces others.
@@ -549,6 +554,12 @@ class PassedCount:
     """
 
 
+ANY_NUMBER = PassedCount()
+"""
+Any number of arguments, by position or by name.
+"""
+
+
 @dataclass(frozen=True, slots=True)
 class DeferredUse:
     """
@@ -567,13 +578,29 @@ class DeferredUse:
 
     names: tuple[str, ...] = ()
     """
-    The method or attribute used, or an operator's methods, each tried when the class
+    The method, attribute or field used, or an operator's methods, each tried when the class
     does not have those before it; none for the other uses.
     """
 
-    passed: PassedCount = PassedCount()
+    passed: PassedCount = ANY_NUMBER
     """
     What a call of it, or of its method, passes.
+    """
+
+    guards: tuple[Guard, ...] = ()
+    """
+    What stands around the use, innermost first.
+    """
+
+    keeper: DefinitionPlace | None = None
+    """
+    The class whose field keeps it, ``None`` for the other uses.
+    """
+
+    is_annotated: bool = False
+    """
+    Whether the parameter's annotation already tells what is done, unless a caller's
+    argument is a part of the outside world.
     """
 
 

@@ -31,10 +31,9 @@ from basstler.code_catalogue.effects.knowledge import (
     ModuleValueTopic,
     VariableTopic,
 )
-from basstler.code_catalogue.effects.library import LibraryValue
+from basstler.code_catalogue.effects.library import WORLD_CLASSES, LibraryValue
 from basstler.code_catalogue.effects.observations import (
     ArgumentUse,
-    DeferredUse,
     ObjectChange,
     SourceRead,
 )
@@ -425,7 +424,7 @@ class ObjectReading(UnitState, ABC):
         """
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(DeferredUse(shape.name, ArgumentUse.ATTRIBUTE, (name,)))
+            self.defer(shape, value, ArgumentUse.ATTRIBUTE, (name,))
         return self.field_value(
             DefinitionPlace(name),
             Value.unknown(OpenReason.UNKNOWN_CLASS),
@@ -1042,6 +1041,7 @@ class ObjectReading(UnitState, ABC):
             and shape.class_place not in places
             and (
                 shape.class_place.qualified_name == DEFAULT_DICTIONARY
+                or shape.class_place.qualified_name in WORLD_CLASSES
                 or (
                     shape.class_place.file is not None
                     and not any(
@@ -1323,6 +1323,8 @@ class ObjectReading(UnitState, ABC):
             if isinstance(shape, ClassShape):
                 self.knowledge.replace_name(self.member_place(base.place, name))
             self.knowledge.add(AttributeTopic(name, base.place), value)
+            if name in base.fields:
+                self.keep_in_field(name, base.place, value)
         if not is_found:
             self.knowledge.add(AttributeTopic(name), value)
         return False, place

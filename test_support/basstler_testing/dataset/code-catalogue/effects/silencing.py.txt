@@ -1,0 +1,106 @@
+"""
+Calls of the library that an argument keeps from raising, and calls with a meaning of
+their own.
+"""
+
+import shutil
+from dataclasses import dataclass, replace
+from typing import cast
+
+
+def removes(path: str):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    shutil.rmtree(path)
+
+
+def removes_what_it_can(path: str):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    """
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def removes_what_it_can_by_position(path: str):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    """
+    shutil.rmtree(path, True)
+
+
+def removes_or_raises(path: str):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    shutil.rmtree(path, ignore_errors=False)
+
+
+def removes_as_told(path: str, is_quiet: bool):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    shutil.rmtree(path, ignore_errors=is_quiet)
+
+
+def removes_given(remover, path: str):
+    """
+    open: calls an argument remover
+    """
+    remover(path)
+
+
+def tells_another(remover, path: str, ignore_errors: bool):
+    """
+    open: calls an argument remover
+    """
+    remover(path)
+
+
+def is_quiet_to_another(path: str):
+    """
+    calls: shutil.rmtree, silencing.tells_another
+    reads: files
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    tells_another(shutil.rmtree, path, ignore_errors=True)
+
+
+@dataclass(frozen=True)
+class Place:
+    """
+    Somewhere.
+    """
+
+    name: str
+    """
+    What it is called.
+    """
+
+    def renamed(self, name: str):
+        """
+        calls: dataclasses.replace
+        """
+        return replace(self, name=name)
+
+
+def cast_to_place(value: object):
+    """
+    calls: typing.cast
+    reads: field silencing.Place.name of argument value
+    """
+    return cast(Place, value).name

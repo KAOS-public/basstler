@@ -141,6 +141,11 @@ class OperatorRun(ValidatedJSONModel):
     Whether some calls that raise nothing do not run it.
     """
 
+    catches: str | None = None
+    """
+    The dotted path of the exceptions of the method that go no further.
+    """
+
 
 class LibraryFunction(LibraryResult):
     """
@@ -313,6 +318,11 @@ class LibraryFunction(LibraryResult):
     The arguments without any of which it raises nothing; none when it may always raise.
     """
 
+    silenced_by: tuple[str, ...] = ()
+    """
+    The arguments that, written as ``True``, keep it from raising those exceptions.
+    """
+
     always_raises: str | None = None
     """
     The exception every call ends in.
@@ -409,6 +419,11 @@ The exception that ends an iteration.
 EXCEPTION_GROUP = f"{BUILTINS}.{BaseExceptionGroup.__name__}"
 """
 The class of every group of exceptions.
+"""
+
+WORLD_CLASSES = frozenset(("builtins.read_file", "builtins.text_file", "os.environ"))
+"""
+The described classes whose objects are parts of the outside world.
 """
 
 BASE_EXCEPTION = f"{BUILTINS}.{BaseException.__name__}"

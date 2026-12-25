@@ -38,7 +38,6 @@ from basstler.code_catalogue.effects.knowledge import (
 from basstler.code_catalogue.effects.observations import (
     Aspect,
     ArgumentUse,
-    DeferredUse,
     VariableChange,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TEXT, TypeReading
@@ -561,6 +560,11 @@ class ExpressionReading(CallReading, ABC):
                 given = self.operate(
                     one, ("__getitem__",), CallArguments((index,)), node
                 )
+            elif isinstance(shape, InstanceShape):
+                self.defer(shape, value, ArgumentUse.OPERATOR, ("__getitem__",))
+                self.call_in_subclasses(
+                    shape, one, "__getitem__", CallArguments((index,)), node
+                )
             found.append(
                 given if given is not None else self.item(one, shape, node.slice)
             )
@@ -835,6 +839,7 @@ class ExpressionReading(CallReading, ABC):
             return None
         path = self.outside_path(node.func)
         if path == "typing.cast" and len(node.args) == 2:
+            self.note_outside_call(path, node)
             value = self.evaluate(node.args[1])
             return replace(
                 value,
@@ -854,6 +859,7 @@ class ExpressionReading(CallReading, ABC):
         :param node: The call.
         :return: The new instance.
         """
+        self.note_outside_call("dataclasses.replace", node)
         arguments = self.arguments(node)
         kept = arguments.positional[0]
         given = CallArguments((), arguments.keywords, self.held_by(kept))
@@ -1365,10 +1371,11 @@ class ExpressionReading(CallReading, ABC):
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if isinstance(shape, ArgumentShape):
-                    self.deferred.add(
-                        DeferredUse(shape.name, ArgumentUse.OPERATOR, ("__contains__",))
+                    self.defer(
+                        shape, container, ArgumentUse.OPERATOR, ("__contains__",)
                     )
             else:
+                self.defer(shape, container, ArgumentUse.OPERATOR, ("__contains__",))
                 sources |= self.look_in(item, one, shape, node)
         return frozenset(sources)
 
@@ -1861,11 +1868,12 @@ class ExpressionReading(CallReading, ABC):
                     continue
             elif isinstance(shape, ArgumentShape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-                self.deferred.add(
-                    DeferredUse(shape.name, ArgumentUse.OPERATOR, (name,))
-                )
+                self.defer(shape, holder, ArgumentUse.OPERATOR, (name,))
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            elif isinstance(shape, InstanceShape):
+                self.defer(shape, holder, ArgumentUse.OPERATOR, (name,))
+                self.call_in_subclasses(shape, one, name, CallArguments(given), target)
             if isinstance(shape, InstanceShape) and (
                 self.is_handled_by_collection(shape, (name,))
                 or not has_code

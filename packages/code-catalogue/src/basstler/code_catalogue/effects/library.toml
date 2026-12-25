@@ -196,6 +196,7 @@ names = ["ast.AST", "ast.NodeVisitor"]
 
 [[classes]]
 names = ["os.environ"]
+bases = ["collections.abc.MutableMapping"]
 
 [[classes]]
 names = ["builtins.read_file", "sys.streams"]
@@ -935,7 +936,7 @@ names = ["collections.abc.Mapping.get"]
 returns_value_of = ["receiver"]
 returns_argument = ["1"]
 keys = ["0"]
-operators = [{ arguments = ["receiver"], methods = ["__getitem__"] }]
+operators = [{ arguments = ["receiver"], methods = ["__getitem__"], catches = "builtins.KeyError" }]
 leaves_alone = ["1"]
 
 [[functions]]
@@ -1021,7 +1022,7 @@ returns_value_of = ["receiver"]
 returns_argument = ["1"]
 changes = ["receiver"]
 keys = ["0"]
-operators = [{ arguments = ["receiver"], methods = ["__getitem__"] }, { arguments = ["receiver"], methods = ["__setitem__"], may_be_skipped = true }]
+operators = [{ arguments = ["receiver"], methods = ["__getitem__"], catches = "builtins.KeyError" }, { arguments = ["receiver"], methods = ["__setitem__"], may_be_skipped = true }]
 
 [[functions]]
 names = ["builtins.dict.update"]
@@ -1728,6 +1729,7 @@ reads_world = ["files"]
 changes_world = ["files"]
 calls = ["onerror", "onexc"]
 raises = ["OSError"]
+silenced_by = ["1", "ignore_errors"]
 operators = [{ arguments = ["*"], methods = ["__fspath__"] }]
 
 [[functions]]
@@ -2539,7 +2541,7 @@ returns_argument = ["0"]
 [[functions]]
 names = ["collections.abc.Mapping.__contains__"]
 returns = "builtins.bool"
-operators = [{ arguments = ["receiver"], methods = ["__getitem__"] }]
+operators = [{ arguments = ["receiver"], methods = ["__getitem__"], catches = "builtins.KeyError" }]
 
 [[functions]]
 names = ["collections.abc.Mapping.__eq__"]
@@ -2549,7 +2551,7 @@ operators = [{ arguments = ["receiver"], methods = ["__iter__"], may_be_skipped 
 [[functions]]
 names = ["collections.abc.Sequence.__iter__"]
 returns = "builtins.iterator"
-operators = [{ arguments = ["receiver"], methods = ["__getitem__"], may_be_skipped = true }]
+operators = [{ arguments = ["receiver"], methods = ["__getitem__"], may_be_skipped = true, catches = "builtins.IndexError" }]
 keeps_elements_of = ["receiver"]
 
 [[functions]]

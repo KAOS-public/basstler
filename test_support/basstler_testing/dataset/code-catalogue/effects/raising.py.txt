@@ -113,7 +113,6 @@ def raises_in_the_other_branch():
 def discards_in_a_final_block():
     """
     calls: raising.refuses
-    raises: raising.Refused?
     """
     try:
         refuses()

@@ -254,3 +254,56 @@ def asks_a_class_that_refuses():
     open: generated code finishing.Refused.__init__
     """
     return Refused()
+
+
+def returns_at_last(rows: list[int]):
+    """
+    """
+    try:
+        return rows[0]
+    finally:
+        return 0
+
+
+def returns_at_last_after_raising():
+    """
+    calls: builtins.KeyError, builtins.print
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    try:
+        raise KeyError(1)
+    finally:
+        print("done")
+        return 0
+
+
+def breaks_at_last(rows: list[int]):
+    """
+    """
+    while True:
+        try:
+            rows[0]
+        finally:
+            break
+
+
+def returns_at_last_if_asked(is_asked, rows: list[int]):
+    """
+    raises: builtins.IndexError or a subclass?
+    """
+    try:
+        return rows[0]
+    finally:
+        if is_asked:
+            return 0
+
+
+def returns_an_item_at_last(rows: dict[str, int]):
+    """
+    raises: builtins.KeyError or a subclass?
+    """
+    try:
+        raise OSError
+    finally:
+        return rows["one"]

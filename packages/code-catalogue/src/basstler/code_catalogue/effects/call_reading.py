@@ -25,6 +25,7 @@ from basstler.code_catalogue.effects.class_table import (
 )
 from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.library import (
+    WORLD_CLASSES,
     BASE_EXCEPTION,
     OBJECT,
     LibraryFunction,
@@ -71,6 +72,7 @@ from basstler.code_catalogue.effects.values import (
     WorldPart,
     WorldSource,
     sources_of_caller,
+    written_out,
 )
 from basstler.code_catalogue.references import DefinitionPlace
 from basstler.code_catalogue.scopes import QualifiedNamePart
@@ -83,13 +85,6 @@ The method running on a new instance.
 DATACLASS_FINISHER = "__post_init__"
 """
 The method running on a new instance of a dataclass once its fields are filled.
-"""
-
-ITERATED_IN_THE_WORLD = frozenset(
-    ("builtins.read_file", "builtins.text_file", "os.environ")
-)
-"""
-The library's classes whose iteration reads the outside world.
 """
 
 GENERATED_METHODS = frozenset(
@@ -361,9 +356,7 @@ class CallReading(ObjectReading, ABC):
         if isinstance(shape, InstanceShape):
             return self.call_instance(shape, called, arguments, node)
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(
-                DeferredUse(shape.name, ArgumentUse.CALL, passed=arguments.count)
-            )
+            self.defer(shape, called, ArgumentUse.CALL, passed=arguments.count)
             return self.call_unknown(
                 OpenReason.CALLS_ARGUMENT, arguments, node, None, shape.name
             )
@@ -462,7 +455,7 @@ class CallReading(ObjectReading, ABC):
         for shape in self.each_way(value.ordered_shapes):
             if shape == NONE_TYPE and not name.startswith("__"):
                 continue
-            method = self.attribute_of(shape, value, name, node)
+            method = self.attribute_of(shape, self.instance(shape, value), name, node)
             if method is not None:
                 method = replace(
                     method,
@@ -475,13 +468,17 @@ class CallReading(ObjectReading, ABC):
                     ),
                     reasons=method.reasons | value.reasons,
                 )
+                if not self.may_be_of_the_world(shape):
+                    results.append(self.call(method, arguments, node, name))
+                    continue
+                known = frozenset(self.deferred)
                 results.append(self.call(method, arguments, node, name))
+                self.forget_annotated(value, known)
+                self.defer(shape, value, ArgumentUse.METHOD, (name,), arguments.count)
                 continue
             argument = shape.name if isinstance(shape, ArgumentShape) else None
             if argument is not None:
-                self.deferred.add(
-                    DeferredUse(argument, ArgumentUse.METHOD, (name,), arguments.count)
-                )
+                self.defer(shape, value, ArgumentUse.METHOD, (name,), arguments.count)
             results.append(
                 self.call_unknown(
                     OpenReason.UNKNOWN_CLASS, arguments, node, name, argument, value
@@ -490,6 +487,23 @@ class CallReading(ObjectReading, ABC):
         if not results:
             return NOTHING
         return self.settled(results[0].joined(*results[1:]).decided_by(value.sources))
+
+    def forget_annotated(self, value: Value, known: frozenset[DeferredUse]) -> None:
+        """
+        Forget what the library's code for an annotated class does with its object,
+        which a part of the outside world has code of its own for.
+
+        :param value: The object.
+        :param known: The uses to keep.
+        """
+        arguments = self.arguments_in(value)
+        self.deferred.difference_update(
+            [
+                one
+                for one in self.deferred - known
+                if one.is_annotated and one.argument in arguments
+            ]
+        )
 
     def call_instance(
         self,
@@ -843,21 +857,40 @@ class CallReading(ObjectReading, ABC):
         :param node: The step calling it.
         """
         around, is_in_library = self.through, self.is_in_library
+        followed = self.followed
         self.through, self.is_in_library = unit.key, False
         reached = self.path.is_reached
-        for deferred in sorted(
-            summary.deferred,
-            key=lambda one: (one.argument, one.use, one.names, one.passed),
-        ):
+        for deferred in sorted(summary.deferred, key=written_out):
             value = passed.get(deferred.argument, NOTHING)
+            if deferred.is_annotated:
+                value = self.left_to_callers(value, deferred)
             step = (unit.key, deferred, value.shapes)
             if not value.shapes or step in self.pending:
                 continue
             self.pending.add(step)
-            USES[deferred.use](self, value, deferred, node)
+            self.followed = deferred
+            with self.within(*deferred.guards):
+                USES[deferred.use](self, value, deferred, node)
             self.pending.discard(step)
             self.path.is_reached = reached
         self.through, self.is_in_library = around, is_in_library
+        self.followed = followed
+
+    def left_to_callers(self, value: Value, deferred: DeferredUse) -> Value:
+        """
+        Hand a use the annotation tells of on to the callers of this unit, as far as
+        only they know whether the argument is a part of the outside world.
+
+        :param value: The argument.
+        :param deferred: The use.
+        :return: What of the argument is known to be such a part.
+        """
+        known = self.parts_of_the_world(value)
+        if known != value:
+            self.deferred.update(
+                replace(deferred, argument=name) for name in self.arguments_in(value)
+            )
+        return known
 
     def use_by_calling(
         self, value: Value, deferred: DeferredUse, node: ast.AST
@@ -979,6 +1012,18 @@ class CallReading(ObjectReading, ABC):
         :param node: The step passing it.
         """
         self.wait_for(value, node)
+
+    def use_by_keeping(
+        self, value: Value, deferred: DeferredUse, node: ast.AST
+    ) -> None:
+        """
+        Follow a called unit assigning its argument to a field.
+
+        :param value: The argument.
+        :param deferred: The use.
+        :param node: The step passing it.
+        """
+        self.keep_in_field(deferred.names[0], deferred.keeper, value)
 
     def use_by_changing(
         self, value: Value, deferred: DeferredUse, node: ast.AST
@@ -1270,10 +1315,10 @@ class CallReading(ObjectReading, ABC):
         remaining = list(arguments.positional)
         for name, (declared, entry) in fields.items():
             factory = self.default_factory(declared)
-            if name in arguments.keywords:
-                self.put(instance.references, name, arguments.keywords[name])
-            elif remaining:
-                self.put(instance.references, name, remaining.pop(0))
+            if name in arguments.keywords or remaining:
+                given = arguments.keywords.get(name) or remaining.pop(0)
+                self.put(instance.references, name, given)
+                self.keep_in_field(name, entry.place, given)
             elif arguments.unpacked is not None:
                 self.put(instance.references, name, arguments.unpacked)
             elif factory is not None:
@@ -1611,9 +1656,10 @@ class CallReading(ObjectReading, ABC):
         for part in () if targets else described.changes_world:
             self.note(WorldChange(part), node, sure)
         needed = described.raises_only_with
-        may_raise = not needed or any(
-            True for name in needed for _given in arguments.named(name)
-        )
+        may_raise = (
+            not needed
+            or any(True for name in needed for _given in arguments.named(name))
+        ) and not self.is_written_true(described.silenced_by, node)
         for name in described.raises if may_raise else ():
             self.note_possible_raise(self.exception_path(name), node)
         for value in selected(described.advances):
@@ -1632,7 +1678,12 @@ class CallReading(ObjectReading, ABC):
         self.call_elsewhere(described, node)
         for operator in described.operators:
             for value in selected(operator.arguments):
-                with self.skipped_if(operator.may_be_skipped):
+                caught = (
+                    nullcontext()
+                    if operator.catches is None
+                    else self.ended_by(operator.catches)
+                )
+                with self.skipped_if(operator.may_be_skipped), caught:
                     self.operate(value, operator.methods, UNKNOWN_ARGUMENTS, node)
         for names in described.element_operators:
             for value in selected(("receiver", "*")):
@@ -1910,6 +1961,24 @@ class CallReading(ObjectReading, ABC):
             found[0].joined(*found[1:]),
             assumptions=frozenset().union(*(one.assumptions for one in found))
             | {Assumption.LIBRARY_IS_DESCRIBED},
+        )
+
+    def is_written_true(self, names: tuple[str, ...], node: ast.AST) -> bool:
+        """
+        :param names: Arguments as :class:`.library.LibraryFunction` names them.
+        :param node: The step calling a function.
+        :return: Whether the step passes ``True`` for one of them, written as such.
+        """
+        if self.through is not None or not isinstance(node, ast.Call):
+            return False
+        has_unpacked = any(isinstance(one, ast.Starred) for one in node.args)
+        written = {
+            **{str(number): one for number, one in enumerate(node.args)},
+            **{keyword.arg: keyword.value for keyword in node.keywords},
+        }
+        return not has_unpacked and any(
+            isinstance(one, ast.Constant) and one.value is True
+            for one in map(written.get, names)
         )
 
     def made_by_library(
@@ -2290,7 +2359,7 @@ class CallReading(ObjectReading, ABC):
         """
         if isinstance(shape, ArgumentShape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            self.deferred.add(DeferredUse(shape.name, ArgumentUse.OPERATOR, names))
+            self.defer(shape, value, ArgumentUse.OPERATOR, names)
             return None
         if names[-1] == "__iter__" and not isinstance(shape, InstanceShape):
             return self.iterate_shape(shape, value, node, ArgumentUse.ITERATE)
@@ -2315,6 +2384,7 @@ class CallReading(ObjectReading, ABC):
         if self.is_exception(shape) and names[-1] == "__repr__":
             self.write_exception(self.instance(shape, value), names, node)
         special = tuple(name for name in names if name != "__iter__")
+        self.defer(shape, value, ArgumentUse.OPERATOR, special)
         self.operate_on_subclasses(shape, value, special, arguments, node)
         method = self.special_method(shape, value, special, node)
         if method is None:
@@ -2385,6 +2455,8 @@ class CallReading(ObjectReading, ABC):
         :return: Whether they are those of a collection of the library, whose own code
             compares, looks for and writes what the object holds.
         """
+        if shape.class_place.qualified_name in WORLD_CLASSES:
+            return False
         for base in self.knowledge.classes.lookup_order(shape.class_place):
             if isinstance(base, ClassEntry) and base.method_names.intersection(names):
                 return False
@@ -2631,12 +2703,12 @@ class CallReading(ObjectReading, ABC):
             if made.shapes:
                 return self.iterate(made, node, use)
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(DeferredUse(shape.name, use))
+            self.defer(shape, value, use)
         if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, InstanceShape) and (
             shape.class_place in self.knowledge.classes.entries
-            or shape.class_place.qualified_name in ITERATED_IN_THE_WORLD
+            or shape.class_place.qualified_name in WORLD_CLASSES
         ):
             given = (
                 self.operate(
@@ -2652,12 +2724,10 @@ class CallReading(ObjectReading, ABC):
                 return given
         if self.is_abstract_collection(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            self.deferred |= {
-                DeferredUse(reference.origin.name, use)
-                for reference in value.references
-                if isinstance(reference.origin, ArgumentOrigin)
-                and not reference.is_within
-            }
+            self.deferred.update(
+                DeferredUse(name, use, guards=self.guards_of_use)
+                for name in self.arguments_in(value)
+            )
         return self.element(replace(value, shapes=frozenset((shape,))))
 
     @staticmethod
@@ -2848,13 +2918,12 @@ class CallReading(ObjectReading, ABC):
                 self.path.is_reached = is_reached
                 continue
             if isinstance(shape, ArgumentShape):
-                self.deferred.add(
-                    DeferredUse(
-                        shape.name,
-                        ArgumentUse.ENTER_ASYNCHRONOUSLY
-                        if is_asynchronous
-                        else ArgumentUse.ENTER,
-                    )
+                self.defer(
+                    shape,
+                    value,
+                    ArgumentUse.ENTER_ASYNCHRONOUSLY
+                    if is_asynchronous
+                    else ArgumentUse.ENTER,
                 )
             entering, leaving = (
                 self.manager_method(shape, manager, name, node)
@@ -2930,7 +2999,7 @@ class CallReading(ObjectReading, ABC):
                 continue
             argument = shape.name if isinstance(shape, ArgumentShape) else None
             if argument is not None:
-                self.deferred.add(DeferredUse(argument, ArgumentUse.AWAIT))
+                self.defer(shape, value, ArgumentUse.AWAIT)
             found.append(
                 self.call_unknown(
                     OpenReason.UNKNOWN_CLASS,
@@ -2958,9 +3027,7 @@ class CallReading(ObjectReading, ABC):
             one = self.instance(shape, value)
             if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
                 if isinstance(shape, ArgumentShape):
-                    self.deferred.add(
-                        DeferredUse(shape.name, ArgumentUse.CHANGE_IN_PLACE, (name,))
-                    )
+                    self.defer(shape, value, ArgumentUse.CHANGE_IN_PLACE, (name,))
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if self.through is None:
                     self.note_change(
@@ -3005,6 +3072,7 @@ USES = MappingProxyType(
         ArgumentUse.ENTER_ASYNCHRONOUSLY: CallReading.use_by_entering_asynchronously,
         ArgumentUse.ITERATE_ASYNCHRONOUSLY: CallReading.use_by_iterating,
         ArgumentUse.AWAIT: CallReading.use_by_awaiting,
+        ArgumentUse.KEEP: CallReading.use_by_keeping,
         ArgumentUse.CHANGE_IN_PLACE: CallReading.use_by_changing,
     }
 )
