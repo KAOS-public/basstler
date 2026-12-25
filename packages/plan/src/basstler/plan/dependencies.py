@@ -402,6 +402,14 @@ class Dependency(ABC):
         return self.target is not None and self.target.is_ready_for_dependent_review()
 
     @abstractmethod
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        """
+        :param landed: An item, its reference naming its plan.
+        :return: Whether a dependent item can start stacking its own branch on this
+            dependency once that item landed; never for an entry nothing resolves.
+        """
+
+    @abstractmethod
     def classify_live_state(
         self,
         *,
@@ -472,6 +480,12 @@ class ItemDependency(Dependency):
                 repository=self.repository, number=self.item.pull_request_number
             )
         ]
+
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return (
+            self.item.is_ready_to_unblock_dependents()
+            or self.reference.qualified_in(plan_id=self.plan.id) == landed
+        )
 
     @property
     def draft_pull_request(self) -> PullRequestReference | None:
@@ -550,6 +564,17 @@ class PlanDependency(Dependency):
             for reference in dependency.pull_request_references
         ]
 
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return (
+            self.plan.has_held_items
+            and not self.is_deferred
+            and all(
+                dependency.is_ready_once_landed(landed=landed)
+                for dependency in self.item_dependencies
+                if not dependency.is_deferred
+            )
+        )
+
     def classify_live_state(
         self,
         *,
@@ -589,6 +614,9 @@ class DependencyWithoutTarget(Dependency, ABC):
     @property
     def pull_request_references(self) -> list[PullRequestReference]:
         return []
+
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return False
 
     def classify_live_state(
         self,

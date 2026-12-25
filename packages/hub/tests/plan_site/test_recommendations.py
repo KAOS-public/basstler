@@ -422,6 +422,15 @@ def test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage(
     assert recommendations.tasks[1].leverage == 1
 
 
+def test_an_item_of_another_plan_is_freed_by_the_only_task_it_waits_on(
+    recommendations: Recommendations,
+):
+    """
+    The second plan's one item depends on the open item and on nothing else.
+    """
+    assert recommendations.tasks[1].freed_item_count == 1
+
+
 def test_the_days_queue_is_published_in_the_order_of_the_policys_slots(
     recommendations: Recommendations,
 ):
@@ -628,6 +637,37 @@ def test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command(
         if text is not None
     ]
     assert [text for text in expected if html.escape(text) not in page] == []
+
+
+@pytest.mark.parametrize(("freed_item_count", "is_shown"), [(1, True), (0, False)])
+def test_the_hub_shows_how_many_items_can_start_once_a_task_lands(
+    built: SiteSummary,
+    recommendations: Recommendations,
+    freed_item_count: int,
+    is_shown: bool,
+):
+    """
+    Two items wait on the task; a task that frees none of them shows no number.
+    """
+    with_waiting_items = dataclasses.replace(
+        recommendations,
+        tasks=(
+            dataclasses.replace(
+                recommendations.tasks[1],
+                leverage=2,
+                freed_item_count=freed_item_count,
+            ),
+        ),
+    )
+    page = HubPage(
+        site=built,
+        stylesheet_url=STYLESHEET_URL,
+        ranking_panel=RankingPanel(
+            recommendations=with_waiting_items, file_url=RANKING_FILE_URL
+        ),
+    ).render()
+    assert ">committed items waiting on it: 2<" in page
+    assert (f">can start once this lands: {freed_item_count}<" in page) == is_shown
 
 
 def test_the_hub_lists_the_waiting_work_with_what_it_waits_on(built_site: Path):
