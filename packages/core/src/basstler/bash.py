@@ -5,7 +5,9 @@ The bash the plugin's scripts and its shell configuration run in.
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
+import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -219,4 +221,28 @@ class Bash:
         :param arguments: The script to run and its arguments, or ``-c`` and a command.
         :return: The command line running them in this bash.
         """
-        return [str(self.executable), *(os.fspath(argument) for argument in arguments)]
+        words = [os.fspath(argument) for argument in arguments]
+        if not any(self.is_misread_by_git_bash(word=word) for word in words):
+            return [str(self.executable), *words]
+        # One bash hands the words to another as they are. This text holds spaces, so
+        # Python quotes it on the command line.
+        return [
+            str(self.executable),
+            "-c",
+            f'exec "$BASH" {shlex.join(words)} "$@"',
+            LocatedProgram.BASH,
+        ]
+
+    @staticmethod
+    def is_misread_by_git_bash(*, word: str) -> bool:
+        """
+        :param word: A word of a command line.
+        :return: Whether *word* and what follows it reach Git Bash changed:
+            Python quotes only words holding whitespace, and Git Bash takes a quote in
+            any other word for the start of quoted text.
+        """
+        return (
+            sys.platform == "win32"
+            and ShellQuote.SINGLE_QUOTE in word
+            and not any(character.isspace() for character in word)
+        )
