@@ -690,17 +690,22 @@ def test_a_share_that_ready_work_cannot_fill_is_named_and_asked_about():
     )
 
 
-@pytest.mark.parametrize(("ready_count", "is_named"), [(3, True), (4, False)])
+@pytest.mark.parametrize(("sizes", "is_named"), [("LLLM", True), ("LLLMS", False)])
 def test_a_share_is_out_of_reach_while_ready_points_are_fewer_than_missing(
-    ready_count: int, is_named: bool
+    sizes: str, is_named: bool
 ):
     """
-    Large items of four points against fifteen missing.
+    Fourteen points and fifteen, against fifteen missing.
     """
-    names = [f"chapter-{number}" for number in range(ready_count)]
+    size_by_name = {f"chapter-{number}": size for number, size in enumerate(sizes)}
     plan = plan_day(
-        *open_tasks(*(item(name, area="thesis", size="L") for name in names)),
-        knowledge=judged(*map(benefit, names)),
+        *open_tasks(
+            *(
+                item(name, area="thesis", size=size)
+                for name, size in size_by_name.items()
+            )
+        ),
+        knowledge=judged(*map(benefit, size_by_name)),
     )
 
     assert (
@@ -941,10 +946,10 @@ def test_an_area_is_given_enough_when_the_days_left_can_give_the_rest(
 def test_the_last_working_day_needs_all_an_area_misses_up_to_the_days_budget():
     """
     On Friday the thesis still misses fifteen: four points are too few, and six are all
-    the day holds.
+    the day holds, whatever is left over.
     """
     friday = MONDAY + timedelta(days=4)
-    names = (SMALLEST_CHAPTER, "second", "third")
+    names = (SMALLEST_CHAPTER, "second", "third", "fourth")
     plans = [
         plan_day(
             *open_tasks(
@@ -956,7 +961,7 @@ def test_the_last_working_day_needs_all_an_area_misses_up_to_the_days_budget():
             knowledge=judged(*map(benefit, names)),
             day=friday,
         )
-        for sizes in ("LLL", "MMM")
+        for sizes in ("LLLL", "MMMM")
     ]
 
     assert [shortfall_reasons(plan) for plan in plans] == [
