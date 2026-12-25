@@ -34,7 +34,7 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
-from basstler.recommender.shown_days import ShownDay, ShownDays
+from basstler.recommender.shown_days import ShownDay
 
 from basstler_testing.manifest_builders import manifest_item
 

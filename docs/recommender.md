@@ -230,6 +230,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |
 | `effort.json` | What finished work says of the effort of open work. It is not read: no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
+| `shown.json` | The work and the questions the page showed on each day. `daily-page` writes it. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |
 | `questions.json`, `question-key.json` | The pairs `draw-questions` drew, and what the orders say of them. |
@@ -243,22 +244,30 @@ entries one by one:
 
 1. An area leaves the list for the week where a task would take it past its most share.
    Shares count against the planned week: the day's point budget times five working days.
-2. Work due today or within the next fourteen days comes first, the nearest deadline
+2. The first place is for the area missing the most points of its least share this week.
+3. Work due today or within the next fourteen days comes next, the nearest deadline
    leading, whatever its area.
-3. Next is an area with useful work whose fourteen days without any would run out before
+4. Then the area behind its least share again, until it has what it needs on the day.
+5. Next is an area with useful work whose fourteen days without any would run out before
    the next list.
-4. Then one step towards something you aim at: the goal with the least time to spare gives
-   it, and within a goal the work it names first.
-5. Then one half-finished piece, the one that helps most.
-6. Then the area missing the most points of its least share.
-7. Then more steps, more half-finished pieces, and last new ideas, as many as the setting
+6. Then one step towards something you aim at: the goal with the least time to spare gives
+   it, and within a goal the work it names first. A goal that can no longer be met comes
+   after every goal that can.
+7. Then one half-finished piece, the one that helps most.
+8. Then more steps, more half-finished pieces, and last new ideas, as many as the setting
    `new_work` lets in.
 
-An area served by 3 or 6 gives what you aim at first, then what is half finished, and a new
-idea only without either. In all of them the order decides between equals. The benefit order
-adds up a weighted value for each beneficiary, a near deadline and your preferences. By
-default the effort and whether the work is started count so little that they only part
-nearly equal work. How many items wait on it decides only between equal sums.
+An area served by 2, 4 or 5 gives what is due soon first, then what you aim at, then what is
+half finished, and a new idea only without any of them. In all of them the order decides
+between equals. The benefit order adds up a weighted value for each beneficiary, a near
+deadline and your preferences. By default the effort and whether the work is started count so
+little that they only part nearly equal work. How many items wait on it decides only between
+equal sums.
+
+Work shown on three working days without an answer or a sign that you worked on it rests for
+a week, and the next of its kind takes its place. Its entry says so when it is back. It does
+not rest once a goal it belongs to must begin now and can still be met. An area behind its
+least share with nothing but resting work gets the piece it was longest without.
 
 A list is never empty while something useful is ready. Its last resorts are, in this order:
 
@@ -337,15 +346,15 @@ Every open piece of work is in one of three states, however old it is:
 | State | What it means |
 |---|---|
 | `aimed` | An active goal names it, you gave it a result and a day, or it has a deadline and must begin within fourteen days to meet it. |
-| `half_finished` | Somebody began it: a branch, commits, a pull request or a started status. A decision or a review counts here too, since it is about something that exists. |
-| `idea` | Neither. |
+| `half_finished` | You began it: a commit of its own, a pull request, a branch that exists, or your word. A status alone is not enough. |
+| `idea` | Neither. A decision or a review about work that exists counts here too, says so, and is not held back by `new_work`. |
 
 `new_work` in `settings.json` says when a new idea may come in:
 
 | Value | When |
 |---|---|
 | `one_out_one_in` | One for each piece brought to an end since the last idea was begun. The default. |
-| `goals_only` | Only when nothing else can be done. |
+| `goals_only` | Never. A day without anything you aim at or began shows a question or ten minutes of deciding instead. |
 | `free` | Whenever it helps more than the half-finished work. |
 
 A piece is brought to an end when it is certain to be finished, merged elsewhere or
@@ -359,6 +368,11 @@ pace, the area's share of the week, brings it there, and `no` when neither does.
 than four of those weeks finished work of the area, the pace is not known and the goal is never
 said to fit; pieces nobody could find leave the answer open too. Each finding names both paces.
 The last day to start is counted at the planned pace, so it is the latest one possible.
+
+A goal whose day has passed aims no work any more, and the list asks what becomes of it: a new
+day, an end with what came of it, or dropped. A goal that does not fit at the pace of the last
+weeks, or at the planned one while that is not known, keeps its work aimed and takes no time
+from later goals; the list asks what to leave out or by which other day.
 
 Finished work counts by the lines its pull request changed, else by its plan's estimate, else
 as the middle size, and the list says how many sizes are guessed. It counts for the area its
@@ -378,9 +392,19 @@ repositories finished work ends up in, and the pull requests, and writes
 `observations.json`. A source that cannot be read is named there with its problem, and what
 was seen of it before stays.
 
+A plan saved so badly that it cannot be read stops the run, naming its commit and file. Pass
+that commit to `--skipped-plan-version` to go on without it; it is named among the problems.
+When `observations.json` itself cannot be read, `--rebuild` makes it anew from the sources,
+without what was seen of a source that cannot be read now. Every file is written whole or not
+at all.
+
+Work a plan save renames, or moves to another plan, keeps its past and your answers, and is
+not counted as finished.
+
 A sign that work is over is `certain` when a plan, a merge or all of its commits upstream
 say so: the work leaves the list and is counted as hidden. It is `likely` when only a
-sentence, a title or a closed pull request says so: the work stays, and the list asks you.
+sentence, a title or a closed pull request says so, when only a part of its branch landed, or
+when what landed was reverted: the work stays, and the list asks you.
 A day found in a sentence never moves work either. Your corrections win both ways:
 `still_open_on` overrides every sign first seen up to that day.
 
@@ -420,7 +444,8 @@ why, or taken back. Running it again changes nothing.
 | Is it finished? | "Yes" sets the work aside. "No" and "partly" overrule every sign seen until then. |
 | Is that a real date? | "Yes" makes the day a deadline. After "no" the day is not asked about again. |
 | Do you go after this goal? | The goal is active or dropped from then on. `goals.json` itself stays as you wrote it. |
-| How does it end? | "Finish it" is a result by a day in `commitments.json`: the day in your note, else the proposed one. "Stop" takes your note as the verdict in `verdicts.json`, and is not used without a note. "Put it back" makes it an idea until somebody changes it again. |
+| What becomes of this goal? | A new day, or an end or a drop with your sentence. A goal that cannot be met gets another day, or your sentence on what to leave out. `goals.json` itself stays as you wrote it. |
+| How does it end? | "Finish it" is a result by a day in `commitments.json`: the day you chose, else the one in your note, else the proposed one. "Stop" takes your note as the verdict in `verdicts.json`, and is not used without a note. "Put it back" makes it an idea until somebody changes it again. |
 
 What you settled is never deleted by a later run. A changed answer replaces only what that
 answer said, and only an answer marked as undone takes something back.
@@ -431,9 +456,10 @@ them, `today/list` last. Entries you answered stay for fourteen days after their
 answered questions for good, so that you can still change the answer.
 
 It asks at most two questions a day. One a week is how a begun piece ends that is not on
-the list. The others are, in this order: goals nobody decided on, work that seems to be
-over, and days only a sentence names. An open question stays while there is reason to ask
-it. What you answered is not asked again for four weeks.
+the list. The others are, in this order: goals whose day passed or that cannot be met, goals
+nobody decided on, work that seems to be over, and days only a sentence names. An open
+question stays while there is reason to ask it, and one asked on three working days without an
+answer rests for a week. What you answered is not asked again for four weeks.
 
 ### Comparing two orders
 
