@@ -207,7 +207,7 @@ class Repository(GitRepository):
         :param url: The remote URL to split.
         :return: The path segments, which name a repository when there are two or more.
         """
-        reference = url.removesuffix(".git").rstrip("/")
+        reference = url.rstrip("/").removesuffix(".git")
         if "://" in reference:
             _, _, host_and_path = reference.partition("://")
             _, _, path = host_and_path.partition("/")

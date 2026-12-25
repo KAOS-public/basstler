@@ -1091,4 +1091,4 @@ def test_a_version_that_is_not_three_numbers_is_refused_with_a_correction():
 
 def test_a_release_runs_git_without_a_network_limit(tmp_path):
     """A release runs git without a network limit."""
-    assert Release(checkout=tmp_path).git.network_timeout is None
+    assert Release(checkout=tmp_path).git.silence_limit is None

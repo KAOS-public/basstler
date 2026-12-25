@@ -262,7 +262,7 @@ class PlanSiteRebuild(LandedClosingFollowUp):
     """
 
     def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
-        listing = recorded_notes_branch(network_timeout=None).listing_attempt()
+        listing = recorded_notes_branch(silence_limit=None).listing_attempt()
         if not listing.succeeded:
             return (
                 "Could not start the plan site build: the personal notes, which record "
@@ -280,10 +280,10 @@ The command, which takes no arguments.
 
 
 def recorded_notes_branch(
-    network_timeout: timedelta | None = NETWORK_TIMEOUT,
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
 ) -> RemoteBranch:
     """
-    :param network_timeout: How long the branch's remote may stay silent, ``None`` for
+    :param silence_limit: How long the branch's remote may stay silent, ``None`` for
         no limit.
     :return: This clone's notes branch, which records the plan site.
     """
@@ -299,7 +299,7 @@ def recorded_notes_branch(
                 GitCommandRunner.build_with_network_timeout(
                     working_directory=project_root
                 ),
-                network_timeout=network_timeout,
+                silence_limit=silence_limit,
             ),
             location=location.remote,
         ),
@@ -308,17 +308,17 @@ def recorded_notes_branch(
 
 
 def recorded_site(
-    network_timeout: timedelta | None = NETWORK_TIMEOUT,
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
 ) -> SiteRepository | None:
     """
-    :param network_timeout: How long the notes branch's remote may stay silent,
+    :param silence_limit: How long the notes branch's remote may stay silent,
         ``None`` for no limit.
     :return: The site repository this clone's notes branch records, ``None`` when no
         plan site lists this repository.
     :raises GitCommandFailed: If the notes branch cannot be read.
     """
     return SiteRepository.recorded_on(
-        notes_branch=recorded_notes_branch(network_timeout=network_timeout)
+        notes_branch=recorded_notes_branch(silence_limit=silence_limit)
     )
 
 
@@ -329,7 +329,7 @@ def start_recorded_build() -> str | None:
     :return: What happened, ``None`` when no plan site lists this repository.
     :raises GitCommandFailed: If the notes branch cannot be read.
     """
-    site = recorded_site(network_timeout=None)
+    site = recorded_site(silence_limit=None)
     if site is None:
         return None
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())
