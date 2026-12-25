@@ -419,8 +419,9 @@ WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstle
 WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
 UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
 UNSAVED_COPY=""
-LOCAL_INSTRUCTIONS_ARGUMENTS=(--closing-instructions "${OUTPUT_FILE}"
-  --written-copy "${WRITTEN_INSTRUCTIONS}")
+# CLOSING_INSTRUCTIONS: the end of the local instructions, empty where nothing may replace
+# them.
+CLOSING_INSTRUCTIONS="${OUTPUT_FILE}"
 
 # Without carriage returns, which an editor may add to every line; read as bytes, since
 # macOS's tr stops at one that is no UTF-8.
@@ -436,7 +437,7 @@ keep_unsaved_edits() {
   if ! { mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; }; then
     SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_copied "${UNSAVED_COPY}")"
     UNSAVED_COPY=""
-    LOCAL_INSTRUCTIONS_ARGUMENTS=()
+    CLOSING_INSTRUCTIONS=""
   fi
 }
 
@@ -458,7 +459,7 @@ name_unsaved_edits() {
 }
 
 if [ -d "${CLAUDE_LOCAL_MD}" ]; then
-  LOCAL_INSTRUCTIONS_ARGUMENTS=()
+  CLOSING_INSTRUCTIONS=""
 elif [ -s "${CLAUDE_LOCAL_MD}" ]; then
   keep_unsaved_edits
 fi
@@ -516,9 +517,9 @@ run_session_start_steps() {
   errors="$(mktemp)"
   if rows="$(printf '%s' "${SESSION_START_ROWS}" \
       | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" \
-        ${LOCAL_INSTRUCTIONS_ARGUMENTS[@]+"${LOCAL_INSTRUCTIONS_ARGUMENTS[@]}"} \
-        2> "${errors}")"; then
+        BASSTLER_CLOSING_INSTRUCTIONS="${CLOSING_INSTRUCTIONS}" \
+        BASSTLER_LOCAL_INSTRUCTIONS_COPY="${WRITTEN_INSTRUCTIONS}" \
+        "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
     SESSION_START_ROWS="${rows}"
     STEPS_RUN_FAILED=""
   else
@@ -550,7 +551,7 @@ case "${READIED_PACKAGE}" in
 esac
 
 # Where no step could write them, the shell does.
-if [ -n "${STEPS_RUN_FAILED}" ] && [ "${#LOCAL_INSTRUCTIONS_ARGUMENTS[@]}" -gt 0 ] \
+if [ -n "${STEPS_RUN_FAILED}" ] && [ -n "${CLOSING_INSTRUCTIONS}" ] \
     && [ ! -s "${WRITTEN_INSTRUCTIONS}" ]; then
   print_local_instructions_in_shell > "${WRITTEN_INSTRUCTIONS}"
   [ ! -s "${WRITTEN_INSTRUCTIONS}" ] \
