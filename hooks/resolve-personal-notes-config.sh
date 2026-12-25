@@ -713,6 +713,22 @@ record_read_notes() {
   git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
 }
 
+# SESSION_START_REFERENCE: the ref each session start points at a blob of its own once it has
+# written CLAUDE.local.md.
+SESSION_START_REFERENCE="refs/worktree/basstler/session-start"
+
+# last_session_start: prints that blob, or "none".
+last_session_start() {
+  git rev-parse --verify --quiet "${SESSION_START_REFERENCE}" || echo none
+}
+
+# record_saved_notes <path> [<session start>]: record_read_notes for a text just saved. Not
+# where it is from CLAUDE.local.md, as <session start> wrote it, and another wrote that file
+# since: the next save would take what that one put there for an edit of the saved text.
+record_saved_notes() {
+  [ "${2:-$(last_session_start)}" != "$(last_session_start)" ] || record_read_notes "$1"
+}
+
 # merge_saved_notes <path> <file> <command...>: merges into <file> what another session
 # saved at <path> since this worktree read it, runs <command...> <file> to put the result
 # where the session edits it, and records what it merged as read. Returns 1, having said

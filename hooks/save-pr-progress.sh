@@ -97,9 +97,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
+SESSION_START=""
 if [ -n "${SOURCE_FILE}" ]; then
   notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
 else
+  SESSION_START="$(last_session_start)"
   local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
 fi
 
@@ -137,6 +139,6 @@ fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
 push_edited_text "${SCRATCH_DIR}"
-record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+record_saved_notes "${PROGRESS_PATH}" "${SESSION_START}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
