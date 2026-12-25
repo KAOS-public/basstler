@@ -1,13 +1,13 @@
-**Plan** (#224, piece 8: #673, then #601, #603, #604, #605 stacked on it, main 91e7c74b merged in; piece 9 on top: #615, #616, #618, #619, #620)
+**Plan** (#224, pieces 8 and 9)
 - each notes read and fetch once in a session start, in one process
 
 **Done**
-- #673 1938290c, #601 6faeaf8f, #603 ea9e4cc4: Windows green
-- #604 75a1dd5a: the package waits for git alone, not for a program git leaves running (the Windows failure of dc7a6343); merged up into #605 a2f1626a
-- #615 7088a487, #616 f3081599, #618 66c1fb18 pushed; Linux suites green on #618 (7288 passed)
-- Windows green on #604, #605 and #618
-- #718 f93bf243 on #605: `silence_limit` and five new tests; Linux suites green (7265 passed)
+- merged: #718, and with it #673, #601, #603, #604, #605 (piece 8)
+- #616 rebuilt on main as 23e39a9c: Linux suites green (7424 passed), one Python start fewer; Windows not run at this head
+- follow-ups on branch claude/224-kept-answers at 3eb53dda: Linux green; Windows red on one new test, fixed locally in 58e17634
+- #620 measured against #616: no gain; advice is to close #615, #618, #619, #620
 
 **Next**
-- judges read all of these; Windows results of #615, #616, #718
-- #619, #620 are rebuilt but not pushed; they wait for the verdict on #615 and #618. Open there: keep the tests' `PersonalNotesPath.PULL_REQUEST_PROGRESS`; the setup check runs before the shell writes the file where no step loads the notes
+- push the Windows fix and run Windows once the judge has read the branch
+- a decision on the 90 s limit of the tests' silent server, which one test nearly reaches on Windows
+- a decision on closing #615, #618, #619, #620; nothing more is built on them
