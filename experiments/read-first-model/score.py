@@ -1,7 +1,7 @@
 """
 Compare the answers with the truth.
 
-``python score.py {match|check|measure} <clone> <results of read-first> <results>``
+``python score.py {match|check|control|measure|sources} <clone> <results of read-first> <results>``
 """
 
 from __future__ import annotations
@@ -11,9 +11,10 @@ import random
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 from ask import RUNS, Question, RankedFunction
 from follow import Origin
@@ -32,6 +33,9 @@ COMPLEX = "e complex"
 
 LETTERS_OF_PART = 60_000
 """When a prompt for a reader is long enough."""
+
+BATCH = "Land "
+"""How the title of a pull request begins that lands several fixes at once."""
 
 CHECKED_COUNT = 60
 """How many sentences about functions never repaired are checked."""
@@ -109,6 +113,8 @@ class Experiment:
     """The results of the earlier experiment."""
     folder: Path
     """The results of this one."""
+    repairs: frozenset[int] | None = None
+    """The orders of the only repairs that count, nothing when all do."""
 
     @cached_property
     def pull_requests(self) -> list[PullRequest]:
@@ -128,6 +134,7 @@ class Experiment:
             number: it
             for number, it in enumerate(every, start=1)
             if it.writer not in self.tuning
+            and (self.repairs is None or it.first_repair in self.repairs)
         }
 
     @cached_property
@@ -164,6 +171,30 @@ class Experiment:
             )
             for order, repaired in positions.items()
         ]
+
+    def by_source(self) -> dict[str, dict[str, Any]]:
+        """
+        :return: The numbers for functions first repaired by a pull request that lands
+            several fixes at once, and for the others. Not planned.
+        """
+        history = History(self.clone)
+        orders = frozenset(it.order for it in self.pull_requests)
+        batches = frozenset(
+            it.order
+            for it in self.pull_requests
+            if history.git("log", "-1", "--format=%b", it.merge).startswith(BATCH)
+        )
+        found: dict[str, dict[str, Any]] = {}
+        for name, repairs in (("batch", batches), ("other", orders - batches)):
+            part = replace(self, repairs=repairs)
+            measurement = Measurement(part.answered())
+            found[name] = {
+                "repaired functions": len(part.repaired),
+                "numbers": measurement.numbers(),
+                "intervals": measurement.intervals([(MODEL, COMPLEX)]),
+                "sentences": part.matches(),
+            }
+        return found
 
     def matching_items(self) -> list[str]:
         """:return: Each repaired function with its repairs and its two sentences."""
@@ -230,6 +261,8 @@ class Experiment:
         said: dict[tuple[int, int], list[bool]] = defaultdict(list)
         for reader in READERS:
             for it in self.read_answers(Match, f"match_{reader}"):
+                if it.item not in self.repaired:
+                    continue
                 for run, verdict in zip(RUNS, (it.first, it.second), strict=True):
                     said[run, it.item].append(verdict == "yes")
         both = Counter(run for (run, _), it in said.items() if all(it))
@@ -311,6 +344,10 @@ if __name__ == "__main__":
             )
     for name, text in prompts.items():
         TextFile(path=experiment.folder / "prompts" / f"{name}.md").write(text=text)
+    if step == "sources":
+        TextFile(path=experiment.folder / "sources.json").write(
+            text=f"{json.dumps(experiment.by_source(), indent=1)}\n"
+        )
     if step in {"control", "measure"}:
         measurement = Measurement(experiment.answered())
         report = {"labels swapped by line": measurement.swapped(by_line=True)}

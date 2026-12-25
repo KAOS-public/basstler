@@ -93,5 +93,13 @@ merge and on main (`d7421c455`).
   refused); they stayed on my machine, were never asked and are not stored here.
 - After the five tuning pull requests: the wording was not changed. The model left about 71% of the sentences empty there, and gave
   every function a place.
-- After the answers: the scripts have about 610 lines without blank lines and docstrings, and 46 lines of tests. That is over the
-  limit of 500.
+- After the answers: the scripts have 637 lines without blank lines and docstrings, and 117 lines of tests. That is over
+  the limit of 500.
+- After the measurement, not planned: the repaired functions were split by the pull request that first repaired them: one that
+  lands several fixes at once (its title begins with "Land "), or another one (`score.py sources`,
+  `results/sources.json`). I had seen such titles while reading sentences, but no number. It decides nothing.
+- After the measurement, not planned: of the sentences the two readers judged, I read 14 of their "yes" and 6 of their "no"
+  again (`results/matches_read.jsonl`): one "yes" is loose, the others hold.
+- After the measurement: for the sentences the checking reader calls "still on main" I ran the code of main where that was
+  easy (`test_still_on_main.py`). One of them is wrong. The count in `results/measure.json` stays as the reader gave it.
+- 206 questions were asked: 1 control, 5 for tuning, 176, 14 to compare and 10 to check sentences. None was asked twice.
