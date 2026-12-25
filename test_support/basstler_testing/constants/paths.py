@@ -1698,6 +1698,12 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares one session-start check, which answers.
     """
 
+    SESSION_START_SECTION = DIRECTORY / "session-start-section"
+    """
+    A project whose playbook module declares only a session-start step with a section of
+    the local instructions, ``the rules``.
+    """
+
     PACKAGE_STEPS = DIRECTORY / "package-steps"
     """
     A project whose playbook module declares only the session start's steps about the
