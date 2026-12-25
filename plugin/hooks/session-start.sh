@@ -85,9 +85,9 @@ if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
   SUMMARY_NOTES=""
   if [ -n "${SILENT_NOTES_REMOTE}" ]; then
-    SUMMARY_NOTES="$(notes_line_no_answer "${NETWORK_LIMIT_SECONDS}")"
-    if grep -qx "<!-- BEGIN-PERSONAL-NOTES -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null; then
-      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${NETWORK_LIMIT_SECONDS}")"
+    SUMMARY_NOTES="$(notes_line_no_answer "${SILENT_NOTES_REMOTE_SECONDS}")"
+    if local_instructions_have_section PERSONAL-NOTES; then
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${SILENT_NOTES_REMOTE_SECONDS}")"
     fi
   elif [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="${NOTES_NOT_READ}"

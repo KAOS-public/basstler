@@ -308,6 +308,22 @@ class FailingFetchStubVariable(StrEnum):
     """
 
 
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.

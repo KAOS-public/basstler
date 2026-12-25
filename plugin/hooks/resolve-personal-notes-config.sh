@@ -171,27 +171,42 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
-# NETWORK_LIMIT_SECONDS: how long a web server may send nothing while the notes are
-# fetched from it, empty for no limit.
+# NETWORK_LIMIT_SECONDS: how long a web server may send nothing while it is asked for the
+# notes, empty for no limit. Git counts only once the connection stands: a server silent
+# before that, while an https connection is set up, is waited for 300 s.
 NETWORK_LIMIT_SECONDS=""
-# SILENT_NOTES_REMOTE: the remote that reached that limit, which is not asked again.
+# SILENT_NOTES_REMOTE: the remote last given up on, which is not asked again, and
+# SILENT_NOTES_REMOTE_SECONDS: how long it was waited for.
 SILENT_NOTES_REMOTE=""
+SILENT_NOTES_REMOTE_SECONDS=""
 
-# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches.
-# Under a limit git itself gives up, so nothing it started stays and no file is kept.
-fetch_quietly() {
+# ask_remote <remote> <git arguments...>: runs a git command that reaches <remote>. Under a
+# limit git itself gives up, so nothing it started stays. What it had received by then can
+# stay as .git/objects/pack/tmp_pack_*, until git cleans up.
+ask_remote() {
+  local remote="$1" started="${SECONDS}" errors
+  shift
   if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
-    git fetch --quiet --no-write-fetch-head -- "$@" 2>/dev/null
+    git "$@" 2>/dev/null
     return
   fi
-  [ "$1" != "${SILENT_NOTES_REMOTE}" ] || return 1
-  local errors
-  errors="$(git -c http.lowSpeedLimit=1 -c "http.lowSpeedTime=${NETWORK_LIMIT_SECONDS}" \
-    fetch --quiet --no-write-fetch-head -- "$@" 2>&1)" && return
+  [ "${remote}" != "${SILENT_NOTES_REMOTE}" ] || return 1
+  # Set as variables, as only those go before a personal limit for one address.
+  { errors="$(LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 \
+    GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" git "$@" 2>&1 >&3)"; } 3>&1 && return
   case "${errors}" in
-    *"Operation too slow"*) SILENT_NOTES_REMOTE="$1" ;;
+    *"Operation too slow"*) SILENT_NOTES_REMOTE_SECONDS="${NETWORK_LIMIT_SECONDS}" ;;
+    *"connection timeout"* | *"due to timeout"* | *"Timeout was reached"* | *"timed out"*)
+      SILENT_NOTES_REMOTE_SECONDS="$((SECONDS - started))" ;;
+    *) return 1 ;;
   esac
+  SILENT_NOTES_REMOTE="${remote}"
   return 1
+}
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches.
+fetch_quietly() {
+  ask_remote "$1" fetch --quiet --no-write-fetch-head -- "$@"
 }
 
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
@@ -394,7 +409,7 @@ notes_repository_access() {
 
 # notes_repository_is_reachable: whether git can read NOTES_REMOTE.
 notes_repository_is_reachable() {
-  git ls-remote -- "${NOTES_REMOTE}" > /dev/null 2>&1
+  ask_remote "${NOTES_REMOTE}" ls-remote -- "${NOTES_REMOTE}" > /dev/null
 }
 
 # notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
@@ -432,12 +447,12 @@ fetch_notes_commit() {
 # answers_without_notes <remote>: whether <remote> can be read and has no NOTES_BRANCH.
 answers_without_notes() {
   local found
-  found="$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+  found="$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" && [ -z "${found}" ]
 }
 
 # serves_notes <remote>: whether <remote> can be read and has NOTES_BRANCH.
 serves_notes() {
-  [ -n "$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" ]
+  [ -n "$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" ]
 }
 
 # notes_not_stored_line <remote>: prints that <remote> has the notes branch and this clone

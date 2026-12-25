@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import random
 import sys
+from pathlib import Path
 from time import monotonic
 
 import pytest
 
+from basstler.git.environment import GitVariable
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.shell_configuration import (
@@ -18,7 +20,12 @@ from basstler.shell_configuration import (
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
+from basstler_testing.constants.environment import (
+    SearchPathVariable,
+    SilentRemoteStubVariable,
+)
 from basstler_testing.constants.paths import PersonalNotesPath
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.hooks.session_start_summary import (
     SummaryLine,
     SummaryMessage,
@@ -27,7 +34,11 @@ from basstler_testing.hooks.session_start_summary import (
 )
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
-from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
+from basstler_testing.slow_remote import (
+    SILENCE_PATIENCE,
+    SlowTransport,
+    SlowUploadPack,
+)
 
 LIMITED_FETCH_OUTCOME = (
     f"NETWORK_LIMIT_SECONDS=1 && {{ {ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} "
@@ -108,6 +119,50 @@ def test_a_limited_fetch_gives_up_on_a_web_server_that_falls_silent(
         upload_pack=upload_pack, reader=published_notes.git
     ) as address:
         configure_notes_remote(published_notes, address=address)
+        started = monotonic()
+        outcome = published_notes.configuration_output(command=LIMITED_FETCH_OUTCOME)
+        elapsed = monotonic() - started
+
+    assert outcome == "missed\n"
+    assert elapsed < SILENCE_PATIENCE.total_seconds()
+
+
+@pytest.mark.parametrize(
+    "personal_limit",
+    [
+        {GitVariable.HTTP_LOW_SPEED_LIMIT: "0"},
+        {GitVariable.HTTP_LOW_SPEED_TIME: "600"},
+    ],
+)
+def test_a_personal_limit_does_not_lengthen_the_wait(
+    personal_limit: dict[GitVariable, str], published_notes: ScratchRepository
+):
+    """
+    Neither one switched off nor a longer one.
+    """
+    with silent_server() as port:
+        configure_notes_remote(
+            published_notes, address=f"http://127.0.0.1:{port}/notes"
+        )
+
+        outcome = published_notes.configuration_output(
+            command=LIMITED_FETCH_OUTCOME, **personal_limit
+        )
+
+    assert outcome == "missed\n"
+
+
+def test_a_limit_switched_off_for_one_address_does_not_lengthen_the_wait(
+    published_notes: ScratchRepository,
+):
+    """
+    Git prefers a setting for one address to a general one.
+    """
+    with silent_server() as port:
+        address = f"http://127.0.0.1:{port}/notes"
+        configure_notes_remote(published_notes, address=address)
+        published_notes.run_git("config", f"http.{address}.lowSpeedLimit", "0")
+
         outcome = published_notes.configuration_output(command=LIMITED_FETCH_OUTCOME)
 
     assert outcome == "missed\n"
@@ -137,6 +192,73 @@ def test_a_session_start_waits_for_a_silent_origin_once(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
     )
+
+
+def test_a_session_start_waits_for_a_silent_notes_repository_once(
+    published_notes: ScratchRepository,
+):
+    """
+    The repository a setting names is not asked again why it did not serve the notes.
+    """
+    with silent_server() as port:
+        configure_notes_remote(
+            published_notes, address=f"http://127.0.0.1:{port}/notes"
+        )
+        started = monotonic()
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+        waited = monotonic() - started
+
+    assert result.returncode == 0, result.stderr
+    assert NETWORK_TIMEOUT.seconds <= waited < 2 * NETWORK_TIMEOUT.seconds
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
+        SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
+    )
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "SSL connection timeout",
+        "Proxy CONNECT aborted due to timeout",
+        "Failed to connect to host.invalid port 443 after 300000 ms: Timeout was reached",
+        "Failed to connect to host.invalid port 443: Connection timed out",
+    ],
+)
+def test_a_session_start_does_not_ask_again_where_no_connection_came_about(
+    reason: str,
+    published_notes: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Git ends that wait at a limit of its own, which the summary gives.
+    """
+    published_notes.run_git(
+        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+    )
+    published_notes.add_remote(name="origin", url="silent::https://host.invalid/notes")
+    stub_bin.install(executable_name="git-remote-silent")
+    calls = TextFile(path=tmp_path / "calls")
+    started = monotonic()
+
+    result = published_notes.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            SilentRemoteStubVariable.CALL_LOG: calls.path.as_posix(),
+            SilentRemoteStubVariable.REASON: reason,
+        },
+    )
+    most_seconds_waited = int(monotonic() - started) + 1
+
+    assert calls.read() == "asked\n"
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) in [
+        summary_message(SummaryMessage.NOTES_NO_ANSWER, str(seconds))
+        for seconds in range(most_seconds_waited + 1)
+    ]
 
 
 def test_a_session_start_names_the_notes_it_could_not_check_as_earlier_ones(
@@ -192,3 +314,25 @@ def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_limit(
 
     assert outcome == "fetched\n"
     assert elapsed > 2
+
+
+def test_a_personal_limit_does_not_stop_a_remote_that_keeps_sending(
+    published_notes: ScratchRepository,
+):
+    """
+    Not even one the remote stays below.
+    """
+    upload_pack = SlowUploadPack(
+        repository=published_notes.notes_remote_path, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.HTTP.serve(
+        upload_pack=upload_pack, reader=published_notes.git
+    ) as address:
+        configure_notes_remote(published_notes, address=address)
+        outcome = published_notes.configuration_output(
+            command=LIMITED_FETCH_OUTCOME,
+            **{GitVariable.HTTP_LOW_SPEED_LIMIT: "10000000"},
+        )
+
+    assert outcome == "fetched\n"
