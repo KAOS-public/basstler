@@ -504,6 +504,18 @@ def test_the_weeks_hold_the_open_work_of_the_goals(making: PageMaking):
     assert max(points) <= share.least
 
 
+def test_the_first_week_holds_only_the_days_left_of_it(making: PageMaking):
+    """
+    On a Friday, one of the five days the area's share is spread over.
+    """
+    making.make(day=MONDAY + timedelta(days=4))
+    first_week, *_ = making.weeks.weeks
+    [points] = [area.points for area in first_week.areas if area.area == PHD_WORD]
+    [share] = [share for share in making.today.shares if share.area == PHD_WORD]
+
+    assert points == pytest.approx(share.least / 5, abs=0.05)
+
+
 def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):
     """
     Rather than that it fits.

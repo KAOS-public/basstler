@@ -128,6 +128,9 @@ class ShareShortfallReason(StrEnum):
     """
 
     DATED_WORK_FIRST = "work with a near deadline comes first"
+    GOAL_OR_BEGUN_WORK_FIRST = (
+        "a step of a goal and a piece already begun come first, whatever their area"
+    )
     OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
     NO_ROOM_LEFT = "none of it fits what is left of the day"
     AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
@@ -428,6 +431,8 @@ class DayPlanDraft:
             return ShareShortfallReason.NO_ROOM_LEFT
         if decisive_entry.listed_because.is_about_deadline:
             return ShareShortfallReason.DATED_WORK_FIRST
+        if decisive_entry.listed_because in REASON_BY_WANTED_STATE.values():
+            return ShareShortfallReason.GOAL_OR_BEGUN_WORK_FIRST
         return ShareShortfallReason.OTHER_AREA_FIRST
 
     def _reason_of_full_list(self, *, area_name: str) -> ShareShortfallReason:
