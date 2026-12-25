@@ -55,6 +55,7 @@ from basstler.recommender.page_answers import (
     WaitsForOption,
 )
 from basstler.recommender.noted_work import CountOrigin
+from basstler.recommender.outside_work import OutsideWaits
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
@@ -108,6 +109,7 @@ from basstler.recommender.work_findings import (
     WorkFindings,
 )
 from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -1725,6 +1727,66 @@ def test_begun_work_is_linked_the_latest_changed_first(making: PageMaking):
     assert [
         link.title for link in making.today.half_finished if link.title in names
     ] == ["newer", "older"]
+
+
+# %% work of repositories no ranking covers
+
+
+@pytest.fixture
+def outside_making(making: PageMaking) -> PageMaking:
+    """
+    The dataset's morning for an owner who also works in a repository no ranking covers,
+    and wants what waits for them there done today.
+    """
+    shutil.copytree(
+        DailyListDataset.OUTSIDE_INPUTS.value, making.private, dirs_exist_ok=True
+    )
+    [outside_work] = OutsideWaits.read_from(folder=making.private).waits
+    [commitment] = Commitments.read_from(folder=making.private).works
+    Commitments(
+        works=(replace(commitment, work=outside_work.work, day=MONDAY),)
+    ).write_to(folder=making.private)
+    making.make()
+    return making
+
+
+def test_work_that_helps_nobody_is_linked_as_free_to_start(outside_making: PageMaking):
+    """
+    Below every entry that helps someone.
+    """
+    [group] = [
+        hidden for hidden in outside_making.today.hidden if "nobody" in hidden.reason
+    ]
+
+    assert [link.url for link in group.links] == [
+        "https://github.com/example/kitchen/issues/21"
+    ]
+
+
+def test_an_entry_outside_the_ranking_links_what_was_read_of_it(
+    outside_making: PageMaking,
+):
+    """
+    A benefit too unsure to rank by is told and said not to count.
+    """
+    [entry] = [
+        entry
+        for entry in outside_making.entries
+        if "oven" in entry.title and entry.minutes == 60
+    ]
+
+    assert [link.url for link in entry.links] == [
+        "https://github.com/example/kitchen/pull/7",
+        "https://github.com/example/kitchen/pull/8",
+    ]
+    assert entry.task_kind is TaskKind.ANSWER
+    assert entry.next_action == "one choice of words; then it lands with #8"
+    assert any(
+        reason.text.startswith(
+            "It may help other people's research somewhat, too unsure to count here."
+        )
+        for reason in entry.reasons
+    )
 
 
 def test_a_question_about_work_links_it(mornings: AskingMornings):

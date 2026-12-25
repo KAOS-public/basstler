@@ -116,7 +116,7 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     HiddenReason.BENEFIT_UNKNOWN: "of unknown use, asked about one a day",
     HiddenReason.AREA_AT_MOST_SHARE: "in an area that has its most for this week",
     HiddenReason.IDEA_KEPT: "kept as a new idea until you bring something to an end",
-    HiddenReason.HELPS_NOBODY: "judged to help nobody",
+    HiddenReason.HELPS_NOBODY: "free to start, but judged to help nobody",
     HiddenReason.RESTS: "resting for a week, after you passed them over three times",
 }
 """

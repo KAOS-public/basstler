@@ -39,6 +39,13 @@ from basstler.recommender.observations import (
     ObservedWork,
 )
 from basstler.recommender.open_pull_request_task import OpenPullRequestTask
+from basstler.recommender.outside_work import (
+    OutsideBenefitJudgement,
+    OutsideBenefits,
+    OutsideWaits,
+    OutsideWorks,
+    OutsideWorkTask,
+)
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_answers import (
     NotNeededAnswer,
@@ -144,6 +151,11 @@ class AssessedTask(Role[JudgedTask]):
     benefits: tuple[BenefitJudgement, ...]
     """
     The benefits judged so far; a beneficiary without one is unknown.
+    """
+
+    benefits_only_shown: tuple[OutsideBenefitJudgement, ...] = ()
+    """
+    Benefits judged too unsurely to order the task by them.
     """
 
     solved_problems: tuple[Problem, ...]
@@ -481,10 +493,14 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def helps_nobody(self) -> bool:
         """
-        Whether every beneficiary is known to get nothing from the task.
+        Whether every beneficiary is known to get nothing from the task, apart from
+        those whose judgement is :attr:`benefits_only_shown`.
         """
+        only_shown = {benefit.beneficiary for benefit in self.benefits_only_shown}
         return all(
-            size is BenefitSize.NONE for size in self.sizes_by_beneficiary.values()
+            size is BenefitSize.NONE
+            for beneficiary, size in self.sizes_by_beneficiary.items()
+            if beneficiary not in only_shown
         )
 
     @property
@@ -584,6 +600,21 @@ class OwnerKnowledge:
     The work no plan holds.
     """
 
+    outside_works: OutsideWorks = OutsideWorks()
+    """
+    The work of repositories no ranking covers.
+    """
+
+    outside_benefits: OutsideBenefits = OutsideBenefits()
+    """
+    How much that work helps whom.
+    """
+
+    outside_waits: OutsideWaits = OutsideWaits()
+    """
+    What some of that work needs of the owner.
+    """
+
     snoozed: SnoozedWorks = SnoozedWorks()
     """
     The work put off.
@@ -675,6 +706,9 @@ class OwnerKnowledge:
             work_log=WorkLog.read_from(folder=folder),
             issues=DescribedIssues.read_from(folder=folder),
             extra_work=ExtraWorks.read_from(folder=folder),
+            outside_works=OutsideWorks.read_from(folder=folder),
+            outside_benefits=OutsideBenefits.read_from(folder=folder),
+            outside_waits=OutsideWaits.read_from(folder=folder),
             snoozed=SnoozedWorks.read_from(folder=folder),
             page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
@@ -736,6 +770,7 @@ class OwnerKnowledge:
             ),
             *(work.focus_area_name for work in self.work_log.work_done),
             *(extra.focus_area_name for extra in self.extra_work.works),
+            *(work.focus_area_name for work in self.outside_works.items),
             *(goal.focus_area_name for goal in self.goals.goals),
         )
         undeclared = tuple(
@@ -850,6 +885,7 @@ class OwnerKnowledge:
                 for extra in self.extra_work.works
                 for judgement in extra.judgements
             ),
+            *self.outside_benefits.ranking,
             *self.benefits.judgements,
         )
         last_judgements = {
@@ -866,15 +902,19 @@ class OwnerKnowledge:
         """
         :param ranked: The tasks of a ranking.
         :param waiting: The work it says waits on someone else.
-        :return: Those tasks, the extra work and each open pull request seen that the
-            ranking does not name; one said to wait only where a review was begun.
+        :return: Those tasks, the extra work, the work outside the ranking and each open
+            pull request seen that neither names; one said to wait only where a review
+            was begun.
         """
         ranked = tuple(ranked)
         ranked_names = {
             WorkReferenceText().caseless_name_of(reference=task.work_reference)
             for task in ranked
         }
-        waiting_urls = {work.page_url.lower() for work in waiting}
+        known_urls = {
+            *(work.page_url.lower() for work in waiting),
+            *self.outside_works.pull_request_urls,
+        }
         seen_tasks = (
             *(
                 OpenPullRequestTask(pull_request=work.pull_request, landed_work=work)
@@ -886,20 +926,45 @@ class OwnerKnowledge:
                 for pull_request in self.observations.waiting_pull_requests
             ),
         )
+        pull_request_tasks = {
+            WorkReferenceText().caseless_name_of(reference=task.work_reference): task
+            for task in seen_tasks
+            if task.pull_request.unsent_comment_count > 0
+            or known_urls.isdisjoint(task.page_urls)
+        }
+        outside_tasks = {task.work.work_name: task for task in self._outside_tasks()}
+        own_tasks = {
+            **pull_request_tasks,
+            **outside_tasks,
+            **{
+                work_name: task
+                for work_name, task in pull_request_tasks.items()
+                if task.pull_request.unsent_comment_count > 0
+            },
+        }
         return (
             *ranked,
             *self.extra_work.tasks,
             *(
                 task
-                for task in seen_tasks
-                if WorkReferenceText().caseless_name_of(reference=task.work_reference)
-                not in ranked_names
-                and (
-                    task.pull_request.unsent_comment_count > 0
-                    or waiting_urls.isdisjoint(task.page_urls)
-                )
+                for work_name, task in own_tasks.items()
+                if work_name not in ranked_names
             ),
         )
+
+    def _outside_tasks(self) -> Iterator[OutsideWorkTask]:
+        """
+        :return: Taking up each piece of work outside the ranking that is the owner's
+            turn.
+        """
+        needed_answers = {
+            wait.work_name: wait.needed_answer for wait in self.outside_waits.waits
+        }
+        for work in self.outside_works.items:
+            if work.is_owners_turn:
+                yield OutsideWorkTask(
+                    work=work, needed_answer=needed_answers.get(work.work_name)
+                )
 
     def absence_reason_of(self, *, task: WorkTask, day: date) -> AbsenceReason | None:
         """
@@ -1374,6 +1439,8 @@ class OwnerKnowledge:
         observed = self.observations.work_by_name.get(work_name)
         pull_request = self._open_pull_request_of(task=task, observed=observed)
         known_size_bucket = self._known_size_bucket_of(task=task, policy=policy)
+        if pull_request is None and task.task_kind is TaskKind.REVIEW:
+            assumed_size_bucket = assumed_size_bucket.for_review()
         if (
             pull_request is not None
             and pull_request.needed_task_kind is TaskKind.REVIEW
@@ -1404,6 +1471,9 @@ class OwnerKnowledge:
             confirmed_day=self.page_answers.confirmed_day_of(work_name=work_name),
             phd_reasons=area_scope.phd_reasons_by_work_name.get(work_name, ()),
             benefits=benefits,
+            benefits_only_shown=self.outside_benefits.only_shown_of(
+                work_name=work_name
+            ),
             solved_problems=tuple(
                 problem
                 for problem in self.problems.problems
@@ -1436,8 +1506,11 @@ class OwnerKnowledge:
         """
         :param task: A task.
         :param observed: What was seen of its work, ``None`` when nothing was.
-        :return: Its open pull request, ``None`` when none was seen.
+        :return: Its open pull request, ``None`` when none was seen or something else
+            than the pull request says what the owner does.
         """
+        if isinstance(task.associated_object, OutsideWorkTask):
+            return None
         if isinstance(task.associated_object, OpenPullRequestTask):
             return task.associated_object.pull_request
         if observed is None or not observed.has_open_pull_request:

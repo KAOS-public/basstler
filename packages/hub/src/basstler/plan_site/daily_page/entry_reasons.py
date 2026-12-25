@@ -78,6 +78,7 @@ class EntryReasons:
                 *self._deadline_reasons(),
                 *self._named_day_reasons(),
                 *self._benefit_reasons(),
+                *self._only_shown_reasons(),
                 *self._need_reasons(),
                 *self._phd_reasons(),
                 *self._listing_reasons(),
@@ -186,6 +187,23 @@ class EntryReasons:
                 basis=reason.basis,
                 url=PageSection.shown_url(url=reason.evidence_url),
             )
+
+    def _only_shown_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: Whom it may help by a judgement too unsure to order work by.
+        """
+        if self._task is None:
+            return
+        for benefit in self._task.benefits_only_shown:
+            if benefit.size is not BenefitSize.NONE:
+                yield ShownReason(
+                    text=(
+                        f"It may help {BENEFICIARY_WORDS[benefit.beneficiary]} "
+                        f"{PLAIN_SIZES[benefit.size]}, too unsure to count here. "
+                        f"{benefit.reason}"
+                    ),
+                    basis=benefit.basis,
+                )
 
     def _need_reasons(self) -> Iterator[ShownReason]:
         """

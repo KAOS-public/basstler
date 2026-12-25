@@ -2435,6 +2435,12 @@ class DailyListDataset(PathEnumeration):
     2030-01-24.
     """
 
+    OUTSIDE_INPUTS = DIRECTORY / "outside-work"
+    """
+    The inputs about work of a repository no ranking covers: an idea, a question to
+    answer in an hour, an idea that helps nobody, and work that is not the owner's turn.
+    """
+
     EXPORTED_PAGE = DIRECTORY / "exported-page.json"
     """
     The page's documents by their paths, answers of every kind among them.

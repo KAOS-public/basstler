@@ -1,0 +1,12 @@
+{
+  "made_at": "2030-01-20T18:00:00Z",
+  "waiting_for_owner": [
+    {
+      "work": "example/kitchen#7",
+      "title": "Choose the words on the oven's button",
+      "waits_for": "the owner",
+      "what": "one choice of words; then it lands with #8",
+      "minutes": 60
+    }
+  ]
+}

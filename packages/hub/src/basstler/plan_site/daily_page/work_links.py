@@ -13,6 +13,7 @@ from basstler.github.repository import PullRequestReference
 from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_page.facts import PageFacts, PageSection
 from basstler.recommender.observations import ObservationCertainty, ObservedWork
+from basstler.recommender.outside_work import OutsideWork, OutsideWorkTask
 from basstler.recommender.page_documents import LinkKind, NamedWork, PageLink
 from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
 from basstler.recommender.seen_pull_request import SeenPullRequest
@@ -34,6 +35,11 @@ class WorkLinks:
     facts: PageFacts
     """
     What the morning knows.
+    """
+
+    most_outside_links: int = 5
+    """
+    The most links shown of one piece of work outside the ranking.
     """
 
     def links_of(self, *, work: WorkReference) -> tuple[PageLink, ...]:
@@ -68,6 +74,14 @@ class WorkLinks:
         :param work: A piece of work.
         :return: Each page that shows it.
         """
+        task = self.facts.task_of(work=work)
+        if task is not None and isinstance(
+            task.root_persistent_entity, OutsideWorkTask
+        ):
+            yield from self._links_of_outside_work(
+                work=task.root_persistent_entity.work
+            )
+            return
         match work:
             case ItemReference():
                 yield from self._links_of_item(item=work)
@@ -89,6 +103,21 @@ class WorkLinks:
         if observed is not None and observed.title is not None:
             return observed.title
         return WorkReferenceText().write(owned=work)
+
+    # %% work outside the ranking
+
+    def _links_of_outside_work(self, *, work: OutsideWork) -> Iterator[PageLink]:
+        """
+        :param work: A piece of work outside the ranking.
+        :return: The first of its links, a pull request read since as it stands now.
+        """
+        seen_by_url = {
+            reference.url.lower(): pull_request
+            for reference, pull_request in self._seen_by_reference.items()
+        }
+        for link in work.links[: self.most_outside_links]:
+            seen = seen_by_url.get(link.url.lower())
+            yield link if seen is None else self._link_of_seen(pull_request=seen)
 
     # %% plan items
 

@@ -1,0 +1,91 @@
+{
+  "made_at": "2030-01-20T18:00:00Z",
+  "caution": [
+    "Judged once."
+  ],
+  "plans": [],
+  "judgements": [
+    {
+      "work": "example/kitchen:menu/soup-of-the-day",
+      "beneficiary": "tools",
+      "size": "some",
+      "basis": "opinion",
+      "reason": "menu/soup-of-the-day for tools.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself",
+      "judges": 2
+    },
+    {
+      "work": "example/kitchen:menu/soup-of-the-day",
+      "beneficiary": "phd",
+      "size": "none",
+      "basis": "opinion",
+      "reason": "menu/soup-of-the-day for phd.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen:menu/soup-of-the-day",
+      "beneficiary": "daily_work",
+      "size": "lot",
+      "basis": "opinion",
+      "reason": "menu/soup-of-the-day for daily_work.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#7",
+      "beneficiary": "tools",
+      "size": "little",
+      "basis": "opinion",
+      "reason": "example/kitchen#7 for tools.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#7",
+      "beneficiary": "research",
+      "size": "some",
+      "basis": "opinion",
+      "reason": "example/kitchen#7 for research.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#21",
+      "beneficiary": "tools",
+      "size": "none",
+      "basis": "opinion",
+      "reason": "example/kitchen#21 for tools.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#21",
+      "beneficiary": "phd",
+      "size": "none",
+      "basis": "opinion",
+      "reason": "example/kitchen#21 for phd.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#21",
+      "beneficiary": "research",
+      "size": "none",
+      "basis": "opinion",
+      "reason": "example/kitchen#21 for research.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    },
+    {
+      "work": "example/kitchen#21",
+      "beneficiary": "daily_work",
+      "size": "little",
+      "basis": "opinion",
+      "reason": "example/kitchen#21 for daily_work.",
+      "counter_argument": "Nobody asked for it.",
+      "judged": "itself"
+    }
+  ]
+}

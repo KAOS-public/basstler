@@ -92,6 +92,21 @@ class PrivateInputFile(PathEnumeration):
     The work no plan holds, such as a decision to take.
     """
 
+    OUTSIDE_WORK = Path("outside-work.json")
+    """
+    The work of repositories no ranking covers.
+    """
+
+    OUTSIDE_WORK_BENEFITS = Path("outside-work-benefits.json")
+    """
+    How much each piece of that work helps whom.
+    """
+
+    OUTSIDE_WAITS = Path("outside-work-waiting.json")
+    """
+    What some of that work needs of the owner.
+    """
+
     SNOOZED = Path("snoozed.json")
     """
     The work put off, and until when.

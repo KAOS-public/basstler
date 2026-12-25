@@ -1,0 +1,95 @@
+{
+  "made_at": "2030-01-20T18:00:00Z",
+  "note": "Read by another look.",
+  "items": [
+    {
+      "work": "example/kitchen:menu/soup-of-the-day",
+      "repository": "example/kitchen",
+      "title": "Write the soup of the day on the board",
+      "task_kind": "write",
+      "area": "teaching",
+      "size": "S",
+      "state": "idea",
+      "certainty": "certain",
+      "ready": true,
+      "links": [
+        {
+          "kind": "plan_item",
+          "title": "Write the soup of the day on the board",
+          "url": "https://github.com/example/kitchen/blob/notes/menu.yaml#L3"
+        }
+      ]
+    },
+    {
+      "work": "example/kitchen#7",
+      "repository": "example/kitchen",
+      "title": "Choose the words on the oven's button",
+      "task_kind": "answer",
+      "area": "teaching",
+      "size": null,
+      "state": "half_finished",
+      "ready": true,
+      "minutes": 60,
+      "links": [
+        {
+          "kind": "pull_request",
+          "title": "An oven button that says what it does",
+          "url": "https://github.com/example/kitchen/pull/7",
+          "state": "open, a draft",
+          "read_at": "2030-01-20T18:00:00Z"
+        },
+        {
+          "kind": "pull_request",
+          "title": "The oven's colours",
+          "url": "https://github.com/example/kitchen/pull/8",
+          "state": "open, a draft",
+          "read_at": "2030-01-20T18:00:00Z"
+        }
+      ]
+    },
+    {
+      "work": "example/kitchen#21",
+      "repository": "example/kitchen",
+      "title": "Sort the spoons",
+      "task_kind": "build",
+      "area": "teaching",
+      "state": "idea",
+      "ready": true,
+      "links": [
+        {
+          "kind": "issue",
+          "title": "Sort the spoons",
+          "url": "https://github.com/example/kitchen/issues/21",
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "work": "example/kitchen:menu/oven",
+      "repository": "example/kitchen",
+      "title": "Repair the oven",
+      "task_kind": "build",
+      "area": "teaching",
+      "state": "waiting",
+      "ready": false,
+      "links": [
+        {
+          "kind": "pull_request",
+          "title": "A new door for the oven",
+          "url": "https://github.com/example/kitchen/pull/9",
+          "state": "open, a draft"
+        }
+      ]
+    },
+    {
+      "work": "example/kitchen:menu/cake",
+      "repository": "example/kitchen",
+      "title": "Bake the cake",
+      "task_kind": "build",
+      "area": "teaching",
+      "state": "handed_over",
+      "ready": false,
+      "links": []
+    }
+  ]
+}

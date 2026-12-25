@@ -239,10 +239,14 @@ class RecommendationsSection(PageSection):
         if task is not None and task.observed_end is not None:
             details.append(f"It may be over already: {task.observed_end.proof_text}")
         if entry.state is WorkState.IDEA:
+            only_shown = {
+                benefit.beneficiary
+                for benefit in (() if task is None else task.benefits_only_shown)
+            }
             unknown = [
                 BENEFICIARY_WORDS[beneficiary]
                 for beneficiary, size in entry.helps.items()
-                if size == UnjudgedBenefit.UNKNOWN
+                if size == UnjudgedBenefit.UNKNOWN and beneficiary not in only_shown
             ]
             if unknown:
                 details.append(f"Nobody knows whether it helps {' or '.join(unknown)}.")
@@ -330,6 +334,11 @@ class TodaySection(PageSection):
                 task.work_reference
                 for task in self.facts.tasks
                 if task.left_out_reason == reason
+                or (
+                    reason is HiddenReason.HELPS_NOBODY
+                    and task.is_listable
+                    and task.helps_nobody
+                )
             ],
             most=self.most_left_out_links,
         )
