@@ -534,14 +534,26 @@ class PlanHandover:
     def from_directory(cls, *, directory: Path) -> PlanHandover:
         """
         :param directory: A directory :meth:`write` wrote.
-        :return: The handover it holds.
+        :return: The handover it holds, whatever other files lie in the directory.
         """
+        any_plan = PlanHandoverLocation.PLANS / "*"
+        # No part of a branch's name begins with a dot, so no progress note's does.
+        any_branch = "**/[!.]*"
+        paths_of_a_handover = (
+            PlanHandoverLocation.GUIDE,
+            any_plan / PlanDocument.MANIFEST,
+            any_plan / PlanDocument.ROADMAP,
+            PlanHandoverLocation.PULL_REQUEST_PROGRESS
+            / cls.progress_note_path(branch=any_branch),
+            PlanHandoverLocation.REPOSITORY_RULES,
+        )
         return cls.from_files(
             files={
                 PurePosixPath(path.relative_to(directory).as_posix()): TextFile(
                     path=path
                 ).read()
-                for path in directory.rglob("*")
+                for pattern in paths_of_a_handover
+                for path in directory.glob(pattern.as_posix())
                 if path.is_file()
             }
         )

@@ -3090,6 +3090,31 @@ def test_the_shared_token_is_stored_as_both_secrets(published):
     )
 
 
+def test_a_refused_step_of_marking_files_viewed_ends_with_the_incomplete_exit_status(
+    published,
+):
+    """
+    A step GitHub refused is not in place, though it leaves the user no step to take.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+    )
+    repository = published.notes_repository
+    secret_path = ReviewTriageSecret.VIEWER_TOKEN.path_on(repository=repository)
+    client = UnsetUpClient(
+        responses={
+            **runs.responses,
+            repository.actions_permissions_path: {"enabled": True},
+            secret_path: {"name": ReviewTriageSecret.VIEWER_TOKEN},
+        },
+        refusals=runs.refusals,
+    )
+    publication = replace(published.publication(runs=client), mark_viewed_on=repository)
+
+    assert publication.run() == 1
+
+
 def test_marking_files_viewed_is_reported_after_the_plan_site(published):
     """Marking files viewed is reported after the plan site."""
     report = published_marking_viewed(published)

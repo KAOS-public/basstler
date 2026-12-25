@@ -16,7 +16,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from basstler.plan.exceptions import PlanInAnotherRepository, UnknownManifestValue
+from basstler.plan.exceptions import (
+    ItemWithoutIdentifier,
+    PlanInAnotherRepository,
+    UnknownManifestValue,
+)
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
@@ -28,6 +32,7 @@ from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.merge import PlanVersion
 import basstler.github
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.work_classification import WorkKind
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
 from basstler.recommender.locations import RecommenderProjectLocation
@@ -62,6 +67,8 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
+    version_with_items,
+    without_a_name,
 )
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
@@ -888,6 +895,68 @@ def test_a_roadmap_with_a_dated_section_is_refused(
         save_plan_repository,
         PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS).identifier,
     ).exists()
+
+
+# %% a plan saved with an item that has neither an id nor a branch
+
+
+def publish_and_save(
+    repository: ScratchRepository, saved: PlanVersion, session: PlanVersion
+) -> subprocess.CompletedProcess[str]:
+    """
+    :param repository: A fixture-built scratch repository.
+    :param saved: The fixture plan as the notes branch already holds it.
+    :param session: The plan as the session wrote it.
+    :return: The finished save of *session*.
+    """
+    for document, text in (
+        (PlanDocument.MANIFEST, saved.manifest_text),
+        (PlanDocument.ROADMAP, saved.roadmap_text),
+    ):
+        repository.update_notes_branch_file(
+            relative_path=plan_path(document), content=text
+        )
+    return save_version(repository, session)
+
+
+def test_a_plan_saved_with_a_nameless_item_is_refused_until_the_item_is_named(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Saving such a plan again, even unchanged, names the item and the way out.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+
+    result = publish_and_save(save_plan_repository, saved, saved)
+
+    problem = ItemWithoutIdentifier(
+        plan_identifier=PLAN_IDENTIFIER,
+        position=2,
+        title=second[ManifestKey.TITLE.key],
+    )
+    assert result.returncode == 1
+    assert problem.error_message() in result.stderr
+    assert problem.suggest_correction() in result.stderr
+
+
+@pytest.mark.parametrize("is_removed", [False, True])
+def test_a_plan_saved_with_a_nameless_item_is_saved_once_the_item_is_named_or_removed(
+    save_plan_repository: ScratchRepository, is_removed: bool
+):
+    """
+    What the refusal of such a plan suggests, or removing the item, ends the refusal.
+    """
+    first, second = read_version().items_by_identifier.values()
+    named = {**second, ManifestKey.KIND.key: WorkKind.FEATURE.value}
+    saved = version_with_items([first, without_a_name(named)])
+    session = version_with_items([first] if is_removed else [first, named])
+
+    result = publish_and_save(save_plan_repository, saved, session)
+
+    assert result.returncode == 0, result.stderr
+    published = published_version(save_plan_repository)
+    assert published.manifest_content == session.manifest_content
 
 
 # %% saving alongside another writer

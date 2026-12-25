@@ -4,6 +4,7 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 
 from __future__ import annotations
 
+import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
@@ -18,7 +19,11 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.directory_tree import DirectoryTree
-from basstler.git.commands import GitCommandRunner, RemoteSubcommand
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.locations import (
@@ -814,3 +819,24 @@ def test_a_notes_worktree_keeps_the_network_timeout_of_its_checkout(tmp_path: Pa
         unlimited_timeout = unlimited_worktree.silence_limit
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)
+
+
+def test_a_notes_worktree_git_refuses_leaves_no_directory_behind(
+    notes_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A worktree that is never entered is never exited, so entering it cleans up itself.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
+    worktree = ScratchWorktree(
+        git=notes_branch(notes_repository).git, commit="no-such-commit"
+    )
+
+    with pytest.raises(GitCommandFailed), worktree:
+        pass
+
+    assert list(temporary_directory.iterdir()) == []

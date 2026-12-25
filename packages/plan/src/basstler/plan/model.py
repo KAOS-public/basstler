@@ -967,9 +967,9 @@ class PlanItem:
     @property
     def identifier(self) -> str:
         """
-        :return: The item's id, which defaults to its branch.
+        :return: The item's id, which defaults to its branch when missing or empty.
         """
-        return str(self.content.get(ManifestKey.IDENTIFIER.key, self.branch))
+        return str(self.content.get(ManifestKey.IDENTIFIER.key) or self.branch)
 
     @property
     def status(self) -> ItemStatus:
