@@ -55,6 +55,7 @@ from basstler.upstream_reviews.exceptions import (
 from basstler.upstream_reviews.failure_logs import (
     FailedJob,
     FailedStep,
+    FailedTestMark,
     FailureLog,
     FailureLogReader,
     FailureLogSource,
@@ -1525,6 +1526,52 @@ def test_a_step_that_passed_does_not_hide_the_later_one_that_failed():
     assert excerpt.lines == [FLAGGED, *failed_step.lines[-share:]]
 
 
+@pytest.mark.parametrize(
+    "action_errors",
+    [[f"{LogMarker.ERROR_ANNOTATION}Docker run failed with exit code 1"], []],
+    ids=["action-failed", "action-passed"],
+)
+@pytest.mark.parametrize("mark", FailedTestMark)
+def test_tests_that_failed_inside_an_action_are_excerpted(
+    mark: FailedTestMark, action_errors: list[str]
+):
+    """
+    Such an action ends without the exit code a command ends with, or lets the job go
+    on; a later step then ends with one.
+    """
+    summary = [LogMarker.PYTEST_SUMMARY, f"{mark}test_module.py", *action_errors]
+    failed_step = [
+        f"{LogMarker.COMMAND_GROUP}report",
+        f"{LogMarker.EXIT_CODE_ANNOTATION} 1",
+    ]
+    log = [f"{LogMarker.COMMAND_GROUP}./docker", *summary, *failed_step]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(log)
+    )
+
+    assert excerpt.lines == [*summary, *failed_step]
+
+
+def test_a_failed_step_is_excerpted_without_the_steps_that_passed_before_it():
+    """
+    Its excerpt starts where the runner names the command that failed.
+    """
+    passed_steps = [f"{LogMarker.COMMAND_GROUP}install", "installed"] * 2
+    failed_step = [
+        f"{LogMarker.COMMAND_GROUP}check",
+        "problem",
+        f"{LogMarker.EXIT_CODE_ANNOTATION} 1.",
+    ]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log="\n".join([*passed_steps, *failed_step]),
+    )
+
+    assert excerpt.lines == failed_step
+
+
 def test_the_last_of_many_failed_steps_are_quoted_with_what_they_printed():
     """
     The step that failed the job is among the last ones, and an exit code alone says
@@ -1892,6 +1939,30 @@ def test_a_report_of_many_failed_checks_fits_in_one_comment(
     assert rendered.count(f"- **{failed_check.name}**") == report.listed_check_limit
     assert rendered.count(f"### {failed_check.name}") == report.listed_check_limit
     assert rendered.count(f"_{unlisted_count} more checks are not listed._") == 2
+
+
+def test_the_note_on_unlisted_checks_counts_towards_the_report_s_length(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    A log is quoted where the report just fits with it, and not with one character less.
+    """
+    failure = FailureLog(
+        check_name=str(RecordedCheck.FAILING),
+        lines=["x" * FailureLog.line_length_limit],
+    )
+    report = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure] * 2, listed_check_limit=1
+    )
+    quoting = report.render()
+
+    fitting, too_long = (
+        dataclasses.replace(report, character_limit=character_limit).render()
+        for character_limit in (len(quoting), len(quoting) - 1)
+    )
+
+    assert fitting == quoting
+    assert ReportText.LOG_NOT_QUOTED in too_long
 
 
 def test_a_failed_check_is_listed_before_the_skipped_ones(

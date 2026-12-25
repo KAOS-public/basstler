@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import Enum, StrEnum
+from itertools import pairwise
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_models import (
@@ -99,64 +100,63 @@ class LogMarker(StrEnum):
     """
 
 
+class FailedTestMark(StrEnum):
+    """
+    What pytest's summary writes in front of a test that did not pass, unlike one that
+    was skipped.
+    """
+
+    FAILURE = "FAILED "
+    """
+    The test, or what it checks, went wrong.
+    """
+
+    ERROR = "ERROR "
+    """
+    The test could not be run.
+    """
+
+
 # %% what each failed step printed
 
 
 @dataclass(frozen=True, kw_only=True)
 class FailedStep:
     """
-    What a job printed up to where one of its steps failed.
+    What one step of a job printed, where it says that something failed.
     """
 
     lines: list[str]
     """
-    What the step printed, or only the errors flagged where the log does not say which
-    step failed.
+    What the step printed, or the whole log where no step says that it failed.
     """
 
     @classmethod
     def all_in(cls, *, lines: list[str]) -> list[FailedStep]:
         """
         :param lines: The lines of a failed job's log.
-        :return: Its failed steps, in order: each that ended with an exit code, the
-            errors flagged between them, and what follows them when the runner flagged
-            an error there or none did.
+        :return: Its steps in which the runner flagged an error or pytest listed a
+            failed test, in order. The job may have gone on after any of them.
         """
-        steps = []
-        printed = []
-        for line in lines:
-            printed.append(line)
-            if LogMarker.EXIT_CODE_ANNOTATION in line:
-                steps.extend(cls.ended_by_exit_code(lines=printed))
-                printed = []
-        if not steps or any(LogMarker.ERROR_ANNOTATION in line for line in printed):
-            steps.append(cls(lines=printed))
-        return steps
-
-    @classmethod
-    def ended_by_exit_code(cls, *, lines: list[str]) -> list[FailedStep]:
-        """
-        :param lines: What a job printed up to where a step ended with an exit code.
-        :return: That step, after the errors flagged in the steps before it, which may
-            have failed or passed.
-        """
-        start = max(
-            (
-                index
-                for index, line in enumerate(lines)
-                if line.startswith(LogMarker.COMMAND_GROUP)
-            ),
-            default=0,
-        )
-        flagged = [line for line in lines[:start] if LogMarker.ERROR_ANNOTATION in line]
-        earlier_steps = [cls(lines=flagged)] if flagged else []
-        return [*earlier_steps, cls(lines=lines[start:])]
+        starts = [
+            index
+            for index, (previous, line) in enumerate(pairwise(lines), start=1)
+            if line.startswith(LogMarker.COMMAND_GROUP)
+            or LogMarker.EXIT_CODE_ANNOTATION in previous
+        ]
+        steps = [
+            cls(lines=lines[start:end])
+            for start, end in pairwise([0, *starts, len(lines)])
+        ]
+        return [step for step in steps if step.flagged_errors or step.test_summary] or [
+            cls(lines=lines)
+        ]
 
     @property
     def test_summary(self) -> list[str]:
         """
         Pytest's summary, up to where the runner flagged the failure, empty where pytest
-        wrote none.
+        listed no failed test.
         """
         summary = []
         for line in self.lines:
@@ -164,19 +164,25 @@ class FailedStep:
                 summary.append(line)
             if summary and LogMarker.ERROR_ANNOTATION in line:
                 break
-        return summary
+        if any(mark in line for line in summary for mark in FailedTestMark):
+            return summary
+        return []
+
+    @property
+    def flagged_errors(self) -> list[str]:
+        """
+        The lines the runner flagged.
+        """
+        return [line for line in self.lines if LogMarker.ERROR_ANNOTATION in line]
 
     @property
     def explained_errors(self) -> list[str]:
         """
-        The lines the runner flagged, empty where they say no more than an exit code.
+        The :attr:`flagged_errors`, empty where they say no more than an exit code.
         """
-        annotations = [
-            line for line in self.lines if LogMarker.ERROR_ANNOTATION in line
-        ]
-        if all(LogMarker.EXIT_CODE_ANNOTATION in line for line in annotations):
+        if all(LogMarker.EXIT_CODE_ANNOTATION in line for line in self.flagged_errors):
             return []
-        return annotations
+        return self.flagged_errors
 
     @property
     def standout_lines(self) -> list[str]:
