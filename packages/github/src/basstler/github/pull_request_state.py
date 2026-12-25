@@ -172,6 +172,12 @@ class PullRequestRecord:
     The logins of the accounts the pull request is assigned to.
     """
 
+    head_repository: Repository | None = None
+    """
+    The repository the pull request's own branch lives in, ``None`` when it is deleted
+    or the source it was read from does not say.
+    """
+
     base: str | None = None
     """
     The branch the pull request merges into, ``None`` when the source it was read from
@@ -309,6 +315,7 @@ class PullRequestRecord:
             ),
             changed_line_count=None if None in changed_lines else sum(changed_lines),
             head_commit=PullRequestHead.commit_in(record=api_record),
+            head_repository=PullRequestHead.repository_in(record=api_record),
             assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
             or [],
             requested_reviewers=(

@@ -275,6 +275,22 @@ def test_a_forks_branch_named_like_the_default_branch_is_not_the_base():
     assert waiting_counts(plan) == {"a": 0, "b": 0}
 
 
+def test_a_forks_branch_named_like_another_base_is_not_the_base():
+    """
+    ``a`` comes from the ``develop`` of a fork, ``b`` merges into the repository's own.
+    """
+    plan = resolved_plan(
+        manifest_item("a", branch="develop", pull_request_number=1),
+        manifest_item("b", pull_request_number=2),
+    )
+    a, b = plan.plan.items
+    open_pull_request_on(
+        a, base="main", head_repository=Repository(owner="contributor", name="repo")
+    )
+    open_pull_request_on(b, base="develop", merges_into_default_branch=False)
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
 @pytest.mark.parametrize(
     ("status", "waiting_count"), [(ItemStatus.IN_PROGRESS, 2), (ItemStatus.DEFERRED, 1)]
 )

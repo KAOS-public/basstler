@@ -331,9 +331,10 @@ class Item(PlannedWork):
             or record.merges_into_default_branch
         ):
             return False
+        repository = self.pull_request_reference.repository
         return (
-            self.pull_request_reference.repository
-            == base.pull_request_reference.repository
+            base.pull_request_reference.repository == repository
+            and base.pull_request_record.head_repository in (None, repository)
         )
 
     @property
