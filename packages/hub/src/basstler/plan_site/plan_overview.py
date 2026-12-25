@@ -21,8 +21,8 @@ class NextSteps:
 
     ready_to_start: list[Item]
     """
-    Not-started items not set aside that no blocker holds and whose dependencies are all
-    ready to build on.
+    Items not set aside that are free to start and whose dependencies are all ready to
+    build on.
     """
 
     blocker_maybe_cleared: list[Item]

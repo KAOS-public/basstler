@@ -86,8 +86,8 @@ class DependentItems:
         """
         :param plan: The plan holding the item.
         :param item: An item of a plan the graph was built from.
-        :return: How many items not started yet can start only once it lands: it is not
-            ready to build on, all else they depend on is, and no blocker holds them.
+        :return: How many items free to start wait on it alone: it is not ready to build
+            on, and all else they depend on is.
         """
         if item.is_ready_to_unblock_dependents():
             return 0
@@ -97,8 +97,7 @@ class DependentItems:
         )
         return sum(
             self._is_committed(node_index=index)
-            and self.graph[index].is_yet_to_start
-            and not self.graph[index].is_blocked
+            and self.graph[index].is_free_to_start
             and all(
                 dependency.is_ready_once_landed(landed=landed)
                 for dependency in self.dependencies_by_node_index[index]

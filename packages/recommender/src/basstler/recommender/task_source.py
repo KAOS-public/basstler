@@ -104,8 +104,8 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
-    The items ready to start and not set aside, without an open pull request; waiting,
-    those not started whose dependency was handed over and those only a blocker holds.
+    The items ready to start and not set aside; waiting, those not started whose
+    dependency was handed over and those only a blocker holds.
     """
 
     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
@@ -123,7 +123,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if not item.has_open_pull_request and resolver.is_ready_to_start(item=item)
+            if resolver.is_ready_to_start(item=item)
         ]
 
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
+from typing import Any
 
 import pytest
 
@@ -14,7 +15,12 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
+from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.model import HandoverRecord, ItemStatus
+from basstler.plan.structure import Plan
+from basstler.plan_site.plan_page import PlanPage
+from basstler.recommender.dependent_items import DependentItems
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
 
 from .plan_page_builders import (
     item,
@@ -183,6 +189,80 @@ def test_item_whose_blocker_may_be_cleared_is_not_listed_as_held(status: ItemSta
     overview = make_renderer([item("a", ItemStatus.DONE), hinted]).render().overview
     assert overview.blocker_maybe_cleared == ["b"]
     assert overview.held_by_blocker == []
+
+
+OPEN_PULL_REQUEST_NUMBER = 1
+"""
+The number of the one open pull request of :func:`page_of_an_item_waiting_on`.
+"""
+
+
+def page_of_an_item_waiting_on(
+    dependency_status: ItemStatus, waiting_item: dict[str, Any]
+) -> PlanPage:
+    """
+    :param dependency_status: The status of the one item ``waiting`` depends on, ``a``.
+    :param waiting_item: What the manifest says of ``waiting`` besides.
+    :return: The page of the plan holding the two.
+    """
+    plan = Plan.from_mapping(
+        data=minimal_plan(
+            items=[
+                manifest_item("a", status=dependency_status.value),
+                manifest_item("waiting", depends_on=["a"], **waiting_item),
+            ]
+        )
+    )
+    return make_renderer(
+        plan.items,
+        pull_requests_by_repository={
+            plan.default_repository: {
+                str(OPEN_PULL_REQUEST_NUMBER): PullRequestRecord(
+                    state=RestPullRequestState.OPEN, draft=True
+                )
+            }
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("waiting_item", "can_start"),
+    [
+        pytest.param({}, True, id="no blocker"),
+        pytest.param({"blockers": ["", " "]}, True, id="only blank blockers"),
+        pytest.param({"blockers": ["Which one?"]}, False, id="a blocker"),
+        pytest.param(
+            {"status": ItemStatus.BLOCKED.value}, False, id="blocked, saying nothing"
+        ),
+        pytest.param(
+            {"status": ItemStatus.BLOCKED.value, "blockers": [" "]},
+            False,
+            id="blocked, with a blank blocker",
+        ),
+        pytest.param(
+            {"pull_request_number": OPEN_PULL_REQUEST_NUMBER},
+            False,
+            id="an open pull request",
+        ),
+    ],
+)
+def test_the_items_counted_to_start_once_a_task_lands_are_those_ready_after_it(
+    waiting_item: dict[str, Any], can_start: bool
+):
+    """
+    ``waiting`` depends on ``a`` alone, so it is counted before exactly when the page
+    lists it after.
+    """
+    before = page_of_an_item_waiting_on(ItemStatus.NOT_STARTED, waiting_item)
+    before.render()
+    dependents = DependentItems.from_plans(plans=[DependencyResolver(plan=before.plan)])
+    freed_item_count = dependents.count_items_freed_by(
+        plan=before.plan, item=before.plan.items_by_identifier["a"]
+    )
+    after = page_of_an_item_waiting_on(ItemStatus.DONE, waiting_item).render()
+
+    assert freed_item_count == int(can_start)
+    assert len(after.overview.ready_to_start) == int(can_start)
 
 
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():
