@@ -546,7 +546,9 @@ the lines of a `question-key.json` can be taken over once each has an `id`.
 | I needed this, with a note such as "only a convenience" | The work is judged to help little from then on. |
 | I worked on something else | `work-notes.json`: an hour is 1.5 points, half a day 6, a day 12. It is not counted again when a pull request of that day has the same text. |
 | Wrong place in the list | Kept as you said it, in `page-answers.json`. |
-| I did it | `work-log.json`, and the work leaves the list. While its plan still calls it open, you are asked once after 7 days whether it is finished. |
+| A sentence under an entry that asks something | `page-answers.json`. The work is not asked about again; it is judged by your sentence later. |
+| I did it, on an entry to review, decide or read, or while its pull request is open | `work-log.json`, with its points. The same step of that work comes back after 7 days, and the work itself stays open. |
+| I did it, on any other entry | `work-log.json`, and the work leaves the list. While its plan still calls it open, you are asked once after 7 days whether it is finished. |
 | A wish | `preferences.json`. Without a last day it holds until you change it; after eight weeks you are asked once. |
 | A comparison | `comparisons.json`. |
 | What did you learn? | The missing sentence in `verdicts.json`. |

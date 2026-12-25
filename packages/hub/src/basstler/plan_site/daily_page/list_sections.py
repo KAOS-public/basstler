@@ -161,6 +161,7 @@ class RecommendationsSection(PageSection):
             effort=self._effort_text_of(entry=entry),
             minutes=entry.effort.minutes,
             task_kind=entry.task_kind,
+            question=entry.question,
             reasons=EntryReasons(
                 facts=self.facts,
                 entry=entry,

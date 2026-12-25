@@ -48,6 +48,7 @@ from basstler.recommender.priority_policy import (
 )
 from basstler.recommender.text_to_owner import TextToOwner
 from basstler.recommender.work_reference import (
+    ExtraWorkReference,
     PlanReferenceText,
     WorkNamedInFile,
     WorkReference,
@@ -879,14 +880,75 @@ class Preferences(
 # %% work done
 
 
-class WorkDone(HasFocusAreaName, HasPageAnswer):
+@dataclass(frozen=True, kw_only=True)
+class WorkStep:
     """
-    Work the owner finished on one day for one focus area.
+    One kind of step of one piece of work.
+    """
+
+    work_name: str
+    """
+    The work's name in lower case.
+    """
+
+    task_kind: TaskKind | None
+    """
+    What the owner did, ``None`` when nothing says.
+    """
+
+
+class LoggedWork(HasPageAnswer):
+    """
+    What the owner did on one day.
     """
 
     day: Annotated[date, CalendarDayText()]
     """
     When it was done.
+    """
+
+    task_kind: Annotated[TaskKind | None, UNSET_LEFT_OUT] = field(
+        default=None, kw_only=True
+    )
+    """
+    What the owner did, ``None`` when nothing says.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = field(
+        default=None, kw_only=True
+    )
+    """
+    The work, ``None`` when nothing says which.
+    """
+
+    @property
+    def leaves_work_open(self) -> bool:
+        """
+        Whether it was one step of a plan item or an issue, which goes on; work named
+        only for the owner is its step.
+        """
+        return (
+            self.task_kind is not None
+            and self.task_kind.leaves_work_open
+            and not isinstance(self.work, ExtraWorkReference)
+        )
+
+    @property
+    def step(self) -> WorkStep | None:
+        """
+        The step that was done, ``None`` when nothing says of which work.
+        """
+        if self.work is None:
+            return None
+        return WorkStep(
+            work_name=WorkReferenceText().caseless_name_of(reference=self.work),
+            task_kind=self.task_kind,
+        )
+
+
+class WorkDone(HasFocusAreaName, LoggedWork):
+    """
+    Work the owner did on one day for one focus area.
     """
 
     points: Annotated[int | float, Field(ge=0)]
@@ -894,25 +956,10 @@ class WorkDone(HasFocusAreaName, HasPageAnswer):
     What it counts towards the week, as the policy's size buckets count points.
     """
 
-    task_kind: Annotated[TaskKind | None, UNSET_LEFT_OUT] = None
-    """
-    What the owner did, ``None`` when nothing says.
-    """
 
-    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+class WorkDoneWithoutArea(HasWorkReference, LoggedWork):
     """
-    The work, ``None`` when nothing says which.
-    """
-
-
-class WorkDoneWithoutArea(HasWorkReference, HasPageAnswer):
-    """
-    Work the owner finished that nothing gives an area, so no share takes its points.
-    """
-
-    day: Annotated[date, CalendarDayText()]
-    """
-    When it was done.
+    Work the owner did that nothing gives an area, so no share takes its points.
     """
 
 
@@ -948,20 +995,47 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
         """
         days = defaultdict(set)
         for done in (*self.work_done, *self.without_area):
-            if done.work is not None:
-                name = WorkReferenceText().caseless_name_of(reference=done.work)
-                days[name].add(done.day)
+            if done.step is not None:
+                days[done.step.work_name].add(done.day)
         return {name: tuple(sorted(done)) for name, done in days.items()}
+
+    @cached_property
+    def finished_day_by_work_name(self) -> dict[str, date]:
+        """
+        The last day each named piece of work was finished, by its name in lower case; a
+        step that leaves it open finishes nothing.
+        """
+        return {
+            done.step.work_name: done.day
+            for done in sorted(
+                (*self.work_done, *self.without_area), key=lambda done: done.day
+            )
+            if done.step is not None and not done.leaves_work_open
+        }
+
+    @cached_property
+    def last_day_by_step(self) -> dict[WorkStep, date]:
+        """
+        The last day each step of a named piece of work was done.
+        """
+        return {
+            done.step: done.day
+            for done in sorted(
+                (*self.work_done, *self.without_area), key=lambda done: done.day
+            )
+            if done.step is not None
+        }
 
     @property
     def counted_once(self) -> tuple[WorkDone, ...]:
         """
-        :attr:`work_done` without the later days of work said to be done again.
+        :attr:`work_done` without the later days of work said to be finished again.
         """
         return tuple(
             done
             for done in self.work_done
             if done.work is None
+            or done.leaves_work_open
             or done.day
             == self.days_by_work_name[
                 WorkReferenceText().caseless_name_of(reference=done.work)

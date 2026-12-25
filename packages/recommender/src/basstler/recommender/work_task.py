@@ -300,6 +300,18 @@ class TaskKind(StrEnum):
         """
         return self in (TaskKind.DECIDE, TaskKind.REVIEW)
 
+    @property
+    def leaves_work_open(self) -> bool:
+        """
+        Whether doing it is one step of work that goes on after it.
+        """
+        return self in (
+            TaskKind.DECIDE,
+            TaskKind.READ,
+            TaskKind.REVIEW,
+            TaskKind.ANSWER,
+        )
+
 
 WrittenTaskKind = Annotated[
     TaskKind | None,

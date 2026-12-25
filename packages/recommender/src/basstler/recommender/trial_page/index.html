@@ -594,6 +594,11 @@ const ACTIONS = [
   { action: "wrong_rank", button: "Wrong place in the list", savedWords: "Saved: wrong place" },
   { action: "done", button: "I did it", savedWords: "Saved: you did it" },
 ];
+// An entry that asks something takes a sentence, and nothing on it says that its work is done.
+const ANSWER_KIND = "answer";
+const SENTENCE_ACTION = { action: "answer", button: "Your answer in one sentence", savedWords: "Saved: your answer" };
+const KNOWN_ACTIONS = [...ACTIONS, SENTENCE_ACTION];
+const actionsOf = (entry) => (entry.task_kind === ANSWER_KIND ? [SENTENCE_ACTION, ...ACTIONS.filter(({ action }) => action === "not_now")] : ACTIONS);
 /** Which answer each of these takes the place of: an entry is not both done and put off. */
 const EXCLUDED_ACTIONS = { done: "not_now", not_now: "done" };
 
@@ -1569,7 +1574,7 @@ const NOTES_OF_NEEDS = {
 
 /** One answer is one document on every device, so its id is made of what it answers. */
 const feedbackId = ({ day, item, action }) => `${day}:${item}:${action}`;
-const buttonOf = (action) => ACTIONS.find((known) => known.action === action)?.button ?? "";
+const buttonOf = (action) => KNOWN_ACTIONS.find((known) => known.action === action)?.button ?? "";
 
 /** Give the answer again that the given one took the place of, and tell whether there was one. */
 function bringBackReplaced({ item, day, replaces }) {
@@ -1604,6 +1609,7 @@ class Answer {
         build("button", { className: "plain", onclick: () => this.undo() }, "Undo")),
       this.first, this.more);
     this.overruled = build("p", { className: "overruled", hidden: true, attributes: { role: "status" } });
+    this.asked = build("div", { className: "follow-up" });
     this.isUnfolded = this.hasUnsentText();
   }
 
@@ -1789,7 +1795,35 @@ class WrongRankAnswer extends Answer {
   }
 }
 
-const ANSWER_CLASSES = { needed: NeededAnswer, not_now: NotNowAnswer, wrong_rank: WrongRankAnswer, done: Answer };
+/** What the reader writes to the question of an entry: the sentence is the answer, so there is no button. */
+class SentenceAnswer extends Answer {
+  constructor(item, day, action, question) {
+    super(item, day, action);
+    this.sentence = this.savedText(question || action.button, "note");
+    this.asked.append(this.sentence.element);
+    this.button.hidden = true;
+  }
+
+  /** The first sentence makes the answer, and an empty field takes it back. */
+  keep(detail) {
+    if (!detail.note) {
+      if (this.id) saved.withdraw("feedback", this.id);
+      return true;
+    }
+    if (super.keep(detail)) return true;
+    saved.write("feedback", this.documentId(), {
+      kind: "create", body: { item: this.item, day: this.day, action: this.action, detail, at: new Date().toISOString() },
+    });
+    return true;
+  }
+
+  show(feedback) {
+    super.show(feedback);
+    this.sentence.show(textOf(this.detail.note), this.savingState);
+  }
+}
+
+const ANSWER_CLASSES = { needed: NeededAnswer, not_now: NotNowAnswer, wrong_rank: WrongRankAnswer, done: Answer, answer: SentenceAnswer };
 
 // %% one recommendation
 
@@ -1797,9 +1831,9 @@ const isLikely = ({ certainty }) => certainty === "likely";
 
 /** One entry of the list. */
 class Recommendation {
-  constructor(item, day) {
+  constructor(item, day, content) {
     Object.assign(this, { shownContent: "", isFirst: false, isOpen: false });
-    this.answers = ACTIONS.map((action) => new ANSWER_CLASSES[action.action](item, day, action));
+    this.answers = actionsOf(content).map((action) => new ANSWER_CLASSES[action.action](item, day, action, textOf(content.question)));
     for (const answer of this.answers) answer.excluded = this.answers.find(({ action }) => action === EXCLUDED_ACTIONS[answer.action]) ?? null;
     this.isOpen = this.answers.some((answer) => answer.hasUnsentText());
     this.facts = build("p", { className: "facts" });
@@ -1816,6 +1850,7 @@ class Recommendation {
     this.more = build("div");
     this.fold = build("details", {}, this.summary, this.more);
     this.element = build("li", {}, this.facts, this.title, this.firstStep, this.goal, this.firstReason, this.given,
+      ...this.answers.map((answer) => answer.asked).filter((asked) => asked.childElementCount),
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
       ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.later, this.links, this.origin, this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
@@ -1992,8 +2027,8 @@ function placeList(newest) {
   if (isOtherOrder) SavedText.saveAll();
   if (!isOtherOrder) return;
   if (isOtherDay) recommendations.clear();
-  for (const [index, [item]] of newest.entries.entries()) {
-    if (!recommendations.has(item)) recommendations.set(item, newRecommendation(item, index));
+  for (const [index, [item, entry]] of newest.entries.entries()) {
+    if (!recommendations.has(item)) recommendations.set(item, newRecommendation(item, entry, index));
   }
   byId("recommendations").replaceChildren(...newest.entries.map(([item]) => recommendations.get(item).element));
   tapGuard.ignoreSecondTap();
@@ -2129,7 +2164,7 @@ function showEarlier() {
   });
   showEntries(byId("earlier-entries"), left, "feedback", (id, answer) => ({
     text: textOf(entries.get(answer.item)?.title) || "An entry that is gone",
-    facts: [shortDay(answer.day), ACTIONS.find(({ action }) => action === answer.action)?.button, ...detailFacts(fieldsOf(answer.detail))],
+    facts: [shortDay(answer.day), buttonOf(answer.action), ...detailFacts(fieldsOf(answer.detail))],
     links: entries.get(answer.item)?.links,
     buttons: [["Undo", () => {
       saved.withdraw("feedback", id);
@@ -2146,8 +2181,8 @@ function detailFacts({ strength, instead, doing, cost, until, untilDay, after, s
     until === "day" && textOf(untilDay) ? `Until ${shortDay(untilDay)}` : wordsOf(POSTPONEMENTS, until), until === "after" && textOf(after), wordsOf(CORRECTIONS, should), textOf(note)];
 }
 
-function newRecommendation(item, index) {
-  const recommendation = new Recommendation(item, listDay());
+function newRecommendation(item, entry, index) {
+  const recommendation = new Recommendation(item, listDay(), entry);
   recommendation.fold.open = index === 0 && matchMedia("(min-width: 900px)").matches;
   return recommendation;
 }

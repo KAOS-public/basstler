@@ -64,6 +64,8 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
     UndecidedVerdict,
     WorkComparison,
+    WorkLog,
+    WorkStep,
 )
 from basstler.recommender.shown_days import (
     ShownDays,
@@ -468,6 +470,78 @@ def test_work_used_only_because_it_was_there_is_said_to_be_little_needed(
     assert [given.work for given in files.page_answers.not_needed] == (
         [FIGURES_WORK] if is_not_needed else []
     )
+
+
+def about_figures(*, task_kind: TaskKind, **answer: Any) -> dict[str, dict[str, Any]]:
+    """
+    :param task_kind: What the entry about the figures asks of the owner.
+    :param answer: What they answered, by its fields.
+    :return: The page with that entry and only that answer.
+    """
+    entry = DOCUMENTS["recommendations/figure-script"]
+    return not_now() | {
+        "recommendations/figure-script": entry
+        | {"task_kind": task_kind, "question": "Who would miss it?"},
+        "feedback/figures-not-now": DOCUMENTS["feedback/figures-not-now"]
+        | {"detail": {}}
+        | answer,
+    }
+
+
+def test_a_sentence_answers_the_question_of_its_entry(page: PageFolder):
+    """
+    It says nothing about whether the work is done.
+    """
+    files = page.collect(
+        about_figures(
+            task_kind=TaskKind.ANSWER,
+            action="answer",
+            detail={"note": " My supervisor would. "},
+        )
+    )
+
+    [answer] = files.page_answers.sentences
+    assert (answer.work, answer.question, answer.words) == (
+        FIGURES_WORK,
+        "Who would miss it?",
+        "My supervisor would.",
+    )
+    assert answer.work_name not in files.work_log.days_by_work_name
+
+
+def test_an_answer_without_a_sentence_answers_nothing(page: PageFolder):
+    """
+    The question stays open.
+    """
+    documents = about_figures(
+        task_kind=TaskKind.ANSWER, action="answer", detail={"note": " "}
+    )
+
+    assert page.collect(documents).page_answers.sentences == ()
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "is_finished"),
+    [
+        (TaskKind.REVIEW, False),
+        (TaskKind.ANSWER, False),
+        (TaskKind.DECIDE, False),
+        (TaskKind.READ, False),
+        (TaskKind.BUILD, True),
+    ],
+)
+def test_a_step_that_was_done_does_not_finish_its_work(
+    page: PageFolder, task_kind: TaskKind, is_finished: bool
+):
+    """
+    What was reviewed, answered, decided or read goes on, and the step is remembered.
+    """
+    files = page.collect(about_figures(task_kind=task_kind, action="done"))
+
+    name = WorkReferenceText().caseless_name_of(reference=FIGURES_WORK)
+    log = files.work_log
+    assert (name in log.finished_day_by_work_name) is is_finished
+    assert log.last_day_by_step[WorkStep(work_name=name, task_kind=task_kind)] == MONDAY
 
 
 def test_done_work_goes_into_the_work_log_for_each_of_its_areas(

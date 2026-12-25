@@ -48,6 +48,11 @@ class AbsenceReason(StrEnum):
     Work a plan or an issue still holds after some days comes back.
     """
 
+    STEP_DONE = "you did your part of it"
+    """
+    The work goes on, and the same step comes back after some days.
+    """
+
     WAITS_FOR_OWNER = "it waits until you did something else first"
     """
     Extra work that is still open unblocks it.

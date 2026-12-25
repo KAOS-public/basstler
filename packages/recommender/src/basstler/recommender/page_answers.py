@@ -93,6 +93,27 @@ class NotNeededAnswer(HasWorkReference, HasPageAnswer):
     """
 
 
+class SentenceAnswer(HasWorkReference, HasPageAnswer):
+    """
+    What the owner wrote when an entry asked them about its work.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day of the list.
+    """
+
+    words: str
+    """
+    The answer.
+    """
+
+    question: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the entry asked, ``None`` when the page does not say.
+    """
+
+
 # %% questions
 
 
@@ -358,6 +379,13 @@ class PageAnswers(
     What the owner said their work goes on without.
     """
 
+    sentences: Annotated[
+        tuple[SentenceAnswer, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    What the owner answered the entries that asked them something.
+    """
+
     questions: tuple[QuestionAnswer, ...] = ()
     """
     The answered questions.
@@ -396,7 +424,11 @@ class PageAnswers(
                     for answer in self.questions
                     if answer.work_name == work_name
                 ),
-                *(place.day for place in self.places if place.work_name == work_name),
+                *(
+                    given.day
+                    for given in (*self.places, *self.sentences)
+                    if given.work_name == work_name
+                ),
             ),
             default=None,
         )

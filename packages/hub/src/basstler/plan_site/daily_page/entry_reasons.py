@@ -174,12 +174,11 @@ class EntryReasons:
 
     def _find_out_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: The question that settles whether the work is worth doing, for an entry
-            listed to find that out.
+        :return: Why an entry asks its question.
         """
         if self.entry.question is not None:
             yield ShownReason(
-                text=f"Nobody knows yet whom it helps. {self.entry.question}",
+                text="Nobody knows yet whom it helps.",
                 basis=UnknownBasis.UNKNOWN,
             )
 

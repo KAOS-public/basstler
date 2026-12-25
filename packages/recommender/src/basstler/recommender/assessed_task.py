@@ -77,6 +77,7 @@ from basstler.recommender.private_inputs import (
     Problems,
     SetAsideReason,
     WorkLog,
+    WorkStep,
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import Rest, RestRule, ShownDays
@@ -720,6 +721,11 @@ class OwnerKnowledge:
     """
     On how many days work may be put off before the owner is asked whether they still
     want it.
+    """
+
+    days_a_step_rests: int = 7
+    """
+    How many days after a step was done the same step of that work stays off the list.
     """
 
     days_to_say_finished: int = 3
@@ -1374,16 +1380,27 @@ class OwnerKnowledge:
     @cached_property
     def done_day_by_work_name(self) -> dict[str, date]:
         """
-        The day the owner did each piece of work, by its name in lower case, unless they
-        said on a later day that it is still open.
+        The day the owner finished each piece of work, by its name in lower case, unless
+        its pull request is open or they said later that the work is.
         """
         return {
             work_name: done_on
-            for work_name, done_on in self.work_log.last_day_by_work_name.items()
-            if (correction := self.correction_by_work_name.get(work_name)) is None
-            or correction.still_open_on is None
-            or correction.still_open_on <= done_on
+            for work_name, done_on in self.work_log.finished_day_by_work_name.items()
+            if not self._has_open_pull_request(work_name=work_name)
+            and (
+                (correction := self.correction_by_work_name.get(work_name)) is None
+                or correction.still_open_on is None
+                or correction.still_open_on <= done_on
+            )
         }
+
+    def _has_open_pull_request(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: Whether its pull request was seen to be open still.
+        """
+        observed = self.observations.work_by_name.get(work_name)
+        return observed is not None and observed.has_open_pull_request
 
     def _open_extra_work(self, *, day: date) -> Iterator[ExtraWork]:
         """
@@ -1765,7 +1782,7 @@ class OwnerKnowledge:
                 )
             if known_size_bucket is not None:
                 known_size_bucket = known_size_bucket.for_review()
-        return AssessedTask(
+        assessed = AssessedTask(
             associated_object=task,
             size_buckets=policy.size_buckets,
             known_size_bucket=known_size_bucket,
@@ -1815,6 +1832,20 @@ class OwnerKnowledge:
             ),
             observed_end=self.aims.end_of(work_name=work_name),
         )
+        if assessed.absence_reason is None and self._was_step_done_lately(
+            step=WorkStep(work_name=work_name, task_kind=assessed.task_kind), day=day
+        ):
+            return replace(assessed, absence_reason=AbsenceReason.STEP_DONE)
+        return assessed
+
+    def _was_step_done_lately(self, *, step: WorkStep, day: date) -> bool:
+        """
+        :param step: A step.
+        :param day: The day of the list.
+        :return: Whether it was done so short ago that it is not offered again.
+        """
+        done_on = self.work_log.last_day_by_step.get(step)
+        return done_on is not None and (day - done_on).days < self.days_a_step_rests
 
     @staticmethod
     def _open_pull_request_of(

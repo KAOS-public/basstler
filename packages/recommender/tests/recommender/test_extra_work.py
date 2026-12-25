@@ -401,6 +401,51 @@ def test_plan_work_said_to_be_done_stays_off_the_list(days_later: int):
 
 
 @pytest.mark.parametrize(
+    ("days_later", "hidden"), [(1, {AbsenceReason.STEP_DONE: 1}), (7, {})]
+)
+def test_a_step_done_comes_back_after_a_week_while_its_work_goes_on(
+    days_later: int, hidden: dict[AbsenceReason, int]
+):
+    """
+    A pull request that is still open is not over because the owner did their part.
+    """
+    reviewed = replace(DONE_SHEET, task_kind=TaskKind.REVIEW)
+    plan = plan_day(
+        *items("sheet"),
+        knowledge=helpful(
+            "sheet",
+            work_log=WorkLog(work_done=(reviewed,)),
+            observations=Observations(
+                works=(
+                    ObservedWork(work=DONE_SHEET.work, pull_request=OPEN_PULL_REQUEST),
+                )
+            ),
+        ),
+        day=MONDAY + timedelta(days=days_later),
+    )
+
+    assert plan.hidden_counts == hidden
+
+
+def test_doing_what_an_open_pull_request_needed_does_not_end_it():
+    """
+    Its next step is offered as soon as it needs another one.
+    """
+    built = replace(DONE_SHEET, task_kind=TaskKind.BUILD)
+    knowledge = helpful(
+        "sheet",
+        work_log=WorkLog(work_done=(built,)),
+        observations=Observations(
+            works=(ObservedWork(work=DONE_SHEET.work, pull_request=OPEN_PULL_REQUEST),)
+        ),
+    )
+
+    plan = plan_day(*items("sheet"), knowledge=knowledge, day=MONDAY)
+
+    assert [entry.task.task_kind for entry in plan.entries] == [TaskKind.REVIEW]
+
+
+@pytest.mark.parametrize(
     ("still_open_on", "titles"),
     [(MONDAY, []), (MONDAY + timedelta(days=7), ["sheet"])],
     ids=["said the same day", "said later"],

@@ -54,6 +54,7 @@ from basstler.recommender.exceptions import (
     WorkWithoutFocusArea,
 )
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_answers import PageAnswers, SentenceAnswer
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgement,
@@ -610,6 +611,18 @@ def test_the_question_fits_what_is_known_of_the_work(
     [entry] = plan_day(*tasks, knowledge=OwnerKnowledge()).entries
 
     assert entry.question is question
+
+
+def test_a_question_that_was_answered_is_not_asked_again():
+    """
+    Though nobody judged the work by the answer yet.
+    """
+    answer = SentenceAnswer(
+        work=item_reference("planned"), day=MONDAY, words="Nothing."
+    )
+    knowledge = OwnerKnowledge(page_answers=PageAnswers(sentences=(answer,)))
+
+    assert plan_day(*open_tasks(item("planned")), knowledge=knowledge).entries == ()
 
 
 def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():

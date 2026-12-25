@@ -188,6 +188,11 @@ class ShownEntry(ShownDocument):
     What kind of work it is, ``None`` when nothing says.
     """
 
+    question: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What it asked, ``None`` for an entry to work on.
+    """
+
     points_by_area: Annotated[dict[str, float] | None, UNSET_LEFT_OUT] = None
     """
     How many points it counts for each area, ``None`` when nothing says.
@@ -209,6 +214,7 @@ class ShownEntry(ShownDocument):
             title=document.title,
             work=document.work,
             task_kind=document.task_kind,
+            question=document.question,
             points_by_area=document.points_by_area,
         )
 

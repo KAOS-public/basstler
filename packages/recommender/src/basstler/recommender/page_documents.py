@@ -179,6 +179,10 @@ class FeedbackAction(StrEnum):
     NOT_NOW = "not_now"
     WRONG_RANK = "wrong_rank"
     DONE = "done"
+    ANSWER = "answer"
+    """
+    Not a button but the sentence an entry asks for.
+    """
 
 
 class PutOffUntil(StrEnum):
@@ -900,6 +904,11 @@ class RecommendationDocument(PageDocument):
     task_kind: WrittenTaskKind = None
     """
     What the owner does.
+    """
+
+    question: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What they answer in one sentence, ``None`` for an entry to work on.
     """
 
     minutes: Annotated[int | None, UNSET_LEFT_OUT] = None

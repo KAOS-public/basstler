@@ -34,6 +34,7 @@ from basstler.recommender.page_answers import (
     FindingVerdict,
     FinishedOption,
     NotNeededAnswer,
+    SentenceAnswer,
     NotNeededWord,
     PlaceAnswer,
     QuestionAnswer,
@@ -627,6 +628,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
             FeedbackAction.NOT_NOW: self._read_not_now,
             FeedbackAction.WRONG_RANK: self._read_wrong_rank,
             FeedbackAction.DONE: self._read_done,
+            FeedbackAction.ANSWER: self._read_sentence,
         }
         if document.action not in readings:
             return AnswerReading.refused(
@@ -781,18 +783,21 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         :param entry: The entry it is about.
         :return: The work done that day for each area it counts for.
         """
+        step = WorkDoneWithoutArea(
+            work=entry.work,
+            day=document.day,
+            task_kind=entry.task_kind,
+            page_answer=path,
+        )
+        goes_on = "; the work itself goes on" if step.leaves_work_open else ""
         if not entry.points_by_area:
             return AnswerReading(
                 use=AnswerUse.USED,
                 explanation=(
                     f"done on {document.day}; counts for no share, because nothing says "
-                    "which area it is for"
+                    f"which area it is for{goes_on}"
                 ),
-                records=(
-                    WorkDoneWithoutArea(
-                        work=entry.work, day=document.day, page_answer=path
-                    ),
-                ),
+                records=(step,),
             )
         done = tuple(
             WorkDone(
@@ -810,8 +815,39 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         )
         return AnswerReading(
             use=AnswerUse.USED,
-            explanation=f"done on {document.day}; points: {amounts}",
+            explanation=f"done on {document.day}; points: {amounts}{goes_on}",
             records=done,
+        )
+
+    def _read_sentence(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: FeedbackDocument,
+        entry: ShownEntry,
+    ) -> AnswerReading:
+        """
+        :param path: The answer.
+        :param document: What it holds.
+        :param entry: The entry it is about.
+        :return: What the owner answered the entry's question; a person judges the work
+            by it.
+        """
+        words = (document.detail.note or "").strip()
+        if not words:
+            return AnswerReading.refused(explanation="it holds no sentence yet")
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation="kept as said; the work is not asked about again",
+            records=(
+                SentenceAnswer(
+                    work=entry.work,
+                    day=document.day,
+                    question=entry.question,
+                    words=words,
+                    page_answer=path,
+                ),
+            ),
         )
 
 

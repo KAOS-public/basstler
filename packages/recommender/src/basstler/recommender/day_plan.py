@@ -1356,12 +1356,17 @@ class DayPlanner:
             the most of them out of reach first.
         :return: The one question of the day, about a task of unknown benefit in an area
             below its most share: of the nearest deadline, else of the area whose least
-            share is furthest out of reach, else of any; none without such a task.
+            share is furthest out of reach, else of any; none without such a task, and
+            none the owner has answered.
         """
+        answered_names = {
+            answer.work_name for answer in self.knowledge.page_answers.sentences
+        }
         askable = [
             task
             for task in listable
             if task.is_usefulness_open
+            and task.work_name not in answered_names
             and task.work_name not in draft.last_shown_by_resting_name
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]

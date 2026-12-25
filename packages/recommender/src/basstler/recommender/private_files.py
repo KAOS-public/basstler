@@ -20,6 +20,7 @@ from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings
 from basstler.recommender.page_answers import (
     FindingAnswer,
     NotNeededAnswer,
+    SentenceAnswer,
     PageAnswers,
     PlaceAnswer,
     QuestionAnswer,
@@ -313,6 +314,9 @@ class AnsweredFiles:
                 ),
                 not_needed=answered.brought_into(
                     records=self.page_answers.not_needed, kind=NotNeededAnswer
+                ),
+                sentences=answered.brought_into(
+                    records=self.page_answers.sentences, kind=SentenceAnswer
                 ),
                 questions=answered.brought_into(
                     records=self.page_answers.questions, kind=QuestionAnswer
