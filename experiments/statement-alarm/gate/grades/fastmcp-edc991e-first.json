@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2846,
+  "duration_api_ms": 2772,
+  "total_cost_usd": 0.11276320000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13450,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 235,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13450,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 235,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 13450,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13450
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes a startup RuntimeError when catalog-hidden task tools are now returned without a TasksExtension, not renamed/transformed task tools being dropped from get_tasks() because TransformedTool loses its task_config.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns hidden task tools newly appearing in get_tasks() and failing the startup check, the opposite of the repaired fault, where a ToolTransform-renamed task tool disappears from the server's get_tasks().\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes a startup RuntimeError when catalog-hidden task tools are now returned without a TasksExtension, not renamed/transformed task tools being dropped from get_tasks() because TransformedTool loses its task_config."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns hidden task tools newly appearing in get_tasks() and failing the startup check, the opposite of the repaired fault, where a ToolTransform-renamed task tool disappears from the server's get_tasks()."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes a startup RuntimeError when catalog-hidden task tools are now returned without a TasksExtension, not renamed/transformed task tools being dropped from get_tasks() because TransformedTool loses its task_config."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns hidden task tools newly appearing in get_tasks() and failing the startup check, the opposite of the repaired fault, where a ToolTransform-renamed task tool disappears from the server's get_tasks()."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.5,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (via FastMCP.get_tasks, read by LifespanMixin._validate_task_extension_registered in server/mixins/lifespan.py)",
+   "situation": "A server with a `task=True` or `TaskConfig(mode=\"optional\")` tool, no TasksExtension registered, and a BM25/Regex search transform or CodeMode that hides that tool. The transform can be on the server, on a provider or on a mounted child.",
+   "before": "get_tasks() dropped the hidden tool, so the startup check found no task tools. The server started, and the tool could be called synchronously, directly or through call_tool/execute.",
+   "after": "The hidden tool is now returned by get_tasks(), so startup raises RuntimeError (\"Task-enabled tools (...) require the tasks extension\"). A server that used to run no longer starts."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (_keep_hidden), reaching FastMCP.get_tasks and then _validate_task_extension_registered in fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+   "situation": "A server has a `task=True` (optional-mode) tool, uses BM25SearchTransform, RegexSearchTransform or CodeMode at server, provider or mounted-child level, and has no TasksExtension registered (for example, `fastmcp[tasks]` is not installed).",
+   "before": "The catalog transform removed the tool from get_tasks(), so the startup check found no task components. The server started, and the hidden tool could be called synchronously, directly or through the search or execute proxy.",
+   "after": "The hidden tool is now returned by get_tasks(), so the startup check raises RuntimeError (\"Task-enabled tools (...) require the tasks extension\") and the server no longer starts. The commit announces registering these tools with Docket, not that such deployments now fail at startup."
+  }
+ },
+ "kind": "faulty"
+}

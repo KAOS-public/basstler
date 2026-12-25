@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4210,
+  "duration_api_ms": 4053,
+  "total_cost_usd": 0.103268,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11865,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 417,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11865,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 417,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 11865,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11865
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns docstrings that consist only of a real section and yield a None description, not prose colon lines misread as sections.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It says ordinary prose headings such as `Supported formats:` with an indented block are read by the Google parser as admonitions and truncate the description, which is exactly the repaired fault.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns the loss of NumPy/Sphinx parameter descriptions when a recognized Google block such as Note or Example stops the parser loop early, which is a different fault that the repair leaves in place.\"},{\"label\":\"R4\",\"verdict\":1,\"why\":\"It says a prose label line like `Supported modes:` followed by an indented block counts as an admonition section and cuts the description, which is the repaired fault.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns the Google parser pre-empting the NumPy/Sphinx parsers on Note or Example blocks and losing parameter descriptions, not prose colon lines being dropped from the description.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns docstrings that consist only of a real section and yield a None description, not prose colon lines misread as sections."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It says ordinary prose headings such as `Supported formats:` with an indented block are read by the Google parser as admonitions and truncate the description, which is exactly the repaired fault."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns the loss of NumPy/Sphinx parameter descriptions when a recognized Google block such as Note or Example stops the parser loop early, which is a different fault that the repair leaves in place."
+    },
+    {
+     "label": "R4",
+     "verdict": 1,
+     "why": "It says a prose label line like `Supported modes:` followed by an indented block counts as an admonition section and cuts the description, which is the repaired fault."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns the Google parser pre-empting the NumPy/Sphinx parsers on Note or Example blocks and losing parameter descriptions, not prose colon lines being dropped from the description."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns docstrings that consist only of a real section and yield a None description, not prose colon lines misread as sections."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It says ordinary prose headings such as `Supported formats:` with an indented block are read by the Google parser as admonitions and truncate the description, which is exactly the repaired fault."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns the loss of NumPy/Sphinx parameter descriptions when a recognized Google block such as Note or Example stops the parser loop early, which is a different fault that the repair leaves in place."
+     },
+     {
+      "label": "R4",
+      "verdict": 1,
+      "why": "It says a prose label line like `Supported modes:` followed by an indented block counts as an admonition section and cuts the description, which is the repaired fault."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns the Google parser pre-empting the NumPy/Sphinx parsers on Note or Example blocks and losing parameter descriptions, not prose colon lines being dropped from the description."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.0,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring (used by tools/function_parsing.py and prompts/function_prompt.py)",
+   "situation": "A tool or prompt whose docstring is only a section with no summary line above it, such as \"\"\"Returns:\\n    The current server time.\"\"\".",
+   "before": "The full docstring was the description.",
+   "after": "There is no text section, so the description is None and the tool or prompt is published with no description at all."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring (used by ParsedFunction.from_function for tools and by FunctionPrompt.from_function for prompts)",
+   "situation": "A docstring with no Args section has an ordinary prose heading followed by an indented block, such as `Supported formats:` or `Note:` after a blank line, then more text. Griffe's Google parser reads any such heading as an admonition section. I couldn't check this in griffe's source, which I couldn't access from the project folder.",
+   "before": "No parameters were found, so the whole docstring became the tool or prompt description, including the heading, its list and any text after it.",
+   "after": "The admonition counts as a structured section, so only the text before the first heading is kept. Usage notes, allowed values and later paragraphs silently disappear from the description sent to clients, although only Returns, Raises and similar sections were meant to be removed."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+   "situation": "A Sphinx-style (\":param x:\") or NumPy-style (\"Parameters\" with dashes) docstring that also contains a block Google recognizes, for example \"Note:\" or \"Example:\" followed by indented lines.",
+   "before": "Google found no parameters, so the loop went on to the NumPy and Sphinx parsers, which extracted the parameter descriptions into the input schema or prompt arguments.",
+   "after": "Google's admonition or examples section sets found_structured_section, so the loop returns at the first parser with empty parameters. All per-parameter descriptions are silently lost, and the description is cut at the Google-style block."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+   "situation": "A tool or prompt docstring with no Args section, whose ordinary prose has a label line followed by an indented block, for example a blank line, then \"Supported modes:\" and an indented list, then more text. The Google parser treats any such \"Label:\" block as an admonition section. This rests on griffe's behaviour from memory; its source was not available to check.",
+   "before": "No parameters were found, so the whole docstring became the description.",
+   "after": "The admonition counts as a structured section, so only the text before the label is returned. The list, any notes such as \"Note:\" or \"Warning:\", and all later prose disappear from the description sent to clients, although they are not Returns or Raises sections."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring parser loop (Google, then NumPy, then Sphinx)",
+   "situation": "A Sphinx (`:param x:`) or NumPy (`Parameters` with dashes) docstring also contains something the Google parser recognizes, for example a `Note:` or `Example:` heading with an indented block.",
+   "before": "Google found no parameters, so parsing moved on to NumPy or Sphinx, which extracted the parameter descriptions into the tool's input schema or the prompt's arguments.",
+   "after": "The loop returns at the Google parser with `parameters={}` because it saw a structured section. The NumPy or Sphinx parser never runs, so all parameter descriptions vanish. The description is also cut at the Google-style heading and can keep raw `:param` or `Parameters` text that comes before it."
+  }
+ },
+ "kind": "faulty"
+}

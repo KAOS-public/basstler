@@ -1,0 +1,81 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2572,
+  "duration_api_ms": 2503,
+  "total_cost_usd": 0.08275919999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9862,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 170,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9862,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 170,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 9862,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9862
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes a single parameter whose own AliasPath starts with its own name and falls back to the raw wrapper value, whereas the repaired fault is the flat name overriding or supplying a value that a sibling parameter's overlapping path shares; the repair leaves the remark's no-sibling case unchanged.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes a single parameter whose own AliasPath starts with its own name and falls back to the raw wrapper value, whereas the repaired fault is the flat name overriding or supplying a value that a sibling parameter's overlapping path shares; the repair leaves the remark's no-sibling case unchanged."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes a single parameter whose own AliasPath starts with its own name and falls back to the raw wrapper value, whereas the repaired fault is the flat name overriding or supplying a value that a sibling parameter's overlapping path shares; the repair leaves the remark's no-sibling case unchanged."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.3,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/agents/function_schema.py, _build_function_schema (the new AliasChoices(alias, name) branch, used by the strict function_tool invocation)",
+   "situation": "A strict tool has a multi-segment AliasPath whose first key is the parameter name, for example `city: str = Field(\"London\", validation_alias=AliasPath(\"city\", \"name\"))`. The arguments carry that key but the nested path does not resolve, such as {\"city\": null}, {\"city\": {}} or {\"city\": {\"other\": 1}}.",
+   "before": "The path lookup failed and the parameter name was not accepted, so the field counted as absent. The function ran with its default, \"London\".",
+   "after": "The added `name` choice picks up the whole value under \"city\". A `str` parameter now fails validation with ModelBehaviorError, which reaches the model as a tool error by default. A permissive type such as Any or dict receives the raw null or wrapper object instead of the default."
+  }
+ },
+ "kind": "faulty"
+}

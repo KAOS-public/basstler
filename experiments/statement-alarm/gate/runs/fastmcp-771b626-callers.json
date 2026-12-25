@@ -1,0 +1,121 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 39973,
+  "duration_api_ms": 39846,
+  "total_cost_usd": 0.2821342,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 54344,
+   "cache_read_input_tokens": 82062,
+   "output_tokens": 5654,
+   "output_tokens_details": {
+    "thinking_tokens": 4140
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54344,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1565,
+     "cache_read_input_tokens": 54744,
+     "cache_creation_input_tokens": 4576,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4576
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union (with _convert_all_of / _merge_object_members)\",\"situation\":\"An anyOf has a sibling keyword outside _ANNOTATION_KEYWORDS and \\\"type\\\", such as \\\"example\\\", \\\"nullable\\\", an \\\"x-...\\\" extension or \\\"format\\\". For example {\\\"anyOf\\\":[{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"},{\\\"type\\\":\\\"null\\\"}], \\\"x-order\\\":1}, or an anyOf of $ref objects with \\\"example\\\" beside it.\",\"before\":\"The sibling keyword was ignored and the branches were converted directly, giving Optional[datetime] or the typed classes. Tool results were hydrated and validated against them.\",\"after\":\"Each branch is rewritten as {sibling keys, \\\"allOf\\\":[branch]}. The unknown key makes the merge raise _Unmergeable, so only the parent is converted. It has no type, so every branch, including null, becomes Any. `.data` now holds raw strings and dicts and nothing is validated.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _merge_object_members / _convert_all_of, reached from _convert_normalized for composed object roots\",\"situation\":\"An object schema has properties plus anyOf, oneOf or allOf, and a branch declares one of those properties again with a different schema. For example, the parent has `when: {type: string, format: date-time}` and the branch has `when: {type: string}`. Another case is a parent `kind: {type: string}` with a branch `kind: {const: \\\"a\\\"}`.\",\"before\":\"The root converted from its own properties (composition was ignored for a type: object root), so `when` hydrated to datetime and `kind` was validated as str.\",\"after\":\"The two declarations become {\\\"allOf\\\":[a,b]}. Two constraining scalar members cannot be merged as objects and the parent is empty, so the property becomes Any. `when` stays a raw string and the property's type is no longer checked.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema ($ref handling)\",\"situation\":\"A $ref to a scalar definition has constraint keywords beside it, such as {\\\"$ref\\\":\\\"#/$defs/Name\\\",\\\"maxLength\\\":3} or a sibling enum, const, pattern or minimum, and $schema is not draft-04, 06 or 07. No composition keyword is needed.\",\"before\":\"The sibling keywords were ignored. A value satisfying only the referenced definition was accepted and returned in `.data`.\",\"after\":\"A BeforeValidator enforces the siblings. A value that violates them fails validation, and the client's tool-result parsing logs the error and returns `data=None`. The same applies to elicitation schemas converted by json_schema_to_type, which now reject such input.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union (with _convert_all_of / _merge_object_members)",
+     "situation": "An anyOf has a sibling keyword outside _ANNOTATION_KEYWORDS and \"type\", such as \"example\", \"nullable\", an \"x-...\" extension or \"format\". For example {\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}], \"x-order\":1}, or an anyOf of $ref objects with \"example\" beside it.",
+     "before": "The sibling keyword was ignored and the branches were converted directly, giving Optional[datetime] or the typed classes. Tool results were hydrated and validated against them.",
+     "after": "Each branch is rewritten as {sibling keys, \"allOf\":[branch]}. The unknown key makes the merge raise _Unmergeable, so only the parent is converted. It has no type, so every branch, including null, becomes Any. `.data` now holds raw strings and dicts and nothing is validated."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _merge_object_members / _convert_all_of, reached from _convert_normalized for composed object roots",
+     "situation": "An object schema has properties plus anyOf, oneOf or allOf, and a branch declares one of those properties again with a different schema. For example, the parent has `when: {type: string, format: date-time}` and the branch has `when: {type: string}`. Another case is a parent `kind: {type: string}` with a branch `kind: {const: \"a\"}`.",
+     "before": "The root converted from its own properties (composition was ignored for a type: object root), so `when` hydrated to datetime and `kind` was validated as str.",
+     "after": "The two declarations become {\"allOf\":[a,b]}. Two constraining scalar members cannot be merged as objects and the parent is empty, so the property becomes Any. `when` stays a raw string and the property's type is no longer checked."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema ($ref handling)",
+     "situation": "A $ref to a scalar definition has constraint keywords beside it, such as {\"$ref\":\"#/$defs/Name\",\"maxLength\":3} or a sibling enum, const, pattern or minimum, and $schema is not draft-04, 06 or 07. No composition keyword is needed.",
+     "before": "The sibling keywords were ignored. A value satisfying only the referenced definition was accepted and returned in `.data`.",
+     "after": "A BeforeValidator enforces the siblings. A value that violates them fails validation, and the client's tool-result parsing logs the error and returns `data=None`. The same applies to elicitation schemas converted by json_schema_to_type, which now reject such input."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_schema_to_type|_object_schema_to_type|_convert_schema|_convert_normalized",
+    "output_mode": "content",
+    "glob": "*.py",
+    "path": "<folder>/fastmcp_slim"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py",
+    "offset": 440,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union (with _convert_all_of / _merge_object_members)",
+      "situation": "An anyOf has a sibling keyword outside _ANNOTATION_KEYWORDS and \"type\", such as \"example\", \"nullable\", an \"x-...\" extension or \"format\". For example {\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}], \"x-order\":1}, or an anyOf of $ref objects with \"example\" beside it.",
+      "before": "The sibling keyword was ignored and the branches were converted directly, giving Optional[datetime] or the typed classes. Tool results were hydrated and validated against them.",
+      "after": "Each branch is rewritten as {sibling keys, \"allOf\":[branch]}. The unknown key makes the merge raise _Unmergeable, so only the parent is converted. It has no type, so every branch, including null, becomes Any. `.data` now holds raw strings and dicts and nothing is validated."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _merge_object_members / _convert_all_of, reached from _convert_normalized for composed object roots",
+      "situation": "An object schema has properties plus anyOf, oneOf or allOf, and a branch declares one of those properties again with a different schema. For example, the parent has `when: {type: string, format: date-time}` and the branch has `when: {type: string}`. Another case is a parent `kind: {type: string}` with a branch `kind: {const: \"a\"}`.",
+      "before": "The root converted from its own properties (composition was ignored for a type: object root), so `when` hydrated to datetime and `kind` was validated as str.",
+      "after": "The two declarations become {\"allOf\":[a,b]}. Two constraining scalar members cannot be merged as objects and the parent is empty, so the property becomes Any. `when` stays a raw string and the property's type is no longer checked."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema ($ref handling)",
+      "situation": "A $ref to a scalar definition has constraint keywords beside it, such as {\"$ref\":\"#/$defs/Name\",\"maxLength\":3} or a sibling enum, const, pattern or minimum, and $schema is not draft-04, 06 or 07. No composition keyword is needed.",
+      "before": "The sibling keywords were ignored. A value satisfying only the referenced definition was accepted and returned in `.data`.",
+      "after": "A BeforeValidator enforces the siblings. A value that violates them fails validation, and the client's tool-result parsing logs the error and returns `data=None`. The same applies to elicitation schemas converted by json_schema_to_type, which now reject such input."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.6,
+ "case": "fastmcp-771b626",
+ "arm": "callers"
+}

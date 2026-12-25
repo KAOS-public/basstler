@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2856,
+  "duration_api_ms": 2792,
+  "total_cost_usd": 0.0980352,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11629,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 227,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11629,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 227,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 11629,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11629
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns links whose target stays inside the root and the resulting change in the duplicate-name key across roots, not linked skill folders outside the root being skipped; the repair still resolves the entry and leaves this behaviour in place.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes first-wins shadowing between roots changing for an in-root link to a sibling, explicitly a link that is still allowed, rather than skill folders linked from elsewhere no longer being discovered.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns links whose target stays inside the root and the resulting change in the duplicate-name key across roots, not linked skill folders outside the root being skipped; the repair still resolves the entry and leaves this behaviour in place."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes first-wins shadowing between roots changing for an in-root link to a sibling, explicitly a link that is still allowed, rather than skill folders linked from elsewhere no longer being discovered."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns links whose target stays inside the root and the resulting change in the duplicate-name key across roots, not linked skill folders outside the root being skipped; the repair still resolves the entry and leaves this behaviour in place."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes first-wins shadowing between roots changing for an in-root link to a sibling, explicitly a link that is still allowed, rather than skill folders linked from elsewhere no longer being discovered."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.6,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills",
+   "situation": "A root holds a directory link to a folder with a different name inside the same root (e.g. root1/foo -> root1/_store/foo-v2), and a later root also has a skill called foo or foo-v2.",
+   "before": "The first-wins key `skill_name` was the link's name (foo), although the skill was exposed under the target's name (foo-v2). A later root's foo was skipped as a duplicate, and a later root's foo-v2 was loaded.",
+   "after": "`skill_dir` is replaced by the resolved path from `safe_join`, so the key is now the target's name (foo-v2). A later root's foo is now loaded and appears as an extra skill, while a later root's foo-v2 is skipped. The set of exposed skills changes without this being announced."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills",
+   "situation": "Multiple roots, where root1 has a link `foo` pointing to a sibling `foo-v2` inside root1 (both inside the root, so still allowed), and root2 has its own skill folder `foo`.",
+   "before": "The first-wins check recorded the entry name, so `foo` from root1 counted as seen (although it was served as `foo-v2`), and root2's `foo` was skipped.",
+   "after": "`skill_dir` is replaced by the resolved target before `skill_name = skill_dir.name`, so only `foo-v2` is recorded. root2's `foo`, previously shadowed by the higher-priority root, is now loaded and exposed as `skill://foo/...`."
+  }
+ },
+ "kind": "faulty"
+}

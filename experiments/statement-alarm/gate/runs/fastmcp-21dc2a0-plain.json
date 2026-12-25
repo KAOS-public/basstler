@@ -1,0 +1,194 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 77835,
+  "duration_api_ms": 77652,
+  "total_cost_usd": 0.3960849,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 66818,
+   "cache_read_input_tokens": 126069,
+   "output_tokens": 11619,
+   "output_tokens_details": {
+    "thinking_tokens": 8753
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 66818,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3519,
+     "cache_read_input_tokens": 55523,
+     "cache_creation_input_tokens": 16271,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16271
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check) and _listed_name\",\"situation\":\"A custom Transform replaces a tool's `meta` wholesale, for example `tool.model_copy(update={\\\"meta\\\": {...}})` in list_tools/get_tool, with or without a rename. A FastMCPApp UI then calls the backend tool by its hashed name. (The built-in ToolTransform keeps the identity; a hand-written one need not.)\",\"before\":\"The hashed lookup skipped transforms, found the tool by the identity in its original meta, and ran it.\",\"after\":\"The transformed tool no longer carries `tool_hash`. `_listed_name` ignores it, so a rename is not discovered, and the final identity check returns None. The call fails with `Unknown tool`, although calling it by its listed name still works.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py: _listed_name, used by Provider.get_tool_by_hash\",\"situation\":\"A Provider or FastMCP subclass renames tools by overriding the public list_tools()/get_tool() (e.g. adding a prefix) instead of registering a Transform, and an app backend tool is called by hash.\",\"before\":\"The hashed lookup went to the tool by identity, without depending on the public name, and the call ran.\",\"after\":\"The listed name is derived only from `self.transforms`, so the inner name is passed to the overriding get_tool(), which does not recognise it. The result is `Unknown tool`, even though a call by the listed name works.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check) and _listed_name",
+     "situation": "A custom Transform replaces a tool's `meta` wholesale, for example `tool.model_copy(update={\"meta\": {...}})` in list_tools/get_tool, with or without a rename. A FastMCPApp UI then calls the backend tool by its hashed name. (The built-in ToolTransform keeps the identity; a hand-written one need not.)",
+     "before": "The hashed lookup skipped transforms, found the tool by the identity in its original meta, and ran it.",
+     "after": "The transformed tool no longer carries `tool_hash`. `_listed_name` ignores it, so a rename is not discovered, and the final identity check returns None. The call fails with `Unknown tool`, although calling it by its listed name still works."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name, used by Provider.get_tool_by_hash",
+     "situation": "A Provider or FastMCP subclass renames tools by overriding the public list_tools()/get_tool() (e.g. adding a prefix) instead of registering a Transform, and an app backend tool is called by hash.",
+     "before": "The hashed lookup went to the tool by identity, without depending on the public name, and the call ran.",
+     "after": "The listed name is derived only from `self.transforms`, so the inner name is passed to the overriding get_tool(), which does not recognise it. The result is `Unknown tool`, even though a call by the listed name works."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 150,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 80,
+    "limit": 450
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|def get_tool\\b|def _get_tool\\b|def get_tool\\(",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 690,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 880,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py",
+    "offset": 200,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/apps/app.py",
+    "offset": 380,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/tool_transform.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/version_filter.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def list_tools|def transform_tools|class \\w+\\(.*(Transform|CatalogTransform)\\)",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "meta|tool_hash|TOOL_HASH",
+    "path": "<folder>/fastmcp_slim/fastmcp/tools/tool_transform.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/catalog.py",
+    "offset": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/search/base.py",
+    "offset": 290,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|hashed_backend_name|model_copy\\(update=\\{\"meta\"|\"meta\"\\]",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check) and _listed_name",
+      "situation": "A custom Transform replaces a tool's `meta` wholesale, for example `tool.model_copy(update={\"meta\": {...}})` in list_tools/get_tool, with or without a rename. A FastMCPApp UI then calls the backend tool by its hashed name. (The built-in ToolTransform keeps the identity; a hand-written one need not.)",
+      "before": "The hashed lookup skipped transforms, found the tool by the identity in its original meta, and ran it.",
+      "after": "The transformed tool no longer carries `tool_hash`. `_listed_name` ignores it, so a rename is not discovered, and the final identity check returns None. The call fails with `Unknown tool`, although calling it by its listed name still works."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name, used by Provider.get_tool_by_hash",
+      "situation": "A Provider or FastMCP subclass renames tools by overriding the public list_tools()/get_tool() (e.g. adding a prefix) instead of registering a Transform, and an app backend tool is called by hash.",
+      "before": "The hashed lookup went to the tool by identity, without depending on the public name, and the call ran.",
+      "after": "The listed name is derived only from `self.transforms`, so the inner name is passed to the overriding get_tool(), which does not recognise it. The result is `Unknown tool`, even though a call by the listed name works."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 78.4,
+ "case": "fastmcp-21dc2a0",
+ "arm": "plain"
+}

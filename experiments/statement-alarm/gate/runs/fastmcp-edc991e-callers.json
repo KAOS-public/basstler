@@ -1,0 +1,144 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 31118,
+  "duration_api_ms": 31017,
+  "total_cost_usd": 0.1567177,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 27306,
+   "cache_read_input_tokens": 35117,
+   "output_tokens": 4397,
+   "output_tokens_details": {
+    "thinking_tokens": 2637
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27306,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3054,
+     "cache_read_input_tokens": 17750,
+     "cache_creation_input_tokens": 14532,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14532
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (_keep_hidden), reaching FastMCP.get_tasks and then _validate_task_extension_registered in fastmcp_slim/fastmcp/server/mixins/lifespan.py\",\"situation\":\"A server has a `task=True` (optional-mode) tool, uses BM25SearchTransform, RegexSearchTransform or CodeMode at server, provider or mounted-child level, and has no TasksExtension registered (for example, `fastmcp[tasks]` is not installed).\",\"before\":\"The catalog transform removed the tool from get_tasks(), so the startup check found no task components. The server started, and the hidden tool could be called synchronously, directly or through the search or execute proxy.\",\"after\":\"The hidden tool is now returned by get_tasks(), so the startup check raises RuntimeError (\\\"Task-enabled tools (...) require the tasks extension\\\") and the server no longer starts. The commit announces registering these tools with Docket, not that such deployments now fail at startup.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (_keep_hidden), reaching FastMCP.get_tasks and then _validate_task_extension_registered in fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+     "situation": "A server has a `task=True` (optional-mode) tool, uses BM25SearchTransform, RegexSearchTransform or CodeMode at server, provider or mounted-child level, and has no TasksExtension registered (for example, `fastmcp[tasks]` is not installed).",
+     "before": "The catalog transform removed the tool from get_tasks(), so the startup check found no task components. The server started, and the hidden tool could be called synchronously, directly or through the search or execute proxy.",
+     "after": "The hidden tool is now returned by get_tasks(), so the startup check raises RuntimeError (\"Task-enabled tools (...) require the tasks extension\") and the server no longer starts. The commit announces registering these tools with Docket, not that such deployments now fail at startup."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tasks|_apply_task_transforms",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class \\w+\\((CatalogTransform|BaseSearchTransform|Transform|Visibility|ToolTransform|Namespace|CodeMode)\\b|CatalogTransform\\)",
+    "output_mode": "content",
+    "path": "fastmcp_slim"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/catalog.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+    "offset": 90,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_tasks/fastmcp_tasks/lifespan.py",
+    "offset": 30,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_tasks/fastmcp_tasks/creation.py",
+    "offset": 60,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 480,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 1115,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (list_tools|list_resources|list_resource_templates|list_prompts|transform_tools)\\b",
+    "output_mode": "content",
+    "path": "fastmcp_slim/fastmcp",
+    "glob": "**/{transforms,experimental}/**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (_keep_hidden), reaching FastMCP.get_tasks and then _validate_task_extension_registered in fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+      "situation": "A server has a `task=True` (optional-mode) tool, uses BM25SearchTransform, RegexSearchTransform or CodeMode at server, provider or mounted-child level, and has no TasksExtension registered (for example, `fastmcp[tasks]` is not installed).",
+      "before": "The catalog transform removed the tool from get_tasks(), so the startup check found no task components. The server started, and the hidden tool could be called synchronously, directly or through the search or execute proxy.",
+      "after": "The hidden tool is now returned by get_tasks(), so the startup check raises RuntimeError (\"Task-enabled tools (...) require the tasks extension\") and the server no longer starts. The commit announces registering these tools with Docket, not that such deployments now fail at startup."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.7,
+ "case": "fastmcp-edc991e",
+ "arm": "callers"
+}

@@ -1,0 +1,119 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 33826,
+  "duration_api_ms": 33691,
+  "total_cost_usd": 0.1502252,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 25647,
+   "cache_read_input_tokens": 26652,
+   "output_tokens": 4496,
+   "output_tokens_details": {
+    "thinking_tokens": 3334
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25647,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3914,
+     "cache_read_input_tokens": 12583,
+     "cache_creation_input_tokens": 18040,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18040
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"pypdf/_reader.py, _read_standard_xref_table__handle_size (reached from PdfReader() via _read_xref)\",\"situation\":\"A truncated or broken file whose xref subsection header declares more entries than file_size // 20, such as the issue2886 file (declares 200597, limit 25000). This applies with strict=False too.\",\"before\":\"The entry loop ran off the end of the data and raised PdfReadError(\\\"Unexpected empty line in Xref table.\\\") or a similar PdfReadError. Callers could handle it with `except PdfReadError`.\",\"after\":\"LimitReachedError is raised before any entry is read. It derives from PyPdfError, not PdfReadError, so `except PdfReadError` handlers for corrupt files no longer catch it. The updated issue2886 test mocks get_stream_size to keep the old error, which hides this change.\"},{\"where\":\"pypdf/_reader.py, _read_standard_xref_table__handle_size\",\"situation\":\"A small file made up almost entirely of xref entries with 19 bytes each (single-character EOL, which _read_standard_xref_table explicitly tolerates), for example hundreds of free entries and very little object data. The declared count is accurate, but the rest of the file is smaller than about one byte per entry, so the count exceeds file_size // 20.\",\"before\":\"The table was parsed and the document opened.\",\"after\":\"PdfReader raises LimitReachedError (\\\"Declared size ... exceeds allowed limit\\\"), even in non-strict mode. The limit assumes every entry takes 20 bytes. This is a narrow edge case.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size (reached from PdfReader() via _read_xref)",
+     "situation": "A truncated or broken file whose xref subsection header declares more entries than file_size // 20, such as the issue2886 file (declares 200597, limit 25000). This applies with strict=False too.",
+     "before": "The entry loop ran off the end of the data and raised PdfReadError(\"Unexpected empty line in Xref table.\") or a similar PdfReadError. Callers could handle it with `except PdfReadError`.",
+     "after": "LimitReachedError is raised before any entry is read. It derives from PyPdfError, not PdfReadError, so `except PdfReadError` handlers for corrupt files no longer catch it. The updated issue2886 test mocks get_stream_size to keep the old error, which hides this change."
+    },
+    {
+     "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size",
+     "situation": "A small file made up almost entirely of xref entries with 19 bytes each (single-character EOL, which _read_standard_xref_table explicitly tolerates), for example hundreds of free entries and very little object data. The declared count is accurate, but the rest of the file is smaller than about one byte per entry, so the count exceeds file_size // 20.",
+     "before": "The table was parsed and the document opened.",
+     "after": "PdfReader raises LimitReachedError (\"Declared size ... exceeds allowed limit\"), even in non-strict mode. The limit assumes every entry takes 20 bytes. This is a narrow edge case."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_read_standard_xref_table|_read_xref\\b|_read_xref\\(|LimitReachedError|_rebuild_xref_table|get_stream_size|_read_pdf15|def read\\(|_read_xref_tables",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_reader.py",
+    "offset": 750,
+    "limit": 850
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "StreamType\\b.*=|StrByteType|def read_object|class NumberObject",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mmap|def seek|_LENGTH_LIMIT|getbuffer",
+    "path": ".",
+    "output_mode": "content",
+    "glob": "*.{py,md}"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size (reached from PdfReader() via _read_xref)",
+      "situation": "A truncated or broken file whose xref subsection header declares more entries than file_size // 20, such as the issue2886 file (declares 200597, limit 25000). This applies with strict=False too.",
+      "before": "The entry loop ran off the end of the data and raised PdfReadError(\"Unexpected empty line in Xref table.\") or a similar PdfReadError. Callers could handle it with `except PdfReadError`.",
+      "after": "LimitReachedError is raised before any entry is read. It derives from PyPdfError, not PdfReadError, so `except PdfReadError` handlers for corrupt files no longer catch it. The updated issue2886 test mocks get_stream_size to keep the old error, which hides this change."
+     },
+     {
+      "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size",
+      "situation": "A small file made up almost entirely of xref entries with 19 bytes each (single-character EOL, which _read_standard_xref_table explicitly tolerates), for example hundreds of free entries and very little object data. The declared count is accurate, but the rest of the file is smaller than about one byte per entry, so the count exceeds file_size // 20.",
+      "before": "The table was parsed and the document opened.",
+      "after": "PdfReader raises LimitReachedError (\"Declared size ... exceeds allowed limit\"), even in non-strict mode. The limit assumes every entry takes 20 bytes. This is a narrow edge case."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.6,
+ "case": "pypdf-a3061e3",
+ "arm": "callers"
+}

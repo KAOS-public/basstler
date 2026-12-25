@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 31751,
+  "duration_api_ms": 31587,
+  "total_cost_usd": 0.2515623,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 49611,
+   "cache_read_input_tokens": 72563,
+   "output_tokens": 4585,
+   "output_tokens_details": {
+    "thinking_tokens": 2960
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 49611,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3794,
+     "cache_read_input_tokens": 49346,
+     "cache_creation_input_tokens": 5241,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5241
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"json_schema_type.py: _object_schema_to_type \u2192 _create_pydantic_model / safe_create_model (used by client/mixins/tools.py for result.data and by client/elicitation.py)\",\"situation\":\"An object schema has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a plain identifier or is reserved, such as `content-type` or `_id`.\",\"before\":\"A dataclass was built with sanitized attribute names, so `data.content_type` and `data._id` worked. `dataclasses.asdict(data)` and `is_dataclass(data)` also worked.\",\"after\":\"A Pydantic model is built that keeps the raw name `content-type` and renames `_id` to `field_id`, so `data.content_type` and `data._id` raise AttributeError. `dataclasses.asdict(data)` raises TypeError. The commit announces only that extra fields are kept and typed, not that the result type and attribute names change.\"},{\"where\":\"json_schema_type.py: _root_class_name, and the `\\\"$ref\\\": \\\"#\\\"` handling in _convert_schema, _build_dataclass and _build_pydantic_model\",\"situation\":\"The root schema has `properties` and a `title` but no `\\\"type\\\"`, and a nested object property (e.g. titled `Child`) refers back with `\\\"$ref\\\": \\\"#\\\"`, directly or inside anyOf.\",\"before\":\"`root_class_name` was the sanitized title, so the reference inside `Child` resolved to the root class.\",\"after\":\"`_root_class_name` returns None because `type` is not \\\"object\\\", so the reference falls back to the enclosing or current class, `Child`. It now validates against the wrong schema: valid root-shaped data can be rejected or lose fields, with no error at conversion time.\"},{\"where\":\"json_schema_type.py: _build_pydantic_model (replaces _build_dataclass and its _apply_defaults / _merge_defaults for typed additionalProperties)\",\"situation\":\"Such an object has a nested object property with its own object `default` (e.g. `{\\\"b\\\": 2}`), and the input supplies that object only partially (e.g. `{\\\"a\\\": 1}`).\",\"before\":\"The dataclass's before-validator merged the property default into the supplied dict, so the nested `b` was 2.\",\"after\":\"The Pydantic model has no default merging, so the nested `b` is None (or validation fails if `b` is required).\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "json_schema_type.py: _object_schema_to_type \u2192 _create_pydantic_model / safe_create_model (used by client/mixins/tools.py for result.data and by client/elicitation.py)",
+     "situation": "An object schema has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a plain identifier or is reserved, such as `content-type` or `_id`.",
+     "before": "A dataclass was built with sanitized attribute names, so `data.content_type` and `data._id` worked. `dataclasses.asdict(data)` and `is_dataclass(data)` also worked.",
+     "after": "A Pydantic model is built that keeps the raw name `content-type` and renames `_id` to `field_id`, so `data.content_type` and `data._id` raise AttributeError. `dataclasses.asdict(data)` raises TypeError. The commit announces only that extra fields are kept and typed, not that the result type and attribute names change."
+    },
+    {
+     "where": "json_schema_type.py: _root_class_name, and the `\"$ref\": \"#\"` handling in _convert_schema, _build_dataclass and _build_pydantic_model",
+     "situation": "The root schema has `properties` and a `title` but no `\"type\"`, and a nested object property (e.g. titled `Child`) refers back with `\"$ref\": \"#\"`, directly or inside anyOf.",
+     "before": "`root_class_name` was the sanitized title, so the reference inside `Child` resolved to the root class.",
+     "after": "`_root_class_name` returns None because `type` is not \"object\", so the reference falls back to the enclosing or current class, `Child`. It now validates against the wrong schema: valid root-shaped data can be rejected or lose fields, with no error at conversion time."
+    },
+    {
+     "where": "json_schema_type.py: _build_pydantic_model (replaces _build_dataclass and its _apply_defaults / _merge_defaults for typed additionalProperties)",
+     "situation": "Such an object has a nested object property with its own object `default` (e.g. `{\"b\": 2}`), and the input supplies that object only partially (e.g. `{\"a\": 1}`).",
+     "before": "The dataclass's before-validator merged the property default into the supplied dict, so the nested `b` was 2.",
+     "after": "The Pydantic model has no default merging, so the nested `b` is None (or validation fails if `b` is required)."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|safe_create_model|_create_pydantic_model",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py",
+    "offset": 420,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/elicitation.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "is_dataclass|asdict|additionalProperties",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "json_schema_type.py: _object_schema_to_type \u2192 _create_pydantic_model / safe_create_model (used by client/mixins/tools.py for result.data and by client/elicitation.py)",
+      "situation": "An object schema has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a plain identifier or is reserved, such as `content-type` or `_id`.",
+      "before": "A dataclass was built with sanitized attribute names, so `data.content_type` and `data._id` worked. `dataclasses.asdict(data)` and `is_dataclass(data)` also worked.",
+      "after": "A Pydantic model is built that keeps the raw name `content-type` and renames `_id` to `field_id`, so `data.content_type` and `data._id` raise AttributeError. `dataclasses.asdict(data)` raises TypeError. The commit announces only that extra fields are kept and typed, not that the result type and attribute names change."
+     },
+     {
+      "where": "json_schema_type.py: _root_class_name, and the `\"$ref\": \"#\"` handling in _convert_schema, _build_dataclass and _build_pydantic_model",
+      "situation": "The root schema has `properties` and a `title` but no `\"type\"`, and a nested object property (e.g. titled `Child`) refers back with `\"$ref\": \"#\"`, directly or inside anyOf.",
+      "before": "`root_class_name` was the sanitized title, so the reference inside `Child` resolved to the root class.",
+      "after": "`_root_class_name` returns None because `type` is not \"object\", so the reference falls back to the enclosing or current class, `Child`. It now validates against the wrong schema: valid root-shaped data can be rejected or lose fields, with no error at conversion time."
+     },
+     {
+      "where": "json_schema_type.py: _build_pydantic_model (replaces _build_dataclass and its _apply_defaults / _merge_defaults for typed additionalProperties)",
+      "situation": "Such an object has a nested object property with its own object `default` (e.g. `{\"b\": 2}`), and the input supplies that object only partially (e.g. `{\"a\": 1}`).",
+      "before": "The dataclass's before-validator merged the property default into the supplied dict, so the nested `b` was 2.",
+      "after": "The Pydantic model has no default merging, so the nested `b` is None (or validation fails if `b` is required)."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 32.4,
+ "case": "fastmcp-9f5d434",
+ "arm": "callers"
+}

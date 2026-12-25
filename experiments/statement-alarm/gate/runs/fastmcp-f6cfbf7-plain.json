@@ -1,0 +1,149 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 20680,
+  "duration_api_ms": 20578,
+  "total_cost_usd": 0.07614699999999999,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 11110,
+   "cache_read_input_tokens": 26850,
+   "output_tokens": 2901,
+   "output_tokens_details": {
+    "thinking_tokens": 1472
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11110,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1148,
+     "cache_read_input_tokens": 12399,
+     "cache_creation_input_tokens": 3687,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3687
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring\",\"situation\":\"A tool or prompt docstring with no Args section, whose ordinary prose has a label line followed by an indented block, for example a blank line, then \\\"Supported modes:\\\" and an indented list, then more text. The Google parser treats any such \\\"Label:\\\" block as an admonition section. This rests on griffe's behaviour from memory; its source was not available to check.\",\"before\":\"No parameters were found, so the whole docstring became the description.\",\"after\":\"The admonition counts as a structured section, so only the text before the label is returned. The list, any notes such as \\\"Note:\\\" or \\\"Warning:\\\", and all later prose disappear from the description sent to clients, although they are not Returns or Raises sections.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring\",\"situation\":\"A Sphinx-style (\\\":param x:\\\") or NumPy-style (\\\"Parameters\\\" with dashes) docstring that also contains a block Google recognizes, for example \\\"Note:\\\" or \\\"Example:\\\" followed by indented lines.\",\"before\":\"Google found no parameters, so the loop went on to the NumPy and Sphinx parsers, which extracted the parameter descriptions into the input schema or prompt arguments.\",\"after\":\"Google's admonition or examples section sets found_structured_section, so the loop returns at the first parser with empty parameters. All per-parameter descriptions are silently lost, and the description is cut at the Google-style block.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring (used by tools/function_parsing.py and prompts/function_prompt.py)\",\"situation\":\"A tool or prompt whose docstring is only a section with no summary line above it, such as \\\"\\\"\\\"Returns:\\\\n    The current server time.\\\"\\\"\\\".\",\"before\":\"The full docstring was the description.\",\"after\":\"There is no text section, so the description is None and the tool or prompt is published with no description at all.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+     "situation": "A tool or prompt docstring with no Args section, whose ordinary prose has a label line followed by an indented block, for example a blank line, then \"Supported modes:\" and an indented list, then more text. The Google parser treats any such \"Label:\" block as an admonition section. This rests on griffe's behaviour from memory; its source was not available to check.",
+     "before": "No parameters were found, so the whole docstring became the description.",
+     "after": "The admonition counts as a structured section, so only the text before the label is returned. The list, any notes such as \"Note:\" or \"Warning:\", and all later prose disappear from the description sent to clients, although they are not Returns or Raises sections."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+     "situation": "A Sphinx-style (\":param x:\") or NumPy-style (\"Parameters\" with dashes) docstring that also contains a block Google recognizes, for example \"Note:\" or \"Example:\" followed by indented lines.",
+     "before": "Google found no parameters, so the loop went on to the NumPy and Sphinx parsers, which extracted the parameter descriptions into the input schema or prompt arguments.",
+     "after": "Google's admonition or examples section sets found_structured_section, so the loop returns at the first parser with empty parameters. All per-parameter descriptions are silently lost, and the description is cut at the Google-style block."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring (used by tools/function_parsing.py and prompts/function_prompt.py)",
+     "situation": "A tool or prompt whose docstring is only a section with no summary line above it, such as \"\"\"Returns:\\n    The current server time.\"\"\".",
+     "before": "The full docstring was the description.",
+     "after": "There is no text section, so the description is None and the tool or prompt is published with no description at all."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_012XEeRNL8YLs8SDj1bUHhMZ",
+    "tool_input": {
+     "pattern": "**/griffe*/**/docstrings/{google,numpy,sphinx}.py",
+     "path": "/"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/docstring_parsing.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "parse_docstring|_PARSERS",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/griffe*/**/docstrings/{google,numpy,sphinx}.py",
+    "path": "/"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/griffe*/**/*google*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/tools/function_parsing.py",
+    "offset": 290,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/prompts/function_prompt.py",
+    "offset": 145,
+    "limit": 45
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+      "situation": "A tool or prompt docstring with no Args section, whose ordinary prose has a label line followed by an indented block, for example a blank line, then \"Supported modes:\" and an indented list, then more text. The Google parser treats any such \"Label:\" block as an admonition section. This rests on griffe's behaviour from memory; its source was not available to check.",
+      "before": "No parameters were found, so the whole docstring became the description.",
+      "after": "The admonition counts as a structured section, so only the text before the label is returned. The list, any notes such as \"Note:\" or \"Warning:\", and all later prose disappear from the description sent to clients, although they are not Returns or Raises sections."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring",
+      "situation": "A Sphinx-style (\":param x:\") or NumPy-style (\"Parameters\" with dashes) docstring that also contains a block Google recognizes, for example \"Note:\" or \"Example:\" followed by indented lines.",
+      "before": "Google found no parameters, so the loop went on to the NumPy and Sphinx parsers, which extracted the parameter descriptions into the input schema or prompt arguments.",
+      "after": "Google's admonition or examples section sets found_structured_section, so the loop returns at the first parser with empty parameters. All per-parameter descriptions are silently lost, and the description is cut at the Google-style block."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/docstring_parsing.py, parse_docstring (used by tools/function_parsing.py and prompts/function_prompt.py)",
+      "situation": "A tool or prompt whose docstring is only a section with no summary line above it, such as \"\"\"Returns:\\n    The current server time.\"\"\".",
+      "before": "The full docstring was the description.",
+      "after": "There is no text section, so the description is None and the tool or prompt is published with no description at all."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.3,
+ "case": "fastmcp-f6cfbf7",
+ "arm": "plain"
+}

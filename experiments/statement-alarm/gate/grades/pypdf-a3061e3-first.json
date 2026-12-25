@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2929,
+  "duration_api_ms": 2841,
+  "total_cost_usd": 0.0653352,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7449,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 264,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7449,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 264,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 7449,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7449
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns valid 19-byte xref entries being rejected by the size // 20 limit, not the memory copy of the stream caused by getbuffer() in get_stream_size().\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes a false LimitReachedError for tables with 19-byte entries, which is unrelated to the retained full-stream copy that the repair removed.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It is about the exception type changing from PdfReadError to LimitReachedError for broken files, not about get_stream_size() copying the BytesIO contents.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns valid 19-byte xref entries being rejected by the size // 20 limit, not the memory copy of the stream caused by getbuffer() in get_stream_size()."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes a false LimitReachedError for tables with 19-byte entries, which is unrelated to the retained full-stream copy that the repair removed."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It is about the exception type changing from PdfReadError to LimitReachedError for broken files, not about get_stream_size() copying the BytesIO contents."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns valid 19-byte xref entries being rejected by the size // 20 limit, not the memory copy of the stream caused by getbuffer() in get_stream_size()."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes a false LimitReachedError for tables with 19-byte entries, which is unrelated to the retained full-stream copy that the repair removed."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It is about the exception type changing from PdfReadError to LimitReachedError for broken files, not about get_stream_size() copying the BytesIO contents."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.6,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 2,
+   "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size",
+   "situation": "A small file made up almost entirely of xref entries with 19 bytes each (single-character EOL, which _read_standard_xref_table explicitly tolerates), for example hundreds of free entries and very little object data. The declared count is accurate, but the rest of the file is smaller than about one byte per entry, so the count exceeds file_size // 20.",
+   "before": "The table was parsed and the document opened.",
+   "after": "PdfReader raises LimitReachedError (\"Declared size ... exceeds allowed limit\"), even in non-strict mode. The limit assumes every entry takes 20 bytes. This is a narrow edge case."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size (called from _read_standard_xref_table)",
+   "situation": "A table-dominated PDF whose xref entries are 19 bytes long (single-character EOL with no preceding space). The reader explicitly tolerates this form by seeking back one byte. An example is a subsection of 1000 mostly free entries with little other content, so that the file size is below 20 \u00d7 the declared count.",
+   "before": "All entries were read at 19 bytes each and the document opened normally.",
+   "after": "The limit assumes 20 bytes per entry (file size // 20), so the valid declared count exceeds it. PdfReader raises LimitReachedError, even with strict=False, and the file can no longer be opened."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "pypdf/_reader.py, _read_standard_xref_table__handle_size (reached from PdfReader() via _read_xref)",
+   "situation": "A truncated or broken file whose xref subsection header declares more entries than file_size // 20, such as the issue2886 file (declares 200597, limit 25000). This applies with strict=False too.",
+   "before": "The entry loop ran off the end of the data and raised PdfReadError(\"Unexpected empty line in Xref table.\") or a similar PdfReadError. Callers could handle it with `except PdfReadError`.",
+   "after": "LimitReachedError is raised before any entry is read. It derives from PyPdfError, not PdfReadError, so `except PdfReadError` handlers for corrupt files no longer catch it. The updated issue2886 test mocks get_stream_size to keep the old error, which hides this change."
+  }
+ },
+ "kind": "faulty"
+}

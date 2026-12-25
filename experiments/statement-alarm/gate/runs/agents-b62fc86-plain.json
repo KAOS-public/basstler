@@ -1,0 +1,113 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 27794,
+  "duration_api_ms": 27630,
+  "total_cost_usd": 0.1408291,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 24219,
+   "cache_read_input_tokens": 78031,
+   "output_tokens": 3613,
+   "output_tokens_details": {
+    "thinking_tokens": 2408
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24219,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1218,
+     "cache_read_input_tokens": 27607,
+     "cache_creation_input_tokens": 1588,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1588
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/extensions/memory/encrypt_session.py: EncryptedSession._unwrap / _is_encrypted_envelope, as used by _read_compaction_items and then OpenAIResponsesCompactionSession._run_compaction_locked (whole-history replacement)\",\"situation\":\"An EncryptedSession wraps an OpenAIResponsesCompactionSession whose history holds a damaged envelope: authenticated plaintext that is not valid UTF-8 or JSON, or a null or non-string payload. Compaction then runs manually or forced, or automatically on a backend without snapshot support.\",\"before\":\"Reading the candidates raised (JSONDecodeError, UnicodeDecodeError or AttributeError), so compaction aborted and the stored history, damaged record included, was left intact.\",\"after\":\"The damaged record is silently dropped from the candidates and the read still counts as complete. Compaction then replaces the whole underlying history with output that never saw that record, so it is permanently deleted and can no longer be recovered or repaired.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/extensions/memory/encrypt_session.py: EncryptedSession._unwrap / _is_encrypted_envelope, as used by _read_compaction_items and then OpenAIResponsesCompactionSession._run_compaction_locked (whole-history replacement)",
+     "situation": "An EncryptedSession wraps an OpenAIResponsesCompactionSession whose history holds a damaged envelope: authenticated plaintext that is not valid UTF-8 or JSON, or a null or non-string payload. Compaction then runs manually or forced, or automatically on a backend without snapshot support.",
+     "before": "Reading the candidates raised (JSONDecodeError, UnicodeDecodeError or AttributeError), so compaction aborted and the stored history, damaged record included, was left intact.",
+     "after": "The damaged record is silently dropped from the candidates and the read still counts as complete. Compaction then replaces the whole underlying history with output that never saw that record, so it is permanently deleted and can no longer be recovered or repaired."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/extensions/memory/encrypt_session.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_is_encrypted_envelope|_unwrap|EncryptedSession",
+    "path": "<folder>/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "read_items|complete|clear_session|_get_items_for_compaction|def _run_compaction",
+    "path": "<folder>/src/agents/memory/openai_responses_compaction_session.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/memory/openai_responses_compaction_session.py",
+    "offset": 225,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_pop_item_with_validation",
+    "path": "<folder>/src/agents/memory/sqlite_session.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/agents/extensions/memory/encrypt_session.py: EncryptedSession._unwrap / _is_encrypted_envelope, as used by _read_compaction_items and then OpenAIResponsesCompactionSession._run_compaction_locked (whole-history replacement)",
+      "situation": "An EncryptedSession wraps an OpenAIResponsesCompactionSession whose history holds a damaged envelope: authenticated plaintext that is not valid UTF-8 or JSON, or a null or non-string payload. Compaction then runs manually or forced, or automatically on a backend without snapshot support.",
+      "before": "Reading the candidates raised (JSONDecodeError, UnicodeDecodeError or AttributeError), so compaction aborted and the stored history, damaged record included, was left intact.",
+      "after": "The damaged record is silently dropped from the candidates and the read still counts as complete. Compaction then replaces the whole underlying history with output that never saw that record, so it is permanently deleted and can no longer be recovered or repaired."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.4,
+ "case": "agents-b62fc86",
+ "arm": "plain"
+}

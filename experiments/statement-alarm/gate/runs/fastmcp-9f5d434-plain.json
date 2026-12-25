@@ -1,0 +1,112 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 29676,
+  "duration_api_ms": 29591,
+  "total_cost_usd": 0.2237756,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 45048,
+   "cache_read_input_tokens": 23156,
+   "output_tokens": 4126,
+   "output_tokens_details": {
+    "thinking_tokens": 2921
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 45048,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3834,
+     "cache_read_input_tokens": 18180,
+     "cache_creation_input_tokens": 31844,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 31844
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _root_class_name, used by _convert_schema and _build_dataclass for \\\"$ref\\\": \\\"#\\\"\",\"situation\":\"The root has `properties` but no `type`, and a nested object refers back to it. Example: {\\\"title\\\":\\\"Node\\\",\\\"properties\\\":{\\\"child\\\":{\\\"type\\\":\\\"object\\\",\\\"title\\\":\\\"Child\\\",\\\"properties\\\":{\\\"back\\\":{\\\"$ref\\\":\\\"#\\\"}}}}}. This applies to direct refs and refs inside anyOf or items.\",\"before\":\"root_class_name came from the title (\\\"Node\\\"), so `child.back` was validated and hydrated as the root Node class.\",\"after\":\"_root_class_name returns None because `type` is not \\\"object\\\", although this root still becomes a class. \\\"#\\\" then falls back to the enclosing or current class name, so `child.back` binds to Child. Root-shaped data is validated against the wrong class, so it is rejected or loses fields.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (now routes to _create_pydantic_model)\",\"situation\":\"An object has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a clean identifier, such as \\\"user-id\\\" or \\\"class\\\". This affects `result.data` in the client and elicitation response types.\",\"before\":\"A dataclass was generated with sanitized attribute names (`data.user_id`, `data.class_`), and `dataclasses.asdict(data)` and `is_dataclass(data)` worked.\",\"after\":\"A Pydantic model is generated that keeps the raw property names. `data.user_id` raises AttributeError (the value is reachable only through `getattr(data, \\\"user-id\\\")`), and `dataclasses.asdict(data)` raises TypeError.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _build_pydantic_model (used instead of _build_dataclass for schema-valued additionalProperties)\",\"situation\":\"A nested object property has an object-level `default` such as {\\\"a\\\": 1}, the object has typed additional properties on its parent, and the input supplies that property only partially, such as {\\\"b\\\": 2}.\",\"before\":\"The dataclass's `_apply_defaults` validator (_merge_defaults) merged the object default into the supplied value, so `a` was 1.\",\"after\":\"The Pydantic model has no such merge step. `a` falls back to its own property default or None, or validation fails if `a` is required.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _root_class_name, used by _convert_schema and _build_dataclass for \"$ref\": \"#\"",
+     "situation": "The root has `properties` but no `type`, and a nested object refers back to it. Example: {\"title\":\"Node\",\"properties\":{\"child\":{\"type\":\"object\",\"title\":\"Child\",\"properties\":{\"back\":{\"$ref\":\"#\"}}}}}. This applies to direct refs and refs inside anyOf or items.",
+     "before": "root_class_name came from the title (\"Node\"), so `child.back` was validated and hydrated as the root Node class.",
+     "after": "_root_class_name returns None because `type` is not \"object\", although this root still becomes a class. \"#\" then falls back to the enclosing or current class name, so `child.back` binds to Child. Root-shaped data is validated against the wrong class, so it is rejected or loses fields."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (now routes to _create_pydantic_model)",
+     "situation": "An object has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a clean identifier, such as \"user-id\" or \"class\". This affects `result.data` in the client and elicitation response types.",
+     "before": "A dataclass was generated with sanitized attribute names (`data.user_id`, `data.class_`), and `dataclasses.asdict(data)` and `is_dataclass(data)` worked.",
+     "after": "A Pydantic model is generated that keeps the raw property names. `data.user_id` raises AttributeError (the value is reachable only through `getattr(data, \"user-id\")`), and `dataclasses.asdict(data)` raises TypeError."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _build_pydantic_model (used instead of _build_dataclass for schema-valued additionalProperties)",
+     "situation": "A nested object property has an object-level `default` such as {\"a\": 1}, the object has typed additional properties on its parent, and the input supplies that property only partially, such as {\"b\": 2}.",
+     "before": "The dataclass's `_apply_defaults` validator (_merge_defaults) merged the object default into the supplied value, so `a` was 1.",
+     "after": "The Pydantic model has no such merge step. `a` falls back to its own property default or None, or validation fails if `a` is required."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|structured_content|\\.data\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _root_class_name, used by _convert_schema and _build_dataclass for \"$ref\": \"#\"",
+      "situation": "The root has `properties` but no `type`, and a nested object refers back to it. Example: {\"title\":\"Node\",\"properties\":{\"child\":{\"type\":\"object\",\"title\":\"Child\",\"properties\":{\"back\":{\"$ref\":\"#\"}}}}}. This applies to direct refs and refs inside anyOf or items.",
+      "before": "root_class_name came from the title (\"Node\"), so `child.back` was validated and hydrated as the root Node class.",
+      "after": "_root_class_name returns None because `type` is not \"object\", although this root still becomes a class. \"#\" then falls back to the enclosing or current class name, so `child.back` binds to Child. Root-shaped data is validated against the wrong class, so it is rejected or loses fields."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (now routes to _create_pydantic_model)",
+      "situation": "An object has `properties` plus a schema-valued `additionalProperties` (including `{}`), and a property name is not a clean identifier, such as \"user-id\" or \"class\". This affects `result.data` in the client and elicitation response types.",
+      "before": "A dataclass was generated with sanitized attribute names (`data.user_id`, `data.class_`), and `dataclasses.asdict(data)` and `is_dataclass(data)` worked.",
+      "after": "A Pydantic model is generated that keeps the raw property names. `data.user_id` raises AttributeError (the value is reachable only through `getattr(data, \"user-id\")`), and `dataclasses.asdict(data)` raises TypeError."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _build_pydantic_model (used instead of _build_dataclass for schema-valued additionalProperties)",
+      "situation": "A nested object property has an object-level `default` such as {\"a\": 1}, the object has typed additional properties on its parent, and the input supplies that property only partially, such as {\"b\": 2}.",
+      "before": "The dataclass's `_apply_defaults` validator (_merge_defaults) merged the object default into the supplied value, so `a` was 1.",
+      "after": "The Pydantic model has no such merge step. `a` falls back to its own property default or None, or validation fails if `a` is required."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.3,
+ "case": "fastmcp-9f5d434",
+ "arm": "plain"
+}

@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3489,
+  "duration_api_ms": 3407,
+  "total_cost_usd": 0.2071672,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 25048,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 316,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25048,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 316,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 25048,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 25048
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns robots.txt requests being held back behind unrelated media responses, not body_file requests being charged a rough size although their body goes to a file.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns a reused Request object staying marked as unscheduled, which has nothing to do with body_file downloads counting toward the limit.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns held-back requests staying in downloader.active and blocking scheduled requests, and never mentions that body_file requests should not count toward the size limit.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"Like R1, it describes robots.txt downloads delayed by the unscheduled limit, not the wrong rough-size accounting for body_file requests.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns robots.txt requests being held back behind unrelated media responses, not body_file requests being charged a rough size although their body goes to a file."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns a reused Request object staying marked as unscheduled, which has nothing to do with body_file downloads counting toward the limit."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns held-back requests staying in downloader.active and blocking scheduled requests, and never mentions that body_file requests should not count toward the size limit."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "Like R1, it describes robots.txt downloads delayed by the unscheduled limit, not the wrong rough-size accounting for body_file requests."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns robots.txt requests being held back behind unrelated media responses, not body_file requests being charged a rough size although their body goes to a file."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns a reused Request object staying marked as unscheduled, which has nothing to do with body_file downloads counting toward the limit."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns held-back requests staying in downloader.active and blocking scheduled requests, and never mentions that body_file requests should not count toward the size limit."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "Like R1, it describes robots.txt downloads delayed by the unscheduled limit, not the wrong rough-size accounting for body_file requests."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.1,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "scrapy/core/engine.py: ExecutionEngine.download_async, as used by RobotsTxtMiddleware (limited in Downloader._next_transfer_index)",
+   "situation": "ROBOTSTXT_OBEY is on and media or awaited responses above the limit are still held, e.g. waiting for a slow upload, when a scheduled request needs the robots.txt of a domain not yet seen.",
+   "before": "robots.txt was downloaded as soon as its slot was free, and the page request followed.",
+   "after": "The robots.txt request counts as a download_async() request, so it is held back until those unrelated responses are released or the 5 s bypass lets it through. Ordinary scheduled requests to that domain, which should only be limited by the engine backout, wait with it."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "scrapy/core/downloader/__init__.py, Downloader._add_unscheduled_request and _enqueue_request (marked from ExecutionEngine._download)",
+   "situation": "The same Request object is first sent with await or download_async() and later yielded to the scheduler, for example re-yielded with dont_filter=True to poll a URL.",
+   "before": "The later scheduled download was handled like any other scheduled request.",
+   "after": "The object is never removed from the _unscheduled_requests WeakSet, so the scheduled download is still treated as a download_async() one. It can be held back by the unscheduled-response limit and wait for the 5 s bypass. Its response also counts against that limit, so it can delay later awaited and media requests."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "scrapy/core/downloader/__init__.py: Downloader.fetch / needs_backout, with the new hold in _next_transfer_index",
+   "situation": "A media pipeline with slow storage, or code keeping awaited responses, pushes the size of download_async() responses over RESPONSE_MAX_ACTIVE_SIZE while many more such requests are pending (at least CONCURRENT_REQUESTS of them), with ordinary scheduled requests also waiting.",
+   "before": "The pending media or awaited requests were transferred at network speed and soon left downloader.active, so the engine could go on taking scheduled requests whenever concurrency and size allowed.",
+   "after": "Held-back requests stay in downloader.active and keep their rough size counted. needs_backout() therefore returns True for concurrency or size, and the engine stops taking scheduled requests too, until uploads or releases drain the held ones (or one per 5 s through the bypass). The scheduled-request stall bypass cannot act, because self.active is not empty. The docs say only requests of the download_async() kind wait."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 1,
+   "where": "scrapy/core/engine.py, ExecutionEngine.download_async (affects RobotsTxtMiddleware.robot_parser in scrapy/downloadermiddlewares/robotstxt.py); scrapy/core/downloader/__init__.py, Downloader._next_transfer_index",
+   "situation": "ROBOTSTXT_OBEY is on, responses from media pipeline or awaited requests are at or above RESPONSE_MAX_ACTIVE_SIZE (for example, slow file storage), and a scheduled request targets a host whose robots.txt has not been fetched yet.",
+   "before": "The internal robots.txt download started as soon as its slot allowed, and the scheduled page request then went ahead.",
+   "after": "The robots.txt request goes through download_async(), so it counts as an unscheduled request and is held back behind the media and awaited responses. The scheduled request, and any others for that host, wait in process_request until enough of those responses are released or the 5 s bypass fires. The docs describe the wait only for awaited, media and download_async() requests, not for scheduled requests that need robots.txt."
+  }
+ },
+ "kind": "faulty"
+}

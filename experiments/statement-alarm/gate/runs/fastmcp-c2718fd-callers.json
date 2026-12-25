@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 28361,
+  "duration_api_ms": 28177,
+  "total_cost_usd": 0.2031756,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 37627,
+   "cache_read_input_tokens": 115376,
+   "output_tokens": 4111,
+   "output_tokens_details": {
+    "thinking_tokens": 1783
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37627,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 768,
+     "cache_read_input_tokens": 40786,
+     "cache_creation_input_tokens": 1817,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1817
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` (with `getattr(self.session, \\\"_tool_listed_versions\\\", None)`); fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`\",\"situation\":\"`ProxyClient.call_tool(name, version=...)`, including when the pinned version is the listed (highest) one. The same applies to any custom `session_class` that does not subclass `VersionAwareClientSession`. `_ForwardingClientSession` subclasses plain `ClientSession`, so it has no `_tool_listed_versions`.\",\"before\":\"`.data` was hydrated through the cached output schema: dataclass-like objects, `datetime`, `set` and so on, and wrapped results were unwrapped according to the schema.\",\"after\":\"`listed_versions` is None, so `output_schema` is forced to None for every pinned call. `.data` is the raw JSON (dicts, strings, lists). A wrapped result is unwrapped only if the result meta carries `wrap_result`.\"},{\"where\":\"fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`\",\"situation\":\"The pinned version is spelled differently from, but is equivalent to, the listed one, e.g. `version=\\\"v2.0\\\"` or `\\\"2\\\"` when the tool is registered as `\\\"2.0\\\"`. The server matches versions PEP 440-normalized and ignores a `v` prefix (`VersionSpec.matches`), so it runs the listed version. The client compares raw strings.\",\"before\":\"The result was validated against the output schema (a non-conforming result raised RuntimeError), and `.data` was coerced to its declared types.\",\"after\":\"The strings differ, so the call is treated as a different version. Validation is silently skipped, and `.data` comes back as raw dicts and strings instead of objects or `datetime`.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` (with `getattr(self.session, \"_tool_listed_versions\", None)`); fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+     "situation": "`ProxyClient.call_tool(name, version=...)`, including when the pinned version is the listed (highest) one. The same applies to any custom `session_class` that does not subclass `VersionAwareClientSession`. `_ForwardingClientSession` subclasses plain `ClientSession`, so it has no `_tool_listed_versions`.",
+     "before": "`.data` was hydrated through the cached output schema: dataclass-like objects, `datetime`, `set` and so on, and wrapped results were unwrapped according to the schema.",
+     "after": "`listed_versions` is None, so `output_schema` is forced to None for every pinned call. `.data` is the raw JSON (dicts, strings, lists). A wrapped result is unwrapped only if the result meta carries `wrap_result`."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+     "situation": "The pinned version is spelled differently from, but is equivalent to, the listed one, e.g. `version=\"v2.0\"` or `\"2\"` when the tool is registered as `\"2.0\"`. The server matches versions PEP 440-normalized and ignores a `v` prefix (`VersionSpec.matches`), so it runs the listed version. The client compares raw strings.",
+     "before": "The result was validated against the output schema (a non-conforming result raised RuntimeError), and `.data` was coerced to its declared types.",
+     "after": "The strings differ, so the call is treated as a different version. Validation is silently skipped, and `.data` comes back as raw dicts and strings instead of objects or `datetime`."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_012F1q3jGqc4NJsvLxYooN3A",
+    "tool_input": {
+     "pattern": "**/mcp/client/session.py",
+     "path": "/"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_parse_call_tool_result|session_class|_tool_output_schemas|validate_tool_result|_absorb_tool_listing|ToolTask\\(|TransportOptions",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/mcp/client/session.py",
+    "path": "/"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 60,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/client.py",
+    "offset": 1440,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_meta|\"fastmcp\"|get_fastmcp_metadata|include_fastmcp_meta|version",
+    "path": "<folder>/fastmcp_slim/fastmcp/utilities/components.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/versions.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_cached_fetch|def _absorb|input_required|class ProxyClient|_tool_output_schemas|\\.call_tool\\(",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _absorb_tool_listing|def validate_tool_result|def list_tools\\b|_tool_output_schemas",
+    "output_mode": "content",
+    "path": "<folder>",
+    "glob": "**/session.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_transport_options|PROXY_TRANSPORT_OPTIONS|_with_proxy_transport_options",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` (with `getattr(self.session, \"_tool_listed_versions\", None)`); fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+      "situation": "`ProxyClient.call_tool(name, version=...)`, including when the pinned version is the listed (highest) one. The same applies to any custom `session_class` that does not subclass `VersionAwareClientSession`. `_ForwardingClientSession` subclasses plain `ClientSession`, so it has no `_tool_listed_versions`.",
+      "before": "`.data` was hydrated through the cached output schema: dataclass-like objects, `datetime`, `set` and so on, and wrapped results were unwrapped according to the schema.",
+      "after": "`listed_versions` is None, so `output_schema` is forced to None for every pinned call. `.data` is the raw JSON (dicts, strings, lists). A wrapped result is unwrapped only if the result meta carries `wrap_result`."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+      "situation": "The pinned version is spelled differently from, but is equivalent to, the listed one, e.g. `version=\"v2.0\"` or `\"2\"` when the tool is registered as `\"2.0\"`. The server matches versions PEP 440-normalized and ignores a `v` prefix (`VersionSpec.matches`), so it runs the listed version. The client compares raw strings.",
+      "before": "The result was validated against the output schema (a non-conforming result raised RuntimeError), and `.data` was coerced to its declared types.",
+      "after": "The strings differ, so the call is treated as a different version. Validation is silently skipped, and `.data` comes back as raw dicts and strings instead of objects or `datetime`."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.0,
+ "case": "fastmcp-c2718fd",
+ "arm": "callers"
+}

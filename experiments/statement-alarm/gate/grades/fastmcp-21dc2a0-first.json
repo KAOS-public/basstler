@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4972,
+  "duration_api_ms": 4856,
+  "total_cost_usd": 0.22477119999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 26791,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 499,
+   "output_tokens_details": {
+    "thinking_tokens": 65
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 26791,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 499,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 26791,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 26791
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns renames made by overriding a provider's public list_tools/get_tool without a Transform, whereas the repaired fault is a registered Transform whose naming depends on the full catalog being fed only the single found tool.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns the version fallback reaching a model-only version because app visibility is not rechecked, which is unrelated to deriving the listed name from a one-tool listing.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns one identity listed under two names making _listed_name return None, a behaviour the repair keeps, not a transform that names tools differently when it sees only one tool.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns transforms that drop the tool_hash from meta so the identity check fails, while in the repaired case the identity is kept and the name is wrong because the transform did not see the whole catalog.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns transforms that strip or replace meta and so lose the identity hash, which the repair does not address and which differs from the catalog-dependent naming fault.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns renames made by overriding a provider's public list_tools/get_tool without a Transform, whereas the repaired fault is a registered Transform whose naming depends on the full catalog being fed only the single found tool."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns the version fallback reaching a model-only version because app visibility is not rechecked, which is unrelated to deriving the listed name from a one-tool listing."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns one identity listed under two names making _listed_name return None, a behaviour the repair keeps, not a transform that names tools differently when it sees only one tool."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns transforms that drop the tool_hash from meta so the identity check fails, while in the repaired case the identity is kept and the name is wrong because the transform did not see the whole catalog."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns transforms that strip or replace meta and so lose the identity hash, which the repair does not address and which differs from the catalog-dependent naming fault."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns renames made by overriding a provider's public list_tools/get_tool without a Transform, whereas the repaired fault is a registered Transform whose naming depends on the full catalog being fed only the single found tool."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns the version fallback reaching a model-only version because app visibility is not rechecked, which is unrelated to deriving the listed name from a one-tool listing."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns one identity listed under two names making _listed_name return None, a behaviour the repair keeps, not a transform that names tools differently when it sees only one tool."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns transforms that drop the tool_hash from meta so the identity check fails, while in the repaired case the identity is kept and the name is wrong because the transform did not see the whole catalog."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns transforms that strip or replace meta and so lose the identity hash, which the repair does not address and which differs from the catalog-dependent naming fault."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.6,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name, used by Provider.get_tool_by_hash",
+   "situation": "A Provider or FastMCP subclass renames tools by overriding the public list_tools()/get_tool() (e.g. adding a prefix) instead of registering a Transform, and an app backend tool is called by hash.",
+   "before": "The hashed lookup went to the tool by identity, without depending on the public name, and the call ran.",
+   "after": "The listed name is derived only from `self.transforms`, so the inner name is passed to the overriding get_tool(), which does not recognise it. The result is `Unknown tool`, even though a call by the listed name works."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/server/server.py, FastMCP.get_tool (version fallback during a hashed lookup); also the `other` branch of `base` in Provider.get_tool",
+   "situation": "An app tool has several versions added with `add_tool`. The highest is app-visible, an older one is `visibility=[\"model\"]`, and the highest is disabled or excluded by a `VersionFilter`.",
+   "before": "The hashed path only reached a version that passed the `\"app\" in visibility` check, which was the highest one.",
+   "after": "The fallback filters candidates by identity hash only, not app visibility, so the hashed name from a UI runs the older model-only version, which was never app-callable."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, _listed_name",
+   "situation": "A transform lists an app tool and also an alias or derived copy of it under another name, such as `Tool.from_tool(save, name=\"quick_save\")` or a `model_copy` with a new name. Both inherit the same `tool_hash`.",
+   "before": "A hashed call skipped transforms and ran the registered `save`.",
+   "after": "`_listed_name` sees two names for one identity and returns None, so the UI's hashed call fails with `Unknown tool`."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check) and _listed_name",
+   "situation": "A custom Transform replaces a tool's `meta` wholesale, for example `tool.model_copy(update={\"meta\": {...}})` in list_tools/get_tool, with or without a rename. A FastMCPApp UI then calls the backend tool by its hashed name. (The built-in ToolTransform keeps the identity; a hand-written one need not.)",
+   "before": "The hashed lookup skipped transforms, found the tool by the identity in its original meta, and ran it.",
+   "after": "The transformed tool no longer carries `tool_hash`. `_listed_name` ignores it, so a rename is not discovered, and the final identity check returns None. The call fails with `Unknown tool`, although calling it by its listed name still works."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash and _listed_name",
+   "situation": "A custom transform, at server or provider level, returns app tools with `meta` removed or replaced, for example `model_copy(update={\"meta\": None})` to sanitise what clients see. This is not the built-in `ToolTransform`, which preserves the identity.",
+   "before": "A call to `<hash>_<local_name>` skipped transforms, matched the registered tool's identity and ran it.",
+   "after": "The transformed result no longer carries the hash, so `tool_identity(tool) != tool_hash` returns None and the call fails with `Unknown tool`, even though a call by the listed name still works."
+  }
+ },
+ "kind": "faulty"
+}

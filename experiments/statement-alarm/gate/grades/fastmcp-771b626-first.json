@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6781,
+  "duration_api_ms": 6663,
+  "total_cost_usd": 0.2354872,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 27668,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 684,
+   "output_tokens_details": {
+    "thinking_tokens": 233
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27668,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 684,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 27668,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 27668
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns constraint keywords beside a $ref to a scalar definition now being enforced, not how a \\\"#\\\" root reference is resolved.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the repaired fault: a root object with properties plus anyOf is split into branch classes, so the name-based ForwardRef for \\\"$ref\\\": \\\"#\\\" no longer binds to a generated class, which is what lets it resolve to a module global in the failing test.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns unknown sibling keys beside anyOf collapsing the branches to Any, which has nothing to do with root reference resolution.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns properties declared twice with different scalar schemas degrading to Any, not the binding of \\\"#\\\" references.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns unknown sibling keywords beside anyOf making the merge fail and losing hydration, not root references.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns an allOf member's refinement of a parent property turning that property into Any, not the unresolved root reference.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns constraint keywords beside a $ref to a scalar definition now being enforced, not how a \"#\" root reference is resolved."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the repaired fault: a root object with properties plus anyOf is split into branch classes, so the name-based ForwardRef for \"$ref\": \"#\" no longer binds to a generated class, which is what lets it resolve to a module global in the failing test."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns unknown sibling keys beside anyOf collapsing the branches to Any, which has nothing to do with root reference resolution."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns properties declared twice with different scalar schemas degrading to Any, not the binding of \"#\" references."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns unknown sibling keywords beside anyOf making the merge fail and losing hydration, not root references."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns an allOf member's refinement of a parent property turning that property into Any, not the unresolved root reference."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns constraint keywords beside a $ref to a scalar definition now being enforced, not how a \"#\" root reference is resolved."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes the repaired fault: a root object with properties plus anyOf is split into branch classes, so the name-based ForwardRef for \"$ref\": \"#\" no longer binds to a generated class, which is what lets it resolve to a module global in the failing test."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns unknown sibling keys beside anyOf collapsing the branches to Any, which has nothing to do with root reference resolution."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns properties declared twice with different scalar schemas degrading to Any, not the binding of \"#\" references."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns unknown sibling keywords beside anyOf making the merge fail and losing hydration, not root references."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns an allOf member's refinement of a parent property turning that property into Any, not the unresolved root reference."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.4,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema ($ref handling)",
+   "situation": "A $ref to a scalar definition has constraint keywords beside it, such as {\"$ref\":\"#/$defs/Name\",\"maxLength\":3} or a sibling enum, const, pattern or minimum, and $schema is not draft-04, 06 or 07. No composition keyword is needed.",
+   "before": "The sibling keywords were ignored. A value satisfying only the referenced definition was accepted and returned in `.data`.",
+   "after": "A BeforeValidator enforces the siblings. A value that violates them fails validation, and the client's tool-result parsing logs the error and returns `data=None`. The same applies to elicitation schemas converted by json_schema_to_type, which now reject such input."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _convert_normalized and _convert_union (via _nested_class_name)",
+   "situation": "A recursive root object has `properties` containing `{\"$ref\": \"#\"}` (for example `children.items`) plus a sibling `anyOf` or `oneOf`, such as `[{\"required\": [\"a\"]}, {\"required\": [\"b\"]}]`.",
+   "before": "The root converted to a single dataclass (`Root` or its title), and `\"#\"` resolved to it.",
+   "after": "The root is now split into per-branch classes. None of them is the root schema, so `_nested_class_name` renames each to `Root_2`. The `ForwardRef(\"Root\")` created for `\"#\"` then has no class to bind to, so the type is not fully defined and validating a result fails."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _convert_union (with _convert_all_of / _merge_object_members)",
+   "situation": "An `anyOf` has a sibling key outside `_ANNOTATION_KEYWORDS` and `type`, such as `x-order`, `example` or `nullable`. An example is an Optional nested model or datetime field: `{\"anyOf\": [{\"$ref\": \"#/$defs/Item\"}, {\"type\": \"null\"}], \"x-order\": 1}`.",
+   "before": "The siblings were ignored and the branches converted directly, giving `Item | None` (or `datetime | None`). `.data` held a hydrated, validated object.",
+   "after": "Each branch is rewritten as `{\"x-order\": 1, \"allOf\": [branch]}`. The merge raises `_Unmergeable` on the unknown key, and the fallback converts only `{\"x-order\": 1}`, which is `Any`. The whole field becomes `Any`, so `.data` holds a raw dict or string with no validation."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _merge_object_members / _convert_all_of, reached from _convert_normalized for composed object roots",
+   "situation": "An object schema has properties plus anyOf, oneOf or allOf, and a branch declares one of those properties again with a different schema. For example, the parent has `when: {type: string, format: date-time}` and the branch has `when: {type: string}`. Another case is a parent `kind: {type: string}` with a branch `kind: {const: \"a\"}`.",
+   "before": "The root converted from its own properties (composition was ignored for a type: object root), so `when` hydrated to datetime and `kind` was validated as str.",
+   "after": "The two declarations become {\"allOf\":[a,b]}. Two constraining scalar members cannot be merged as objects and the parent is empty, so the property becomes Any. `when` stays a raw string and the property's type is no longer checked."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union (with _convert_all_of / _merge_object_members)",
+   "situation": "An anyOf has a sibling keyword outside _ANNOTATION_KEYWORDS and \"type\", such as \"example\", \"nullable\", an \"x-...\" extension or \"format\". For example {\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}], \"x-order\":1}, or an anyOf of $ref objects with \"example\" beside it.",
+   "before": "The sibling keyword was ignored and the branches were converted directly, giving Optional[datetime] or the typed classes. Tool results were hydrated and validated against them.",
+   "after": "Each branch is rewritten as {sibling keys, \"allOf\":[branch]}. The unknown key makes the merge raise _Unmergeable, so only the parent is converted. It has no type, so every branch, including null, becomes Any. `.data` now holds raw strings and dicts and nothing is validated."
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _merge_object_members and _convert_all_of",
+   "situation": "A `type: object` schema declares a property in `properties`, and an `allOf` member declares it again with a refinement that is not an object. For example, the parent has `{\"type\": \"string\", \"format\": \"date-time\"}` and the member has `{\"minLength\": 1}`, or the member adds a `const`.",
+   "before": "A root object ignored `allOf`, so the property kept the parent's type (here `datetime`) and was validated and hydrated.",
+   "after": "The property becomes `{\"allOf\": [decl1, decl2]}`. That cannot be merged because it is not an object, and the fallback has no parent keywords left, so it returns `Any`. The property loses its type, hydration and validation, even though the parent declaration alone could still have been used."
+  }
+ },
+ "kind": "faulty"
+}

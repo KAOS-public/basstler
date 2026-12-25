@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2538,
+  "duration_api_ms": 2472,
+  "total_cost_usd": 0.090268,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10720,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 225,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10720,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 225,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 10720,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10720
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes compaction permanently dropping undecodable or non-string-payload records during whole-history replacement, not pop_item deleting a non-ASCII string payload without raising InvalidToken.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It names exactly the repaired fault: a non-ASCII string payload no longer counts as an envelope, so pop_item's authenticate step skips it and the row is silently deleted instead of raising InvalidToken and being kept.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes compaction permanently dropping undecodable or non-string-payload records during whole-history replacement, not pop_item deleting a non-ASCII string payload without raising InvalidToken."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It names exactly the repaired fault: a non-ASCII string payload no longer counts as an envelope, so pop_item's authenticate step skips it and the row is silently deleted instead of raising InvalidToken and being kept."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes compaction permanently dropping undecodable or non-string-payload records during whole-history replacement, not pop_item deleting a non-ASCII string payload without raising InvalidToken."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It names exactly the repaired fault: a non-ASCII string payload no longer counts as an envelope, so pop_item's authenticate step skips it and the row is silently deleted instead of raising InvalidToken and being kept."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.3,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py: EncryptedSession._unwrap / _is_encrypted_envelope, as used by _read_compaction_items and then OpenAIResponsesCompactionSession._run_compaction_locked (whole-history replacement)",
+   "situation": "An EncryptedSession wraps an OpenAIResponsesCompactionSession whose history holds a damaged envelope: authenticated plaintext that is not valid UTF-8 or JSON, or a null or non-string payload. Compaction then runs manually or forced, or automatically on a backend without snapshot support.",
+   "before": "Reading the candidates raised (JSONDecodeError, UnicodeDecodeError or AttributeError), so compaction aborted and the stored history, damaged record included, was left intact.",
+   "after": "The damaged record is silently dropped from the candidates and the read still counts as complete. Compaction then replaces the whole underlying history with output that never saw that record, so it is permanently deleted and can no longer be recovered or repaired."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py: _is_encrypted_envelope, as used by the authenticate callback in EncryptedSession.pop_item (native SQLiteSession path)",
+   "situation": "The newest stored record is an envelope whose payload is a non-ASCII string (e.g. ciphertext damaged in storage) or not a string, and pop_item() is called, possibly with a wrong key.",
+   "before": "authenticate() checked the record inside the SQLite transaction and raised: InvalidToken for an unverifiable non-ASCII payload, AttributeError for a non-string one. The delete was rolled back, so the row stayed in place, as the pop_item docstring promises for InvalidToken. A valid token with stray non-ASCII characters added even decrypted and was returned, because base64 decoding ignores those bytes.",
+   "after": "The record no longer counts as an envelope, so authenticate() passes it without any check and the delete is committed. _unwrap then returns None and the loop moves on, so the row is permanently and silently destroyed. That includes the stray-character token that used to be readable."
+  }
+ },
+ "kind": "faulty"
+}

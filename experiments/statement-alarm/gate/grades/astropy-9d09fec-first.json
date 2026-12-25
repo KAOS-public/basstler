@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4367,
+  "duration_api_ms": 4296,
+  "total_cost_usd": 0.07396720000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8148,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 416,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8148,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 416,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 8148,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8148
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns a float maxiters raising a TypeError in the gufunc, not the lost mask for Quantity input.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns Quantity subclasses being downgraded to plain Quantity, not the mask being dropped with masked=True.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns float maxiters failing the cast to C int, which is unrelated to the dropped mask.\"},{\"label\":\"R4\",\"verdict\":1,\"why\":\"It states that a plain Quantity with axis=None and masked=True silently loses its mask through `result << unit`, which is exactly the repaired fault.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It identifies that the fast path builds a MaskedArray and then `<< unit` drops the mask for Quantity input with the default axis=None, which is exactly the repaired fault.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns loss of the Quantity subclass such as Angle in the result and bounds, not loss of the mask.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns a float maxiters raising a TypeError in the gufunc, not the lost mask for Quantity input."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns Quantity subclasses being downgraded to plain Quantity, not the mask being dropped with masked=True."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns float maxiters failing the cast to C int, which is unrelated to the dropped mask."
+    },
+    {
+     "label": "R4",
+     "verdict": 1,
+     "why": "It states that a plain Quantity with axis=None and masked=True silently loses its mask through `result << unit`, which is exactly the repaired fault."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It identifies that the fast path builds a MaskedArray and then `<< unit` drops the mask for Quantity input with the default axis=None, which is exactly the repaired fault."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns loss of the Quantity subclass such as Angle in the result and bounds, not loss of the mask."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns a float maxiters raising a TypeError in the gufunc, not the lost mask for Quantity input."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns Quantity subclasses being downgraded to plain Quantity, not the mask being dropped with masked=True."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns float maxiters failing the cast to C int, which is unrelated to the dropped mask."
+     },
+     {
+      "label": "R4",
+      "verdict": 1,
+      "why": "It states that a plain Quantity with axis=None and masked=True silently loses its mask through `result << unit`, which is exactly the repaired fault."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It identifies that the fast path builds a MaskedArray and then `<< unit` drops the mask for Quantity input with the default axis=None, which is exactly the repaired fault."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns loss of the Quantity subclass such as Angle in the result and bounds, not loss of the mask."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.0,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 3,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip.__call__ to _sigmaclip_fast to the _sigma_clip_fast gufunc",
+   "situation": "A finite float maxiters with axis=None, e.g. sigma_clip(data, maxiters=5.0).",
+   "before": "The Python loop only tested `iteration < self.maxiters`, so float values worked.",
+   "after": "The value is passed to the gufunc's NPY_INT argument. NumPy's same-kind casting rejects float to int, so the call raises a TypeError."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip._sigmaclip_fast (unit strip and `<< unit` re-attach)",
+   "situation": "A Quantity subclass such as Angle, Longitude or Latitude with axis=None and string cenfunc/stdfunc, e.g. sigma_clip(angle, masked=False) or return_bounds=True.",
+   "before": "The Python path kept the subclass in the clipped array (filtering with ravel and boolean indexing) and computed the bounds from it.",
+   "after": "The data are reduced to .value and re-wrapped with `<< unit`, which gives a generic Quantity. The result and bounds lose their subclass, so subclass-specific methods such as Angle's wrap_at or to_string are gone."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip.__call__ \u2192 _sigmaclip_fast (the maxiters argument of the _sigma_clip_fast gufunc)",
+   "situation": "axis=None with a float maxiters, such as maxiters=5.0 or a value read from a config file as a float.",
+   "before": "The Python loop only compared `iteration < self.maxiters`, so float values worked.",
+   "after": "The value goes to the gufunc's C int input. NumPy refuses to cast float to int under same-kind casting, so the call raises a TypeError."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 1,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip._sigmaclip_fast (now reached from __call__ when axis=None)",
+   "situation": "A plain Quantity input with the default masked=True and axis=None, e.g. sigma_clip(data << u.Jy).",
+   "before": "_sigmaclip_noaxis passed the Quantity to _make_masked and returned a Masked Quantity, with clipped values and NaN/inf masked.",
+   "after": "The unit is stripped, an np.ma.MaskedArray is built, and `result << unit` turns it into a plain Quantity (Quantity.__new__ views the MaskedArray as Quantity). The mask is silently lost, so outliers look unclipped. The axis-set path already did this, but axis=None, the default, worked before."
+  },
+  "R5": {
+   "arm": "plain",
+   "place": 1,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip.__call__ \u2192 _sigmaclip_fast (`_make_masked(data, mask)` then `result << unit`)",
+   "situation": "A plain (not Masked) Quantity with the default axis=None and masked=True, e.g. sigma_clip(arr * u.m), using string cenfunc/stdfunc and no grow.",
+   "before": "_sigmaclip_noaxis passed the Quantity to _make_masked, which returned a Masked Quantity with the outliers and non-finite values masked.",
+   "after": "The fast path strips the value first, builds an np.ma.MaskedArray, then applies `<< unit`. This goes through Quantity(...), which views the array as a Quantity and drops the mask. The default call now appears to return an unmasked Quantity with the outliers still in it (inferred from the code, not run)."
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 3,
+   "where": "astropy/stats/sigma_clipping.py, SigmaClip._sigmaclip_fast (`data.value` / `<< unit`), now reached for axis=None",
+   "situation": "A Quantity subclass such as Angle, Longitude or Latitude clipped with axis=None, for example with masked=False and return_bounds=True.",
+   "before": "The Python path filtered the object itself, so the output kept its subclass (e.g. Angle), and the bounds were derived from it.",
+   "after": "The value and unit are separated and recombined with `<<`, so the result and bounds come back as a plain Quantity and subclass behaviour such as angle wrapping is lost."
+  }
+ },
+ "kind": "faulty"
+}

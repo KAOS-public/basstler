@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2608,
+  "duration_api_ms": 2512,
+  "total_cost_usd": 0.089916,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10716,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 209,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10716,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 209,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 10716,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10716
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It describes exactly the repaired fault: after merging then encrypting, encrypt_object reads the empty _data of a ContentStream because the identifier computation no longer serialises it first, so page content is lost.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns random ID bytes being altered by UTF-16 decoding on a clone round trip, which is unrelated to the loss of merged content streams during encryption.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It describes exactly the repaired fault: after merging then encrypting, encrypt_object reads the empty _data of a ContentStream because the identifier computation no longer serialises it first, so page content is lost."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns random ID bytes being altered by UTF-16 decoding on a clone round trip, which is unrelated to the loss of merged content streams during encryption."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It describes exactly the repaired fault: after merging then encrypting, encrypt_object reads the empty _data of a ContentStream because the identifier computation no longer serialises it first, so page content is lost."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns random ID bytes being altered by UTF-16 decoding on a clone round trip, which is unrelated to the loss of merged content streams during encryption."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "pypdf/_writer.py, PdfWriter.generate_file_identifiers as called by PdfWriter.encrypt (the output goes wrong in pypdf/_encryption.py, CryptFilter.encrypt_object)",
+   "situation": "encrypt() followed by write(), where a page's content is a ContentStream held only as parsed operations (its _data is b\"\"). This happens, for example, after merge_page or merge_transformed_page, add_transformation, or remove_text / remove_images before encrypting.",
+   "before": "encrypt() computed the identifier by running _write_pdf_structure over every object while _encryption was still unset. ContentStream.write_to_stream called get_data(), which rebuilt _data from the operations. The later encrypted write therefore encrypted the real page content.",
+   "after": "Nothing serialises the objects before the encrypted write. encrypt_object reads obj._data directly, not get_data(), so it encrypts b\"\" and builds a plain StreamObject from it. The affected content streams are written empty, so pages come out blank or lose content, with no error."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "pypdf/_writer.py, generate_file_identifiers, together with the ID normalisation at the end of PdfWriter.__init__ (get_original_bytes) and create_string_object in pypdf/generic/_utils.py",
+   "situation": "A PDF written by pypdf is reopened with PdfWriter(clone_from=...) or incremental=True, and its random 16-byte /ID entry starts with 0x00 or has 0x00 as its second byte (roughly 1 in 128 per identifier). This applies when the rest of the bytes decode as UTF-16.",
+   "before": "Identifiers were 32 ASCII hex characters. They were always read back and re-written byte for byte, so the permanent first identifier survived a clone-and-save.",
+   "after": "The raw random bytes are read back as a UTF-16 TextStringObject without a BOM. __init__ converts it with get_original_bytes(), which prepends FE FF or FF FE. The \"permanent\" /ID[0] silently changes (16 bytes become 18) and is written out altered."
+  }
+ },
+ "kind": "faulty"
+}

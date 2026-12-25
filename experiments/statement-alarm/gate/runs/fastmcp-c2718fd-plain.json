@@ -1,0 +1,179 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 29989,
+  "duration_api_ms": 29784,
+  "total_cost_usd": 0.25669400000000003,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 50082,
+   "cache_read_input_tokens": 131760,
+   "output_tokens": 4317,
+   "output_tokens_details": {
+    "thinking_tokens": 1996
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 50082,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 926,
+     "cache_read_input_tokens": 49613,
+     "cache_creation_input_tokens": 5445,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5445
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`\",\"situation\":\"The pin is spelled differently from the listed version but the server treats them as equal (`VersionSpec` normalizes PEP 440 and a `v` prefix). For example, `call_tool(\\\"when\\\", version=\\\"v1.0\\\")` or `version=\\\"1\\\"` on a tool registered as `\\\"1.0\\\"`.\",\"before\":\"The result was validated against that tool's output schema and hydrated: datetime, dataclass, set and so on. A non-conforming result raised RuntimeError.\",\"after\":\"The client compares the strings exactly, so it treats this as a different version. `.data` is the raw JSON (string or dict), and output-schema validation is silently skipped, even though the listed version is the one that ran.\"},{\"where\":\"fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` with `listed_versions=getattr(self.session, \\\"_tool_listed_versions\\\", None)`; fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`\",\"situation\":\"A `ProxyClient`, or any client with a custom `session_class` that subclasses `ClientSession` directly, calls `call_tool(name, version=X)`, where X is the listed version.\",\"before\":\"`.data` was coerced through the cached output schema (dataclass, datetime and so on).\",\"after\":\"These sessions have no `_tool_listed_versions`, so `listed_versions` is None and every pinned call gets `output_schema = None`. `.data` is now the raw dict or string, including for the listed or only version.\"},{\"where\":\"fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result` and fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result`\",\"situation\":\"`version=` is passed for a tool whose listing carries no version: an unversioned FastMCP tool (which matches any version spec, so the call runs) or a non-FastMCP server that ignores the version meta.\",\"before\":\"The result was validated against the only advertised schema, which describes the tool that ran, and `.data` was hydrated to the declared types.\",\"after\":\"The listed version is None and never equals the pin, so validation is skipped and `.data` is left as unhydrated JSON. A result that violates the schema is now returned without error.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+     "situation": "The pin is spelled differently from the listed version but the server treats them as equal (`VersionSpec` normalizes PEP 440 and a `v` prefix). For example, `call_tool(\"when\", version=\"v1.0\")` or `version=\"1\"` on a tool registered as `\"1.0\"`.",
+     "before": "The result was validated against that tool's output schema and hydrated: datetime, dataclass, set and so on. A non-conforming result raised RuntimeError.",
+     "after": "The client compares the strings exactly, so it treats this as a different version. `.data` is the raw JSON (string or dict), and output-schema validation is silently skipped, even though the listed version is the one that ran."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` with `listed_versions=getattr(self.session, \"_tool_listed_versions\", None)`; fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+     "situation": "A `ProxyClient`, or any client with a custom `session_class` that subclasses `ClientSession` directly, calls `call_tool(name, version=X)`, where X is the listed version.",
+     "before": "`.data` was coerced through the cached output schema (dataclass, datetime and so on).",
+     "after": "These sessions have no `_tool_listed_versions`, so `listed_versions` is None and every pinned call gets `output_schema = None`. `.data` is now the raw dict or string, including for the listed or only version."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result` and fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result`",
+     "situation": "`version=` is passed for a tool whose listing carries no version: an unversioned FastMCP tool (which matches any version spec, so the call runs) or a non-FastMCP server that ignores the version meta.",
+     "before": "The result was validated against the only advertised schema, which describes the tool that ran, and `.data` was hydrated to the declared types.",
+     "after": "The listed version is None and never equals the pin, so validation is skipped and `.data` is left as unhydrated JSON. A result that violates the schema is now returned without error."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_01YUtkLhwR1obCmTyk9Hxs5j",
+    "tool_input": {
+     "pattern": "/**/mcp/client/session.py"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_parse_call_tool_result|session_class|_tool_output_schemas|_absorb_tool_listing|validate_tool_result|ClientSession\\b",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/site-packages/mcp/client/session.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "limit": 420
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "/**/mcp/client/session.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"version\"|\\[\"fastmcp\"\\]|get_fastmcp_meta|def get_meta",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/versions.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/components.py",
+    "offset": 185,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "include_fastmcp_meta|wrap_result|class ProxyClient|PROXY_TRANSPORT_OPTIONS|_with_proxy_transport_options",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "version\\.matches|match_none|spec\\.matches",
+    "path": "<folder>/fastmcp_slim/fastmcp/server",
+    "output_mode": "content",
+    "-B": 3
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+      "situation": "The pin is spelled differently from the listed version but the server treats them as equal (`VersionSpec` normalizes PEP 440 and a `v` prefix). For example, `call_tool(\"when\", version=\"v1.0\")` or `version=\"1\"` on a tool registered as `\"1.0\"`.",
+      "before": "The result was validated against that tool's output schema and hydrated: datetime, dataclass, set and so on. A non-conforming result raised RuntimeError.",
+      "after": "The client compares the strings exactly, so it treats this as a different version. `.data` is the raw JSON (string or dict), and output-schema validation is silently skipped, even though the listed version is the one that ran."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` with `listed_versions=getattr(self.session, \"_tool_listed_versions\", None)`; fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+      "situation": "A `ProxyClient`, or any client with a custom `session_class` that subclasses `ClientSession` directly, calls `call_tool(name, version=X)`, where X is the listed version.",
+      "before": "`.data` was coerced through the cached output schema (dataclass, datetime and so on).",
+      "after": "These sessions have no `_tool_listed_versions`, so `listed_versions` is None and every pinned call gets `output_schema = None`. `.data` is now the raw dict or string, including for the listed or only version."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result` and fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result`",
+      "situation": "`version=` is passed for a tool whose listing carries no version: an unversioned FastMCP tool (which matches any version spec, so the call runs) or a non-FastMCP server that ignores the version meta.",
+      "before": "The result was validated against the only advertised schema, which describes the tool that ran, and `.data` was hydrated to the declared types.",
+      "after": "The listed version is None and never equals the pin, so validation is skipped and `.data` is left as unhydrated JSON. A result that violates the schema is now returned without error."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.6,
+ "case": "fastmcp-c2718fd",
+ "arm": "plain"
+}
