@@ -145,6 +145,26 @@ def test_opening_an_already_published_branch_is_refused(
     assert len(opener.requests) == 1
 
 
+def test_opening_publishes_the_branch_where_a_tag_has_its_name(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A tag and a branch may share a name, and only the branch is published.
+    """
+    bootstrap_repository.run_git("tag", NEW_BRANCH)
+
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
+        pull_request_opener=RecordingPullRequestOpener(),
+    )
+
+    branch = bootstrap_repository.git.local_commit(branch=NEW_BRANCH)
+    listed = bootstrap_repository.run_git(
+        "ls-remote", str(bootstrap_repository.work_remote_path), f"*/{NEW_BRANCH}"
+    )
+    assert listed.stdout == f"{branch}\trefs/heads/{NEW_BRANCH}\n"
+
+
 @pytest.mark.parametrize("base", ["a-tag", f"{ScratchBranch.WORK}~0"])
 def test_opening_from_a_base_that_is_no_branch_publishes_nothing(
     bootstrap_repository: ScratchRepository, base: str

@@ -199,12 +199,13 @@ class WorkOpener:
             GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
+        branch_reference = f"{Branch.namespace}/{request.branch}"
         checkout.run_git(
             "push",
             GitOption.SET_UPSTREAM,
             GitOption.END_OF_OPTIONS,
             self.remote,
-            request.branch,
+            f"{branch_reference}:{branch_reference}",
         )
 
     def open(
