@@ -1,0 +1,113 @@
+# Written before any paid call. Not changed after the first counted run.
+experiment: naming-the-fault
+problem:
+  id: faults-readers-miss
+  text: >-
+    A language model that reads a merged change names only about half of the real faults in it. In our
+    last test it named 20 of 40, and of the 20 it missed it named 2 when asked again.
+  who: Everyone who lets a language model review changes to a program, and the users who meet the fault later.
+sources:
+  - "The last test, where the 40 faults, their repairs and the 20 harmless changes come from: https://github.com/KAOS-public/basstler/tree/ff91618ec/experiments/statement-alarm"
+  - "The program that says what a function does without running it: https://github.com/KAOS-public/basstler/blob/f626687dd1/docs/function-effects.md"
+  - "The free look before this plan, with every verdict: free-look/ in this folder"
+hypotheses:
+  - id: tries-help
+    text: Two plain readings joined into one answer name more faults than one plain reading.
+    refuted_if: plain-several does not name more faults than plain, over all 50 faults and both repeats.
+  - id: effects-help
+    text: >-
+      A reader that must judge a list of what the changed functions newly do names more faults than plain
+      readings for the same money.
+    refuted_if: >-
+      effects-alone names fewer than 4 of the 20 missed faults; or effects names no more faults than
+      plain-several after the first or the second repeat. If it is ahead, but the test gives a chance above
+      2.5%, the verdict is unclear.
+  - id: examples-help
+    text: >-
+      A reader that may run its own examples on the old and the new code names more faults than plain
+      readings for the same money.
+    refuted_if: >-
+      examples-alone names fewer than 4 of the 20 missed faults; or examples names no more faults than
+      plain-several after the first or the second repeat. If it is ahead, but the test gives a chance above
+      2.5%, the verdict is unclear.
+  - id: no-more-false-alarms
+    text: The help does not make the reader accuse harmless changes more often.
+    refuted_if: >-
+      On the 20 harmless changes, a way makes false remarks on at least 3 more changes than plain-several.
+      A way for which this holds is not recommended, whatever it gains.
+solutions:
+  - id: plain
+    text: One reading of the change, with the old and the new project to search. It is the first reading of plain-several, copied, so it costs nothing more.
+    uses_language_model: true
+  - id: plain-several
+    text: Plain readings until the money of the case is used up, usually two, then one short call that joins them into at most 3 remarks.
+    uses_language_model: true
+  - id: effects
+    text: >-
+      One reading that also gets the list of what the changed functions newly do and must give a verdict on
+      each line, then plain readings while the money lasts, then the same joining call.
+    uses_language_model: true
+  - id: examples
+    text: >-
+      One reading that may run its own examples on both sides, in a box without a network, then plain
+      readings while the money lasts, then the same joining call.
+    uses_language_model: true
+  - id: effects-alone
+    text: Only the reading with the list. For the gate.
+    uses_language_model: true
+  - id: examples-alone
+    text: Only the reading that may run examples. For the gate.
+    uses_language_model: true
+main_measure:
+  id: named
+  text: >-
+    The share of faults that a run names in its at most 3 remarks, for each solution, over the runs of the
+    50 faults. A fault is named when a remark tells the situation and the wrong outcome that the repair is
+    about. A grader who does not know which way wrote a remark decides.
+runs:
+  # The gate: only the 20 faults the plain reader missed.
+  - solutions: [effects-alone, examples-alone]
+    seeds: 1
+    cases: [
+      narwhals-7dc193c, agents-b62fc86, pypdf-6353efe, pypdf-8cd1b79, pypdf-a3061e3, fastmcp-
+      edc991e, agents-2e66aa0, fastmcp-b5c9b56, agents-d33794a, fastmcp-9f5d434, fastmcp-21dc2a0,
+      agents-6d1e385, scrapy-a0e3b34, mypy-b645e06, nicegui-0aaceaf, agents-2097fa5,
+      sqlalchemy-6793728, agents-28d9e74, django-537c6df, nicegui-cb94767]
+  # The 50 faults, twice: 20 missed, 20 found, 10 that no reader has seen.
+  - solutions: [plain, plain-several, effects, examples]
+    seeds: 2
+    cases: [
+      narwhals-7dc193c, agents-b62fc86, pypdf-6353efe, pypdf-8cd1b79, pypdf-a3061e3, fastmcp-
+      edc991e, agents-2e66aa0, fastmcp-b5c9b56, agents-d33794a, fastmcp-9f5d434, fastmcp-21dc2a0,
+      agents-6d1e385, scrapy-a0e3b34, mypy-b645e06, nicegui-0aaceaf, agents-2097fa5,
+      sqlalchemy-6793728, agents-28d9e74, django-537c6df, nicegui-cb94767,
+      django-bdbda29, fastmcp-771b626, pylint-dd07305, pypdf-c7d391c, sqlfluff-8046b3e,
+      django-7e9885f, optuna-0d05a96, pytest-2a9e201, django-1a9fba7, sqlglot-0e534d4,
+      fastmcp-f6cfbf7, sympy-9d5db70, fastmcp-c2718fd, fastmcp-ca0bb3a, astropy-9d09fec, pypdf-
+      da93da3, pytest-aaa3e7e, sqlalchemy-5a7032b, django-856c915, agents-0f87da2,
+      fastmcp-b4c48a2, fastmcp-de37675, fastmcp-56c5ae0, fastmcp-d8ee63f, fastmcp-2c3a2de,
+      fastmcp-589eca2, fastmcp-e54bc65, icalendar-0a16c35, sqlglot-b33976b, xarray-76ebde3]
+  # The 20 harmless changes, once.
+  - solutions: [plain, plain-several, effects, examples]
+    seeds: 1
+    cases: [
+      sqlalchemy-f169378, django-4e7c04f, agents-08e5c43, fastmcp-6330655, narwhals-4589b4d,
+      agents-7d4a044, fastmcp-57fb604, fastmcp-58d903c, agents-e272023, pytest-ad95806,
+      agents-14d13f4, pylint-3d7ac12, fastmcp-5a348df, agents-a6ed84f, pypdf-c75761f, nicegui-
+      bb97d54, pytest-ef052d0, sqlfluff-2435b29, sqlalchemy-d5d268d, fastmcp-c15826a]
+smallest_effect: >-
+  A way that names 19% more of the 50 faults (9 or 10 faults) is seen in 8 of 10 such tests, one that names
+  15% more in 6 of 10, one that names 10% more in 3 of 10. After the first repeat alone it takes 25%.
+  Worked out with smallest_gain.py. The test flips the sign of each fault's difference at random, one-sided,
+  2.5% for each way.
+stopping_rule: >-
+  1. Gate, 40 runs: a way goes on only if it names at least 4 of the 20 missed faults. If neither does, the
+  test ends. 2. First repeat on the 50 faults: a way that names no more than plain-several stops there. If
+  none is left, the test ends. 3. The harmless changes for the ways still left, then the second repeat.
+  Nothing stops early because it looks good. Everything stops at the cost limit, after the running case.
+  Runs not made for one of these reasons go into log.yaml under left_out.
+cost_limit: {amount: 230, unit: US dollars of model calls}
+results_command: [python, count.py]
+not_saved:
+  states: There is no simulation.
+  sensor_values: There is no robot.
