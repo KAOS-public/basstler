@@ -290,7 +290,7 @@ class MalformedWorkReference(PolicyViolation):
 @dataclass(kw_only=True)
 class MalformedPageDocumentPath(PolicyViolation):
     """
-    Raised when a private input names a document the page cannot hold.
+    Raised when a document is named that the page cannot hold.
     """
 
     text: str
@@ -302,7 +302,10 @@ class MalformedPageDocumentPath(PolicyViolation):
         return f"{self.text!r} names no document of the page"
 
     def suggest_correction(self) -> str:
-        return "write the collection and the document's name, such as needs/lost-key"
+        return (
+            "write the collection and the document's name, such as needs/lost-key; the "
+            "name holds only ASCII letters, digits and _ - . ~ : @ +"
+        )
 
 
 @dataclass(kw_only=True)

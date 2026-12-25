@@ -5,6 +5,7 @@ there.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -15,6 +16,48 @@ from basstler.github.wire_form import WireForm
 from basstler.recommender.exceptions import MalformedPageDocumentPath
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.regular_expression import CharacterRange, CharacterSet
+
+# %% the names the database accepts
+
+
+class DocumentNameMark(StrEnum):
+    """
+    The characters a document's name may hold beside ASCII letters and digits.
+    """
+
+    UNDERSCORE = "_"
+    HYPHEN = "-"
+    PERIOD = "."
+    TILDE = "~"
+    COLON = ":"
+    AT_SIGN = "@"
+    PLUS = "+"
+
+
+class AddressSeparator(StrEnum):
+    """
+    What separates the parts of a piece of work's address.
+    """
+
+    SLASH = "/"
+    COLON = ":"
+    HASH = "#"
+
+
+DOCUMENT_NAME = CharacterSet.any_of(
+    CharacterRange.ASCII_ALPHANUMERIC, *DocumentNameMark
+).one_or_more()
+"""
+A name the page's database accepts.
+"""
+
+REFUSED_IN_DOCUMENT_NAME = CharacterSet.any_except(
+    CharacterRange.ASCII_ALPHANUMERIC, *DocumentNameMark
+).one_or_more()
+"""
+Characters the page's database refuses in a name.
+"""
 
 # %% the collections
 
@@ -77,6 +120,13 @@ class PageDocumentPath:
     Its name in the collection.
     """
 
+    def __post_init__(self) -> None:
+        """
+        :raises MalformedPageDocumentPath: If the database refuses the name.
+        """
+        if DOCUMENT_NAME.compiled().fullmatch(self.identifier) is None:
+            raise MalformedPageDocumentPath(text=self.text)
+
     @property
     def text(self) -> str:
         """
@@ -110,12 +160,16 @@ class PageDocumentPath:
         """
         :param collection: A collection.
         :param name: What a document is about.
-        :return: The document, without what separates the parts of an address.
+        :return: The document, without what separates the parts of an address. Where the
+            database refuses more of the name, a digest of it keeps the document apart
+            from others.
         """
-        separators = ("/", ":", "#")
-        for separator in separators:
-            name = name.replace(separator, "--")
-        return cls(collection=collection, identifier=name)
+        parts = CharacterSet.any_of(*AddressSeparator).compiled().sub("--", name)
+        identifier = REFUSED_IN_DOCUMENT_NAME.compiled().sub("-", parts)
+        if identifier != parts:
+            digest = hashlib.sha256(name.encode()).hexdigest()[:8]
+            identifier = f"{identifier}-{digest}"
+        return cls(collection=collection, identifier=identifier)
 
 
 class PageDocumentPathText(WireForm[PageDocumentPath]):

@@ -2011,6 +2011,26 @@ def test_a_problem_counted_in_reviews_says_how_many_were_read(making: PageMaking
     )
 
 
+def test_two_problems_alike_but_for_their_marks_are_both_counted(making: PageMaking):
+    """
+    Each has a document of its own, under a name the page's database accepts.
+    """
+    needs = ("Is the door locked?", "Is the door locked")
+    Problems().write_to(folder=making.private)
+    CountedNeeds(
+        needs=tuple(
+            CountedNeed(need=need, source=NeedSource.CHATS, day_count=1)
+            for need in needs
+        )
+    ).write_to(folder=making.private)
+    making.make()
+    counts = making.documents(
+        collection=PageCollection.NEED_COUNTS, kind=NeedCountDocument
+    ).values()
+
+    assert {count.title for count in counts} == set(needs)
+
+
 # %% work that came from reviews
 
 
