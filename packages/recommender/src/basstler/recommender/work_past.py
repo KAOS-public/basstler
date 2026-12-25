@@ -14,7 +14,11 @@ from itertools import pairwise
 from basstler.github.issue import DatedIssue
 from basstler.github.repository import HasRepository, Repository
 from basstler.plan.dependencies import ItemReference
-from basstler.recommender.owner_identity import MergeCredit
+from basstler.recommender.owner_identity import (
+    MergeCredit,
+    OwnerIdentity,
+    RepositoryOfArea,
+)
 from basstler.recommender.priority_policy import PriorityPolicy, WorkMatcher
 
 # %% what work is for
@@ -37,7 +41,7 @@ class WorkGroup(StrEnum):
 
     OTHER = "other work"
     """
-    The work of a repository no plan covers that serves another area than the tools.
+    The work of a repository the owner names with another area than the tools.
     """
 
 
@@ -58,10 +62,18 @@ class WorkGrouping:
     What marks work as about them.
     """
 
+    other_repositories: tuple[RepositoryOfArea, ...] = ()
+    """
+    The repositories the owner names with the area their work serves.
+    """
+
     @classmethod
-    def from_policy(cls, *, policy: PriorityPolicy) -> WorkGrouping:
+    def from_policy(
+        cls, *, policy: PriorityPolicy, owner: OwnerIdentity
+    ) -> WorkGrouping:
         """
         :param policy: The owner's policy.
+        :param owner: Whose repositories they are.
         :return: The grouping its topics give.
         """
         target = policy.capped_target
@@ -73,6 +85,7 @@ class WorkGrouping:
                 for topic in policy.topics
                 if topic.focus_area_name == area_name
             ),
+            other_repositories=owner.other_repositories,
         )
 
     @property
@@ -86,20 +99,34 @@ class WorkGrouping:
             for pattern in matcher.path_patterns
         )
 
-    def is_tool_repository(self, *, repository: Repository | None) -> bool:
+    def group_of_repository(self, *, repository: Repository | None) -> WorkGroup | None:
         """
         :param repository: A repository, ``None`` for an unknown one.
-        :return: Whether all of it is about the owner's tools.
+        :return: What all work in it is for, ``None`` when nothing says it of all.
         """
-        return any(repository in matcher.repositories for matcher in self.tool_matchers)
+        if any(repository in matcher.repositories for matcher in self.tool_matchers):
+            return WorkGroup.TOOLS
+        area_name = self._area_name_by_repository.get(repository)
+        if area_name is None:
+            return None
+        return self.group_of_area(focus_area_name=area_name)
 
     def group_of_area(self, *, focus_area_name: str) -> WorkGroup:
         """
-        :param focus_area_name: The area a repository no plan covers serves.
+        :param focus_area_name: The area a repository the owner names serves.
         :return: What the work in it is for.
         """
         is_for_tools = focus_area_name == self.tools_area_name
         return WorkGroup.TOOLS if is_for_tools else WorkGroup.OTHER
+
+    @cached_property
+    def _area_name_by_repository(self) -> dict[Repository, str]:
+        """
+        The area of each repository the owner names with one.
+        """
+        return {
+            other.repository: other.focus_area_name for other in self.other_repositories
+        }
 
     def group_of_item(
         self, *, repository: Repository | None, plan_id: str, focus: tuple[str, ...]
@@ -108,15 +135,15 @@ class WorkGrouping:
         :param repository: Where an item's work is done, ``None`` when no plan says.
         :param plan_id: Its plan.
         :param focus: The areas its plan serves.
-        :return: What the item is for: tools when its repository or its plan is about
-            them, or a keyword is its plan's name.
+        :return: What the item is for: tools when its plan is about them or a keyword is
+            its plan's name, otherwise what its repository is for.
         """
-        is_for_tools = (
-            self.tools_area_name in focus
-            or self.is_tool_repository(repository=repository)
-            or any(plan_id in matcher.keywords for matcher in self.tool_matchers)
+        is_for_tools = self.tools_area_name in focus or any(
+            plan_id in matcher.keywords for matcher in self.tool_matchers
         )
-        return WorkGroup.TOOLS if is_for_tools else WorkGroup.RESEARCH
+        if is_for_tools:
+            return WorkGroup.TOOLS
+        return self.group_of_repository(repository=repository) or WorkGroup.RESEARCH
 
 
 # %% a merged pull request

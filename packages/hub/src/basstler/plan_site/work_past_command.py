@@ -109,7 +109,7 @@ class WorkPastSettings:
             owner=owner,
             previous=Observations.read_from(folder=self.private_folder),
         )
-        grouping = WorkGrouping.from_policy(policy=self.owner_policy())
+        grouping = WorkGrouping.from_policy(policy=self.owner_policy(), owner=owner)
         work_past = WorkPastReading(gathering=gathering, grouping=grouping).work_past()
         for source in gathering.look.source_by_name.values():
             if source.problem is not None:

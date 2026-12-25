@@ -147,7 +147,11 @@ def past_of(
             owner=owner,
             previous=observations,
         ),
-        grouping=WorkGrouping(tools_area_name="tooling", tool_matchers=()),
+        grouping=WorkGrouping(
+            tools_area_name="tooling",
+            tool_matchers=(),
+            other_repositories=owner.other_repositories,
+        ),
     ).work_past()
 
 
@@ -278,6 +282,44 @@ def test_work_merged_where_no_plan_looks_is_for_what_its_repository_serves(
             group=group,
         ),
     )
+
+
+def test_a_merge_seen_in_a_named_repository_of_a_plan_counts_once_for_its_area(
+    observed_world: ObservedWorld,
+):
+    """
+    The commits show it and the last look lists it too.
+    """
+    upstream = observed_world.upstream
+    save_door(observed_world, day=1, status=ItemStatus.IN_PROGRESS)
+    upstream.start_branch(branch_name=BRANCH)
+    upstream.commit(subject="Coat", day=day_after(count=3))
+    upstream.merge_pull_request(number=7, branch_name=BRANCH, day=day_after(count=4))
+    reference = PullRequestReference(repository=upstream.repository, number=7)
+    source = observed_world.pull_requests
+    source.records[reference] = replace(
+        MERGED, merged_at=LOOK - timedelta(days=3), changed_line_count=40
+    )
+    source.commit_authors_by_reference[reference] = frozenset(
+        {CommitAuthor(name="Someone", email="someone@example.com")}
+    )
+
+    past = past_of(
+        observed_world,
+        owner=replace(
+            OWNER,
+            other_repositories=(
+                RepositoryOfArea(
+                    repository=upstream.repository, focus_area_name="company"
+                ),
+            ),
+        ),
+    )
+
+    assert [
+        (change.repository, change.pull_request_number, change.group)
+        for change in (*past.changes, *past.merged_elsewhere)
+    ] == [(upstream.repository, 7, WorkGroup.OTHER)]
 
 
 @pytest.mark.parametrize(

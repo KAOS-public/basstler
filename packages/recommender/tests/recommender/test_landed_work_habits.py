@@ -93,20 +93,20 @@ def test_work_merged_elsewhere_counts_in_the_same_points(policy: PriorityPolicy)
 
     assert habit.all_work.tool_share == pytest.approx(1 / 3)
     evidence = habit.finding().evidence
-    assert "6 merged pull requests, 3 of them in private repositories" in evidence
+    assert "6 merged pull requests, 3 of them known only from the list" in evidence
     assert "in 3 of them only an assistant did" in evidence
     assert "own tools 33%, research code 17%, other work 50%" in evidence
-    assert "Without the private ones your own tools would be 67%" in evidence
+    assert "Without these your own tools would be 67%" in evidence
 
 
 def test_without_work_merged_elsewhere_none_is_mentioned(policy: PriorityPolicy):
     """
-    And what private repositories hold is said to be missing.
+    And what cannot be read is said to be missing.
     """
     work = past(piece(written=0), changes=(landed_change(landed=8),), looked=22)
     evidence = ShareOfOwnTools(past=work, policy=policy).finding().evidence
-    assert "Without the private" not in evidence
-    assert "Private repositories are not seen" in evidence
+    assert "Without these" not in evidence
+    assert "What cannot be read is not counted" in evidence
 
 
 @pytest.mark.parametrize(("tool_count", "is_told"), [(3, False), (4, True)])

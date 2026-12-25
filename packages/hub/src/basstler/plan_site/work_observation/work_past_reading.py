@@ -224,12 +224,15 @@ class WorkPastReading:
 
     def _merged_elsewhere(self) -> Iterator[MergedPullRequest]:
         """
-        :return: What the last look saw the owner merge into the repositories no plan
-            covers, but those whose size nothing says.
+        :return: What the last look saw the owner merge into the repositories they name,
+            but what the commits show already and those whose size nothing says.
         """
         area_name_by_repository = {
             other.repository: other.focus_area_name
             for other in self.gathering.owner.other_repositories
+        }
+        seen_in_commits = {
+            (change.repository, change.pull_request_number) for change in self.changes
         }
         for work in self.gathering.look.previous.works:
             merged = work.pull_request
@@ -240,6 +243,7 @@ class WorkPastReading:
                 or not merged.merge_credit.is_counted
                 or merged.repository not in area_name_by_repository
                 or work.changed_line_count is None
+                or (merged.repository, merged.number) in seen_in_commits
             ):
                 continue
             yield MergedPullRequest(

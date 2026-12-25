@@ -331,6 +331,26 @@ def test_who_merged_it_says_whether_it_needed_another(
     assert change.is_merged_by_author is expected
 
 
+def test_the_owner_merging_what_an_assistant_wrote_for_them_needed_nobody_else(
+    robot: DatedRepository,
+):
+    """
+    The person who merged it wrote none of its commits.
+    """
+    robot.start_branch(branch_name="grip")
+    robot.commit(subject="Write the grip", day=WRITTEN, author_name="Helper")
+    robot.merge_pull_request(
+        number=3, branch_name="grip", day=MERGED, merger_name="Owner"
+    )
+
+    (change,) = merged_changes(
+        repository=robot,
+        owner=OwnerIdentity(commit_names=("Owner",), session_names=("Helper",)),
+    )
+
+    assert change.is_merged_by_author
+
+
 @pytest.mark.parametrize(
     ("tool_line_count", "expected"), [(9, WorkGroup.TOOLS), (3, WorkGroup.RESEARCH)]
 )

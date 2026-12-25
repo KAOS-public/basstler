@@ -119,7 +119,7 @@ class ShareOfOwnTools(WorkHabit):
     @property
     def _counted_text(self) -> str:
         """
-        Which pull requests are counted, and what those that cannot be read here change.
+        Which pull requests are counted, and what those without their commits change.
         """
         count = len(self.all_work.merges)
         elsewhere_count = count - len(self.readable_work.merges)
@@ -133,10 +133,11 @@ class ShareOfOwnTools(WorkHabit):
             f"in {session_count} of them only an assistant did."
         )
         if not elsewhere_count:
-            return f"{merged}. {rule} Private repositories are not seen."
+            return f"{merged}. {rule} What cannot be read is not counted."
         return (
-            f"{merged}, {elsewhere_count} of them in private repositories. {rule} "
-            "Without the private ones your own tools would be "
+            f"{merged}, {elsewhere_count} of them known only from the list of pull "
+            f"requests, not from their commits. {rule} "
+            "Without these your own tools would be "
             f"{self.readable_work.tool_share:.0%}."
         )
 

@@ -277,8 +277,11 @@ class LandedChangeReading(HasRepository):
             landed_at=commit.committed_at,
             hand_written_line_count=line_count,
             commit_day_count=len({moment.date() for moment in moments}),
-            is_merged_by_author=commit.change.author_name
-            in {change.change.author_name for change in written},
+            is_merged_by_author=(
+                self.owner.wrote(author=commit.author)
+                or commit.change.author_name
+                in {change.change.author_name for change in written}
+            ),
             merge_credit=self.owner.credit_of(
                 opener=self._opener_of(merge=merge),
                 authors=(change.author for change in written),
@@ -303,8 +306,9 @@ class LandedChangeReading(HasRepository):
         :param line_count: The lines written for it.
         :return: What most of them are for.
         """
-        if self.grouping.is_tool_repository(repository=self.repository):
-            return WorkGroup.TOOLS
+        group = self.grouping.group_of_repository(repository=self.repository)
+        if group is not None:
+            return group
         patterns = self.grouping.tool_path_patterns
         if not patterns:
             return WorkGroup.RESEARCH
