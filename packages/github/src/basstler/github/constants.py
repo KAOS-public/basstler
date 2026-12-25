@@ -45,6 +45,19 @@ class ClaudeCodeSessionLink(StrEnum):
     """
 
 
+class SessionLink(StrEnum):
+    """
+    The links into Claude Code that every footer a session ends its words with holds.
+
+    .. note:: Any of them anywhere in a text marks it as a session's, even one the owner
+        mentions in their own sentence: losing the owner's words is the safe side.
+    """
+
+    CODE = "https://claude.ai/code"
+    COMMAND_LINE = "https://claude.com/claude-code"
+    SESSION = ClaudeCodeSessionLink.URL_PREFIX
+
+
 class HeadingLevel(IntEnum):
     """
     The levels a Markdown heading may have, which is how many markers it starts with.

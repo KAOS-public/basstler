@@ -5,15 +5,34 @@ it makes to the plan's items.
 
 from __future__ import annotations
 
+import re
 from abc import ABC
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import (
+    AfterValidator,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
-from basstler.github.post import GitHubPost, PostSection, YAMLCodeBlock
+from basstler.class_property import classproperty
+from basstler.github.post import GitHubPost, PostSection, SessionFooter, YAMLCodeBlock
 from basstler.json_model import ValidatedJSONModel
+from basstler.markdown_code_block import CodeFenceMark
 from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.exceptions import (
+    ProposalIsNotAsRendered,
+    ReasonIsNotPlainProse,
+)
 from basstler.plan.work_classification import WorkKind
+from basstler.regular_expression import (
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
 
 # %% edits
 
@@ -175,14 +194,84 @@ class StructuralChangeProposalPost(GitHubPost):
     edit it makes to the plan.
     """
 
-    reason: Annotated[str, PostSection(label="What changes and why")]
+    reason: Annotated[
+        str,
+        PostSection(label="What changes and why"),
+        AfterValidator(lambda text: "\n".join(text.splitlines()).strip()),
+    ]
     """
     What the change does to the plan and why, in prose.
     """
 
     edits: Annotated[
-        tuple[AnyPlanEdit, ...], PostSection(label="Plan edits"), YAMLCodeBlock()
+        tuple[AnyPlanEdit, ...],
+        PostSection(label="Plan edits"),
+        YAMLCodeBlock(),
     ]
     """
     Each edit to the plan, in the order a session applies them.
     """
+
+    @classproperty
+    def more_than_prose(cls) -> re.Pattern[str]:
+        """
+        What does more in a reason than show its text: HTML, a code fence and a link
+        definition can hide text on the page, and a mention notifies an account.
+
+        >>> pattern = StructuralChangeProposalPost.more_than_prose
+        >>> pattern.findall("<!-- [a]: # ``` @someone")
+        ['<!', ']:', '```', '@s']
+        >>> pattern.findall("a < b, [a](https://example.org) `b`")
+        []
+        """
+        return RegularExpression.either(
+            RegularExpression.sequence(
+                "<", CharacterSet.any_of(CharacterRange.ASCII_LETTER, "/!?")
+            ),
+            *CodeFenceMark,
+            "]:",
+            RegularExpression.sequence(
+                "@", CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC)
+            ),
+        ).compiled()
+
+    @model_validator(mode="after")
+    def refuse_unreadable(self) -> Self:
+        """
+        :return: The proposal, unchanged.
+        :raises ReasonIsNotPlainProse: If its reason does more than show its text.
+        """
+        headings = {section.heading for section in self.sections.values()}
+        found = [
+            *self.more_than_prose.findall(self.reason),
+            *headings.intersection(self.reason.splitlines()),
+        ]
+        if found:
+            raise ReasonIsNotPlainProse(found=found[0])
+        return self
+
+    @classmethod
+    def from_markdown(cls, *, markdown: str) -> Self:
+        """
+        Extends :meth:`.GitHubPost.from_markdown`, reading only a body that shows what
+        is read from it, with or without a :class:`.SessionFooter` below it.
+
+        :raises ProposalIsNotAsRendered: If the body holds anything the proposal read
+            from it does not render as, blank lines aside.
+        """
+        unsigned = SessionFooter.pattern.sub("", markdown)
+        proposal = super().from_markdown(markdown=unsigned)
+        rendered = proposal.markdown
+        if cls.shown_lines(markdown=unsigned) != cls.shown_lines(markdown=rendered):
+            raise ProposalIsNotAsRendered(rendered=rendered)
+        return proposal
+
+    @staticmethod
+    def shown_lines(*, markdown: str) -> list[str]:
+        """
+        :param markdown: A body posted on GitHub.
+        :return: Its lines as GitHub breaks them, without the blank ones and the blank
+            space ending each.
+        """
+        lines = (line.rstrip(" \t\r") for line in markdown.split("\n"))
+        return [line for line in lines if line]

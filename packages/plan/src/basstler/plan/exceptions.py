@@ -1378,3 +1378,56 @@ class PlanStillNamedError(DataclassException, ValueError):
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
         )
+
+
+# %% proposing a structural change
+
+
+@dataclass(kw_only=True)
+class ReasonIsNotPlainProse(DataclassException):
+    """
+    Raised when the reason of a proposed structural change does more on GitHub's page
+    than show its text.
+    """
+
+    found: str
+    """
+    The part of the reason that does more.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the reason holds {self.found!r}: HTML, a code fence, a link definition,"
+            " a mention or a section's heading"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "reword the reason without it: it could hide the edits, notify an account"
+            " or end the reason early"
+        )
+
+
+@dataclass(kw_only=True)
+class ProposalIsNotAsRendered(DataclassException):
+    """
+    Raised when a comment proposing a structural change differs from the proposal read
+    from it, so its page may show something else.
+    """
+
+    rendered: str
+    """
+    The proposal read from the comment, as it renders.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "the comment is not what the proposal read from it renders as:"
+            f"\n{self.rendered}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "check that rendering for what the comment says beyond it, and post the"
+            " complete proposal again from its template"
+        )

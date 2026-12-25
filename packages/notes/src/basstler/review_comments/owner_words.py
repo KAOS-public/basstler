@@ -11,28 +11,12 @@ from enum import StrEnum
 
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader
-from basstler.github.constants import ClaudeCodeSessionLink
+from basstler.github.constants import SessionLink
 from basstler.github.issue import PostedIssueComment
 from basstler.github.post import GitHubPost
 from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import RestReview
 from basstler.upstream_reviews.readers import UpstreamRestRoute
-
-# %% what a session's words carry
-
-
-class SessionLink(StrEnum):
-    """
-    The links into Claude Code that every footer a session ends its words with holds.
-
-    .. note:: Any of them anywhere in a text marks it as a session's, even one the owner
-        mentions in their own sentence: losing the owner's words is the safe side.
-    """
-
-    CODE = "https://claude.ai/code"
-    COMMAND_LINE = "https://claude.com/claude-code"
-    SESSION = ClaudeCodeSessionLink.URL_PREFIX
-
 
 # %% the words
 

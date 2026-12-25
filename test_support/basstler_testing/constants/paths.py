@@ -1365,6 +1365,31 @@ class StructuralChangeProposalSnippet(PathEnumeration):
     A proposal whose code block is followed by an edit written as prose.
     """
 
+    PROSE_BEFORE_REASON = DIRECTORY / "prose-before-reason.md"
+    """
+    A proposal with an edit written as prose above its first heading.
+    """
+
+    COMMENT_HIDING_EDITS = DIRECTORY / "comment-hiding-edits.md"
+    """
+    A proposal whose reason opens an HTML comment, which hides its edits on the page.
+    """
+
+    FENCE_INSIDE_TEXT = DIRECTORY / "fence-inside-text.md"
+    """
+    A proposal whose code block ends, on the page, inside the notes of its edit.
+    """
+
+    SIGNED_WITH_COMMAND_LINE_LINK = DIRECTORY / "signed-with-command-line-link.md"
+    """
+    A proposal followed by a footer linking the command line's page.
+    """
+
+    SIGNED_WITHOUT_RULE = DIRECTORY / "signed-without-rule.md"
+    """
+    A proposal followed by a footer with no rule above it.
+    """
+
 
 class BashByNameSnippet(PathEnumeration):
     """

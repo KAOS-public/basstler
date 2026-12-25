@@ -11,6 +11,10 @@ from pydantic import TypeAdapter, ValidationError
 from basstler.github.exceptions import RepeatedYAMLKey, SectionIsNotACodeBlock
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.exceptions import (
+    ProposalIsNotAsRendered,
+    ReasonIsNotPlainProse,
+)
 from basstler.plan.structural_change import (
     AnyPlanEdit,
     DependenciesRewired,
@@ -137,8 +141,15 @@ def test_an_edit_setting_a_key_twice_is_refused():
     [
         StructuralChangeProposalSnippet.SIGNED,
         StructuralChangeProposalSnippet.SIGNED_WITH_SESSION_LINK,
+        StructuralChangeProposalSnippet.SIGNED_WITH_COMMAND_LINE_LINK,
+        StructuralChangeProposalSnippet.SIGNED_WITHOUT_RULE,
     ],
-    ids=["linking Claude Code", "linking the session"],
+    ids=[
+        "linking Claude Code",
+        "linking the session",
+        "linking the command line",
+        "without a rule",
+    ],
 )
 def test_a_proposal_a_session_signed_reads_back(snippet):
     """
@@ -171,6 +182,87 @@ def test_an_edit_holding_a_key_no_edit_reads_is_refused():
 
     with pytest.raises(ValidationError):
         StructuralChangeProposalPost.from_markdown(markdown=misspelled)
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        StructuralChangeProposalSnippet.PROSE_BEFORE_REASON,
+        StructuralChangeProposalSnippet.FENCE_INSIDE_TEXT,
+    ],
+    ids=["an edit in prose above the reason", "a fence inside an edit's notes"],
+)
+def test_a_proposal_showing_something_else_than_it_reads_as_is_refused(snippet):
+    """
+    A comment whose page does not show exactly what would be read from it is refused.
+    """
+    with pytest.raises(ProposalIsNotAsRendered):
+        StructuralChangeProposalPost.from_markdown(
+            markdown=TextFile(path=snippet).read()
+        )
+
+
+def test_edits_hidden_by_a_comment_in_the_reason_are_refused():
+    """
+    Edits an HTML comment opened in the reason hides on the page are not read.
+    """
+    hidden = TextFile(path=StructuralChangeProposalSnippet.COMMENT_HIDING_EDITS).read()
+
+    with pytest.raises(ReasonIsNotPlainProse):
+        StructuralChangeProposalPost.from_markdown(markdown=hidden)
+
+
+def test_a_proposal_spaced_differently_reads_back():
+    """
+    Line breaks as Windows writes them and further blank lines change nothing.
+    """
+    spaced = PROPOSAL.markdown.replace("\n\n", "\n\n\n").replace("\n", "\r\n")
+
+    assert StructuralChangeProposalPost.from_markdown(markdown=spaced) == PROPOSAL
+
+
+# %% what a proposal may hold
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "see\n\n<!-- x",
+        "see <details>",
+        "see\n\n```math",
+        "see\n\n~~~",
+        "see\n\n[note]: # (hidden)",
+        "as @someone asked",
+        "as _@someone_ asked",
+        f"see\n\n{StructuralChangeProposalPost.sections['edits'].heading}\n\nbelow",
+    ],
+)
+def test_a_reason_that_does_more_than_show_its_text_is_refused(reason):
+    """
+    A reason hiding text, mentioning an account or opening another section is refused.
+    """
+    with pytest.raises(ReasonIsNotPlainProse):
+        StructuralChangeProposalPost(reason=reason, edits=PROPOSAL.edits)
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "Fewer than 3 (a < b) items, see #12:\n\n- `first`\n- [second](https://example.org)",
+        "\n Two\r\nlines\u2028and a third \n",
+    ],
+    ids=["Markdown", "unusual line breaks and blank ends"],
+)
+def test_a_reason_in_prose_reads_back(reason):
+    """
+    A proposal whose reason only shows its text reads back as it was built.
+    """
+    proposal = StructuralChangeProposalPost(reason=reason, edits=PROPOSAL.edits)
+
+    assert (
+        StructuralChangeProposalPost.from_markdown(markdown=proposal.markdown)
+        == proposal
+    )
 
 
 # %% rendering
