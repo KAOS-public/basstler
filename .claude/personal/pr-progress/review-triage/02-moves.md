@@ -5,9 +5,9 @@ Plan
 
 Done
 - SpecificityRule judgments + ChangeKindDetector kinds (74def246); GitSubcommand (67a8d240); OptionGroupTitle (61849f3c); docstrings (9107d37a)
-- Threads: 3 of 4 resolved; neem-4 and CI green at 9107d37a
+- PlanBuilder SubClassSafeGeneric, WorkspacePackagesPlan unfrozen (e8c64093); file_candidates removed (9588468b)
+- Threads: 4 of 4 resolved; neem-4 and CI green at 9107d37a
 
 Next
-- Thread open: SubClassSafeGeneric for PlanBuilder - krrood's is non-frozen, builder is frozen; asked whether to propose a frozen variant in krrood
+- neem-4 + CI at e8c64093
 - Open on purpose: definitions.py krrood dedupe thread
-- Ask user: drop unused RenameDetection.file_candidates?
