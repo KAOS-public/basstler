@@ -27,6 +27,7 @@ from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSe
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
+    MeanwhileHookVariable,
     AnotherSessionStubVariable,
     ConfigurationVariable,
     FailingFetchStubVariable,
@@ -111,6 +112,17 @@ FILE_SAVE = SaveCommand(
 The hook that saves any one file.
 """
 
+IDENTITY_SAVE = SaveCommand(
+    script_name=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT.name,
+    arguments=(
+        *("--name", SCRATCH_IDENTITY.name),
+        *("--email", SCRATCH_IDENTITY.email),
+    ),
+)
+"""
+The hook that saves who commits.
+"""
+
 SAVE_COMMANDS = [
     SaveCommand(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name),
     SaveCommand(
@@ -126,13 +138,7 @@ SAVE_COMMANDS = [
         ),
     ),
     SaveCommand(script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name),
-    SaveCommand(
-        script_name=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT.name,
-        arguments=(
-            *("--name", SCRATCH_IDENTITY.name),
-            *("--email", SCRATCH_IDENTITY.email),
-        ),
-    ),
+    IDENTITY_SAVE,
     FILE_SAVE,
 ]
 """
@@ -609,6 +615,35 @@ def test_an_origin_without_a_notes_branch_leaves_the_fallback(
 
     assert result.returncode == 0, result.stderr
     assert project.notes_commits()["fork"] != commits_before["fork"]
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_save_goes_on_only_with_the_notes_repository_it_started_with(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    A save whose notes come from another repository after a refused push stops.
+    """
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    project.track_a_fork_holding_notes()
+    notes_branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    project.repository.run_git(
+        *("push", "--quiet", "--force", "fork"),
+        f"{project.fetched_from_origin()}:{notes_branch}",
+    )
+    project.repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    project.variables |= {
+        MeanwhileHookVariable.WORKTREE: project.repository.project_root.as_posix(),
+        MeanwhileHookVariable.COMMAND: f"push --quiet origin :{notes_branch}",
+    }
+    commits_before = project.notes_commits()
+
+    result = project.save(command=command)
+
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before | {"origin": ""}
 
 
 def test_the_pointer_of_another_remote_is_not_recorded_as_origins(
@@ -1430,17 +1465,24 @@ def test_a_hook_saves_another_file_than_the_push_it_runs_in(
     project: ProjectWithNotesElsewhere,
 ):
     """
-    Only a save of what the push already saves ends without saving.
+    Only a save of what the push already saves ends without saving, so both files are
+    saved.
     """
     project.variables |= save_in_the_pre_push_hook(project, command=FILE_SAVE)
+    repository = project.repository
 
-    project.save(
-        command=SaveCommand(
-            script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
-        )
-    )
+    result = project.save(command=IDENTITY_SAVE)
 
-    assert (
-        project.repository.published_file(path=Path(".claude/personal/a-file.md"))
-        == TextFile(path=project.repository.project_root / "README.md").read()
-    )
+    assert result.returncode == 0, result.stderr
+    saved = [
+        repository.run_git(
+            "show",
+            f"{ScratchBranch.PERSONAL_NOTES}:{path.as_posix()}",
+            cwd=repository.notes_remote_path,
+        ).stdout
+        for path in (Path(".claude/personal/a-file.md"), ProjectLocation.GIT_IDENTITY)
+    ]
+    assert saved == [
+        TextFile(path=repository.project_root / "README.md").read(),
+        SCRATCH_IDENTITY.to_git_config_file(),
+    ]
