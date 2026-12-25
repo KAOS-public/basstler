@@ -105,16 +105,16 @@ class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError)
     """
     The plan being saved.
     """
-    changes: tuple[str, ...]
+    parts: tuple[PlanPart, ...]
     """
-    What the other writer changed, each as a reader finds it in the plan.
+    Every part the other writer changed, in the order the plan holds them.
     """
 
     def error_message(self) -> str:
         return (
             f"no item of plan {self.plan_identifier!r} is left, so this save would "
             "remove the plan, and with it what another writer changed since it was "
-            f"read: {', '.join(self.changes)}"
+            f"read: {', '.join(part.description for part in self.parts)}"
         )
 
     def suggest_correction(self) -> str:

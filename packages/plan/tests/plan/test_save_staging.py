@@ -222,13 +222,6 @@ def add_standing_rule(plan_directory: Path) -> None:
     roadmap.write(text=f"{roadmap.read()}- One more rule.\n")
 
 
-def add_decisions(plan_directory: Path) -> None:
-    """
-    Put a file beside the documents in *plan_directory*.
-    """
-    TextFile(path=plan_directory / "decisions.md").write(text="Why it is so.\n")
-
-
 def finishing_save(plan: LandedItemsPlan, directory: Path) -> PlanSave:
     """
     :param plan: The plan as the session read it.
@@ -247,7 +240,6 @@ def finishing_save(plan: LandedItemsPlan, directory: Path) -> PlanSave:
     shutil.copyfile(
         save.session / PlanDocument.ROADMAP, save.read / PlanDocument.ROADMAP
     )
-    add_decisions(save.read)
     shutil.copytree(save.read, save.destination.manifest.parent)
     return save
 
@@ -256,7 +248,7 @@ def test_a_save_that_finishes_every_item_of_an_unchanged_plan_removes_it(
     plan: LandedItemsPlan, tmp_path: Path
 ):
     """
-    A plan nobody else edited is removed with every file of it.
+    A plan nobody else edited is removed.
     """
     save = finishing_save(plan, tmp_path)
 
@@ -264,16 +256,7 @@ def test_a_save_that_finishes_every_item_of_an_unchanged_plan_removes_it(
     assert not save.destination.manifest.parent.exists()
 
 
-@pytest.mark.parametrize(
-    "edit",
-    [
-        retitle,
-        add_standing_rule,
-        lambda plan_directory: (plan_directory / "decisions.md").unlink(),
-        lambda plan_directory: (plan_directory / "decisions.md").write_bytes(b"No."),
-    ],
-    ids=["title", "roadmap", "file-removed", "file-changed"],
-)
+@pytest.mark.parametrize("edit", [retitle, add_standing_rule])
 def test_a_save_never_removes_a_plan_another_writer_edited_since_it_was_read(
     plan: LandedItemsPlan, tmp_path: Path, edit: Callable[[Path], None]
 ):

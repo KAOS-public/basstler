@@ -98,13 +98,6 @@ class PlanSave:
         return self.notes_checkout / ProjectLocation.PLANS
 
     @property
-    def saved_directory(self) -> Path:
-        """
-        The plan's directory in :attr:`notes_checkout`, missing until the plan is saved.
-        """
-        return self.plans_directory / self.plan_identifier
-
-    @property
     def destination(self) -> PlanFiles:
         """
         Where in :attr:`notes_checkout` the plan is saved.
@@ -165,43 +158,21 @@ class PlanSave:
         return PlanMerge(
             read=PlanVersion.from_directory(directory=self.read),
             session=PlanVersion.from_directory(directory=self.session),
-            latest=PlanVersion.from_directory(directory=self.saved_directory),
+            latest=PlanVersion.from_directory(
+                directory=self.plans_directory / self.plan_identifier
+            ),
         )
 
     def check_removal_loses_no_edit(self) -> None:
         """
-        :raises PlanEditedSinceReadError: If another writer changed a field, the roadmap
-            or another file of the saved plan since the session read it.
+        :raises PlanEditedSinceReadError: If another writer changed a field or the
+            roadmap of the saved plan since the session read it.
         """
-        if not self.saved_directory.exists():
-            return
-        read = self.other_files(directory=self.read)
-        saved = self.other_files(directory=self.saved_directory)
-        changes = [part.description for part in self.merge.edits_outside_items] + [
-            f"the file {path}"
-            for path in sorted(read.keys() | saved.keys())
-            if read.get(path) != saved.get(path)
-        ]
-        if changes:
+        edits = self.merge.edits_outside_items
+        if edits:
             raise PlanEditedSinceReadError(
-                plan_identifier=self.plan_identifier, changes=tuple(changes)
+                plan_identifier=self.plan_identifier, parts=edits
             )
-
-    @staticmethod
-    def other_files(*, directory: Path) -> dict[str, bytes]:
-        """
-        :param directory: A plan's directory.
-        :return: The content of every file in it that is no :class:`PlanDocument`, by its
-            path from there, with each line ending as git stores it.
-        """
-        return {
-            path.relative_to(directory).as_posix(): path.read_bytes().replace(
-                b"\r\n", b"\n"
-            )
-            for path in directory.rglob("*")
-            if path.is_file()
-            and path.relative_to(directory).as_posix() not in set(PlanDocument)
-        }
 
     def record_merged_items(self, *, manifest: Path) -> None:
         """

@@ -10,7 +10,6 @@ from pathlib import PurePosixPath
 import pytest
 import yaml
 
-from basstler.locations import ProjectLocation
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.exceptions import (
@@ -577,9 +576,8 @@ def test_a_title_changed_with_the_last_finished_item_is_refused(
     assert refusal.value.documents == (PlanDocument.MANIFEST,)
 
 
-@pytest.mark.parametrize("filename", [PlanDocument.ROADMAP, "decisions.md"])
 def test_the_last_finished_item_leaves_a_plan_another_writer_has_just_edited(
-    repository_with_one_item_left: ScratchRepository, filename: str
+    repository_with_one_item_left: ScratchRepository,
 ):
     """
     Removing the plan would delete what the other writer saved since this session read
@@ -589,7 +587,9 @@ def test_the_last_finished_item_leaves_a_plan_another_writer_has_just_edited(
     documents = PlanDocuments.load(
         plan_identifier=PLAN_IDENTIFIER, project_root=project_root
     )
-    edited_path = (ProjectLocation.PLANS / PLAN_IDENTIFIER / filename).as_posix()
+    edited_path = PlanDocument.ROADMAP.path_within_notes_branch(
+        plan_identifier=PLAN_IDENTIFIER
+    )
     edited_text = f"{PLAN_ROADMAP}- A rule the other writer added."
     repository_with_one_item_left.update_notes_branch_file(
         relative_path=edited_path, content=f"{edited_text}\n"
