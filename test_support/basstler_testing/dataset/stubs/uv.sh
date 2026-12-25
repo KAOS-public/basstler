@@ -48,9 +48,11 @@ if [ "${1:-}" = "sync" ] && [ "${2:-}" = "--frozen" ] && [ "${3:-}" = "--package
     && [ "${6:-}" = "--project" ] && [ -n "${7:-}" ]; then
   if [ "${STATUS}" != "0" ]; then
     echo "error: stub uv refused to install $7" >&2
+    echo "  Caused by: stub uv was told to fail" >&2
+    printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
     exit "${STATUS}"
   fi
-  echo "Installed $7"
+  echo "Installed $7 into ${UV_PROJECT_ENVIRONMENT:-}"
   exit 0
 fi
 

@@ -49,6 +49,22 @@ if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   exit 78
 fi
 REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
+# Git before 2.31, as on Debian 11, does not know --path-format: it repeats the option,
+# then names the directory as seen from PROJECT_ROOT. The shell follows that, as git asked
+# inside .git would look for its path in safe.directory; one that is not there stays as named.
+case "${REPOSITORY_COMMON_DIRECTORY}" in
+  --path-format=*)
+    REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_COMMON_DIRECTORY#*$'\n'}"
+    REPOSITORY_COMMON_DIRECTORY="$(
+      unset CDPATH
+      cd -- "${PROJECT_ROOT}"
+      if [ -d "${REPOSITORY_COMMON_DIRECTORY}" ]; then
+        cd -- "${REPOSITORY_COMMON_DIRECTORY}" && pwd -P
+      else
+        printf '%s/%s' "$(pwd -P)" "${REPOSITORY_COMMON_DIRECTORY}"
+      fi
+    )" ;;
+esac
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
@@ -92,12 +108,49 @@ NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
 NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
+# address_on_host <url>: prints the host and the whole path there, in lower case and
+# without the user, port and suffix a URL's forms differ in; nothing for a path. Mirrors
+# basstler.repository_address.RepositoryAddress.on_host.
+address_on_host() {
+  printf '%s\n' "$1" | sed -nE \
+      -e 's#^[^/:]+://([^/]*@)?([^/:@]{2,})(:[^/]*)?/+(.*[^/])/*$#\2/\4#p' -e t \
+      -e 's#^([^/:]*@)?([^/:@]{2,}):/?([^/]|[^/].*[^/])/*$#\2/\3#p' \
+    | sed 's#\.git$##' | tr '[:upper:]' '[:lower:]'
+}
+
+# can_be_pointed_to <text>: whether a pointer holding <text> is followed: only to a remote
+# of this clone or to a repository another computer serves. Mirrors
+# basstler.repository_address.RepositoryAddress.can_be_pointed_to.
+can_be_pointed_to() {
+  case "$1" in
+    "" | -* | *[[:cntrl:]]*) return 1 ;;
+  esac
+  [ -z "$(git config --get "remote.$1.url" 2>/dev/null)" ] || return 0
+  case "$1" in
+    https://* | http://* | ssh://* | git://*) ;;
+    *://* | *::*) return 1 ;;
+  esac
+  [ -n "$(address_on_host "$1")" ]
+}
+
+# pointed_repository <commit> <remote>: prints the repository the pointer in a commit of
+# <remote>'s notes branch names, nothing where it names none. <remote>'s own address, by
+# which the notes stay where they are, may be a path.
+pointed_repository() {
+  local pointed
+  pointed="$(git config --blob "$1:${NOTES_REPOSITORY_POINTER_PATH}" \
+    --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null)" || return 0
+  [ "${pointed}" = "$(remote_url "$2")" ] || can_be_pointed_to "${pointed}" || return 0
+  printf '%s\n' "${pointed}"
+}
+
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
 # NOTES_REPOSITORY_RECORD names > origin - and NOTES_REMOTE_SOURCE to which of them.
 NOTES_REMOTE_DEFAULT_SOURCE="built-in default"
 NOTES_REMOTE_POINTER_SOURCE="the pointer on origin's ${NOTES_BRANCH}"
 resolve_notes_remote() {
+  local recorded
   NOTES_REMOTE="$(git config --get claude.personalNotesRemote || true)"
   NOTES_REMOTE_SOURCE="git config claude.personalNotesRemote"
   if [ -z "${NOTES_REMOTE}" ]; then
@@ -105,8 +158,11 @@ resolve_notes_remote() {
     NOTES_REMOTE_SOURCE="environment variable CLAUDE_PERSONAL_NOTES_REMOTE"
   fi
   if [ -z "${NOTES_REMOTE}" ] && [ -s "${NOTES_REPOSITORY_RECORD}" ]; then
-    NOTES_REMOTE="$(cat "${NOTES_REPOSITORY_RECORD}")"
-    NOTES_REMOTE_SOURCE="${NOTES_REMOTE_POINTER_SOURCE}"
+    recorded="$(cat "${NOTES_REPOSITORY_RECORD}")"
+    if can_be_pointed_to "${recorded}"; then
+      NOTES_REMOTE="${recorded}"
+      NOTES_REMOTE_SOURCE="${NOTES_REMOTE_POINTER_SOURCE}"
+    fi
   fi
   if [ -z "${NOTES_REMOTE}" ]; then
     NOTES_REMOTE="origin"
@@ -119,7 +175,8 @@ resolve_notes_remote
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
-# kept), none, followed, names-origin or unreadable (the last two refused) - and
+# kept), none, followed, names-origin, or unreadable (it names no repository, or one named
+# like origin's elsewhere; the last two are not followed) - and
 # NOTES_REPOSITORY_POINTED to the repository the pointer names, with
 # SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
@@ -139,13 +196,14 @@ follow_notes_repository_pointer() {
   if ! git cat-file -e "${pointer}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="none"
   else
-    NOTES_REPOSITORY_POINTED="$(git config --blob "${pointer}" \
-      --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null || true)"
+    NOTES_REPOSITORY_POINTED="$(pointed_repository "${NOTES_REPOSITORY_POINTER_REFERENCE}" origin)"
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+    elif are_one_address "${NOTES_REPOSITORY_POINTED}" origin; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+      NOTES_REPOSITORY_POINTER_STATE="unreadable"
     else
       NOTES_REPOSITORY_POINTER_STATE="followed"
       name_notes_repository_by_pointer "${NOTES_REPOSITORY_POINTED}"
@@ -236,9 +294,17 @@ UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 # PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
 # commit in that remote's own ref $2. The notes are read even where that ref cannot be
 # written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# Git refuses to move a reference another session of the clone moved meanwhile, so the
+# branch is then fetched again.
 fetch_personal_notes_branch_from() {
-  git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  local before after
+  before="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+  until git fetch --quiet --no-write-fetch-head -- "$1" \
+      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null; do
+    after="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+    [ "${after}" != "${before}" ] || return 1
+    before="${after}"
+  done
   git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
@@ -305,7 +371,7 @@ notes_repository_access() {
 
 # notes_repository_is_reachable: whether git can read NOTES_REMOTE.
 notes_repository_is_reachable() {
-  git ls-remote "${NOTES_REMOTE}" > /dev/null 2>&1
+  git ls-remote -- "${NOTES_REMOTE}" > /dev/null 2>&1
 }
 
 # notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
@@ -316,6 +382,8 @@ notes_not_served_line() {
   shown="$(remote_without_credentials "${NOTES_REMOTE}")"
   if [ -n "${access}" ]; then
     printf '%s\n' "${access}"
+  elif serves_notes "${NOTES_REMOTE}"; then
+    notes_not_stored_line "${NOTES_REMOTE}" "$1"
   elif notes_repository_is_reachable; then
     echo "The notes repository '${shown}' has no branch '${NOTES_BRANCH}' yet, and notes are saved nowhere else. Run create-personal-notes-branch.sh, then $1."
   else
@@ -328,7 +396,7 @@ notes_not_served_line() {
 # fetch meanwhile. Keeps it as fetch_personal_notes_branch does, for what only reads it.
 fetch_notes_commit() {
   local fetched="refs/basstler/notes-to-save/$$"
-  git fetch --quiet --no-write-fetch-head "$1" \
+  git fetch --quiet --no-write-fetch-head -- "$1" \
     "+refs/heads/${NOTES_BRANCH}:${fetched}" 2>/dev/null || return 1
   NOTES_COMMIT="$(git rev-parse --verify --quiet "${fetched}")" || return 1
   git update-ref -d "${fetched}" || true
@@ -341,7 +409,18 @@ fetch_notes_commit() {
 # answers_without_notes <remote>: whether <remote> can be read and has no NOTES_BRANCH.
 answers_without_notes() {
   local found
-  found="$(git ls-remote "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+  found="$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+}
+
+# serves_notes <remote>: whether <remote> can be read and has NOTES_BRANCH.
+serves_notes() {
+  [ -n "$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" ]
+}
+
+# notes_not_stored_line <remote>: prints that <remote> has the notes branch and this clone
+# did not store it, and what to do before running $2.
+notes_not_stored_line() {
+  echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
 # say_nothing_was_saved: the first line of every refusal of a save.
@@ -362,18 +441,19 @@ fetch_notes_from_the_named_repository() {
 # repository it names instead, so nothing is saved beside a pointer. Returns 1, having said
 # why, where that cannot be done.
 follow_pointer_to_save() {
-  local pointer="${NOTES_COMMIT}:${NOTES_REPOSITORY_POINTER_PATH}" pointed
-  git cat-file -e "${pointer}" 2>/dev/null || return 0
-  pointed="$(git config --blob "${pointer}" --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null || true)"
-  if [ -n "${pointed}" ] && [ "${pointed}" = "$(remote_url "${ACTIVE_NOTES_REMOTE}")" ]; then
+  local pointed
+  git cat-file -e "${NOTES_COMMIT}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null || return 0
+  pointed="$(pointed_repository "${NOTES_COMMIT}" "${ACTIVE_NOTES_REMOTE}")"
+  if [ -n "${pointed}" ] && are_one_address "${pointed}" "${ACTIVE_NOTES_REMOTE}"; then
     return 0
   fi
   if [ -z "${pointed}" ] || are_the_same_repository "${pointed}" "${ACTIVE_NOTES_REMOTE}"; then
     say_nothing_was_saved
-    echo "The pointer '${NOTES_REPOSITORY_POINTER_PATH}' on '${SHOWN_NOTES_REMOTE}' names no other repository: '${NOTES_REPOSITORY_POINTER_KEY}' is missing in it, or names this one at another address. Correct the pointer or remove it, then save again." >&2
+    echo "The pointer '${NOTES_REPOSITORY_POINTER_PATH}' on '${SHOWN_NOTES_REMOTE}' names no other repository: '${NOTES_REPOSITORY_POINTER_KEY}' is missing in it, is not a repository's address, or names one of this name at another address. Correct the pointer or remove it, then save again." >&2
     return 1
   fi
-  if [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_DEFAULT_SOURCE}" ]; then
+  if [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+      && [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_POINTER_SOURCE}" ]; then
     say_nothing_was_saved
     echo "The notes on '${SHOWN_NOTES_REMOTE}' moved to '$(remote_without_credentials "${pointed}")', and the ${NOTES_REMOTE_SOURCE} names '$(remote_without_credentials "${NOTES_REMOTE}")', a remote this clone lacks. Remove that setting, then save again." >&2
     return 1
@@ -401,6 +481,10 @@ fetch_notes_to_save() {
     if fetch_notes_commit origin; then
       origin_has_notes=1
       follow_pointer_to_save || return 1
+    elif serves_notes origin; then
+      say_nothing_was_saved
+      notes_not_stored_line origin "the save again" >&2
+      return 1
     elif ! answers_without_notes origin; then
       say_nothing_was_saved
       echo "'origin' does not answer, so it is not known whether it names another repository for the notes. Save again once 'git ls-remote origin' works." >&2
@@ -479,7 +563,7 @@ add_notes_worktree() {
 # any credential in it, and returns git's own status.
 push_notes_branch() {
   {
-    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
 }
@@ -717,25 +801,6 @@ format_git_identity() {
   printf '%s <%s>\n' "$1" "$2"
 }
 
-# effective_git_identity: prints "<name><TAB><email>" for the identity a commit
-# made here right now would actually carry, and returns 0. Returns 1 (prints
-# nothing) if git cannot determine one at all.
-#
-# Resolved via `git var GIT_AUTHOR_IDENT`, which applies git's real precedence -
-# GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL, then repository-local config, then global.
-# `git config --get user.name` deliberately not used: it reports the global
-# value even in a clone whose commits are correctly authored from the
-# environment, which is the one wrong answer a check about commit authorship
-# must never give.
-effective_git_identity() {
-  local author_identity
-  author_identity="$(git var GIT_AUTHOR_IDENT 2>/dev/null)" || return 1
-  # GIT_AUTHOR_IDENT is "<name> <<email>> <timestamp> <timezone>"; the trailing
-  # two fields are when the commit would be made, not who by.
-  printf '%s\n' "${author_identity}" \
-    | sed -E 's/^(.*) <(.*)> [0-9]+ [-+][0-9]{4}$/\1\t\2/'
-}
-
 # repository_local_git_identity: prints "<name><TAB><email>" for the identity
 # configured in this clone's own config, and returns 0. Returns 1 (prints
 # nothing) unless both halves are set - half an identity cannot author a commit,
@@ -777,16 +842,24 @@ recorded_git_identity() {
   printf '%s\t%s\n' "${name}" "${email}"
 }
 
-# git_identity_path: prints where the notes branch records the identity of the
-# account this session works as - PERSONAL_GIT_IDENTITY_PATH for the notes
-# repository's owner, a file below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone
-# else (see basstler.personal_notes.git_identity). The owner's path when the
-# package cannot run or GitHub does not say who the session is.
-git_identity_path() {
+# git_identity_path_from_package: prints where the notes branch records the
+# identity of the account this session works as - PERSONAL_GIT_IDENTITY_PATH for the
+# notes repository's owner, also when GitHub does not say who the session is, a file
+# below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone else (see
+# basstler.personal_notes.git_identity). Fails, printing nothing, when the package
+# cannot run.
+git_identity_path_from_package() {
   local identity_path
   identity_path="$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null)" \
-    || identity_path=""
-  printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
+    || return 1
+  [ -n "${identity_path}" ] || return 1
+  printf '%s\n' "${identity_path}"
+}
+
+# git_identity_path: git_identity_path_from_package, the owner's path when the
+# package cannot run.
+git_identity_path() {
+  git_identity_path_from_package || printf '%s\n' "${PERSONAL_GIT_IDENTITY_PATH}"
 }
 
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,
@@ -869,12 +942,6 @@ BUILD_SITE_MODULE="basstler.plan_site"
 # basstler.plan_site.hub: registers a repository in the hub file, and prints the
 # address of a page on the plan site.
 PLAN_HUB_MODULE="basstler.plan_site.hub"
-# basstler.plan_site.publication: publishes this repository's plans on the user's plan
-# site, and starts the site's build on every push to the notes branch.
-PLAN_SITE_PUBLICATION_MODULE="basstler.plan_site.publication"
-# basstler.plan_site.dispatch_check: prints check-setup.sh's plan site status and
-# detail, from the notes branch's latest dispatch run.
-PLAN_SITE_DISPATCH_CHECK_MODULE="basstler.plan_site.dispatch_check"
 # basstler.plan_site.build_start: starts the plan site's build with this session's own
 # GitHub credential, after a push to the notes branch.
 PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
@@ -948,32 +1015,13 @@ BASSTLER_DEPENDENCIES_MODULE="basstler.setup.dependencies"
 # plan-item-modes.toml on the personal-notes branch: the per-user override
 # basstler.plan.item_mode layers on top of the package's shipped defaults.
 PERSONAL_PLAN_ITEM_MODES_PATH=".claude/personal/plan-item-modes.toml"
-# basstler.setup.steps: prints the setup steps no script can do, and performs
-# configure-upstream, which names a project's upstream for the stacked-PR
-# workflow, and install-upstream-reviews-action.
-SETUP_STEPS_MODULE="basstler.setup.steps"
-# basstler.setup.plugin_updates: prints whether Claude Code updates the running
-# plugin by itself, and a newer release when one is out, as a status and a detail.
-PLUGIN_UPDATES_MODULE="basstler.setup.plugin_updates"
-# basstler.setup.feature_tips: prints whether Claude Code shows new features' hints
-# among its spinner tips, as a status and a detail.
-FEATURE_TIPS_MODULE="basstler.setup.feature_tips"
 # basstler.setup.personal_notes: the whole personal-notes setup as one command
 # that needs no session; /setup-personal-notes asks the questions and runs it.
 SETUP_PERSONAL_NOTES_MODULE="basstler.setup.personal_notes"
-# The stack settings a project commits, and the personal-notes override
-# layered on top of them - either may name the upstream.
-PROJECT_STACK_CONFIGURATION_PATH=".claude/basstler/stack.toml"
-PERSONAL_STACK_CONFIGURATION_PATH=".claude/personal/stack.toml"
 
 # Every path from here on is absolute, under PLUGIN_ROOT: Claude Code discovers
 # a skill and its reference documents by path.
 #
-# plan-schema.md: the full plan.yaml field reference every plan-* skill
-# reads before drafting or interpreting a manifest. On main, next to the
-# tooling that enforces it, so every clone has it with no setup - unlike the
-# plan *data* it describes, which lives only on the personal-notes branch.
-PLAN_SCHEMA_DOCUMENT="${PLUGIN_ROOT}/skills/plan-create/plan-schema.md"
 # MAINTENANCE_BLOCKER_OWNER: the name stack maintenance writes its own
 # blockers under, so it replaces and clears its own entries and never one a
 # person wrote. Named here once, since the writer and the clearer have to
@@ -1151,6 +1199,17 @@ are_the_same_repository() {
   [ "${first}" = "${second}" ]
 }
 
+# are_one_address: whether remotes $1 and $2 (names or URLs) are addresses of one
+# repository: the same text, or one host and path in whatever form.
+are_one_address() {
+  local first second on_host
+  first="$(remote_url "$1")"
+  second="$(remote_url "$2")"
+  [ "${first}" != "${second}" ] || return 0
+  on_host="$(address_on_host "${first}")"
+  [ -n "${on_host}" ] && [ "${on_host}" = "$(address_on_host "${second}")" ]
+}
+
 # branch_can_hold_plan_item: whether a plan item could ever track the given
 # branch. False for a detached HEAD, the repo's default branch, and the
 # personal-notes branch: none of the three is per-change work, so telling a
@@ -1258,6 +1317,16 @@ BASSTLER_INSTALLED_SOURCE_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-sourc
 # environment's package was last installed for, so a hook running another copy
 # of the plugin readies the package for it again.
 BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-plugin-digest"
+# BASSTLER_INSTALLED_DECLARATIONS_FILE: package_declarations_digest of what the
+# environment was last known to hold in full, so a hook tells from files alone
+# that a checkout's distributions declare something else since.
+BASSTLER_INSTALLED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-declarations-digest"
+# BASSTLER_FAILED_DECLARATIONS_FILE: package_declarations_digest of what the last
+# install failed for, then the line saying why, so the hooks after it repeat the
+# line rather than the install until BASSTLER_FAILED_INSTALL_RETRY_MINUTES have
+# passed. Gone once the environment holds everything.
+BASSTLER_FAILED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-failed-declarations"
+BASSTLER_FAILED_INSTALL_RETRY_MINUTES=10
 # BASSTLER_PYTHON_REQUIREMENT: the interpreters the package supports - the
 # requires-python of the package's pyproject.toml, which a test holds this
 # equal to.
@@ -1282,17 +1351,6 @@ BASSTLER_RELEASES_DIRECTORY="${BASSTLER_HOME}/releases"
 # the release workflow writes the release's into the plugin it serves, which is
 # how a plugin and its package are kept one release.
 PLUGIN_MANIFEST="${PLUGIN_ROOT}/.claude-plugin/plugin.json"
-
-# latest_basstler_release: prints the highest v<major>.<minor>.<patch> tag
-# BASSTLER_REPOSITORY_URL has; fails when it cannot be read or has none.
-latest_basstler_release() {
-  local tags
-  tags="$(git ls-remote --tags --refs "${BASSTLER_REPOSITORY_URL}" 'v*' 2>/dev/null)" \
-    || return 1
-  printf '%s\n' "${tags}" \
-    | sed -n 's|.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' \
-    | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -1 | sed 's/^/v/' | grep .
-}
 
 # plugin_release: prints the tag of the release PLUGIN_MANIFEST names; fails
 # when it names none, as outside a released plugin.
@@ -1340,10 +1398,12 @@ basstler_install_command() {
 }
 
 # print_basstler_install_command: prints basstler_install_command's command on
-# one line, for a reader to run.
+# one line, for a reader to run: each word is quoted where a shell needs it.
 print_basstler_install_command() {
   basstler_install_command || return 1
-  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
+  local quoted
+  quoted="$(printf ' %q' "${BASSTLER_INSTALL_COMMAND[@]}")"
+  printf '%s\n' "${quoted# }"
 }
 
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
@@ -1438,15 +1498,79 @@ installed_for_this_plugin() {
   [ "$(cat "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}")" = "$(plugin_content_digest)" ]
 }
 
-# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
-# it was installed from what basstler_package_source names now, for the plugin
-# running now.
-installed_package_is_current() {
+# installed_from_current_source: whether the environment's package was installed
+# from what basstler_package_source names now, for the plugin running now.
+installed_from_current_source() {
   installed_for_this_plugin || return 1
   [ -f "${BASSTLER_INSTALLED_SOURCE_FILE}" ] || return 1
-  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ] \
-    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ]
+}
+
+# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
+# it was installed from the current source.
+installed_package_is_current() {
+  installed_from_current_source || return 1
   "${BASSTLER_PYTHON}" -c "import basstler" > /dev/null 2>&1
+}
+
+# package_declarations_digest: prints a checksum of what the checkout's
+# distributions declare; the same one always outside a checkout, where an
+# installed package's declarations change only with its source.
+package_declarations_digest() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || { printf 'installed\n'; return; }
+  cat "${BASSTLER_CHECKOUT}"/packages/*/pyproject.toml | cksum
+}
+
+# record_complete_package: records that the environment holds everything the
+# package declared when package_declarations_digest printed $1.
+record_complete_package() {
+  printf '%s\n' "$1" > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
+  rm -f "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# record_failed_package: records that the environment could not be given what
+# the package declared when package_declarations_digest printed $1, and why.
+# Nothing to record in without an environment.
+record_failed_package() {
+  [ -d "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] || return 0
+  { printf '%s\n' "$1"; basstler_package_failure_line; } \
+    > "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# package_declarations_failed: whether the last install failed for what the
+# package declares now, too short a while ago to try again.
+package_declarations_failed() {
+  [ -f "${BASSTLER_FAILED_DECLARATIONS_FILE}" ] || return 1
+  [ -z "$(find "${BASSTLER_FAILED_DECLARATIONS_FILE}" \
+    -mmin "+${BASSTLER_FAILED_INSTALL_RETRY_MINUTES}")" ] || return 1
+  [ "$(head -n 1 "${BASSTLER_FAILED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
+# package_declarations_are_recorded: whether the environment was last known to
+# hold everything the package declares now. Always true outside a checkout,
+# where only another plugin declares something else. An install newer than the
+# record is of a plugin that kept none.
+package_declarations_are_recorded() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || return 0
+  [ -f "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] || return 1
+  [ ! "${BASSTLER_INSTALLED_SOURCE_FILE}" -nt "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] \
+    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
+# package_is_recorded_complete: whether the environment was last known to hold
+# everything the package requires, and nothing changed since that a file tells.
+# Starts no Python, so it does not notice what was removed from the environment.
+# False where the locks' directory cannot be written, which the full check names.
+package_is_recorded_complete() {
+  [ -x "${BASSTLER_ENVIRONMENT_INTERPRETER}" ] || return 1
+  if [ -e "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ]; then
+    [ -d "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+    [ -w "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+  fi
+  basstler_install_in_progress && return 1
+  installed_from_current_source || return 1
+  package_declarations_are_recorded
 }
 
 # missing_dependencies: prints the requirement specifiers - the package itself,
@@ -1477,24 +1601,83 @@ missing_dependencies() {
 # BASSTLER_INSTALL_WAIT_SECONDS: how long to wait for an install another live
 # process holds the lock for, before giving up on it.
 BASSTLER_INSTALL_WAIT_SECONDS="${BASSTLER_INSTALL_WAIT_SECONDS:-600}"
+# BASSTLER_INSTALL_LOCK_MINUTES: the age past which an install lock is taken over
+# whoever it names: its process number may be another program's by then, or that
+# of an ended process nothing has cleared away.
+BASSTLER_INSTALL_LOCK_MINUTES=30
+
+# package_dependencies_report: prints the status and the detail of the setup
+# report's package_dependencies row, tab separated. In bash because it must
+# answer where the package is missing, or is being installed right now.
+package_dependencies_report() {
+  local missing
+  if basstler_install_in_progress; then
+    printf 'in-progress\t%s\n' \
+      "process $(cat "${BASSTLER_INSTALL_MARKER}") is installing them for ${BASSTLER_PYTHON} now - do not install them yourself; run: wait_for_basstler_install, then this check again"
+  elif ! command -v "${BASSTLER_PYTHON}" > /dev/null 2>&1; then
+    printf 'needs-setup\t%s\n' "${BASSTLER_PYTHON} is not on PATH, so the basstler modules cannot run at all"
+  elif ! missing="$(missing_dependencies)"; then
+    printf 'unverified\t%s\n' "not checked - the basstler package's declared dependencies could not be read"
+  elif [ -z "${missing}" ]; then
+    printf 'ok\t%s\n' "the basstler package and every requirement it declares are installed for ${BASSTLER_PYTHON}"
+  else
+    printf 'needs-setup\t%s\n' \
+      "not installed for ${BASSTLER_PYTHON}: ${missing} - a session start installs them, or run: $(print_basstler_install_command)"
+  fi
+}
 
 # acquire_basstler_install_lock: takes BASSTLER_INSTALL_LOCK, waiting while a
 # live process holds it and taking it over from one that died holding it.
-# Returns 1 when it is still held after BASSTLER_INSTALL_WAIT_SECONDS.
+# Returns 1, setting BASSTLER_PACKAGE_STATE to locked when it is still held after
+# BASSTLER_INSTALL_WAIT_SECONDS, and to lock-unavailable when it cannot be made
+# or written, as in a read-only directory or on a full disk.
 acquire_basstler_install_lock() {
-  mkdir -p "${BASSTLER_INSTALL_LOCKS_DIRECTORY}"
-  local waited=0 holder
+  local waited=0 refused=0
+  mkdir -p "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" 2>/dev/null
   until mkdir "${BASSTLER_INSTALL_LOCK}" 2>/dev/null; do
-    holder="$(cat "${BASSTLER_INSTALL_MARKER}" 2>/dev/null || true)"
-    if [ -n "${holder}" ] && ! kill -0 "${holder}" 2>/dev/null; then
-      rm -rf "${BASSTLER_INSTALL_LOCK}"
+    if [ ! -d "${BASSTLER_INSTALL_LOCK}" ]; then
+      # Its holder may have released it in between, but not time after time.
+      refused=$((refused + 1))
+      [ "${refused}" -lt 5 ] && continue
+      BASSTLER_PACKAGE_STATE=lock-unavailable
+      return 1
+    fi
+    if basstler_install_lock_is_stale; then
+      rm -rf "${BASSTLER_INSTALL_LOCK}" 2>/dev/null
+      if [ -d "${BASSTLER_INSTALL_LOCK}" ]; then
+        BASSTLER_PACKAGE_STATE=lock-unavailable
+        return 1
+      fi
       continue
     fi
-    [ "${waited}" -lt "${BASSTLER_INSTALL_WAIT_SECONDS}" ] || return 1
+    if [ "${waited}" -ge "${BASSTLER_INSTALL_WAIT_SECONDS}" ]; then
+      BASSTLER_PACKAGE_STATE=locked
+      return 1
+    fi
     sleep 1
     waited=$((waited + 1))
   done
-  printf '%s\n' "$$" > "${BASSTLER_INSTALL_MARKER}"
+  if ! printf '%s\n' "$$" 2>/dev/null > "${BASSTLER_INSTALL_MARKER}"; then
+    release_basstler_install_lock
+    BASSTLER_PACKAGE_STATE=lock-unavailable
+    return 1
+  fi
+}
+
+# basstler_install_lock_is_stale: whether whoever took the held lock is gone: the
+# process it names has ended, or it has named none for over a minute, as when
+# its holder was stopped or the disk filled up while taking it, or it is older
+# than BASSTLER_INSTALL_LOCK_MINUTES.
+basstler_install_lock_is_stale() {
+  local holder
+  [ -z "$(find "${BASSTLER_INSTALL_LOCK}" -maxdepth 0 \
+    -mmin "+${BASSTLER_INSTALL_LOCK_MINUTES}" 2>/dev/null)" ] || return 0
+  holder="$(cat "${BASSTLER_INSTALL_MARKER}" 2>/dev/null)"
+  if [ -n "${holder}" ]; then
+    ! kill -0 "${holder}" 2>/dev/null
+    return
+  fi
+  [ -n "$(find "${BASSTLER_INSTALL_LOCK}" -maxdepth 0 -mmin +1 2>/dev/null)" ]
 }
 
 # release_basstler_install_lock: gives BASSTLER_INSTALL_LOCK back.
@@ -1510,20 +1693,25 @@ release_basstler_install_lock() {
 #   installed           - BASSTLER_PACKAGE_REQUIREMENTS were installed
 #   unchecked           - what the package requires could not be read
 #   locked              - another process held the lock past the wait
+#   lock-unavailable    - the lock could not be made or written
 #   environment-failed  - no environment could be created
 #   install-failed      - installing BASSTLER_PACKAGE_REQUIREMENTS failed
 #   release-not-named   - outside a checkout, the plugin names no release to
 #                         install the package at
-# and returns 1 for the last five, when the package cannot be run.
+# and returns 1 for the last six, when the package cannot be run.
 ensure_basstler_package() {
   BASSTLER_PACKAGE_REQUIREMENTS=""
-  if ! acquire_basstler_install_lock; then
-    BASSTLER_PACKAGE_STATE=locked
-    return 1
-  fi
+  acquire_basstler_install_lock || return 1
   resolve_basstler_python
-  local status=0
-  install_basstler_package_where_needed || status=$?
+  # Read first: what a pull changes during the install is not installed by it.
+  local status=0 declarations
+  declarations="$(package_declarations_digest)"
+  if install_basstler_package_where_needed; then
+    record_complete_package "${declarations}"
+  else
+    status=1
+    record_failed_package "${declarations}"
+  fi
   release_basstler_install_lock
   return "${status}"
 }
@@ -1580,21 +1768,16 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# remove_abandoned_basstler_environments: removes every environment whose
-# recorded project directory no longer exists, printing each one removed. Never
-# the session's own, one with no record, or one a live install holds.
-remove_abandoned_basstler_environments() {
-  local environment lock
-  for environment in "${BASSTLER_ENVIRONMENTS_DIRECTORY}"/*/; do
-    environment="${environment%/}"
-    [ "${environment}" = "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] && continue
-    [ -f "${environment}/${BASSTLER_PROJECT_FILE_NAME}" ] || continue
-    [ -d "$(cat "${environment}/${BASSTLER_PROJECT_FILE_NAME}")" ] && continue
-    lock="$(basstler_install_lock_of "${environment}")"
-    install_held_by_live_process "${lock}" && continue
-    rm -rf "${environment}" "${lock}"
-    printf '%s\n' "${environment}"
-  done
+# basstler_install_error: prints, on one line, the error in
+# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
+# knows one. The last line where none is marked as an error.
+basstler_install_error() {
+  local error
+  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
+    | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
+  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  error="${error# }"
+  printf '%s' "${error% }"
 }
 
 # basstler_package_failure_line: prints, on one line, why the package cannot be
@@ -1604,33 +1787,96 @@ basstler_package_failure_line() {
     locked)
       printf 'basstler is still being installed by another process after %ss; wait for it, or remove %s if no install is running\n' \
         "${BASSTLER_INSTALL_WAIT_SECONDS}" "${BASSTLER_INSTALL_LOCK}" ;;
+    lock-unavailable)
+      printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
+        "${BASSTLER_INSTALL_LOCK}" ;;
+    environment-unwritable)
+      printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
+        "${BASSTLER_ENVIRONMENT_DIRECTORY}" ;;
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
         "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
-        "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "$(basstler_install_error)" \
+        "$(print_basstler_install_command)" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
         "${PLUGIN_ROOT}" ;;
     *)
-      basstler_install_command
       printf 'could not read what the basstler package requires for %s - run: %s\n' \
-        "${BASSTLER_PYTHON}" "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "${BASSTLER_PYTHON}" "$(print_basstler_install_command)" ;;
   esac
 }
 
-# ready_basstler_python: returns at once when the package is installed and
-# current; otherwise completes or waits on its install, and exits the calling
-# script with basstler_package_failure_line on stderr when it still cannot run.
+# ready_basstler_python: returns at once when the package is installed and can
+# import its module $1 (any, when not given), leaving to a process of its own
+# what a checkout's distributions declare since. Otherwise completes or waits on
+# its install, and exits the calling script with basstler_package_failure_line
+# on stderr when it still cannot run.
 ready_basstler_python() {
-  installed_package_is_current && return 0
+  if installed_package_is_current; then
+    package_declarations_are_recorded && return 0
+    # A checkout's own source is always found; what it imports may not be.
+    if "${BASSTLER_PYTHON}" -c "import basstler${1:+.$1}" > /dev/null 2>&1; then
+      { install_changed_declarations_later || true; } | text_without_credentials >&2
+      return 0
+    fi
+  fi
   if ! ensure_basstler_package; then
-    basstler_package_failure_line >&2
+    basstler_package_failure_line | text_without_credentials >&2
     exit 1
   fi
+}
+
+# install_changed_declarations_later: starts installing what the checkout's
+# distributions declare since the install, once the calling script has ended, so
+# it neither waits nor runs a package that is being replaced. Prints why the
+# package runs as it is, and starts nothing where an install cannot work, has
+# just failed for the same declarations or is running. Prints nothing where the
+# failed install was repaired by hand since.
+install_changed_declarations_later() {
+  if package_declarations_failed; then
+    local missing
+    if missing="$(missing_dependencies)" && [ -z "${missing}" ]; then
+      record_complete_package "$(package_declarations_digest)"
+      return
+    fi
+    tail -n +2 "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+    return
+  fi
+  if BASSTLER_INSTALL_WAIT_SECONDS=0 acquire_basstler_install_lock; then
+    # A failure that cannot be recorded would be repeated by every hook.
+    if ! { printf '\n' > "${BASSTLER_FAILED_DECLARATIONS_FILE}"; } 2>/dev/null; then
+      BASSTLER_PACKAGE_STATE=environment-unwritable
+    fi
+    release_basstler_install_lock
+    if [ "${BASSTLER_PACKAGE_STATE:-}" = environment-unwritable ]; then
+      basstler_package_failure_line
+      return
+    fi
+  elif [ "${BASSTLER_PACKAGE_STATE}" = locked ]; then
+    printf 'basstler runs as last installed in %s, while another process installs into it, holding %s\n' \
+      "${BASSTLER_ENVIRONMENT_DIRECTORY}" "${BASSTLER_INSTALL_LOCK}"
+    return
+  else
+    basstler_package_failure_line
+    return
+  fi
+  printf 'basstler runs as last installed in %s; what %s declares since is installed once this ends\n' \
+    "${BASSTLER_ENVIRONMENT_DIRECTORY}" "${BASSTLER_CHECKOUT}"
+  "${BASH}" -c 'source "$1" && install_basstler_package_after "$2"' \
+    install-basstler "${HOOKS_DIR}/resolve-personal-notes-config.sh" "$$" \
+    < /dev/null > /dev/null 2>&1 &
+}
+
+# install_basstler_package_after: installs what the package is missing once the
+# process $1 has ended, unless another process is installing or has done so.
+install_basstler_package_after() {
+  while kill -0 "$1" 2>/dev/null; do sleep 1; done
+  package_declarations_are_recorded && return
+  BASSTLER_INSTALL_WAIT_SECONDS=0 ensure_basstler_package
 }
 
 # require_basstler_python: exits the calling script, saying what to run, unless
@@ -1651,8 +1897,7 @@ require_basstler_python() {
   fi
   if [ -n "${missing}" ]; then
     echo "The basstler package's requirements are not installed for ${BASSTLER_PYTHON}: ${missing}" >&2
-    basstler_install_command
-    echo "Start a new session, or run: ${BASSTLER_INSTALL_COMMAND[*]}" >&2
+    echo "Start a new session, or run: $(print_basstler_install_command)" >&2
     exit 1
   fi
 }

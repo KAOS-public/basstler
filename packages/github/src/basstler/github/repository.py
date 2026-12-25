@@ -429,6 +429,13 @@ class Repository(GitRepository):
         """
         return f"{self.pull_requests_path}/{number}"
 
+    def pull_request_reviews_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing that pull request's reviews, oldest first.
+        """
+        return f"{self.pull_request_path(number=number)}/reviews"
+
     def open_pull_requests_from_branch_path(self, *, branch: str) -> str:
         """
         :param branch: A branch of this repository itself.
@@ -444,6 +451,13 @@ class Repository(GitRepository):
         :return: The REST path of the comparison, which the head follows after ``...``.
         """
         return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
+
+    def workflow_run_listing_path(self, *, query: str) -> str:
+        """
+        :param query: Which runs to list, as an encoded query string.
+        :return: The REST path listing them, newest first.
+        """
+        return f"{self.api_path}/actions/runs?{query}"
 
     def workflow_run_path(self, *, run: int) -> str:
         """

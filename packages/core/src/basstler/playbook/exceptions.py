@@ -61,6 +61,34 @@ class PlaybookNotDeclared(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
+class MisregisteredHookStep(DataclassException, LookupError):
+    """
+    Raised when a hook step is registered where its hook does not look for it.
+    """
+
+    step_path: str
+    """
+    The step's class, as ``module:class``.
+    """
+
+    registration: str
+    """
+    The entry point group or the contribution it is registered in.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no hook runs {self.step_path}, as it is registered in {self.registration}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Register the class in its distribution's pyproject.toml, under the entry "
+            "point group its group attribute names, then install the distribution again."
+        )
+
+
+@dataclass(kw_only=True)
 class ReportLineNotPrintable(DataclassException, ValueError):
     """
     Raised when a session-start step reports a line the summary cannot print as one row.

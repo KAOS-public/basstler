@@ -24,6 +24,18 @@ def test_a_command_line_that_posts_is_reported():
     )
 
 
+def test_a_command_line_that_posts_is_reported_in_any_form():
+    """
+    One string, and options between the words, run the same subcommand.
+    """
+    snippet = MarkedSnippet(
+        path=GitHubCommandLinePostSnippet.POSTING_COMMANDS_IN_OTHER_FORMS
+    )
+    assert snippet.reported_lines(checker=GitHubCommandLinePostChecker()) == (
+        snippet.marked_lines
+    )
+
+
 def test_a_command_line_that_only_reads_is_not_reported():
     """
     Reading issues and pull requests posts nothing, so it is not reported.

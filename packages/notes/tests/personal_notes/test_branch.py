@@ -1,6 +1,5 @@
 """
-Tests for personal_notes/branch.py: finding, fetching and writing the personal-notes
-branch.
+Tests for personal_notes/branch.py: writing the personal-notes branch.
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.personal_notes.exceptions import (
-    NotesBranchMissingError,
+    NotesNotStoredError,
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
@@ -20,8 +19,8 @@ from basstler.personal_notes.exceptions import (
 )
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
-from basstler.git.remote import Remote
-from basstler.git.remote_branch import RemoteBranch
+from basstler.git.exceptions import NotesBranchMissingError
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
@@ -29,23 +28,27 @@ from basstler.locations import (
 )
 from basstler.personal_notes.branch import (
     NOTES_REPOSITORY_POINTER_KEY,
+    NOTES_TO_SAVE_REFERENCES,
     NotesBranchWriter,
     NotesEdit,
     NotesFileChanges,
+    NotesToSave,
     NotesWriteOutcome,
-    PersonalNotesBranch,
-    PersonalNotesLocation,
     ScratchWorktree,
 )
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    PersonalNotesSetting,
-)
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import ConfigurationVariable
-from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
+    AddressOfNoRepository,
+    AddressOfTheProject,
+    AddressOnThisComputer,
+    RepositoryAddressSample,
+    ScratchBranch,
+)
 from basstler_testing.scratch_repository import (
     ScratchRepository,
     initialize_bare_repository,
@@ -74,11 +77,8 @@ def notes_branch(repository: ScratchRepository) -> PersonalNotesBranch:
     """
     :return: The notes branch as *repository*'s own configuration resolves it.
     """
-    return PersonalNotesBranch(
-        location=PersonalNotesLocation.resolve(
-            project_root=repository.project_root, environment={}
-        ),
-        git=GitCommandRunner(working_directory=repository.project_root),
+    return PersonalNotesBranch.from_clone(
+        git=GitCommandRunner(working_directory=repository.project_root), environment={}
     )
 
 
@@ -93,223 +93,7 @@ def notes_commit_count(repository: ScratchRepository) -> int:
     )
 
 
-# %% where the notes live
-
-
-def test_the_location_reads_the_configured_remote(notes_repository):
-    """The location reads the configured remote."""
-    location = PersonalNotesLocation.resolve(
-        project_root=notes_repository.project_root, environment={}
-    )
-    assert location == PersonalNotesLocation(
-        remote=str(notes_repository.notes_remote_path),
-        branch=PersonalNotesSetting.BRANCH.default,
-        notes_path=PersonalNotesSetting.PATH.default,
-    )
-
-
-# %% fetching
-
-
-def test_fetching_reports_the_configured_remote(notes_repository):
-    """Fetching reports the configured remote."""
-    assert notes_branch(notes_repository).fetch() == str(
-        notes_repository.notes_remote_path
-    )
-
-
-def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
-    """Fetching falls back to the current branchs upstream."""
-    empty_remote = initialize_bare_repository(
-        notes_repository.project_root.parent / "empty.git"
-    )
-    notes_repository.resolve_notes_remote_to(remote=empty_remote)
-    notes_repository.run_git(
-        "remote", "add", "fork", str(notes_repository.notes_remote_path)
-    )
-    notes_repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
-    notes_repository.run_git(
-        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
-    )
-
-    assert notes_branch(notes_repository).fetch() == "fork"
-
-
-@pytest.mark.parametrize("configured_has_the_branch", [True, False])
-def test_the_serving_remote_is_the_one_the_branch_was_fetched_from(
-    notes_repository, configured_has_the_branch: bool
-):
-    """
-    The upstream has the branch in both cases, and is taken only where the configured
-    remote does not.
-    """
-    if not configured_has_the_branch:
-        notes_repository.resolve_notes_remote_to(
-            remote=initialize_bare_repository(
-                notes_repository.project_root.parent / "empty.git"
-            )
-        )
-    notes_repository.track_notes_on_fork()
-    branch = notes_branch(notes_repository)
-
-    assert branch.fetch() == branch.serving_remote()
-    assert (branch.serving_remote() == "fork") is not configured_has_the_branch
-
-
-def test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch(
-    notes_repository,
-):
-    """
-    The upstream has notes too, which need not be the ones fetched.
-    """
-    notes_repository.track_notes_on_fork()
-    branch = notes_branch(notes_repository)
-    served = branch.fetch()
-    notes_repository.notes_remote_path.rename(
-        notes_repository.project_root.parent / "unreachable.git"
-    )
-    notes_repository.run_git(
-        "remote",
-        "set-url",
-        "fork",
-        str(notes_repository.project_root.parent / "unreachable.git"),
-    )
-
-    assert branch.serving_remote() == served
-
-
-def test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist(
-    notes_repository,
-):
-    """
-    Until the configured remote serves it again.
-    """
-    configured = notes_repository.notes_remote_path
-    notes_repository.track_notes_on_fork()
-    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
-    branch = notes_branch(notes_repository)
-    branch.fetch()
-
-    assert branch.serving_remote() == "fork"
-
-    notes_repository.resolve_notes_remote_to(remote=configured)
-    recovered = notes_branch(notes_repository)
-    recovered.fetch()
-
-    assert recovered.serving_remote() == str(configured)
-
-
-def advance_notes(repository: ScratchRepository) -> str:
-    """
-    Publish one more commit to the notes branch, without fetching it.
-
-    :param repository: The repository whose notes remote gets it.
-    :return: The commit.
-    """
-    return RemoteBranch(
-        repository=Remote(
-            git=GitCommandRunner(working_directory=repository.project_root),
-            location=str(repository.notes_remote_path),
-        ),
-        name=ScratchBranch.PERSONAL_NOTES,
-    ).write(files={"another-note.md": "more notes"}, message="Add a note")
-
-
-@pytest.mark.parametrize("last_served_by_upstream", [True, False])
-def test_the_last_of_two_fetches_decides_the_serving_remote(
-    notes_repository, last_served_by_upstream: bool
-):
-    """
-    What an earlier session start fetched from the other remote no longer counts.
-    """
-    notes_repository.track_notes_on_fork()
-    configured, unreachable = notes_repository.notes_remote_path, Path("no-such-remote")
-    first, last = (
-        (configured, unreachable)
-        if last_served_by_upstream
-        else (unreachable, configured)
-    )
-    notes_repository.resolve_notes_remote_to(remote=first)
-    notes_branch(notes_repository).fetch()
-    advance_notes(notes_repository)
-    notes_repository.resolve_notes_remote_to(remote=last)
-    branch = notes_branch(notes_repository)
-    served = branch.fetch()
-
-    assert served == ("fork" if last_served_by_upstream else str(configured))
-    assert branch.serving_remote() == served
-
-
-def test_the_serving_remote_stays_known_on_a_branch_with_another_upstream(
-    notes_repository,
-):
-    """
-    The notes stay the ones the fetch read, whatever is checked out since.
-    """
-    notes_repository.track_notes_on_fork()
-    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
-    branch = notes_branch(notes_repository)
-    served = branch.fetch()
-    notes_repository.run_git("checkout", "--quiet", "-b", "a-branch-without-upstream")
-
-    assert branch.candidate_remotes() == ["no-such-remote"]
-    assert branch.serving_remote() == served
-
-
-def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
-    notes_repository,
-):
-    """
-    An earlier release kept the notes alone.
-    """
-    notes_repository.track_notes_on_fork()
-    git = GitCommandRunner(working_directory=notes_repository.project_root)
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD")
-
-    assert notes_branch(notes_repository).serving_remote() == str(
-        notes_repository.notes_remote_path
-    )
-
-
-@pytest.mark.parametrize("cut_off_remote_is_configured", [True, False])
-def test_a_fetch_cut_off_before_its_remote_is_kept_leaves_the_configured_one_named(
-    notes_repository, cut_off_remote_is_configured: bool
-):
-    """
-    The earlier fetch's remote did not serve the notes that are there now.
-    """
-    notes_repository.track_notes_on_fork()
-    configured = str(notes_repository.notes_remote_path)
-    if cut_off_remote_is_configured:
-        notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
-    earlier = notes_branch(notes_repository).fetch()
-    notes_repository.resolve_notes_remote_to()
-    branch = notes_branch(notes_repository)
-    advance_notes(notes_repository)
-    cut_off = configured if cut_off_remote_is_configured else "fork"
-    branch.git.run(
-        "fetch",
-        cut_off,
-        f"+{ScratchBranch.PERSONAL_NOTES}:{FetchedBranchReference.PERSONAL_NOTES}",
-    )
-
-    assert earlier != cut_off
-    assert branch.serving_remote() == configured
-
-
-def test_a_remote_that_cannot_be_kept_still_serves_the_notes(notes_repository):
-    """
-    The upstream has the branch too, and is no fallback for a fetch that worked.
-    """
-    notes_repository.track_notes_on_fork()
-    configured = str(notes_repository.notes_remote_path)
-    branch = notes_branch(notes_repository)
-    notes_repository.lock_reference(
-        reference=branch.source_reference(remote=configured)
-    )
-
-    assert branch.fetch() == configured
-    assert branch.serving_remote() == configured
+# %% writing
 
 
 def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository):
@@ -330,17 +114,6 @@ def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository
         )
         is NotesWriteOutcome.PUSHED
     )
-
-
-def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
-    """Fetching a missing branch names every remote tried."""
-    empty_remote = initialize_bare_repository(
-        notes_repository.project_root.parent / "empty.git"
-    )
-    notes_repository.resolve_notes_remote_to(remote=empty_remote)
-    with pytest.raises(NotesBranchMissingError) as raised:
-        notes_branch(notes_repository).fetch()
-    assert raised.value.attempted_remotes == (str(empty_remote),)
 
 
 # %% saving only to the notes repository that is named
@@ -448,7 +221,11 @@ def test_nothing_is_saved_elsewhere_where_the_named_repository_has_no_notes_bran
     assert upstream_holding_notes.notes_commit() == commit_before
 
 
-def publish_pointer(repository: ScratchRepository, *, notes_repository: Path) -> None:
+def publish_pointer(
+    repository: ScratchRepository,
+    *,
+    notes_repository: str = RepositoryAddressSample.URL,
+) -> None:
     """
     Leave only a pointer on ``origin``'s notes branch, and nothing else naming where the
     notes are kept.
@@ -460,7 +237,7 @@ def publish_pointer(repository: ScratchRepository, *, notes_repository: Path) ->
     repository.publish_origin_notes_branch(
         files={
             ProjectLocation.NOTES_REPOSITORY_POINTER: (
-                repository.notes_repository_pointer(repository=str(notes_repository))
+                repository.notes_repository_pointer(repository=notes_repository)
             )
         }
     )
@@ -473,9 +250,7 @@ def test_nothing_is_saved_beside_a_pointer_to_another_repository(
     """
     No session start followed the pointer yet.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     if a_setting_names_a_missing_remote:
         notes_repository.run_git(
             "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
@@ -485,7 +260,7 @@ def test_nothing_is_saved_beside_a_pointer_to_another_repository(
     with pytest.raises(PointerNotFollowedError) as raised:
         write_a_note(notes_repository)
 
-    assert raised.value.remote == str(notes_repository.notes_remote_path)
+    assert raised.value.remote == RepositoryAddressSample.URL
 
 
 @pytest.mark.parametrize("origin_is_named_in_git_config", [True, False])
@@ -495,9 +270,7 @@ def test_notes_are_saved_beside_a_pointer_that_moves_them_nowhere(
     """
     Git config wins over the pointer, and a pointer naming its own repository is none.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     if origin_is_named_in_git_config:
         notes_repository.resolve_notes_remote_to(remote=Path("origin"))
     else:
@@ -574,7 +347,7 @@ def test_a_missing_remote_in_a_setting_does_not_hide_the_pointer_of_origin(
     """
     repository = fork_holding_notes.repository
     repository.resolve_notes_remote_to()
-    publish_pointer(repository, notes_repository=repository.notes_remote_path)
+    publish_pointer(repository)
     repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
     commit_before = fork_holding_notes.notes_commit()
 
@@ -591,9 +364,7 @@ def test_a_pointer_that_names_no_other_repository_stops_a_write(
     """
     Its key is mistyped, or it names the project's own repository on another host.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     notes_repository.serve_origin_as(clone_url="https://one.example/a/project.git")
     pointer = notes_repository.notes_repository_pointer(
         repository="https://another.example/a/project.git"
@@ -614,12 +385,94 @@ def test_a_pointer_that_names_no_other_repository_stops_a_write(
     assert raised.value.remote == "origin"
 
 
+def test_a_pointer_to_origin_in_another_form_leaves_the_notes_there(notes_repository):
+    """
+    A pointer that moves the notes nowhere stops no write.
+    """
+    publish_pointer(notes_repository)
+    notes_repository.serve_origin_as(clone_url=AddressOfTheProject.URL)
+    notes_repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                notes_repository.notes_repository_pointer(
+                    repository=AddressOfTheProject.SSH_ADDRESS
+                )
+            )
+        }
+    )
+
+    assert write_a_note(notes_repository) is NotesWriteOutcome.PUSHED
+
+
+def test_notes_the_clone_cannot_store_are_reported_as_that(notes_repository):
+    """
+    The repository answered, so it is not what has to be made reachable.
+    """
+    references = notes_repository.project_root / ".git" / NOTES_TO_SAVE_REFERENCES
+    references.parent.mkdir(parents=True, exist_ok=True)
+    references.write_bytes(b"")
+
+    with pytest.raises(NotesNotStoredError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value.git_directory == notes_repository.project_root / ".git"
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        AddressOfNoRepository.OPTION,
+        AddressOfNoRepository.HELPER,
+        AddressOfNoRepository.MISSING_REMOTE,
+    ],
+)
+def test_a_pointer_must_name_a_repository(notes_repository, address: str):
+    """
+    The write is refused, and the text reaches no git command.
+    """
+    publish_pointer(notes_repository, notes_repository=address)
+
+    with pytest.raises(PointerToNoOtherRepositoryError):
+        write_a_note(notes_repository)
+
+
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+def test_a_pointer_into_this_computer_stops_a_write(
+    notes_repository, form: AddressOnThisComputer
+):
+    """
+    Though a repository with a notes branch is there.
+    """
+    notes_repository.keep_notes_inside_the_project(relative_path=KEPT_NOTES_PATH)
+    address = form.in_project(
+        project_root=notes_repository.project_root, relative_path=KEPT_NOTES_PATH
+    )
+    publish_pointer(notes_repository, notes_repository=address)
+
+    with pytest.raises(PointerToNoOtherRepositoryError):
+        write_a_note(notes_repository)
+
+
+def test_a_pointer_may_name_a_remote_of_the_clone(notes_repository):
+    """
+    Whatever address the clone gives that remote.
+    """
+    remote_name = AddressOfNoRepository.MISSING_REMOTE
+    notes_repository.run_git("remote", "add", remote_name, KEPT_NOTES_PATH.as_posix())
+    publish_pointer(notes_repository, notes_repository=remote_name)
+
+    with pytest.raises(PointerNotFollowedError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value.remote == remote_name
+
+
 def test_a_write_reads_one_commit_whatever_another_session_fetches(notes_repository):
     """
     The commit it was handed stays the one it edits.
     """
     branch = notes_branch(notes_repository)
-    fetched = branch.fetch_to_save()
+    fetched = NotesToSave(branch=branch).fetch()
 
     notes_repository.run_git(
         "update-ref", FetchedBranchReference.PERSONAL_NOTES, ScratchBranch.WORK
@@ -635,9 +488,7 @@ def test_origin_named_in_the_environment_is_saved_to_beside_its_pointer(
     """
     What names ``origin`` wins over the pointer, as it does for the hooks.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     branch = replace(
         notes_branch(notes_repository),
         location=PersonalNotesLocation.resolve(
@@ -646,7 +497,7 @@ def test_origin_named_in_the_environment_is_saved_to_beside_its_pointer(
         ),
     )
 
-    assert branch.fetch_to_save().remote == "origin"
+    assert NotesToSave(branch=branch).fetch().remote == "origin"
 
 
 def test_the_pointers_key_is_the_one_the_hooks_read(notes_repository):

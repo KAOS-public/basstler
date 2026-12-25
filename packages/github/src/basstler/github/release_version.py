@@ -12,7 +12,7 @@ import argparse
 import importlib.metadata
 import json
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -22,6 +22,7 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.github.rest_models import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
@@ -131,7 +132,7 @@ class ReleaseOutputKey(StrEnum):
 
 class PullRequestLabel(ValidatedJSONModel):
     """
-    One label on a merged pull request.
+    One label on a pull request.
     """
 
     name: str
@@ -145,19 +146,29 @@ class PullRequestLabel(ValidatedJSONModel):
         return VersionPart.labelled(label=self.name)
 
 
-class MergedPullRequest(ValidatedJSONModel):
+class LabelledPullRequest(PullRequestNumber):
     """
-    A pull request merged since the latest release, and the labels it carries.
-    """
-
-    number: int
-    """
-    Its number.
+    A pull request and the labels it carries.
     """
 
     labels: tuple[PullRequestLabel, ...]
     """
     Its labels.
+    """
+
+    @property
+    def part(self) -> VersionPart:
+        """:return: The most significant part its labels ask for."""
+        return max(
+            (label.part for label in self.labels),
+            key=lambda part: part.significance,
+            default=VersionPart.PATCH,
+        )
+
+
+class MergedPullRequest(LabelledPullRequest):
+    """
+    A pull request merged since the latest release.
     """
 
     @classmethod
@@ -172,15 +183,6 @@ class MergedPullRequest(ValidatedJSONModel):
             for entry in json.loads(TextFile(path=path).read())
         )
         return tuple({pull.number: pull for pull in parsed}.values())
-
-    @property
-    def part(self) -> VersionPart:
-        """:return: The most significant part its labels ask for."""
-        return max(
-            (label.part for label in self.labels),
-            key=lambda part: part.significance,
-            default=VersionPart.PATCH,
-        )
 
 
 @dataclass(kw_only=True)
@@ -270,9 +272,7 @@ class ReleaseVersion:
         :return: Its release, ``None`` for a build that is no release, such as a source
             checkout past one.
         """
-        return cls.from_tag(
-            tag=f"{cls.tag_prefix}{importlib.metadata.version(distribution)}"
-        )
+        return InstalledBuild.read(distribution=distribution).release
 
     def bumped(self, *, part: VersionPart) -> ReleaseVersion:
         """
@@ -293,6 +293,45 @@ class ReleaseVersion:
     def __str__(self) -> str:
         """:return: The version as ``major.minor.patch``."""
         return f"{self.major}.{self.minor}.{self.patch}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class InstalledBuild:
+    """
+    An installed distribution, built from a release or from a commit between two.
+    """
+
+    version: str
+    """
+    The version it was installed at, such as ``7.3.1.dev4+g1a2b3c4`` for a build four
+    commits after ``7.3.0``.
+    """
+
+    @classmethod
+    def read(
+        cls, *, distribution: Distribution = Distribution.META_PACKAGE
+    ) -> InstalledBuild:
+        """
+        :param distribution: The installed distribution to read.
+        :return: Its build.
+        """
+        return cls(version=importlib.metadata.version(distribution))
+
+    @property
+    def release(self) -> ReleaseVersion | None:
+        """:return: The release it is, ``None`` for a build that is none."""
+        return ReleaseVersion.from_tag(tag=f"{ReleaseVersion.tag_prefix}{self.version}")
+
+    @property
+    def upcoming_release(self) -> ReleaseVersion | None:
+        """
+        :return: The release it was built on the way to, the release it is where it is
+            one, ``None`` when its version names none. A build of a clone without tags
+            leaves out the zeros its version ends in.
+        """
+        upcoming, _, _ = self.version.partition(".dev")
+        missing_zeros = ".0" * (len(VersionPart) - 1 - upcoming.count("."))
+        return replace(self, version=f"{upcoming}{missing_zeros}").release
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -328,7 +367,11 @@ class PublishedReleases:
         :return: The remote's listing of its tags, failed when it cannot be read.
         """
         return self.git.attempt(
-            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+            "ls-remote",
+            GitOption.TAGS,
+            GitOption.NO_PEELED_TAGS,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
         )
 
     def latest(self) -> ReleaseVersion | None:
@@ -366,6 +409,18 @@ class PublishedReleases:
         """
         latest = self.latest()
         return installed is not None and latest is not None and installed < latest
+
+    def latest_not_in(self, *, build: InstalledBuild) -> ReleaseVersion | None:
+        """
+        :param build: An installed build that is no release.
+        :return: The highest released version where nothing tells that *build* holds it,
+            ``None`` where it does or nothing is released.
+        """
+        latest = self.latest()
+        upcoming = build.upcoming_release
+        if latest is None or (upcoming is not None and latest < upcoming):
+            return None
+        return latest
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -449,7 +504,9 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+        tags = self.git.run(
+            "tag", GitOption.NO_COLUMNS, GitOption.MERGED, "HEAD", GitOption.LIST
+        )
         return max(self.released(tags=tags), default=None)
 
     def is_released(self) -> bool:
@@ -459,7 +516,13 @@ class Release:
         """
         return bool(
             self.released(
-                tags=self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+                tags=self.git.run(
+                    "tag",
+                    GitOption.NO_COLUMNS,
+                    GitOption.CONTAINS,
+                    "HEAD",
+                    GitOption.LIST,
+                )
             )
         )
 

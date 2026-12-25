@@ -50,9 +50,10 @@ class HookCommand(ABC):
     @classproperty
     def plugin_root_placeholder(cls) -> str:
         """
-        What Claude Code replaces with the plugin's root in a hook's command.
+        What Claude Code replaces with the plugin's root in a hook's command, quoted so
+        a root holding a space stays one word.
         """
-        return f"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}"
+        return f'"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}"'
 
 
 @dataclass(frozen=True, kw_only=True)

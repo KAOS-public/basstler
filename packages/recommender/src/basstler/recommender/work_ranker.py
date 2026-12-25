@@ -102,7 +102,7 @@ class JudgedTask(Role[WorkTask]):
             the day's whole point budget.
         """
         judged = cls(
-            role_taker=task,
+            associated_object=task,
             size_bucket=task.size_bucket_in(policy=policy),
             findings=task.findings_in(policy=policy),
         )
@@ -121,7 +121,7 @@ class JudgedTask(Role[WorkTask]):
         What the task counts towards a budget: its bucket's points, none for a task that
         takes no effort or is not sized.
         """
-        if self.role_taker.takes_no_effort or self.size_bucket is None:
+        if self.associated_object.takes_no_effort or self.size_bucket is None:
             return 0
         return self.size_bucket.points
 
@@ -484,7 +484,7 @@ class WorkRanker:
             key=lambda judged: self.criteria_of(judged=judged),
         )
         tasks = tuple(
-            RankedTask(role_taker=task, rank=rank)
+            RankedTask(associated_object=task, rank=rank)
             for rank, task in enumerate(judged, start=1)
         )
         waiting = tuple(

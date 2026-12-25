@@ -10,6 +10,7 @@ repository = Path("repository").resolve()
 host = "example.com"
 uri = repository.as_uri()
 web_url = f"https://{host}"
+added_host = "file://" + host
 page_url = f"file://{repository}/page.html"
 converted_url = f"file://{repository!s}"
 scheme = "file://"

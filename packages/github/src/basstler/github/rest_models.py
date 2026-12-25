@@ -5,7 +5,8 @@ read builds.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
@@ -31,7 +32,8 @@ from basstler.github.states import (
     ReviewState,
 )
 from basstler.git.branch import Branch
-from basstler.github.wire_form import WireForm
+from basstler.git.commit import GitCommit
+from basstler.github.wire_form import CommitObjectHash, WireForm
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.web_url import AbsentAsEmpty, HasWebUrl
@@ -76,8 +78,16 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return frozenset({"ref", "sha", "repo", "full_name"})
 
+    @staticmethod
+    def names_repository(*, value: dict[str, Any]) -> bool:
+        """
+        :param value: A pull request's end, as REST names it.
+        :return: Whether its repository still exists.
+        """
+        return value["repo"] is not None
+
     def read(self, *, value: Any, read: HasRepository | None) -> PullRequestEnd:
-        if value["repo"] is None:
+        if not self.names_repository(value=value):
             raise RepositoryUnknown(owned_text=value["ref"])
         return PullRequestEnd(
             repository=Repository.parse(text=value["repo"]["full_name"]),
@@ -153,6 +163,21 @@ class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
     The branch it merges into.
     """
 
+    @classmethod
+    def from_listing(
+        cls, *, entries: Iterable[dict[str, Any]]
+    ) -> list[RestPullRequestSummary]:
+        """
+        :param entries: The entries of a listing of pull requests.
+        :return: The pull requests listed, leaving out each whose head's repository was
+            deleted.
+        """
+        return [
+            cls.from_json(data=entry)
+            for entry in entries
+            if PullRequestEndForm.names_repository(value=entry["head"])
+        ]
+
     @property
     def merged(self) -> bool:
         """:return: Whether it closed by merging."""
@@ -218,9 +243,20 @@ class RestReview(RestResponse, ValidatedJSONModel):
     The review's summary text.
     """
 
-    submitted_at: str | None
+    commit: Annotated[GitCommit | None, Field(alias="commit_id"), CommitObjectHash()]
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    The head commit the review was submitted against, ``None`` where GitHub no longer
+    knows it.
+    """
+
+    submitted_at: str | None = None
+    """
+    When the review was submitted, as an ISO 8601 timestamp, left out while it is not.
+    """
+
+    identifier: Annotated[int | None, Field(alias="id")] = None
+    """
+    GitHub's numeric identifier, which the review's comments name.
     """
 
     @property
@@ -230,7 +266,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
             author=self.author,
             state=self.state,
             body=self.body or "",
-            submitted_at=self.submitted_at or "",
+            submitted_at=self.submitted_at,
         )
 
 
@@ -241,6 +277,7 @@ class RestReviewComment(
         alias_generator=RenamedKeys(
             keys={
                 "database_identifier": "id",
+                "review_identifier": "pull_request_review_id",
                 "author": "user",
                 "quoted_code": "diff_hunk",
                 "page_url": "html_url",
@@ -252,10 +289,22 @@ class RestReviewComment(
     One review comment, as REST lists every comment on a pull request.
     """
 
+    review_identifier: int | None = None
+    """
+    The review the comment is part of, ``None`` when it names none.
+    """
+
     @property
     def comment(self) -> ThreadComment:
         """:return: The comment, as its thread holds it."""
-        return ThreadComment(**asdict(self))
+        return ThreadComment(
+            database_identifier=self.database_identifier,
+            author=self.author,
+            body=self.body,
+            quoted_code=self.quoted_code,
+            created_at=self.created_at,
+            page_url=self.page_url,
+        )
 
 
 class RestReviewThread(RestResponse, ValidatedJSONModel):
