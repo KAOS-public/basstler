@@ -10,6 +10,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from basstler.code_modification.exceptions import FileChangedSinceReadError
+
 # %% the tree
 
 
@@ -85,12 +87,15 @@ class SourceTree:
     def write(self, *, root: Path, previous: SourceTree) -> None:
         """
         Turn the files *previous* describes under *root* into this tree, removing every
-        directory that leaves empty.
+        directory that leaves empty; a file both trees hold alike is not touched.
 
         :param root: The directory *previous* describes.
         :param previous: The tree *root* holds now.
+        :raises FileChangedSinceReadError: At the first file to write or remove that
+            does not hold what *previous* says; the files before it are changed.
         """
         for path in previous.files.keys() - self.files.keys():
+            previous.require_unchanged(root=root, path=path)
             (root / path).unlink()
             for directory in (root / path).parents:
                 if directory == root or any(directory.iterdir()):
@@ -98,11 +103,26 @@ class SourceTree:
                 directory.rmdir()
         for path, content in self.files.items():
             if previous.files.get(path) != content:
+                previous.require_unchanged(root=root, path=path)
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes(content)
+            if (path in self.executable) == (path in previous.executable):
+                continue
             mode = (root / path).stat().st_mode
             executable_bits = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
             if path in self.executable:
                 os.chmod(root / path, mode | executable_bits)
             else:
                 os.chmod(root / path, mode & ~executable_bits)
+
+    def require_unchanged(self, *, root: Path, path: Path) -> None:
+        """
+        :param root: The directory this tree was read from.
+        :param path: A file relative to *root*, which this tree may lack.
+        :raises FileChangedSinceReadError: If *root* does not hold at *path* what this
+            tree does.
+        """
+        location = root / path
+        content = location.read_bytes() if location.exists() else None
+        if content != self.files.get(path):
+            raise FileChangedSinceReadError(path=path)

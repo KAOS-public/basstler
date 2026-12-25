@@ -92,6 +92,28 @@ class FileActionTargetError(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
+class FileChangedSinceReadError(DataclassException, RuntimeError):
+    """
+    Raised when a file about to be written or removed no longer holds what was read from
+    it, so the change would undo someone else's edit.
+    """
+
+    path: Path
+    """
+    The file, relative to the tree's root.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.path.as_posix()} was changed since it was read, so it is left as it "
+            "is"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Make the change again, from what the file holds now."
+
+
+@dataclass(kw_only=True)
 class UnrewritableImportError(DataclassException, ValueError):
     """
     Raised when a relocation would have to rewrite an import whose rewrite changes the
