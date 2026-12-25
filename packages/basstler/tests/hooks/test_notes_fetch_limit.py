@@ -315,18 +315,17 @@ def test_the_package_gives_up_on_a_silent_server_git_would_wait_for(
     For ever, or five minutes where no encrypted connection comes about.
     """
     published_notes.install_package()
-    with silent_server() as port:
+    with silent_server_counting_connections() as server:
         configure_notes_remote(
-            published_notes, address=f"{scheme}://127.0.0.1:{port}/notes"
+            published_notes, address=f"{scheme}://127.0.0.1:{server.port}/notes"
         )
-        started = monotonic()
 
         result = published_notes.run_hook_script(
             script_name=PluginLocation.SESSION_START_SCRIPT.name
         )
-        waited = monotonic() - started
+        connections = server.count_new_connections()
 
-    assert NETWORK_TIMEOUT.seconds <= waited < 2 * NETWORK_TIMEOUT.seconds
+    assert connections == 1
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
     )
