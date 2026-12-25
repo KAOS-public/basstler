@@ -18,7 +18,11 @@ import yaml
 from basstler import affected_tests
 from basstler.affected_tests import Resolution, UnreadFile
 from basstler.bash import Bash
+from basstler.environment import GitHubActionsVariable
+from basstler.github import earlier_tests
+from basstler.github.earlier_tests import EarlierTestsOutput, ShardedRun
 from basstler.github.environment import GitHubActionsOutputVariable
+from basstler.github.locations import SuiteWorkflowLocation
 from basstler.github.workflows import ActivityType, Job, TriggerEvent, Workflow
 from basstler.github.workflows import WorkflowKey as GitHubWorkflowKey
 from basstler.text_file import TextFile
@@ -33,6 +37,7 @@ from basstler_testing.workflow_definition import (
     ExpressionDelimiter,
     WorkflowJob,
     WorkflowKey,
+    WorkflowStep,
 )
 
 # %% vocabulary
@@ -430,16 +435,33 @@ def alternatives(expression: str) -> list[str]:
     return [" ".join(operand.split()) for operand in inner.split("||")]
 
 
+def usage_output(output: EarlierTestsOutput) -> str:
+    """
+    :return: The expression a later job reads *output* of the usage job with.
+    """
+    return parsed_job_of(JobKey.USAGE).output(output_name=output).expression
+
+
 def test_only_a_draft_that_changes_no_requirement_leaves_the_lowest_versions_out():
     """
     Any one of these runs a Python's shards, so a push, a pull request ready for review
-    and a requirement that could not be compared all run both.
+    and a requirement that could not be compared all run both, but for a Python an
+    earlier run is named for.
     """
     requirements_changed = parsed_job_of(JobKey.USAGE).output(
         output_name=REQUIREMENTS_CHANGED_OUTPUT
     )
+    expression = " ".join(parsed_job_of(JobKey.SHARD).inputs[RUN_SHARDS_INPUT].split())
+    left_out, _, needed = expression.partition(" && (matrix")
 
-    assert alternatives(parsed_job_of(JobKey.SHARD).inputs[RUN_SHARDS_INPUT]) == [
+    assert left_out == (
+        f"{ExpressionDelimiter.OPENING} !({usage_output(EarlierTestsOutput.RUN)} != ''"
+        f" && contains({usage_output(EarlierTestsOutput.RESOLUTIONS)},"
+        " matrix.resolution))"
+    )
+    assert alternatives(
+        f"matrix{needed}".removesuffix(f") {ExpressionDelimiter.CLOSING}")
+    ) == [
         f"matrix.resolution == '{Resolution.LOCKED.name.lower()}'",
         f"!{DRAFT_CONDITION}",
         FULL_TESTS_CONDITION.removeprefix("!"),
@@ -609,7 +631,7 @@ def test_one_job_reports_whether_every_shard_passed():
     assert (
         alternatives(declared_job(JobKey.PASSED)["name"])[-1],
         job_of(JobKey.PASSED).needs,
-    ) == (f"'{PASSED_JOB_NAME}'", (JobKey.SHARD,))
+    ) == (f"'{PASSED_JOB_NAME}'", (JobKey.USAGE, JobKey.SHARD))
 
 
 def test_a_draft_reports_under_another_name():
@@ -630,17 +652,179 @@ def test_the_job_reports_even_when_a_shard_did_not_pass():
     assert "always()" in job_of(JobKey.PASSED).condition
 
 
-def test_the_job_fails_unless_the_shards_succeeded():
+@pytest.mark.parametrize(
+    ("shards_result", "earlier_run", "fails"),
+    [
+        ("success", "", False),
+        ("failure", "", True),
+        ("cancelled", "", True),
+        ("skipped", "", True),
+        ("", "", True),
+        ("success", "41", False),
+        ("failure", "41", True),
+        ("cancelled", "41", True),
+        ("skipped", "41", False),
+        ("", "41", True),
+    ],
+)
+def test_the_job_fails_unless_the_shards_succeeded(
+    tmp_path: Path, shards_result: str, earlier_run: str, fails: bool
+):
     """
-    A shard that failed, was cancelled or was skipped never reads as a pass.
+    A shard that failed, was cancelled or was skipped never reads as a pass; only with
+    an earlier run named may every shard be left out, which the last step then checks.
     """
-    (step,) = parsed_job_of(JobKey.PASSED).steps
+    step = parsed_job_of(JobKey.PASSED).steps[0]
+    summary = tmp_path / "summary.md"
+
+    ended = subprocess.run(
+        Bash.locate(environment=os.environ).command("-e", "-c", step.command),
+        env={
+            **os.environ,
+            "SHARDS_RESULT": shards_result,
+            "EARLIER_RUN": earlier_run,
+            GitHubActionsVariable.STEP_SUMMARY: summary.as_posix(),
+        },
+        check=False,
+    )
+
+    assert (step.condition, step.environment, ended.returncode) == (
+        None,
+        {
+            "SHARDS_RESULT": "${{ needs.test.result }}",
+            "EARLIER_RUN": f"${{{{ {usage_output(EarlierTestsOutput.RUN)} }}}}",
+        },
+        int(fails),
+    )
+
+
+# %% what an earlier run already passed
+
+
+EARLIER_TESTS_COMMAND = f"python -m {earlier_tests.__name__}"
+"""
+The command recording what a run tests and reading what an earlier one passed.
+"""
+
+
+def step_running(job: JobKey, *, command: str) -> WorkflowStep:
+    """
+    :param job: A job of the tests workflow.
+    :param command: The subcommand of :data:`EARLIER_TESTS_COMMAND`.
+    :return: The job's step running it.
+    """
+    (step,) = (
+        step
+        for step in parsed_job_of(job).steps
+        if step.command and f"{EARLIER_TESTS_COMMAND} {command}" in step.command
+    )
+    return step
+
+
+def test_a_step_is_named_after_what_the_run_tests():
+    """
+    GitHub lists the names of a run's steps, which is where a later run reads it.
+    """
+    usage = parsed_job_of(JobKey.USAGE)
+    tested = usage.outputs[EarlierTestsOutput.TESTED]
+    names = [step.get("name") for step in declared_job(JobKey.USAGE)[WorkflowKey.STEPS]]
 
     assert (
-        step.environment,
-        '[ "${SHARDS_RESULT}" != "success" ]' in step.command,
-        "exit 1" in step.command,
-    ) == ({"SHARDS_RESULT": "${{ needs.test.result }}"}, True, True)
+        usage.step_identified_as(identifier=tested.step_identifier),
+        f"${{{{ steps.{tested.step_identifier}.outputs.{tested.output_name} }}}}"
+        in names,
+    ) == (step_running(JobKey.USAGE, command="describe"), True)
+
+
+def test_only_marking_a_draft_ready_looks_for_an_earlier_run():
+    """
+    Any other event, and the label asking for every suite, leaves nothing out.
+    """
+    step = step_running(JobKey.USAGE, command="find")
+
+    assert " ".join(step.condition.split()) == (
+        f"github.event.action == '{ActivityType.READY_FOR_REVIEW}'"
+        f" && {FULL_TESTS_CONDITION}"
+    )
+
+
+@pytest.mark.parametrize("command", ["describe", "find"])
+def test_a_failure_to_read_an_earlier_run_does_not_stop_the_shards(command: str):
+    """
+    A step that fails writes no output, which runs every shard.
+    """
+    (declared,) = (
+        step
+        for step in declared_job(JobKey.USAGE)[WorkflowKey.STEPS]
+        if f"{EARLIER_TESTS_COMMAND} {command}" in step.get("run", "")
+    )
+
+    assert (declared["continue-on-error"], declared["timeout-minutes"]) == (True, 1)
+
+
+def test_the_job_checks_every_python_whenever_an_earlier_run_is_named():
+    """
+    The input leaving a Python out needs the same output, so none is left out unchecked.
+    """
+    named = f"{usage_output(EarlierTestsOutput.RUN)} != ''"
+    steps = parsed_job_of(JobKey.PASSED).steps
+
+    assert (
+        steps[-1],
+        [step.condition for step in steps[1:]],
+        named in parsed_job_of(JobKey.SHARD).inputs[RUN_SHARDS_INPUT],
+    ) == (step_running(JobKey.PASSED, command="confirm"), [named] * 4, True)
+
+
+@pytest.mark.parametrize("identifier", [JobKey.USAGE, JobKey.PASSED])
+def test_a_job_reading_an_earlier_run_only_reads(identifier: JobKey):
+    """
+    Listing runs and jobs takes no permission to write.
+    """
+    assert declared_job(identifier)["permissions"] == {
+        "contents": "read",
+        "actions": "read",
+    }
+
+
+@pytest.mark.parametrize("resolution", list(Resolution))
+def test_a_shards_job_is_listed_under_the_name_an_earlier_run_is_read_by(
+    resolution: Resolution,
+):
+    """
+    A called workflow's job is listed after the job calling it.
+    """
+    (combination,) = (
+        combination
+        for combination in matrix_axes()["include"]
+        if combination["resolution"] == resolution.command_line_name
+    )
+    called = yaml.safe_load(
+        TextFile(path=RepositoryLocation.LINUX_TESTS_WORKFLOW.value).read()
+    )[WorkflowKey.JOBS][JobKey.SHARD]
+    listed = f"{declared_job(JobKey.SHARD)['name']} / {called['name']}"
+    for axis, value in {**combination, SHARD_AXIS: 2}.items():
+        listed = listed.replace(f"${{{{ matrix.{axis} }}}}", str(value))
+
+    assert listed.endswith(
+        ShardedRun.shard_job_name_ending(resolution=resolution, shard=2)
+    )
+
+
+@pytest.mark.parametrize(
+    ("location", "read_by_the_command"),
+    [
+        (RepositoryLocation.TESTS_WORKFLOW, SuiteWorkflowLocation.TESTS),
+        (RepositoryLocation.LINUX_TESTS_WORKFLOW, SuiteWorkflowLocation.LINUX_TESTS),
+    ],
+)
+def test_an_earlier_run_is_read_from_the_workflows_that_run_the_tests(
+    location: RepositoryLocation, read_by_the_command: SuiteWorkflowLocation
+):
+    """
+    A renamed workflow would leave every earlier run unread.
+    """
+    assert RepositoryLocation.ROOT.value / read_by_the_command == location.value
 
 
 # %% everything runs on main

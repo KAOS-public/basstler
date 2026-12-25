@@ -3,7 +3,7 @@ name: Tests
 on:
   push:
     branches: [main]
-  # Marking a draft ready runs what its last draft run left out.
+  # Marking a draft ready runs what its last draft run left out or did not pass.
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -27,6 +27,9 @@ jobs:
       over_budget: ${{ steps.measure.outputs.over_budget }}
       requirements_changed: ${{ steps.requirements.outputs.changed }}
       one_shard: ${{ steps.shards.outputs.one_shard }}
+      tested: ${{ steps.describe.outputs.tested }}
+      earlier_run: ${{ steps.earlier.outputs.earlier_run }}
+      passed_resolutions: ${{ steps.earlier.outputs.passed_resolutions }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,6 +69,49 @@ jobs:
         run: |
           one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
           echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
+
+      # Without a description, no later run relies on this one.
+      - name: Describe what this run tests
+        id: describe
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: basstler
+        env:
+          ONE_SHARD: ${{ steps.shards.outputs.one_shard == 'true' && '--one-shard' || '--no-one-shard' }}
+        run: |
+          head="$(git rev-parse HEAD^2)"
+          base="$(git rev-parse HEAD^1)"
+          python -m basstler.github.earlier_tests describe --head "${head}" --base "${base}" "${ONE_SHARD}"
+
+      # GitHub lists the names of a run's steps, which is where a later run reads this.
+      - name: ${{ steps.describe.outputs.tested }}
+        if: steps.describe.outputs.tested != ''
+        run: "true"
+
+      # Only a run of the same head, base and suites counts. Without an answer every
+      # shard runs.
+      - name: Look for what the draft's run already passed
+        id: earlier
+        if: >-
+          github.event.action == 'ready_for_review'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: basstler
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ steps.describe.outputs.tested }}
+          ONE_SHARD: ${{ steps.shards.outputs.one_shard == 'true' && '--one-shard' || '--no-one-shard' }}
+        run: >-
+          python -m basstler.github.earlier_tests find
+          --repository "${{ github.repository }}"
+          --run "${{ github.run_id }}"
+          --commit "${{ github.event.pull_request.head.sha }}"
+          --tested "${TESTED}"
+          "${ONE_SHARD}"
 
       # A measurement that fails never blocks the tests: no output reads as within budget.
       - name: Measure the last 24 hours of runs against the budget
@@ -176,12 +222,15 @@ jobs:
       python-version: ${{ matrix.python-version }}
       resolution: ${{ matrix.resolution }}
       # A draft leaves the lowest versions out until it is marked ready, unless it changes
-      # a requirement or carries the full-tests label.
+      # a requirement or carries the full-tests label. What an earlier run passed is left
+      # out too, and the job "passed" checks that run again.
       run-shards: >-
-        ${{ matrix.resolution == 'locked'
+        ${{ !(needs.usage.outputs.earlier_run != ''
+        && contains(needs.usage.outputs.passed_resolutions, matrix.resolution))
+        && (matrix.resolution == 'locked'
         || !github.event.pull_request.draft
         || contains(github.event.pull_request.labels.*.name, 'full-tests')
-        || needs.usage.outputs.requirements_changed != 'false' }}
+        || needs.usage.outputs.requirements_changed != 'false') }}
       # Without the basstler suite, one shard stays well within its time limit.
       one-shard: ${{ needs.usage.outputs.one_shard == 'true' }}
       # A pull request without the full-tests label runs the suites its changes since the
@@ -192,8 +241,8 @@ jobs:
         && !contains(github.event.pull_request.labels.*.name, 'full-tests')
         && '--changed-since HEAD^1 --unread-file runs-no-suite' || '' }}
 
-  # The one check to require: it fails unless every shard passed, so a shard that did
-  # not run is never read as a pass. A draft's goes by another name, since it may have
+  # The one check to require: it fails unless every shard passed, here or in the earlier
+  # run it names, so a shard that did not run is never read as a pass. A draft's goes by another name, since it may have
   # left the lowest versions out.
   passed:
     name: >-
@@ -201,21 +250,61 @@ jobs:
       && !contains(github.event.pull_request.labels.*.name, 'full-tests')
       && 'Draft tests passed'
       || 'Tests passed' }}
-    needs: test
+    needs: [usage, test]
     if: >-
       always() &&
       (github.event_name != 'push' || !github.event.repository.fork)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
+      # Every shard may be left out only when an earlier run is named, which the last
+      # step then checks.
       - name: Fail unless every shard passed
         env:
           SHARDS_RESULT: ${{ needs.test.result }}
+          EARLIER_RUN: ${{ needs.usage.outputs.earlier_run }}
         run: |
+          if [ "${SHARDS_RESULT}" = "skipped" ] && [ -n "${EARLIER_RUN}" ]; then
+            exit 0
+          fi
           if [ "${SHARDS_RESULT}" != "success" ]; then
             echo "The test shards finished as: ${SHARDS_RESULT}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1
           fi
+
+      - uses: actions/checkout@v4
+        if: needs.usage.outputs.earlier_run != ''
+
+      - name: Set up Python
+        if: needs.usage.outputs.earlier_run != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install basstler
+        if: needs.usage.outputs.earlier_run != ''
+        run: |
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler --no-dev
+
+      - name: Fail unless this run or the earlier one passed every shard
+        if: needs.usage.outputs.earlier_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EARLIER_RUN: ${{ needs.usage.outputs.earlier_run }}
+          TESTED: ${{ needs.usage.outputs.tested }}
+          ONE_SHARD: ${{ needs.usage.outputs.one_shard == 'true' && '--one-shard' || '--no-one-shard' }}
+        run: >-
+          python -m basstler.github.earlier_tests confirm
+          --repository "${{ github.repository }}"
+          --run "${{ github.run_id }}"
+          --earlier-run "${EARLIER_RUN}"
+          --tested "${TESTED}"
+          "${ONE_SHARD}"
 
   # A push to main runs the suite on Windows too, so the release never tags a commit that
   # fails there; a pull request runs it from its own workflow, for the distributions its

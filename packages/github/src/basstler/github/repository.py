@@ -452,6 +452,13 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
 
+    def workflow_run_listing_path(self, *, query: str) -> str:
+        """
+        :param query: Which runs to list, as an encoded query string.
+        :return: The REST path listing them, newest first.
+        """
+        return f"{self.api_path}/actions/runs?{query}"
+
     def workflow_run_path(self, *, run: int) -> str:
         """
         :param run: The Actions workflow run's own number.

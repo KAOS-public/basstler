@@ -18,6 +18,7 @@ from basstler.github.repository import Repository
 from basstler.github.states import CheckOutcome
 from basstler.github.web_url import HasWebUrl
 from basstler.github.workflow_run import WorkflowRun
+from basstler.github.workflows import TriggerEvent
 from basstler.json_model import ValidatedJSONModel
 from basstler.standard_streams import StandardStreamHandler
 from basstler.locations import ActionsWorkflowFile
@@ -80,7 +81,23 @@ class RunListing(ValidatedJSONModel):
                 "per_page": runs_per_page,
             }
         )
-        return f"{repository.api_path}/actions/runs?{query}"
+        return repository.workflow_run_listing_path(query=query)
+
+    @staticmethod
+    def pull_request_runs_path(*, repository: Repository, commit: str) -> str:
+        """
+        :param repository: The repository.
+        :param commit: The head commit of a pull request.
+        :return: The REST path listing the latest runs its pull requests started on it.
+        """
+        query = urlencode(
+            {
+                "head_sha": commit,
+                "event": TriggerEvent.PULL_REQUEST,
+                "per_page": MAXIMUM_RUNS_PER_PAGE,
+            }
+        )
+        return repository.workflow_run_listing_path(query=query)
 
     @classmethod
     def read(
