@@ -249,7 +249,7 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         source_file = EditablePythonSourceFile(path=path)
         if not self.checks(path=path) or not self.may_be_broken_in(
-            source=source_file.read()
+            source_file=source_file
         ):
             return
         module = PositionedModule(module=source_file.parse())

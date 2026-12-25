@@ -320,7 +320,7 @@ class SubprocessTextSwitch(CodePattern):
             value=matchers.Name(ConstantName.TRUE),
         )
         return matchers.Call(
-            metadata=OutputDecoder.matcher,
+            func=OutputDecoder.matcher,
             args=[
                 others,
                 matchers.SaveMatchedNode(switch, cls.saved_switch_name),
@@ -357,7 +357,7 @@ class SubprocessErrorHandling(CodePattern):
             value=matchers.DoesNotMatch(matchers.Name(ConstantName.NONE)),
         )
         return matchers.Call(
-            metadata=OutputDecoder.matcher,
+            func=OutputDecoder.matcher,
             args=[
                 others,
                 matchers.SaveMatchedNode(handling, cls.saved_errors_name),
@@ -414,33 +414,34 @@ class OtherEncoding(CodePattern):
         )
         named = matchers.MatchIfTrue(cls.is_other_encoding)
         return matchers.OneOf(
-            matchers.Call(
-                func=file_function,
-                args=cls.arguments_naming(
-                    encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE))
-                ),
+            cls.call_naming(
+                function=file_function,
+                encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE)),
             ),
-            matchers.Call(
-                metadata=OutputDecoder.matcher,
-                args=cls.arguments_naming(encoding=named),
-            ),
+            cls.call_naming(function=OutputDecoder.matcher, encoding=named),
         )
 
     @classmethod
-    def arguments_naming(
-        cls, *, encoding: matchers.BaseMatcherNode
-    ) -> list[matchers.BaseMatcherNode | matchers.AtLeastN]:
+    def call_naming(
+        cls,
+        *,
+        function: matchers.BaseMatcherNode,
+        encoding: matchers.BaseMatcherNode,
+    ) -> matchers.Call:
         """
-        :return: The matchers of the arguments of a call that is given *encoding*.
+        :return: The matcher of a call of *function* that is given *encoding*.
         """
         argument = matchers.Arg(
             keyword=matchers.Name(TextKeyword.ENCODING), value=encoding
         )
-        return [
-            matchers.ZeroOrMore(),
-            matchers.SaveMatchedNode(argument, cls.saved_encoding_name),
-            matchers.ZeroOrMore(),
-        ]
+        return matchers.Call(
+            func=function,
+            args=[
+                matchers.ZeroOrMore(),
+                matchers.SaveMatchedNode(argument, cls.saved_encoding_name),
+                matchers.ZeroOrMore(),
+            ],
+        )
 
     @staticmethod
     def is_other_encoding(value: libcst.BaseExpression) -> bool:

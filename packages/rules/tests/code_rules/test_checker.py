@@ -31,10 +31,13 @@ from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.git.commands import GitCommandRunner
+from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
+    DatasetLocation,
     DownstreamRequirementSnippet,
+    HiddenViolationSnippet,
     OneViolationSnippet,
     ProseSnippet,
     RuleSectionsFile,
@@ -208,20 +211,42 @@ def test_each_file_is_given_only_to_the_checkers_reading_its_kind():
 # %% the files a checker need not parse
 
 
-@pytest.mark.parametrize(
-    "checker",
-    [
+@pytest.fixture(
+    params=[
         checker
         for checker in RuleModule(module=rules).checkers
         if checker.required_texts
     ],
     ids=lambda checker: type(checker).__name__,
 )
-def test_a_file_without_a_text_every_violation_holds_is_not_parsed(checker):
+def skipping_checker(request) -> CodeRuleChecker:
     """
-    A document, which would not parse as Python, breaks no rule about a word it lacks.
+    :return: Each checker that parses only the files its required texts tell.
     """
-    assert list(checker.violations(path=RuleSectionsFile.EXPECTED_TEXT.value)) == []
+    return request.param
+
+
+def test_a_file_without_a_text_every_violation_holds_cannot_break_the_rule(
+    skipping_checker,
+):
+    """
+    Neither its source nor what its strings evaluate to holds one of the texts.
+    """
+    source_file = PythonSourceFile(path=DatasetLocation.STRINGS_WRITTEN_IN_PARTS.value)
+
+    assert not skipping_checker.may_be_broken_in(source_file=source_file)
+
+
+def test_a_file_that_is_not_python_is_an_error_also_without_the_texts(skipping_checker):
+    """
+    A file no checker can read is never passed as one without violations.
+    """
+    path = RuleSectionsFile.EXPECTED_TEXT.value
+
+    with pytest.raises(SyntaxError) as error:
+        list(skipping_checker.violations(path=path))
+
+    assert error.value.filename == path.as_posix()
 
 
 @pytest.mark.parametrize(
@@ -249,4 +274,25 @@ def test_a_checker_that_skips_files_reads_each_that_breaks_its_rule(
     file has nothing else the checker looks for.
     """
     assert checker.required_texts
+    assert len(list(checker.violations(path=snippet))) == 1
+
+
+@pytest.mark.parametrize(
+    ("snippet", "checker"),
+    [
+        (HiddenViolationSnippet.BASH_BY_NAME, BashByNameChecker()),
+        (HiddenViolationSnippet.FILE_URI, FileUriChecker()),
+        (HiddenViolationSnippet.PULL_REQUEST_REVIEW, GitHubCommandLinePostChecker()),
+        (HiddenViolationSnippet.HOME_VARIABLE, HomeVariableChecker()),
+    ],
+)
+def test_a_text_split_over_strings_or_escaped_is_found(
+    snippet: HiddenViolationSnippet, checker: CodeRuleChecker
+):
+    """
+    What a string evaluates to breaks the rule, however the source writes it.
+    """
+    source = TextFile(path=snippet).read()
+
+    assert not checker.holds_required_text(written=source)
     assert len(list(checker.violations(path=snippet))) == 1

@@ -34,7 +34,7 @@ class SyntaxTreeChecker(CodeRuleChecker, ABC):
     @override
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         source_file = EditablePythonSourceFile(path=path)
-        if not self.may_be_broken_in(source=source_file.read()):
+        if not self.may_be_broken_in(source_file=source_file):
             return
         yield from self.violations_of_module(
             path=path, module=PositionedModule(module=source_file.parse())
