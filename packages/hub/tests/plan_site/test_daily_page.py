@@ -17,6 +17,7 @@ import pytest
 
 from basstler.directory_tree import DirectoryTree
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_list import DailyList, ListedQuestion
 from basstler.plan_site.daily_page.entry_reasons import UnknownBasis
 from basstler.plan_site.daily_page_command import write_daily_page
@@ -28,7 +29,7 @@ from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
 from basstler.recommender.extra_work import ExtraWorks
 from basstler.recommender.goals import Goals, GoalState, WorkResult
-from basstler.recommender.locations import PageEditionFile
+from basstler.recommender.locations import PageEditionFile, PrivateInputFile
 from basstler.recommender.observations import (
     ObservationCertainty,
     Observations,
@@ -53,6 +54,8 @@ from basstler.recommender.noted_work import CountOrigin
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
+    LinkKind,
+    PageLink,
     NeedCountDocument,
     AnswerNeed,
     QuestionDocument,
@@ -273,27 +276,29 @@ def test_the_counts_of_the_list_add_up(making: PageMaking):
 
 def test_the_week_is_shown_counted_both_ways(making: PageMaking):
     """
-    The line the limits use comes first and says so; the other names what is left out.
+    Each share holds the points of both ways, and names those noted by hand.
     """
     for file in DailyListDataset.COUNTED_INPUTS.value.iterdir():
         shutil.copy(file, making.private)
     making.make(day=date(2030, 1, 24))
-    used, other = making.today.share_lines
+    share_by_area = {share.area: share for share in making.today.shares}
+    phd, tools = share_by_area[PHD_WORD], share_by_area[OWN_TOOLS_WORD]
 
-    assert (used.counts, other.counts) == (
-        ShareCounts.MY_TIME,
-        ShareCounts.LANDED_WORK,
+    assert making.today.share_counts is ShareCounts.MY_TIME
+    assert (phd.my_time, phd.landed_work, phd.done) == (12, 1, 12)
+    assert (tools.my_time, tools.landed_work, tools.done) == (10.5, 6, 10.5)
+    assert phd.noted + tools.noted == sum(
+        piece.points
+        for piece in making.today.counted
+        if piece.origin is CountOrigin.NOTED
     )
-    assert making.today.share_counts is used.counts
-    assert used.text == (
-        f"What you did yourself this week: 12 points for {PHD_WORD}, 10.5 points for "
-        f"{OWN_TOOLS_WORD}. The limits use this number."
-    )
-    assert other.text == (
-        f"Merged this week, also by sessions alone: 6 points for {OWN_TOOLS_WORD}, "
-        f"1 point for {PHD_WORD}. Not in it: 2 merged pull requests without a commit "
-        "of yours."
-    )
+
+
+def test_a_number_nobody_looked_for_is_not_shown_as_nothing(making: PageMaking):
+    """
+    Without any look at finished work the merged points are unknown, not 0.
+    """
+    assert {share.landed_work for share in making.today.shares} == {None}
 
 
 def test_the_page_says_where_each_number_of_the_week_comes_from(making: PageMaking):
@@ -1506,3 +1511,177 @@ def test_a_need_met_only_for_own_tools_says_so(
 
     assert "your own tools" in count_need(for_tools).title
     assert "your own tools" not in count_need(for_tools, for_thesis).title
+
+
+# %% links
+
+
+def seen_work(making: PageMaking, **observed: Any) -> None:
+    """
+    :param making: The morning.
+    :param observed: What the last look saw of the first plan item of the list, besides
+        its name; the page is made again from it.
+    """
+    entry = next(
+        entry
+        for entry in making.daily_list.entries
+        if isinstance(entry.work, ItemReference)
+    )
+    name = WorkReferenceText().write(owned=entry.work)
+    file = making.private / PrivateInputFile.OBSERVATIONS.value
+    observations = Observations.read_from(folder=making.private)
+    seen = ObservedWork.from_json(
+        data={"work": name, "page_url": "https://example.org/plans/#item-1", **observed}
+    )
+    others = [work for work in observations.works if work.work_name != seen.work_name]
+    TextFile(path=file).write(
+        text=json.dumps(replace(observations, works=(seen, *others)).to_json())
+    )
+    making.make_from_list()
+
+
+def seen_entry(making: PageMaking) -> RecommendationDocument:
+    """
+    :param making: The morning.
+    :return: The entry of the first plan item of the list.
+    """
+    return next(
+        entry for entry in making.entries if isinstance(entry.work, ItemReference)
+    )
+
+
+OPEN_PULL_REQUEST: dict[str, Any] = {
+    "repository": "owner/repo",
+    "number": 41,
+    "state": "open",
+    "read_at": "2030-01-20T18:00:00Z",
+    "title": "Fold the menu",
+    "is_draft": True,
+    "checks": "success",
+}
+"""
+A pull request as the last look read it.
+"""
+
+
+def test_an_entry_links_its_plan_item_and_its_pull_request(making: PageMaking):
+    """
+    Each with how it stands, and when that was read.
+    """
+    seen_work(
+        making,
+        is_started=True,
+        started_on="2030-01-07",
+        pull_request=OPEN_PULL_REQUEST,
+    )
+    entry = seen_entry(making)
+    item, pull_request = entry.links
+
+    assert (item.kind, item.url) == (
+        LinkKind.PLAN_ITEM,
+        "https://example.org/plans/#item-1",
+    )
+    assert item.state == "begun on 7 January"
+    assert item.title == entry.title
+    assert pull_request == PageLink(
+        kind=LinkKind.PULL_REQUEST,
+        title="Pull request #41: Fold the menu",
+        url="https://github.com/owner/repo/pull/41",
+        state="open, a draft, checks passed",
+        read_at=datetime(2030, 1, 20, 18, tzinfo=UTC),
+    )
+
+
+@pytest.mark.parametrize(
+    ("observed", "state"),
+    [
+        ({}, "not begun"),
+        ({"is_started": True}, "begun"),
+        (
+            {
+                "end": {
+                    "state": "finished",
+                    "certainty": "likely",
+                    "proof_text": "Its branch is gone.",
+                    "seen_at": "2030-01-19",
+                }
+            },
+            "maybe finished",
+        ),
+    ],
+)
+def test_a_link_says_only_what_was_read(
+    making: PageMaking, observed: dict[str, Any], state: str
+):
+    """
+    A likely end is said to be one.
+    """
+    seen_work(making, **observed)
+
+    assert seen_entry(making).links[0].state == state
+
+
+def test_a_state_nobody_read_is_left_out(making: PageMaking):
+    """
+    The link of work no look saw has no state.
+    """
+    seen_names = Observations.read_from(folder=making.private).work_by_name
+    unseen = [
+        link
+        for entry in making.entries
+        if WorkReferenceText().caseless_name_of(reference=entry.work) not in seen_names
+        for link in entry.links
+    ]
+
+    assert unseen
+    assert {link.state for link in unseen} == {None}
+
+
+def test_begun_work_is_linked_the_latest_changed_first(making: PageMaking):
+    """
+    What the list counts as half finished can be opened.
+    """
+    names = ["older", "newer"]
+    observations = Observations.read_from(folder=making.private)
+    begun = tuple(
+        ObservedWork.from_json(
+            data={
+                "work": f"owner/repo:garden/{name}",
+                "title": name,
+                "page_url": f"https://example.org/plans/#{name}",
+                "is_started": True,
+                "last_real_change": f"2030-01-{day}",
+            }
+        )
+        for name, day in zip(names, (11, 12), strict=True)
+    )
+    TextFile(path=making.private / PrivateInputFile.OBSERVATIONS.value).write(
+        text=json.dumps(replace(observations, works=begun).to_json())
+    )
+    making.make()
+
+    assert [
+        link.title for link in making.today.half_finished if link.title in names
+    ] == ["newer", "older"]
+
+
+def test_a_question_about_work_links_it(mornings: AskingMornings):
+    """
+    The owner can look before they answer.
+    """
+    [question] = mornings.ask(LIKELY_END, day=MONDAY).values()
+
+    assert [link.kind for link in question.links] == [LinkKind.PLAN_ITEM]
+
+
+def test_an_entry_says_what_to_do_first_and_what_waits_for_it(making: PageMaking):
+    """
+    The decision the chapter waits for names the chapter.
+    """
+    entry_by_title = {entry.title: entry for entry in making.entries}
+    decision = entry_by_title["Choose the experiments the evaluation chapter reports"]
+
+    assert decision.next_action == "Write down the three questions the chapter answers."
+    assert [waiting.title for waiting in decision.needed_first_for] == [
+        "Write the evaluation chapter"
+    ]

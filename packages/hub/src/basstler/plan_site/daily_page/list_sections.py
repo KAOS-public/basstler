@@ -15,10 +15,13 @@ from basstler.plan_site.daily_list import DailyListEntry, UnjudgedBenefit
 from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.counted_work import CountedWork
-from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.day_plan import HiddenReason, LeftOutReason
 from basstler.recommender.owner_settings import ShareCounts
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
+from basstler.recommender.noted_work import CountOrigin, CountedPiece
+from basstler.recommender.open_work import OpenWork
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AreaShare,
@@ -26,16 +29,19 @@ from basstler.recommender.page_documents import (
     CountedWords,
     FactSource,
     FeedbackDocument,
+    NamedWork,
+    PageLink,
     RecommendationDocument,
-    ShareLine,
     ShownGoal,
     ShownStart,
     TodayDocument,
 )
 from basstler.recommender.page_export import LIST_DOCUMENT
 from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
+from basstler.recommender.phd_work import NeededFirst
 from basstler.recommender.private_inputs import Beneficiary
-from basstler.recommender.wording import CountedNoun, PlainDay
+from basstler.recommender.wording import PlainDay
+from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
 HELP_BY_BENEFICIARY: dict[Beneficiary, str] = {
@@ -136,7 +142,37 @@ class RecommendationsSection(PageSection):
             goal=self._goal_of(entry=entry),
             work=entry.work,
             points_by_area=entry.points_by_area,
+            links=WorkLinks(facts=self.facts).links_of(work=entry.work),
+            needed_first_for=tuple(self._works_waiting_for(entry=entry)),
+            next_action=entry.first_step,
+            why_new=entry.why_new,
+            state=entry.state,
         )
+
+    def _works_waiting_for(self, *, entry: DailyListEntry) -> Iterator[NamedWork]:
+        """
+        :param entry: An entry of the list.
+        :return: Each piece of work that cannot go on before it.
+        """
+        task = self.facts.task_of(work=entry.work)
+        if task is None:
+            return
+        links = WorkLinks(facts=self.facts)
+        waiting_names = dict.fromkeys(
+            (
+                *(
+                    WorkReferenceText().caseless_name_of(reference=work)
+                    for work in task.works_unblocked
+                ),
+                *(
+                    reason.waiting_name
+                    for reason in task.phd_reasons
+                    if isinstance(reason, NeededFirst)
+                ),
+            )
+        )
+        for name in waiting_names:
+            yield links.named(work=WorkReferenceText().read(value=name, read=None))
 
     @staticmethod
     def _goal_of(*, entry: DailyListEntry) -> ShownGoal | None:
@@ -221,6 +257,16 @@ class TodaySection(PageSection):
     The most findings the page shows.
     """
 
+    most_half_finished: int = 20
+    """
+    The most begun work it links.
+    """
+
+    most_left_out_links: int = 10
+    """
+    The most work it links for one reason that kept work off the list.
+    """
+
     @classproperty
     def collection(cls) -> PageCollection:
         return PageCollection.TODAY
@@ -242,7 +288,7 @@ class TodaySection(PageSection):
                 ),
                 shares=tuple(self._shares()),
                 share_counts=self._counted.counts,
-                share_lines=tuple(self._share_lines()),
+                half_finished=self._half_finished,
                 counted=self._counted_words,
                 sources=self._sources,
                 findings=daily_list.plain_findings[: self.most_findings],
@@ -257,11 +303,54 @@ class TodaySection(PageSection):
         what only had no place today itself.
         """
         hidden = [
-            CountedReason(reason=WORDS_BY_LEFT_OUT_REASON[reason], count=count)
+            CountedReason(
+                reason=WORDS_BY_LEFT_OUT_REASON[reason],
+                count=count,
+                links=self._links_of_left_out(reason=reason),
+            )
             for reason, count in self.facts.daily_list.hidden.items()
             if reason is not HiddenReason.RANKED_LOWER
         ]
         return tuple(sorted(hidden, key=lambda counted: counted.count, reverse=True))
+
+    def _links_of_left_out(self, *, reason: LeftOutReason) -> tuple[PageLink, ...]:
+        """
+        :param reason: Why work is not on the list.
+        :return: Some of that work, none for a reason that only the day gives.
+        """
+        return WorkLinks(facts=self.facts).links_of_all(
+            works=[
+                task.work_reference
+                for task in self.facts.tasks
+                if task.left_out_reason == reason
+            ],
+            most=self.most_left_out_links,
+        )
+
+    @property
+    def _half_finished(self) -> tuple[PageLink, ...]:
+        """
+        The work somebody began that nothing aims, the latest changed first.
+        """
+        work_by_name = self.facts.knowledge.observations.work_by_name
+        begun = [
+            (observed and observed.last_real_change or date.min, piece.work)
+            for piece in OpenWork(
+                knowledge=self.facts.knowledge,
+                tasks=self.facts.tasks,
+                day=self.facts.day,
+            ).pieces
+            if piece.state is WorkState.HALF_FINISHED
+            for observed in [
+                work_by_name.get(
+                    WorkReferenceText().caseless_name_of(reference=piece.work)
+                )
+            ]
+        ]
+        begun.sort(key=lambda dated: dated[0], reverse=True)
+        return WorkLinks(facts=self.facts).links_of_all(
+            works=[work for _, work in begun], most=self.most_half_finished
+        )
 
     @property
     def _note(self) -> str:
@@ -294,6 +383,13 @@ class TodaySection(PageSection):
             yield AreaShare(
                 area=self.facts.areas.word_of(area_name=area_name),
                 done=done_points,
+                my_time=self._points_counted(
+                    counts=ShareCounts.MY_TIME, area_name=area_name
+                ),
+                landed_work=self._points_counted(
+                    counts=ShareCounts.LANDED_WORK, area_name=area_name
+                ),
+                noted=self._noted_points_of(area_name=area_name),
                 planned=planned_points,
                 least=ledger.least_points_of(area_name=area_name) or None,
                 most=ledger.most_points_of(area_name=area_name),
@@ -306,39 +402,22 @@ class TodaySection(PageSection):
         """
         return self.facts.goal_review.counted
 
-    def _share_lines(self) -> Iterator[ShareLine]:
+    def _points_counted(self, *, counts: ShareCounts, area_name: str) -> float | None:
         """
-        :return: The week counted each way, the way the limits use first; that of the
-            merged work names what was left out of it.
+        :param counts: A way to count.
+        :param area_name: An area.
+        :return: Its points this week, ``None`` when nothing was ever counted that way,
+            which says that nobody looked.
         """
-        titles = {
-            ShareCounts.MY_TIME: "What you did yourself this week",
-            ShareCounts.LANDED_WORK: "Merged this week, also by sessions alone",
-        }
-        left_out_count = self.facts.goal_review.finished.merges_of_others_since(
-            first_day=self.facts.monday
+        if not self._counted.pieces_by(counts=counts):
+            return None
+        points = self._counted.points_by_area(
+            counts=counts, first_day=self.facts.monday, last_day=self.facts.day
         )
-        for counts in sorted(titles, key=lambda counts: counts != self._counted.counts):
-            points = self._counted.points_by_area(
-                counts=counts, first_day=self.facts.monday, last_day=self.facts.day
-            )
-            amounts = ", ".join(
-                f"{CountedNoun(count=round(amount, 1), singular='point').text} for "
-                f"{self.facts.areas.word_of(area_name=area_name)}"
-                for area_name, amount in points.most_common()
-            )
-            sentences = [f"{titles[counts]}: {amounts or 'nothing known yet'}."]
-            if counts is ShareCounts.LANDED_WORK and left_out_count > 0:
-                left_out = CountedNoun(
-                    count=left_out_count, singular="merged pull request"
-                ).text
-                sentences.append(f"Not in it: {left_out} without a commit of yours.")
-            if counts is self._counted.counts:
-                sentences.append("The limits use this number.")
-            yield ShareLine(counts=counts, text=" ".join(sentences))
+        return round(points[area_name], 1)
 
     @property
-    def _counted_words(self) -> tuple[CountedWords, ...]:
+    def _own_time_this_week(self) -> tuple[CountedPiece, ...]:
         """
         What the owner did this week, the latest first.
         """
@@ -347,6 +426,25 @@ class TodaySection(PageSection):
             for piece in self._counted.own_time
             if self.facts.monday <= piece.done.day <= self.facts.day
         ]
+        return tuple(sorted(this_week, key=lambda piece: piece.done.day, reverse=True))
+
+    def _noted_points_of(self, *, area_name: str) -> float:
+        """
+        :param area_name: An area.
+        :return: The points of this week the owner noted by hand for it.
+        """
+        return sum(
+            piece.done.points
+            for piece in self._own_time_this_week
+            if piece.origin is CountOrigin.NOTED
+            and piece.done.focus_area_name == area_name
+        )
+
+    @property
+    def _counted_words(self) -> tuple[CountedWords, ...]:
+        """
+        What the owner did this week, the latest first.
+        """
         return tuple(
             CountedWords(
                 day=piece.done.day,
@@ -355,9 +453,7 @@ class TodaySection(PageSection):
                 origin=piece.origin,
                 text=piece.text,
             )
-            for piece in sorted(
-                this_week, key=lambda piece: piece.done.day, reverse=True
-            )
+            for piece in self._own_time_this_week
         )
 
     @property

@@ -353,6 +353,13 @@ class WorkTask(HyphenatedClassName, ABC):
         return TaskKind.BUILD
 
     @property
+    def works_unblocked(self) -> tuple[WorkReference, ...]:
+        """
+        The work the owner said waits until this is done, none for the work of a plan.
+        """
+        return ()
+
+    @property
     def deadline(self) -> date | None:
         """
         The last day the task's work is of use, ``None`` when nothing says.

@@ -168,9 +168,14 @@ class NeededFirst(PhdReason):
     The next step of the PhD cannot begin before it.
     """
 
+    waiting_name: str
+    """
+    The name of the work that waits for it.
+    """
+
     waiting_title: str
     """
-    What waits for it.
+    What that work is.
     """
 
     @property
@@ -238,7 +243,8 @@ class PhdWork:
             ):
                 continue
             reason = NeededFirst(
-                waiting_title=self._title_by_name.get(waiting_name, waiting_name)
+                waiting_name=waiting_name,
+                waiting_title=self._title_by_name.get(waiting_name, waiting_name),
             )
             for needed_name in self._names_waited_for.get(waiting_name, ()):
                 needed_first.setdefault(needed_name, reason)

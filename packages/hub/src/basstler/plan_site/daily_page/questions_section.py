@@ -15,6 +15,7 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.plan_site.daily_list import ListedQuestion
 from basstler.plan_site.daily_page.facts import PageSection
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.goal_outlook import AreaPace
@@ -682,6 +683,11 @@ class QuestionsSection(PageSection):
             options=options,
             note_allowed=True,
             proof=proof,
+            links=(
+                ()
+                if question.work is None
+                else WorkLinks(facts=self.facts).links_of(work=question.work)
+            ),
             work=question.work,
             goal=question.goal_identifier,
             asked_on=self.facts.day,

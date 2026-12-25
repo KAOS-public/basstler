@@ -11,6 +11,7 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.plan_site.daily_page.facts import PageSection
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.owner_settings import (
     OwnerSetting,
     OwnerSettings,
@@ -19,7 +20,6 @@ from basstler.recommender.owner_settings import (
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
-    NamedWork,
     NeedCountDocument,
     OfferedValue,
     SettingDocument,
@@ -221,9 +221,7 @@ class NeedCountsSection(PageSection):
                 None,
             ),
             open_work=tuple(
-                NamedWork(
-                    title=task.plain_title, url=self.shown_url(url=task.start.url)
-                )
+                WorkLinks(facts=self.facts).named(work=task.work_reference)
                 for task in self.facts.tasks
                 if problem in task.solved_problems and task.is_listable
             ),

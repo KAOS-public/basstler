@@ -30,7 +30,11 @@ from basstler.recommender.private_inputs import (
     EvidenceBasis,
     PrivateInputs,
 )
-from basstler.recommender.work_reference import ExtraWorkReference, WorkNamedInFile
+from basstler.recommender.work_reference import (
+    ExtraWorkReference,
+    WorkNamedInFile,
+    WorkReference,
+)
 from basstler.recommender.work_task import TaskKind, WorkStart, WorkTask
 
 # %% the file
@@ -247,6 +251,13 @@ class ExtraWorkTask(WorkTask):
         :attr:`WorkTask.task_kind`, as the file says.
         """
         return self.extra.task_kind
+
+    @property
+    def works_unblocked(self) -> tuple[WorkReference, ...]:
+        """
+        :attr:`WorkTask.works_unblocked`, as the file says.
+        """
+        return self.extra.unblocks
 
     @property
     def takes_no_effort(self) -> bool:

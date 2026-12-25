@@ -12,18 +12,21 @@ from datetime import timedelta
 
 from basstler.class_property import classproperty
 from basstler.plan_site.daily_page.facts import PageSection
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.goal_outlook import GoalOutlook
-from basstler.recommender.goals import GoalState
+from basstler.recommender.goals import GoalFit, GoalState
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AreaPoints,
     PlannedGoal,
     PlannedWeek,
+    ShownPace,
     WeeksDocument,
 )
 from basstler.recommender.page_export import WEEKS_DOCUMENT
 from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.wording import CountedNoun
+from basstler.recommender.work_reference import WorkReferenceText
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -36,6 +39,11 @@ class WeeksSection(PageSection):
     most_weeks: int = 12
     """
     The most weeks drawn.
+    """
+
+    most_goal_links: int = 8
+    """
+    The most open pieces of one goal it links.
     """
 
     @classproperty
@@ -54,6 +62,17 @@ class WeeksSection(PageSection):
                 weeks=tuple(self._weeks()),
                 goals=tuple(self._goal_of(outlook=outlook) for outlook in outlooks),
                 note=self._note,
+                paces=tuple(
+                    ShownPace(
+                        area=self.facts.areas.word_of(area_name=pace.focus_area_name),
+                        planned=round(pace.planned_week, 1),
+                        finished=pace.measured_week,
+                    )
+                    for pace in self.facts.goal_review.paces
+                ),
+                pace_of_all_areas=ShownPace(
+                    finished=self.facts.goal_review.finished.pace
+                ),
             ),
         )
 
@@ -176,6 +195,20 @@ class WeeksSection(PageSection):
             open_points=outlook.open_points if aim.work_names else None,
             ready_points=outlook.ready_points if aim.work_names else None,
             fits=outlook.fits if aim.work_names else None,
+            fits_as_planned=(
+                None
+                if not aim.work_names or outlook.not_found_count > 0
+                else GoalFit.YES
+                if outlook.fits_as_planned
+                else GoalFit.NO
+            ),
+            links=WorkLinks(facts=self.facts).links_of_all(
+                works=[
+                    WorkReferenceText().read(value=piece.work_name, read=None)
+                    for piece in outlook.pieces
+                ],
+                most=self.most_goal_links,
+            ),
             note=" ".join(self._goal_notes(outlook=outlook)) or None,
         )
 

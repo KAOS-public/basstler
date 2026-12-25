@@ -30,6 +30,7 @@ from basstler.recommender.private_inputs import (
     NeedStrength,
     PreferenceDirection,
 )
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WrittenTaskKind
@@ -56,6 +57,63 @@ class PageWritten(ValidatedJSONModel):
     """
     A document of the page, or a part of one, that spells its keys as the files do.
     """
+
+
+# %% links
+
+
+class LinkKind(StrEnum):
+    """
+    What a link opens.
+    """
+
+    PLAN_ITEM = "plan_item"
+    PULL_REQUEST = "pull_request"
+    ISSUE = "issue"
+    PAGE = "page"
+    PAPER = "paper"
+
+
+class PageLink(PageWritten):
+    """
+    The way to a piece of work the page names, with how it stands.
+    """
+
+    kind: LinkKind
+    """
+    What it opens.
+    """
+
+    title: str
+    """
+    What is there.
+    """
+
+    url: str
+    """
+    Its address.
+    """
+
+    state: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    How it stands, in words ready to show, ``None`` when that was not read.
+    """
+
+    read_at: Annotated[AwareDatetime | None, UNSET_LEFT_OUT] = None
+    """
+    When :attr:`state` was read, ``None`` when nothing says.
+    """
+
+
+type NamedWork = PageLink | str
+"""
+A piece of work by its link, or by its title alone where it has no page.
+"""
+
+HIDDEN_WHEN_EMPTY = Field(exclude_if=lambda given: not given)
+"""
+Marks a field written only when it holds something.
+"""
 
 
 # %% answers
@@ -391,6 +449,11 @@ class CountedReason(PageDocument):
     How many pieces.
     """
 
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    Some of them, where the owner put them there.
+    """
+
 
 class AreaShare(PageDocument):
     """
@@ -412,6 +475,21 @@ class AreaShare(PageDocument):
     The points today's list adds.
     """
 
+    my_time: Annotated[float | None, Field(alias=ShareCounts.MY_TIME)] = None
+    """
+    The points of what the owner did themselves this week, ``None`` when not known.
+    """
+
+    landed_work: Annotated[float | None, Field(alias=ShareCounts.LANDED_WORK)] = None
+    """
+    The points of all work merged this week, ``None`` when not known.
+    """
+
+    noted: Annotated[float, HIDDEN_WHEN_EMPTY] = 0
+    """
+    How many points of :attr:`my_time` the owner noted by hand.
+    """
+
     least: Annotated[float | None, UNSET_LEFT_OUT] = None
     """
     The least points of the week, ``None`` without a least share.
@@ -420,22 +498,6 @@ class AreaShare(PageDocument):
     most: Annotated[float | None, UNSET_LEFT_OUT] = None
     """
     The most points of the week, ``None`` without a most share.
-    """
-
-
-class ShareLine(PageDocument):
-    """
-    This week by one way to count.
-    """
-
-    counts: ShareCounts
-    """
-    The way.
-    """
-
-    text: str
-    """
-    The points of each area, in one line.
     """
 
 
@@ -562,14 +624,11 @@ class TodayDocument(PageDocument):
     What they have to know, at most three.
     """
 
-    share_counts: ShareCounts = ShareCounts.MY_TIME
+    share_counts: Annotated[ShareCounts, Field(alias="share_counts")] = (
+        ShareCounts.MY_TIME
+    )
     """
     What the limits of :attr:`shares` are made of.
-    """
-
-    share_lines: tuple[ShareLine, ...] = ()
-    """
-    This week counted each way, the way the limits use first.
     """
 
     counted: tuple[CountedWords, ...] = ()
@@ -582,6 +641,13 @@ class TodayDocument(PageDocument):
     ] = field(default_factory=dict)
     """
     How much open work has reached each state.
+    """
+
+    half_finished: Annotated[
+        tuple[PageLink, ...], Field(alias="half_finished"), HIDDEN_WHEN_EMPTY
+    ] = ()
+    """
+    The work somebody began and nothing aims, the latest changed first.
     """
 
 
@@ -731,6 +797,35 @@ class RecommendationDocument(PageDocument):
     What it counts towards each of the policy's areas once done, not shown either.
     """
 
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    Where it can be seen and how it stands there.
+    """
+
+    needed_first_for: Annotated[
+        tuple[NamedWork, ...], Field(alias="needed_first_for"), HIDDEN_WHEN_EMPTY
+    ] = ()
+    """
+    The work that waits for it.
+    """
+
+    next_action: Annotated[str | None, Field(alias="next_action"), UNSET_LEFT_OUT] = (
+        None
+    )
+    """
+    What to do first, in one sentence, ``None`` when nothing says.
+    """
+
+    why_new: Annotated[tuple[str, ...], Field(alias="why_new"), HIDDEN_WHEN_EMPTY] = ()
+    """
+    Why it is offered now although it is a new idea, none for any other entry.
+    """
+
+    state: Annotated[WorkState | None, UNSET_LEFT_OUT] = None
+    """
+    How far it is from an end.
+    """
+
 
 # %% questions
 
@@ -875,6 +970,11 @@ class QuestionDocument(PageWritten):
     The day to finish by when the answer names none, ``None`` when none is proposed.
     """
 
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    Where what it is about can be seen.
+    """
+
     def option_of(self, *, key: str) -> QuestionOption | None:
         """
         :param key: What an answer stored.
@@ -988,9 +1088,40 @@ class PlannedGoal(PageDocument):
     Whether it fits, ``None`` when that is unknown.
     """
 
+    fits_as_planned: Annotated[GoalFit | None, UNSET_LEFT_OUT] = None
+    """
+    Whether it would at the planned pace, ``None`` when its pieces are not known.
+    """
+
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    Its open pieces.
+    """
+
     note: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     What else to know.
+    """
+
+
+class ShownPace(PageDocument):
+    """
+    How many points a week an area, or all of them, take.
+    """
+
+    finished: WeeklyPace | None
+    """
+    Those of the last weeks, ``None`` when too few of them have finished work.
+    """
+
+    area: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The area, in the page's words, ``None`` for all of them.
+    """
+
+    planned: Annotated[float | None, UNSET_LEFT_OUT] = None
+    """
+    The points planned for a week, ``None`` for all areas together.
     """
 
 
@@ -1022,6 +1153,16 @@ class WeeksDocument(PageDocument):
     note: str
     """
     What the plan rests on.
+    """
+
+    paces: tuple[ShownPace, ...] = ()
+    """
+    How fast each area goes.
+    """
+
+    pace_of_all_areas: Annotated[ShownPace | None, UNSET_LEFT_OUT] = None
+    """
+    How fast all of them go together.
     """
 
 
@@ -1071,22 +1212,6 @@ class WeeklyFindingDocument(PageDocument):
     try_this: str
     """
     What to try.
-    """
-
-
-class NamedWork(PageDocument):
-    """
-    A piece of work with its page.
-    """
-
-    title: str
-    """
-    The work.
-    """
-
-    url: Annotated[str | None, UNSET_LEFT_OUT] = None
-    """
-    Its page.
     """
 
 
