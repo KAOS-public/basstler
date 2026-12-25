@@ -64,7 +64,7 @@ items:
     mcp__github__* tool call into Action dataclasses: Push (remote, branch, force), OpenPullRequest
     (draft), MarkReady, ResolveThread, Comment and so on. A git or gh command it cannot parse is an
     UnparsedAction, which rules ask about and never silently allow. Tests use recorded PreToolUse
-    payloads. Reuse basstler.maintenance.git_commands and the basstler.github models.'
+    payloads. Reuse basstler.git.commands and the basstler.github models.'
 - id: rule-layers
   size: L
   title: Shipped, repository and personal rules layered with one precedence
@@ -140,8 +140,7 @@ items:
   notes: 'Draft on open, back to draft after a push while a skill linking them runs, the bug
     label on a bug fix, reply before resolving a thread, conflicts decided by merge-probe and not
     mergeable_state. Each rule has a test replaying its payload. A part no script can check stays
-    guidance, split per the Rule modelling rule. The record-claim rule from hook-enforcement waits
-    for interaction-model/attempts.'
+    guidance, split per the Rule modelling rule. The record-claim rule waits for interaction-model/attempts: a hook on the record commands denies a claim the ledger does not back.'
 - id: playbook-guard
   size: L
   title: Each playbook command declares who may run it, and the guard enforces it
