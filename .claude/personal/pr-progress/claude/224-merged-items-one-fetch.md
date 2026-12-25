@@ -2,11 +2,10 @@
 - each notes read and fetch once in a session start, in one process
 
 **Done**
-- #673 558c4bf2: the judge's two points; suites green, Windows green at 1becd429
-- #601 fdc962d6, #603 6b9bcfc2, #604 722a43fa pushed; suites green at #604 (7242 passed)
-- #605 rebuilt locally, suites running
+- #673 558c4bf2 and #601 fdc962d6: Windows green
+- #603 6b9bcfc2, #604 722a43fa, #605 f283e3f5 pushed; Linux suites green at #604 (7242 passed) and #605 (7249)
 
 **Next**
-- Windows runs of all five; report heads and run ids; judges read them
+- Windows runs of #603, #604, #605; judges read all five
 - a small pull request with `silence_limit` for `network_timeout` and the judge's list of missing tests
-- then piece 9 (#615 to #620)
+- piece 9: #615, #616 rebuilt locally, #618 underway, then #619, #620
