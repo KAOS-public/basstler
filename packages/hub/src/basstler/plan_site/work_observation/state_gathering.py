@@ -543,9 +543,7 @@ class StateGathering:
             copy = self.look.copy_of(repository=repository)
             if copy is None:
                 return None
-            landings.append(
-                Landing(repository=repository, history=copy.commit_history())
-            )
+            landings.append(Landing(copy=copy))
         return LandingMap(landings=tuple(landings))
 
     @cached_property
@@ -560,9 +558,7 @@ class StateGathering:
             for repository in dict.fromkeys(piece.repository for piece in self.pieces)
         }
         return {
-            repository: self.landing_map.branch_work_of(
-                repository=repository, history=copy.commit_history()
-            )
+            repository: self.landing_map.branch_work_of(copy=copy)
             for repository, copy in copies.items()
             if copy is not None
         }
@@ -882,7 +878,7 @@ class StateGathering:
             copy = self.look.copy_of(repository=repository)
             if copy is None:
                 continue
-            for day in copy.commit_history().days_written(
+            for day in copy.commit_history.days_written(
                 is_counted=lambda commit: self.owner.worked_on_paper(
                     author=commit.author
                 )
@@ -1196,6 +1192,7 @@ class StateGathering:
                 (
                     *branch_work.ends_seen(
                         branch_name=piece.item.branch,
+                        base_name=self._branch_below(piece=piece),
                         title=piece.item.title,
                         first_written=past.first_written,
                         day=day,
@@ -1205,6 +1202,17 @@ class StateGathering:
                 key=lambda end: end.certainty is ObservationCertainty.LIKELY,
             )
         yield from self._replacements_of(piece=piece)
+
+    def _branch_below(self, *, piece: PlannedPiece) -> str | None:
+        """
+        :param piece: An item of a plan.
+        :return: The branch its pull request is stacked on, ``None`` for one merged into
+            the default branch or that could not be read.
+        """
+        record = self._record_of(reference=piece.pull_request)
+        if record is None or record.merges_into_default_branch:
+            return None
+        return record.base
 
     def _finished_end(self, *, reference: ItemReference) -> ObservedEnd:
         """

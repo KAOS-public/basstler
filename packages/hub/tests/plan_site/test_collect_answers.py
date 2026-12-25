@@ -64,7 +64,6 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
     UndecidedVerdict,
     WorkComparison,
-    WorkLog,
     WorkStep,
 )
 from basstler.recommender.shown_days import (

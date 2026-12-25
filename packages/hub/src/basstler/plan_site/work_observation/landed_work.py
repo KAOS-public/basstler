@@ -10,12 +10,13 @@ from datetime import date
 from functools import cached_property
 
 from basstler.git.commit import GitCommit
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import Repository
 from basstler.plan_site.work_observation.commit_history import (
     BranchOwnership,
     CommitHistory,
     ListedCommit,
 )
+from basstler.plan_site.work_observation.fetched_repository import FetchedRepository
 from basstler.recommender.observations import ObservationCertainty, ObservedEnd
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.wording import CountedNoun
@@ -24,14 +25,35 @@ from basstler.recommender.wording import CountedNoun
 
 
 @dataclass(frozen=True, kw_only=True)
-class Landing(HasRepository):
+class HasFetchedRepository:
     """
-    A repository whose default branch finished work ends up on.
+    Something said from the copy of one repository.
     """
 
-    history: CommitHistory
+    copy: FetchedRepository
     """
-    Its commits.
+    The copy.
+    """
+
+    @property
+    def repository(self) -> Repository:
+        """
+        The repository.
+        """
+        return self.copy.repository
+
+    @property
+    def history(self) -> CommitHistory:
+        """
+        Its commits.
+        """
+        return self.copy.commit_history
+
+
+@dataclass(frozen=True, kw_only=True)
+class Landing(HasFetchedRepository):
+    """
+    A repository whose default branch finished work ends up on.
     """
 
     @cached_property
@@ -52,14 +74,9 @@ class Landing(HasRepository):
 
 
 @dataclass(frozen=True, kw_only=True)
-class BranchWork(HasRepository):
+class BranchWork(HasFetchedRepository):
     """
     The branches of one repository, held against where their work ends up.
-    """
-
-    history: CommitHistory
-    """
-    The repository's commits.
     """
 
     landings: tuple[Landing, ...]
@@ -100,17 +117,27 @@ class BranchWork(HasRepository):
         )
 
     def ends_seen(
-        self, *, branch_name: str | None, title: str, first_written: date, day: date
+        self,
+        *,
+        branch_name: str | None,
+        base_name: str | None,
+        title: str,
+        first_written: date,
+        day: date,
     ) -> Iterator[ObservedEnd]:
         """
         :param branch_name: The branch of a piece of work, ``None`` without one.
+        :param base_name: The branch its pull request merges into, ``None`` for the
+            default branch or where nothing says.
         :param title: Its title.
         :param first_written: The day the work was first planned.
         :param day: The day it is looked at.
         :return: The signs that it is where it ends up, the certain one first.
         """
         if branch_name is not None:
-            yield from self._landed_changes(branch_name=branch_name, day=day)
+            yield from self._landed_changes(
+                branch_name=branch_name, base_name=base_name, day=day
+            )
         for landing in self.landings:
             commit = landing.commits_by_title.get(title.casefold())
             if commit is not None and commit.committed_at.date() >= first_written:
@@ -126,15 +153,48 @@ class BranchWork(HasRepository):
                     is_landing=True,
                 )
 
-    def _landed_changes(self, *, branch_name: str, day: date) -> Iterator[ObservedEnd]:
+    def _commits_added(
+        self, *, branch_name: str, base_name: str | None
+    ) -> tuple[ListedCommit, ...]:
         """
         :param branch_name: A branch.
-        :param day: The day it is looked at.
-        :return: For each landing holding commits made on the branch, that it does: for
-            certain when it holds them all and reverted none; nothing for a branch
-            without commits of its own.
+        :param base_name: The branch it is merged into, ``None`` for the default one.
+        :return: The commits made on it that its base does not hold, not even as copies.
         """
         commits = self.ownership.commits_of(branch_name=branch_name)
+        if base_name is None:
+            return commits
+        held_by_base = self.history.changes_reached_from(branch_name=base_name)
+        return tuple(commit for commit in commits if commit.change not in held_by_base)
+
+    def _are_files_landed(
+        self, *, landing: Landing, branch_name: str, base_name: str | None
+    ) -> bool:
+        """
+        :param landing: Where the work ends up.
+        :param branch_name: A branch.
+        :param base_name: The branch it is merged into, ``None`` for the default one.
+        :return: Whether every file it changes was once there as the branch has it.
+        """
+        versions = self.copy.versions_changed_by(
+            branch_name=branch_name,
+            base_name=(
+                base_name if base_name in self.history.tip_by_branch_name else None
+            ),
+        )
+        return bool(versions) and versions <= landing.copy.versions_landed
+
+    def _landed_changes(
+        self, *, branch_name: str, base_name: str | None, day: date
+    ) -> Iterator[ObservedEnd]:
+        """
+        :param branch_name: A branch.
+        :param base_name: The branch it is merged into, ``None`` for the default one.
+        :param day: The day it is looked at.
+        :return: For each landing holding all the branch adds, that it does: for certain
+            when it holds every commit and reverted none.
+        """
+        commits = self._commits_added(branch_name=branch_name, base_name=base_name)
         if not commits or not self.ownership.is_only_branch_at_tip(
             branch_name=branch_name
         ):
@@ -142,7 +202,12 @@ class BranchWork(HasRepository):
         for landing in self.landings:
             landed = landing.history.landed_hash_by_change
             held = [commit for commit in commits if commit.change in landed]
-            if not held:
+            if not held or (
+                len(held) < len(commits)
+                and not self._are_files_landed(
+                    landing=landing, branch_name=branch_name, base_name=base_name
+                )
+            ):
                 continue
             reverted_count = sum(
                 landed[commit.change] in landing.history.reverted_hashes
@@ -153,7 +218,10 @@ class BranchWork(HasRepository):
             if reverted_count:
                 extent = f"merged its branch, {commit_count}, and reverted some of it"
             elif len(held) < len(commits):
-                extent = f"holds {len(held)} of its branch's {commit_count}"
+                extent = (
+                    f"holds {len(held)} of the {commit_count} its branch adds, and "
+                    "every file as the branch has it"
+                )
             else:
                 extent = f"holds all of its branch, {commit_count}"
             is_whole = len(held) == len(commits) and not reverted_count
@@ -191,22 +259,15 @@ class LandingMap:
     The repositories named as the end of other repositories' work.
     """
 
-    def branch_work_of(
-        self, *, repository: Repository, history: CommitHistory
-    ) -> BranchWork:
+    def branch_work_of(self, *, copy: FetchedRepository) -> BranchWork:
         """
-        :param repository: A repository.
-        :param history: Its commits.
+        :param copy: The copy of a repository.
         :return: Its branches, held against every landing it began with the same commit
             as, and against itself when there is none.
         """
         related = tuple(
             landing
             for landing in self.landings
-            if landing.history.shares_start_with(other=history)
+            if landing.history.shares_start_with(other=copy.commit_history)
         )
-        return BranchWork(
-            repository=repository,
-            history=history,
-            landings=related or (Landing(repository=repository, history=history),),
-        )
+        return BranchWork(copy=copy, landings=related or (Landing(copy=copy),))

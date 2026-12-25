@@ -303,6 +303,21 @@ class CommitHistory:
             if not commit.is_merge
         }
 
+    def changes_reached_from(self, *, branch_name: str) -> frozenset[ChangeIdentity]:
+        """
+        :param branch_name: A branch.
+        :return: What each commit before its tip is, none for a branch that is gone.
+        """
+        tip = self.tip_by_branch_name.get(branch_name)
+        if tip is None:
+            return frozenset()
+        return frozenset(
+            self.commit_by_hash[object_hash].change
+            for object_hash in self._hashes_reached_from(
+                tips=(tip,), without=frozenset()
+            )
+        )
+
     @cached_property
     def _landed_hashes(self) -> frozenset[str]:
         """

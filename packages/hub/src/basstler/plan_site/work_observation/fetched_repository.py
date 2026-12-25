@@ -6,6 +6,7 @@ is new.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import Self
 
@@ -17,6 +18,50 @@ from basstler.github.repository import HasRepository, Repository
 from basstler.plan_site.work_observation.commit_history import CommitHistory
 
 # %% the copy
+
+
+RAW_CHANGE_HASH_POSITION = 3
+"""
+Where git writes the new object hash among the words before the path.
+"""
+
+RAW_CHANGE_START = ":"
+"""
+What git begins the line of each changed file with.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileVersion:
+    """
+    One file as a change left it.
+    """
+
+    written_path: str
+    """
+    Its path as git prints it, which quotes unusual letters.
+    """
+
+    object_hash: str
+    """
+    The object hash of its contents, zeros for a file that was deleted.
+    """
+
+    @classmethod
+    def changed_in(cls, *, listing: str) -> frozenset[Self]:
+        """
+        :param listing: What git printed under :attr:`GitOption.RAW_CHANGES`.
+        :return: Each file in it.
+        """
+        return frozenset(
+            cls(
+                written_path=written_path,
+                object_hash=description.split()[RAW_CHANGE_HASH_POSITION],
+            )
+            for line in listing.splitlines()
+            if line.startswith(RAW_CHANGE_START)
+            for description, _, written_path in [line.partition("\t")]
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,6 +133,46 @@ class FetchedRepository(HasRepository):
             "rev-parse", GitOption.VERIFY, GitOption.QUIET, self.default_reference
         ).succeeded
 
+    def versions_changed_by(
+        self, *, branch_name: str, base_name: str | None
+    ) -> frozenset[FileVersion]:
+        """
+        :param branch_name: A branch.
+        :param base_name: The branch it is merged into, ``None`` for the default one.
+        :return: Each file it changes, as it leaves it.
+        """
+        base = self.default_reference if base_name is None else base_name
+        return FileVersion.changed_in(
+            listing=self.git.run(
+                "diff",
+                GitOption.RAW_CHANGES,
+                GitOption.NO_ABBREVIATION,
+                GitOption.NO_RENAMES,
+                f"{base}...{branch_name}",
+                GitOption.END_OF_OPTIONS,
+            )
+        )
+
+    @cached_property
+    def versions_landed(self) -> frozenset[FileVersion]:
+        """
+        Every file as some commit of the default branch left it.
+        """
+        return FileVersion.changed_in(
+            listing=self.git.run(
+                "log",
+                GitOption.RAW_CHANGES,
+                GitOption.NO_ABBREVIATION,
+                GitOption.NO_RENAMES,
+                GitOption.NO_SHOW_SIGNATURE,
+                GitOption.DIFF_WITH_FIRST_PARENT,
+                GitOption.FORMAT.join_value(value=""),
+                self.default_reference,
+                GitOption.END_OF_OPTIONS,
+            )
+        )
+
+    @cached_property
     def commit_history(self) -> CommitHistory:
         """
         :raises GitCommandFailed: If the copy was never fetched.

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -456,6 +457,12 @@ def test_a_plan_whose_repository_is_no_text_stops_nothing(
 # %% the code
 
 
+FRAME = Path("frame.txt")
+"""
+The file holding the colour of the frame.
+"""
+
+
 def paint_on_branch(*, world: ObservedWorld) -> None:
     """
     Plan the work, and commit it to its branch in the fork.
@@ -583,24 +590,96 @@ def test_a_reverted_merge_takes_back_what_it_brought(observed_world: ObservedWor
     )
 
 
-def test_a_branch_of_which_a_part_landed_is_asked_about(
+@pytest.mark.parametrize(
+    ("frame_upstream", "expected"),
+    [
+        ("green", (SetAsideReason.DONE_ELSEWHERE, ObservationCertainty.LIKELY)),
+        ("red", None),
+        (None, None),
+    ],
+    ids=["as the branch has it", "another way", "not at all"],
+)
+def test_a_branch_of_which_a_part_landed_is_asked_about_when_its_files_did(
+    frame_upstream: str | None,
+    expected: tuple[SetAsideReason, ObservationCertainty] | None,
     observed_world: ObservedWorld,
 ):
     """
-    One of its two commits upstream is no end for certain.
+    One of its two commits is upstream, and the other only by what it wrote.
     """
     paint_on_branch(world=observed_world)
     carry_upstream(world=observed_world, day=LATER_DAY)
-    observed_world.fork.git.run("switch", "--quiet", "paint-door")
-    observed_world.fork.commit(subject="Paint the frame", day=LATER_DAY)
+    observed_world.fork.check_out(branch_name="paint-door")
+    observed_world.fork.commit(
+        subject="Paint the frame", day=LATER_DAY, files={FRAME: "green"}
+    )
     observed_world.fork.return_to_default_branch()
+    if frame_upstream is not None:
+        for text in (frame_upstream, "white"):
+            observed_world.upstream.commit(
+                subject="Paint every frame", day=LATER_DAY, files={FRAME: text}
+            )
 
     end = observed_world.observed(item_identifier="paint-door").end
 
-    assert state_and_certainty(end=end) == (
-        SetAsideReason.DONE_ELSEWHERE,
-        ObservationCertainty.LIKELY,
+    assert state_and_certainty(end=end) == expected
+
+
+def test_a_branch_whose_base_is_gone_is_held_against_the_default_branch(
+    observed_world: ObservedWorld,
+):
+    """
+    The base was deleted after the last read of the pull request.
+    """
+    paint_on_branch(world=observed_world)
+    carry_upstream(world=observed_world, day=LATER_DAY)
+    observed_world.fork.check_out(branch_name="paint-door")
+    observed_world.fork.commit(
+        subject="Paint the frame", day=LATER_DAY, files={FRAME: "green"}
     )
+    observed_world.fork.return_to_default_branch()
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=LATER_DAY
+    )
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = PullRequestRecord(state=RestPullRequestState.OPEN, base="gone")
+
+    assert observed_world.observed(item_identifier="paint-door").end is None
+
+
+@pytest.mark.parametrize("is_restacked", [False, True])
+def test_commits_of_the_branch_below_prove_nothing_of_a_pull_request(
+    is_restacked: bool, observed_world: ObservedWorld
+):
+    """
+    Also where the branch still holds older copies of them.
+    """
+    fork = observed_world.fork
+    fork.start_branch(branch_name="below")
+    fork.commit(subject="Paint it red", day=PLANNED_DAY)
+    fork.start_branch(branch_name="paint-door")
+    fork.commit(subject="Paint the frame", day=PLANNED_DAY, files={FRAME: "green"})
+    if is_restacked:
+        fork.git.run("branch", "--quiet", "older", "below")
+        fork.return_to_default_branch()
+        fork.commit(subject="Tidy up", day=PLANNED_DAY)
+        fork.git.run("switch", "--quiet", "--force-create", "below")
+        fork.carry(branch_name="older", day=LATER_DAY)
+        fork.git.run("branch", "--quiet", "-D", "older")
+    fork.return_to_default_branch()
+    observed_world.upstream.git.run(
+        "fetch", "--quiet", fork.git.working_directory.as_posix(), "below:carried"
+    )
+    observed_world.upstream.carry(branch_name="carried", day=LATER_DAY)
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = PullRequestRecord(state=RestPullRequestState.OPEN, base="below")
+
+    assert observed_world.observed(item_identifier="paint-door").end is None
 
 
 def test_a_branch_with_a_commit_upstream_lacks_is_not_done(
