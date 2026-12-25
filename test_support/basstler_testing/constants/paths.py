@@ -2424,6 +2424,11 @@ class DailyListDataset(PathEnumeration):
     be for the tools.
     """
 
+    PHD_INPUTS = DIRECTORY / "phd-work"
+    """
+    The inputs giving work each reason to count for the PhD, and other work none.
+    """
+
     EXPORTED_PAGE = DIRECTORY / "exported-page.json"
     """
     The page's documents by their paths, answers of every kind among them.

@@ -15,7 +15,11 @@ from pathlib import Path
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.dependencies import (
+    DependencyReference,
+    ItemReference,
+    PlanReference,
+)
 from basstler.plan.exceptions import MissingPlanDirectory
 from basstler.plan.model import HandoverRecord
 from basstler.plan.structure import Item, Plan
@@ -509,6 +513,7 @@ class StateGathering:
             ),
             started_on=next(iter(days_worked_on), None),
             last_real_change=max((planned.last_content_change, *days_worked_on)),
+            waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
             size=piece.item.size_estimate,
             end=next(self._ends_of(piece=piece), None),
             dates=tuple(
@@ -523,6 +528,24 @@ class StateGathering:
                 )
             ),
         )
+
+    def _items_waited_for_by(self, *, piece: PlannedPiece) -> Iterator[ItemReference]:
+        """
+        :param piece: An item of a plan.
+        :return: Each item it cannot start before, every one of a plan it names whole.
+        """
+        for entry in piece.item.depends_on:
+            named = (
+                DependencyReference.from_text(text=entry)
+                .qualified_in(plan_id=piece.reference.plan_id)
+                .in_notes_of(notes_repository=piece.reference.notes_repository)
+            )
+            if isinstance(named, ItemReference):
+                yield named
+                continue
+            for other in self.pieces:
+                if self._plan_of(reference=other.reference) == named:
+                    yield other.reference
 
     def _ends_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
         """

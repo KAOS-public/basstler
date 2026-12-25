@@ -145,20 +145,15 @@ class EntryReasons:
 
     def _phd_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: Each question of the PhD it serves, and why.
+        :return: Every reason it counts for the PhD.
         """
         if self._task is None:
             return
-        parts = self.facts.knowledge.phd_problem.part_by_identifier
-        for served in self._task.served_parts:
-            if served.part in parts:
-                yield ShownReason(
-                    text=(
-                        "It serves this question of your PhD: "
-                        f"\u201c{parts[served.part].question}\u201d {served.reason}"
-                    ),
-                    basis=served.basis,
-                )
+        problem = self.facts.knowledge.phd_problem
+        for reason in self._task.phd_reasons:
+            yield ShownReason(
+                text=reason.plain_text(problem=problem), basis=reason.basis
+            )
 
     def _listing_reasons(self) -> Iterator[ShownReason]:
         """

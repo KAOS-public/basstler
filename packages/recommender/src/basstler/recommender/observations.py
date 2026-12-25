@@ -24,6 +24,7 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
     SetAsideReason,
 )
+from basstler.recommender.work_reference import WorkNamedInFile
 
 # %% one observation
 
@@ -160,6 +161,13 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     last_real_change: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
     """
     The last day a person changed what it is or its commits, ``None`` when unknown.
+    """
+
+    waits_for: Annotated[
+        tuple[WorkNamedInFile, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The work its plan says it cannot start before, whether or not that is over.
     """
 
     size: Annotated[str | None, UNSET_LEFT_OUT] = None

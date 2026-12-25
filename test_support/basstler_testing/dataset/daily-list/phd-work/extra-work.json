@@ -1,0 +1,25 @@
+{
+  "works": [
+    {
+      "id": "choose-experiments",
+      "title": "Choose the experiments the evaluation chapter reports",
+      "area": "thesis",
+      "kind": "decide",
+      "effort_points": 1,
+      "why": "The chapter cannot be written before the experiments are chosen.",
+      "basis": "once",
+      "benefits": {}
+    },
+    {
+      "id": "borrow-computer",
+      "title": "Ask for a faster computer",
+      "area": "tooling",
+      "kind": "decide",
+      "effort_points": 0,
+      "why": "The build takes an hour on the old one.",
+      "basis": "once",
+      "benefits": {},
+      "unblocks": ["owner/repo:toolbox/build-cache"]
+    }
+  ]
+}

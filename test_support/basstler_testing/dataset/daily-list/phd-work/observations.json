@@ -1,0 +1,37 @@
+{
+  "made_at": "2030-01-20T18:00:00Z",
+  "sources": [{ "name": "owner/repo", "read_at": "2030-01-20T18:00:00Z" }],
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "title": "Build in under a minute",
+      "waits_for": ["owner/repo:toolbox/build-cache"]
+    },
+    {
+      "work": "owner/repo:toolbox/build-cache",
+      "title": "Keep what was built",
+      "waits_for": ["owner/repo:toolbox/cache-folder"]
+    },
+    {
+      "work": "owner/repo:toolbox/cache-folder",
+      "title": "Choose where it is kept",
+      "waits_for": ["owner/repo:toolbox/build-cache"]
+    },
+    {
+      "work": "owner/repo:thesis/figure-script",
+      "title": "Draw the figures by a script",
+      "waits_for": ["owner/repo:toolbox/chart-colours"],
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Merged on 2030-01-15.",
+        "seen_at": "2030-01-19"
+      }
+    },
+    {
+      "work": "owner/repo:toolbox/unneeded",
+      "title": "Rename the menu",
+      "waits_for": ["owner/repo:toolbox/menu"]
+    }
+  ]
+}

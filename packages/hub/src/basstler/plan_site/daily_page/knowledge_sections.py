@@ -91,7 +91,7 @@ class SettingsSection(PageSection):
         if not is_phd_counted_by_need:
             return setting.explanation
         knowledge = self.facts.knowledge
-        if not knowledge.served_parts.works:
+        if not knowledge.served_parts.names_any_work:
             return (
                 f"{setting.explanation} Nobody wrote down yet which work serves your "
                 "PhD's problem, so a judgement of each piece of work counts until then."

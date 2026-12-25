@@ -1,0 +1,257 @@
+"""
+Tests for basstler.recommender.phd_work: every reason work counts for the PhD.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from basstler.recommender.area_scope import AreaScope
+from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.extra_work import ExtraWorks
+from basstler.recommender.phd_problem import ServedParts
+from basstler.recommender.phd_work import (
+    BelongsToGoal,
+    IsDuty,
+    NeededFirst,
+    PhdReason,
+    ServesQuestion,
+    WrittenDownForPhd,
+)
+from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.commitments import Verdict, Verdicts
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+
+KNOWLEDGE = OwnerKnowledge.read_from(folder=DailyListDataset.PHD_INPUTS.value)
+"""
+The inputs giving work each reason, and other work none.
+"""
+
+POLICY = PriorityPolicy.from_yaml(
+    text=TextFile(path=PriorityPolicyFile.MORNING.value).read()
+)
+"""
+The policy whose thesis is the PhD.
+"""
+
+
+def scope(*, knowledge: OwnerKnowledge = KNOWLEDGE) -> AreaScope:
+    """
+    :param knowledge: What the owner knows.
+    :return: Which work counts for which area by it.
+    """
+    return knowledge.area_scope_under(policy=POLICY)
+
+
+def reasons_of(
+    *, work_name: str, knowledge: OwnerKnowledge = KNOWLEDGE
+) -> tuple[PhdReason, ...]:
+    """
+    :param work_name: A piece of work.
+    :param knowledge: What the owner knows.
+    :return: Why it counts for the PhD.
+    """
+    return scope(knowledge=knowledge).phd_reasons_by_work_name.get(work_name, ())
+
+
+# %% each reason
+
+
+def test_work_serving_two_parts_says_both():
+    """
+    The same work twice is no mistake.
+    """
+    assert reasons_of(work_name="owner/repo:toolbox/faster-build") == tuple(
+        ServesQuestion(served=served) for served in KNOWLEDGE.served_parts.works
+    )
+
+
+def test_a_duty_counts_whatever_the_problem_is():
+    """
+    With the reason the file gives.
+    """
+    [duty] = KNOWLEDGE.served_parts.duties
+
+    assert reasons_of(work_name="owner/repo:thesis/outline") == (IsDuty(duty=duty),)
+
+
+def test_a_duty_alone_names_the_work_of_the_phd():
+    """
+    What was only judged to be for the PhD then counts for it no longer.
+    """
+    duties_alone = replace(
+        KNOWLEDGE,
+        served_parts=ServedParts(duties=KNOWLEDGE.served_parts.duties),
+    )
+
+    assert scope(knowledge=duties_alone).is_phd_work_named
+
+
+@pytest.mark.parametrize(
+    ("work_name", "goal_identifier"),
+    [
+        ("owner/repo:thesis/figure-script", "first-paper"),
+        ("owner/repo:thesis/second-draft", "second-paper"),
+        ("owner/repo:thesis/poster", None),
+        ("owner/repo:teaching/slides", None),
+    ],
+)
+def test_work_of_a_goal_of_the_phd_counts_unless_it_is_dropped(
+    work_name: str, goal_identifier: str | None
+):
+    """
+    A goal nobody decided on yet is still one of the PhD.
+    """
+    expected = tuple(
+        BelongsToGoal(goal=goal)
+        for goal in KNOWLEDGE.goals.goals
+        if goal.identifier == goal_identifier
+    )
+
+    assert reasons_of(work_name=work_name) == expected
+
+
+def test_extra_work_of_the_phd_counts():
+    """
+    Extra work of another area does not by itself.
+    """
+    for_phd, for_tools = KNOWLEDGE.extra_work.works
+    without_waiting = replace(
+        KNOWLEDGE,
+        extra_work=ExtraWorks(works=(for_phd, replace(for_tools, unblocks=()))),
+    )
+
+    assert reasons_of(work_name="extra:choose-experiments") == (
+        WrittenDownForPhd(extra=for_phd),
+    )
+    assert (
+        reasons_of(work_name="extra:borrow-computer", knowledge=without_waiting) == ()
+    )
+
+
+# %% needed first
+
+
+@pytest.mark.parametrize(
+    ("work_name", "title"),
+    [
+        ("owner/repo:toolbox/build-cache", "Build in under a minute"),
+        ("owner/repo:toolbox/cache-folder", "Keep what was built"),
+        ("extra:borrow-computer", "Keep what was built"),
+    ],
+)
+def test_what_counted_work_waits_for_is_needed_first(work_name: str, title: str):
+    """
+    Directly or in turn, whether a plan or extra work says that it waits.
+    """
+    assert reasons_of(work_name=work_name) == (NeededFirst(waiting_title=title),)
+
+
+@pytest.mark.parametrize(
+    "work_name", ["owner/repo:toolbox/chart-colours", "owner/repo:toolbox/menu"]
+)
+def test_what_only_finished_or_other_work_waited_for_does_not_count(work_name: str):
+    """
+    The figures are drawn already, and the menu serves nothing.
+    """
+    assert reasons_of(work_name=work_name) == ()
+
+
+def test_work_closed_with_a_verdict_waits_for_nothing():
+    """
+    So what it waited for is no longer needed first.
+    """
+    [closed, _] = KNOWLEDGE.served_parts.works
+    knowledge = replace(
+        KNOWLEDGE,
+        verdicts=Verdicts(
+            works=(
+                Verdict(
+                    work=closed.work,
+                    text="A minute was never the problem.",
+                    given_at=KNOWLEDGE.observations.made_at,
+                ),
+            )
+        ),
+    )
+
+    assert (
+        reasons_of(work_name="owner/repo:toolbox/build-cache", knowledge=knowledge)
+        == ()
+    )
+
+
+# %% the areas
+
+
+@pytest.mark.parametrize(
+    ("work_name", "counted"),
+    [
+        ("owner/repo:toolbox/cache-folder", ("thesis",)),
+        ("extra:borrow-computer", ("thesis",)),
+        ("owner/repo:toolbox/menu", ("tooling",)),
+    ],
+)
+def test_work_counts_for_the_phd_by_any_reason(
+    work_name: str, counted: tuple[str, ...]
+):
+    """
+    Whatever area it was judged to be for.
+    """
+    assert (
+        scope().areas_counted(
+            judged_area_name="tooling", label=None, work_name=work_name
+        )
+        == counted
+    )
+
+
+# %% the words
+
+
+@pytest.mark.parametrize(
+    ("work_name", "text"),
+    [
+        (
+            "owner/repo:thesis/outline",
+            "Your PhD needs it whatever its problem is. The faculty asks for an "
+            "outline.",
+        ),
+        (
+            "owner/repo:thesis/second-draft",
+            "It belongs to \u201cthe second paper\u201d, a goal of your PhD.",
+        ),
+        (
+            "owner/repo:toolbox/cache-folder",
+            "Your PhD needs it first for \u201cKeep what was built\u201d.",
+        ),
+        ("extra:choose-experiments", "It is written down as work of your PhD."),
+    ],
+)
+def test_a_reason_is_one_short_statement(work_name: str, text: str):
+    """
+    That names what the work is for.
+    """
+    [reason] = reasons_of(work_name=work_name)
+
+    assert reason.plain_text(problem=KNOWLEDGE.phd_problem) == text
+
+
+def test_a_served_question_is_quoted():
+    """
+    Each of them in its own words.
+    """
+    assert [
+        reason.plain_text(problem=KNOWLEDGE.phd_problem)
+        for reason in reasons_of(work_name="owner/repo:toolbox/faster-build")
+    ] == [
+        f"It serves this question of your PhD: \u201c{part.question}\u201d "
+        f"{served.reason}"
+        for part, served in zip(
+            KNOWLEDGE.phd_problem.parts, KNOWLEDGE.served_parts.works, strict=True
+        )
+    ]
