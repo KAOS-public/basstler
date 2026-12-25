@@ -217,13 +217,15 @@ def git_value(project_root: Path, *arguments: str) -> str | None:
 
     :param project_root: The clone to run in.
     :param arguments: The git subcommand and its arguments.
-    :return: The trimmed output, or ``None`` when the command failed or said nothing.
+    :return: The trimmed output, bytes that are no UTF-8 kept as surrogates, or ``None``
+        when the command failed or said nothing.
     """
     completed = subprocess.run(
         ["git", *arguments],
         cwd=project_root,
         capture_output=True,
         encoding="utf-8",
+        errors="surrogateescape",
     )
     if completed.returncode != 0:
         return None

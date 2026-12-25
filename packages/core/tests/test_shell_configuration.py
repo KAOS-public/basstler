@@ -204,6 +204,22 @@ def test_git_config_outranks_the_environment(
     assert resolved == "configured/notes.md"
 
 
+@pytest.mark.parametrize("setting", PersonalNotesSetting)
+def test_a_setting_may_hold_bytes_that_are_no_utf_8(
+    clone: Path, setting: PersonalNotesSetting
+) -> None:
+    """
+    Git takes any bytes, as in the path of a repository; each is kept.
+    """
+    section, _, key = setting.git_config_key.partition(".")
+    with (clone / ".git" / "config").open("ab") as configuration:
+        configuration.write(f"[{section}]\n{key} = ".encode() + b"caf\xe9\n")
+
+    resolved = setting.resolve(project_root=clone, environment={})
+
+    assert resolved == "caf\udce9"
+
+
 def test_the_settings_are_the_ones_the_hooks_resolve() -> None:
     """
     Every key, variable and default named here is named by resolve-personal-notes-
