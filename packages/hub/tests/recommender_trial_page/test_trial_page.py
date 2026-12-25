@@ -478,8 +478,7 @@ def test_unsent_text_survives_a_reload(
     """
     trial_page.load()
     if is_carried_by_the_viewer:
-        trial_page.page.add_init_script(path=TEST_FILES / "fake_hot_reload.js")
-        trial_page.page.reload()
+        trial_page.let_viewer_carry_state()
     form = trial_page.page.locator("#need-form")
     form.locator("#need-problem").fill(NEED["problem"])
     form.get_by_role("button", name="Hours").click()

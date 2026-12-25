@@ -222,6 +222,11 @@ class TrialPage:
     The errors the page's scripts raised and did not handle.
     """
 
+    carried_state: dict[str, Any] = field(default_factory=dict)
+    """
+    What the viewer carries over a reload for the page, once it does so.
+    """
+
     def load(
         self, *, viewport: Viewport = Viewport.PHONE, color_scheme: str = "light"
     ) -> TrialPage:
@@ -244,6 +249,22 @@ class TrialPage:
         self.page.add_init_script(path=TEST_FILES / "fake_database.js")
         self.page.goto(RecommenderPageFile.TRIAL.as_uri())
         return self
+
+    def let_viewer_carry_state(self) -> None:
+        """
+        Reload the page in a viewer that carries its state over every further reload, and
+        whose browser keeps nothing for it.
+        """
+        self.page.expose_function("carryState", self.carry_state)
+        self.page.expose_function("readCarriedState", lambda: self.carried_state)
+        self.page.add_init_script(path=TEST_FILES / "fake_hot_reload.js")
+        self.page.reload()
+
+    def carry_state(self, state: dict[str, Any]) -> None:
+        """
+        :param state: What the page wants back after a reload.
+        """
+        self.carried_state = state
 
     def deliver_changes(self) -> None:
         """
