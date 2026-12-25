@@ -165,6 +165,12 @@ offers all of this when it sets up a private repository.
 The service follows the plugin: once the plugin updates, the next session start serves
 the site from the new release, keeping the service's port and repositories.
 
+To stop it for good and take it off your desktop's apps:
+
+```bash
+"$BASSTLER_PYTHON" -m basstler plan-site uninstall-service
+```
+
 When a newer release is out before the plugin has it, the service's own page offers
 **Update the site**: it installs that release into the service's own environment,
 `~/.local/share/basstler/environments/plan-site`, with `uv` and restarts the service on
