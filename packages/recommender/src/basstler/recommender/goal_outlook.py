@@ -519,9 +519,9 @@ class GoalReview:
         """
         tasks = tuple(tasks)
         buckets = policy.size_buckets
-        # The same as an unsized task counts as, the policy's middle bucket without any.
-        assumed_size_bucket = next(
-            (task.assumed_size_bucket for task in tasks), buckets[len(buckets) // 2]
+        # What a whole unsized task counts as, the policy's middle bucket without any.
+        assumed_size_bucket = knowledge.usual_size_bucket_under(policy=policy) or next(
+            (task.middle_size_bucket for task in tasks), buckets[len(buckets) // 2]
         )
         finished = FinishedWork.from_knowledge(
             knowledge=knowledge,

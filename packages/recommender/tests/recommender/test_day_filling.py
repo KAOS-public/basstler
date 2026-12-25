@@ -36,6 +36,7 @@ from basstler.recommender.exceptions import (
     LeastShareNotServed,
 )
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkBenefit
+from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.goals import Goal, Goals, GoalState, WorkResult
 from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.new_ideas import IdeaAdmission, NewIdeaAllowance
@@ -95,6 +96,7 @@ from basstler.recommender.snoozed_work import (
     SnoozedWork,
     SnoozedWorks,
 )
+from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind, WaitingReason, WaitingWork
@@ -1151,6 +1153,62 @@ def test_an_open_pull_request_the_ranking_does_not_name_is_a_review():
     assert entry.task.task_kind is TaskKind.REVIEW
     assert entry.task.ledger_points == bucket.for_review().points
     assert entry.task.start.url == work.pull_request.reference.url
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"conflicts_with_base": True},
+        {"checks": CombinedCheckState.FAILURE},
+        {"open_thread_count": 7},
+    ],
+)
+def test_an_open_pull_request_a_session_can_mend_takes_no_longer_than_its_review(
+    fields: dict[str, Any],
+):
+    """
+    Its change is written already, so only reading it again is left to the owner.
+    """
+    work = open_on("shelf", number=12, changed_line_count=400, **fields)
+    plan = plan_day(
+        knowledge=knowing("shelf", observations=Observations(works=(work,)))
+    )
+
+    (entry,) = plan.entries
+    bucket = daily_list_policy().size_bucket_holding(changed_line_count=400)
+    assert (entry.task.task_kind, entry.task.ledger_points) == (
+        TaskKind.BUILD,
+        bucket.for_review().points,
+    )
+
+
+def test_finished_work_of_unknown_size_counts_as_a_whole_piece_not_as_a_review():
+    """
+    Even when the first task is to read a pull request, which takes less.
+    """
+    knowledge = knowing(observations=Observations(works=ended("finished")))
+    pull_request = open_on(None, number=12)
+    policy = daily_list_policy()
+    tasks = knowledge.assess(
+        tasks=(
+            OpenPullRequestTask(pull_request=pull_request),
+            *open_tasks(item("large", size="L")),
+        ),
+        policy=policy,
+        day=MONDAY,
+    )
+
+    review = GoalReview.from_assessed(
+        knowledge=knowledge,
+        tasks=tasks,
+        policy=policy,
+        day=MONDAY,
+        rhythm=WeeklyRhythm(),
+    )
+
+    assert [piece.points for piece in review.finished.pieces] == [
+        policy.size_bucket_named(bucket_name="L").points
+    ]
 
 
 @pytest.mark.parametrize(

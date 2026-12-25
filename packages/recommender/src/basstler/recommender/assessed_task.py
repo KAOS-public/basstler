@@ -1654,7 +1654,7 @@ class OwnerKnowledge:
         ] or policy.size_buckets
         return sorted(buckets, key=lambda bucket: bucket.points)[len(buckets) // 2]
 
-    def _usual_size_bucket_under(self, *, policy: PriorityPolicy) -> SizeBucket | None:
+    def usual_size_bucket_under(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         """
         :param policy: The policy naming the sizes, which may have changed since the
             finished work was looked at.
@@ -1742,14 +1742,11 @@ class OwnerKnowledge:
         pull_request = self._open_pull_request_of(task=task, observed=observed)
         known_size_bucket = self._known_size_bucket_of(task=task, policy=policy)
         assumed_size_bucket = (
-            self._usual_size_bucket_under(policy=policy) or middle_size_bucket
+            self.usual_size_bucket_under(policy=policy) or middle_size_bucket
         )
         if pull_request is None and task.task_kind is TaskKind.REVIEW:
             assumed_size_bucket = assumed_size_bucket.for_review()
-        if pull_request is not None and (
-            pull_request.needed_task_kind is TaskKind.REVIEW
-            or pull_request.has_comments_to_answer
-        ):
+        if pull_request is not None:
             assumed_size_bucket = assumed_size_bucket.for_review()
             if (
                 correction.size_bucket_name is None
