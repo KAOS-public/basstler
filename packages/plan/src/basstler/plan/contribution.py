@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
-from basstler.plan.kickoff_review import KickoffReviewStep
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.model_scale_command import model_scale_app
 from basstler.plan.repository_rules_command import repository_rules_app
@@ -291,8 +290,8 @@ class PlanRecommendModelsSkill(Skill):
 
 class PlanContribution(PackageContribution):
     """
-    The plan commands, the skills that create and work plans, the turn-end step that
-    ends a kickoff with its code review, and the keys a new item must set.
+    The plan commands, the skills that create and work plans, and the keys a new item
+    must set.
     """
 
     @classproperty
@@ -315,6 +314,5 @@ class PlanContribution(PackageContribution):
             PullRequestResolveSkill(),
             PlanItemResolveSkill(),
             PlanRecommendModelsSkill(),
-            KickoffReviewStep(),
             *NewItemRequirement.defaults,
         )

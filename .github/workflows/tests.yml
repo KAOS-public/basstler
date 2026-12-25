@@ -3,7 +3,9 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Marking a draft ready runs what its last draft run left out.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -23,10 +25,24 @@ jobs:
       actions: read
     outputs:
       over_budget: ${{ steps.measure.outputs.over_budget }}
+      requirements_changed: ${{ steps.requirements.outputs.changed }}
+      one_shard: ${{ steps.shards.outputs.one_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: basstler
+          fetch-depth: 2
+
+      # The first parent of a pull request's merge commit is its base. A comparison that
+      # fails writes nothing, which reads as a changed requirement.
+      - name: Look for a changed requirement
+        id: requirements
+        if: github.event_name == 'pull_request'
+        working-directory: basstler
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- uv.lock pyproject.toml 'packages/*/pyproject.toml'; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -38,6 +54,18 @@ jobs:
           python -m pip install uv
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --package basstler --no-dev --project basstler
+
+      # The options are those the shards choose their suites with, below. Without an
+      # answer every shard runs.
+      - name: Look whether one shard is enough
+        id: shards
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        working-directory: basstler
+        run: |
+          one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
+          echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
 
       # A measurement that fails never blocks the tests: no output reads as within budget.
       - name: Measure the last 24 hours of runs against the budget
@@ -55,13 +83,21 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    env:
-      BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       # The base commit is checked out in a worktree to compare its crossings.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # A pull request is checked out merged onto its base as it is now, which may be newer
+      # than the event's base.sha: the merge's first parent is the base it was built on.
+      - name: Find the commit the change is compared against
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_ONTO: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then base_commit="$(git rev-parse HEAD^1)"; else base_commit="$PUSHED_ONTO"; fi
+          echo "BASE_COMMIT=$base_commit" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -108,10 +144,8 @@ jobs:
       - name: Fail on a crossing the base does not have
         run: python -m basstler code-rules new-crossings "$BASE_COMMIT"
 
-      # Reported without failing the job: basstler keeps imports from typing, which
-      # krrood check refuses.
-      - name: Report what krrood check finds on the changed lines
-        continue-on-error: true
+      # Only the changed lines: code a change does not touch is brought in line when one does.
+      - name: krrood check on the changed lines
         shell: bash
         run: scripts/krrood-check.sh --since "$BASE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -141,6 +175,15 @@ jobs:
     with:
       python-version: ${{ matrix.python-version }}
       resolution: ${{ matrix.resolution }}
+      # A draft leaves the lowest versions out until it is marked ready, unless it changes
+      # a requirement or carries the full-tests label.
+      run-shards: >-
+        ${{ matrix.resolution == 'locked'
+        || !github.event.pull_request.draft
+        || contains(github.event.pull_request.labels.*.name, 'full-tests')
+        || needs.usage.outputs.requirements_changed != 'false' }}
+      # Without the basstler suite, one shard stays well within its time limit.
+      one-shard: ${{ needs.usage.outputs.one_shard == 'true' }}
       # A pull request without the full-tests label runs the suites its changes since the
       # base can affect; a file no suite is recorded reading runs none, as the user chose.
       # Anything else runs every suite.
@@ -150,9 +193,14 @@ jobs:
         && '--changed-since HEAD^1 --unread-file runs-no-suite' || '' }}
 
   # The one check to require: it fails unless every shard passed, so a shard that did
-  # not run is never read as a pass.
+  # not run is never read as a pass. A draft's goes by another name, since it may have
+  # left the lowest versions out.
   passed:
-    name: Tests passed
+    name: >-
+      ${{ github.event.pull_request.draft
+      && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+      && 'Draft tests passed'
+      || 'Tests passed' }}
     needs: test
     if: >-
       always() &&

@@ -1,0 +1,5 @@
+import os.path
+import os
+from json import *
+
+print(os.path.sep, loads)

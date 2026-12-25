@@ -51,9 +51,9 @@ NETWORK_LIMIT_SECONDS=10
 # them in one run of the package, which asks origin once where it answers. Sets what
 # fetch_notes_in_shell sets, or nothing and returns 1 where the package cannot run it.
 fetch_notes_in_package() {
-  local rows label value
+  local rows label value serving="" notes_remote_is_silent=""
   rows="$("${BASSTLER_PYTHON}" -m "${SESSION_NOTES_MODULE}" \
-    --retry "${SESSION_START_COMMAND}" 2>/dev/null)" || return 1
+    --retry "${RETRY_COMMAND}" 2>/dev/null)" || return 1
   rows="${rows//$'\r'/}"
   case "${rows}" in
     pointer$'\t'*) ;;
@@ -64,45 +64,48 @@ fetch_notes_in_package() {
       pointer) NOTES_REPOSITORY_POINTER_STATE="${value}" ;;
       pointed) SHOWN_NOTES_REPOSITORY_POINTED="${value}" ;;
       credential) POINTER_HOLDS_CREDENTIAL=1 ;;
-      remote) SHOWN_NOTES_REMOTE="${value}" ;;
+      remote | upstream) serving="${label}" SHOWN_NOTES_REMOTE="${value}" ;;
+      silent-remote) notes_remote_is_silent=1 ;;
       silent) SILENT_NOTES_REMOTE="${value}" ;;
       access) NOTES_ACCESS="${NOTES_ACCESS:+${NOTES_ACCESS}${LINE_BREAK}}${value}" ;;
     esac
   done <<< "${rows}"
+  # The rows show no credential, so the remote itself is the one resolved here.
   resolve_notes_remote
+  case "${serving}" in
+    remote) ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}" ;;
+    upstream) ACTIVE_NOTES_REMOTE="${SHOWN_NOTES_REMOTE}" ;;
+    *) NOTES_FETCHED=0 ;;
+  esac
+  [ -z "${notes_remote_is_silent}" ] || SILENT_NOTES_REMOTE="${NOTES_REMOTE}"
+  SILENT_NOTES_REMOTE_SECONDS="${NETWORK_LIMIT_SECONDS}"
 }
 
 # fetch_notes_in_shell: the same where the package is not installed yet, or is of a
-# release without that module. Leaves SHOWN_NOTES_REMOTE empty where no remote has them.
+# release without that module.
 fetch_notes_in_shell() {
   follow_notes_repository_pointer
   if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
     POINTER_HOLDS_CREDENTIAL=1
   fi
-  NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-    --retry "${SESSION_START_COMMAND}" 2>/dev/null || true)"
-  fetch_personal_notes_branch || return 0
-  # One hop only: a notes repository pointing on again is reported, never followed.
-  if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
-      && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
-    NOTES_REPOSITORY_POINTER_STATE="points-on"
-  fi
+  NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
+  fetch_personal_notes_branch || NOTES_FETCHED=0
 }
 
 LINE_BREAK=$'\n'
-SESSION_START_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
 SHOWN_NOTES_REPOSITORY_POINTED=""
 POINTER_HOLDS_CREDENTIAL=0
-SHOWN_NOTES_REMOTE=""
+ACTIVE_NOTES_REMOTE=""
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
 NOTES_ACCESS=""
+NOTES_FETCHED=1
 fetch_notes_in_package || fetch_notes_in_shell
+NOTES_NOT_READ="$(notes_line_not_reached)"
 
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
-  points-on)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   names-origin)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   unreadable)
@@ -116,17 +119,25 @@ if [ "${POINTER_HOLDS_CREDENTIAL}" = 1 ]; then
     "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
 fi
 
-if [ -z "${SHOWN_NOTES_REMOTE}" ]; then
-  mark_sections_unread
+if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
+  if ! notes_repository_is_reachable; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+  elif [ "${NOTES_FETCHED}" = 1 ]; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+    NOTES_NOT_READ="not found"
+  fi
+fi
+
+if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
   SUMMARY_NOTES=""
   if [ -n "${SILENT_NOTES_REMOTE}" ]; then
-    SUMMARY_NOTES="$(notes_line_no_answer "${NETWORK_LIMIT_SECONDS}")"
-    if grep -qx "<!-- BEGIN-PERSONAL-NOTES -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null; then
-      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${NETWORK_LIMIT_SECONDS}")"
+    SUMMARY_NOTES="$(notes_line_no_answer "${SILENT_NOTES_REMOTE_SECONDS}")"
+    if local_instructions_have_section PERSONAL-NOTES; then
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${SILENT_NOTES_REMOTE_SECONDS}")"
     fi
   elif [ -n "${NOTES_ACCESS}" ]; then
-    SUMMARY_NOTES="$(notes_line_not_reached)"
+    SUMMARY_NOTES="${NOTES_NOT_READ}"
   fi
   if [ -n "${SUMMARY_NOTES}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
@@ -142,6 +153,12 @@ if [ -z "${SHOWN_NOTES_REMOTE}" ]; then
     fi
   fi
   exit 0
+fi
+
+# One hop only: a notes repository pointing on again is reported, never followed.
+if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] && named_repository_serves_the_notes \
+    && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -167,6 +184,11 @@ fi
 
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_NOTES="not found"
+if ! named_repository_serves_the_notes; then
+  SUMMARY_NOTES="$(printf '%s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
+fi
+# The remote whose notes this session start reads, whatever a later fetch reads.
+NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
 SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
@@ -198,31 +220,21 @@ ensure_basstler_environment() {
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
+    lock-unavailable)
+      SUMMARY_DEPENDENCIES="$(basstler_package_failure_line)" ;;
     release-not-named)
       SUMMARY_DEPENDENCIES="$(dependencies_line_release_not_named "${PLUGIN_ROOT}")" ;;
     *)
       SUMMARY_DEPENDENCIES="$(dependencies_line_not_checked)" ;;
   esac
+  # An address the package is installed from may hold a credential.
+  SUMMARY_DEPENDENCIES="$(printf '%s' "${SUMMARY_DEPENDENCIES}" | text_without_credentials)"
 }
 
-ensure_basstler_environment
-
-# Whether the hooks and the package they call are one release: an install that
-# failed leaves another release's package in place, which must not go unsaid.
-compare_plugin_and_package_releases
-case "${BASSTLER_RELEASE_STATE}" in
-  checkout)
-    SUMMARY_RELEASE="$(release_line_checkout "${BASSTLER_CHECKOUT}")" ;;
-  matching)
-    SUMMARY_RELEASE="$(release_line_matching "${BASSTLER_PLUGIN_RELEASE}")" ;;
-  mismatched)
-    SUMMARY_RELEASE="$(release_line_mismatched "${BASSTLER_PLUGIN_RELEASE}" \
-      "${BASSTLER_INSTALLED_VERSION}" "$(basstler_package_source)")" ;;
-  not-named)
-    SUMMARY_RELEASE="$(release_line_not_named "${BASSTLER_INSTALLED_VERSION}")" ;;
-  *)
-    SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
-esac
+# Empty where the package is recorded complete: a session-start step then looks into the
+# environment, in the Python that runs the other steps too.
+SUMMARY_DEPENDENCIES=""
+package_is_recorded_complete || ensure_basstler_environment
 
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
@@ -232,15 +244,6 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
     printf 'export BASSTLER_PYTHON=%q\n' "${BASSTLER_PYTHON}"
     printf 'export BASSTLER_ENVIRONMENT_DIRECTORY=%q\n' "${BASSTLER_ENVIRONMENT_DIRECTORY}"
   } >> "${CLAUDE_ENV_FILE}"
-fi
-
-# Environments whose project is gone are never used again.
-REMOVED_ENVIRONMENTS="$(remove_abandoned_basstler_environments)"
-if [ -z "${REMOVED_ENVIRONMENTS}" ]; then
-  SUMMARY_ENVIRONMENTS="$(environments_line_none_removed)"
-else
-  SUMMARY_ENVIRONMENTS="$(environments_line_removed \
-    "$(printf '%s' "${REMOVED_ENVIRONMENTS}" | paste -s -d ' ' -)")"
 fi
 
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
@@ -258,7 +261,7 @@ ever saved.
 -->
 <!-- BEGIN-PERSONAL-NOTES -->
 HEADER
-  saved_notes_text "${NOTES_PATH}" >> "${OUTPUT_FILE}"
+  saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
   SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
@@ -298,7 +301,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
 <!-- BEGIN-PR-PROGRESS -->
 PROGRESS_HEADER
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+    saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
   else
     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
@@ -449,32 +452,48 @@ fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
+  # What this session read, which a save compares with what another session saved since.
+  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
+  if local_instructions_have_section PERSONAL-NOTES; then
+    local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
+  else
+    git update-ref -d "$(read_notes_reference "${NOTES_PATH}")" || true
+  fi
+  if [ -n "${PROGRESS_PATH}" ]; then
+    local_instructions_section PR-PROGRESS | record_read_notes "${PROGRESS_PATH}" || true
+  fi
 else
   rm -f "${OUTPUT_FILE}"
 fi
-mark_sections_read PERSONAL-NOTES PR-PROGRESS
 
 # Git identity from the notes branch, only where the clone has no local one: the
-# identity of the account this session works as (git_identity_path).
-GIT_IDENTITY_PATH="$(git_identity_path)"
-if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
-    "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
-elif ! RECORDED_GIT_IDENTITY="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
-    "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
-elif LOCAL_GIT_IDENTITY="$(repository_local_git_identity)"; then
-  IFS=$'\t' read -r LOCAL_NAME LOCAL_EMAIL <<< "${LOCAL_GIT_IDENTITY}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
-    "$(format_git_identity "${LOCAL_NAME}" "${LOCAL_EMAIL}")")"
-else
-  IFS=$'\t' read -r RECORDED_NAME RECORDED_EMAIL <<< "${RECORDED_GIT_IDENTITY}"
-  git config --local user.name "${RECORDED_NAME}"
-  git config --local user.email "${RECORDED_EMAIL}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
-    "${GIT_IDENTITY_PATH}" \
-    "$(format_git_identity "${RECORDED_NAME}" "${RECORDED_EMAIL}")")"
-fi
+# identity of the account this session works as. None is written while the package cannot
+# tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
+# stay in the clone.
+fill_in_git_identity() {
+  local recorded_identity local_identity name email
+  if ! GIT_IDENTITY_PATH="$(git_identity_path_from_package)"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_checked "${GIT_IDENTITY_MODULE}")"
+  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
+      "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
+  elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
+      "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
+  elif local_identity="$(repository_local_git_identity)"; then
+    IFS=$'\t' read -r name email <<< "${local_identity}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
+      "$(format_git_identity "${name}" "${email}")")"
+  else
+    IFS=$'\t' read -r name email <<< "${recorded_identity}"
+    git config --local user.name "${name}"
+    git config --local user.email "${email}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
+      "${GIT_IDENTITY_PATH}" "$(format_git_identity "${name}" "${email}")")"
+  fi
+}
+
+fill_in_git_identity
 
 # Personal settings, copied to .claude/settings.local.json unless edited locally.
 SUMMARY_SETTINGS="none on '${NOTES_BRANCH}' (${PERSONAL_SETTINGS_PATH})"
@@ -489,16 +508,50 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# The playbook's session-start steps, each printing its own row. Never fatal: a runner
-# that cannot run leaves one row saying so.
-SESSION_START_ERRORS="$(mktemp)"
-if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
-    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
-  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
-    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
-    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+# The playbook's session-start steps, each printing its own row, given the arguments. The
+# rows printed so far are read by a run that continues theirs. Never fatal: a runner that
+# cannot run leaves those rows, and one saying so, and STEPS_RUN_FAILED set.
+SESSION_START_ROWS=""
+STEPS_RUN_FAILED=""
+run_session_start_steps() {
+  local errors rows
+  errors="$(mktemp)"
+  if rows="$(printf '%s' "${SESSION_START_ROWS}" \
+      | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
+        "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
+    SESSION_START_ROWS="${rows}"
+    STEPS_RUN_FAILED=""
+  else
+    STEPS_RUN_FAILED=1
+    rows="$(session_start_rows_not_labelled "steps" "${SESSION_START_ROWS}")"
+    SESSION_START_ROWS="${rows}${rows:+
+}  steps:           $(session_start_steps_line_not_run \
+      "$(tail -n 1 "${errors}")" \
+      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+  fi
+  rm -f "${errors}"
+}
+
+run_session_start_steps
+DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_ROWS}")"
+# The record was wrong, or no step looked: ready the package as if there were none, then
+# do what could not be done without it. The run of the steps is continued where something
+# was installed, and where it failed: another session may have installed what it lacked.
+READIED_PACKAGE=""
+if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
+  ensure_basstler_environment
+  READIED_PACKAGE="${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}"
 fi
-rm -f "${SESSION_START_ERRORS}"
+# Also where nothing was installed here: another session may have completed the package.
+[ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+case "${READIED_PACKAGE}" in
+  installed* | created* | "current after a failed run")
+    run_session_start_steps --continues-earlier-run ;;
+esac
+if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
+  DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
+fi
+SESSION_START_ROWS="$(session_start_rows_not_labelled "dependencies" "${SESSION_START_ROWS}")"
 # The rows with a place of their own in the summary; the others stay together. The site
 # repository's and the local service's are listed below the plan site's, where it has one.
 PLAN_SITE_ROWS="$(session_start_rows_labelled "plan site" "${SESSION_START_ROWS}")"
@@ -513,10 +566,18 @@ ${LISTED_LINES}}"
 fi
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+RELEASE_ROW="$(session_start_rows_labelled "release" "${SESSION_START_ROWS}")"
+ENVIRONMENTS_ROW="$(session_start_rows_labelled "environments" "${SESSION_START_ROWS}")"
 SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "release" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "environments" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
+# Never left out: a runner that failed, or one of an older package an install that failed
+# left in place, has no such rows.
+RELEASE_ROW="${RELEASE_ROW:-  release:         $(session_start_step_line_not_checked)}"
+ENVIRONMENTS_ROW="${ENVIRONMENTS_ROW:-  environments:    $(session_start_step_line_not_checked)}"
 if [ -z "${SETUP_ROW}" ]; then
   SETUP_ROW="  setup:           $(setup_line_not_checked \
     '"${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"')"
@@ -536,10 +597,10 @@ session-start.sh summary:
 ${PLAN_SITE_ROWS}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
-  dependencies:    ${SUMMARY_DEPENDENCIES}
-  release:         ${SUMMARY_RELEASE}${PLUGIN_UPDATES_ROW:+
+${DEPENDENCIES_ROW}
+${RELEASE_ROW}${PLUGIN_UPDATES_ROW:+
 ${PLUGIN_UPDATES_ROW}}
-  environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
+${ENVIRONMENTS_ROW}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
 ${SETUP_ROW}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)

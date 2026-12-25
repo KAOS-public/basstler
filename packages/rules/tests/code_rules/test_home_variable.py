@@ -22,6 +22,15 @@ def test_every_setenv_of_home_is_reported():
     assert snippet.reported_lines(checker=HomeVariableChecker()) == snippet.marked_lines
 
 
+def test_every_other_setting_of_home_is_reported():
+    """
+    ``HOME`` set in the environment itself, or under the enumeration's name for it, is
+    ignored on Windows just the same.
+    """
+    snippet = MarkedSnippet(path=HomeVariableSnippet.SETS_HOME_IN_ENVIRONMENT)
+    assert snippet.reported_lines(checker=HomeVariableChecker()) == snippet.marked_lines
+
+
 def test_a_setenv_of_another_variable_is_not_reported():
     """
     Only ``HOME`` itself is reported, never a variable whose name merely holds it.

@@ -5,7 +5,9 @@ the locale encoding, which on Windows cannot encode most of Unicode.
 
 from __future__ import annotations
 
+from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite
+from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler_testing.constants.paths import LocaleEncodingSnippet
 
@@ -23,6 +25,34 @@ def test_every_kind_of_text_in_the_locale_encoding_is_reported():
     assert (
         snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
     )
+
+
+def test_text_in_another_encoding_than_utf_8_is_reported():
+    """
+    An encoding named, the locale's named or given as :data:`None`, and output decoded
+    because of another argument than ``text`` are each reported.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.OTHER_ENCODINGS)
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+
+
+def test_text_in_an_encoding_only_its_writer_knows_is_reported_without_a_fix():
+    """
+    Read as UTF-8, a file in the encoding named gives other text or none, and an
+    encoding added to arguments that hold one already fails.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.UNKNOWN_ENCODING)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
 
 
 def test_a_subprocess_imported_under_another_name_is_resolved():
@@ -80,6 +110,34 @@ def test_a_call_that_is_not_of_open_opens_no_file():
         list(LocaleEncodingChecker().violations(path=LocaleEncodingSnippet.OTHER_CALLS))
         == []
     )
+
+
+def test_the_fix_leaves_a_call_that_is_not_of_open_as_it_is():
+    """
+    Another object's own ``open`` takes no encoding, so given one it would fail.
+    """
+    source_file = EditablePythonSourceFile(path=LocaleEncodingSnippet.OTHER_CALLS)
+    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
+
+
+def test_a_function_that_may_take_no_encoding_is_reported_without_a_fix():
+    """
+    Another object's method named as a path's fails once given an encoding, and so does
+    a file opened for bytes in a mode the code computes.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.UNCERTAIN_FUNCTIONS)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
 
 
 # %% this repository

@@ -22,6 +22,7 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.github.rest_models import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
@@ -131,7 +132,7 @@ class ReleaseOutputKey(StrEnum):
 
 class PullRequestLabel(ValidatedJSONModel):
     """
-    One label on a merged pull request.
+    One label on a pull request.
     """
 
     name: str
@@ -145,19 +146,29 @@ class PullRequestLabel(ValidatedJSONModel):
         return VersionPart.labelled(label=self.name)
 
 
-class MergedPullRequest(ValidatedJSONModel):
+class LabelledPullRequest(PullRequestNumber):
     """
-    A pull request merged since the latest release, and the labels it carries.
-    """
-
-    number: int
-    """
-    Its number.
+    A pull request and the labels it carries.
     """
 
     labels: tuple[PullRequestLabel, ...]
     """
     Its labels.
+    """
+
+    @property
+    def part(self) -> VersionPart:
+        """:return: The most significant part its labels ask for."""
+        return max(
+            (label.part for label in self.labels),
+            key=lambda part: part.significance,
+            default=VersionPart.PATCH,
+        )
+
+
+class MergedPullRequest(LabelledPullRequest):
+    """
+    A pull request merged since the latest release.
     """
 
     @classmethod
@@ -172,15 +183,6 @@ class MergedPullRequest(ValidatedJSONModel):
             for entry in json.loads(TextFile(path=path).read())
         )
         return tuple({pull.number: pull for pull in parsed}.values())
-
-    @property
-    def part(self) -> VersionPart:
-        """:return: The most significant part its labels ask for."""
-        return max(
-            (label.part for label in self.labels),
-            key=lambda part: part.significance,
-            default=VersionPart.PATCH,
-        )
 
 
 @dataclass(kw_only=True)
@@ -328,7 +330,11 @@ class PublishedReleases:
         :return: The remote's listing of its tags, failed when it cannot be read.
         """
         return self.git.attempt(
-            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+            "ls-remote",
+            GitOption.TAGS,
+            GitOption.NO_PEELED_TAGS,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
         )
 
     def latest(self) -> ReleaseVersion | None:
@@ -449,7 +455,9 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+        tags = self.git.run(
+            "tag", GitOption.NO_COLUMNS, GitOption.MERGED, "HEAD", GitOption.LIST
+        )
         return max(self.released(tags=tags), default=None)
 
     def is_released(self) -> bool:
@@ -459,7 +467,13 @@ class Release:
         """
         return bool(
             self.released(
-                tags=self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+                tags=self.git.run(
+                    "tag",
+                    GitOption.NO_COLUMNS,
+                    GitOption.CONTAINS,
+                    "HEAD",
+                    GitOption.LIST,
+                )
             )
         )
 
