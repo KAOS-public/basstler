@@ -463,6 +463,11 @@ class DatasetLocation(PathEnumeration):
     The input of a ``SessionStart`` hook that runs because the session was compacted.
     """
 
+    NOTES_REPOSITORY_POINTER = DIRECTORY / "notes-repository-pointer.gitconfig"
+    """
+    A file of a notes branch naming a notes repository.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge

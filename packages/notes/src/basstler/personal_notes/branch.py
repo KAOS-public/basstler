@@ -21,6 +21,8 @@ from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
+    NotesRepositoryNotSavedToError,
+    NotesWriting,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
@@ -72,6 +74,31 @@ class FetchedNotes:
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesFetch:
+    """
+    What fetching the notes branch for a save came to.
+    """
+
+    notes: FetchedNotes | None = None
+    """
+    The branch as a remote served it, ``None`` where the save is refused or the remote
+    has no such branch.
+    """
+
+    refusal: NotesRepositoryNotSavedToError | NotesBranchMissingError | None = None
+    """
+    Why nothing may be saved, ``None`` where nothing stands against it.
+    """
+
+    @property
+    def is_branch_missing(self) -> bool:
+        """
+        Whether the remote answered that it has no such branch.
+        """
+        return self.notes is None and self.refusal is None
+
+
+@dataclass(frozen=True, kw_only=True)
 class NotesToSave:
     """
     The notes a save edits, fetched only from the repository the save may go to.
@@ -82,36 +109,49 @@ class NotesToSave:
     The branch they are on.
     """
 
+    writing: NotesWriting = NotesWriting.SAVE
+    """
+    What the notes are fetched for, which a refusal names.
+    """
+
     def fetch(self) -> FetchedNotes:
         """
-        Fetch the branch for a save: from the repository a setting or a followed pointer
-        names and no other, else from where
-        :meth:`PersonalNotesBranch.fetch` reads it.
+        :meth:`attempt_fetch`, with the refusal raised.
 
-        :raises NotesRepositoryNotReachedError: If the named repository, or ``origin``,
-            which could hold a pointer, cannot be read.
+        :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
+            cannot be read or is not known.
         :raises NotesBranchMissingError: If no remote asked has such a branch.
-        :raises PointerNotFollowedError: If the branch points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
+        """
+        fetch = self.attempt_fetch()
+        if fetch.refusal is not None:
+            raise fetch.refusal
+        return fetch.notes
+
+    def attempt_fetch(self) -> NotesFetch:
+        """
+        :return: The branch from the repository a setting or a followed pointer names
+            and no other, else from where :meth:`PersonalNotesBranch.fetch` reads it, or
+            why it cannot be saved to.
         """
         named, origin = self.branch.location.remote, PersonalNotesSetting.REMOTE.default
         is_named = self.is_remote_named()
         if is_named and not self.branch.git.is_unknown_remote_name(remote=named):
-            return self.fetch_from_the_only_remote(remote=named)
-        on_origin = None
+            fetch = self.attempt_fetch_from(remote=named)
+            return self.missing_from(named) if fetch.is_branch_missing else fetch
+        on_origin = NotesFetch()
         if not self.branch.git.is_unknown_remote_name(remote=origin):
-            on_origin = self.fetch_without_pointer(remote=origin)
+            on_origin = self.attempt_fetch_from(remote=origin)
+        if on_origin.refusal is not None:
+            return on_origin
         candidates = self.branch.candidate_remotes()
-        if on_origin is not None and (not is_named or origin in candidates):
+        if on_origin.notes is not None and (not is_named or origin in candidates):
             return on_origin
         for remote in candidates:
             if remote not in (named, origin):
-                on_upstream = self.fetch_without_pointer(remote=remote)
-                if on_upstream is not None:
+                on_upstream = self.attempt_fetch_from(remote=remote)
+                if not on_upstream.is_branch_missing:
                     return on_upstream
-        raise NotesBranchMissingError(
-            branch=self.branch.location.branch, attempted_remotes=tuple(candidates)
-        )
+        return self.missing_from(*candidates)
 
     def already_fetched(self) -> FetchedNotes | None:
         """
@@ -130,8 +170,11 @@ class NotesToSave:
         ):
             return None
         fetched = FetchedNotes(remote=remote, commit=commit)
-        if not self.is_remote_named():
-            self.refuse_pointer(fetched=fetched)
+        if self.is_remote_named():
+            return fetched
+        refusal = self.pointer_refusal(fetched=fetched)
+        if refusal is not None:
+            raise refusal
         return fetched
 
     def is_remote_named(self) -> bool:
@@ -143,39 +186,23 @@ class NotesToSave:
             or self.branch.location.remote_source != PersonalNotesSettingSource.DEFAULT
         )
 
-    def fetch_from_the_only_remote(self, *, remote: str) -> FetchedNotes:
+    def missing_from(self, *remotes: str) -> NotesFetch:
         """
-        :param remote: The remote named for the notes.
-        :return: The branch as it serves it.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
-        :raises NotesBranchMissingError: If it has no such branch.
+        :param remotes: Every remote asked, none of which has the branch.
+        :return: The refusal saying so.
         """
-        fetched = self.fetch_commit(remote=remote)
-        if fetched is None:
-            raise NotesBranchMissingError(
-                branch=self.branch.location.branch, attempted_remotes=(remote,)
+        return NotesFetch(
+            refusal=NotesBranchMissingError(
+                branch=self.branch.location.branch, attempted_remotes=remotes
             )
-        return fetched
+        )
 
-    def fetch_without_pointer(self, *, remote: str) -> FetchedNotes | None:
-        """
-        :param remote: A remote that nothing names for the notes.
-        :return: The branch as it serves it, ``None`` where it has none.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
-        :raises PointerNotFollowedError: If the branch points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
-        """
-        fetched = self.fetch_commit(remote=remote)
-        if fetched is not None:
-            self.refuse_pointer(fetched=fetched)
-        return fetched
-
-    def fetch_commit(self, *, remote: str) -> FetchedNotes | None:
+    def attempt_fetch_from(self, *, remote: str) -> NotesFetch:
         """
         :param remote: The remote to ask.
         :return: The branch as it serves it, whatever other sessions of the clone fetch
-            meanwhile, ``None`` where it has none.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
+            meanwhile, refused where the remote cannot be read, or holds a pointer and
+            is not named for the notes.
         """
         own_reference = f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
         branch_reference = f"refs/heads/{self.branch.location.branch}"
@@ -187,21 +214,42 @@ class NotesToSave:
             remote,
             f"+{branch_reference}:{own_reference}",
         ).succeeded:
-            found = self.branch.git.attempt(
-                "ls-remote", GitOption.END_OF_OPTIONS, remote, branch_reference
-            )
-            if found.succeeded and not found.output:
-                return None
-            if found.succeeded:
-                raise NotesNotStoredError(
-                    remote=remote, git_directory=self.branch.git.common_directory()
-                )
-            raise NotesRepositoryNotReachedError(remote=remote)
+            return self.explain_failed_fetch(remote=remote)
         commit = self.branch.git.commit_at(reference=own_reference)
         self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
-        return fetched
+        if self.is_remote_named() and remote == self.branch.location.remote:
+            return NotesFetch(notes=fetched)
+        refusal = self.pointer_refusal(fetched=fetched)
+        return NotesFetch(notes=fetched if refusal is None else None, refusal=refusal)
+
+    def explain_failed_fetch(self, *, remote: str) -> NotesFetch:
+        """
+        :param remote: The remote that did not serve the branch.
+        :return: Why it did not, empty where it has no such branch.
+        """
+        found = self.branch.git.attempt(
+            "ls-remote",
+            GitOption.END_OF_OPTIONS,
+            remote,
+            f"refs/heads/{self.branch.location.branch}",
+        )
+        if not found.succeeded:
+            return NotesFetch(
+                refusal=NotesRepositoryNotReachedError(
+                    remote=remote, writing=self.writing
+                )
+            )
+        if not found.output:
+            return NotesFetch()
+        return NotesFetch(
+            refusal=NotesNotStoredError(
+                remote=remote,
+                git_directory=self.branch.git.common_directory(),
+                writing=self.writing,
+            )
+        )
 
     def keep(self, *, fetched: FetchedNotes) -> None:
         """
@@ -214,19 +262,26 @@ class NotesToSave:
         ):
             self.branch.git.attempt("update-ref", reference, fetched.commit)
 
-    def refuse_pointer(self, *, fetched: FetchedNotes) -> None:
+    def pointer_refusal(
+        self, *, fetched: FetchedNotes
+    ) -> NotesRepositoryNotSavedToError | None:
         """
         :param fetched: The branch, from a remote that nothing names for the notes.
-        :raises PointerNotFollowedError: If it points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
+        :return: Why nothing may be saved to it, ``None`` where it holds no pointer to
+            another repository.
         """
         pointer = NotesRepositoryPointer.at_commit(
             git=self.branch.git, commit=fetched.commit, remote=fetched.remote
         )
         if pointer.state is PointerState.NAMES_ANOTHER_REPOSITORY:
-            raise PointerNotFollowedError(remote=pointer.repository_address)
+            return PointerNotFollowedError(
+                remote=pointer.repository_address, writing=self.writing
+            )
         if pointer.state is PointerState.NAMES_NO_OTHER_REPOSITORY:
-            raise PointerToNoOtherRepositoryError(remote=fetched.remote)
+            return PointerToNoOtherRepositoryError(
+                remote=fetched.remote, writing=self.writing
+            )
+        return None
 
 
 # %% writing
