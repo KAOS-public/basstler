@@ -268,7 +268,8 @@ some, and tells nothing of changes and exceptions.
 ## Next step
 
 Keep the facts of a commit, and read only the files that changed again. Every question now
-waits for the whole commit to be read. The second judge named this as the first of the things that
-would make a developer use the tool weekly, and expects 8 of 100 to do so today.
+waits for the whole commit to be read. The second judge sees a chance of 8 in 100 that a
+developer uses the tool every week today, and of about 30 with answers in seconds, short
+ranked answers and the common libraries described.
 
 After that, describe the libraries that leave the most steps open, starting with pydantic.
