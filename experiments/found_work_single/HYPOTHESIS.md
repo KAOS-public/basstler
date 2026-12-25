@@ -18,7 +18,7 @@ bring as much new and valuable work as the loop, at the single agent's price?
 
 ## What is run
 
-- One agent, Opus, medium effort (the old record names no effort for the old single agent), with
+- One agent, the same model as the old single agent, medium effort (the old record names no effort for the old single agent), with
   `data/prompts/single.txt`, in a worktree of its own. It stops at 11 changes, when it finds
   nothing more worth a person's time, or is stopped at 2,500,000 tokens. Nobody helps it.
 - The prompt also holds the 11 titles of the old single agent, which were "found before" too, and
@@ -73,3 +73,9 @@ readers are agents that may share one taste. The old changes were read closely b
 under a text that is not the one here, so 2 of 5 is a rough mark, not a measured rival.
 
 ## Notes
+
+### 2026-12-25, one wording changed
+
+"What is run" named the model; it now says "the same model as the old single agent", since no pushed
+file names one. Nothing else above this line is changed; the agent had been started, and had
+made no commit.
