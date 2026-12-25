@@ -157,11 +157,12 @@ def test_a_hook_runs_from_a_plugin_folder_with_a_space(tmp_path, hook, script):
     """
     A hook's script is found in a plugin installed under a folder with a space.
     """
-    plugin = SelfNamingPlugin.install_in(tmp_path / "First Last" / "plugin")
+    plugin = SelfNamingPlugin.install_in(root=tmp_path / "First Last" / "plugin")
 
     assert (
         plugin.path_started_by(
-            hook.command.command_line, root_variable=ClaudeCodeVariable.PLUGIN_ROOT
+            command=hook.command.command_line,
+            root_variable=ClaudeCodeVariable.PLUGIN_ROOT,
         )
         == plugin.root / script
     )

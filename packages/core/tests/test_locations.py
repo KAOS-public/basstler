@@ -133,12 +133,13 @@ def test_a_script_named_in_a_message_runs_from_a_plugin_folder_with_a_space(tmp_
     """
     A script started as a message names it is found in a folder with a space.
     """
-    plugin = SelfNamingPlugin.install_in(tmp_path / "First Last" / "plugin")
+    plugin = SelfNamingPlugin.install_in(root=tmp_path / "First Last" / "plugin")
     script = PluginLocation.SESSION_START_SCRIPT
 
     assert (
         plugin.path_started_by(
-            script.path_under_exported_root, root_variable=BasstlerVariable.PLUGIN_ROOT
+            command=script.path_under_exported_root,
+            root_variable=BasstlerVariable.PLUGIN_ROOT,
         )
         == plugin.root / script
     )

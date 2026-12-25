@@ -29,7 +29,7 @@ class SelfNamingPlugin:
     """
 
     @classmethod
-    def install_in(cls, root: Path) -> SelfNamingPlugin:
+    def install_in(cls, *, root: Path) -> SelfNamingPlugin:
         """
         :param root: The directory to create the plugin in.
         :return: The plugin created there.
@@ -41,7 +41,7 @@ class SelfNamingPlugin:
         return cls(root=root)
 
     def path_started_by(
-        self, command: str, *, root_variable: BasstlerVariable | ClaudeCodeVariable
+        self, *, command: str, root_variable: BasstlerVariable | ClaudeCodeVariable
     ) -> Path:
         """
         :param command: A command starting one of the plugin's scripts.
