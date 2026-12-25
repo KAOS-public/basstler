@@ -84,7 +84,7 @@ notes_repository_line_credential_in_pointer() {
 # unsaved_edits_line_copied: a copy of the old CLAUDE.local.md was kept.
 unsaved_edits_line_copied() {
   local copy="$1"
-  printf "the CLAUDE.local.md this session start replaced may hold unsaved edits; a copy is kept at '%s' - put back what was not saved yet, then save it" "${copy}"
+  printf "the CLAUDE.local.md this session start replaced may hold unsaved edits; a copy is kept at '%s' - put back what was not saved yet, its PR progress only on the branch the copy names, then save it" "${copy}"
 }
 
 # unsaved_edits_line_not_copied: it could not be copied, so it was not replaced.
