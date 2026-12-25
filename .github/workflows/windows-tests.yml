@@ -11,9 +11,6 @@ jobs:
   probe:
     runs-on: windows-latest
     timeout-minutes: 20
-    env:
-      TEMP: ${{ runner.temp }}
-      TMP: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,14 +29,14 @@ jobs:
       - name: The tests as they are
         shell: bash
         continue-on-error: true
-        run: .venv/Scripts/python -m pytest -q --tb=short -p no:cacheprovider packages/basstler/tests/hooks/test_printed_install_command.py
+        run: .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe -p no:cacheprovider packages/basstler/tests/hooks/test_printed_install_command.py
       - name: With git asked from inside the project
         shell: bash
         continue-on-error: true
         run: |
           python scripts/probe.py
           git diff --stat
-          .venv/Scripts/python -m pytest -q --tb=short packages/basstler/tests/hooks/test_printed_install_command.py
+          .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe packages/basstler/tests/hooks/test_printed_install_command.py
       - name: With another name that needs quoting
         shell: bash
         continue-on-error: true
@@ -47,4 +44,4 @@ jobs:
           git checkout -q plugin
           sed -i "s/a user's files/a user \& (files)/" packages/basstler/tests/hooks/test_printed_install_command.py
           git diff --stat
-          .venv/Scripts/python -m pytest -q --tb=short packages/basstler/tests/hooks/test_printed_install_command.py
+          .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe packages/basstler/tests/hooks/test_printed_install_command.py
