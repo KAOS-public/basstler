@@ -21,7 +21,29 @@ notes_line_not_reached() {
   printf 'not loaded - this session cannot reach the notes repository yet'
 }
 
-# %% the notes repository line, printed only when origin's notes branch holds a pointer
+# notes_line_no_answer: a remote sent nothing for that many seconds, and CLAUDE.local.md
+# holds no notes.
+notes_line_no_answer() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; this session starts without them' "${seconds}"
+}
+
+# notes_line_no_answer_earlier_notes: the same, where CLAUDE.local.md holds the notes an
+# earlier session start read.
+notes_line_no_answer_earlier_notes() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; CLAUDE.local.md holds the notes of an earlier session start, which may have changed since' "${seconds}"
+}
+
+# %% the notes repository line, printed only when origin's notes branch holds a pointer or
+# origin did not answer
+
+# notes_repository_line_not_checked: origin sent nothing for that many seconds, so the
+# notes come from elsewhere or not at all.
+notes_repository_line_not_checked() {
+  local seconds="$1"
+  printf "not checked - no answer from origin within %s s; it may hold newer notes, or a pointer to another notes repository" "${seconds}"
+}
 
 # notes_repository_line_followed: the notes are read from the repository the pointer
 # on origin's notes branch names.
@@ -33,13 +55,14 @@ notes_repository_line_followed() {
 # notes_repository_line_names_origin: the pointer names origin itself, a cycle.
 notes_repository_line_names_origin() {
   local repository="$1"
-  printf "origin's pointer names origin itself ('%s') - refused, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
+  printf "origin's pointer names origin itself ('%s') - not followed, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
 }
 
-# notes_repository_line_unreadable: the pointer names no repository.
+# notes_repository_line_unreadable: the pointer names no repository, or one of origin's
+# name at another address, so where the notes are kept is not known.
 notes_repository_line_unreadable() {
   local pointer_path="$1"
-  printf "origin's pointer (%s) names no repository - refused, so the notes stay on origin; fix or remove it" "${pointer_path}"
+  printf "origin's pointer (%s) names no repository, or one of origin's name at another address - refused: the notes are read from origin, and nothing is saved until it is corrected or removed" "${pointer_path}"
 }
 
 # notes_repository_line_second_pointer: the notes repository points on again, which is
@@ -159,6 +182,13 @@ recommended_models_line_unset() {
 
 # %% the git identity line
 
+# git_identity_line_not_checked: the module that tells whose identity applies did not
+# run, so none was written.
+git_identity_line_not_checked() {
+  local module="$1"
+  printf 'not checked - %s did not run, so none was written' "${module}"
+}
+
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
 # so there is nothing to write into this clone.
 git_identity_line_not_recorded() {
@@ -203,23 +233,6 @@ setup_line_not_checked() {
 }
 
 # %% the cited names line
-
-# cited_names_line_no_notes: there are no personal notes to read.
-cited_names_line_no_notes() {
-  printf 'not applicable (no personal notes)'
-}
-
-# cited_names_line_current: every module and skill the notes name is shipped.
-cited_names_line_current() {
-  printf 'every module and skill the notes name is shipped'
-}
-
-# cited_names_line_stale: the heading above the indented rows naming each
-# module or skill the notes cite that this release no longer ships.
-cited_names_line_stale() {
-  local stale_count="$1"
-  printf '%s name(s) in the notes are no longer shipped - correct them between the notes markers in CLAUDE.local.md, then run save-personal-notes.sh:' "${stale_count}"
-}
 
 # cited_names_line_not_checked: the module that reads the notes did not run.
 cited_names_line_not_checked() {
@@ -299,68 +312,20 @@ dependencies_line_release_not_named() {
     "${plugin_root}"
 }
 
-# %% the release line
-
-# release_line_checkout: the plugin and the package are both the source of the
-# checkout the plugin sits in.
-release_line_checkout() {
-  local checkout="$1"
-  printf 'plugin and package both run from the checkout %s' "${checkout}"
-}
-
-# release_line_matching: the package is the plugin's own release.
-release_line_matching() {
-  local release="$1"
-  printf 'plugin and package both at %s' "${release}"
-}
-
-# release_line_mismatched: the package is another release than the plugin's,
-# so a hook may pass it what it does not accept.
-release_line_mismatched() {
-  local plugin_release="$1"
-  local package_version="$2"
-  local package_source="$3"
-  printf "the plugin is %s but the package is %s - its hooks may pass what this package does not accept; start a new session, or install '%s'" \
-    "${plugin_release}" "${package_version}" "${package_source}"
-}
-
-# release_line_not_named: the plugin names no release, so nothing pins the
-# package to it.
-release_line_not_named() {
-  local package_version="$1"
-  printf 'the plugin names no release, so nothing pins package %s to it - reinstall the plugin from the marketplace' \
-    "${package_version}"
-}
-
-# release_line_package_not_read: the installed package's version could not be
-# read, as when it is not installed.
-release_line_package_not_read() {
-  printf "could not read the installed package's version - see the dependencies line"
-}
-
-# %% the environments line
-
-# environments_line_none_removed: every other package environment still has
-# its project.
-environments_line_none_removed() {
-  printf 'none removed'
-}
-
-# environments_line_removed: the package environments of projects that are gone
-# were removed.
-environments_line_removed() {
-  local removed="$1"
-  printf 'removed %s - their projects are gone' "${removed}"
-}
-
 # %% the session-start steps line
 
-# session_start_steps_line_not_run: the runner of the session-start steps failed, so
-# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+# session_start_steps_line_not_run: a run of the session-start steps failed, so the rows
+# it would have printed are missing. $1 is its error's last line, $2 the command.
 session_start_steps_line_not_run() {
   local error="$1"
   local command="$2"
   printf 'not run (%s) - run: %s' "${error}" "${command}"
+}
+
+# session_start_step_line_not_checked: the runner of the session-start steps printed no
+# row for a step whose row is never left out.
+session_start_step_line_not_checked() {
+  printf 'not checked - no session-start step reported it'
 }
 
 # %% the rows of the session-start steps

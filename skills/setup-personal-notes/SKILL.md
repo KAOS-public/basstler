@@ -48,17 +48,17 @@ what each check means.
 On the first run of a session, `package_dependencies` can be `in-progress` and
 `claude_local_md` `needs-setup` only because the session start is still
 installing the package. Tell the user so, wait as the `in-progress` paragraph
-below says, and run the check once more before reading either row as a fault.
+below says, and run the check once more before calling either a fault.
 
 **If it exited 0:** no row is `needs-setup`, `in-progress`, `unverified` or
 `mismatched`.
 List what was found (the remote, branch and path in play, that dependencies
 and `CLAUDE.local.md` are in place, and the `basstler_version` row), then check
 the labels as step 5 describes. Offer the local site if the `plan_site` row
-recommends it (step 8). If the row is `ok`, tell the user everything is set up
-and stop. Otherwise the plan site is not publishing: say
-so, run step 8, and never call the clone fully set up. Do not ask anything
-else. Do not re-verify by hand what the script just verified.
+recommends it (step 8). If the row is `ok`, tell the user everything is set up,
+and which run has not ended when the row names one, and stop. Otherwise the plan
+site is not publishing: say so, run step 8, and never call the clone fully set up.
+Ask nothing else, and do not re-verify by hand what the script verified.
 
 **A `mismatched` row** means the plugin's hooks and the package they call are
 not one release, so a hook can pass an option the package does not accept. Tell
@@ -82,9 +82,9 @@ address, and the failing step's error line, then carry on with step 8. When
 those tools cannot read them either, report the row as *not verified*, never as
 set up.
 
-**Otherwise:** work through the `needs-setup` rows in the order printed —
-they're ordered so an earlier fix can be a prerequisite of a later one — using
-the steps below. Skip the step for any check already `ok`.
+**Otherwise:** work through the `needs-setup` rows in the order printed, as a
+later fix can need an earlier one, using the steps below. Skip any check already
+`ok`.
 
 ## 2. `tooling_files` / `session_start_hook` — the plugin is incomplete
 
@@ -94,17 +94,17 @@ session) and re-run. Stop; every later step depends on those files.
 
 ## 3. `claude_local_md_ignored` — CLAUDE.local.md could be committed
 
-The project's `.gitignore` does not ignore `CLAUDE.local.md`, so the notes
-could end up in a commit. Offer to add `CLAUDE.local.md` and
+The project's `.gitignore` does not ignore `CLAUDE.local.md`, so a commit could
+hold the notes. Offer to add `CLAUDE.local.md` and
 `.claude/settings.local.json` to it; ask before changing the tracked file.
 
 ## 4. Ask what only the user can answer
 
 Steps 4 and 5 cover the `notes_branch`, `notes_file`, `git_identity`,
 `package_dependencies` and `claude_local_md` rows, and the pull request
-labels `check-setup.sh` cannot see. Everything mechanical about them is one
-command that needs no session. This step only collects its arguments; ask
-each question only when its row is `needs-setup`.
+labels `check-setup.sh` cannot see. This step only collects the arguments of
+step 5's one command: ask each question only when its row is `needs-setup`. If
+the package's install failed, still ask where the notes live: step 5 needs it.
 
 - **Where the notes live** (`notes_branch`). Is the notes remote the user's
   own fork, or a shared upstream they can't push to? A git remote URL doesn't
@@ -120,9 +120,9 @@ each question only when its row is `needs-setup`.
   as their own.
 - **Starter notes** (`notes_file`). Offer to seed the new notes from
   [`starter-notes.md`](./starter-notes.md): conventions every session in the
-  repository follows, which they own and can edit. Default to yes. An empty
-  file is fine too. The pull-request rules are not among them: they hold only
-  while a skill that links [`pull-request-rules.md`](../pull-request-rules.md) runs.
+  repository follows, theirs to edit. Default to yes; an empty file is fine.
+  The pull-request rules are not among them: they hold only while a skill that
+  links [`pull-request-rules.md`](../pull-request-rules.md) runs.
 - **Their git identity** (`git_identity`). Ask for the name and email their
   commits should carry. Never take them from this clone's git config, which
   in a fresh session is the agent's own identity.
@@ -140,8 +140,7 @@ CLAUDE_PERSONAL_NOTES_BRANCH=<branch, only if not claude/personal-notes>
 CLAUDE_PERSONAL_NOTES_PATH=<path, only if not .claude/personal/notes.md>
 ```
 
-Point them at their environment's docs for where that list lives (for
-Claude Code on the web:
+Point them at their environment's docs for that list (Claude Code on the web:
 <https://code.claude.com/docs/en/claude-code-on-the-web>), and at
 [`personal-notes.env.example`](../../hooks/personal-notes.env.example) and
 [`configure-personal-notes.sh`](../../hooks/configure-personal-notes.sh).
@@ -161,9 +160,8 @@ ask only if they want something else.
 `basstler.sh` installs the package before running the module when the
 `package_dependencies` row is `needs-setup`, and waits for an install a session
 start is still running. When the package still cannot run, it exits 1 with one
-line on standard error that says why and what to run, and prints no
-`check-setup.sh` report. That exit is not the setup's own status 1. Report the
-line, do once what it says, then run step 5 again.
+line on standard error that says why and what to run, and no `check-setup.sh`
+report, unlike the setup's own status 1. Report the line, do once what it says, then run step 5 again.
 
 Before writing anything it refuses (exit 3) a remote someone else owns unless
 it holds a notes branch the user may push to, which they join. It records the
@@ -173,10 +171,10 @@ installs the package with what it requires and writes `CLAUDE.local.md`. Then it
 reports the labels this tooling uses that the repository lacks, and ends with
 `check-setup.sh`'s report, whose status it exits with: 0 when nothing is left,
 1 when something is or could not be verified.
-Exit 4 means a hook script failed; its own output above says why. Exit 5
-means `check-setup.sh` itself failed, or printed a report missing a check or
-holding a row the package cannot read; the error names its status, the rows
-and its standard error.
+On exit 4 a hook script failed, on 6 the notes could not be read and nothing was
+written; the output above says why. On 5 `check-setup.sh` failed, or its report
+misses a check or holds a row the package cannot read; the error names its
+status, the rows and its standard error.
 
 The owner check and the label check need a GitHub token (`GH_TOKEN` or
 `GITHUB_TOKEN`) and a notes remote on GitHub; without them the command says
@@ -231,7 +229,7 @@ with no history in common with the project's branches. The branch holds only a
 README and two short workflow files that call basstler's reusable workflows by
 reference, so it works on a fork of any repository. Run again, it updates that
 workflow to the basstler branch or tag this session's package was installed at,
-which every session start also does once the branch exists.
+which every session start also does once the branch exists, unless the Action is newer.
 Then tell
 the user the one step left to them, which `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.steps` also
 prints: a fork starts with Actions off, so they enable them once at
@@ -241,7 +239,8 @@ mirrored review to read and says so.
 ## 8. `plan_site` — publish this repository's plans on the user's plan site
 
 Unless the row is `ok`, which it is only once this clone's own repository stores
-`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded. Where the
+`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded; while that
+run has not ended, the last one that ended, with the token as it is stored. Where the
 credential may not read secrets, the row says so and judges by the runs alone.
 Pass on what the row says: whether the repository stores the token, how many of its
 dispatch runs failed, and the command it gives to store the token.
@@ -281,8 +280,7 @@ read every pull request's state live in the browser, so no workflow starts the
 build when a pull request changes state. Where an earlier release put such a
 merge workflow on the default branch, its removal goes on
 `basstler/plan-site-merge`, with a pull request opened for it and a step to
-merge that pull request, so it passes the repository's checks like any other
-change; when GitHub refuses to open it, the step says why and gives the line
+merge it, so it passes the repository's checks; when GitHub refuses to open it, the step says why and gives the line
 that opens it. Closing it unmerged, its title unchanged, means no: the
 removal is not proposed again.
 A fork's default branch is left as its upstream's.
@@ -306,7 +304,7 @@ session's machine, so the command printed there needs only `gh` and bash on the
 user's own computer; the browser steps beside it need neither. Pass the command on
 in its bash block, so it is copied whole. Never ask for the token in the chat, and
 never run the command for the user: it reads the token only from a terminal. To add a repository later, the user clicks Regenerate token on the
-existing token and runs the store command again; no new token is needed. A step
+existing token and runs the store command again. A step
 that follows a run shows that run's address, so the log says why it failed. Pass
 the lines and the browser steps on exactly as printed, never shortened to one of
 the two; once the user has done them, run the command again: it counts a step
@@ -340,15 +338,14 @@ Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) 
 "${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh" $ARGUMENTS || true
 ```
 
-Report what the second run says, not what you expect it to say. If a row is
+Report what the second run says, not what you expect. If a row is
 still `needs-setup` or `unverified`, say which and why. Call the clone set up only when the run exits 0 and `plan_site` is `ok`;
 with `plan_site` `unverified`, say the plan site is *not verified*.
 
 Then tell them what they can now do, briefly: ask for notes edits in any
 session, track a PR's progress, and — if the dependencies installed —
 `/plan-create`, pointing at
-[`example-walkthrough.md`](../plan-create/example-walkthrough.md) for the
-worked example.
+[`example-walkthrough.md`](../plan-create/example-walkthrough.md).
 
 ## What this skill must never do
 
