@@ -285,6 +285,30 @@ class CodeUnit:
         )
 
     @cached_property
+    def kept_expressions(self) -> frozenset[ast.expr]:
+        """
+        The expressions whose value is bound to a name or returned as it is, not used up
+        by the step they stand in.
+        """
+        steps = [self.node] if isinstance(self.node, ast.Lambda) else self.node.body
+        found: set[ast.expr] = set()
+        for step in steps:
+            for one in ast.walk(step):
+                if isinstance(one, (ast.Return, ast.Assign, ast.AnnAssign, ast.Lambda)):
+                    kept = one.body if isinstance(one, ast.Lambda) else one.value
+                    pending = [] if kept is None else [kept]
+                    while pending:
+                        expression = pending.pop()
+                        found.add(expression)
+                        if isinstance(expression, ast.IfExp):
+                            pending += [expression.body, expression.orelse]
+                        elif isinstance(expression, ast.BoolOp):
+                            pending += expression.values
+                        elif isinstance(expression, (ast.Tuple, ast.List)):
+                            pending += expression.elts
+        return frozenset(found)
+
+    @cached_property
     def suspension(self) -> Suspension | None:
         """
         What runs its body when a call only prepares it, ``None`` when a call runs it.

@@ -246,6 +246,7 @@ def replaced(function):
 def is_replaced():
     """
     raises: builtins.ZeroDivisionError or a subclass?
+    open: decorated is_replaced
     """
     return 1 / 0
 
@@ -254,7 +255,7 @@ def calls_what_replaced_it():
     """
     calls: calling.is_replaced?
     raises: builtins.ZeroDivisionError or a subclass?
-    open: decorated
+    open: decorated, decorated is_replaced
     """
     is_replaced()
 

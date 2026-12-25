@@ -320,6 +320,27 @@ class WorldSource(ValueSource):
 
 
 @dataclass(frozen=True, slots=True)
+class WorldOrigin(Origin):
+    """
+    An object the interpreter keeps for the whole program.
+    """
+
+    part: WorldPart
+    """
+    The part of the outside world it belongs to.
+    """
+
+    path: str
+    """
+    Its dotted path.
+    """
+
+    @property
+    def description(self) -> str:
+        return self.path
+
+
+@dataclass(frozen=True, slots=True)
 class UndecidedSource(ValueSource):
     """
     Something the source does not decide.

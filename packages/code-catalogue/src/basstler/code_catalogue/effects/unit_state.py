@@ -20,9 +20,10 @@ from basstler.code_catalogue.effects.knowledge import (
     HELD_DEPTH,
     AttributeTopic,
     CollectedPartsTopic,
+    KeptGeneratorTopic,
     CommitKnowledge,
 )
-from basstler.code_catalogue.effects.library import WORLD_CLASSES
+from basstler.code_catalogue.effects.library import GENERATOR, WORLD_CLASSES
 from basstler.code_catalogue.effects.observations import (
     ANY_NUMBER,
     EVERY_ASPECT,
@@ -59,6 +60,8 @@ from basstler.code_catalogue.effects.values import (
     Origin,
     Shape,
     Shapes,
+    SuspendedShape,
+    Suspension,
     UnitKey,
     UnknownShape,
     Value,
@@ -75,6 +78,20 @@ Stands for the attribute an object's elements are kept in.
 PROVED = Certainty.resting_on()
 """
 The certainty of what the source shows outright.
+"""
+
+GENERATOR_USES = frozenset(
+    (
+        ArgumentUse.ITERATE,
+        ArgumentUse.ITERATE_LATER,
+        ArgumentUse.COLLECT,
+        ArgumentUse.SPREAD,
+        ArgumentUse.ADVANCE,
+        ArgumentUse.KEEP,
+    )
+)
+"""
+What a unit does with an argument that may be a generator, where that matters.
 """
 
 STORING_USES = frozenset((ArgumentUse.KEEP, ArgumentUse.COLLECT_IN_ANOTHER))
@@ -283,6 +300,16 @@ class UnitState:
     calls, so that nothing else tells the steps it leaves open.
     """
 
+    is_run_later: bool = False
+    """
+    Whether what is read runs only once something iterates over what it gives.
+    """
+
+    run_later: set[ast.expr] = field(default_factory=set)
+    """
+    The expressions giving an iterator that runs code of its own.
+    """
+
     sites: dict[tuple[int, str], int] = field(default_factory=dict)
     """
     The number of each expression that creates objects.
@@ -311,6 +338,10 @@ class UnitState:
         :param guards: What stands around it that matters.
         :return: How it comes to happen.
         """
+        if self.is_run_later:
+            certainty = certainty.combined_with(
+                Certainty.resting_on((), (OpenReason.RUN_WHEN_ITERATED,))
+            )
         if self.path.is_conditional or self.through is not None:
             certainty = certainty.combined_with(
                 Certainty.resting_on((Assumption.BRANCHES_ARE_TAKEN,))
@@ -432,7 +463,9 @@ class UnitState:
         if isinstance(shape, ArgumentShape):
             deferred = DeferredUse(shape.name, use, names, passed, guards, keeper)
             self.deferred.setdefault(deferred, node)
-        elif self.may_be_of_the_world(shape):
+        elif self.may_be_of_the_world(shape) or (
+            use in GENERATOR_USES and self.may_be_generator(shape)
+        ):
             for name in self.arguments_in(value):
                 deferred = DeferredUse(
                     name, use, names, passed, guards, keeper, is_annotated=True
@@ -470,6 +503,40 @@ class UnitState:
         """
         return self.guards if self.followed is None else self.followed.guards
 
+    @contextmanager
+    def run_when_iterated(self, node: ast.AST) -> Iterator[None]:
+        """
+        Read an expression that gives an iterator, whose code runs as items are asked
+        for, and remember whether that does anything.
+
+        :param node: The expression.
+        """
+        around, before = self.is_run_later, self.observed.size
+        self.is_run_later = around or node in self.unit.kept_expressions
+        yield
+        self.is_run_later = around
+        if self.observed.size > before:
+            self.run_later.add(node)
+
+    def as_generator(self, value: Value, node: ast.AST) -> Value:
+        """
+        :param value: The iterator an expression gives.
+        :param node: The expression.
+        :return: The same, told apart where it runs code of its own.
+        """
+        if node not in self.run_later:
+            return value
+        return replace(
+            value,
+            shapes=frozenset(
+                replace(shape, class_place=GENERATOR)
+                if isinstance(shape, InstanceShape)
+                and shape.class_place.qualified_name == "builtins.iterator"
+                else shape
+                for shape in value.shapes
+            ),
+        )
+
     def keep_in_collection(self, value: Value, node: ast.AST) -> None:
         """
         Tell every unit which parts of the outside world a collection holds.
@@ -497,9 +564,53 @@ class UnitState:
         """
         for shape in value.ordered_shapes:
             self.defer(shape, value, ArgumentUse.KEEP, node, (name,), keeper=keeper)
-        parts = self.parts_of_the_world(value)
+        parts = self.parts_not_annotated(value)
         if parts.shapes:
             self.knowledge.add(AttributeTopic(name, keeper), parts)
+        generators = self.generators_in(value)
+        if generators.shapes:
+            self.knowledge.add(KeptGeneratorTopic(name), generators)
+
+    def parts_not_annotated(self, value: Value) -> Value:
+        """
+        :param value: A value.
+        :return: It as far as an annotation of it does not tell what using it does.
+        """
+        return replace(
+            value,
+            shapes=self.parts_of_the_world(value).shapes
+            | self.generators_in(value).shapes,
+        )
+
+    @staticmethod
+    def generators_in(value: Value) -> Value:
+        """
+        :param value: A value.
+        :return: It as far as it is known to run code once iterated over.
+        """
+        return replace(
+            value,
+            shapes=frozenset(
+                shape
+                for shape in value.shapes
+                if (
+                    isinstance(shape, SuspendedShape)
+                    and shape.suspension is Suspension.ITERATION
+                )
+                or (isinstance(shape, InstanceShape) and shape.class_place == GENERATOR)
+            ),
+        )
+
+    def may_be_generator(self, shape: Shape) -> bool:
+        """
+        :param shape: What an object is annotated as.
+        :return: Whether a generator may be passed for it.
+        """
+        return (
+            isinstance(shape, InstanceShape)
+            and shape.class_place != GENERATOR
+            and self.knowledge.classes.is_subclass(GENERATOR, shape.class_place) is True
+        )
 
     @staticmethod
     def parts_of_the_world(value: Value) -> Value:
@@ -785,7 +896,8 @@ class UnitState:
     def exact_class(value: Value) -> DefinitionPlace | None:
         """
         :param value: An object.
-        :return: Its class when this unit creates it, as :attr:`PassedValue.exact_class`.
+        :return: Its class when this unit creates it, or the class it is, as
+            :attr:`PassedValue.exact_class`.
         """
         is_created = value.references and all(
             isinstance(reference.origin, CreatedOrigin) and not reference.is_within
@@ -793,7 +905,8 @@ class UnitState:
         )
         places = {
             shape.class_place
-            if is_created and isinstance(shape, InstanceShape) and shape.is_exact
+            if isinstance(shape, ClassShape if not is_created else InstanceShape)
+            and shape.is_exact
             else None
             for shape in value.shapes
         }

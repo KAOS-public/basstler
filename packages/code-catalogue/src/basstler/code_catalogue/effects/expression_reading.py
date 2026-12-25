@@ -512,8 +512,11 @@ class ExpressionReading(CallReading, ABC):
         """
         :param node: An expression giving items as they are asked for.
         """
-        items = self.comprehend(node, node.elt)
-        return self.collection("iterator", node, items, (items[0].shapes,))
+        with self.run_when_iterated(node):
+            items = self.comprehend(node, node.elt)
+        return self.as_generator(
+            self.collection("iterator", node, items, (items[0].shapes,)), node
+        )
 
     # %%% names and attributes
 

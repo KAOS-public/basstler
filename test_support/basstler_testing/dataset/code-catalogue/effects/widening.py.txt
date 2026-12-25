@@ -125,7 +125,7 @@ def passes_environment_through_what_says_nothing():
 def passes_environment_to_what_sets():
     """
     calls: os.environ.__setitem__, widening.sets_name
-    changes: an unknown object, environment
+    changes: environment, os.environ
     raises: builtins.ValueError or a subclass?
     """
     sets_name(os.environ)
@@ -150,6 +150,9 @@ def passes_names():
 def counts_lines(lines: Iterable[str]):
     """
     calls: builtins.sum
+    reads: files
+    changes: argument lines
+    raises: builtins.OSError or a subclass?, builtins.ValueError or a subclass?
     """
     return sum(1 for _line in lines)
 

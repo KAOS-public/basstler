@@ -138,6 +138,7 @@ class Answering:
         calls: builtins.list.append
         reads: aliasing.SEEN
         changes: aliasing.SEEN
+        open: decorated answer
         """
         SEEN.append(3)
 

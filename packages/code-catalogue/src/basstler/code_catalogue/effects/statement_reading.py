@@ -31,7 +31,11 @@ from basstler.code_catalogue.effects.expression_reading import (
     ExpressionReading,
     TriedBlock,
 )
-from basstler.code_catalogue.effects.knowledge import ReturnedValue, SummaryTopic
+from basstler.code_catalogue.effects.knowledge import (
+    ReturnedValue,
+    SummaryTopic,
+    VariableTopic,
+)
 from basstler.code_catalogue.effects.library import BASE_EXCEPTION, EXCEPTION_GROUP
 from basstler.code_catalogue.effects.observations import (
     ArgumentUse,
@@ -157,6 +161,8 @@ class StatementReading(ExpressionReading):
             return
         if self.unit.yields or isinstance(node, ast.AsyncFunctionDef):
             self.guards = (Guard(ends_suspended_unit=True),)
+        if self.unit.replacement is not None:
+            self.leave_open(self.unit.replacement, node, self.unit.node.name)
         self.bind_parameters()
         if isinstance(node, ast.Lambda):
             self.returned = self.evaluate(node.body)
@@ -1092,12 +1098,10 @@ class StatementReading(ExpressionReading):
         :param node: A function definition.
         """
         decorators = [self.decorator_value(one) for one in node.decorator_list]
-        for default in (*node.args.defaults, *node.args.kw_defaults):
-            if default is not None:
-                self.evaluate(default)
+        value = self.defined(node, node.name)
+        self.follow_defaults(node, value)
         if ScopeReader.is_overload(node):
             return
-        value = self.defined(node, node.name)
         units = [
             self.knowledge.units[shape.unit]
             for shape in value.shapes
@@ -1115,6 +1119,29 @@ class StatementReading(ExpressionReading):
             self.path.variables[node.name] = value
             return
         self.bind_name(node.name, value, node)
+
+    def follow_defaults(self, node: FunctionNode, function: Value) -> None:
+        """
+        Follow the default values of a function, and tell it which are generators.
+
+        :param node: Its definition.
+        :param function: The function.
+        """
+        declared = node.args
+        positional = [*declared.posonlyargs, *declared.args]
+        with_default = positional[len(positional) - len(declared.defaults) :]
+        defaults = (*declared.defaults, *declared.kw_defaults)
+        for parameter, default in zip(
+            (*with_default, *declared.kwonlyargs), defaults, strict=True
+        ):
+            if default is None:
+                continue
+            generators = self.generators_in(self.evaluate(default))
+            for shape in function.shapes if generators.shapes else ():
+                if isinstance(shape, FunctionShape):
+                    self.knowledge.add(
+                        VariableTopic(shape.unit, parameter.arg), generators
+                    )
 
     def decorator_value(self, node: ast.expr) -> Value:
         """

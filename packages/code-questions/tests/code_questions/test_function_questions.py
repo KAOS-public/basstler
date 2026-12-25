@@ -7,6 +7,8 @@ from __future__ import annotations
 import ast
 from collections.abc import Iterator
 
+from pathlib import Path
+
 import pytest
 
 from basstler.code_catalogue.definitions import StaticTruth
@@ -72,9 +74,11 @@ def names(functions: tuple[JudgedFunction, ...]) -> set[str]:
 # %% one condition
 
 
-def test_conditions_hold_as_the_docstrings_state(facts: FactsOfCommit):
+def assert_docstrings_hold(facts: FactsOfCommit) -> None:
     """
-    Each docstring beside the code states conditions of every kind.
+    Check every condition the docstrings of a sample state.
+
+    :param facts: What the functions of the sample do.
     """
     stated = {
         (function.key.place.qualified_name, condition): truth
@@ -89,6 +93,25 @@ def test_conditions_hold_as_the_docstrings_state(facts: FactsOfCommit):
         for name, text in stated
     }
     assert found == stated
+
+
+def test_conditions_hold_as_the_docstrings_state(facts: FactsOfCommit):
+    """
+    Each docstring beside the code states conditions of every kind.
+    """
+    assert_docstrings_hold(facts)
+
+
+def test_code_running_later_is_told_where_it_runs(tmp_path: Path):
+    """
+    Generators, maps, decorated functions, names of the interpreter and classes known
+    where an object is created.
+    """
+    assert_docstrings_hold(
+        FactsOfCommit.from_reader(
+            SampleCommits.reader_of(tmp_path, CodeCatalogueSample.LATER)
+        )
+    )
 
 
 def test_the_sample_states_every_condition(facts: FactsOfCommit):

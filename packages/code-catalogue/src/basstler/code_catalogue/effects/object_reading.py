@@ -28,6 +28,7 @@ from basstler.code_catalogue.effects.code_units import (
 from basstler.code_catalogue.effects.knowledge import (
     CREATED_OBJECT,
     AttributeTopic,
+    KeptGeneratorTopic,
     ModuleValueTopic,
     VariableTopic,
 )
@@ -36,6 +37,7 @@ from basstler.code_catalogue.effects.observations import (
     ArgumentUse,
     ObjectChange,
     SourceRead,
+    WorldChange,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TypeReading
 from basstler.code_catalogue.effects.unit_state import ELEMENT, UnitState
@@ -58,6 +60,8 @@ from basstler.code_catalogue.effects.values import (
     Shapes,
     UnknownShape,
     Value,
+    WorldOrigin,
+    WorldPart,
     WorldSource,
 )
 from basstler.code_catalogue.reader import DefinitionReader
@@ -216,7 +220,7 @@ class ObjectReading(UnitState, ABC):
         found = (
             self.outside_object(path)
             if described is None
-            else self.described_value(described)
+            else self.described_value(described, path)
         )
         assigned = self.knowledge.value(
             ModuleValueTopic(DefinitionPlace(path)), self.unit.key
@@ -227,15 +231,21 @@ class ObjectReading(UnitState, ABC):
             found.joined(replace(assigned, references=frozenset((UNDECIDED_OBJECT,))))
         )
 
-    def described_value(self, described: LibraryValue) -> Value:
+    def described_value(self, described: LibraryValue, path: str) -> Value:
         """
         :param described: A value the library description covers.
+        :param path: Its dotted path.
         :return: What it is.
         """
+        reference = (
+            UNDECIDED_OBJECT
+            if described.belongs_to is None
+            else ObjectReference(WorldOrigin(described.belongs_to, path))
+        )
         return self.settled(
             Value(
                 self.knowledge.library.type_shapes(described.returns),
-                frozenset((UNDECIDED_OBJECT,)),
+                frozenset((reference,)),
                 frozenset(map(WorldSource, described.reads_world)),
                 frozenset((Assumption.LIBRARY_IS_DESCRIBED,)),
             )
@@ -425,9 +435,12 @@ class ObjectReading(UnitState, ABC):
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, ArgumentShape):
             self.defer(shape, value, ArgumentUse.ATTRIBUTE, node, (name,))
+        kept = self.knowledge.value(KeptGeneratorTopic(name), self.unit.key)
         return self.field_value(
             DefinitionPlace(name),
-            Value.unknown(OpenReason.UNKNOWN_CLASS),
+            Value.unknown(OpenReason.UNKNOWN_CLASS).joined(
+                replace(kept, reasons=frozenset((OpenReason.UNKNOWN_CLASS,)))
+            ),
             value,
             name,
             node,
@@ -854,7 +867,7 @@ class ObjectReading(UnitState, ABC):
         described = library.values[path]
         if described.returns_receiver_copy:
             return value.joined(self.copy_by_library(path, value, node))
-        return self.described_value(described)
+        return self.described_value(described, path)
 
     def member_of_entry(
         self,
@@ -1026,13 +1039,14 @@ class ObjectReading(UnitState, ABC):
         :param assigned: What the source shows to be assigned.
         :return: The assigned classes whose code the annotation does not lead to.
         """
+        generators = UnitState.generators_in(Value(assigned)).shapes
         classes = self.knowledge.classes
         places = {
             shape.class_place for shape in written if isinstance(shape, InstanceShape)
         }
         if len(places) < len(written):
             return frozenset()
-        return frozenset(
+        return generators | frozenset(
             shape
             for shape in assigned
             if isinstance(shape, InstanceShape)
@@ -1208,6 +1222,10 @@ class ObjectReading(UnitState, ABC):
                 path = self.knowledge.library.canonical(f"{shape.path}.{name}")
                 place = DefinitionPlace(path)
                 self.knowledge.add(ModuleValueTopic(place), value)
+                described = self.knowledge.library.values.get(path)
+                if described is not None and described.belongs_to is not None:
+                    for part in {described.belongs_to, WorldPart.INTERPRETER}:
+                        self.note(WorldChange(part), node)
                 module = ObjectReference(ModuleValueOrigin(DefinitionPlace(shape.path)))
                 self.note_change(Value(references=frozenset((module,))), node, place)
                 continue

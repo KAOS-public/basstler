@@ -31,12 +31,14 @@ class Noted:
     @noting
     def __init__(self):
         """
+        open: decorated __init__
         """
 
     @property
     @noting
     def amount(self):
         """
+        open: decorated amount
         """
         return 1
 
@@ -44,17 +46,20 @@ class Noted:
     @noting
     def amount(self, value):
         """
+        open: decorated amount
         """
 
     @noting
     def __getattr__(self, name):
         """
+        open: decorated __getattr__
         """
         return 1
 
     @noting
     def __len__(self):
         """
+        open: decorated __len__
         """
         return 1
 
@@ -106,6 +111,7 @@ class Finished:
     @noting
     def __post_init__(self):
         """
+        open: decorated __post_init__
         """
 
 
@@ -122,6 +128,7 @@ class Base:
     @noting
     def __init_subclass__(cls):
         """
+        open: decorated __init_subclass__
         """
 
 
@@ -141,6 +148,7 @@ class Refusing:
     def refused(self):
         """
         raises: builtins.ValueError
+        open: decorated refused
         """
         raise ValueError
 

@@ -119,6 +119,11 @@ class LibraryValue(LibraryResult):
     Values of the library that are no functions, and properties of its classes.
     """
 
+    belongs_to: WorldPart | None = None
+    """
+    The part of the outside world the object is, ``None`` for one that is none.
+    """
+
 
 class OperatorRun(ValidatedJSONModel):
     """
@@ -323,6 +328,11 @@ class LibraryFunction(LibraryResult):
     The arguments that, written as ``True``, keep it from raising those exceptions.
     """
 
+    ends_program: bool = False
+    """
+    Whether the program ends there, so that nothing after it is reached.
+    """
+
     always_raises: str | None = None
     """
     The exception every call ends in.
@@ -366,6 +376,7 @@ class LibraryFunction(LibraryResult):
             or self.changes_world
             or self.raises
             or self.always_raises
+            or self.ends_program
             or self.calls
             or self.operators
             or self.iterates
@@ -419,6 +430,11 @@ The exception that ends an iteration.
 EXCEPTION_GROUP = f"{BUILTINS}.{BaseExceptionGroup.__name__}"
 """
 The class of every group of exceptions.
+"""
+
+GENERATOR = DefinitionPlace("builtins.generator")
+"""
+The class of an iterator that runs code of its own whenever an item is asked for.
 """
 
 WORLD_CLASSES = frozenset(("builtins.read_file", "builtins.text_file", "os.environ"))

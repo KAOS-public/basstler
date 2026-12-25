@@ -1,0 +1,396 @@
+"""
+Functions whose code runs later than, or in another place than, it is written, with
+docstrings as in ``asking.py``.
+"""
+
+import contextlib
+import io
+import os
+import sys
+from collections.abc import Iterable, Iterator, Mapping
+from enum import StrEnum
+from typing import Any
+
+# %% decorated functions
+
+
+def announcing(function):
+    """
+    no: changes(anything)
+    """
+
+    def announced():
+        """
+        yes: changes(streams)
+        """
+        print("in")
+        return function()
+
+    return announced
+
+
+@announcing
+def decorated_by_the_commit():
+    """
+    unknown: changes(streams)
+    """
+
+
+@contextlib.contextmanager
+def noisy():
+    """
+    yes: changes(streams)
+    """
+    print("in")
+    yield
+
+
+@noisy()
+def decorated_by_a_context_manager():
+    """
+    unknown: changes(streams)
+    """
+
+
+# %% generators kept and looped over elsewhere
+
+
+def numbers() -> Iterator[int]:
+    """
+    yes: changes(streams)
+    """
+    print("n")
+    yield 1
+
+
+class Plain:
+    """
+    Keeps a generator in a field no annotation tells of.
+    """
+
+    def __init__(self):
+        """
+        no: changes(streams)
+        """
+        self.waiting = numbers()
+
+
+class Declared:
+    """
+    Keeps what it is given in an annotated field.
+    """
+
+    def __init__(self, items: Iterable[int]):
+        """
+        no: changes(streams)
+        """
+        self.items: Iterable[int] = items
+
+    def drains(self):
+        """
+        yes: changes(streams)
+        """
+        list(self.items)
+
+
+class Undeclared:
+    """
+    Keeps what it is given in a field no annotation tells of.
+    """
+
+    def __init__(self, inner):
+        """
+        no: changes(streams)
+        """
+        self.inner = inner
+
+    def drains(self):
+        """
+        unknown: changes(streams)
+        """
+        for _ in self.inner:
+            pass
+
+
+def drains_declared():
+    """
+    yes: changes(streams)
+    """
+    Declared(numbers()).drains()
+
+
+def drains_undeclared():
+    """
+    unknown: changes(streams)
+    """
+    Undeclared(numbers()).drains()
+
+
+def drains_a_field(holder):
+    """
+    unknown: changes(streams)
+    """
+    for _ in holder.waiting:
+        pass
+
+
+def lets_a_field_be_drained():
+    """
+    unknown: changes(streams)
+    """
+    drains_a_field(Plain())
+
+
+def drains_its_default(items: Iterable[int] = numbers()):
+    """
+    yes: changes(streams)
+    """
+    for _ in items:
+        pass
+
+
+# %% expressions run once something loops over them
+
+
+def removes_nothing(paths: list[str]):
+    """
+    unknown: changes(files)
+    """
+    unused = (os.remove(path) for path in paths)
+
+
+def gives_back_a_map(paths: list[str]):
+    """
+    unknown: changes(files)
+    """
+    return map(os.remove, paths)
+
+
+def removes_at_once(paths: list[str]):
+    """
+    yes: changes(files)
+    """
+    return any(os.remove(path) for path in paths)
+
+
+class Mapped:
+    """
+    Keeps a map in a field.
+    """
+
+    def __init__(self, paths: list[str]):
+        """
+        unknown: changes(files)
+        """
+        self.work = map(os.remove, paths)
+
+    def runs(self):
+        """
+        unknown: changes(files)
+        """
+        for _ in self.work:
+            pass
+
+
+# %% names of the interpreter
+
+
+KEPT_MODULES = sys.modules
+
+
+def replaces_the_search_path():
+    """
+    yes: changes(interpreter)
+    """
+    sys.path = []
+
+
+def replaces_the_output():
+    """
+    yes: changes(interpreter)
+    """
+    sys.stdout = io.StringIO()
+
+
+def replaces_the_environment():
+    """
+    yes: changes(environment)
+    """
+    os.environ = {}
+
+
+def forgets_a_module():
+    """
+    yes: changes(interpreter)
+    """
+    KEPT_MODULES.pop("app", None)
+
+
+def adds_an_argument():
+    """
+    yes: changes(interpreter)
+    """
+    sys.argv.append("app")
+
+
+def ends_the_process():
+    """
+    no: changes(streams)
+    """
+    os._exit(0)
+    print("never")
+
+
+# %% the class of an object created there
+
+
+class Step:
+    """
+    One step.
+    """
+
+    def run(self):
+        """
+        no: changes(anything)
+        """
+
+
+class Removing(Step):
+    """
+    A step that calls the next one.
+    """
+
+    def run(self):
+        """
+        yes: changes(files)
+        """
+        os.remove("x")
+        super().run()
+
+
+class Saying(Step):
+    """
+    A step that calls the next one.
+    """
+
+    def run(self):
+        """
+        yes: changes(streams)
+        """
+        print("s")
+        super().run()
+
+
+class Both(Removing, Saying):
+    """
+    Has the second step follow the first.
+    """
+
+
+def runs_both():
+    """
+    yes: changes(files), changes(streams)
+    """
+    Both().run()
+
+
+def only_removes():
+    """
+    yes: changes(files)
+    no: changes(streams)
+    """
+    Removing().run()
+
+
+class Built:
+    """
+    Made by a method of its class.
+    """
+
+    @classmethod
+    def build(cls):
+        """
+        yes: changes(streams)
+        """
+        return cls()
+
+
+class Loud(Built):
+    """
+    Says when it is made.
+    """
+
+    def __init__(self):
+        """
+        yes: changes(streams)
+        """
+        print("l")
+
+
+def builds_loud():
+    """
+    yes: changes(streams)
+    """
+    Loud.build()
+
+
+def builds_quiet():
+    """
+    no: changes(streams)
+    """
+    Built.build()
+
+
+# %% keys of a mapping
+
+
+class Missing(Exception):
+    """
+    Raised by the table alone.
+    """
+
+
+class Color(StrEnum):
+    """
+    A key that is text.
+    """
+
+    RED = "red"
+
+
+class Table(Mapping[Color, int]):
+    """
+    A mapping no annotation with text as keys stands for.
+    """
+
+    def __getitem__(self, key: Color) -> int:
+        """
+        yes: raises(running_later.Missing)
+        """
+        raise Missing
+
+    def __iter__(self) -> Iterator[Color]:
+        """
+        no: changes(anything)
+        """
+        return iter(())
+
+    def __len__(self) -> int:
+        """
+        no: changes(anything)
+        """
+        return 0
+
+
+def reads_by_text(responses: Mapping[str, Any]) -> Any:
+    """
+    no: raises(running_later.Missing)
+    """
+    return responses["a"]
+
+
+def reads_by_color(table: Mapping[Color, int]) -> int:
+    """
+    yes: raises(running_later.Missing)
+    """
+    return table[Color.RED]

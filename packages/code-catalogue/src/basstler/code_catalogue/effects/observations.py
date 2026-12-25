@@ -386,7 +386,8 @@ class PassedValue:
 
     exact_class: DefinitionPlace | None = None
     """
-    The class of the commit it is surely created from, ``None`` when that is not known.
+    The class of the commit it is surely created from, or is itself; ``None`` when that
+    is not known.
     """
 
     @property
@@ -396,6 +397,28 @@ class PassedValue:
         """
         reasons = (OpenReason.UNKNOWN_OBJECT,) if len(self.held) > 1 else ()
         return self.certainty.combined_with(Certainty.resting_on((), reasons))
+
+
+@dataclass(frozen=True, slots=True)
+class MethodLookup:
+    """
+    How the class of the object a method runs on decides which method a step in it calls.
+    """
+
+    name: str
+    """
+    The name of the method looked for.
+    """
+
+    after: DefinitionPlace | None = None
+    """
+    The class whose bases ``super()`` looks in, ``None`` to look in every class.
+    """
+
+    is_of_new_object: bool = False
+    """
+    Whether the step creates another object of that class, on which the method runs.
+    """
 
 
 @dataclass(frozen=True, slots=True)
@@ -425,9 +448,10 @@ class CallEdge:
     when the caller makes it itself.
     """
 
-    is_looked_up: bool = False
+    lookup: MethodLookup | None = None
     """
-    Whether the object it is called on decides which method of that name runs.
+    How the class of the object it is called on decides whether it runs, ``None`` when
+    the source names the unit itself.
     """
 
 
@@ -715,6 +739,13 @@ class Observations:
     """
     What must hold for nothing else to happen.
     """
+
+    @property
+    def size(self) -> int:
+        """
+        How many calls of the commit's code, effects and open steps are found so far.
+        """
+        return len(self.calls) + len(self.effects) + len(self.gaps)
 
     @staticmethod
     def keep[Key](

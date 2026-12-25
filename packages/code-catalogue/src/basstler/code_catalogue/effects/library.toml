@@ -134,6 +134,11 @@ bases = ["collections.abc.Mapping"]
 held = "key"
 
 [[classes]]
+names = ["builtins.generator"]
+bases = ["builtins.iterator"]
+held = "element"
+
+[[classes]]
 names = ["builtins.iterator"]
 bases = ["collections.abc.Iterator"]
 held = "element"
@@ -228,20 +233,24 @@ bases = ["subprocess.SubprocessError"]
 [[values]]
 names = ["os.environ"]
 returns = "os.environ"
+belongs_to = "environment"
 
 [[values]]
 names = ["sys.stdout", "sys.stderr", "sys.stdin"]
 returns = "sys.streams"
+belongs_to = "streams"
 
 [[values]]
 names = ["sys.argv", "sys.path"]
 returns = "builtins.list"
 reads_world = ["interpreter"]
+belongs_to = "interpreter"
 
 [[values]]
 names = ["sys.modules"]
 returns = "builtins.dict"
 reads_world = ["interpreter"]
+belongs_to = "interpreter"
 
 [[values]]
 names = ["sys.platform", "sys.version", "sys.executable", "sys.prefix", "sys.byteorder", "os.name", "os.sep", "os.linesep", "os.pathsep", "os.curdir", "os.pardir", "os.devnull", "string.ascii_letters", "string.ascii_lowercase", "string.ascii_uppercase", "string.digits", "string.hexdigits", "string.punctuation", "string.whitespace", "string.printable"]
@@ -551,6 +560,7 @@ always_raises = "SystemExit"
 [[functions]]
 names = ["os._exit", "os.abort"]
 changes_world = ["interpreter"]
+ends_program = true
 
 # --- operations on builtin classes -----------------------------------------------------
 

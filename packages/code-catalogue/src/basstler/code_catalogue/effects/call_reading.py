@@ -25,6 +25,7 @@ from basstler.code_catalogue.effects.class_table import (
 )
 from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.library import (
+    GENERATOR,
     WORLD_CLASSES,
     BASE_EXCEPTION,
     OBJECT,
@@ -39,6 +40,7 @@ from basstler.code_catalogue.effects.observations import (
     Guard,
     Handler,
     Observations,
+    MethodLookup,
     PassedCount,
     PassedValue,
     SourceRead,
@@ -576,7 +578,7 @@ class CallReading(ObjectReading, ABC):
                 passed,
                 node,
                 certainty,
-                is_looked_up=receiver is not None and self.names_member(node, unit),
+                lookup=None if receiver is None else self.lookup_of(node, unit),
             )
         if self.path.is_reached:
             self.observed.keep(
@@ -599,20 +601,52 @@ class CallReading(ObjectReading, ABC):
             frozenset().union(*(value.sources for value in passed.values())),
         )
 
-    @staticmethod
-    def names_member(node: ast.AST, unit: CodeUnit) -> bool:
+    def lookup_of(self, node: ast.AST, unit: CodeUnit) -> MethodLookup | None:
         """
         :param node: A step running a method.
         :param unit: The method.
-        :return: Whether the step reads the method by its own name from an object, and
-            not from ``super()``.
+        :return: How the class of the object decides that it runs this one, ``None``
+            where the step does not say.
         """
+        name = unit.node.name
         read = node.func if isinstance(node, ast.Call) else node
+        if name in (INITIALIZER, "__new__") and self.is_own_class(read):
+            return MethodLookup(name, is_of_new_object=True)
+        if (
+            not isinstance(read, ast.Attribute)
+            or read.attr != name
+            or QualifiedNamePart.is_private(name)
+        ):
+            return None
+        if isinstance(read.value, (ast.Name, ast.Attribute)):
+            return MethodLookup(name)
+        if self.is_plain_super(read.value):
+            return MethodLookup(name, after=self.unit.class_place)
+        return None
+
+    def is_own_class(self, node: ast.AST) -> bool:
+        """
+        :param node: What a step calls.
+        :return: Whether it is the class the method being read was called on.
+        """
         return (
-            isinstance(read, ast.Attribute)
-            and read.attr == unit.node.name
-            and not QualifiedNamePart.is_private(read.attr)
-            and isinstance(read.value, (ast.Name, ast.Attribute))
+            isinstance(node, ast.Name)
+            and self.unit.is_class_method
+            and self.arguments_in(self.path.variables.get(node.id, NOTHING))
+            == {self.unit.receiver_name}
+        )
+
+    def is_plain_super(self, node: ast.expr) -> bool:
+        """
+        :param node: What a method is read from.
+        :return: Whether it is ``super()`` in a method.
+        """
+        return (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and not node.args
+            and self.outside_path(node.func) == "builtins.super"
+            and self.unit.class_place is not None
         )
 
     def bound(
@@ -732,7 +766,7 @@ class CallReading(ObjectReading, ABC):
         node: ast.AST,
         certainty: Certainty | None = None,
         gives_elements: bool = False,
-        is_looked_up: bool = False,
+        lookup: MethodLookup | None = None,
     ) -> Value:
         """
         Follow the running of a unit's code.
@@ -742,7 +776,7 @@ class CallReading(ObjectReading, ABC):
         :param node: The step running it.
         :param certainty: How certain it is that this unit runs.
         :param gives_elements: Whether what it yields is asked for, not what it returns.
-        :param is_looked_up: As :attr:`CallEdge.is_looked_up`.
+        :param lookup: As :attr:`CallEdge.lookup`.
         :return: What it gives.
         """
         certainty = certainty or Certainty.resting_on()
@@ -760,7 +794,7 @@ class CallReading(ObjectReading, ABC):
                 tuple((name, self.passed(value)) for name, value in passed.items()),
                 tuple((name, self.passed(value)) for name, value in variables.items()),
                 self.through,
-                is_looked_up,
+                lookup,
             ),
             node,
             certainty,
@@ -918,7 +952,7 @@ class CallReading(ObjectReading, ABC):
         if unit.key in self.knowledge.enclosing_units:
             names |= passed.keys()
         for name in names & passed.keys():
-            parts = self.parts_of_the_world(passed[name]).joined(
+            parts = self.parts_not_annotated(passed[name]).joined(
                 *map(self.passed_parts, self.arguments_in(passed[name]))
             )
             if parts.shapes:
@@ -929,7 +963,7 @@ class CallReading(ObjectReading, ABC):
         :param name: A parameter of this unit.
         :return: The parts of the outside world some caller passes for it.
         """
-        return self.parts_of_the_world(
+        return self.parts_not_annotated(
             self.knowledge.value(VariableTopic(self.unit.key, name), self.unit.key)
         )
 
@@ -942,7 +976,7 @@ class CallReading(ObjectReading, ABC):
         self.path.is_reached = True
         for deferred, node in list(self.deferred.items()):
             parts = self.passed_parts(deferred.argument)
-            if not (deferred.is_annotated and parts.shapes):
+            if not parts.shapes:
                 continue
             argument = Value(
                 parts.shapes,
@@ -969,7 +1003,11 @@ class CallReading(ObjectReading, ABC):
         :param node: The step passing it.
         :return: What of the argument is known to be such a part.
         """
-        known = self.parts_of_the_world(value)
+        known = (
+            self.parts_not_annotated(value)
+            if deferred.use is ArgumentUse.KEEP
+            else self.parts_of_the_world(value)
+        )
         if known != value:
             for name in self.arguments_in(value):
                 self.deferred.setdefault(replace(deferred, argument=name), node)
@@ -1711,6 +1749,38 @@ class CallReading(ObjectReading, ABC):
         :param certainty: How certain it is that this function is called.
         :return: What the call gives.
         """
+        if self.gives_generator(described, arguments):
+            with self.run_when_iterated(node):
+                given = self.follow_described(
+                    described, shape, arguments, node, certainty
+                )
+            return self.as_generator(given, node)
+        return self.follow_described(described, shape, arguments, node, certainty)
+
+    def gives_generator(
+        self, described: LibraryFunction, arguments: CallArguments
+    ) -> bool:
+        """
+        :param described: The description of a function of the library.
+        :param arguments: What it is passed.
+        :return: Whether it gives an iterator that runs what it was passed.
+        """
+        return described.returns == "builtins.iterator" and (
+            bool(described.calls)
+            or any(self.generators_in(value).shapes for value in arguments.values)
+        )
+
+    def follow_described(
+        self,
+        described: LibraryFunction,
+        shape: LibraryShape,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> Value:
+        """
+        As :meth:`call_described`, whenever what the function does is done.
+        """
         self.assume(Assumption.LIBRARY_IS_DESCRIBED)
         sure = certainty.combined_with(
             Certainty.resting_on((Assumption.LIBRARY_IS_DESCRIBED,))
@@ -1849,6 +1919,7 @@ class CallReading(ObjectReading, ABC):
                 node,
                 sure,
             )
+        if described.always_raises is not None or described.ends_program:
             self.path.is_reached = False
             return NOTHING
         return self.library_result(
@@ -2818,13 +2889,30 @@ class CallReading(ObjectReading, ABC):
             )
             if given is not None:
                 return given
+        if isinstance(shape, InstanceShape) and shape.class_place == GENERATOR:
+            self.leave_generator_open(value, node)
         if self.is_abstract_collection(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            self.defer(shape, value, use, node)
             for name in self.arguments_in(value):
                 self.deferred.setdefault(
                     DeferredUse(name, use, guards=self.guards_of_use), node
                 )
         return self.element(replace(value, shapes=frozenset((shape,))))
+
+    def leave_generator_open(self, value: Value, node: ast.AST) -> None:
+        """
+        Record that a generator expression or ``map`` of another unit runs here.
+
+        :param value: What is iterated over.
+        :param node: The step doing so.
+        """
+        is_from_here = value.references and all(
+            isinstance(reference.origin, CreatedOrigin)
+            for reference in value.references
+        )
+        if not is_from_here:
+            self.leave_open(OpenReason.RUN_WHEN_ITERATED, node)
 
     @staticmethod
     def is_abstract_collection(shape: Shape) -> bool:

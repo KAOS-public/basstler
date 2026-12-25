@@ -35,6 +35,7 @@ from basstler.code_catalogue.effects.values import (
     UnknownShape,
     Value,
     ValueSource,
+    WorldOrigin,
     WorldSource,
     UndecidedSource,
     FieldSource,
@@ -91,7 +92,9 @@ class ModuleValueTopic(Topic):
             references=frozenset(
                 reference
                 for reference in ReturnedValue.references(value.references)
-                if isinstance(reference.origin, (CreatedOrigin, ModuleValueOrigin))
+                if isinstance(
+                    reference.origin, (CreatedOrigin, ModuleValueOrigin, WorldOrigin)
+                )
             ),
             sources=SharedValue.sources(value.sources),
         )
@@ -155,6 +158,18 @@ class AttributeTopic(Topic):
 class CollectedPartsTopic(Topic):
     """
     Which parts of the outside world some collection of the commit holds.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class KeptGeneratorTopic(Topic):
+    """
+    Which generators the commit keeps in fields of one name.
+    """
+
+    name: str
+    """
+    The fields' name.
     """
 
 

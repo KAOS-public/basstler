@@ -22,6 +22,15 @@ The classes an annotation takes for each other without inheritance.
 """
 
 
+MAPPINGS = frozenset(
+    ("collections.abc.Mapping", "collections.abc.MutableMapping", "builtins.dict")
+)
+"""
+The collections whose first type argument, the key, may not be a subclass of the one an
+annotation names.
+"""
+
+
 @dataclass(frozen=True, eq=False)
 class SubclassChoice:
     """
@@ -60,12 +69,32 @@ class SubclassChoice:
         :return: Whether what the subclass holds fits the annotation.
         """
         given = self.arguments_given(entry, shape.class_place)
+        has_keys = shape.class_place.qualified_name in MAPPINGS
         return len(given) != len(shape.arguments) or all(
             not one
             or not other
-            or any(self.may_share(first, second) for first in one for second in other)
-            for one, other in zip(given, shape.arguments, strict=True)
+            or any(
+                self.is_key_of(first, second)
+                if has_keys and position == 0
+                else self.may_share(first, second)
+                for first in one
+                for second in other
+            )
+            for position, (one, other) in enumerate(
+                zip(given, shape.arguments, strict=True)
+            )
         )
+
+    def is_key_of(self, one: Shape, other: Shape) -> bool:
+        """
+        :param one: What the keys of a mapping are declared as.
+        :param other: What an annotation says the keys are.
+        :return: Whether a mapping declared so may be meant by the annotation, which a
+            type checker refuses where its keys are only some of the annotated ones.
+        """
+        if not isinstance(one, InstanceShape) or not isinstance(other, InstanceShape):
+            return True
+        return self.classes.is_subclass(other.class_place, one.class_place) is not False
 
     def arguments_given(
         self, entry: ClassEntry, base: DefinitionPlace

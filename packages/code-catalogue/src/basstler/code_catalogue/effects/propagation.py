@@ -15,7 +15,8 @@ from basstler.code_catalogue.effects.certainty import (
     Certainty,
     OpenReason,
 )
-from basstler.code_catalogue.effects.class_table import ClassEntry
+from basstler.code_catalogue.effects.class_table import ClassEntry, UndecidedBase
+from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.knowledge import CREATED_OBJECT
 from basstler.code_catalogue.effects.library import BASE_EXCEPTION, ITERATION_END
 from basstler.code_catalogue.effects.observations import (
@@ -25,6 +26,7 @@ from basstler.code_catalogue.effects.observations import (
     ExceptionRaised,
     Gap,
     Guard,
+    MethodLookup,
     ObjectChange,
     Observations,
     Occurrence,
@@ -573,7 +575,9 @@ class ObjectCalls:
             for edge, _guards in observed.calls:
                 if self.is_on_own_object(key, edge):
                     callers.setdefault(edge.callee, []).append(key)
-                    pending += [key] if edge.is_looked_up else []
+                    pending += [] if edge.lookup is None else [key]
+                elif edge.lookup is not None and edge.lookup.is_of_new_object:
+                    pending.append(key)
         found: set[UnitKey] = set()
         while pending:
             key = pending.pop()
@@ -582,21 +586,31 @@ class ObjectCalls:
                 pending += callers.get(key, ())
         return frozenset(found)
 
-    def definer(self, object_class: DefinitionPlace, name: str) -> ClassEntry | None:
+    def may_run(
+        self, object_class: DefinitionPlace, lookup: MethodLookup, callee: CodeUnit
+    ) -> bool:
         """
         :param object_class: A class of the commit.
-        :param name: The name of a method.
-        :return: The class whose function its objects run by that name, ``None`` when the
-            source does not decide it.
+        :param lookup: How one of its objects looks for a method.
+        :param callee: A method of that name.
+        :return: Whether it may find that one.
         """
-        for base in self.reading.classes.lookup_order(object_class):
-            if not isinstance(base, ClassEntry):
-                return None
-            if name in base.body_names:
-                is_function = name in base.functions
-                is_decided = is_function and name not in base.undecided_names
-                return base if is_decided else None
-        return None
+        order = self.reading.classes.lookup_order(object_class)
+        if lookup.after is not None:
+            places = [
+                base.place if isinstance(base, ClassEntry) else None for base in order
+            ]
+            if lookup.after not in places:
+                return True
+            order = order[places.index(lookup.after) + 1 :]
+        for base in order:
+            if isinstance(base, UndecidedBase):
+                return True
+            if isinstance(base, ClassEntry) and lookup.name in base.body_names:
+                is_function = lookup.name in base.functions
+                is_decided = is_function and lookup.name not in base.undecided_names
+                return not is_decided or base.place == callee.class_place
+        return lookup.after is None and not lookup.is_of_new_object
 
     def called(self, caller: FollowedUnit, edge: CallEdge) -> FollowedUnit | None:
         """
@@ -606,19 +620,20 @@ class ObjectCalls:
             another method instead.
         """
         passed = self.passed_object(edge)
-        is_on_own = self.is_on_own_object(caller.key, edge)
+        lookup = edge.lookup
+        is_of_own_class = self.is_on_own_object(caller.key, edge) or (
+            lookup is not None and lookup.is_of_new_object
+        )
         object_class = None if passed is None else passed.exact_class
-        if is_on_own:
+        if is_of_own_class:
             object_class = caller.object_class
-        if is_on_own and object_class is not None:
-            callee = self.reading.units[edge.callee]
-            definer = (
-                self.definer(object_class, callee.node.name)
-                if edge.is_looked_up
-                else None
-            )
-            if definer is not None and definer.place != callee.class_place:
-                return None
+        if (
+            is_of_own_class
+            and object_class is not None
+            and lookup is not None
+            and not self.may_run(object_class, lookup, self.reading.units[edge.callee])
+        ):
+            return None
         return FollowedUnit(
             edge.callee, object_class if edge.callee in self.deciding else None
         )
@@ -678,15 +693,7 @@ class CommitFacts:
                     continue
                 waiting.append(called)
                 callees[unit].append(called)
-                call = CalledFrom(
-                    unit.key,
-                    edge,
-                    occurrence,
-                    leaving,
-                    self.shared_facts,
-                    dict(edge.arguments),
-                    dict(edge.variables),
-                )
+                call = self.called_from(unit.key, edge, occurrence, leaving)
                 callers.setdefault(called, []).append((unit, call))
         self.facts = {key: every[FollowedUnit(key)] for key in self.reading.observed}
         order = {
@@ -718,8 +725,54 @@ class CommitFacts:
                     heapq.heappush(pending, order[caller])
                 changed[caller] |= dict.fromkeys(better)
         for key, observed in self.reading.observed_for_some_callers.items():
-            for fact, evidence in self.own_facts(observed, leaving).found.items():
-                self.facts[key].improved(fact, evidence)
+            self.add_for_some_callers(key, observed, leaving)
+
+    def called_from(
+        self,
+        caller: UnitKey,
+        edge: CallEdge,
+        occurrence: Occurrence,
+        leaving: GuardedExit,
+    ) -> CalledFrom:
+        """
+        :param caller: A unit.
+        :param edge: A call it makes.
+        :param occurrence: How it comes to make it.
+        :param leaving: What decides which exceptions get out.
+        :return: What turns the facts of the called unit into the caller's.
+        """
+        return CalledFrom(
+            caller,
+            edge,
+            occurrence,
+            leaving,
+            self.shared_facts,
+            dict(edge.arguments),
+            dict(edge.variables),
+        )
+
+    def add_for_some_callers(
+        self, key: UnitKey, observed: Observations, leaving: GuardedExit
+    ) -> None:
+        """
+        Add what a unit does only when some of its callers call it.
+
+        :param key: The unit.
+        :param observed: What it does then.
+        :param leaving: What decides which exceptions get out.
+        """
+        facts = self.facts[key]
+        for fact, evidence in self.own_facts(observed, leaving).found.items():
+            facts.improved(fact, evidence)
+        for (edge, guards), occurrence in observed.calls.items():
+            call = self.called_from(key, edge, occurrence, leaving)
+            called = self.facts[edge.callee]
+            for one, known in list(called.found.items()):
+                for fact, evidence in call.facts(one, known):
+                    facts.improved(fact, evidence)
+            Observations.keep(
+                self.reading.observed[key].calls, (edge, guards), occurrence
+            )
 
     @staticmethod
     def callees_first(

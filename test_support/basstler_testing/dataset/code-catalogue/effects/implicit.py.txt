@@ -99,6 +99,8 @@ def counts_while_giving():
 
 def goes_through(items: Iterable[int]):
     """
+    reads: implicit.COUNT
+    changes: implicit.COUNT
     """
     for _item in items:
         pass
@@ -157,7 +159,7 @@ class Stream:
 
 def replaces_a_stream():
     """
-    changes: field sys.stderr of sys
+    changes: field sys.stderr of sys, interpreter, streams
     """
     sys.stderr = Stream()
 

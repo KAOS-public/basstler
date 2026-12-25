@@ -156,6 +156,12 @@ class OpenReason(StrEnum):
     Python runs the method once nothing holds the object any more, which may be anywhere.
     """
 
+    RUN_WHEN_ITERATED = "run when iterated"
+    """
+    A generator expression or a ``map`` runs the step for each item asked for, which may
+    be anywhere, or never.
+    """
+
     THROWN_IN = "thrown in"
     """
     A ``with`` block around which the function runs may end in any exception, which is

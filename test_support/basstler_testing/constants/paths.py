@@ -1244,6 +1244,12 @@ class CodeCatalogueSample(PathEnumeration):
     class from the other's.
     """
 
+    LATER = DIRECTORY / "later"
+    """
+    Functions stating conditions as :attr:`QUESTIONS`, whose code runs later than, or in
+    another place than, it is written.
+    """
+
     QUESTIONS = DIRECTORY / "questions"
     """
     Functions whose docstrings state which conditions hold for them.

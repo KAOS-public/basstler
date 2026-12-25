@@ -31,6 +31,7 @@ from basstler.code_catalogue.effects.values import (
     Origin,
     UndecidedOrigin,
     ValueSource,
+    WorldOrigin,
     WorldPart,
     WorldSource,
 )
@@ -48,7 +49,7 @@ class AffectedThing:
 
     origin: Origin | None = None
     """
-    The object or variable, ``None`` for a part of the outside world.
+    The object or variable, ``None`` for a part of the world that is no object.
     """
 
     field: DefinitionPlace | None = None
@@ -79,9 +80,11 @@ class AffectedThing:
         """
         match effect:
             case ObjectChange():
+                origin = effect.changed.origin
                 return cls(
-                    effect.changed.origin,
+                    origin,
                     effect.field,
+                    origin.part if isinstance(origin, WorldOrigin) else None,
                     is_changed_object=True,
                     is_held_by_origin=effect.changed.is_within,
                 )
