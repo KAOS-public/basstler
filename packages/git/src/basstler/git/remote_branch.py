@@ -145,6 +145,18 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         tip = self.fetch()
         return self.repository.git.file_at(commit=tip, path=path) if tip else None
 
+    def read_file(self, *, path: str | Path) -> str | None:
+        """
+        :meth:`read_latest`, except that a remote or a file that cannot be read is an
+        error.
+
+        :raises GitCommandFailed: If the remote or the file cannot be read.
+        """
+        tip = self.read_tip()
+        if tip is None:
+            return None
+        return self.repository.git.read_file_at(commit=tip, path=path)
+
     def read_every_latest(self, *, directory: str | Path, file_name: str) -> list[str]:
         """
         :param directory: A directory from the branch's root.

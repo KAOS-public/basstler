@@ -374,9 +374,7 @@ class PlanSitePublication:
         )
         site_branch = self.site_branch()
         existing = (
-            self.read_file(branch=site_branch, path=SiteWorkflow.location)
-            if site_branch
-            else None
+            site_branch.read_file(path=SiteWorkflow.location) if site_branch else None
         )
         site_workflow = (
             replace(
@@ -562,22 +560,6 @@ class PlanSitePublication:
         )
         report.written.append(f"{workflow.location} on {branch.repository.description}")
 
-    @staticmethod
-    def read_file(*, branch: RemoteBranch, path: str | Path) -> str | None:
-        """
-        Read a file whose absence decides what publishing writes.
-
-        :param branch: The branch to read.
-        :param path: The file's path from the branch's root.
-        :return: Its text at the branch's current tip without the final newline,
-            ``None`` where the remote has no such branch or the branch no such file.
-        :raises GitCommandFailed: If the remote or the file cannot be read.
-        """
-        tip = branch.read_tip()
-        if tip is None:
-            return None
-        return branch.repository.git.read_file_at(commit=tip, path=path)
-
     def write_file(
         self, *, branch: RemoteBranch[GitHubRemote], path: str, text: str, message: str
     ) -> None:
@@ -617,9 +599,8 @@ class PlanSitePublication:
         :raises GitCommandFailed: If the registry's hub file cannot be read.
         """
         hub = PlanHub.from_yaml(
-            text=self.read_file(
-                branch=self.notes_branch_of(repository=registry),
-                path=SiteProjectLocation.PLAN_HUB,
+            text=self.notes_branch_of(repository=registry).read_file(
+                path=SiteProjectLocation.PLAN_HUB
             )
         )
         already_on_site = [
@@ -880,9 +861,7 @@ class PlanSitePublication:
         notes_repository = self.dispatch_workflow.notes_repository
         path = SiteProjectLocation.PLAN_HUB.as_posix()
         hub = PlanHub.from_yaml(
-            text=self.read_file(
-                branch=self.notes_branch_of(repository=registry), path=path
-            )
+            text=self.notes_branch_of(repository=registry).read_file(path=path)
         )
         if hub is None:
             hub = PlanHub(registry=registry.full_name)
