@@ -75,6 +75,12 @@ changes:
 - about: money.jsonl
   what: 'Longer: the prices of the readings and gradings.'
   reason: It is the ledger of all paid calls and grows with each.
+- about: judge.md
+  what: 'New: the report of the fresh judge, unedited.'
+  reason: The judge reads the finished experiment.
+- about: lists/how-made.md
+  what: 'New: from how much of the project each list was made.'
+  reason: The judge found that this was not saved. The lists themselves are unchanged.
 left_out:
 - solutions:
   - plain
