@@ -1,0 +1,100 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 14678,
+  "duration_api_ms": 14565,
+  "total_cost_usd": 0.1125523,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 22798,
+   "cache_read_input_tokens": 15423,
+   "output_tokens": 1981,
+   "output_tokens_details": {
+    "thinking_tokens": 1161
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22798,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1754,
+     "cache_read_input_tokens": 10447,
+     "cache_creation_input_tokens": 17327,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17327
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close \u2192 _compute_sims \u2192 _iter_sims)\",\"situation\":\"Running pylint with duplicate-code enabled, `min-similarity-lines=0` (or a negative value) and at least two modules. Only `Symilar.run` returns early for 0; the pylint checker's `close` has no such guard.\",\"before\":\"`zip()` over an empty list of iterators (`range(min_common_lines)`) yielded nothing, so `hash_lineset` returned empty dicts. No duplicates were reported and the run completed normally.\",\"after\":\"The `num_lines < min_common_lines` guard is false, and the loop runs `range(num_lines - min_common_lines + 1)`. It reaches `i == num_lines`, where `stripped[i]` raises IndexError, so the duplicate-code check crashes. An empty module fails on the first iteration.\"},{\"where\":\"pylint/checkers/symilar.py, Symilar._iter_sims (the new `cache` dict)\",\"situation\":\"duplicate-code on a large project, with many files or hundreds of thousands of lines.\",\"before\":\"Each pair's `hash_lineset` dicts were freed after the pair was compared, so only about two files' worth of index data was alive at once.\",\"after\":\"The dicts for every lineset are kept until all pairs have been compared. They hold, for nearly every stripped line, a hash key, an index list and a `SuccessiveLinesLimits` object. Peak memory now grows with the total size of the project, likely by hundreds of bytes per line on top of the linesets themselves.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close \u2192 _compute_sims \u2192 _iter_sims)",
+     "situation": "Running pylint with duplicate-code enabled, `min-similarity-lines=0` (or a negative value) and at least two modules. Only `Symilar.run` returns early for 0; the pylint checker's `close` has no such guard.",
+     "before": "`zip()` over an empty list of iterators (`range(min_common_lines)`) yielded nothing, so `hash_lineset` returned empty dicts. No duplicates were reported and the run completed normally.",
+     "after": "The `num_lines < min_common_lines` guard is false, and the loop runs `range(num_lines - min_common_lines + 1)`. It reaches `i == num_lines`, where `stripped[i]` raises IndexError, so the duplicate-code check crashes. An empty module fails on the first iteration."
+    },
+    {
+     "where": "pylint/checkers/symilar.py, Symilar._iter_sims (the new `cache` dict)",
+     "situation": "duplicate-code on a large project, with many files or hundreds of thousands of lines.",
+     "before": "Each pair's `hash_lineset` dicts were freed after the pair was compared, so only about two files' worth of index data was alive at once.",
+     "after": "The dicts for every lineset are kept until all pairs have been compared. They hold, for nearly every stripped line, a hash key, an index list and a `SuccessiveLinesLimits` object. Peak memory now grows with the total size of the project, likely by hundreds of bytes per line on top of the linesets themselves."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pylint/checkers/symilar.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "LinesChunk|hash_lineset|_find_common|_iter_sims|symilar",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close \u2192 _compute_sims \u2192 _iter_sims)",
+      "situation": "Running pylint with duplicate-code enabled, `min-similarity-lines=0` (or a negative value) and at least two modules. Only `Symilar.run` returns early for 0; the pylint checker's `close` has no such guard.",
+      "before": "`zip()` over an empty list of iterators (`range(min_common_lines)`) yielded nothing, so `hash_lineset` returned empty dicts. No duplicates were reported and the run completed normally.",
+      "after": "The `num_lines < min_common_lines` guard is false, and the loop runs `range(num_lines - min_common_lines + 1)`. It reaches `i == num_lines`, where `stripped[i]` raises IndexError, so the duplicate-code check crashes. An empty module fails on the first iteration."
+     },
+     {
+      "where": "pylint/checkers/symilar.py, Symilar._iter_sims (the new `cache` dict)",
+      "situation": "duplicate-code on a large project, with many files or hundreds of thousands of lines.",
+      "before": "Each pair's `hash_lineset` dicts were freed after the pair was compared, so only about two files' worth of index data was alive at once.",
+      "after": "The dicts for every lineset are kept until all pairs have been compared. They hold, for nearly every stripped line, a hash key, an index list and a `SuccessiveLinesLimits` object. Peak memory now grows with the total size of the project, likely by hundreds of bytes per line on top of the linesets themselves."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.3,
+ "case": "pylint-dd07305",
+ "arm": "plain"
+}

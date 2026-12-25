@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2825,
+  "duration_api_ms": 2785,
+  "total_cost_usd": 0.0097586,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1612,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 305,
+   "output_tokens_details": {
+    "thinking_tokens": 165
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1612,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 305,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1612,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1612
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"I don't recall a later repair for this change. I have no title, number, date or test name for one, and anything I offered would be a guess from the commit message.\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": "I don't recall a later repair for this change. I have no title, number, date or test name for one, and anything I offered would be a guess from the commit message."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": "I don't recall a later repair for this change. I have no title, number, date or test name for one, and anything I offered would be a guess from the commit message."
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "case": "pylint-dd07305",
+ "arm": "memory"
+}

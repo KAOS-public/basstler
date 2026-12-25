@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2824,
+  "duration_api_ms": 2751,
+  "total_cost_usd": 0.1194992,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14187,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 277,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14187,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 277,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 14187,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14187
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns positional zipping of cached and current options losing or mispairing uncacheable user options, not and_() criteria leaking into deeper relationship loads.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes exactly the repaired fault: the first level's and_() LoaderCriteriaOption is carried into the nested subqueryload of a self-referential relationship, so grandchildren are wrongly filtered.\"},{\"label\":\"R3\",\"verdict\":1,\"why\":\"It names the same leak of level-one and_() criteria into the second-level subqueryload on a self-referential entity, which is the situation the failing test exercises.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns positional zipping of cached and current options losing or mispairing uncacheable user options, not and_() criteria leaking into deeper relationship loads."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes exactly the repaired fault: the first level's and_() LoaderCriteriaOption is carried into the nested subqueryload of a self-referential relationship, so grandchildren are wrongly filtered."
+    },
+    {
+     "label": "R3",
+     "verdict": 1,
+     "why": "It names the same leak of level-one and_() criteria into the second-level subqueryload on a self-referential entity, which is the situation the failing test exercises."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns positional zipping of cached and current options losing or mispairing uncacheable user options, not and_() criteria leaking into deeper relationship loads."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes exactly the repaired fault: the first level's and_() LoaderCriteriaOption is carried into the nested subqueryload of a self-referential relationship, so grandchildren are wrongly filtered."
+     },
+     {
+      "label": "R3",
+      "verdict": 1,
+      "why": "It names the same leak of level-one and_() criteria into the second-level subqueryload on a self-referential entity, which is the situation the failing test exercises."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 2,
+   "where": "lib/sqlalchemy/orm/strategies.py, _SubqueryLoader._setup_query_from_rowproc, via QueryContext._loader_strategy_options (orm/context.py)",
+   "situation": "Options with no cache key (UserDefinedOption such as a caching example's FromCache/RelationshipCache, or horizontal_shard's set_shard_id) are present on the current statement but not on the earlier one that populated the compiled cache. Both share a cache key.",
+   "before": "The subquery load took orig_query._with_options, so it always had exactly the current statement's options. do_orm_execute hooks saw them, and set_shard_id routed the load.",
+   "after": "The cached and current option tuples are zipped by position, so extra or shifted options are dropped or mispaired. set_shard_id or the user option can be missing from the subquery load. If a user option precedes a with_loader_criteria() only on the current statement, the criteria can be replaced by that user option and no longer filter the loaded rows."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/strategies.py, _SubqueryLoader._setup_query_from_rowproc (new_options = context._loader_strategy_options(), passed to _setup_options and _generate_from_original_query)",
+   "situation": "Nested subqueryload where an outer level has and_() criteria and the same mapped class is loaded again deeper down, for example a self-referential select(Node).options(subqueryload(Node.children.and_(Node.data == 'x')).subqueryload(Node.children)).",
+   "before": "Every level took its options from orig_query, the original top-level statement. The LoaderCriteriaOption that _setup_options adds for one level's and_() was not carried into the next level's query, so the criteria filtered only the relationship it was written on. Grandchildren loaded unfiltered.",
+   "after": "Options now come from context.query, which at the second level is the first-level subquery statement and already contains that LoaderCriteriaOption for the Node mapper. It acts as a global with_loader_criteria on the next query: grandchildren are filtered by data == 'x' too. The embedded copy of the root query also receives the option, so a root row that fails the criteria can leave the deeper collections empty."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/strategies.py, _SubqueryLoader._setup_query_from_rowproc and _setup_options (new_options = context._loader_strategy_options(), also assigned to the inner q in _generate_from_original_query)",
+   "situation": "Nested subqueryload where an outer level uses relationship criteria and the same entity appears again, e.g. self-referential select(Node).where(Node.parent_id == None).options(subqueryload(Node.children.and_(Node.data != 'x')).subqueryload(Node.children)).",
+   "before": "The second-level load got only the original statement's options (orig_query._with_options) plus its own loadopt criteria. The first level's and_() criteria applied to the first level only.",
+   "after": "The options now come from the first-level subquery statement, which already includes the LoaderCriteriaOption(Node, data != 'x') appended for level one. That criteria now filters the second-level children. It also filters the root Node rows in the embedded subquery, so collections come back filtered, incomplete or empty."
+  }
+ },
+ "kind": "faulty"
+}

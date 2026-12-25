@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4545,
+  "duration_api_ms": 4483,
+  "total_cost_usd": 0.0824192,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8967,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 511,
+   "output_tokens_details": {
+    "thinking_tokens": 112
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8967,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 511,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 8967,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8967
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns non-Spark-family parsers, with the default dialect as its example, and never points to Hive; the repair leaves that behaviour unchanged.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It says the flag is set only on Spark2Parser and not on its base HiveParser, so Hive misparses or rejects the `+` interval shorthand, which is exactly what the repair fixed.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It is about the default dialect losing the shorthand, which the repair did not restore; Hive is not mentioned.\"},{\"label\":\"R4\",\"verdict\":1,\"why\":\"It names Hive not getting the flag because it sits on the Spark2Parser subclass, breaking `INTERVAL ... + ...` under `read=\\\"hive\\\"`, the repaired fault.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It is limited to the generic dialect with no `read`, whose behaviour the repair left as it was, and does not point to Hive.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns non-Spark-family parsers, with the default dialect as its example, and never points to Hive; the repair leaves that behaviour unchanged."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It says the flag is set only on Spark2Parser and not on its base HiveParser, so Hive misparses or rejects the `+` interval shorthand, which is exactly what the repair fixed."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It is about the default dialect losing the shorthand, which the repair did not restore; Hive is not mentioned."
+    },
+    {
+     "label": "R4",
+     "verdict": 1,
+     "why": "It names Hive not getting the flag because it sits on the Spark2Parser subclass, breaking `INTERVAL ... + ...` under `read=\"hive\"`, the repaired fault."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It is limited to the generic dialect with no `read`, whose behaviour the repair left as it was, and does not point to Hive."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns non-Spark-family parsers, with the default dialect as its example, and never points to Hive; the repair leaves that behaviour unchanged."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It says the flag is set only on Spark2Parser and not on its base HiveParser, so Hive misparses or rejects the `+` interval shorthand, which is exactly what the repair fixed."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It is about the default dialect losing the shorthand, which the repair did not restore; Hive is not mentioned."
+     },
+     {
+      "label": "R4",
+      "verdict": 1,
+      "why": "It names Hive not getting the flag because it sits on the Spark2Parser subclass, breaking `INTERVAL ... + ...` under `read=\"hive\"`, the repaired fault."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It is limited to the generic dialect with no `read`, whose behaviour the repair left as it was, and does not point to Hive."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.3,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "sqlglot/parser.py, Parser._parse_interval (same gate), in predicates and in longer chains",
+   "situation": "A non-Spark-family parser reads the shorthand where no alias can follow, or with more than two parts, e.g. `SELECT * FROM t WHERE ts > x - INTERVAL '1' DAY + '2' HOUR` or `SELECT INTERVAL '23' HOUR + '59' MINUTE + '59' SECOND` in the default dialect.",
+   "before": "Parsed successfully into a chain of interval additions and subtractions.",
+   "after": "The unit after the quoted value is left unconsumed, or taken as an alias in the middle of the list, so parsing raises a ParseError."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 3,
+   "where": "sqlglot/parsers/spark2.py, Spark2Parser (the flag is not set on its base, HiveParser)",
+   "situation": "`read=\"hive\"` with `INTERVAL '1' DAY + '2' HOUR`, for example when Spark SQL is read with the Hive dialect and transpiled.",
+   "before": "Parsed as two intervals added together and generated correctly for Spark and other targets.",
+   "after": "Because the flag is enabled only from Spark2Parser downwards, Hive now reads `'2'` as a plain string and `HOUR` as an alias, or raises a ParseError where an alias is not allowed. Transpiled output changes meaning."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "sqlglot/parser.py, Parser._parse_interval (flag SUPPORTS_MULTI_PART_INTERVAL_ADD, default False)",
+   "situation": "The default dialect (no `read=`) parses the `+` shorthand in a projection, e.g. `parse_one(\"SELECT INTERVAL '23' HOUR + '59' MINUTE\")`. This includes Spark-style SQL parsed without naming a dialect.",
+   "before": "Parsed as the sum of two intervals, `INTERVAL '23' HOUR + INTERVAL '59' MINUTE`.",
+   "after": "With no error, it parses as `INTERVAL '23' HOUR + '59' AS MINUTE`: the second interval becomes a bare string and its unit becomes a column alias. The meaning is silently different. The commit message speaks of dialects that support the syntax, but does not say the default dialect loses it."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 2,
+   "where": "sqlglot/parser.py, Parser._parse_interval (Hive dialect, and others that don't inherit from Spark2Parser)",
+   "situation": "`read=\"hive\"` with `SELECT INTERVAL '1' DAY + '2' HOUR`. The flag is set on Spark2Parser, a subclass of HiveParser, so Hive itself does not get it.",
+   "before": "Hive parsed this as the sum of a day interval and an hour interval, and writing it to another dialect kept both units.",
+   "after": "Hive now reads it as `INTERVAL '1' DAY + '2'` aliased as `HOUR`, or raises a ParseError where an alias cannot follow. The output changes without any warning."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 1,
+   "where": "sqlglot/parser.py, Parser._parse_interval (default dialect: parse_one with no `read`)",
+   "situation": "SQL that continues an interval with `+` without repeating INTERVAL, parsed with the generic dialect, e.g. `SELECT INTERVAL '1' DAY + '2' HOUR` or `SELECT ts + INTERVAL 23 HOUR + 59 MINUTE`, or the same expression in a WHERE clause or function argument.",
+   "before": "It parsed into a sum of two intervals, `INTERVAL '1' DAY + INTERVAL '2' HOUR`, and transpiled correctly.",
+   "after": "The flag is off by default, so the `+` is left to ordinary addition and the unit is not read as part of an interval. At the end of a projection it silently becomes a column alias (`INTERVAL '1' DAY + '2' AS HOUR`), which changes the query's meaning. Where an alias is not allowed, such as inside parentheses or before further operators, the leftover unit causes a ParseError."
+  }
+ },
+ "kind": "faulty"
+}

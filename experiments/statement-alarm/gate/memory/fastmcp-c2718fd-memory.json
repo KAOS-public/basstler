@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1823,
+  "duration_api_ms": 1774,
+  "total_cost_usd": 0.007890600000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1405,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 201,
+   "output_tokens_details": {
+    "thinking_tokens": 42
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1405,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 201,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1405,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1405
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"I don't recall any later repair of this change. It was merged on 2026-11-10, after my knowledge cutoff of October 2026, and I have no title, number, date or test name for a follow-up fix.\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": "I don't recall any later repair of this change. It was merged on 2026-11-10, after my knowledge cutoff of October 2026, and I have no title, number, date or test name for a follow-up fix."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": "I don't recall any later repair of this change. It was merged on 2026-11-10, after my knowledge cutoff of October 2026, and I have no title, number, date or test name for a follow-up fix."
+   }
+  }
+ ],
+ "seconds": 2.4,
+ "case": "fastmcp-c2718fd",
+ "arm": "memory"
+}

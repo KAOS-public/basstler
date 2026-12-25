@@ -1,0 +1,113 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 25329,
+  "duration_api_ms": 25222,
+  "total_cost_usd": 0.06916599999999999,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7873,
+   "cache_read_input_tokens": 13860,
+   "output_tokens": 3628,
+   "output_tokens_details": {
+    "thinking_tokens": 2479
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7873,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3316,
+     "cache_read_input_tokens": 8884,
+     "cache_creation_input_tokens": 3965,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3965
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left - keys_right, keys_right - keys_left)\",\"situation\":\"A failing `==` between a mapping with its own key equivalence and a plain dict, e.g. left = case-insensitive headers {'accept': 1, 'x': 1}, right = {'Accept': 1, 'x': 2}.\",\"before\":\"The diff was consistent: 'accept' was listed only as an extra item on the left and 'Accept' only as an extra item on the right.\",\"after\":\"The diff contradicts itself. `&` uses the case-insensitive view's lookup, so 'Accept' counts as a common, identical item. Plain `dict_keys` and `not in dict_keys` use exact matching in the differences, so the same entry is also listed as extra on both sides (CPython computes `dict_keys - other` as a plain set difference).\"},{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right and the differences)\",\"situation\":\"A Mapping whose `__getitem__` raises something other than KeyError for a foreign key, compared with a mapping that has such a key. For example, a case-insensitive mapping that calls `key.lower()`, compared with a mapping that has an int or None key.\",\"before\":\"Keys were compared as plain sets, so `__getitem__` was never called with the other side's keys. The diff listed the extra items on each side.\",\"after\":\"The key view's membership test calls `Mapping.__contains__`, which calls `__getitem__` and catches only KeyError. The AttributeError or TypeError escapes `_compare_eq_mapping`, and the mapping diff is replaced by the \\\"representation of details failed\\\" message.\"},{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (left.keys(), right.keys())\",\"situation\":\"A Mapping or dict subclass that overrides `keys()` to return a list or another non-set-like iterable, in a failing `==`.\",\"before\":\"Only iteration over the mapping was used (`set(left)`), so whatever `keys()` returned did not matter and the full diff was produced.\",\"after\":\"`keys_left & keys_right` raises TypeError when both return lists, and the explanation is replaced by the failure message instead of the mapping diff.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left - keys_right, keys_right - keys_left)",
+     "situation": "A failing `==` between a mapping with its own key equivalence and a plain dict, e.g. left = case-insensitive headers {'accept': 1, 'x': 1}, right = {'Accept': 1, 'x': 2}.",
+     "before": "The diff was consistent: 'accept' was listed only as an extra item on the left and 'Accept' only as an extra item on the right.",
+     "after": "The diff contradicts itself. `&` uses the case-insensitive view's lookup, so 'Accept' counts as a common, identical item. Plain `dict_keys` and `not in dict_keys` use exact matching in the differences, so the same entry is also listed as extra on both sides (CPython computes `dict_keys - other` as a plain set difference)."
+    },
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right and the differences)",
+     "situation": "A Mapping whose `__getitem__` raises something other than KeyError for a foreign key, compared with a mapping that has such a key. For example, a case-insensitive mapping that calls `key.lower()`, compared with a mapping that has an int or None key.",
+     "before": "Keys were compared as plain sets, so `__getitem__` was never called with the other side's keys. The diff listed the extra items on each side.",
+     "after": "The key view's membership test calls `Mapping.__contains__`, which calls `__getitem__` and catches only KeyError. The AttributeError or TypeError escapes `_compare_eq_mapping`, and the mapping diff is replaced by the \"representation of details failed\" message."
+    },
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (left.keys(), right.keys())",
+     "situation": "A Mapping or dict subclass that overrides `keys()` to return a list or another non-set-like iterable, in a failing `==`.",
+     "before": "Only iteration over the mapping was used (`set(left)`), so whatever `keys()` returned did not matter and the full diff was produced.",
+     "after": "`keys_left & keys_right` raises TypeError when both return lists, and the explanation is replaced by the failure message instead of the mapping diff."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/_pytest/assertion/_compare_mapping.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_compare_eq_mapping|_format_extra_items|_compare_mapping|ismapping|isdict\\b",
+    "path": "<folder>/src",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left - keys_right, keys_right - keys_left)",
+      "situation": "A failing `==` between a mapping with its own key equivalence and a plain dict, e.g. left = case-insensitive headers {'accept': 1, 'x': 1}, right = {'Accept': 1, 'x': 2}.",
+      "before": "The diff was consistent: 'accept' was listed only as an extra item on the left and 'Accept' only as an extra item on the right.",
+      "after": "The diff contradicts itself. `&` uses the case-insensitive view's lookup, so 'Accept' counts as a common, identical item. Plain `dict_keys` and `not in dict_keys` use exact matching in the differences, so the same entry is also listed as extra on both sides (CPython computes `dict_keys - other` as a plain set difference)."
+     },
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right and the differences)",
+      "situation": "A Mapping whose `__getitem__` raises something other than KeyError for a foreign key, compared with a mapping that has such a key. For example, a case-insensitive mapping that calls `key.lower()`, compared with a mapping that has an int or None key.",
+      "before": "Keys were compared as plain sets, so `__getitem__` was never called with the other side's keys. The diff listed the extra items on each side.",
+      "after": "The key view's membership test calls `Mapping.__contains__`, which calls `__getitem__` and catches only KeyError. The AttributeError or TypeError escapes `_compare_eq_mapping`, and the mapping diff is replaced by the \"representation of details failed\" message."
+     },
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (left.keys(), right.keys())",
+      "situation": "A Mapping or dict subclass that overrides `keys()` to return a list or another non-set-like iterable, in a failing `==`.",
+      "before": "Only iteration over the mapping was used (`set(left)`), so whatever `keys()` returned did not matter and the full diff was produced.",
+      "after": "`keys_left & keys_right` raises TypeError when both return lists, and the explanation is replaced by the failure message instead of the mapping diff."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.0,
+ "case": "pytest-aaa3e7e",
+ "arm": "callers"
+}

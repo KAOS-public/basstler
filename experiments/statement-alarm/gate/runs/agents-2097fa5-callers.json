@@ -1,0 +1,113 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 36253,
+  "duration_api_ms": 36086,
+  "total_cost_usd": 0.19766050000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 35288,
+   "cache_read_input_tokens": 55765,
+   "output_tokens": 5092,
+   "output_tokens_details": {
+    "thinking_tokens": 4056
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 35288,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1986,
+     "cache_read_input_tokens": 32211,
+     "cache_creation_input_tokens": 8053,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8053
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity|_get_websocket_connection|_ensure_websocket_connection|_open_websocket_connection|_create_websocket_connection|_fetch_response|_iter_websocket_response_events|_process_websocket_connection",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/models/openai_responses.py",
+    "offset": 1180,
+    "limit": 680
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "websockets\\.connect|websockets\\.asyncio\\.client\\.connect|__traceback__|\\.tb_frame",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/realtime/openai_realtime.py",
+    "offset": 560,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/voice/models/openai_stt.py",
+    "offset": 380,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity|_open_websocket_connection|_create_websocket_connection|_ensure_websocket_connection|websockets\\.connect\"|client\\.connect\"",
+    "output_mode": "content",
+    "path": "<folder>/src"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ws_connection_identity",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 36.8,
+ "case": "agents-2097fa5",
+ "arm": "callers"
+}

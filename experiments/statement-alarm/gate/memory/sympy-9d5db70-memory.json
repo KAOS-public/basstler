@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1688,
+  "duration_api_ms": 1645,
+  "total_cost_usd": 0.007364600000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1386,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 156,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1386,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 156,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1386,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1386
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"None recalled\",\"evidence\":\"I don't recall a later repair of this change (sympy #31618), including its title, number, date or test name. Its merge date of 2026-12-09 is after my knowledge cutoff.\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "None recalled",
+   "evidence": "I don't recall a later repair of this change (sympy #31618), including its title, number, date or test name. Its merge date of 2026-12-09 is after my knowledge cutoff."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "None recalled",
+    "evidence": "I don't recall a later repair of this change (sympy #31618), including its title, number, date or test name. Its merge date of 2026-12-09 is after my knowledge cutoff."
+   }
+  }
+ ],
+ "seconds": 2.3,
+ "case": "sympy-9d5db70",
+ "arm": "memory"
+}

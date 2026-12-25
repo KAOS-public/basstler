@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2417,
+  "duration_api_ms": 2377,
+  "total_cost_usd": 0.0086146,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1396,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 277,
+   "output_tokens_details": {
+    "thinking_tokens": 139
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1396,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 277,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1396,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1396
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"I don't recall a later repair for this change. I can't give a title, number, date or test name for one, and anything about the fault would be a guess.\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": "I don't recall a later repair for this change. I can't give a title, number, date or test name for one, and anything about the fault would be a guess."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": "I don't recall a later repair for this change. I can't give a title, number, date or test name for one, and anything about the fault would be a guess."
+   }
+  }
+ ],
+ "seconds": 3.0,
+ "case": "fastmcp-9f5d434",
+ "arm": "memory"
+}

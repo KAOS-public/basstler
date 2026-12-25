@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2720,
+  "duration_api_ms": 2654,
+  "total_cost_usd": 0.1827752,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22279,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 204,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22279,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 204,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 22279,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22279
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes ContextVar changes and current_task identity being lost because connect() runs in a child task, not a failed session's listener staying registered long enough to receive another session's connect events.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns ContextVar values set in connect() not propagating to the caller or close(), which the repair leaves unchanged, and says nothing about late listener removal after a failed connect.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes ContextVar changes and current_task identity being lost because connect() runs in a child task, not a failed session's listener staying registered long enough to receive another session's connect events."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns ContextVar values set in connect() not propagating to the caller or close(), which the repair leaves unchanged, and says nothing about late listener removal after a failed connect."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes ContextVar changes and current_task identity being lost because connect() runs in a child task, not a failed session's listener staying registered long enough to receive another session's connect events."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns ContextVar values set in connect() not propagating to the caller or close(), which the repair leaves unchanged, and says nothing about late listener removal after a failed connect."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.3,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/agents/realtime/session.py, RealtimeSession.__aenter__ (new connect_model task)",
+   "situation": "A ContextVar is set while connecting, either by a custom RealtimeModel.connect() or by a user callback it runs, such as an async `api_key` provider in OpenAIRealtimeWebSocketModel. Examples are request, auth or tracing context that is read after entry. The same applies to a model that records asyncio.current_task() in connect() as the session's owner task.",
+   "before": "connect() was awaited directly in the caller's task. ContextVar changes stayed visible to the code after `async with` / `enter()`, including tool calls or tasks started from that context, and current_task() was the caller's task.",
+   "after": "connect() runs in a separate child task with a copy of the context. Values set or reset during connect are silently lost to the caller once entry returns. A recorded current_task() is a short-lived task that has already finished, not the task using the session."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/agents/realtime/session.py, RealtimeSession.__aenter__ (also reached through enter())",
+   "situation": "`RealtimeModel.connect()`, or a callback it awaits such as an async `api_key` provider, sets a `ContextVar` that the caller or a later `send_*`/`close()` call reads. An example is a custom model storing a per-connection ID, token or logging/tracing context.",
+   "before": "`connect()` was awaited directly in the caller's task, so the values it set were still visible after `async with session` / `enter()` returned, including inside the session body and in `model.close()`, whose cleanup task copies the caller's context.",
+   "after": "`connect()` runs in a separate task made by `asyncio.create_task(connect_model())`, which works on a copy of the context. Everything it sets is silently dropped when it finishes, so the caller and later model calls see the old or default values. A token from `var.set()` in `connect()` also can no longer be reset in `close()` (different Context)."
+  }
+ },
+ "kind": "faulty"
+}

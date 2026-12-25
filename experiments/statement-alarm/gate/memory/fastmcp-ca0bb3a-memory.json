@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1848,
+  "duration_api_ms": 1813,
+  "total_cost_usd": 0.007436600000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1394,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 160,
+   "output_tokens_details": {
+    "thinking_tokens": 64
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1394,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 160,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1394,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1394
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": ""
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "seconds": 2.5,
+ "case": "fastmcp-ca0bb3a",
+ "arm": "memory"
+}

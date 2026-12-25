@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2943,
+  "duration_api_ms": 2842,
+  "total_cost_usd": 0.1703352,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20564,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 268,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20564,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 268,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 20564,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20564
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns cache option comparison under --debug-cache, not getter bodies of settable properties or overloads going unchecked in two-phase checking.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns stale cached errors after an interrupted run, whereas the repaired fault is a false negative in an ordinary cold run, where parts of an overloaded property are split between the interface and implementation phases.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns a cached local_partial_types value persisting after an inline comment is removed, which is unrelated to skipped checking of settable property getters.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns cache option comparison under --debug-cache, not getter bodies of settable properties or overloads going unchecked in two-phase checking."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns stale cached errors after an interrupted run, whereas the repaired fault is a false negative in an ordinary cold run, where parts of an overloaded property are split between the interface and implementation phases."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns a cached local_partial_types value persisting after an inline comment is removed, which is unrelated to skipped checking of settable property getters."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns cache option comparison under --debug-cache, not getter bodies of settable properties or overloads going unchecked in two-phase checking."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns stale cached errors after an interrupted run, whereas the repaired fault is a false negative in an ordinary cold run, where parts of an overloaded property are split between the interface and implementation phases."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns a cached local_partial_types value persisting after an inline comment is removed, which is unrelated to skipped checking of settable property getters."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.7,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "mypy/build.py, find_cache_meta (with write_cache and options_snapshot)",
+   "situation": "An incremental run with --debug-cache, where the cache was written by the same command and nothing has changed.",
+   "before": "options_snapshot() returns the full option dictionary under --debug-cache. It matched the stored one, so cached modules were reused.",
+   "after": "find_cache_meta deletes \"local_partial_types\" (and \"is_parallel\") from the cached options only. The current snapshot still contains \"local_partial_types\", because it is in OPTIONS_AFFECTING_CACHE. The two never compare equal, so every module is abandoned with \"options differ\" and re-checked on every run."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "mypy/build.py, process_stale_scc (now process_stale_scc_interface, then commit, then process_stale_scc_implementation)",
+   "situation": "A sequential run is interrupted (Ctrl-C, kill, or an internal error) while checking function bodies, with a cache left from an earlier run.",
+   "before": "A module's meta and meta_ex (with its error lines) were written and committed together, after all checking. An interrupted SCC stayed stale and was rechecked.",
+   "after": "The new meta is written and committed before the bodies are checked, while the old meta_ex stays in place. The next run can treat the module as fresh and replay the old errors, possibly reporting success without ever checking the new function bodies."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "mypy/build.py, State.new_state (copying meta.options[\"local_partial_types\"] into options)",
+   "situation": "Incremental run after a `# mypy: no-local-partial-types` comment (or `local-partial-types=false`) is removed from a previously cached file.",
+   "before": "The options came only from the command line, config and the file's current inline comments, so removing the comment restored local partial types.",
+   "after": "The cached False is applied before validate_meta rejects the changed file. Re-parsing only applies comments that are still present, so False sticks: the module is checked without local partial types, using the legacy SCC path. write_cache then stores False again, so this carries into later runs and differs from a cold run."
+  }
+ },
+ "kind": "faulty"
+}

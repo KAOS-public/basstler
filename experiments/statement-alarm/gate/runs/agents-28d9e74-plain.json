@@ -1,0 +1,151 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 32323,
+  "duration_api_ms": 32056,
+  "total_cost_usd": 0.2659678,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 51331,
+   "cache_read_input_tokens": 145438,
+   "output_tokens": 4608,
+   "output_tokens_details": {
+    "thinking_tokens": 2694
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 51331,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1150,
+     "cache_read_input_tokens": 50761,
+     "cache_creation_input_tokens": 5546,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5546
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "run_loop\\b|_await_data_redacted_error_boundary|_stored_exception|InputGuardrailTripwireTriggered\\(|on_failure|stream_response_with_retry|__post_init__|RunResultStreaming\\(",
+    "path": "<folder>/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/exceptions.py",
+    "offset": 100,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/result.py",
+    "offset": 780,
+    "limit": 460
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run.py",
+    "offset": 2860,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RunResultStreaming|run_loop_task|_run_impl_task",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "count"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/run_loop.py",
+    "offset": 2700,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/guardrails.py",
+    "offset": 180,
+    "limit": 120
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "check_input|_input_guardrails_task =|run_input_guardrails_with_queue|start_streaming\\(|run_single_turn_streamed\\(",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/model_retry.py",
+    "offset": 730,
+    "limit": 210
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/memory/rollouts.py",
+    "offset": 150,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "vars\\(|__dict__|_run_loop|failure_stage|copy\\.copy\\(.*result|replace\\(.*result",
+    "path": "<folder>/src/agents",
+    "glob": "{result,agent,agent_tool_state,repl}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 33.0,
+ "case": "agents-28d9e74",
+ "arm": "plain"
+}

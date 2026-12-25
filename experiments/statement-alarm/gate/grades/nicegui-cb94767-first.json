@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4118,
+  "duration_api_ms": 4048,
+  "total_cost_usd": 0.1857112,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22101,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 422,
+   "output_tokens_details": {
+    "thinking_tokens": 133
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22101,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 422,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 22101,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22101
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes a TypeError from string bounds set with `.props()` when a value is assigned after construction, not the KeyError: 'min' raised inside the constructor when `default_props` pre-populates 'max' and defeats the `'max' in owner._props` guard.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns lost dict identity after in-place mutation of the passed value, which is unrelated to the constructor crash caused by default props for the bounds.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns stale values in re-entrant binding propagation when clamping, which is unrelated to the constructor crash caused by default props for the bounds.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes a TypeError from string bounds set with `.props()` when a value is assigned after construction, not the KeyError: 'min' raised inside the constructor when `default_props` pre-populates 'max' and defeats the `'max' in owner._props` guard."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns lost dict identity after in-place mutation of the passed value, which is unrelated to the constructor crash caused by default props for the bounds."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns stale values in re-entrant binding propagation when clamping, which is unrelated to the constructor crash caused by default props for the bounds."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes a TypeError from string bounds set with `.props()` when a value is assigned after construction, not the KeyError: 'min' raised inside the constructor when `default_props` pre-populates 'max' and defeats the `'max' in owner._props` guard."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns lost dict identity after in-place mutation of the passed value, which is unrelated to the constructor crash caused by default props for the bounds."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns stale values in re-entrant binding propagation when clamping, which is unrelated to the constructor crash caused by default props for the bounds."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.7,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__ and Range._clamped",
+   "situation": "A bound is set or overridden through props rather than the constructor or the min/max setters, for example `ui.range(min=0, max=100).props('max=200')`. Unquoted prop values are stored as strings, so `_props['max']` is '200'. The user then drags a thumb, or code assigns `r.value`.",
+   "before": "The assigned or client-sent value was stored as is and on_change fired. Props were only read for clamping by the min/max setters, so dragging and assigning worked.",
+   "after": "Every assignment, including client updates through handle_change, compares numbers with the string bound in `min(max(position, lower), upper)` and raises TypeError. The Python value no longer updates and on_change does not fire. With a numeric override the browser doesn't know about on the Python side (e.g. a `:max` binding), values are instead silently clamped to the stale constructor bound."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "nicegui/elements/range.py: Range._clamped, used by __init__ and _ClampedValueProperty.__set__",
+   "situation": "The app keeps a reference to the dict it passed as `value=` or assigned to `r.value`, changes it in place (e.g. `limits['min'] = 30`) and calls `r.update()`. This applies even when every endpoint is inside the bounds.",
+   "before": "The element stored that same dict object in both `value` and the `model-value` prop, so the change showed in `r.value` and moved the thumb on update.",
+   "after": "`_clamped` always returns `dict(value)`, so the element holds a private copy. The in-place change no longer reaches `r.value` or the browser."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 2,
+   "where": "nicegui/elements/range.py: _ClampedValueProperty.__set__ (re-entrant with nicegui/binding.py _propagate_recursively and BindableProperty.__set__)",
+   "situation": "A bindable source (e.g. a bindable_dataclass field) is two-way bound to the range and also bound to another target, such as a label bound after the range. The source is then set to an out-of-range value.",
+   "before": "The range stored the value as given, so the source, the range and the other target all held the same value.",
+   "after": "Clamping inside the outer propagation writes the clamped value back to the source and on to the other target. The outer loop then carries on with its stale `source_value` and overwrites that target with the raw value. The source's own change handler also gets the raw value after the clamped one. The source and range are left clamped while the other target shows the out-of-range value."
+  }
+ },
+ "kind": "faulty"
+}

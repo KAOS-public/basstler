@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3822,
+  "duration_api_ms": 3708,
+  "total_cost_usd": 0.1418112,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 16601,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 427,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16601,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 427,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 16601,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16601
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It explicitly says an empty 2xx body labelled application/json now becomes an EmbeddedResource with an empty blob instead of empty text, which is the repaired fault.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It names an empty body on a 204 or other success still labelled application/json being returned as an empty blob, exactly the repaired behaviour.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns the lost output schema for responses declared under the */* media type, not empty bodies returned as blobs.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns wildcard media types losing their advertised output schema, which is unrelated to how an empty body is returned.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns non-empty text with unlisted media types or undeclared charsets becoming blobs, and never mentions empty or JSON-labelled bodies.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns unlisted textual types and Latin-1 text becoming blobs, not empty bodies labelled as JSON.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It explicitly says an empty 2xx body labelled application/json now becomes an EmbeddedResource with an empty blob instead of empty text, which is the repaired fault."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It names an empty body on a 204 or other success still labelled application/json being returned as an empty blob, exactly the repaired behaviour."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns the lost output schema for responses declared under the */* media type, not empty bodies returned as blobs."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns wildcard media types losing their advertised output schema, which is unrelated to how an empty body is returned."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns non-empty text with unlisted media types or undeclared charsets becoming blobs, and never mentions empty or JSON-labelled bodies."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns unlisted textual types and Latin-1 text becoming blobs, not empty bodies labelled as JSON."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It explicitly says an empty 2xx body labelled application/json now becomes an EmbeddedResource with an empty blob instead of empty text, which is the repaired fault."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It names an empty body on a 204 or other success still labelled application/json being returned as an empty blob, exactly the repaired behaviour."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns the lost output schema for responses declared under the */* media type, not empty bodies returned as blobs."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns wildcard media types losing their advertised output schema, which is unrelated to how an empty body is returned."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns non-empty text with unlisted media types or undeclared charsets becoming blobs, and never mentions empty or JSON-labelled bodies."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns unlisted textual types and Latin-1 text becoming blobs, not empty bodies labelled as JSON."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.5,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/openapi/components.py: OpenAPITool._build_result / _decode_text_body",
+   "situation": "A 2xx response labelled `application/json` (or `+json`) whose body does not parse as JSON, such as an empty body on a 200, 201 or 202, a bare `OK` string, or newline-delimited JSON.",
+   "before": "The JSONDecodeError fallback returned `response.text` as text content (an empty string for an empty body).",
+   "after": "JSON media types are neither in the text list nor in the untyped set, so `_decode_text_body` returns None. The tool returns an EmbeddedResource with a base64 blob (an empty blob for an empty body), which the model cannot read as text."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/openapi/components.py: OpenAPITool._build_result / _decode_text_body",
+   "situation": "A successful response is labelled `application/json` or `+json` but its body does not parse. Examples are an empty body on a 200, 201 or 204 that still sends `Content-Type: application/json`, truncated or malformed JSON, or JSON lines sent as `application/json`.",
+   "before": "The JSONDecodeError was caught and the tool returned `response.text` as text content, which was an empty string for an empty body.",
+   "after": "`_decode_text_body` returns None because the JSON types are neither in the text list nor untyped. The tool returns an EmbeddedResource with a base64 blob (an empty blob for an empty body), so the model no longer sees readable text."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/openapi/schemas.py: extract_output_schema_from_responses / _declares_json_document",
+   "situation": "A success response declares its JSON body under the wildcard media type `*/*` with an object or array schema, as Springdoc-generated specs commonly do.",
+   "before": "With no JSON type listed, the first declared content type's schema was used. The tool advertised a typed output schema, and clients got validated, typed `result.data`.",
+   "after": "`_is_json_media_type(\"*/*\")` is false, so the function returns None and every such tool silently loses its output schema, even though the server returns JSON."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/openapi/schemas.py: extract_output_schema_from_responses / _declares_json_document",
+   "situation": "A success response declares its JSON schema under `*/*` (the springdoc/Spring Boot default) or another JSON-capable wildcard such as `application/*`. The server actually returns JSON.",
+   "before": "`_extract_response_output_schema` fell back to the first content type, so the tool advertised a typed output schema. Clients validated results and built typed `.data` from it.",
+   "after": "The wildcard is not counted as a JSON media type, so the output schema is None. The tool loses its advertised result shape and typed client results, although the docs only say this happens for operations that can return files or text."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/openapi/components.py: _decode_text_body",
+   "situation": "A textual body uses a type outside the allow list, such as `application/csv`, `application/jsonl`, `application/sql`, `application/toml` or `application/x-www-form-urlencoded`. It also applies to a `text/*` body in Latin-1 or cp1252 that declares no charset and has non-ASCII bytes.",
+   "before": "The tool returned `response.text` as readable text, with replacement characters for any undecodable bytes.",
+   "after": "The tool returns a base64 EmbeddedResource. Strict decoding fails for the undeclared-charset text, and the unlisted `application/*` types are treated as binary without looking at the content."
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/server/providers/openapi/components.py: _decode_text_body",
+   "situation": "A textual body with a type outside the allowlist (e.g. `application/csv`, `application/jsonl`, `application/toml`, `application/sql`), or a `text/*` body such as a Latin-1 CSV served without a charset.",
+   "before": "It was returned as readable text via `response.text`, with any undecodable characters replaced.",
+   "after": "Unlisted types return None outright, and Latin-1 bytes fail the strict UTF-8 decode. Both now come back as base64 EmbeddedResource blobs, so the model can no longer read the content and the payload is about a third larger."
+  }
+ },
+ "kind": "faulty"
+}

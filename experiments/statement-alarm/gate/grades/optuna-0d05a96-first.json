@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3861,
+  "duration_api_ms": 3792,
+  "total_cost_usd": 0.0707432,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7790,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 398,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7790,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 398,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 7790,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7790
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It says pickling a GA sampler raises TypeError because of the unpicklable _thread_lock, which is exactly the failure repaired by adding __getstate__/__setstate__.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns a stale cache when studies in different storages share a study id, not the pickling failure.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns threads mixing old trial snapshots with the shared cache, not the pickling failure.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns the order of trials in the returned population, not the pickling failure.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns the cache not being reset for a second study with the same id, not the pickling failure.\"},{\"label\":\"R6\",\"verdict\":1,\"why\":\"It says pickling NSGAII/NSGAIII samplers raises TypeError on the _thread.lock because no __getstate__/__setstate__ handles it, which is the repaired fault.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It says pickling a GA sampler raises TypeError because of the unpicklable _thread_lock, which is exactly the failure repaired by adding __getstate__/__setstate__."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns a stale cache when studies in different storages share a study id, not the pickling failure."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns threads mixing old trial snapshots with the shared cache, not the pickling failure."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns the order of trials in the returned population, not the pickling failure."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns the cache not being reset for a second study with the same id, not the pickling failure."
+    },
+    {
+     "label": "R6",
+     "verdict": 1,
+     "why": "It says pickling NSGAII/NSGAIII samplers raises TypeError on the _thread.lock because no __getstate__/__setstate__ handles it, which is the repaired fault."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It says pickling a GA sampler raises TypeError because of the unpicklable _thread_lock, which is exactly the failure repaired by adding __getstate__/__setstate__."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns a stale cache when studies in different storages share a study id, not the pickling failure."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns threads mixing old trial snapshots with the shared cache, not the pickling failure."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns the order of trials in the returned population, not the pickling failure."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns the cache not being reset for a second study with the same id, not the pickling failure."
+     },
+     {
+      "label": "R6",
+      "verdict": 1,
+      "why": "It says pickling NSGAII/NSGAIII samplers raises TypeError on the _thread.lock because no __getstate__/__setstate__ handles it, which is the repaired fault."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.4,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler.__init__ (self._thread_lock), which affects NSGAIISampler, NSGAIIISampler and user subclasses",
+   "situation": "Pickling or deep-copying a GA sampler, or an object holding one such as a Study. Examples are saving the sampler to resume an optimization later, or sending it to multiprocessing or joblib workers.",
+   "before": "The sampler could be pickled and deep-copied.",
+   "after": "`pickle.dumps` and `copy.deepcopy` raise `TypeError: cannot pickle '_thread.lock' object`. The class defines no `__getstate__` or `__setstate__` to drop and recreate the lock."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler._sync_generation_cache",
+   "situation": "One sampler instance is reused for studies in different storages that have the same `_study_id` (each new InMemoryStorage starts numbering again). The second study already has at least as many trials as the sampler last saw, for example a loaded or pre-filled study, or two studies used alternately.",
+   "before": "Generation numbers and populations were recomputed from the trials of the study passed in.",
+   "after": "The cache is reset only if `_study_id` differs or the trial list is shorter, so the previous study's generation and trial numbers are reused. Older trials of the new study are never scanned. `get_trial_generation` can store a wrong generation, and `get_population` can return unrelated trials, including unfinished or other-generation ones."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 3,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler._sync_generation_cache / get_population",
+   "situation": "n_jobs > 1: thread A holds an older thread-local trial snapshot of the same length in which trial k is still RUNNING. Thread B, with a newer snapshot, has already synced k as COMPLETE into the shared cache. Thread A then calls get_population for the latest generation.",
+   "before": "Each thread filtered its own snapshot, so only trials that were COMPLETE in it were returned.",
+   "after": "Thread A indexes its old snapshot with the shared cached numbers and returns the RUNNING FrozenTrial, which has no values, as part of the population. Parent selection can then fail or use an unfinished trial."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 3,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler._sync_generation_cache and get_population",
+   "situation": "Trials of the latest generation finish out of number order (n_jobs>1, distributed optimization or ask/tell), with a sync between the completions. For example, trial 5 completes and is cached before trial 3 completes.",
+   "before": "`get_population` always returned the population ordered by trial number.",
+   "after": "For the latest generation it returns trials in the order the cache discovered them complete (5, then 3). `select_parent` receives that order, so tie-breaking and the parents chosen or their order can differ, including between a long-running sampler and a freshly created one. Historical generations are still ordered by number."
+  },
+  "R5": {
+   "arm": "plain",
+   "place": 2,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler._sync_generation_cache (reset condition uses only study._study_id and the trial count)",
+   "situation": "One sampler instance is reused for a second study that has the same numeric study_id and at least as many trials as already scanned. This can happen with a study in another storage (every first in-memory study has the same id), or with a deleted study whose id the database reuses.",
+   "before": "Generation numbers and populations were computed only from the current study's trials.",
+   "after": "The cache is not reset. The previous study's max generation and trial numbers carry over, and only trials past the old scan position (plus old unfinished numbers) are read. New trials can get the wrong generation, and get_population can return the wrong trials, including ones that are not COMPLETE or not in that generation."
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 1,
+   "where": "optuna/samplers/_ga/_base.py, BaseGASampler.__init__ (self._thread_lock = threading.Lock())",
+   "situation": "Pickling or deep-copying an NSGAIISampler, NSGAIIISampler or other BaseGASampler subclass, or a Study that holds one. Examples are saving the sampler to resume a run later, or sending it to multiprocessing or distributed workers.",
+   "before": "The sampler and the study could be pickled and deep-copied.",
+   "after": "It raises TypeError (cannot pickle '_thread.lock' object). No __getstate__ or __setstate__ drops and recreates the lock."
+  }
+ },
+ "kind": "faulty"
+}

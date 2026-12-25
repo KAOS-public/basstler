@@ -1,0 +1,148 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 19132,
+  "duration_api_ms": 18987,
+  "total_cost_usd": 0.0943845,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 16034,
+   "cache_read_input_tokens": 24565,
+   "output_tokens": 2778,
+   "output_tokens_details": {
+    "thinking_tokens": 1121
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16034,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1799,
+     "cache_read_input_tokens": 11674,
+     "cache_creation_input_tokens": 9336,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9336
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/forms/models.py, BaseModelFormSet.get_queryset\",\"situation\":\"A sliced queryset whose ordering is not total is passed to the formset, for example `queryset=Author.objects.order_by(\\\"name\\\")[:5]`, or a slice of a model with a non-unique Meta.ordering.\",\"before\":\"`qs.ordered` was True, so the sliced queryset was used as it was and the formset rendered and saved normally.\",\"after\":\"`totally_ordered` is False, so `qs.order_by(..., \\\"pk\\\")` is called on the slice. It raises `TypeError: Cannot reorder a query once a slice has been taken.`\"},{\"where\":\"django/forms/models.py, BaseModelFormSet.get_queryset\",\"situation\":\"The queryset is ordered with `.extra(order_by=[...])`, and the model's Meta.ordering is empty or not total.\",\"before\":\"`ordered` was True because of `extra_order_by`, so the forms appeared in the requested order.\",\"after\":\"`totally_ordered` ignores `extra_order_by`, and `current_ordering` reads only `query.order_by` or Meta.ordering. `order_by()` then clears `extra_order_by`, so the caller's ordering is silently replaced by Meta.ordering plus pk, or by pk alone.\"},{\"where\":\"django/forms/models.py, BaseModelFormSet.get_queryset\",\"situation\":\"The model has Meta.ordering, but the queryset does not apply it: either it was cleared with `.order_by()`, or it is a GROUP BY query such as `Author.objects.annotate(Count(\\\"book\\\"))`.\",\"before\":\"`ordered` was False, so the forms were ordered by primary key only and Meta.ordering stayed ignored.\",\"after\":\"The `or qs.model._meta.ordering` fallback puts the ignored default ordering back, giving e.g. `(\\\"name\\\", \\\"pk\\\")`. Initial forms appear in a different order, and the sort the caller removed is now run.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+     "situation": "A sliced queryset whose ordering is not total is passed to the formset, for example `queryset=Author.objects.order_by(\"name\")[:5]`, or a slice of a model with a non-unique Meta.ordering.",
+     "before": "`qs.ordered` was True, so the sliced queryset was used as it was and the formset rendered and saved normally.",
+     "after": "`totally_ordered` is False, so `qs.order_by(..., \"pk\")` is called on the slice. It raises `TypeError: Cannot reorder a query once a slice has been taken.`"
+    },
+    {
+     "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+     "situation": "The queryset is ordered with `.extra(order_by=[...])`, and the model's Meta.ordering is empty or not total.",
+     "before": "`ordered` was True because of `extra_order_by`, so the forms appeared in the requested order.",
+     "after": "`totally_ordered` ignores `extra_order_by`, and `current_ordering` reads only `query.order_by` or Meta.ordering. `order_by()` then clears `extra_order_by`, so the caller's ordering is silently replaced by Meta.ordering plus pk, or by pk alone."
+    },
+    {
+     "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+     "situation": "The model has Meta.ordering, but the queryset does not apply it: either it was cleared with `.order_by()`, or it is a GROUP BY query such as `Author.objects.annotate(Count(\"book\"))`.",
+     "before": "`ordered` was False, so the forms were ordered by primary key only and Meta.ordering stayed ignored.",
+     "after": "The `or qs.model._meta.ordering` fallback puts the ignored default ordering back, giving e.g. `(\"name\", \"pk\")`. Initial forms appear in a different order, and the sort the caller removed is now run."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def totally_ordered",
+    "path": "<folder>/django",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def ordered\\b|get_queryset\\(\\)|_queryset\\b.*order|\\.ordered\\b",
+    "path": "<folder>/django",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/db/models/query.py",
+    "offset": 1975,
+    "limit": 25
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/forms/models.py",
+    "offset": 700,
+    "limit": 350
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "extra_order_by|default_ordering|standard_ordering",
+    "path": "<folder>/django/db/models",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def order_by|def add_ordering|def clear_ordering",
+    "path": "<folder>/django/db/models",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+      "situation": "A sliced queryset whose ordering is not total is passed to the formset, for example `queryset=Author.objects.order_by(\"name\")[:5]`, or a slice of a model with a non-unique Meta.ordering.",
+      "before": "`qs.ordered` was True, so the sliced queryset was used as it was and the formset rendered and saved normally.",
+      "after": "`totally_ordered` is False, so `qs.order_by(..., \"pk\")` is called on the slice. It raises `TypeError: Cannot reorder a query once a slice has been taken.`"
+     },
+     {
+      "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+      "situation": "The queryset is ordered with `.extra(order_by=[...])`, and the model's Meta.ordering is empty or not total.",
+      "before": "`ordered` was True because of `extra_order_by`, so the forms appeared in the requested order.",
+      "after": "`totally_ordered` ignores `extra_order_by`, and `current_ordering` reads only `query.order_by` or Meta.ordering. `order_by()` then clears `extra_order_by`, so the caller's ordering is silently replaced by Meta.ordering plus pk, or by pk alone."
+     },
+     {
+      "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+      "situation": "The model has Meta.ordering, but the queryset does not apply it: either it was cleared with `.order_by()`, or it is a GROUP BY query such as `Author.objects.annotate(Count(\"book\"))`.",
+      "before": "`ordered` was False, so the forms were ordered by primary key only and Meta.ordering stayed ignored.",
+      "after": "The `or qs.model._meta.ordering` fallback puts the ignored default ordering back, giving e.g. `(\"name\", \"pk\")`. Initial forms appear in a different order, and the sort the caller removed is now run."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.8,
+ "case": "django-856c915",
+ "arm": "plain"
+}

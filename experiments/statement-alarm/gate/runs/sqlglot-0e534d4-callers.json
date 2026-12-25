@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 24671,
+  "duration_api_ms": 24481,
+  "total_cost_usd": 0.1314505,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 23432,
+   "cache_read_input_tokens": 47965,
+   "output_tokens": 3291,
+   "output_tokens_details": {
+    "thinking_tokens": 1524
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23432,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1232,
+     "cache_read_input_tokens": 24423,
+     "cache_creation_input_tokens": 3985,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3985
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"sqlglot/parser.py, Parser._parse_interval (default dialect: parse_one with no `read`)\",\"situation\":\"SQL that continues an interval with `+` without repeating INTERVAL, parsed with the generic dialect, e.g. `SELECT INTERVAL '1' DAY + '2' HOUR` or `SELECT ts + INTERVAL 23 HOUR + 59 MINUTE`, or the same expression in a WHERE clause or function argument.\",\"before\":\"It parsed into a sum of two intervals, `INTERVAL '1' DAY + INTERVAL '2' HOUR`, and transpiled correctly.\",\"after\":\"The flag is off by default, so the `+` is left to ordinary addition and the unit is not read as part of an interval. At the end of a projection it silently becomes a column alias (`INTERVAL '1' DAY + '2' AS HOUR`), which changes the query's meaning. Where an alias is not allowed, such as inside parentheses or before further operators, the leftover unit causes a ParseError.\"},{\"where\":\"sqlglot/parser.py, Parser._parse_interval (Hive dialect, and others that don't inherit from Spark2Parser)\",\"situation\":\"`read=\\\"hive\\\"` with `SELECT INTERVAL '1' DAY + '2' HOUR`. The flag is set on Spark2Parser, a subclass of HiveParser, so Hive itself does not get it.\",\"before\":\"Hive parsed this as the sum of a day interval and an hour interval, and writing it to another dialect kept both units.\",\"after\":\"Hive now reads it as `INTERVAL '1' DAY + '2'` aliased as `HOUR`, or raises a ParseError where an alias cannot follow. The output changes without any warning.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "sqlglot/parser.py, Parser._parse_interval (default dialect: parse_one with no `read`)",
+     "situation": "SQL that continues an interval with `+` without repeating INTERVAL, parsed with the generic dialect, e.g. `SELECT INTERVAL '1' DAY + '2' HOUR` or `SELECT ts + INTERVAL 23 HOUR + 59 MINUTE`, or the same expression in a WHERE clause or function argument.",
+     "before": "It parsed into a sum of two intervals, `INTERVAL '1' DAY + INTERVAL '2' HOUR`, and transpiled correctly.",
+     "after": "The flag is off by default, so the `+` is left to ordinary addition and the unit is not read as part of an interval. At the end of a projection it silently becomes a column alias (`INTERVAL '1' DAY + '2' AS HOUR`), which changes the query's meaning. Where an alias is not allowed, such as inside parentheses or before further operators, the leftover unit causes a ParseError."
+    },
+    {
+     "where": "sqlglot/parser.py, Parser._parse_interval (Hive dialect, and others that don't inherit from Spark2Parser)",
+     "situation": "`read=\"hive\"` with `SELECT INTERVAL '1' DAY + '2' HOUR`. The flag is set on Spark2Parser, a subclass of HiveParser, so Hive itself does not get it.",
+     "before": "Hive parsed this as the sum of a day interval and an hour interval, and writing it to another dialect kept both units.",
+     "after": "Hive now reads it as `INTERVAL '1' DAY + '2'` aliased as `HOUR`, or raises a ParseError where an alias cannot follow. The output changes without any warning."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_parse_interval\\b|_parse_interval\\(|_parse_interval_span|INTERVAL_UNITS|def _parse_primary|SUPPORTS_OMITTED_INTERVAL_SPAN_UNIT",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/sqlglot/parser.py",
+    "offset": 6515,
+    "limit": 135
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)interval\\b[^\"]*'?\\s\\+\\s",
+    "path": "<folder>",
+    "glob": "*.{py,sql}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class \\w+\\((\\w+\\.)?(Spark2?|Hive|Databricks)\\w*(Parser)?\\)|SparkParser|Spark2Parser",
+    "path": "<folder>/sqlglot",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "to_interval|INTERVAL_STRING_RE|f\"INTERVAL ",
+    "path": "<folder>",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)interval\\s+'?-?\\d+'?\\s+\\w+(\\s+to\\s+\\w+)?\\s*\\+\\s*'?\\d",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "sqlglot/parser.py, Parser._parse_interval (default dialect: parse_one with no `read`)",
+      "situation": "SQL that continues an interval with `+` without repeating INTERVAL, parsed with the generic dialect, e.g. `SELECT INTERVAL '1' DAY + '2' HOUR` or `SELECT ts + INTERVAL 23 HOUR + 59 MINUTE`, or the same expression in a WHERE clause or function argument.",
+      "before": "It parsed into a sum of two intervals, `INTERVAL '1' DAY + INTERVAL '2' HOUR`, and transpiled correctly.",
+      "after": "The flag is off by default, so the `+` is left to ordinary addition and the unit is not read as part of an interval. At the end of a projection it silently becomes a column alias (`INTERVAL '1' DAY + '2' AS HOUR`), which changes the query's meaning. Where an alias is not allowed, such as inside parentheses or before further operators, the leftover unit causes a ParseError."
+     },
+     {
+      "where": "sqlglot/parser.py, Parser._parse_interval (Hive dialect, and others that don't inherit from Spark2Parser)",
+      "situation": "`read=\"hive\"` with `SELECT INTERVAL '1' DAY + '2' HOUR`. The flag is set on Spark2Parser, a subclass of HiveParser, so Hive itself does not get it.",
+      "before": "Hive parsed this as the sum of a day interval and an hour interval, and writing it to another dialect kept both units.",
+      "after": "Hive now reads it as `INTERVAL '1' DAY + '2'` aliased as `HOUR`, or raises a ParseError where an alias cannot follow. The output changes without any warning."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.3,
+ "case": "sqlglot-0e534d4",
+ "arm": "callers"
+}

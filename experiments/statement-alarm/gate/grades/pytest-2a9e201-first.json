@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2551,
+  "duration_api_ms": 2466,
+  "total_cost_usd": 0.1132432,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13530,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 227,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13530,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 227,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 13530,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13530
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names exactly the repaired fault: a cache_dir (or TOX_ENV_DIR default) containing `..` is not normalized while the joined path is, so every key is rejected with ValueError and pytest crashes at startup.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the same fault: with `..` in cache_dir the un-normalized base fails the containment check for every ordinary key, crashing every run, which the repair fixes by resolving the cache dir.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names exactly the repaired fault: a cache_dir (or TOX_ENV_DIR default) containing `..` is not normalized while the joined path is, so every key is rejected with ValueError and pytest crashes at startup."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the same fault: with `..` in cache_dir the un-normalized base fails the containment check for every ordinary key, crashing every run, which the repair fixes by resolving the cache dir."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names exactly the repaired fault: a cache_dir (or TOX_ENV_DIR default) containing `..` is not normalized while the joined path is, so every key is rejected with ValueError and pytest crashes at startup."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes the same fault: with `..` in cache_dir the un-normalized base fails the containment check for every ordinary key, crashing every run, which the repair fixes by resolving the cache dir."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/_pytest/cacheprovider.py, Cache._join_within (reached through _getvaluepath, get, set and mkdir)",
+   "situation": "The configured cache_dir contains a `..` segment, e.g. `cache_dir = ../.pytest_cache` or `-o cache_dir=build/../.cache`, or an absolute or env-var path containing `..` (including a TOX_ENV_DIR-derived default). resolve_from_str() joins it without normalizing, so `_cachedir` keeps the `..`.",
+   "before": "Cache get, set and mkdir worked, and values were stored in the intended directory outside or beside the rootdir.",
+   "after": "Only the joined path is passed through os.path.normpath, not `base`, so `path.is_relative_to(base)` is false for every key, including ordinary ones. get, set and mkdir raise ValueError \"is not allowed to escape the cache directory\". LFPlugin calls cache.get(\"cache/lastfailed\") in pytest_configure, so pytest fails at startup. The new filter in cacheshow() compares the same way and would also discard every match."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/_pytest/cacheprovider.py, Cache._join_within (used by _getvaluepath and mkdir; the same comparison is in cacheshow's globfiles)",
+   "situation": "`cache_dir` contains a `..` segment, for example `cache_dir = ../.pytest_cache` in the ini file, `-o cache_dir=build/../.cache`, or an absolute or env-expanded path with `..`. `resolve_from_str` joins or returns it without normalizing, so `_cachedir` keeps the `..`.",
+   "before": "The cache worked: `get`, `set` and `mkdir` used the configured directory, and `--lf`, `--ff`, `--nf`, stepwise and `--cache-show` behaved normally.",
+   "after": "The joined path is run through `normpath`, which collapses the `..`, but `base` is not normalized, so `is_relative_to(base)` is False for every ordinary key and name. `get`, `set` and `mkdir` raise `ValueError`. `LFPlugin.__init__` calls `cache.get(\"cache/lastfailed\", {})` during `pytest_configure`, so every pytest run with such a setting fails at startup. `base` needs the same normalization before the containment check."
+  }
+ },
+ "kind": "faulty"
+}

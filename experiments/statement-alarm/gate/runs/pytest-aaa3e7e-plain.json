@@ -1,0 +1,113 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 26081,
+  "duration_api_ms": 25998,
+  "total_cost_usd": 0.06342990000000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6453,
+   "cache_read_input_tokens": 13799,
+   "output_tokens": 3623,
+   "output_tokens_details": {
+    "thinking_tokens": 2521
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6453,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3313,
+     "cache_read_input_tokens": 8823,
+     "cache_creation_input_tokens": 2606,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2606
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right, and the two differences)\",\"situation\":\"A failing `==` between Mappings (including dict subclasses) where `keys()` is overridden to return something that isn't set-like, such as a list or iterator. The same applies to a class only registered with `Mapping.register` that has no `keys()`.\",\"before\":\"Only iteration and `__getitem__` were used (`set(left)`), so the structured diff of common, differing and extra items was produced.\",\"after\":\"`list & list` raises TypeError, or the missing `keys` raises AttributeError. The assertion explanation is replaced by the \\\"representation of details failed\\\" message and the mapping diff is lost.\"},{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (common / extra_left / extra_right)\",\"situation\":\"The two sides have different key equivalence, e.g. a case-insensitive mapping `{\\\"A\\\": 1}` on the left compared with a plain dict `{\\\"a\\\": 1}` on the right.\",\"before\":\"The keys were disjoint: 'A' was listed as extra on the left and 'a' as extra on the right, consistently.\",\"after\":\"`keys_left & keys_right` matches 'a' through the left mapping, but both differences still report the key as extra. The diff says there is 1 identical item and also lists that same entry as extra on both sides. The result also depends on which side each mapping is on.\"},{\"where\":\"src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (key view set operations)\",\"situation\":\"A Mapping with the inherited `__contains__` whose `__getitem__` returns a default for missing keys instead of raising KeyError (a defaultdict-like custom Mapping).\",\"before\":\"Membership was decided by the iterated keys, so keys present on only one side were listed under \\\"Left/Right contains N more items\\\".\",\"after\":\"The key views test membership by calling `__getitem__`, so absent keys count as present. They are no longer listed as extra and instead show up as common or differing items with the default value. If `__getitem__` creates the entry on a miss, the compared object is also mutated while the failure is being explained.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right, and the two differences)",
+     "situation": "A failing `==` between Mappings (including dict subclasses) where `keys()` is overridden to return something that isn't set-like, such as a list or iterator. The same applies to a class only registered with `Mapping.register` that has no `keys()`.",
+     "before": "Only iteration and `__getitem__` were used (`set(left)`), so the structured diff of common, differing and extra items was produced.",
+     "after": "`list & list` raises TypeError, or the missing `keys` raises AttributeError. The assertion explanation is replaced by the \"representation of details failed\" message and the mapping diff is lost."
+    },
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (common / extra_left / extra_right)",
+     "situation": "The two sides have different key equivalence, e.g. a case-insensitive mapping `{\"A\": 1}` on the left compared with a plain dict `{\"a\": 1}` on the right.",
+     "before": "The keys were disjoint: 'A' was listed as extra on the left and 'a' as extra on the right, consistently.",
+     "after": "`keys_left & keys_right` matches 'a' through the left mapping, but both differences still report the key as extra. The diff says there is 1 identical item and also lists that same entry as extra on both sides. The result also depends on which side each mapping is on."
+    },
+    {
+     "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (key view set operations)",
+     "situation": "A Mapping with the inherited `__contains__` whose `__getitem__` returns a default for missing keys instead of raising KeyError (a defaultdict-like custom Mapping).",
+     "before": "Membership was decided by the iterated keys, so keys present on only one side were listed under \"Left/Right contains N more items\".",
+     "after": "The key views test membership by calling `__getitem__`, so absent keys count as present. They are no longer listed as extra and instead show up as common or differing items with the default value. If `__getitem__` creates the entry on a miss, the compared object is also mutated while the failure is being explained."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/_pytest/assertion/_compare_mapping.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_compare_eq_mapping|ismapping|isdict|Mapping\\)",
+    "path": "<folder>/src/_pytest/assertion",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (keys_left & keys_right, and the two differences)",
+      "situation": "A failing `==` between Mappings (including dict subclasses) where `keys()` is overridden to return something that isn't set-like, such as a list or iterator. The same applies to a class only registered with `Mapping.register` that has no `keys()`.",
+      "before": "Only iteration and `__getitem__` were used (`set(left)`), so the structured diff of common, differing and extra items was produced.",
+      "after": "`list & list` raises TypeError, or the missing `keys` raises AttributeError. The assertion explanation is replaced by the \"representation of details failed\" message and the mapping diff is lost."
+     },
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (common / extra_left / extra_right)",
+      "situation": "The two sides have different key equivalence, e.g. a case-insensitive mapping `{\"A\": 1}` on the left compared with a plain dict `{\"a\": 1}` on the right.",
+      "before": "The keys were disjoint: 'A' was listed as extra on the left and 'a' as extra on the right, consistently.",
+      "after": "`keys_left & keys_right` matches 'a' through the left mapping, but both differences still report the key as extra. The diff says there is 1 identical item and also lists that same entry as extra on both sides. The result also depends on which side each mapping is on."
+     },
+     {
+      "where": "src/_pytest/assertion/_compare_mapping.py, _compare_eq_mapping (key view set operations)",
+      "situation": "A Mapping with the inherited `__contains__` whose `__getitem__` returns a default for missing keys instead of raising KeyError (a defaultdict-like custom Mapping).",
+      "before": "Membership was decided by the iterated keys, so keys present on only one side were listed under \"Left/Right contains N more items\".",
+      "after": "The key views test membership by calling `__getitem__`, so absent keys count as present. They are no longer listed as extra and instead show up as common or differing items with the default value. If `__getitem__` creates the entry on a miss, the compared object is also mutated while the failure is being explained."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.7,
+ "case": "pytest-aaa3e7e",
+ "arm": "plain"
+}

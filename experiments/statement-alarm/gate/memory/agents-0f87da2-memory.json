@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1833,
+  "duration_api_ms": 1785,
+  "total_cost_usd": 0.018102,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4077,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 179,
+   "output_tokens_details": {
+    "thinking_tokens": 83
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4077,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 179,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 4077,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4077
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": ""
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "seconds": 2.7,
+ "case": "agents-0f87da2",
+ "arm": "memory"
+}

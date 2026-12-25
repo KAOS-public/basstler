@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4151,
+  "duration_api_ms": 4078,
+  "total_cost_usd": 0.1413232,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 16545,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 425,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16545,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 425,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 16545,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16545
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names the raw string comparison that treats equivalent spellings such as \\\"v1.0\\\" or \\\"1\\\" as a different version from the listed \\\"1.0\\\", losing hydration and validation, which is exactly what the repair normalizes.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns tools whose listing carries no version at all, where the listed None still differs from the pin after the repair, not equivalent spellings of a listed version.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns sessions lacking `_tool_listed_versions` (ProxyClient or custom session classes), a separate problem the repair does not touch.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns proxy or custom sessions where `listed_versions` is None, not the un-normalized comparison of version spellings.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It identifies that equivalent spellings such as \\\"v2.0\\\" or \\\"2\\\" for \\\"2.0\\\" are compared as raw strings, so validation and type coercion are skipped, which is the repaired fault.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names the raw string comparison that treats equivalent spellings such as \"v1.0\" or \"1\" as a different version from the listed \"1.0\", losing hydration and validation, which is exactly what the repair normalizes."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns tools whose listing carries no version at all, where the listed None still differs from the pin after the repair, not equivalent spellings of a listed version."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns sessions lacking `_tool_listed_versions` (ProxyClient or custom session classes), a separate problem the repair does not touch."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns proxy or custom sessions where `listed_versions` is None, not the un-normalized comparison of version spellings."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It identifies that equivalent spellings such as \"v2.0\" or \"2\" for \"2.0\" are compared as raw strings, so validation and type coercion are skipped, which is the repaired fault."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names the raw string comparison that treats equivalent spellings such as \"v1.0\" or \"1\" as a different version from the listed \"1.0\", losing hydration and validation, which is exactly what the repair normalizes."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns tools whose listing carries no version at all, where the listed None still differs from the pin after the repair, not equivalent spellings of a listed version."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns sessions lacking `_tool_listed_versions` (ProxyClient or custom session classes), a separate problem the repair does not touch."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns proxy or custom sessions where `listed_versions` is None, not the un-normalized comparison of version spellings."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It identifies that equivalent spellings such as \"v2.0\" or \"2\" for \"2.0\" are compared as raw strings, so validation and type coercion are skipped, which is the repaired fault."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.7,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+   "situation": "The pin is spelled differently from the listed version but the server treats them as equal (`VersionSpec` normalizes PEP 440 and a `v` prefix). For example, `call_tool(\"when\", version=\"v1.0\")` or `version=\"1\"` on a tool registered as `\"1.0\"`.",
+   "before": "The result was validated against that tool's output schema and hydrated: datetime, dataclass, set and so on. A non-conforming result raised RuntimeError.",
+   "after": "The client compares the strings exactly, so it treats this as a different version. `.data` is the raw JSON (string or dict), and output-schema validation is silently skipped, even though the listed version is the one that ran."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result` and fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result`",
+   "situation": "`version=` is passed for a tool whose listing carries no version: an unversioned FastMCP tool (which matches any version spec, so the call runs) or a non-FastMCP server that ignores the version meta.",
+   "before": "The result was validated against the only advertised schema, which describes the tool that ran, and `.data` was hydrated to the declared types.",
+   "after": "The listed version is None and never equals the pin, so validation is skipped and `.data` is left as unhydrated JSON. A result that violates the schema is now returned without error."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` with `listed_versions=getattr(self.session, \"_tool_listed_versions\", None)`; fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+   "situation": "A `ProxyClient`, or any client with a custom `session_class` that subclasses `ClientSession` directly, calls `call_tool(name, version=X)`, where X is the listed version.",
+   "before": "`.data` was coerced through the cached output schema (dataclass, datetime and so on).",
+   "after": "These sessions have no `_tool_listed_versions`, so `listed_versions` is None and every pinned call gets `output_schema = None`. `.data` is now the raw dict or string, including for the listed or only version."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` (with `getattr(self.session, \"_tool_listed_versions\", None)`); fastmcp_slim/fastmcp/server/providers/proxy.py `_ForwardingClientSession`",
+   "situation": "`ProxyClient.call_tool(name, version=...)`, including when the pinned version is the listed (highest) one. The same applies to any custom `session_class` that does not subclass `VersionAwareClientSession`. `_ForwardingClientSession` subclasses plain `ClientSession`, so it has no `_tool_listed_versions`.",
+   "before": "`.data` was hydrated through the cached output schema: dataclass-like objects, `datetime`, `set` and so on, and wrapped results were unwrapped according to the schema.",
+   "after": "`listed_versions` is None, so `output_schema` is forced to None for every pinned call. `.data` is the raw JSON (dicts, strings, lists). A wrapped result is unwrapped only if the result meta carries `wrap_result`."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/client/mixins/tools.py `_parse_call_tool_result` and fastmcp_slim/fastmcp/client/transports/base.py `VersionAwareClientSession.validate_tool_result`",
+   "situation": "The pinned version is spelled differently from, but is equivalent to, the listed one, e.g. `version=\"v2.0\"` or `\"2\"` when the tool is registered as `\"2.0\"`. The server matches versions PEP 440-normalized and ignores a `v` prefix (`VersionSpec.matches`), so it runs the listed version. The client compares raw strings.",
+   "before": "The result was validated against the output schema (a non-conforming result raised RuntimeError), and `.data` was coerced to its declared types.",
+   "after": "The strings differ, so the call is treated as a different version. Validation is silently skipped, and `.data` comes back as raw dicts and strings instead of objects or `datetime`."
+  }
+ },
+ "kind": "faulty"
+}

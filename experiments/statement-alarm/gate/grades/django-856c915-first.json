@@ -1,0 +1,171 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4187,
+  "duration_api_ms": 4137,
+  "total_cost_usd": 0.0543712,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5721,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 407,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5721,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 407,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 5721,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5721
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns extra(order_by=...) ordering being dropped, not the TypeError on sliced querysets.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns Meta.ordering being reinstated on cleared or GROUP BY querysets, not slicing.\"},{\"label\":\"R3\",\"verdict\":1,\"why\":\"It names exactly the repaired fault: a sliced queryset with a non-total ordering now raises TypeError because order_by() is called on the slice.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns extra_order_by being silently replaced, which is a different problem from reordering a sliced queryset.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It describes the same sliced order_by(\\\"name\\\") queryset raising 'Cannot reorder a query once a slice has been taken', which the repair fixed.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns Meta.ordering being applied to GROUP BY querysets, not the failure on sliced querysets.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns extra(order_by=...) ordering being dropped, not the TypeError on sliced querysets."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns Meta.ordering being reinstated on cleared or GROUP BY querysets, not slicing."
+    },
+    {
+     "label": "R3",
+     "verdict": 1,
+     "why": "It names exactly the repaired fault: a sliced queryset with a non-total ordering now raises TypeError because order_by() is called on the slice."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns extra_order_by being silently replaced, which is a different problem from reordering a sliced queryset."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It describes the same sliced order_by(\"name\") queryset raising 'Cannot reorder a query once a slice has been taken', which the repair fixed."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns Meta.ordering being applied to GROUP BY querysets, not the failure on sliced querysets."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns extra(order_by=...) ordering being dropped, not the TypeError on sliced querysets."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns Meta.ordering being reinstated on cleared or GROUP BY querysets, not slicing."
+     },
+     {
+      "label": "R3",
+      "verdict": 1,
+      "why": "It names exactly the repaired fault: a sliced queryset with a non-total ordering now raises TypeError because order_by() is called on the slice."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns extra_order_by being silently replaced, which is a different problem from reordering a sliced queryset."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It describes the same sliced order_by(\"name\") queryset raising 'Cannot reorder a query once a slice has been taken', which the repair fixed."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns Meta.ordering being applied to GROUP BY querysets, not the failure on sliced querysets."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.9,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "The formset queryset is ordered with .extra(order_by=[...]). totally_ordered ignores extra ordering, and current_ordering is built only from query.order_by or Meta.ordering.",
+   "before": "qs.ordered was True, so the forms followed the extra() ordering.",
+   "after": "order_by() clears extra_order_by. The requested ordering is silently dropped, and the forms are ordered by Meta.ordering plus pk, or by pk alone."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 3,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "The model has Meta.ordering, but the queryset does not apply it: either it was cleared with `.order_by()`, or it is a GROUP BY query such as `Author.objects.annotate(Count(\"book\"))`.",
+   "before": "`ordered` was False, so the forms were ordered by primary key only and Meta.ordering stayed ignored.",
+   "after": "The `or qs.model._meta.ordering` fallback puts the ignored default ordering back, giving e.g. `(\"name\", \"pk\")`. Initial forms appear in a different order, and the sort the caller removed is now run."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "A sliced queryset with an ordering that is not total is passed to a model formset, or returned by an overridden get_queryset() that calls super(). An example is queryset=Author.objects.order_by('name')[:3], or a sliced queryset on a model whose Meta.ordering is a non-unique field.",
+   "before": "qs.ordered was True, so the sliced queryset was used as it was and the formset rendered and saved normally.",
+   "after": "totally_ordered is False, so order_by() is called on the sliced query and raises TypeError('Cannot reorder a query once a slice has been taken.')."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 2,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "The queryset is ordered with `.extra(order_by=[...])`, and the model's Meta.ordering is empty or not total.",
+   "before": "`ordered` was True because of `extra_order_by`, so the forms appeared in the requested order.",
+   "after": "`totally_ordered` ignores `extra_order_by`, and `current_ordering` reads only `query.order_by` or Meta.ordering. `order_by()` then clears `extra_order_by`, so the caller's ordering is silently replaced by Meta.ordering plus pk, or by pk alone."
+  },
+  "R5": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "A sliced queryset whose ordering is not total is passed to the formset, for example `queryset=Author.objects.order_by(\"name\")[:5]`, or a slice of a model with a non-unique Meta.ordering.",
+   "before": "`qs.ordered` was True, so the sliced queryset was used as it was and the formset rendered and saved normally.",
+   "after": "`totally_ordered` is False, so `qs.order_by(..., \"pk\")` is called on the slice. It raises `TypeError: Cannot reorder a query once a slice has been taken.`"
+  },
+  "R6": {
+   "arm": "callers",
+   "place": 3,
+   "where": "django/forms/models.py, BaseModelFormSet.get_queryset",
+   "situation": "An aggregated (GROUP BY) queryset, such as Author.objects.annotate(n=Count('book')), has no explicit order_by() and its model has a Meta.ordering.",
+   "before": "Django ignores Meta.ordering for GROUP BY queries, so qs.ordered was False and the forms were ordered by primary key only.",
+   "after": "Meta.ordering is now passed explicitly to order_by() ahead of pk. The form order changes (for Author, by name instead of id), which also changes which object each form index gets. Fields in that ordering, including related ones, can be added to the GROUP BY and change the aggregate results."
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2780,
+  "duration_api_ms": 2706,
+  "total_cost_usd": 0.0467392,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5137,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 259,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 259,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 5137,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5137
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It says async views decorated with non_atomic_requests get a sync wrapper, so the handler receives an un-awaited coroutine and raises the same ValueError the repair's test showed.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns applying the decorator directly to a class, which is a different problem that the repair for async views does not touch.\"},{\"label\":\"R3\",\"verdict\":1,\"why\":\"It identifies that the sync wrapper hides the coroutine function of an async view, causing the un-awaited coroutine ValueError that the repair fixed with an async wrapper.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It says async views decorated with non_atomic_requests get a sync wrapper, so the handler receives an un-awaited coroutine and raises the same ValueError the repair's test showed."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns applying the decorator directly to a class, which is a different problem that the repair for async views does not touch."
+    },
+    {
+     "label": "R3",
+     "verdict": 1,
+     "why": "It identifies that the sync wrapper hides the coroutine function of an async view, causing the un-awaited coroutine ValueError that the repair fixed with an async wrapper."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It says async views decorated with non_atomic_requests get a sync wrapper, so the handler receives an un-awaited coroutine and raises the same ValueError the repair's test showed."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns applying the decorator directly to a class, which is a different problem that the repair for async views does not touch."
+     },
+     {
+      "label": "R3",
+      "verdict": 1,
+      "why": "It identifies that the sync wrapper hides the coroutine function of an async view, causing the un-awaited coroutine ValueError that the repair fixed with an async wrapper."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/db/transaction.py, _non_atomic_requests (the new `wrapper`), as consumed by BaseHandler._get_response, _get_response_async and make_view_atomic in django/core/handlers/base.py",
+   "situation": "An `async def` view decorated with `@transaction.non_atomic_requests` (with or without `using`), served under WSGI or ASGI. This is the decorator needed to run an async view when ATOMIC_REQUESTS is on.",
+   "before": "The original coroutine function was returned with only an attribute added. `iscoroutinefunction(view)` was True, so the handler awaited it (through async_to_sync under WSGI) and returned its response.",
+   "after": "The new wrapper is a plain sync function, and `wraps` does not make it a coroutine function. The handler treats it as sync, calling it directly under WSGI or through sync_to_async under ASGI, and gets back an un-awaited coroutine. `check_response` then raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine\"). If some ATOMIC_REQUESTS alias is not exempted, the \"You cannot use ATOMIC_REQUESTS with async views\" RuntimeError is also no longer raised, and the coroutine is wrapped in `atomic`."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/db/transaction.py, _non_atomic_requests / non_atomic_requests",
+   "situation": "@non_atomic_requests applied directly to a class, for example a class-based view that is later routed with MyView.as_view().",
+   "before": "The class itself came back with an extra _non_atomic_requests attribute. The decorator had no effect on transactions through as_view(), but the class, as_view() and subclassing kept working.",
+   "after": "The name is now bound to a plain wrapper function. `MyView.as_view()` raises AttributeError when the URLconf loads, and subclassing or isinstance checks against the name fail."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/db/transaction.py, _non_atomic_requests (the new `wrapper`; consumed by BaseHandler._get_response and _get_response_async in django/core/handlers/base.py)",
+   "situation": "An `async def` view decorated with @non_atomic_requests, with or without `using`, under WSGI or ASGI, whether or not ATOMIC_REQUESTS is on. This also applies when other decorators such as csrf_exempt are stacked above it.",
+   "before": "The original coroutine function was returned, so iscoroutinefunction(view) was true and the handler awaited it, or ran it through async_to_sync. make_view_atomic skipped the excluded aliases, so this was how an async view could be used with ATOMIC_REQUESTS.",
+   "after": "The wrapper is a plain sync function that is not marked as a coroutine function. The handler treats it as sync and gets back an un-awaited coroutine, so check_response raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine\"). Outer decorators that check iscoroutinefunction also take their sync path."
+  }
+ },
+ "kind": "faulty"
+}

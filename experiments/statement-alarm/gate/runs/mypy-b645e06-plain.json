@@ -1,0 +1,222 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 20,
+  "duration_ms": 64235,
+  "duration_api_ms": 63932,
+  "total_cost_usd": 0.3674096,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 61264,
+   "cache_read_input_tokens": 332416,
+   "output_tokens": 8908,
+   "output_tokens_details": {
+    "thinking_tokens": 5632
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 61264,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2684,
+     "cache_read_input_tokens": 64985,
+     "cache_creation_input_tokens": 1255,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1255
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"mypy/build.py, find_cache_meta (with write_cache and options_snapshot)\",\"situation\":\"An incremental run with --debug-cache, where the cache was written by the same command and nothing has changed.\",\"before\":\"options_snapshot() returns the full option dictionary under --debug-cache. It matched the stored one, so cached modules were reused.\",\"after\":\"find_cache_meta deletes \\\"local_partial_types\\\" (and \\\"is_parallel\\\") from the cached options only. The current snapshot still contains \\\"local_partial_types\\\", because it is in OPTIONS_AFFECTING_CACHE. The two never compare equal, so every module is abandoned with \\\"options differ\\\" and re-checked on every run.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "mypy/build.py, find_cache_meta (with write_cache and options_snapshot)",
+     "situation": "An incremental run with --debug-cache, where the cache was written by the same command and nothing has changed.",
+     "before": "options_snapshot() returns the full option dictionary under --debug-cache. It matched the stored one, so cached modules were reused.",
+     "after": "find_cache_meta deletes \"local_partial_types\" (and \"is_parallel\") from the cached options only. The current snapshot still contains \"local_partial_types\", because it is in OPTIONS_AFFECTING_CACHE. The two never compare equal, so every module is abandoned with \"options differ\" and re-checked on every run."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "process_stale_scc|local_partial_types|def write_cache\\b|write_cache\\(|options_snapshot|\\.options\\[|meta\\.options|pass_num",
+    "path": "<folder>/mypy",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 4770,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1955,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/checker.py",
+    "offset": 500,
+    "limit": 280
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def parse_all|post_parse|def flush_errors|def parse_file|def mark_interface_stale|def type_check_first_pass|def type_check_second_pass|def detect_possibly_undefined|def finish_passes|def generate_unused|def free_state|def update_fine_grained_deps|def type_checker\\b",
+    "path": "<folder>/mypy/build.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 3420,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build_worker/worker.py",
+    "offset": 200,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "impl_only|recurse_into_functions|def_or_infer_vars|can_skip_diagnostics",
+    "path": "<folder>/mypy",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "reports|report_file|type_maps|preserve_asts|export_types",
+    "path": "<folder>/mypy/build.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/nodes.py",
+    "offset": 5425,
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/semanal.py",
+    "offset": 4770,
+    "limit": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "process_stale_scc|local_partial_types|num_workers",
+    "path": "<folder>/mypyc",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/checker.py",
+    "offset": 1335,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "original_def|-redef|def add_redefinition",
+    "path": "<folder>/mypy/semanal.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "add_redefinition\\(|def analyze_func_def|def visit_func_def|original_def",
+    "path": "<folder>/mypy",
+    "glob": "semanal*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/options.py",
+    "offset": 40,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "redefinition|conditional",
+    "path": "<folder>/test-data/unit/check-parallel.test",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/semanal.py",
+    "offset": 7160,
+    "limit": 64
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "mypy/build.py, find_cache_meta (with write_cache and options_snapshot)",
+      "situation": "An incremental run with --debug-cache, where the cache was written by the same command and nothing has changed.",
+      "before": "options_snapshot() returns the full option dictionary under --debug-cache. It matched the stored one, so cached modules were reused.",
+      "after": "find_cache_meta deletes \"local_partial_types\" (and \"is_parallel\") from the cached options only. The current snapshot still contains \"local_partial_types\", because it is in OPTIONS_AFFECTING_CACHE. The two never compare equal, so every module is abandoned with \"options differ\" and re-checked on every run."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 65.1,
+ "case": "mypy-b645e06",
+ "arm": "plain"
+}

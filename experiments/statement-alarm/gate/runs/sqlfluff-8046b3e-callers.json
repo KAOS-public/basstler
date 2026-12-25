@@ -1,0 +1,169 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 30085,
+  "duration_api_ms": 29914,
+  "total_cost_usd": 0.17499910000000002,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 29715,
+   "cache_read_input_tokens": 105191,
+   "output_tokens": 4560,
+   "output_tokens_details": {
+    "thinking_tokens": 1959
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 29715,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 911,
+     "cache_read_input_tokens": 33534,
+     "cache_creation_input_tokens": 1157,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1157
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/sqlfluff/dialects/dialect_postgres.py: new IntegerLiteralSegment / StatisticsTargetGrammar, used by AlterTableActionSegment (and AlterForeignTableActionSegment, which copies it), AlterMaterializedViewActionSegment, AlterIndexStatementSegment and AlterStatisticsStatementSegment\",\"situation\":\"A hexadecimal, octal or binary integer as the SET STATISTICS target, e.g. `ALTER TABLE t ALTER COLUMN c SET STATISTICS 0x64;` (also `0o144`, `0b1100100`, `0x_64`). This applies to postgres and the dialects that inherit its lexer and these segments.\",\"before\":\"The postgres lexer types these as `numeric_literal` (`non_decimal_integer_literal` matcher), so `NumericLiteralSegment` accepted them and the statement parsed cleanly. They are valid Postgres 16+ integer constants.\",\"after\":\"The new regex `[0-9]+(?:_[0-9]+)*` matches only decimal digits, so these valid statements now produce an unparsable section (a PRS error). The commit intends to reject only non-integers such as fractions and exponents.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/sqlfluff/dialects/dialect_postgres.py: new IntegerLiteralSegment / StatisticsTargetGrammar, used by AlterTableActionSegment (and AlterForeignTableActionSegment, which copies it), AlterMaterializedViewActionSegment, AlterIndexStatementSegment and AlterStatisticsStatementSegment",
+     "situation": "A hexadecimal, octal or binary integer as the SET STATISTICS target, e.g. `ALTER TABLE t ALTER COLUMN c SET STATISTICS 0x64;` (also `0o144`, `0b1100100`, `0x_64`). This applies to postgres and the dialects that inherit its lexer and these segments.",
+     "before": "The postgres lexer types these as `numeric_literal` (`non_decimal_integer_literal` matcher), so `NumericLiteralSegment` accepted them and the statement parsed cleanly. They are valid Postgres 16+ integer constants.",
+     "after": "The new regex `[0-9]+(?:_[0-9]+)*` matches only decimal digits, so these valid statements now produce an unparsable section (a PRS error). The commit intends to reject only non-integers such as fractions and exponents."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "NumericLiteralSegment|SignedSegmentGrammar|StatisticsTarget|IntegerLiteral|AlterTableActionSegment|AlterIndexStatementSegment|AlterStatisticsStatementSegment|AlterMaterializedViewActionSegment|AlterForeignTableActionSegment",
+    "path": "<folder>/src/sqlfluff/dialects",
+    "output_mode": "content",
+    "glob": "dialect_{postgres,redshift,duckdb,greenplum,materialize,ansi}.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "STATISTICS",
+    "path": "<folder>/test/fixtures/dialects",
+    "output_mode": "content",
+    "glob": "*.sql"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "numeric_literal",
+    "path": "<folder>/src/sqlfluff/dialects",
+    "output_mode": "content",
+    "glob": "dialect_{ansi,postgres}.py",
+    "-A": 5
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/sqlfluff/dialects/dialect_postgres.py",
+    "offset": 5515,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/sqlfluff/dialects/dialect_postgres.py",
+    "offset": 9174,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "postgres_dialect|load_raw_dialect\\(\"postgres\"\\)",
+    "path": "<folder>/src/sqlfluff/dialects",
+    "output_mode": "content",
+    "glob": "!dialect_postgres.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/sqlfluff/dialects/dialect_postgres.py",
+    "offset": 368,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class RegexParser",
+    "path": "<folder>/src/sqlfluff/core/parser/parsers.py",
+    "output_mode": "content",
+    "-A": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "NumericLiteralSegment=|0\\[xX\\]|0x",
+    "path": "<folder>/src/sqlfluff/dialects",
+    "output_mode": "content",
+    "glob": "dialect_{ansi,postgres,redshift,greenplum,duckdb}.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/sqlfluff/dialects/dialect_postgres.py",
+    "offset": 168,
+    "limit": 18
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/sqlfluff/dialects/dialect_redshift.py",
+    "offset": 238,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/sqlfluff/dialects/dialect_postgres.py: new IntegerLiteralSegment / StatisticsTargetGrammar, used by AlterTableActionSegment (and AlterForeignTableActionSegment, which copies it), AlterMaterializedViewActionSegment, AlterIndexStatementSegment and AlterStatisticsStatementSegment",
+      "situation": "A hexadecimal, octal or binary integer as the SET STATISTICS target, e.g. `ALTER TABLE t ALTER COLUMN c SET STATISTICS 0x64;` (also `0o144`, `0b1100100`, `0x_64`). This applies to postgres and the dialects that inherit its lexer and these segments.",
+      "before": "The postgres lexer types these as `numeric_literal` (`non_decimal_integer_literal` matcher), so `NumericLiteralSegment` accepted them and the statement parsed cleanly. They are valid Postgres 16+ integer constants.",
+      "after": "The new regex `[0-9]+(?:_[0-9]+)*` matches only decimal digits, so these valid statements now produce an unparsable section (a PRS error). The commit intends to reject only non-integers such as fractions and exponents."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.7,
+ "case": "sqlfluff-8046b3e",
+ "arm": "callers"
+}

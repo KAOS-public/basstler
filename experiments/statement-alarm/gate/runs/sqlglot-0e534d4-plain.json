@@ -1,0 +1,146 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 21480,
+  "duration_api_ms": 21337,
+  "total_cost_usd": 0.0795018,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 11271,
+   "cache_read_input_tokens": 36818,
+   "output_tokens": 3072,
+   "output_tokens_details": {
+    "thinking_tokens": 1171
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11271,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1034,
+     "cache_read_input_tokens": 14243,
+     "cache_creation_input_tokens": 2004,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2004
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"sqlglot/parser.py, Parser._parse_interval (flag SUPPORTS_MULTI_PART_INTERVAL_ADD, default False)\",\"situation\":\"The default dialect (no `read=`) parses the `+` shorthand in a projection, e.g. `parse_one(\\\"SELECT INTERVAL '23' HOUR + '59' MINUTE\\\")`. This includes Spark-style SQL parsed without naming a dialect.\",\"before\":\"Parsed as the sum of two intervals, `INTERVAL '23' HOUR + INTERVAL '59' MINUTE`.\",\"after\":\"With no error, it parses as `INTERVAL '23' HOUR + '59' AS MINUTE`: the second interval becomes a bare string and its unit becomes a column alias. The meaning is silently different. The commit message speaks of dialects that support the syntax, but does not say the default dialect loses it.\"},{\"where\":\"sqlglot/parser.py, Parser._parse_interval (same gate), in predicates and in longer chains\",\"situation\":\"A non-Spark-family parser reads the shorthand where no alias can follow, or with more than two parts, e.g. `SELECT * FROM t WHERE ts > x - INTERVAL '1' DAY + '2' HOUR` or `SELECT INTERVAL '23' HOUR + '59' MINUTE + '59' SECOND` in the default dialect.\",\"before\":\"Parsed successfully into a chain of interval additions and subtractions.\",\"after\":\"The unit after the quoted value is left unconsumed, or taken as an alias in the middle of the list, so parsing raises a ParseError.\"},{\"where\":\"sqlglot/parsers/spark2.py, Spark2Parser (the flag is not set on its base, HiveParser)\",\"situation\":\"`read=\\\"hive\\\"` with `INTERVAL '1' DAY + '2' HOUR`, for example when Spark SQL is read with the Hive dialect and transpiled.\",\"before\":\"Parsed as two intervals added together and generated correctly for Spark and other targets.\",\"after\":\"Because the flag is enabled only from Spark2Parser downwards, Hive now reads `'2'` as a plain string and `HOUR` as an alias, or raises a ParseError where an alias is not allowed. Transpiled output changes meaning.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "sqlglot/parser.py, Parser._parse_interval (flag SUPPORTS_MULTI_PART_INTERVAL_ADD, default False)",
+     "situation": "The default dialect (no `read=`) parses the `+` shorthand in a projection, e.g. `parse_one(\"SELECT INTERVAL '23' HOUR + '59' MINUTE\")`. This includes Spark-style SQL parsed without naming a dialect.",
+     "before": "Parsed as the sum of two intervals, `INTERVAL '23' HOUR + INTERVAL '59' MINUTE`.",
+     "after": "With no error, it parses as `INTERVAL '23' HOUR + '59' AS MINUTE`: the second interval becomes a bare string and its unit becomes a column alias. The meaning is silently different. The commit message speaks of dialects that support the syntax, but does not say the default dialect loses it."
+    },
+    {
+     "where": "sqlglot/parser.py, Parser._parse_interval (same gate), in predicates and in longer chains",
+     "situation": "A non-Spark-family parser reads the shorthand where no alias can follow, or with more than two parts, e.g. `SELECT * FROM t WHERE ts > x - INTERVAL '1' DAY + '2' HOUR` or `SELECT INTERVAL '23' HOUR + '59' MINUTE + '59' SECOND` in the default dialect.",
+     "before": "Parsed successfully into a chain of interval additions and subtractions.",
+     "after": "The unit after the quoted value is left unconsumed, or taken as an alias in the middle of the list, so parsing raises a ParseError."
+    },
+    {
+     "where": "sqlglot/parsers/spark2.py, Spark2Parser (the flag is not set on its base, HiveParser)",
+     "situation": "`read=\"hive\"` with `INTERVAL '1' DAY + '2' HOUR`, for example when Spark SQL is read with the Hive dialect and transpiled.",
+     "before": "Parsed as two intervals added together and generated correctly for Spark and other targets.",
+     "after": "Because the flag is enabled only from Spark2Parser downwards, Hive now reads `'2'` as a plain string and `HOUR` as an alias, or raises a ParseError where an alias is not allowed. Transpiled output changes meaning."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _parse_interval\\b|def _parse_interval\\(|def _parse_interval_span|VALID_INTERVAL_UNITS|INTERVAL_SPANS",
+    "path": "<folder>/sqlglot",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/sqlglot/parser.py",
+    "offset": 6515,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "INTERVAL [^\"]*\\+ *'?-?\\d+'? *(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND|WEEK|year|month|day|hour|minute|second|week)|INTERVAL '[^']*' *[A-Za-z]* *\\+ *'",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Spark2Parser|SparkParser|DatabricksParser|HiveParser|_parse_interval\\(",
+    "path": "<folder>/sqlglot",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Interval",
+    "path": "<folder>/sqlglot/generator.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/dialects/test_spark.py",
+    "offset": 480,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "sqlglot/parser.py, Parser._parse_interval (flag SUPPORTS_MULTI_PART_INTERVAL_ADD, default False)",
+      "situation": "The default dialect (no `read=`) parses the `+` shorthand in a projection, e.g. `parse_one(\"SELECT INTERVAL '23' HOUR + '59' MINUTE\")`. This includes Spark-style SQL parsed without naming a dialect.",
+      "before": "Parsed as the sum of two intervals, `INTERVAL '23' HOUR + INTERVAL '59' MINUTE`.",
+      "after": "With no error, it parses as `INTERVAL '23' HOUR + '59' AS MINUTE`: the second interval becomes a bare string and its unit becomes a column alias. The meaning is silently different. The commit message speaks of dialects that support the syntax, but does not say the default dialect loses it."
+     },
+     {
+      "where": "sqlglot/parser.py, Parser._parse_interval (same gate), in predicates and in longer chains",
+      "situation": "A non-Spark-family parser reads the shorthand where no alias can follow, or with more than two parts, e.g. `SELECT * FROM t WHERE ts > x - INTERVAL '1' DAY + '2' HOUR` or `SELECT INTERVAL '23' HOUR + '59' MINUTE + '59' SECOND` in the default dialect.",
+      "before": "Parsed successfully into a chain of interval additions and subtractions.",
+      "after": "The unit after the quoted value is left unconsumed, or taken as an alias in the middle of the list, so parsing raises a ParseError."
+     },
+     {
+      "where": "sqlglot/parsers/spark2.py, Spark2Parser (the flag is not set on its base, HiveParser)",
+      "situation": "`read=\"hive\"` with `INTERVAL '1' DAY + '2' HOUR`, for example when Spark SQL is read with the Hive dialect and transpiled.",
+      "before": "Parsed as two intervals added together and generated correctly for Spark and other targets.",
+      "after": "Because the flag is enabled only from Spark2Parser downwards, Hive now reads `'2'` as a plain string and `HOUR` as an alias, or raises a ParseError where an alias is not allowed. Transpiled output changes meaning."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.1,
+ "case": "sqlglot-0e534d4",
+ "arm": "plain"
+}

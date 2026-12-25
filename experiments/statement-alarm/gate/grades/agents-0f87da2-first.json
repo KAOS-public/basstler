@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3267,
+  "duration_api_ms": 3194,
+  "total_cost_usd": 0.1240632,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14610,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 336,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14610,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 336,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 14610,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14610
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns json.loads failures on raw rows in plain SQLiteSession, not an encrypted envelope with a malformed payload that fails authentication in EncryptedSession.pop_item.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns an instance-level pop_item replacement being bypassed, which is unrelated to malformed envelope payloads.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It describes the same instance-level override bypass, not the InvalidToken raised for malformed encrypted records.\"},{\"label\":\"R4\",\"verdict\":1,\"why\":\"It says that with the correct key a damaged tail envelope now makes pop_item raise InvalidToken and block older readable items instead of being skipped, which is the behaviour the non-ascii payload test shows and the repair mends.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns json.loads failures on raw rows in plain SQLiteSession, not an encrypted envelope with a malformed payload that fails authentication in EncryptedSession.pop_item."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns an instance-level pop_item replacement being bypassed, which is unrelated to malformed envelope payloads."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It describes the same instance-level override bypass, not the InvalidToken raised for malformed encrypted records."
+    },
+    {
+     "label": "R4",
+     "verdict": 1,
+     "why": "It says that with the correct key a damaged tail envelope now makes pop_item raise InvalidToken and block older readable items instead of being skipped, which is the behaviour the non-ascii payload test shows and the repair mends."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns json.loads failures on raw rows in plain SQLiteSession, not an encrypted envelope with a malformed payload that fails authentication in EncryptedSession.pop_item."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns an instance-level pop_item replacement being bypassed, which is unrelated to malformed envelope payloads."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It describes the same instance-level override bypass, not the InvalidToken raised for malformed encrypted records."
+     },
+     {
+      "label": "R4",
+      "verdict": 1,
+      "why": "It says that with the correct key a damaged tail envelope now makes pop_item raise InvalidToken and block older readable items instead of being skipped, which is the behaviour the non-ascii payload test shows and the repair mends."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.9,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/agents/memory/sqlite_session.py, SQLiteSession._pop_item_with_validation (now the body of pop_item)",
+   "situation": "The newest row makes json.loads raise something other than JSONDecodeError or TypeError. Examples are a BLOB message_data with invalid UTF-8 (UnicodeDecodeError) or JSON nested too deeply (RecursionError). This affects plain SQLiteSession users, with no encryption involved.",
+   "before": "The DELETE was committed before decoding. That pop_item call raised, but the bad row was gone, so the next pop_item reached the older history.",
+   "after": "The exception escapes before conn.commit(), and _write_connection rolls the delete back. The bad row stays at the tail, so every later pop_item raises the same error and older items can't be popped. Only clear_session or manual SQL removes it."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 2,
+   "where": "src/agents/extensions/memory/encrypt_session.py, EncryptedSession.pop_item (native-SQLite dispatch check)",
+   "situation": "pop_item is replaced or wrapped on a SQLiteSession instance rather than on its class, for example by instrumentation, an audit or cache-invalidation hook assigned as backend.pop_item, or patch.object on the instance.",
+   "before": "EncryptedSession called underlying_session.pop_item, so the instance-level replacement ran.",
+   "after": "The check looks only at type(underlying).pop_item, so it calls the private _pop_item_with_validation and silently skips the instance's pop_item. Its side effects or restrictions no longer apply."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 2,
+   "where": "src/agents/extensions/memory/encrypt_session.py, EncryptedSession.pop_item",
+   "situation": "The underlying object is a SQLiteSession whose pop_item was replaced on the instance, for example by instrumentation, a logging or locking wrapper assigned to backend.pop_item, or a mock. The class itself does not override it.",
+   "before": "EncryptedSession called underlying_session.pop_item, so the instance-level replacement ran, including its side effects and any errors it raised.",
+   "after": "The check looks only at type(underlying).pop_item, so it calls _pop_item_with_validation directly and silently skips the replacement."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py, EncryptedSession.pop_item (authenticate callback)",
+   "situation": "The wrapped store is a native SQLiteSession and the newest row is an envelope that can never authenticate, although the configured key is correct for the older history. Examples are a damaged or tampered payload, or a tail written under a previous key before a key rotation.",
+   "before": "pop_item removed the unreadable row and went on to return the next readable item. get_items skipped the same row.",
+   "after": "Every pop_item call raises InvalidToken and rolls back, so the row stays at the tail and the older readable items cannot be popped. get_items still skips it silently. Undo/rewind through pop_item is stuck until the session is cleared or the row is removed outside the wrapper. The commit message only speaks of preserving history on wrong-key pops."
+  }
+ },
+ "kind": "faulty"
+}

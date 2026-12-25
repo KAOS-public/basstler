@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2515,
+  "duration_api_ms": 2429,
+  "total_cost_usd": 0.08885920000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10462,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 235,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10462,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 235,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 10462,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10462
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It says hex, octal and binary SET STATISTICS targets such as 0x64 parsed before and are now unparsable because the regex takes only decimal digits, which is exactly what repair 1 fixed and its tests check.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It identifies the same regression, non-decimal integer targets (0x64, 0o144, 0b1100100) rejected by the decimal-only IntegerLiteralSegment regex, which repair 1 extended to accept them.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It says hex, octal and binary SET STATISTICS targets such as 0x64 parsed before and are now unparsable because the regex takes only decimal digits, which is exactly what repair 1 fixed and its tests check."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It identifies the same regression, non-decimal integer targets (0x64, 0o144, 0b1100100) rejected by the decimal-only IntegerLiteralSegment regex, which repair 1 extended to accept them."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It says hex, octal and binary SET STATISTICS targets such as 0x64 parsed before and are now unparsable because the regex takes only decimal digits, which is exactly what repair 1 fixed and its tests check."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It identifies the same regression, non-decimal integer targets (0x64, 0o144, 0b1100100) rejected by the decimal-only IntegerLiteralSegment regex, which repair 1 extended to accept them."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.5,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/sqlfluff/dialects/dialect_postgres.py: the new IntegerLiteralSegment / StatisticsTargetGrammar, used by AlterTableActionSegment (also inherited by AlterForeignTableActionSegment), AlterMaterializedViewActionSegment, AlterIndexStatementSegment and AlterStatisticsStatementSegment",
+   "situation": "A SET STATISTICS target written as a hexadecimal, octal or binary integer, e.g. `ALTER TABLE t ALTER COLUMN c SET STATISTICS 0x64;` (also `0o144` or `0b1100100`). PostgreSQL 16+ accepts these as integer constants.",
+   "before": "It parsed. The `non_decimal_integer_literal` lexer types these tokens as `numeric_literal`, which the old `Ref(\"NumericLiteralSegment\")` matched.",
+   "after": "The regex `[0-9]+(?:_[0-9]+)*` matches only decimal digits, so the statement becomes unparsable and reports a PRS error. This applies to all the ALTER statements listed, and to dialects that inherit these Postgres segments."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/sqlfluff/dialects/dialect_postgres.py: new IntegerLiteralSegment / StatisticsTargetGrammar, used by AlterTableActionSegment (and AlterForeignTableActionSegment, which copies it), AlterMaterializedViewActionSegment, AlterIndexStatementSegment and AlterStatisticsStatementSegment",
+   "situation": "A hexadecimal, octal or binary integer as the SET STATISTICS target, e.g. `ALTER TABLE t ALTER COLUMN c SET STATISTICS 0x64;` (also `0o144`, `0b1100100`, `0x_64`). This applies to postgres and the dialects that inherit its lexer and these segments.",
+   "before": "The postgres lexer types these as `numeric_literal` (`non_decimal_integer_literal` matcher), so `NumericLiteralSegment` accepted them and the statement parsed cleanly. They are valid Postgres 16+ integer constants.",
+   "after": "The new regex `[0-9]+(?:_[0-9]+)*` matches only decimal digits, so these valid statements now produce an unparsable section (a PRS error). The commit intends to reject only non-integers such as fractions and exponents."
+  }
+ },
+ "kind": "faulty"
+}

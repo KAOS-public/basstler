@@ -1,0 +1,180 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 51320,
+  "duration_api_ms": 51098,
+  "total_cost_usd": 0.3740384,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 71198,
+   "cache_read_input_tokens": 173964,
+   "output_tokens": 7183,
+   "output_tokens_details": {
+    "thinking_tokens": 4718
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 71198,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2047,
+     "cache_read_input_tokens": 66021,
+     "cache_creation_input_tokens": 10153,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10153
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"mypy/build.py, State.new_state (copying meta.options[\\\"local_partial_types\\\"] into options)\",\"situation\":\"Incremental run after a `# mypy: no-local-partial-types` comment (or `local-partial-types=false`) is removed from a previously cached file.\",\"before\":\"The options came only from the command line, config and the file's current inline comments, so removing the comment restored local partial types.\",\"after\":\"The cached False is applied before validate_meta rejects the changed file. Re-parsing only applies comments that are still present, so False sticks: the module is checked without local partial types, using the legacy SCC path. write_cache then stores False again, so this carries into later runs and differs from a cold run.\"},{\"where\":\"mypy/build.py, process_stale_scc (now process_stale_scc_interface, then commit, then process_stale_scc_implementation)\",\"situation\":\"A sequential run is interrupted (Ctrl-C, kill, or an internal error) while checking function bodies, with a cache left from an earlier run.\",\"before\":\"A module's meta and meta_ex (with its error lines) were written and committed together, after all checking. An interrupted SCC stayed stale and was rechecked.\",\"after\":\"The new meta is written and committed before the bodies are checked, while the old meta_ex stays in place. The next run can treat the module as fresh and replay the old errors, possibly reporting success without ever checking the new function bodies.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "mypy/build.py, State.new_state (copying meta.options[\"local_partial_types\"] into options)",
+     "situation": "Incremental run after a `# mypy: no-local-partial-types` comment (or `local-partial-types=false`) is removed from a previously cached file.",
+     "before": "The options came only from the command line, config and the file's current inline comments, so removing the comment restored local partial types.",
+     "after": "The cached False is applied before validate_meta rejects the changed file. Re-parsing only applies comments that are still present, so False sticks: the module is checked without local partial types, using the legacy SCC path. write_cache then stores False again, so this carries into later runs and differs from a cold run."
+    },
+    {
+     "where": "mypy/build.py, process_stale_scc (now process_stale_scc_interface, then commit, then process_stale_scc_implementation)",
+     "situation": "A sequential run is interrupted (Ctrl-C, kill, or an internal error) while checking function bodies, with a cache left from an earlier run.",
+     "before": "A module's meta and meta_ex (with its error lines) were written and committed together, after all checking. An interrupted SCC stayed stale and was rechecked.",
+     "after": "The new meta is written and committed before the bodies are checked, while the old meta_ex stays in place. The next run can treat the module as fresh and replay the old errors, possibly reporting success without ever checking the new function bodies."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "meta\\.options|\\.options\\[|local_partial_types|num_workers|process_stale_scc|find_cache_meta|write_cache\\(|options_snapshot|validate_meta|pass_num|is_cls\\b|is_self_member_ref|def_or_infer_vars",
+    "path": "<folder>/mypy",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 4770,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 2700,
+    "limit": 340
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 3420,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/semanal.py",
+    "offset": 4680,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/checker.py",
+    "offset": 500,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1955,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build_worker/worker.py",
+    "offset": 150,
+    "limit": 190
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ignored_files|def flush_errors|def file_messages|def format_messages|def commit_module|def commit\\b|def parse_all|def load_tree|has_blockers|is_blockers|raise_error|def is_errors|only_once_messages|used_ignored_lines",
+    "path": "<folder>/mypy",
+    "glob": "{build,errors}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "apply_changes|parse_inline_config|process_stale_scc\\(|def parse_file|clone_for_module",
+    "path": "<folder>/mypy",
+    "glob": "{build,options,server/update}.py",
+    "output_mode": "content",
+    "-B": 3,
+    "-A": 5
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "can_skip_diagnostics|preserve_asts|export_types = ",
+    "path": "<folder>",
+    "glob": "{mypy,mypyc}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "mypy/build.py, State.new_state (copying meta.options[\"local_partial_types\"] into options)",
+      "situation": "Incremental run after a `# mypy: no-local-partial-types` comment (or `local-partial-types=false`) is removed from a previously cached file.",
+      "before": "The options came only from the command line, config and the file's current inline comments, so removing the comment restored local partial types.",
+      "after": "The cached False is applied before validate_meta rejects the changed file. Re-parsing only applies comments that are still present, so False sticks: the module is checked without local partial types, using the legacy SCC path. write_cache then stores False again, so this carries into later runs and differs from a cold run."
+     },
+     {
+      "where": "mypy/build.py, process_stale_scc (now process_stale_scc_interface, then commit, then process_stale_scc_implementation)",
+      "situation": "A sequential run is interrupted (Ctrl-C, kill, or an internal error) while checking function bodies, with a cache left from an earlier run.",
+      "before": "A module's meta and meta_ex (with its error lines) were written and committed together, after all checking. An interrupted SCC stayed stale and was rechecked.",
+      "after": "The new meta is written and committed before the bodies are checked, while the old meta_ex stays in place. The next run can treat the module as fresh and replay the old errors, possibly reporting success without ever checking the new function bodies."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 51.9,
+ "case": "mypy-b645e06",
+ "arm": "callers"
+}

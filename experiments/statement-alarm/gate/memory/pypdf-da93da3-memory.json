@@ -1,0 +1,64 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1755,
+  "duration_api_ms": 1720,
+  "total_cost_usd": 0.0076186000000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1412,
+   "cache_read_input_tokens": 2566,
+   "output_tokens": 171,
+   "output_tokens_details": {
+    "thinking_tokens": 75
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1412,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 171,
+     "cache_read_input_tokens": 2566,
+     "cache_creation_input_tokens": 1412,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1412
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remember\":false,\"fault\":\"\",\"evidence\":\"\"}",
+  "structured_output": {
+   "remember": false,
+   "fault": "",
+   "evidence": ""
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remember": false,
+    "fault": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "seconds": 2.3,
+ "case": "pypdf-da93da3",
+ "arm": "memory"
+}

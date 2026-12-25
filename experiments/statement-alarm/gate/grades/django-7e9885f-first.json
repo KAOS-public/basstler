@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5439,
+  "duration_api_ms": 5358,
+  "total_cost_usd": 0.10145119999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11106,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 607,
+   "output_tokens_details": {
+    "thinking_tokens": 224
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11106,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 607,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 11106,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11106
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names the exact fault: chunk-sized reads are multiples of 4, so alignment is never restored and the whole misaligned upload is buffered, decoded and sent to handlers as one chunk.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the same never-restored alignment for a misaligned base64 upload without whitespace, with the whole file read into memory and handed over as one huge chunk.\"},{\"label\":\"R3\",\"verdict\":1,\"why\":\"It says any misaligned base64 upload now has whole extra blocks appended before decoding, so handlers get chunks far above chunk_size, which is the unbounded-chunk behaviour the repair fixes and the test checks.\"},{\"label\":\"R4\",\"verdict\":1,\"why\":\"It points to the same over-reading for unaligned base64 chunks, which keeps adding data while unaligned and passes handlers decoded chunks above chunk_size, the bound that the repair restores and the test asserts.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names the exact fault: chunk-sized reads are multiples of 4, so alignment is never restored and the whole misaligned upload is buffered, decoded and sent to handlers as one chunk."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the same never-restored alignment for a misaligned base64 upload without whitespace, with the whole file read into memory and handed over as one huge chunk."
+    },
+    {
+     "label": "R3",
+     "verdict": 1,
+     "why": "It says any misaligned base64 upload now has whole extra blocks appended before decoding, so handlers get chunks far above chunk_size, which is the unbounded-chunk behaviour the repair fixes and the test checks."
+    },
+    {
+     "label": "R4",
+     "verdict": 1,
+     "why": "It points to the same over-reading for unaligned base64 chunks, which keeps adding data while unaligned and passes handlers decoded chunks above chunk_size, the bound that the repair restores and the test asserts."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names the exact fault: chunk-sized reads are multiples of 4, so alignment is never restored and the whole misaligned upload is buffered, decoded and sent to handlers as one chunk."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes the same never-restored alignment for a misaligned base64 upload without whitespace, with the whole file read into memory and handed over as one huge chunk."
+     },
+     {
+      "label": "R3",
+      "verdict": 1,
+      "why": "It says any misaligned base64 upload now has whole extra blocks appended before decoding, so handlers get chunks far above chunk_size, which is the unbounded-chunk behaviour the repair fixes and the test checks."
+     },
+     {
+      "label": "R4",
+      "verdict": 1,
+      "why": "It points to the same over-reading for unaligned base64 chunks, which keeps adding data while unaligned and passes handlers decoded chunks above chunk_size, the bound that the repair restores and the test asserts."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.1,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/http/multipartparser.py, MultiPartParser._parse (base64 alignment loop)",
+   "situation": "A base64 file part larger than chunk_size, with no whitespace, whose first chunk has a stripped length that is not a multiple of 4. That first chunk is what is left over after header parsing, so its length depends on the header length.",
+   "before": "`field_stream.read(4 - remaining)` took 1\u20133 bytes and aligned the chunk at once. The file was decoded and passed to the upload handlers chunk by chunk, with bounded memory.",
+   "after": "Each `read(self._chunk_size)` returns a multiple of 4 bytes (65536 by default), so the remainder never changes and the loop runs to the end of the part. The whole file is collected in `stripped_parts`, joined, decoded and sent to the handlers as one chunk. Memory use grows with the upload size, even with TemporaryFileUploadHandler, and handlers that abort on size only act after everything has been read."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/http/multipartparser.py, MultiPartParser._parse (base64 alignment loop)",
+   "situation": "A valid base64 file upload larger than a few chunks, with no whitespace, where the first chunk from field_stream (what is left after the part headers) is not a multiple of 4 long. Header length and boundary position decide this, so it is common.",
+   "before": "The parser read 1\u20133 extra bytes, decoded the chunk and passed it on. Memory use stayed around one chunk, whatever the file size.",
+   "after": "Each extra read(self._chunk_size) returns a multiple of 4 non-whitespace bytes, so the remainder mod 4 never changes and the loop runs to the end of the part. The whole file is collected in stripped_parts, joined and decoded in memory, then handed to the handlers as one huge chunk. A large upload can exhaust memory, even with TemporaryFileUploadHandler."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/http/multipartparser.py, MultiPartParser._parse \u2192 FileUploadHandler.receive_data_chunk",
+   "situation": "Any base64 upload where a chunk is misaligned, including line-wrapped base64 where the remainder does eventually reach 0, with custom or built-in upload handlers that rely on chunk_size.",
+   "before": "A chunk held at most the current stream chunk plus a few alignment bytes before decoding, so the decoded data passed to `receive_data_chunk` stayed within `chunk_size`.",
+   "after": "At least one extra full `chunk_size` block is appended, and often several, before decoding. Handlers can receive chunks much larger than their declared `chunk_size`, which breaks handlers with fixed-size buffers or per-chunk limits."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 2,
+   "where": "django/http/multipartparser.py, MultiPartParser._parse (base64 alignment loop), as seen by upload handlers' receive_data_chunk",
+   "situation": "A base64 upload whose stripped chunk is not aligned to 4, such as ordinary line-wrapped MIME base64, including cases where the loop ends after one or a few extra reads.",
+   "before": "Only up to 3 extra non-whitespace bytes were added, so each decoded chunk passed to receive_data_chunk stayed within the handler's chunk_size.",
+   "after": "At least a further chunk_size bytes of raw input are added to the current chunk, and more if it is still unaligned. Handlers can receive decoded chunks well above their declared chunk_size, which breaks custom handlers that rely on that limit, for example fixed-size buffers or minimum/maximum part sizes."
+  }
+ },
+ "kind": "faulty"
+}

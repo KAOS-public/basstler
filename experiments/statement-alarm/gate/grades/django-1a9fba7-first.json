@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3896,
+  "duration_api_ms": 3829,
+  "total_cost_usd": 0.0803272,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8918,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 426,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8918,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 426,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 8918,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8918
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names the opening tag without a space being missed by _raw_start_re's `\\\\s+`, so verbatim content is executed, which is the no_spaces case the repair and its test cover.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It names the closing tag without a space not matching the end regexes and raising an unclosed tag error, exactly the no_spaces_in_closing_tag failure.\"},{\"label\":\"R3\",\"verdict\":1,\"why\":\"It names `{%verbatim%}` without a space bypassing the raw-aware splitter because of `\\\\s+`, so the body is rendered, which the repair fixed by using `\\\\s*`.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns makemessages extraction from comment blocks with a note, a different behaviour that the repair does not touch.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It names spaced openers closed by `{%endverbatim%}` or `{%endcomment%}` failing with an 'Unclosed tag' error because of `[^\\\\S\\\\n]+`, the exact failure shown by the test.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names the opening tag without a space being missed by _raw_start_re's `\\s+`, so verbatim content is executed, which is the no_spaces case the repair and its test cover."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It names the closing tag without a space not matching the end regexes and raising an unclosed tag error, exactly the no_spaces_in_closing_tag failure."
+    },
+    {
+     "label": "R3",
+     "verdict": 1,
+     "why": "It names `{%verbatim%}` without a space bypassing the raw-aware splitter because of `\\s+`, so the body is rendered, which the repair fixed by using `\\s*`."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns makemessages extraction from comment blocks with a note, a different behaviour that the repair does not touch."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It names spaced openers closed by `{%endverbatim%}` or `{%endcomment%}` failing with an 'Unclosed tag' error because of `[^\\S\\n]+`, the exact failure shown by the test."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names the opening tag without a space being missed by _raw_start_re's `\\s+`, so verbatim content is executed, which is the no_spaces case the repair and its test cover."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It names the closing tag without a space not matching the end regexes and raising an unclosed tag error, exactly the no_spaces_in_closing_tag failure."
+     },
+     {
+      "label": "R3",
+      "verdict": 1,
+      "why": "It names `{%verbatim%}` without a space bypassing the raw-aware splitter because of `\\s+`, so the body is rendered, which the repair fixed by using `\\s*`."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns makemessages extraction from comment blocks with a note, a different behaviour that the repair does not touch."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It names spaced openers closed by `{%endverbatim%}` or `{%endcomment%}` failing with an 'Unclosed tag' error because of `[^\\S\\n]+`, the exact failure shown by the test."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.6,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/template/base.py, Lexer.tokenize / _raw_start_re (with create_token)",
+   "situation": "A verbatim block opened without a space after `{%`, such as `{%verbatim%}{{ a }}{%endverbatim%}` or `{%verbatim %}...{% endverbatim %}`, in a template with no other `{% comment` or `{% verbatim` written with a space.",
+   "before": "create_token checked the stripped tag content, so the block was recognised and `{{ a }}` and any tags inside were output literally.",
+   "after": "_raw_start_re requires `\\s+` after `{%`, so the plain tag_re.split path is used. create_token no longer tracks verbatim, so the inner variables and tags are parsed and executed: content is rendered or raises TemplateSyntaxError."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/template/base.py, Lexer._comment_end_re / _verbatim_end_re",
+   "situation": "A closing tag with no space after `{%`, such as `{% comment %}x{%endcomment%}` or `{% verbatim %}x{%endverbatim%}`.",
+   "before": "The tag content was stripped, so the block closed normally.",
+   "after": "Both regexes require at least one whitespace character (`[^\\S\\n]+`) before the end tag name. The closing tag is not found, the rest of the template is treated as text, and parsing fails with an unclosed tag TemplateSyntaxError."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/template/base.py, Lexer.tokenize / _raw_start_re",
+   "situation": "A verbatim opening tag with no space after `{%`, such as `{%verbatim%}{{ a }}{% endverbatim %}`, in a template with no other spaced comment or verbatim opener, with debug off.",
+   "before": "create_token stripped the tag content and entered verbatim mode, so the body was output literally.",
+   "after": "`_raw_start_re` requires `\\s+` after `{%`, so the plain `tag_re.split` path is used. create_token no longer tracks verbatim state, so the body is tokenized and executed: variables are rendered and tags run. DebugLexer always uses the raw-aware splitter, so debug and non-debug output now differ."
+  },
+  "R4": {
+   "arm": "callers",
+   "place": 3,
+   "where": "django/utils/translation/template.py, templatize (through Lexer.tokenize)",
+   "situation": "makemessages on a comment block that has a note, such as `{% comment \"old\" %}{% translate \"Hello\" %}{% endcomment %}`.",
+   "before": "templatize only enters comment mode when the contents are exactly `comment`, so the inner tags were tokenized as BLOCK or VAR and their strings were extracted.",
+   "after": "The lexer now returns the whole body as one TEXT token, which templatize blanks out. Those msgids silently disappear from the catalogs and are marked obsolete."
+  },
+  "R5": {
+   "arm": "plain",
+   "place": 2,
+   "where": "django/template/base.py, Lexer._comment_end_re / _verbatim_end_re used by _tag_re_split",
+   "situation": "A block opened with a space but closed without one after `{%`, e.g. `{% comment %}x{%endcomment%}` or `{% verbatim %}x{%endverbatim %}`. The same applies to `{%comment%}...{%endcomment%}` in a template that also has a spaced comment or verbatim tag elsewhere.",
+   "before": "The end tag was matched on its stripped content, so the block closed and the template compiled.",
+   "after": "The end regexes require at least one whitespace character (`[^\\S\\n]+`) after `{%`. The closing tag is not found, the rest of the template becomes text, and compiling raises an 'Unclosed tag' TemplateSyntaxError."
+  }
+ },
+ "kind": "faulty"
+}

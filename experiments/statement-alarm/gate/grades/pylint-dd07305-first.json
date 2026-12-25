@@ -1,0 +1,117 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2667,
+  "duration_api_ms": 2604,
+  "total_cost_usd": 0.0882472,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10368,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 242,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10368,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 242,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 10368,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10368
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names the IndexError in hash_lineset when min-similarity-lines is 0 during a pylint run, which is exactly the crash the repair fixed.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the same crash with min-similarity-lines=0, where the loop indexes past the stripped lines instead of the check being silently disabled.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns higher peak memory from the hash cache, which is unrelated to the IndexError at a window size of 0.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names the IndexError in hash_lineset when min-similarity-lines is 0 during a pylint run, which is exactly the crash the repair fixed."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the same crash with min-similarity-lines=0, where the loop indexes past the stripped lines instead of the check being silently disabled."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns higher peak memory from the hash cache, which is unrelated to the IndexError at a window size of 0."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names the IndexError in hash_lineset when min-similarity-lines is 0 during a pylint run, which is exactly the crash the repair fixed."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes the same crash with min-similarity-lines=0, where the loop indexes past the stripped lines instead of the check being silently disabled."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns higher peak memory from the hash cache, which is unrelated to the IndexError at a window size of 0."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.3,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close \u2192 _compute_sims \u2192 _iter_sims)",
+   "situation": "Running pylint with duplicate-code enabled, `min-similarity-lines=0` (or a negative value) and at least two modules. Only `Symilar.run` returns early for 0; the pylint checker's `close` has no such guard.",
+   "before": "`zip()` over an empty list of iterators (`range(min_common_lines)`) yielded nothing, so `hash_lineset` returned empty dicts. No duplicates were reported and the run completed normally.",
+   "after": "The `num_lines < min_common_lines` guard is false, and the loop runs `range(num_lines - min_common_lines + 1)`. It reaches `i == num_lines`, where `stripped[i]` raises IndexError, so the duplicate-code check crashes. An empty module fails on the first iteration."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close/reduce_map_data \u2192 _compute_sims \u2192 _iter_sims)",
+   "situation": "Running pylint with `min-similarity-lines=0`, the documented way to turn off duplicate-code checking, with R0801 still enabled and at least two modules linted (also with --jobs). A negative value takes the same path, including through `symilar -d -1`.",
+   "before": "The shifted-iterator list was empty, so `zip()` yielded nothing and both dicts came back empty. No duplicates were reported and the run finished normally. Only `Symilar.run` had an explicit `== 0` guard; the checker's `close()` relied on this empty result.",
+   "after": "`num_lines < min_common_lines` is false, so the loop runs `num_lines - min_common_lines + 1` times and reaches `i == num_lines`. There `stripped[i]` raises IndexError, including for an empty file, so pylint crashes in `close()` instead of skipping the check."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "pylint/checkers/symilar.py, Symilar._iter_sims (the new `cache` dict)",
+   "situation": "duplicate-code on a large project, with many files or hundreds of thousands of lines.",
+   "before": "Each pair's `hash_lineset` dicts were freed after the pair was compared, so only about two files' worth of index data was alive at once.",
+   "after": "The dicts for every lineset are kept until all pairs have been compared. They hold, for nearly every stripped line, a hash key, an index list and a `SuccessiveLinesLimits` object. Peak memory now grows with the total size of the project, likely by hundreds of bytes per line on top of the linesets themselves."
+  }
+ },
+ "kind": "faulty"
+}
