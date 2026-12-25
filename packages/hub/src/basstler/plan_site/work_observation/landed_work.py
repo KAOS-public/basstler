@@ -82,18 +82,17 @@ class BranchWork(HasRepository):
         """
         return any(landing.repository == self.repository for landing in self.landings)
 
-    def last_day_worked_on(self, *, branch_name: str) -> date | None:
+    def days_worked_on(self, *, branch_name: str) -> tuple[date, ...]:
         """
         :param branch_name: A branch.
-        :return: The last day a person wrote a commit of it, ``None`` without any.
+        :return: The day of each commit of it a person wrote, the earliest first.
         """
-        return max(
-            (
+        return tuple(
+            sorted(
                 commit.change.authored_at.date()
                 for commit in self.ownership.commits_of(branch_name=branch_name)
                 if not commit.is_by_bot
-            ),
-            default=None,
+            )
         )
 
     def ends_seen(

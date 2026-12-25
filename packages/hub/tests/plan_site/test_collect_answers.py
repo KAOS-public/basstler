@@ -14,8 +14,15 @@ import pytest
 
 from basstler.directory_tree import DirectoryTree
 from basstler.plan_site.daily_page_command import collect_answers
+from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.exceptions import PageExportMissing
-from basstler.recommender.owner_settings import EntriesADay, ToolsMostShare
+from basstler.recommender.goals import GoalState, WorkResult
+from basstler.recommender.new_ideas import NewIdeaAllowance
+from basstler.recommender.owner_settings import (
+    EntriesADay,
+    NewWorkRule,
+    ToolsMostShare,
+)
 from basstler.recommender.page_answers import (
     FindingVerdict,
     QuestionKind,
@@ -163,6 +170,16 @@ def test_a_need_becomes_a_problem_of_its_own_on_the_owners_day(
     assert occurrence.strength is NeedStrength.BLOCKED
     assert occurrence.lost_time is LostTime.DAY_OR_MORE
     assert occurrence.named_solution == need["solution"]
+
+
+def test_a_need_says_by_when_it_has_to_be_ready(page: PageFolder):
+    """
+    The day reaches the problem the need makes.
+    """
+    need = DOCUMENTS["needs/lost-experiment"] | {"readyBy": "2030-02-22"}
+    files = page.collect({"needs/lost-experiment": need})
+
+    assert problem_named(files, "need-lost-experiment").ready_by == date(2030, 2, 22)
 
 
 def test_a_strength_nobody_knows_is_not_stated(collected: AnsweredFiles):
@@ -539,3 +556,220 @@ def test_a_missing_export_is_refused(page: PageFolder):
             policy=PriorityPolicyFile.MORNING.value,
             exported=page.exported,
         )
+
+
+# %% how begun work ends, which day is real, which goal goes on
+
+ASKED: dict[str, dict[str, Any]] = json.loads(
+    TextFile(path=DailyListDataset.ASKED_PAGE.value).read()
+)
+"""
+A page with three questions nobody answered.
+"""
+
+BUILD_CACHE = work_named("owner/repo:toolbox/build-cache")
+"""
+The begun work the first question is about.
+"""
+
+COURSE_PAGE = work_named("owner/repo:teaching/course-page")
+"""
+The work the plan names a day for.
+"""
+
+
+def answered(
+    identifier: str, option: str, *, hour: int = 6, **fields: Any
+) -> dict[str, dict[str, Any]]:
+    """
+    :param identifier: A question.
+    :param option: The key of the option chosen.
+    :param hour: The hour of the day it was chosen in.
+    :param fields: What else the answer holds, such as a note.
+    :return: The answer's document by its path.
+    """
+    moment = datetime(2030, 1, 21, hour, tzinfo=UTC).isoformat()
+    return {
+        f"question_answers/{identifier}": {
+            "option": option,
+            "at": moment,
+            "changedAt": moment,
+            **fields,
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    ("note", "day"),
+    [
+        ("By 1 March, the tests too.", date(2030, 3, 1)),
+        ("The tests too.", date(2030, 2, 15)),
+        (None, date(2030, 2, 15)),
+    ],
+)
+def test_work_to_be_finished_is_wanted_by_the_day_of_the_note_or_the_proposed_one(
+    page: PageFolder, note: str | None, day: date
+):
+    """
+    The result is the one the question names.
+    """
+    files = page.collect(ASKED | answered("finish-build", "finish", note=note))
+
+    commitment = files.commitments.by_work_name[
+        WorkReferenceText().caseless_name_of(reference=BUILD_CACHE)
+    ]
+    assert (commitment.work, commitment.result, commitment.day) == (
+        BUILD_CACHE,
+        WorkResult.TOOL,
+        day,
+    )
+
+
+def test_what_was_learned_closes_work(page: PageFolder):
+    """
+    In the owner's words.
+    """
+    note = "A cached build saves four seconds, which nobody waits for."
+    files = page.collect(ASKED | answered("finish-build", "close", note=note))
+
+    assert [
+        verdict.text for verdict in files.verdicts.works if verdict.work == BUILD_CACHE
+    ] == [note]
+
+
+def test_work_closed_with_what_was_learned_makes_room_for_one_new_idea(
+    page: PageFolder,
+):
+    """
+    As a finished piece does; otherwise stuck work would keep every idea out.
+    """
+
+    def count_ideas() -> int:
+        """
+        :return: How many new ideas the private files let in.
+        """
+        return NewIdeaAllowance(
+            rule=NewWorkRule.ONE_OUT_ONE_IN,
+            knowledge=OwnerKnowledge.read_from(folder=page.private),
+        ).count
+
+    before = count_ideas()
+    page.collect(ASKED | answered("finish-build", "close", note="Nobody waits for it."))
+
+    assert count_ideas() == before + 1
+
+
+def test_work_is_not_closed_without_what_was_learned(
+    page: PageFolder, caplog: pytest.LogCaptureFixture
+):
+    """
+    The owner is told what is missing.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    files = page.collect(ASKED | answered("finish-build", "close"))
+
+    assert files.verdicts == before.verdicts
+    assert any(
+        "question_answers/finish-build" in line and "one sentence" in line
+        for line in caplog.messages
+    )
+
+
+def test_a_changed_answer_replaces_only_its_own_word(page: PageFolder):
+    """
+    What a reader or an earlier question settled about other work stays.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    page.collect(ASKED | answered("finish-build", "finish"))
+    note = "Nobody waits for it."
+    files = page.collect(ASKED | answered("finish-build", "close", hour=9, note=note))
+
+    assert files.commitments == before.commitments
+    assert files.verdicts.works[: len(before.verdicts.works)] == before.verdicts.works
+    assert [
+        verdict.text for verdict in files.verdicts.works[len(before.verdicts.works) :]
+    ] == [note]
+
+
+def test_only_the_owner_takes_back_what_they_settled(page: PageFolder):
+    """
+    A later page without the question or its answer takes nothing back, an answer marked
+    undone does.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    answer = answered("finish-build", "finish")
+    settled = page.collect(ASKED | answer)
+    [document] = answer.values()
+    later_page = page.collect(
+        {
+            "today/list": ASKED["today/list"],
+            "question_answers/another": {},
+        }
+    )
+    taken_back = page.collect(
+        ASKED | {"question_answers/finish-build": document | {"undone": True}}
+    )
+
+    assert len(settled.commitments.works) == len(before.commitments.works) + 1
+    assert later_page.commitments == settled.commitments
+    assert taken_back.commitments == before.commitments
+
+
+def test_the_last_of_two_answers_about_one_piece_of_work_holds(page: PageFolder):
+    """
+    The question was asked twice, weeks apart.
+    """
+    asked_again = {"questions/finish-build-again": ASKED["questions/finish-build"]}
+    files = page.collect(
+        ASKED
+        | asked_again
+        | answered("finish-build-again", "finish", hour=9, note="1 March")
+        | answered("finish-build", "finish", hour=8, note="1 April")
+    )
+
+    assert [
+        commitment.day
+        for commitment in files.commitments.works
+        if commitment.work == BUILD_CACHE
+    ] == [date(2030, 3, 1)]
+
+
+@pytest.mark.parametrize(
+    ("option", "confirmed_day"), [("yes", date(2030, 2, 10)), ("no", None)]
+)
+def test_the_owner_says_whether_a_named_day_is_real(
+    page: PageFolder, option: str, confirmed_day: date | None
+):
+    """
+    Either answer is kept, so that the day is not asked about again.
+    """
+    answers = page.collect(ASKED | answered("real-day", option)).page_answers
+    work_name = WorkReferenceText().caseless_name_of(reference=COURSE_PAGE)
+
+    assert answers.confirmed_day_of(work_name=work_name) == confirmed_day
+    assert answers.has_answer_about_day(
+        work_name=work_name, about_day=date(2030, 2, 10)
+    )
+
+
+@pytest.mark.parametrize(
+    ("option", "state"),
+    [
+        ("yes", GoalState.ACTIVE),
+        ("no", GoalState.DROPPED),
+        ("later", GoalState.UNDECIDED),
+    ],
+)
+def test_the_owner_decides_whether_they_go_after_a_goal(
+    page: PageFolder, option: str, state: GoalState
+):
+    """
+    The next list is built from the goal as decided.
+    """
+    page.collect(ASKED | answered("second-course", option))
+
+    goals = OwnerKnowledge.read_from(folder=page.private).goals.goals
+    assert {goal.identifier: goal.state for goal in goals} == {
+        "defence": GoalState.ACTIVE,
+        "second-course": state,
+    }

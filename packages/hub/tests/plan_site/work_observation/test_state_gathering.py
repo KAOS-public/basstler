@@ -206,6 +206,23 @@ def test_an_item_that_only_left_its_plan_is_not_called_finished(
     assert observed_world.observed(item_identifier="paint-door") is None
 
 
+def test_finished_work_keeps_the_size_and_area_its_plan_last_gave_it(
+    observed_world: ObservedWorld,
+):
+    """
+    How fast an area goes is read from what it finished, after the plan dropped it.
+    """
+    for size, day in (("S", FIRST_DAY), ("L", PLANNED_DAY)):
+        observed_world.notes.save_plans(
+            plan_of(finishing(size=size, focus="tooling")), day=day
+        )
+    observed_world.notes.save_plans(plan_of(landed_item_count=1), day=LATER_DAY)
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.size, work.focus_area_name) == ("L", "tooling")
+
+
 # %% the code
 
 
@@ -333,6 +350,85 @@ def test_a_pull_request_of_a_repository_that_is_no_fork_ends_its_work(
     end = observed_world.observed(item_identifier="paint-door").end
 
     assert state_and_certainty(end=end) == expected
+
+
+@pytest.mark.parametrize("item_is_dropped", [True, False])
+def test_finished_work_tells_how_many_lines_its_pull_request_changed(
+    item_is_dropped: bool, observed_world: ObservedWorld
+):
+    """
+    Later looks keep the count without asking again.
+    """
+    finished = finishing(pull_request_number=7, status=ItemStatus.DONE.value)
+    observed_world.notes.save_plans(plan_of(finished), day=PLANNED_DAY)
+    if item_is_dropped:
+        observed_world.notes.save_plans(plan_of(landed_item_count=1), day=LATER_DAY)
+    pull_request = PullRequestReference(repository=FORK, number=7)
+    observed_world.pull_requests.records[pull_request] = replace(
+        MERGED, changed_line_count=120
+    )
+
+    first = observed_world.observed(item_identifier="paint-door")
+    del observed_world.pull_requests.records[pull_request]
+    second = observed_world.observed(item_identifier="paint-door")
+
+    assert (first.changed_line_count, second.changed_line_count) == (120, 120)
+
+
+def test_lines_are_asked_of_the_repository_the_plan_names_today(
+    observed_world: ObservedWorld,
+):
+    """
+    A repository renamed since the work was finished is read by its new name.
+    """
+    before = plan_of(finishing(pull_request_number=7))
+    before["default_repository"] = "someone/old-name"
+    observed_world.notes.save_plans(before, day=PLANNED_DAY)
+    observed_world.notes.save_plans(plan_of(landed_item_count=1), day=LATER_DAY)
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = replace(MERGED, changed_line_count=120)
+
+    assert observed_world.observed(item_identifier="paint-door").changed_line_count == (
+        120
+    )
+
+
+def test_finished_work_without_an_area_takes_the_one_its_plan_names_today(
+    observed_world: ObservedWorld,
+):
+    """
+    Plans name areas since later than most work was finished.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=FIRST_DAY)
+    observed_world.notes.save_plans(plan_of(landed_item_count=1), day=PLANNED_DAY)
+    observed_world.notes.save_plans(
+        plan_of(landed_item_count=1, focus=["tooling"]), day=LATER_DAY
+    )
+
+    assert observed_world.observed(item_identifier="paint-door").focus_area_name == (
+        "tooling"
+    )
+
+
+def test_work_a_merge_finished_was_finished_on_the_day_of_the_merge(
+    observed_world: ObservedWorld,
+):
+    """
+    A first look finds old merges too, which were not all done that day.
+    """
+    observed_world.landing_repositories = ()
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    merged = replace(MERGED, merges_into_default_branch=True)
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = merged
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert end.seen_at == merged.merged_at.date()
 
 
 def test_a_pull_request_merged_in_a_fork_does_not_end_its_work(
@@ -463,6 +559,69 @@ def test_a_commit_of_the_branch_below_is_no_change_of_the_work_above(
     assert last_change(world=observed_world) == PLANNED_DAY
 
 
+# %% what was begun
+
+
+def test_work_with_a_commit_of_its_own_is_started(observed_world: ObservedWorld):
+    """
+    On the day of the first one.
+    """
+    paint_on_branch(world=observed_world)
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.is_started, work.started_on) == (True, LATER_DAY)
+
+
+@pytest.mark.parametrize(
+    ("item", "is_started"),
+    [
+        ({}, False),
+        ({"status": ItemStatus.IN_PROGRESS.value}, True),
+        ({"pull_request_number": 7}, True),
+    ],
+)
+def test_work_without_a_commit_is_started_by_its_plan_or_its_pull_request(
+    item: dict[str, Any], is_started: bool, observed_world: ObservedWorld
+):
+    """
+    No day is known then.
+    """
+    observed_world.notes.save_plans(plan_of(finishing(**item)), day=PLANNED_DAY)
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.is_started, work.started_on) == (is_started, None)
+
+
+# %% what the work waits for
+
+
+def test_work_waits_for_the_items_its_plan_names(observed_world: ObservedWorld):
+    """
+    Every item of a plan it names whole, over or not.
+    """
+    observed_world.notes.save_plans(
+        plan_of(
+            manifest_item("sand-door"),
+            finishing(depends_on=["sand-door", "house/*"]),
+        ),
+        plan_of(
+            manifest_item("buy-paint"),
+            manifest_item("lay-floor", status=ItemStatus.DONE.value),
+            id="house",
+        ),
+        day=PLANNED_DAY,
+    )
+
+    assert observed_world.observed(item_identifier="paint-door").waits_for == (
+        observed_world.reference_of(item_identifier="sand-door"),
+        observed_world.reference_of(item_identifier="buy-paint", plan_id="house"),
+        observed_world.reference_of(item_identifier="lay-floor", plan_id="house"),
+    )
+    assert observed_world.observed(item_identifier="sand-door").waits_for == ()
+
+
 # %% the days a plan names
 
 
@@ -571,6 +730,27 @@ def test_an_end_only_the_upstream_shows_stays_while_it_cannot_be_read(
         observed_world.observed(item_identifier="paint-door", made_at=NEXT_LOOK)
         == first
     )
+
+
+def test_a_sign_that_is_gone_is_forgotten_although_an_unrelated_source_fails(
+    observed_world: ObservedWorld,
+):
+    """
+    The sentence was taken out of the plan, and only another item's repository is gone.
+    """
+    elsewhere = manifest_item("mow-lawn", repository="team/gone")
+    observed_world.notes.save_plans(
+        plan_of(finishing(notes="Superseded by the new door."), elsewhere),
+        day=PLANNED_DAY,
+    )
+    first = observed_world.observed(item_identifier="paint-door")
+    observed_world.notes.save_plans(plan_of(finishing(), elsewhere), day=LATER_DAY)
+
+    second = observed_world.look(made_at=NEXT_LOOK)
+
+    assert first.end.state is SetAsideReason.SUPERSEDED
+    assert second.source_by_name["team/gone"].problem is not None
+    assert [work.end for work in second.works] == [None, None]
 
 
 # %% the command

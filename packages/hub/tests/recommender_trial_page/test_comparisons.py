@@ -279,11 +279,11 @@ def test_a_comparison_taller_than_the_screen_counts(trial_page: TrialPage):
 
 def test_typing_elsewhere_is_no_reading(trial_page: TrialPage):
     """
-    The time stands still while the reader writes a preference beside the comparison.
+    The time stands still while the reader notes a need beside the comparison.
     """
     trial_page.load()
     look_at_comparison(trial_page)
-    field = trial_page.page.locator("#preference-text")
+    field = trial_page.page.locator("#need-problem")
     for letter in "quiet":
         field.press_sequentially(letter)
         trial_page.pass_time(milliseconds=1_000)

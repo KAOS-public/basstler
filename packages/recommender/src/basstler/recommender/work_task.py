@@ -323,6 +323,13 @@ class WorkTask(HyphenatedClassName, ABC):
         """
 
     @property
+    def helps_end_begun_work(self) -> bool:
+        """
+        Whether the task moves on something that exists already, towards its end.
+        """
+        return not self.starts_new_work
+
+    @property
     def activity(self) -> WorkActivity:
         """
         What the owner does, building for the work of a plan or an issue.

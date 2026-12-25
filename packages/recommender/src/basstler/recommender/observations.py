@@ -10,7 +10,7 @@ from enum import StrEnum
 from functools import cached_property
 from typing import Annotated
 
-from pydantic import AfterValidator, AwareDatetime, ConfigDict
+from pydantic import AfterValidator, AwareDatetime, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import (
@@ -24,6 +24,7 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
     SetAsideReason,
 )
+from basstler.recommender.work_reference import WorkNamedInFile
 
 # %% one observation
 
@@ -136,14 +137,48 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     What was seen of one piece of work.
     """
 
+    title: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What it is, ``None`` for work its plan no longer holds.
+    """
+
+    focus_area_name: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The area its plan labels it with, ``None`` without a label.
+    """
+
+    is_started: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
+    """
+    Whether somebody began it: it has a commit of its own, a pull request or a status
+    past not started.
+    """
+
+    started_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The day of its first commit, ``None`` when nothing says.
+    """
+
     last_real_change: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
     """
     The last day a person changed what it is or its commits, ``None`` when unknown.
     """
 
+    waits_for: Annotated[
+        tuple[WorkNamedInFile, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The work its plan says it cannot start before, whether or not that is over.
+    """
+
     size: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     The size bucket its plan estimates, ``None`` without an estimate.
+    """
+
+    changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
+    """
+    How many lines the pull request that finished it added and deleted, ``None`` for
+    unfinished work and when nothing says.
     """
 
     end: Annotated[ObservedEnd | None, UNSET_LEFT_OUT] = None

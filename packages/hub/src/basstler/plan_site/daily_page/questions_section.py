@@ -1,0 +1,498 @@
+"""
+The documents of the owner's page that ask what only they know: at most two questions a
+day, one of them once a week about begun work.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from math import ceil
+from datetime import date, timedelta
+from functools import cached_property
+from typing import Any
+
+from basstler.class_property import classproperty
+from basstler.plan_site.daily_list import ListedQuestion
+from basstler.plan_site.daily_page.facts import PageSection
+from basstler.recommender.absence import AbsenceReason
+from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.goal_outlook import AreaPace
+from basstler.recommender.goals import WorkResult
+from basstler.recommender.new_ideas import BENEFICIARY_WORDS
+from basstler.recommender.page_answers import (
+    DecisionOption,
+    EndingOption,
+    FinishedOption,
+    QuestionKind,
+    RealDateOption,
+)
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_documents import (
+    QuestionAnswerDocument,
+    QuestionDocument,
+    QuestionOption,
+    QuestionProof,
+)
+from basstler.recommender.page_words import PLAIN_SIZES
+from basstler.recommender.private_inputs import BenefitSize
+from basstler.recommender.wording import PlainDay
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_task import WorkActivity
+
+RESULT_BY_ACTIVITY: dict[WorkActivity, WorkResult] = {
+    WorkActivity.DECIDE: WorkResult.INSIGHT,
+    WorkActivity.READ: WorkResult.INSIGHT,
+    WorkActivity.WRITE: WorkResult.PAPER,
+    WorkActivity.REVIEW: WorkResult.TOOL,
+    WorkActivity.EXPERIMENT: WorkResult.EXPERIMENT,
+    WorkActivity.BUILD: WorkResult.TOOL,
+}
+"""
+What work of each activity leaves behind once it is finished.
+"""
+
+# %% what a question is about
+
+
+@dataclass(frozen=True, kw_only=True)
+class QuestionSubject:
+    """
+    What makes two questions of different days the same one.
+    """
+
+    kind: QuestionKind | str
+    """
+    What it settles.
+    """
+
+    name: str
+    """
+    The goal or the work it is about, one spelling for each.
+    """
+
+    about_day: date | None
+    """
+    The day it is about, ``None`` for a question about none.
+    """
+
+    @classmethod
+    def of_listed(cls, *, question: ListedQuestion) -> QuestionSubject:
+        """
+        :param question: A question the day's list raises.
+        :return: Its subject; the last day of a goal belongs to the goal and is none.
+        """
+        is_about_day = question.kind is QuestionKind.REAL_DATE
+        return cls(
+            kind=question.kind,
+            name=cls._name_of(work=question.work, goal=question.goal_identifier),
+            about_day=question.day if is_about_day else None,
+        )
+
+    @classmethod
+    def of_document(cls, *, document: QuestionDocument) -> QuestionSubject:
+        """
+        :param document: A question of the page.
+        :return: Its subject.
+        """
+        return cls(
+            kind=document.kind,
+            name=cls._name_of(work=document.work, goal=document.goal),
+            about_day=document.about_day,
+        )
+
+    @staticmethod
+    def _name_of(*, work: WorkReference | None, goal: str | None) -> str:
+        """
+        :param work: The work asked about, ``None`` for none.
+        :param goal: The goal asked about, ``None`` for none.
+        :return: The name of the one there is, empty without either.
+        """
+        if work is None:
+            return goal or ""
+        return WorkReferenceText().caseless_name_of(reference=work)
+
+    def path_on(self, *, day: date) -> PageDocumentPath:
+        """
+        :param day: The day it is first asked.
+        :return: The document asking it.
+        """
+        parts = (self.kind, self.name, self.about_day, day)
+        name = "--".join(str(part) for part in parts if part is not None)
+        return PageDocumentPath.of_name(collection=PageCollection.QUESTIONS, name=name)
+
+
+# %% the questions on the page
+
+
+@dataclass(frozen=True, kw_only=True)
+class AskedQuestion:
+    """
+    A question the page has.
+    """
+
+    path: PageDocumentPath
+    """
+    Its document.
+    """
+
+    document: QuestionDocument
+    """
+    What it holds.
+    """
+
+    answered_on: date | None
+    """
+    The day of the answer that holds, ``None`` while it is open.
+    """
+
+    @property
+    def asked_on(self) -> date:
+        """
+        The day it was first asked.
+        """
+        return self.document.asked_on or self.document.day
+
+    @property
+    def subject(self) -> QuestionSubject:
+        """
+        What it is about.
+        """
+        return QuestionSubject.of_document(document=self.document)
+
+
+@dataclass(frozen=True, kw_only=True)
+class QuestionsSection(PageSection):
+    """
+    The day's questions, and every question answered so far.
+    """
+
+    most_a_day: int = 2
+    """
+    The most questions of one day, those answered on it included.
+    """
+
+    days_between_endings: int = 7
+    """
+    How long after a question about how begun work ends the next is asked.
+    """
+
+    days_until_asked_again: int = 28
+    """
+    How long after an answer the same thing is not asked again, although it still is not
+    settled.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.QUESTIONS
+
+    # %% what the page has
+
+    @cached_property
+    def _asked(self) -> tuple[AskedQuestion, ...]:
+        """
+        Every question of the page.
+        """
+        answers = {
+            path.identifier: QuestionAnswerDocument.from_json(data=content)
+            for path, content in self.facts.exported_in(
+                collection=PageCollection.QUESTION_ANSWERS
+            ).items()
+        }
+        answered_on = {
+            identifier: answer.last_change.date()
+            for identifier, answer in answers.items()
+            if not answer.undone
+        }
+        return tuple(
+            AskedQuestion(
+                path=path,
+                document=QuestionDocument.from_json(data=content),
+                answered_on=answered_on.get(path.identifier),
+            )
+            for path, content in self.facts.exported_in(
+                collection=self.collection
+            ).items()
+        )
+
+    def kept_documents(self) -> dict[PageDocumentPath, dict[str, Any]]:
+        """
+        :meth:`PageSection.kept_documents`: every answered question, without which its
+        answer could not be read again.
+        """
+        exported = self.facts.exported_in(collection=self.collection)
+        return {
+            asked.path: exported[asked.path]
+            for asked in self._asked
+            if asked.answered_on is not None
+        }
+
+    # %% the day's questions
+
+    def made_documents(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
+        orders_taken = {
+            asked.document.order
+            for asked in self._asked
+            if asked.answered_on is not None and asked.document.day == self.facts.day
+        }
+        orders_free = [
+            order
+            for order in range(1, self.most_a_day + 1)
+            if order not in orders_taken
+        ][: max(0, self.most_a_day - len(orders_taken))]
+        questions = (*self._ending_questions(), *self._other_questions())
+        for order, (path, document) in zip(orders_free, questions, strict=False):
+            yield path, replace(document, order=order)
+
+    def _ending_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
+        """
+        :return: The week's question about begun work, none once it was answered.
+        """
+        first_day = self.facts.day - timedelta(days=self.days_between_endings - 1)
+        of_the_week = [
+            asked
+            for asked in self._asked
+            if asked.document.kind is QuestionKind.FINISH_OR_CLOSE
+            and asked.asked_on >= first_day
+        ]
+        for asked in of_the_week:
+            task = self._task_of(work=asked.document.work)
+            is_open_still = task is not None and not task.is_never_listed
+            if asked.answered_on is None and is_open_still:
+                yield asked.path, replace(asked.document, day=self.facts.day)
+                return
+        if any(asked.answered_on is not None for asked in of_the_week):
+            return
+        for question in self._raised:
+            task = self._task_of(work=question.work)
+            if question.kind is QuestionKind.FINISH_OR_CLOSE and task is not None:
+                path = QuestionSubject.of_listed(question=question).path_on(
+                    day=self.facts.day
+                )
+                yield path, self._ending_document_of(question=question, task=task)
+
+    def _other_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
+        """
+        :return: Every other question that waits for an answer, those the page has
+            already first.
+        """
+        open_by_subject = {
+            asked.subject: asked for asked in self._asked if asked.answered_on is None
+        }
+        raised = [
+            (QuestionSubject.of_listed(question=question), question)
+            for question in self._raised
+            if question.kind is not QuestionKind.FINISH_OR_CLOSE
+        ]
+        raised.sort(key=lambda pair: pair[0] not in open_by_subject)
+        for subject, question in raised:
+            asked = open_by_subject.get(subject)
+            asked_on = self.facts.day if asked is None else asked.asked_on
+            yield (
+                subject.path_on(day=asked_on) if asked is None else asked.path,
+                replace(self._document_of(question=question), asked_on=asked_on),
+            )
+
+    @property
+    def _raised(self) -> tuple[ListedQuestion, ...]:
+        """
+        What the day's list raises and the owner did not answer lately.
+        """
+        first_day = self.facts.day - timedelta(days=self.days_until_asked_again)
+        answered = {
+            asked.subject
+            for asked in self._asked
+            if asked.answered_on is not None and asked.answered_on > first_day
+        }
+        return tuple(
+            question
+            for question in self.facts.daily_list.questions
+            if QuestionSubject.of_listed(question=question) not in answered
+        )
+
+    def _task_of(self, *, work: WorkReference | None) -> AssessedTask | None:
+        """
+        :param work: The work a question is about, ``None`` for none.
+        :return: What is known of it, ``None`` when nobody can take it up.
+        """
+        return None if work is None else self.facts.task_of(work=work)
+
+    # %% the words of each
+
+    def _document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: A question about a goal, an end or a day.
+        :return: It as the page shows it.
+        """
+        match question.kind:
+            case QuestionKind.DECISION:
+                return self._decision_document_of(question=question)
+            case QuestionKind.REAL_DATE:
+                return self._real_date_document_of(question=question)
+        return self._blank_document_of(
+            question=question,
+            text="Your plans still call it open. Is it finished?",
+            why="A finished piece of work leaves every list.",
+            options=(
+                QuestionOption(
+                    key=FinishedOption.YES, text="Yes, it is finished", recommended=True
+                ),
+                QuestionOption(key=FinishedOption.PARTLY, text="Only a part of it"),
+                QuestionOption(key=FinishedOption.NO, text="No"),
+            ),
+        )
+
+    def _decision_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: Whether the owner goes after a goal.
+        :return: It as the page shows it.
+        """
+        last_day = self._day_text(day=question.day)
+        return self._blank_document_of(
+            question=question,
+            text=f"Do you go after it? Its last day is {last_day}.",
+            why="Its work stays off every list until you decide.",
+            options=(
+                QuestionOption(key=DecisionOption.YES, text="Yes"),
+                QuestionOption(key=DecisionOption.NO, text="No, drop it"),
+                QuestionOption(key=DecisionOption.LATER, text="Ask me in four weeks"),
+            ),
+        )
+
+    def _real_date_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: Whether a day a plan names is real.
+        :return: It as the page shows it.
+        """
+        named_day = self._day_text(day=question.day)
+        document = self._blank_document_of(
+            question=question,
+            text=f"The plan names {named_day}: is that a real date?",
+            why="A real date moves the work up as it comes near. Until you answer, it "
+            "changes nothing.",
+            options=(
+                QuestionOption(
+                    key=RealDateOption.YES, text="Yes, it has to be ready by then"
+                ),
+                QuestionOption(key=RealDateOption.NO, text="No"),
+            ),
+        )
+        return replace(document, about_day=question.day)
+
+    def _ending_document_of(
+        self, *, question: ListedQuestion, task: AssessedTask
+    ) -> QuestionDocument:
+        """
+        :param question: How begun work ends.
+        :param task: What is known of the work.
+        :return: It as the page shows it.
+        """
+        proposed_day = self._day_to_finish(task=task)
+        is_put_off = task.absence_reason is AbsenceReason.ASKED_ABOUT
+        beginning = (
+            "You put it off again and again."
+            if is_put_off
+            else "You began it, and it is not finished."
+        )
+        document = self._blank_document_of(
+            question=question,
+            text=f"{beginning} How does it end?",
+            why="With the first answer you can write another day, with the second write "
+            "what you learned.",
+            options=(
+                QuestionOption(
+                    key=EndingOption.FINISH,
+                    text=f"Finish it by {self._day_text(day=proposed_day)}: "
+                    f"{self._gain_of(task=task)}",
+                ),
+                QuestionOption(
+                    key=EndingOption.CLOSE, text="Stop, and write what I learned"
+                ),
+                QuestionOption(
+                    key=EndingOption.LATER, text="Put it back among the ideas"
+                ),
+            ),
+        )
+        return replace(
+            document,
+            result=RESULT_BY_ACTIVITY[task.activity],
+            proposed_day=proposed_day,
+        )
+
+    def _blank_document_of(
+        self,
+        *,
+        question: ListedQuestion,
+        text: str,
+        why: str,
+        options: tuple[QuestionOption, ...],
+    ) -> QuestionDocument:
+        """
+        :param question: A question.
+        :param text: What is asked.
+        :param why: What the answer changes.
+        :param options: The answers offered.
+        :return: The question as first asked today, in no place yet.
+        """
+        proof = None
+        if question.proof_text is not None:
+            proof = QuestionProof(
+                text=question.proof_text, url=self.shown_url(url=question.proof_url)
+            )
+        return QuestionDocument(
+            day=self.facts.day,
+            order=0,
+            kind=question.kind,
+            title=question.title,
+            text=text,
+            why=why,
+            options=options,
+            note_allowed=True,
+            proof=proof,
+            work=question.work,
+            goal=question.goal_identifier,
+            asked_on=self.facts.day,
+        )
+
+    def _day_text(self, *, day: date) -> str:
+        """
+        :param day: A day.
+        :return: It as read on the day of the list.
+        """
+        return PlainDay(named_day=day, day=self.facts.day).text
+
+    @staticmethod
+    def _gain_of(*, task: AssessedTask) -> str:
+        """
+        :param task: Begun work.
+        :return: Whom finishing it helps most and how much, as somebody judged it.
+        """
+        judged = {
+            beneficiary: size
+            for beneficiary, size in task.sizes_by_beneficiary.items()
+            if size not in (None, BenefitSize.NONE)
+        }
+        if not judged:
+            return "nobody knows yet whom it helps"
+        most = min(judged, key=lambda helped: list(BenefitSize).index(judged[helped]))
+        return f"it helps {BENEFICIARY_WORDS[most]} {PLAIN_SIZES[judged[most]]}"
+
+    def _day_to_finish(self, *, task: AssessedTask) -> date:
+        """
+        :param task: Begun work.
+        :return: The Friday a week after its points fit into what the last weeks
+            finished of its area, into what the shares plan for it while that is not
+            known.
+        """
+        pace = AreaPace(
+            ledger=self.facts.ledger,
+            finished=self.facts.goal_review.finished,
+            focus_area_name=task.focus_area_name,
+        )
+        measured_week = pace.measured_week
+        points_a_week = (
+            pace.planned_week if measured_week is None else measured_week.middle
+        )
+        weeks = ceil(task.ledger_points / points_a_week)
+        return self.facts.monday + timedelta(weeks=weeks, days=4)

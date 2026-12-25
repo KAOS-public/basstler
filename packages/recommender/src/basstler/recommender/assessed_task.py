@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cached_property
 from pathlib import Path
@@ -27,10 +27,20 @@ from basstler.recommender.exceptions import (
     ReferencesNotReady,
     UndeclaredFocusArea,
 )
+from basstler.recommender.commitments import Commitment, Commitments, Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
+from basstler.recommender.goals import Goal, Goals
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+    ObservedWork,
+)
 from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import PageAnswers
+from basstler.recommender.phd_problem import PhdProblem, ServedParts
+from basstler.recommender.phd_work import PhdReason, PhdWork
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -57,6 +67,7 @@ from basstler.recommender.work_reference import (
     WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.work_state import WorkAims, WorkState
 from basstler.recommender.work_task import WaitingWork, WorkTask
 
 # %% one task
@@ -138,11 +149,48 @@ class AssessedTask(Role[JudgedTask]):
     What keeps the task off the list for now, ``None`` when nothing does.
     """
 
+    goals: tuple[Goal, ...] = ()
+    """
+    The active goals it belongs to.
+    """
+
+    commitment: Commitment | None = None
+    """
+    The result the owner wants of it by a day, ``None`` without any.
+    """
+
+    state: WorkState = WorkState.IDEA
+    """
+    How far it is from an end.
+    """
+
+    observed_end: ObservedEnd | None = None
+    """
+    The sign that it is over, ``None`` without one the owner did not contradict.
+    """
+
+    confirmed_day: date | None = None
+    """
+    A day its plan names that the owner said is real, ``None`` without one.
+    """
+
+    phd_reasons: tuple[PhdReason, ...] = ()
+    """
+    Why the task counts for the PhD, none when it does not.
+    """
+
     counted_area_names: tuple[str, ...]
     """
     The areas the task's points are split between, the one it is listed for first; none
     when nothing says.
     """
+
+    @property
+    def work_name(self) -> str:
+        """
+        The name every private input knows its work by, in one letter case.
+        """
+        return WorkReferenceText().caseless_name_of(reference=self.work_reference)
 
     @property
     def plain_title(self) -> str:
@@ -154,9 +202,17 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def own_deadline(self) -> date | None:
         """
-        The last day the task itself is of use, as corrected.
+        The last day the task itself is of use, as corrected, or the day the owner wants
+        its result or a problem it solves done by, or said is a real one, when that is
+        first.
         """
-        return self.correction.deadline or self.associated_object.deadline
+        days = (
+            self.correction.deadline or self.associated_object.deadline,
+            None if self.commitment is None else self.commitment.day,
+            self.confirmed_day,
+            *(problem.ready_by for problem in self.solved_problems),
+        )
+        return min((day for day in days if day is not None), default=None)
 
     @property
     def frees_dated_work_first(self) -> bool:
@@ -191,6 +247,7 @@ class AssessedTask(Role[JudgedTask]):
         """
         return (
             isinstance(self.root_persistent_entity, ExtraWorkTask)
+            or bool(self.phd_reasons)
             or self.correction.focus_area_name is not None
         )
 
@@ -274,10 +331,15 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def set_aside_reason(self) -> SetAsideReason | None:
         """
-        Why the owner's correction leaves the task out, ``None`` when it does not.
+        Why the owner's correction, else a certain sign that it is over, leaves the task
+        out; ``None`` when neither does.
         """
-        set_aside = self.correction.set_aside
-        return None if set_aside is None else set_aside.reason
+        if self.correction.set_aside is not None:
+            return self.correction.set_aside.reason
+        end = self.observed_end
+        if end is None or end.certainty is ObservationCertainty.LIKELY:
+            return None
+        return end.state
 
     @property
     def is_never_listed(self) -> bool:
@@ -435,10 +497,40 @@ class OwnerKnowledge:
     What they chose of the recommender's own rules.
     """
 
+    phd_problem: PhdProblem = PhdProblem()
+    """
+    The problem their PhD solves.
+    """
+
+    served_parts: ServedParts = ServedParts()
+    """
+    The work that serves it.
+    """
+
     most_days_put_off: int = 2
     """
     On how many days work may be put off before the owner is asked whether they still
     want it.
+    """
+
+    observations: Observations = Observations()
+    """
+    What the last look saw of the work.
+    """
+
+    goals: Goals = Goals()
+    """
+    What the owner wants done by a day.
+    """
+
+    commitments: Commitments = Commitments()
+    """
+    The single pieces of work they want a result of.
+    """
+
+    verdicts: Verdicts = Verdicts()
+    """
+    The work they closed with what they learned.
     """
 
     unknown_file_names: tuple[str, ...] = ()
@@ -456,6 +548,7 @@ class OwnerKnowledge:
         """
         if not folder.is_dir():
             raise PrivateFolderMissing(folder=folder)
+        page_answers = PageAnswers.read_from(folder=folder)
         return cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),
@@ -465,8 +558,14 @@ class OwnerKnowledge:
             issues=DescribedIssues.read_from(folder=folder),
             extra_work=ExtraWorks.read_from(folder=folder),
             snoozed=SnoozedWorks.read_from(folder=folder),
-            page_answers=PageAnswers.read_from(folder=folder),
+            page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
+            observations=Observations.read_from(folder=folder),
+            goals=Goals.read_from(folder=folder).decided_by(answers=page_answers),
+            commitments=Commitments.read_from(folder=folder),
+            verdicts=Verdicts.read_from(folder=folder),
+            phd_problem=PhdProblem.read_from(folder=folder),
+            served_parts=ServedParts.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -476,6 +575,19 @@ class OwnerKnowledge:
                     and Path(file.name) not in PrivateInputFile
                 )
             ),
+        )
+
+    @cached_property
+    def aims(self) -> WorkAims:
+        """
+        What the owner aims at, and what was seen of the rest.
+        """
+        return WorkAims(
+            goals=self.goals,
+            commitments=self.commitments,
+            observations=self.observations,
+            corrections=self.corrections,
+            page_answers=self.page_answers,
         )
 
     def refuse_names_undeclared_in(self, *, policy: PriorityPolicy) -> None:
@@ -496,6 +608,7 @@ class OwnerKnowledge:
             ),
             *(work.focus_area_name for work in self.work_log.work_done),
             *(extra.focus_area_name for extra in self.extra_work.works),
+            *(goal.focus_area_name for goal in self.goals.goals),
         )
         undeclared = tuple(
             dict.fromkeys(
@@ -560,6 +673,8 @@ class OwnerKnowledge:
         work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
         if isinstance(task, ExtraWorkTask) and task.extra.has_lapsed_on(day=day):
             return AbsenceReason.LAPSED
+        if work_name in self.verdicts.by_work_name:
+            return AbsenceReason.CLOSED_WITH_VERDICT
         if self._is_done(task=task, day=day):
             return AbsenceReason.DONE
         if work_name in self._names_waiting_for_owner(day=day):
@@ -575,7 +690,7 @@ class OwnerKnowledge:
         )
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
-        return None
+        return self.aims.held_reason_of(work_name=work_name)
 
     def _is_done(self, *, task: WorkTask, day: date) -> bool:
         """
@@ -609,6 +724,7 @@ class OwnerKnowledge:
                 self._is_done(task=task, day=day)
                 or task.extra.has_lapsed_on(day=day)
                 or (correction is not None and correction.set_aside is not None)
+                or work_name in self.verdicts.by_work_name
             ):
                 continue
             yield task.extra
@@ -736,6 +852,24 @@ class OwnerKnowledge:
         }
         return tuple(area_by_url.get(work.page_url.lower()) for work in waiting)
 
+    def area_scope_under(self, *, policy: PriorityPolicy) -> AreaScope:
+        """
+        :param policy: The policy declaring the areas.
+        :return: The rule giving each piece of work its areas.
+        """
+        scope = AreaScope(policy=policy, settings=self.settings)
+        if not self.served_parts.names_any_work:
+            return scope
+        phd_work = PhdWork(
+            phd_area_name=scope.phd_area_name,
+            served_parts=self.served_parts,
+            aims=self.aims,
+            extra_work=self.extra_work,
+            corrections=self.corrections,
+            verdicts=self.verdicts,
+        )
+        return replace(scope, phd_reasons_by_work_name=phd_work.reasons_by_work_name)
+
     def assess(
         self, *, tasks: Iterable[WorkTask], policy: PriorityPolicy, day: date
     ) -> tuple[AssessedTask, ...]:
@@ -756,6 +890,7 @@ class OwnerKnowledge:
             ],
             policy=policy,
         )
+        area_scope = self.area_scope_under(policy=policy)
         titles = {
             WorkReferenceText().caseless_name_of(reference=task.work_reference): (
                 self._correction_of(task=task).plain_title or task.title
@@ -766,6 +901,7 @@ class OwnerKnowledge:
             self._assess_one(
                 task=task,
                 policy=policy,
+                area_scope=area_scope,
                 assumed_size_bucket=middle_bucket,
                 day=day,
                 titles=titles,
@@ -803,10 +939,15 @@ class OwnerKnowledge:
         :param work: A piece of work, whether or not a task holds it.
         :return: The last day it is of use, ``None`` when nothing says.
         """
-        correction = self.correction_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=work)
+        work_name = WorkReferenceText().caseless_name_of(reference=work)
+        correction = self.correction_by_work_name.get(work_name)
+        commitment = self.aims.commitment_of(work_name=work_name)
+        days = (
+            None if correction is None else correction.deadline,
+            None if commitment is None else commitment.day,
+            self.page_answers.confirmed_day_of(work_name=work_name),
         )
-        return None if correction is None else correction.deadline
+        return min((day for day in days if day is not None), default=None)
 
     def _middle_size_bucket_of(
         self, *, tasks: Iterable[JudgedTask], policy: PriorityPolicy
@@ -840,6 +981,23 @@ class OwnerKnowledge:
             return task.size_bucket
         return policy.size_bucket_named(bucket_name=bucket_name)
 
+    def size_bucket_of_observed(
+        self, *, work: ObservedWork, policy: PriorityPolicy
+    ) -> SizeBucket | None:
+        """
+        :param work: A piece of observed work that is no task.
+        :param policy: The policy naming the sizes.
+        :return: The bucket the owner's correction, else the lines it changed, else its
+            plan puts it in, ``None`` when nothing says.
+        """
+        correction = self.correction_by_work_name.get(work.work_name)
+        corrected_name = None if correction is None else correction.size_bucket_name
+        if corrected_name is None and work.changed_line_count is not None:
+            return policy.size_bucket_holding(
+                changed_line_count=work.changed_line_count
+            )
+        return policy.size_bucket_named(bucket_name=corrected_name or work.size)
+
     def _correction_of(self, *, task: JudgedTask) -> Correction:
         """
         :param task: A judged task.
@@ -855,6 +1013,7 @@ class OwnerKnowledge:
         *,
         task: JudgedTask,
         policy: PriorityPolicy,
+        area_scope: AreaScope,
         assumed_size_bucket: SizeBucket,
         day: date,
         titles: dict[str, str],
@@ -862,15 +1021,15 @@ class OwnerKnowledge:
         """
         :param task: A judged task.
         :param policy: The policy judging it.
+        :param area_scope: The rule giving it its areas.
         :param assumed_size_bucket: The bucket it counts as when nothing sizes it.
         :param day: The day it is assessed on.
         :param titles: The title of each task by the name of its work.
         :return: The task with what is known of it.
         """
         correction = self._correction_of(task=task)
-        benefits = self.benefits_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=task.work_reference), ()
-        )
+        work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
+        benefits = self.benefits_by_work_name.get(work_name, ())
         solved_problem_ids = {
             problem_id
             for benefit in benefits
@@ -882,12 +1041,13 @@ class OwnerKnowledge:
             known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
             assumed_size_bucket=assumed_size_bucket,
             correction=correction,
-            counted_area_names=AreaScope(
-                policy=policy, settings=self.settings
-            ).areas_counted(
+            counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,
                 label=next(iter(task.focus_area_names), None),
+                work_name=work_name,
             ),
+            confirmed_day=self.page_answers.confirmed_day_of(work_name=work_name),
+            phd_reasons=area_scope.phd_reasons_by_work_name.get(work_name, ()),
             benefits=benefits,
             solved_problems=tuple(
                 problem
@@ -900,6 +1060,13 @@ class OwnerKnowledge:
                 task=task.associated_object, day=day, titles=titles
             ),
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
+            goals=self.aims.active_goals_of(work_name=work_name),
+            commitment=self.aims.commitment_of(work_name=work_name),
+            state=self.aims.state_of(
+                work_name=work_name,
+                is_begun=task.associated_object.helps_end_begun_work,
+            ),
+            observed_end=self.aims.end_of(work_name=work_name),
         )
 
     def _issue_of(self, *, task: JudgedTask) -> DescribedIssue | None:

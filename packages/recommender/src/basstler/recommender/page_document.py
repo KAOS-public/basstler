@@ -100,8 +100,19 @@ class PageDocumentPath:
         :param work: A piece of work.
         :return: The work's document, the same every day.
         """
+        return cls.of_name(
+            collection=collection,
+            name=WorkReferenceText().caseless_name_of(reference=work),
+        )
+
+    @classmethod
+    def of_name(cls, *, collection: PageCollection, name: str) -> PageDocumentPath:
+        """
+        :param collection: A collection.
+        :param name: What a document is about.
+        :return: The document, without what separates the parts of an address.
+        """
         separators = ("/", ":", "#")
-        name = WorkReferenceText().caseless_name_of(reference=work)
         for separator in separators:
             name = name.replace(separator, "--")
         return cls(collection=collection, identifier=name)
@@ -125,6 +136,12 @@ class PageDocumentPathText(WireForm[PageDocumentPath]):
 
     def write(self, *, owned: PageDocumentPath) -> str:
         return owned.text
+
+
+type PageDocumentNamed = Annotated[PageDocumentPath, PageDocumentPathText()]
+"""
+A document as a file names it.
+"""
 
 
 class HasPageAnswer(PolicySection):

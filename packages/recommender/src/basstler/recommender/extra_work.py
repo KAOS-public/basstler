@@ -242,6 +242,14 @@ class ExtraWorkTask(WorkTask):
         return True
 
     @property
+    def helps_end_begun_work(self) -> bool:
+        """
+        :attr:`WorkTask.helps_end_begun_work`: a decision and a review are about
+        something that exists already.
+        """
+        return self.activity in (WorkActivity.DECIDE, WorkActivity.REVIEW)
+
+    @property
     def activity(self) -> WorkActivity:
         """
         :attr:`WorkTask.activity`, as the file says.

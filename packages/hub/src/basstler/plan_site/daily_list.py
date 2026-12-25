@@ -19,13 +19,21 @@ from basstler.recommender.day_plan import (
     LeftOutReason,
     ListingReason,
 )
+from basstler.recommender.goal_outlook import GoalOutlook
+from basstler.recommender.goals import GoalFit, WorkResult
+from basstler.recommender.owner_questions import OwnerQuestion
+from basstler.recommender.page_answers import QuestionKind
+from basstler.recommender.page_documents import PlainFinding
+from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
     EvidenceBasis,
 )
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
 from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WorkActivity
 
 
@@ -123,6 +131,197 @@ class EntryEffort(ValidatedJSONModel):
     """
 
 
+class ListedGoal(ValidatedJSONModel):
+    """
+    How something the owner aims at stands: a goal, or one piece of work with a day of
+    its own.
+    """
+
+    goal_identifier: str | None
+    """
+    The goal, ``None`` for one piece of work.
+    """
+
+    title: str
+    """
+    What is wanted, in plain words.
+    """
+
+    focus_area_name: str | None
+    """
+    The area it is for, ``None`` when nothing says.
+    """
+
+    deadline: date
+    """
+    Its last day.
+    """
+
+    result: WorkResult | None
+    """
+    What it leaves behind, ``None`` while nobody said.
+    """
+
+    days_left: int
+    """
+    The days from the list's to :attr:`deadline`, below 0 once it is over.
+    """
+
+    start_by: date | None
+    """
+    The last day to begin what is open, ``None`` when nothing is.
+    """
+
+    open_points: int
+    """
+    The points known to be open.
+    """
+
+    ready_points: int
+    """
+    Those of them that can be done today.
+    """
+
+    unsized_count: int
+    """
+    How many open pieces nothing sizes, which count as the middle size.
+    """
+
+    not_found_count: int
+    """
+    How many pieces nothing could be found of.
+    """
+
+    fits: GoalFit | None
+    """
+    Whether it still fits at the pace of the last weeks, ``None`` while that pace is not
+    known or pieces were not found.
+    """
+
+    fits_as_planned: bool
+    """
+    Whether what is known to be open fits at the planned pace.
+    """
+
+    @classmethod
+    def from_outlook(cls, *, outlook: GoalOutlook) -> ListedGoal:
+        """
+        :param outlook: How an aim stands.
+        :return: The same as written.
+        """
+        aim = outlook.aim
+        return cls(
+            goal_identifier=None if aim.goal is None else aim.goal.identifier,
+            title=aim.title,
+            focus_area_name=aim.focus_area_name,
+            deadline=aim.deadline,
+            result=aim.result,
+            days_left=(aim.deadline - outlook.ledger.day).days,
+            start_by=outlook.start_by,
+            open_points=outlook.open_points,
+            ready_points=outlook.ready_points,
+            unsized_count=outlook.unsized_count,
+            not_found_count=outlook.not_found_count,
+            fits=outlook.fits,
+            fits_as_planned=outlook.fits_as_planned,
+        )
+
+
+class ListedPace(ValidatedJSONModel):
+    """
+    How many points a week one area takes.
+    """
+
+    focus_area_name: str
+    """
+    The area.
+    """
+
+    planned: float
+    """
+    The points a week planned for it.
+    """
+
+    finished: WeeklyPace | None
+    """
+    Those it really finished in the last weeks, ``None`` when too few of them have
+    finished work of it.
+    """
+
+
+class ListedQuestion(ValidatedJSONModel):
+    """
+    One question only the owner can answer.
+    """
+
+    kind: QuestionKind
+    """
+    What it settles.
+    """
+
+    title: str
+    """
+    What it is about, in plain words.
+    """
+
+    work: WorkNamedInFile | None
+    """
+    The work, ``None`` for a question about a goal.
+    """
+
+    goal_identifier: str | None
+    """
+    The goal, ``None`` for a question about a piece of work.
+    """
+
+    day: date | None
+    """
+    The day it is about, ``None`` without one.
+    """
+
+    proof_text: str | None
+    """
+    What makes it worth asking, ``None`` when nothing had to be found.
+    """
+
+    proof_url: str | None
+    """
+    Where that can be seen, ``None`` without a page.
+    """
+
+    @classmethod
+    def from_question(cls, *, question: OwnerQuestion) -> ListedQuestion:
+        """
+        :param question: A question.
+        :return: The same as written.
+        """
+        return cls(
+            kind=question.kind,
+            title=question.title,
+            work=question.work,
+            goal_identifier=question.goal_identifier,
+            day=question.day,
+            proof_text=question.proof_text,
+            proof_url=question.proof_url,
+        )
+
+
+class AreaStates(ValidatedJSONModel):
+    """
+    How far the open work of one area is from an end.
+    """
+
+    focus_area_name: str | None
+    """
+    The area, ``None`` for work nothing gives one.
+    """
+
+    states: dict[WorkState, int]
+    """
+    How many pieces are in each state.
+    """
+
+
 class DailyListEntry(ValidatedJSONModel):
     """
     One entry of the day's list.
@@ -205,6 +404,21 @@ class DailyListEntry(ValidatedJSONModel):
     What to find out, ``None`` for an entry to work on.
     """
 
+    state: WorkState
+    """
+    How far it is from an end.
+    """
+
+    goal: ListedGoal | None
+    """
+    How what it is a step of stands, ``None`` when nothing aims at it.
+    """
+
+    why_new: tuple[str, ...]
+    """
+    The sentences saying why this new idea is offered now, none for any other entry.
+    """
+
     start_command: str | None
     """
     The command that starts it, ``None`` when none does.
@@ -227,10 +441,13 @@ class DailyListEntry(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_plan_entry(cls, *, entry: DayPlanEntry, place: int) -> DailyListEntry:
+    def from_plan_entry(
+        cls, *, entry: DayPlanEntry, place: int, outlook: GoalOutlook | None
+    ) -> DailyListEntry:
         """
         :param entry: An entry of a day's list.
         :param place: Its place on the list, 1 for the first.
+        :param outlook: How what it is a step of stands, ``None`` without any.
         :return: The entry as written.
         """
         task = entry.task
@@ -264,6 +481,13 @@ class DailyListEntry(ValidatedJSONModel):
             listed_because=entry.listed_because,
             placed_because=entry.placed_because,
             question=entry.question,
+            state=task.state,
+            goal=(
+                None if outlook is None else ListedGoal.from_outlook(outlook=outlook)
+            ),
+            why_new=(
+                () if entry.idea_case is None else tuple(entry.idea_case.sentences())
+            ),
             start_command=task.start.command,
             page_url=task.start.url,
             first_step=task.start.text,
@@ -309,10 +533,48 @@ class DailyList(ValidatedJSONModel):
     The entries, in the order to take them.
     """
 
+    goals: tuple[ListedGoal, ...]
+    """
+    Everything the owner aims at, the earliest deadline first.
+    """
+
+    paces: tuple[ListedPace, ...]
+    """
+    How fast each area goes.
+    """
+
+    pace_of_all_areas: WeeklyPace | None
+    """
+    The points finished a week over all areas, ``None`` when too few weeks have finished
+    work.
+    """
+
+    states: dict[WorkState, int]
+    """
+    How much of all open work, ready or not, is in each state.
+    """
+
+    states_by_area: tuple[AreaStates, ...]
+    """
+    The same for each area.
+    """
+
+    questions: tuple[ListedQuestion, ...]
+    """
+    What only the owner can answer, for their page to choose from.
+    """
+
+    plain_findings: tuple[PlainFinding, ...]
+    """
+    Those of :attr:`findings` the owner can act on, in the words of their page, the most
+    urgent first.
+    """
+
     @classmethod
-    def from_day_plan(cls, *, plan: DayPlan) -> DailyList:
+    def from_day_plan(cls, *, plan: DayPlan, words: FindingWords) -> DailyList:
         """
         :param plan: A day's list.
+        :param words: The words of the owner's page.
         :return: The list as written.
         """
         return cls(
@@ -325,7 +587,33 @@ class DailyList(ValidatedJSONModel):
             ready_or_waiting=plan.ready_or_waiting_count,
             hidden=plan.hidden_counts,
             entries=tuple(
-                DailyListEntry.from_plan_entry(entry=entry, place=place)
+                DailyListEntry.from_plan_entry(
+                    entry=entry,
+                    place=place,
+                    outlook=plan.outlook_by_work_name.get(entry.task.work_name),
+                )
                 for place, entry in enumerate(plan.entries, start=1)
             ),
+            goals=tuple(
+                ListedGoal.from_outlook(outlook=outlook) for outlook in plan.outlooks
+            ),
+            paces=tuple(
+                ListedPace(
+                    focus_area_name=pace.focus_area_name,
+                    planned=pace.planned_week,
+                    finished=pace.measured_week,
+                )
+                for pace in plan.paces
+            ),
+            pace_of_all_areas=plan.pace_of_all_areas,
+            states=plan.open_work.count_by_state,
+            states_by_area=tuple(
+                AreaStates(focus_area_name=area_name, states=states)
+                for area_name, states in plan.open_work.count_by_area.items()
+            ),
+            questions=tuple(
+                ListedQuestion.from_question(question=question)
+                for question in plan.questions
+            ),
+            plain_findings=words.in_order_of_urgency(findings=plan.findings),
         )

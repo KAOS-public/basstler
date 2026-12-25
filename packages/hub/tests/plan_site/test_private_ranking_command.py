@@ -42,6 +42,8 @@ from basstler.recommender.exceptions import (
     RankingNamesNoSizeBucket,
     RankingOutdated,
 )
+from basstler.recommender.goals import GoalState
+from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.order_comparison import (
     DrawnPair,
     OrderContest,
@@ -49,6 +51,7 @@ from basstler.recommender.order_comparison import (
     PairQuestions,
     QuestionKey,
 )
+from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -62,6 +65,7 @@ from basstler.recommender.private_inputs import (
     WorkComparisons,
 )
 from basstler.recommender.work_order import OrderStrategy
+from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WaitingReason
 from basstler.text_file import TextFile
 
@@ -235,10 +239,54 @@ def test_the_list_counts_what_it_hides_by_reason(daily_list: DailyList):
         WaitingReason.REVIEW: 1,
         HiddenReason.TRACKS_PLAN: 2,
         SetAsideReason.SUPERSEDED: 1,
-        HiddenReason.RANKED_LOWER: 3,
+        HiddenReason.RANKED_LOWER: 1,
+        HiddenReason.IDEA_KEPT: 2,
         HiddenReason.BENEFIT_UNKNOWN: 1,
     }
     assert (daily_list.shown, daily_list.ready_or_waiting) == (4, 12)
+
+
+def test_the_list_says_how_far_open_work_is_from_an_end(daily_list: DailyList):
+    """
+    Every piece counts once overall and once in its area.
+    """
+    assert {
+        state: sum(area.states[state] for area in daily_list.states_by_area)
+        for state in WorkState
+    } == daily_list.states
+
+
+def test_the_list_says_how_fast_each_area_goes(daily_list: DailyList):
+    """
+    The example folder holds no finished work, so nobody knows the real pace.
+    """
+    policy = PriorityPolicy.from_yaml(
+        text=TextFile(path=PriorityPolicyFile.DAILY_LIST.value).read()
+    )
+
+    assert [(pace.focus_area_name, pace.finished) for pace in daily_list.paces] == [
+        (area_name, None) for area_name in policy.focus_area_names
+    ]
+    assert daily_list.pace_of_all_areas is None
+
+
+def test_the_list_says_how_each_goal_stands_and_asks_about_the_undecided_one(
+    daily_list: DailyList,
+):
+    """
+    A piece of work with a day of its own stands among the goals.
+    """
+    knowledge = OwnerKnowledge.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)
+    goals = {goal.state: goal.identifier for goal in knowledge.goals.goals}
+
+    assert goals[GoalState.ACTIVE] in {
+        goal.goal_identifier for goal in daily_list.goals
+    }
+    assert [
+        question.goal_identifier
+        for question in daily_list.questions
+        if question.kind is QuestionKind.DECISION
+    ] == [goals[GoalState.UNDECIDED]]
 
 
 def test_an_entry_says_whom_it_helps_and_who_was_never_judged(daily_list: DailyList):

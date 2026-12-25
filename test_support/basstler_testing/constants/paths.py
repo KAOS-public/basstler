@@ -2418,9 +2418,26 @@ class DailyListDataset(PathEnumeration):
     and what was put off.
     """
 
+    SERVING_INPUTS = DIRECTORY / "serving"
+    """
+    The input naming the work that serves the problem of the thesis: one piece judged to
+    be for the tools.
+    """
+
+    PHD_INPUTS = DIRECTORY / "phd-work"
+    """
+    The inputs giving work each reason to count for the PhD, and other work none.
+    """
+
     EXPORTED_PAGE = DIRECTORY / "exported-page.json"
     """
     The page's documents by their paths, answers of every kind among them.
+    """
+
+    ASKED_PAGE = DIRECTORY / "asked-page.json"
+    """
+    A page asking how begun work ends, whether a day is real and whether to go after a
+    goal, by its documents' paths; nothing is answered yet.
     """
 
     PAIR_KEY = DIRECTORY / "pair-key.json"

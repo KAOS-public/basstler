@@ -1,0 +1,1166 @@
+"""
+Tests for the ``daily-page`` command: an invented person's list as the documents of
+their page.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from basstler.directory_tree import DirectoryTree
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan_site.daily_list import DailyList, ListedQuestion
+from basstler.plan_site.daily_page.entry_reasons import UnknownBasis
+from basstler.plan_site.daily_page_command import write_daily_page
+from basstler.plan_site.private_ranking_command import (
+    PrivateRankingSettings,
+    write_daily_list,
+)
+from basstler.recommender.commitments import Commitments
+from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.goals import Goals, GoalState, WorkResult
+from basstler.recommender.locations import PageEditionFile
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+    ObservedWork,
+)
+from basstler.recommender.owner_settings import (
+    OwnerSettings,
+    PhdScopeSetting,
+    ToolsMostShare,
+)
+from basstler.recommender.page_answers import (
+    DecisionOption,
+    EndingOption,
+    FinishedOption,
+    QuestionKind,
+)
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_documents import (
+    FeedbackAction,
+    NeedCountDocument,
+    QuestionDocument,
+    RecommendationDocument,
+    SettingDocument,
+    ShownReason,
+    TodayDocument,
+    WeeklyFindingDocument,
+    WeeksDocument,
+)
+from basstler.recommender.page_edition import DocumentChange, PageManifest
+from basstler.recommender.page_export import (
+    LIST_DOCUMENT,
+    WEEKS_DOCUMENT,
+    PageExport,
+)
+from basstler.recommender.page_words import PHD_WORD
+from basstler.recommender.phd_problem import PhdProblem, ServedParts
+from basstler.recommender.private_inputs import (
+    BenefitJudgements,
+    Corrections,
+    EvidenceBasis,
+    NeedStrength,
+    OccurrenceOrigin,
+    Problem,
+    ProblemOccurrence,
+    Problems,
+    SetAsideReason,
+)
+from basstler.recommender.work_findings import (
+    FindingBasis,
+    FindingConfidence,
+    WorkFinding,
+    WorkFindings,
+)
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+
+MONDAY = date(2030, 1, 21)
+"""
+The day of the list.
+"""
+
+MOST_NOTE_LETTERS = 90
+"""
+How long the list's note is at most, so that the first entry's buttons stay on a phone's
+first screen.
+"""
+
+GONE = PageDocumentPath(collection=PageCollection.RECOMMENDATIONS, identifier="gone")
+"""
+An entry whose work is on no list any more.
+"""
+
+
+class PageMaking:
+    """
+    A private folder a list and its page are made from again and again.
+    """
+
+    def __init__(self, *, folder: Path) -> None:
+        self.folder = folder
+        self.private = Path(
+            shutil.copytree(DailyListDataset.PRIVATE_FOLDER.value, folder / "private")
+        )
+        shutil.copytree(
+            DailyListDataset.MORNING_INPUTS.value, self.private, dirs_exist_ok=True
+        )
+
+    @property
+    def list_file(self) -> Path:
+        """
+        Where the day's list is written.
+        """
+        return self.folder / "list.json"
+
+    @property
+    def page(self) -> Path:
+        """
+        Where the documents are written.
+        """
+        return self.folder / "page"
+
+    @property
+    def daily_list(self) -> DailyList:
+        """
+        The list the page was made from.
+        """
+        return DailyList.from_json(
+            data=json.loads(TextFile(path=self.list_file).read())
+        )
+
+    def make(self, *, day: date = MONDAY, exported: Path | None = None) -> PageManifest:
+        """
+        :param day: The day of the list.
+        :param exported: The page as it is.
+        :return: What the run wrote.
+        """
+        write_daily_list(
+            PrivateRankingSettings(
+                private_folder=self.private,
+                policy=PriorityPolicyFile.MORNING.value,
+                day=day,
+            ),
+            recommendations=DailyListDataset.RECOMMENDATIONS.value,
+            output=self.list_file,
+        )
+        return self.make_from_list(exported=exported)
+
+    def make_from_list(self, *, exported: Path | None = None) -> PageManifest:
+        """
+        :param exported: The page as it is.
+        :return: What a run over the list as it lies there wrote.
+        """
+        day = self.daily_list.day
+        write_daily_page(
+            daily_list=self.list_file,
+            recommendations=DailyListDataset.RECOMMENDATIONS.value,
+            private_folder=self.private,
+            policy=PriorityPolicyFile.MORNING.value,
+            output=self.page,
+            exported=exported,
+            made_at=datetime(day.year, day.month, day.day, 5, tzinfo=UTC),
+        )
+        manifest = TextFile(path=self.page / PageEditionFile.MANIFEST).read()
+        return PageManifest.from_json(data=json.loads(manifest))
+
+    def export(self, **answers: dict[str, Any]) -> Path:
+        """
+        :param answers: Documents of the owner by their collection, one each.
+        :return: A folder holding the page as last written, and the answers.
+        """
+        exported = Path(
+            shutil.copytree(self.page, self.folder / "exported", dirs_exist_ok=True)
+        )
+        for collection, content in answers.items():
+            path = PageDocumentPath(
+                collection=PageCollection(collection), identifier="answer"
+            )
+            file = exported / path.file
+            file.parent.mkdir(exist_ok=True)
+            TextFile(path=file).write(text=json.dumps(content))
+        return exported
+
+    def documents[Document: ValidatedJSONModel](
+        self, *, collection: PageCollection, kind: type[Document]
+    ) -> dict[str, Document]:
+        """
+        :param collection: A collection.
+        :param kind: What its documents hold.
+        :return: Each document written by its name.
+        """
+        written = PageExport.read_from(folder=self.page)
+        return {
+            path.identifier: kind.from_json(data=content)
+            for path, content in written.documents_in(collection=collection).items()
+        }
+
+    @property
+    def today(self) -> TodayDocument:
+        """
+        The list as a whole.
+        """
+        [today] = self.documents(
+            collection=PageCollection.TODAY, kind=TodayDocument
+        ).values()
+        return today
+
+    @property
+    def weeks(self) -> WeeksDocument:
+        """
+        The coming weeks.
+        """
+        [weeks] = self.documents(
+            collection=PageCollection.WEEKS, kind=WeeksDocument
+        ).values()
+        return weeks
+
+    @property
+    def entries(self) -> list[RecommendationDocument]:
+        """
+        The entries of the list in their order.
+        """
+        documents = self.documents(
+            collection=PageCollection.RECOMMENDATIONS, kind=RecommendationDocument
+        )
+        return sorted(documents.values(), key=lambda entry: entry.order)
+
+
+@pytest.fixture
+def making(tmp_path: Path) -> PageMaking:
+    """
+    The dataset's morning, its page made once.
+    """
+    making = PageMaking(folder=tmp_path)
+    making.make()
+    return making
+
+
+# %% the list as a whole
+
+
+def test_the_counts_of_the_list_add_up(making: PageMaking):
+    """
+    What is shown, what had no place today, and what could not be listed.
+    """
+    without_place = making.daily_list.hidden.get(HiddenReason.RANKED_LOWER, 0)
+    hidden = sum(counted.count for counted in making.today.hidden)
+
+    assert making.today.total == making.today.shown + without_place + hidden
+    assert making.today.shown == len(making.entries)
+
+
+def test_the_list_is_copied_last(making: PageMaking):
+    """
+    So the page never names entries that are not there yet.
+    """
+    *_, last = making.make().documents
+
+    assert last.path == LIST_DOCUMENT
+
+
+def test_the_note_fits_above_the_first_entry(making: PageMaking):
+    """
+    Also with plans of another year.
+    """
+    making.make(day=date(2031, 9, 24))
+
+    assert len(making.today.note) < MOST_NOTE_LETTERS
+
+
+def test_at_most_three_findings_are_shown(making: PageMaking):
+    """
+    The most urgent ones.
+    """
+    assert making.today.findings == making.daily_list.plain_findings[:3]
+    assert len(making.daily_list.plain_findings) > 3
+
+
+def test_every_place_looked_at_is_a_source(making: PageMaking):
+    """
+    After the plans, with when each was last read.
+    """
+    _, *looked_at = making.today.sources
+    observed = Observations.read_from(folder=making.private).sources
+
+    assert [(source.name, source.read_at) for source in looked_at] == [
+        (source.name, source.read_at) for source in observed
+    ]
+
+
+def test_only_work_of_the_day_is_planned(making: PageMaking):
+    """
+    The question is no work.
+    """
+    planned = sum(share.planned for share in making.today.shares)
+
+    assert planned == sum(
+        sum(entry.points_by_area.values())
+        for entry in making.daily_list.entries
+        if entry.question is None
+    )
+
+
+# %% the entries
+
+
+def test_each_entry_stands_where_the_list_has_it(making: PageMaking):
+    """
+    With the work it is about, which an answer needs.
+    """
+    assert [(entry.order, entry.work, entry.title) for entry in making.entries] == [
+        (entry.order, entry.work, entry.title) for entry in making.daily_list.entries
+    ]
+
+
+def test_an_entry_gives_the_reason_somebody_judged(making: PageMaking):
+    """
+    After the day it is needed by, and before what the owner merely wishes.
+    """
+    first, *_ = making.entries
+    [judged] = [
+        reason
+        for reason in making.daily_list.entries[0].reasons
+        if reason.basis is not None
+    ]
+
+    assert [reason.basis for reason in first.reasons] == [
+        EvidenceBasis.MEASURED,
+        judged.basis,
+        EvidenceBasis.OPINION,
+    ]
+    assert first.reasons[1].text == judged.explanation
+
+
+def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
+    """
+    Plans are often wrong about it, and nothing was found to be better.
+    """
+    [figures] = [
+        entry
+        for entry in making.daily_list.entries
+        if entry.title == "Draw every figure from its data"
+    ]
+    [shown] = [entry for entry in making.entries if entry.title == figures.title]
+
+    assert figures.effort.points == 1
+    assert shown.effort == "about 1 of a day's 6 points"
+
+
+def test_an_area_only_a_plan_gives_is_said_to_be_its_label(making: PageMaking):
+    """
+    The judged ones stand alone.
+    """
+    judged_list = making.daily_list
+    labelled_list = replace(
+        judged_list,
+        entries=tuple(
+            replace(entry, is_area_judged=False, focus_area_name="thesis")
+            for entry in judged_list.entries
+        ),
+    )
+    TextFile(path=making.list_file).write(text=json.dumps(labelled_list.to_json()))
+
+    making.make_from_list()
+
+    assert {entry.area for entry in making.entries} == {"PhD (the plan's label)"}
+
+
+def test_an_entry_names_the_question_of_the_phd_it_serves(making: PageMaking):
+    """
+    In the words of the problem's file.
+    """
+    problem = PhdProblem.read_from(folder=making.private)
+    first, *_ = making.daily_list.entries
+    [served] = ServedParts.read_from(folder=DailyListDataset.SERVING_INPUTS.value).works
+    ServedParts(works=(replace(served, work=first.work),)).write_to(
+        folder=making.private
+    )
+
+    making.make()
+
+    [entry] = [entry for entry in making.entries if entry.work == first.work]
+    question = problem.part_by_identifier[served.part].question
+    assert any(question in reason.text for reason in entry.reasons)
+
+
+def test_an_entry_names_the_goal_it_is_a_step_of(making: PageMaking):
+    """
+    With the days left; an entry nobody aims at names none.
+    """
+    [goal] = [
+        goal
+        for goal in Goals.read_from(folder=making.private).goals
+        if goal.state is GoalState.ACTIVE
+    ]
+
+    assert {
+        entry.goal.title: (entry.goal.deadline, entry.goal.days_left)
+        for entry in making.entries
+        if entry.work in goal.works
+    } == {goal.title: (goal.deadline, (goal.deadline - MONDAY).days)}
+    assert all(
+        entry.goal is None for entry in making.entries if entry.work not in goal.works
+    )
+
+
+def test_a_day_only_a_sentence_names_is_shown_and_moves_nothing(making: PageMaking):
+    """
+    Nobody knows whether it is a real one.
+    """
+    before = [entry.work for entry in making.daily_list.entries]
+    [dated] = [
+        work
+        for work in Observations.read_from(folder=making.private).works
+        if work.dates
+    ]
+    [named] = dated.dates
+    Observations(works=(replace(dated, work=before[-1], end=None),)).write_to(
+        folder=making.private
+    )
+
+    making.make()
+
+    assert [entry.work for entry in making.daily_list.entries] == before
+    assert [
+        reason for reason in making.entries[-1].reasons if named.text in reason.text
+    ] == [
+        ShownReason(
+            text=f"The plan names 10 February: \u201c{named.text}\u201d",
+            basis=UnknownBasis.UNKNOWN,
+        )
+    ]
+
+
+def test_a_new_idea_says_whom_it_helps_most_and_what_nobody_knows(making: PageMaking):
+    """
+    Work begun already needs no such words.
+    """
+    [idea] = [
+        entry
+        for entry in making.entries
+        if WorkReferenceText().write(owned=entry.work)
+        == "owner/repo:teaching/exercise-sheet"
+    ]
+    [judged] = [
+        judgement
+        for judgement in BenefitJudgements.read_from(folder=making.private).judgements
+        if judgement.work == idea.work
+    ]
+
+    assert (
+        f"A new idea, chosen because it helps your daily work somewhat. {judged.reason}"
+        in [reason.text for reason in idea.reasons]
+    )
+    assert (
+        "Nobody knows whether it helps your PhD or other people's research or your tools."
+        in idea.details
+    )
+
+
+def test_an_end_nobody_confirmed_is_said(making: PageMaking):
+    """
+    So the owner does not do again what is done.
+    """
+    [ended] = [
+        work for work in Observations.read_from(folder=making.private).works if work.end
+    ]
+    first, *_ = making.daily_list.entries
+    Observations(works=(replace(ended, work=first.work),)).write_to(
+        folder=making.private
+    )
+
+    making.make()
+
+    assert ended.end.proof_text in making.entries[0].details
+
+
+# %% the coming weeks
+
+
+def test_every_goal_gone_after_and_every_commitment_is_in_the_weeks(making: PageMaking):
+    """
+    The earliest first; one nobody decided on is only named.
+    """
+    goals = Goals.read_from(folder=making.private).goals
+    [active] = [goal for goal in goals if goal.state is GoalState.ACTIVE]
+    [undecided] = [goal for goal in goals if goal.state is GoalState.UNDECIDED]
+    [commitment] = Commitments.read_from(folder=making.private).works
+    weeks = making.weeks
+
+    assert [(goal.title, goal.deadline) for goal in weeks.goals] == [
+        (commitment.result_text, commitment.day),
+        (active.title, active.deadline),
+    ]
+    assert undecided.title in weeks.note
+
+
+def test_the_weeks_hold_the_open_work_of_the_goals(making: PageMaking):
+    """
+    All of it when it fits, at no more a week than the area's least share.
+    """
+    weeks = making.weeks
+    [thesis] = [goal for goal in weeks.goals if goal.area == PHD_WORD]
+    points = [
+        area.points
+        for week in weeks.weeks
+        for area in week.areas
+        if area.area == PHD_WORD
+    ]
+    [share] = [share for share in making.today.shares if share.area == PHD_WORD]
+
+    assert sum(points) == thesis.open_points
+    assert max(points) <= share.least
+
+
+def test_the_first_week_holds_only_the_days_left_of_it(making: PageMaking):
+    """
+    On a Friday, one of the five days the area's share is spread over.
+    """
+    making.make(day=MONDAY + timedelta(days=4))
+    first_week, *_ = making.weeks.weeks
+    [points] = [area.points for area in first_week.areas if area.area == PHD_WORD]
+    [share] = [share for share in making.today.shares if share.area == PHD_WORD]
+
+    assert points == pytest.approx(share.least / 5, abs=0.05)
+
+
+def test_a_goal_of_an_area_that_finished_nothing_lately_is_not_said_to_fit(
+    making: PageMaking,
+):
+    """
+    Its note says that the pace is not known, in the words of the list's finding.
+    """
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    [planned] = [one for one in making.weeks.goals if one.identifier == goal.identifier]
+    [finding] = [
+        finding
+        for finding in making.daily_list.plain_findings
+        if goal.title in finding.text
+    ]
+
+    assert planned.fits is None
+    assert planned.note.startswith(finding.text)
+    assert "The pace of your last weeks is not known yet." in making.weeks.note
+
+
+def test_the_weeks_say_how_much_the_last_weeks_really_finished(making: PageMaking):
+    """
+    Beside the shares the bars are drawn with, which only say what is planned.
+    """
+    finish_every_week(private=making.private, area_name="thesis", size="S")
+
+    making.make()
+
+    pace = making.daily_list.pace_of_all_areas
+    assert f"Your last weeks finished {pace.text}." in making.weeks.note
+
+
+def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):
+    """
+    Rather than that it fits.
+    """
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    Goals(goals=(replace(goal, works=()),)).write_to(folder=making.private)
+
+    making.make()
+
+    [planned] = [one for one in making.weeks.goals if one.identifier == goal.identifier]
+    assert (planned.open_points, planned.fits) == (None, None)
+    assert planned.note == "Nothing is planned for it yet."
+
+
+def test_nothing_aimed_at_leaves_no_weeks(making: PageMaking):
+    """
+    The page then says that there is no plan.
+    """
+    exported = making.export()
+    Goals().write_to(folder=making.private)
+    Commitments().write_to(folder=making.private)
+    Corrections().write_to(folder=making.private)
+
+    manifest = making.make(exported=exported)
+
+    assert WEEKS_DOCUMENT in [
+        document.path
+        for document in manifest.documents
+        if document.change is DocumentChange.DELETE
+    ]
+
+
+# %% questions
+
+
+def raised(kind: QuestionKind, name: str, **fields: Any) -> ListedQuestion:
+    """
+    :param kind: What the question settles.
+    :param name: The work or, for a decision, the goal it is about.
+    :param fields: What else the list says of it.
+    :return: A question the day's list raises.
+    """
+    is_about_goal = kind is QuestionKind.DECISION
+    blank = {"day": None, "proof_text": None, "proof_url": None}
+    return ListedQuestion(
+        kind=kind,
+        title=name,
+        work=None if is_about_goal else WorkReferenceText().read(value=name, read=None),
+        goal_identifier=name if is_about_goal else None,
+        **(blank | fields),
+    )
+
+
+GOAL_DECISION = raised(QuestionKind.DECISION, "second-course", day=date(2030, 9, 30))
+"""
+Whether the owner goes after a goal.
+"""
+
+LIKELY_END = raised(
+    QuestionKind.FINISHED,
+    "owner/repo:toolbox/old-importer",
+    proof_text="The new importer reads every file.",
+    proof_url="https://github.com/owner/repo/pull/9",
+)
+"""
+Whether work with a sign of an end is over.
+"""
+
+NAMED_DAY = raised(
+    QuestionKind.REAL_DATE,
+    "owner/repo:teaching/course-page",
+    day=date(2030, 2, 10),
+    proof_text="The term opens on 10 February.",
+)
+"""
+Whether a day a plan names is real.
+"""
+
+BEGUN_WORK = raised(
+    QuestionKind.FINISH_OR_CLOSE, "owner/repo:thesis/evaluation-chapter"
+)
+"""
+How begun work ends.
+"""
+
+OTHER_BEGUN_WORK = raised(
+    QuestionKind.FINISH_OR_CLOSE, "owner/repo:toolbox/old-importer"
+)
+"""
+How other begun work ends.
+"""
+
+
+class AskingMornings:
+    """
+    Mornings whose lists raise questions, each seeing the page the last one left and the
+    answers since.
+    """
+
+    def __init__(self, *, making: PageMaking) -> None:
+        self.making = making
+        self.answers: dict[str, dict[str, Any]] = {}
+        self.manifest: PageManifest | None = None
+
+    def ask(self, *questions: ListedQuestion, day: date) -> dict[str, QuestionDocument]:
+        """
+        :param questions: What the day's list raises.
+        :param day: The day.
+        :return: The day's questions on the page by their names, in their order.
+        """
+        raising = replace(self.making.daily_list, day=day, questions=questions)
+        TextFile(path=self.making.list_file).write(text=json.dumps(raising.to_json()))
+        exported = self.making.folder / "exported"
+        if exported.exists():
+            DirectoryTree(root=exported).remove()
+        self.making.export()
+        for identifier, content in self.answers.items():
+            path = PageDocumentPath(
+                collection=PageCollection.QUESTION_ANSWERS, identifier=identifier
+            )
+            file = exported / path.file
+            file.parent.mkdir(exist_ok=True)
+            TextFile(path=file).write(text=json.dumps(content))
+        self.manifest = self.making.make_from_list(exported=exported)
+        documents = self.making.documents(
+            collection=PageCollection.QUESTIONS, kind=QuestionDocument
+        )
+        return dict(
+            sorted(
+                (
+                    (identifier, document)
+                    for identifier, document in documents.items()
+                    if document.day == day
+                ),
+                key=lambda pair: pair[1].order,
+            )
+        )
+
+    def answer(self, *, identifier: str, option: str, day: date) -> None:
+        """
+        :param identifier: A question of the page.
+        :param option: The key of the option chosen.
+        :param day: The day it is chosen on.
+        """
+        self.answers[identifier] = {"option": option, "at": f"{day}T08:00:00Z"}
+
+
+def finish_every_week(*, private: Path, area_name: str, size: str) -> None:
+    """
+    Say that one piece was finished on the Friday of each of the last eight weeks.
+
+    :param private: The private folder.
+    :param area_name: The area each was for.
+    :param size: The size the plan gave each.
+    """
+    observed = Observations.read_from(folder=private)
+    finished = tuple(
+        ObservedWork(
+            work=f"owner/repo:finished/piece-{weeks_ago}",
+            focus_area_name=area_name,
+            size=size,
+            end=ObservedEnd(
+                state=SetAsideReason.FINISHED,
+                certainty=ObservationCertainty.CERTAIN,
+                proof_text="Its plan says so.",
+                seen_at=MONDAY - timedelta(weeks=weeks_ago) + timedelta(days=4),
+            ),
+        )
+        for weeks_ago in range(1, 9)
+    )
+    replace(observed, works=(*observed.works, *finished)).write_to(folder=private)
+
+
+@pytest.fixture
+def mornings(making: PageMaking) -> AskingMornings:
+    """
+    Mornings after one whose page asks nothing.
+    """
+    DirectoryTree(root=making.page / PageCollection.QUESTIONS).remove()
+    return AskingMornings(making=making)
+
+
+def kinds_of(questions: dict[str, QuestionDocument]) -> list[QuestionKind]:
+    """
+    :param questions: A day's questions.
+    :return: What each settles.
+    """
+    return [question.kind for question in questions.values()]
+
+
+def test_two_questions_a_day_the_one_about_begun_work_first(mornings: AskingMornings):
+    """
+    Then in the order of the list.
+    """
+    questions = mornings.ask(
+        GOAL_DECISION, LIKELY_END, NAMED_DAY, BEGUN_WORK, day=MONDAY
+    )
+
+    assert kinds_of(questions) == [QuestionKind.FINISH_OR_CLOSE, QuestionKind.DECISION]
+    assert [question.order for question in questions.values()] == [1, 2]
+
+
+def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornings):
+    """
+    Under its name and before a new one, while there is still reason to ask it.
+    """
+    first = mornings.ask(LIKELY_END, NAMED_DAY, day=MONDAY)
+    second = mornings.ask(
+        GOAL_DECISION, NAMED_DAY, LIKELY_END, day=MONDAY + timedelta(days=1)
+    )
+    third = mornings.ask(GOAL_DECISION, day=MONDAY + timedelta(days=2))
+
+    assert set(second) == set(first)
+    assert {question.asked_on for question in second.values()} == {MONDAY}
+    assert kinds_of(third) == [QuestionKind.DECISION]
+    assert {
+        document.path.identifier
+        for document in mornings.manifest.documents
+        if document.change is DocumentChange.DELETE
+        and document.path.collection is PageCollection.QUESTIONS
+    } == set(first)
+
+
+def test_a_question_answered_today_leaves_room_for_one_more(mornings: AskingMornings):
+    """
+    It stays as it was, so that the answer can be changed, and counts as one of the two.
+    """
+    everything = (LIKELY_END, NAMED_DAY, GOAL_DECISION)
+    answered, still_open = mornings.ask(*everything, day=MONDAY).items()
+    mornings.answer(identifier=answered[0], option=FinishedOption.NO, day=MONDAY)
+    again = mornings.ask(*everything, day=MONDAY)
+
+    assert list(again.items()) == [answered, still_open]
+    assert {
+        document.change
+        for document in mornings.manifest.documents
+        if document.path.collection is PageCollection.QUESTIONS
+    } == {DocumentChange.UNCHANGED}
+
+
+@pytest.mark.parametrize(
+    ("days_later", "is_asked"), [(1, False), (27, False), (28, True)]
+)
+def test_what_was_answered_is_not_asked_again_for_four_weeks(
+    mornings: AskingMornings, days_later: int, is_asked: bool
+):
+    """
+    Although a goal put off stays undecided; then it is a new question, and the old one
+    stays with its answer.
+    """
+    [(identifier, _)] = mornings.ask(GOAL_DECISION, day=MONDAY).items()
+    mornings.answer(identifier=identifier, option=DecisionOption.LATER, day=MONDAY)
+
+    later = mornings.ask(GOAL_DECISION, day=MONDAY + timedelta(days=days_later))
+
+    assert bool(later) is is_asked
+    assert identifier not in later
+    assert (mornings.making.page / f"questions/{identifier}.json").exists()
+
+
+@pytest.mark.parametrize("is_answered", [True, False])
+def test_begun_work_is_asked_about_once_a_week(
+    mornings: AskingMornings, is_answered: bool
+):
+    """
+    The question of the week stays while it is open, whatever begun work helps most
+    since; once answered, no other follows until a week has passed.
+    """
+    [(identifier, asked)] = mornings.ask(BEGUN_WORK, day=MONDAY).items()
+    if is_answered:
+        mornings.answer(identifier=identifier, option=EndingOption.CLOSE, day=MONDAY)
+
+    sixth_day = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY + timedelta(days=6))
+    next_week = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY + timedelta(days=7))
+
+    assert [question.work for question in sixth_day.values()] == (
+        [] if is_answered else [asked.work]
+    )
+    assert [question.work for question in next_week.values()] == [OTHER_BEGUN_WORK.work]
+
+
+def test_finishing_names_a_day_and_whom_it_helps(mornings: AskingMornings):
+    """
+    The Friday a week after its points fit into the shares, and what was judged.
+    """
+    [question] = mornings.ask(BEGUN_WORK, day=MONDAY).values()
+    finish, *_ = question.options
+
+    assert question.proposed_day == date(2030, 2, 1)
+    assert finish.key == EndingOption.FINISH
+    assert finish.text == "Finish it by 1 February: it helps your PhD a lot"
+    assert question.result is WorkResult.TOOL
+
+
+def test_the_day_to_finish_by_keeps_to_the_pace_of_the_last_weeks(
+    mornings: AskingMornings,
+):
+    """
+    Its four points take four weeks at one a week, and then there is a week to spare.
+    """
+    finish_every_week(private=mornings.making.private, area_name="thesis", size="S")
+
+    [question] = mornings.ask(BEGUN_WORK, day=MONDAY).values()
+
+    assert question.proposed_day == date(2030, 2, 22)
+
+
+def test_nobody_is_told_that_unjudged_work_helps(mornings: AskingMornings):
+    """
+    Its question says that nobody knows.
+    """
+    [question] = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY).values()
+    finish, *_ = question.options
+
+    assert finish.text.endswith("nobody knows yet whom it helps")
+
+
+def test_a_question_shows_what_was_seen(mornings: AskingMornings):
+    """
+    The sentence that names a day or proves an end, with its page where it has one.
+    """
+    end, named_day = mornings.ask(LIKELY_END, NAMED_DAY, day=MONDAY).values()
+
+    assert (end.proof.text, end.proof.url) == (
+        LIKELY_END.proof_text,
+        LIKELY_END.proof_url,
+    )
+    assert named_day.text == "The plan names 10 February: is that a real date?"
+    assert (named_day.about_day, named_day.proof.text) == (
+        NAMED_DAY.day,
+        NAMED_DAY.proof_text,
+    )
+
+
+def test_the_list_says_how_much_is_begun_and_how_much_an_idea(making: PageMaking):
+    """
+    As the engine counted it.
+    """
+    assert making.today.states == making.daily_list.states
+
+
+# %% what stays and what goes
+
+
+def test_a_second_run_changes_nothing(making: PageMaking):
+    """
+    Every document is there already.
+    """
+    manifest = making.make(exported=making.export())
+
+    assert {document.change for document in manifest.documents} == {
+        DocumentChange.UNCHANGED
+    }
+
+
+@pytest.fixture
+def page_with_gone_entry(making: PageMaking) -> Path:
+    """
+    The exported page, which also holds :data:`GONE`.
+    """
+    exported = making.export()
+    any_entry, *_ = (exported / PageCollection.RECOMMENDATIONS).iterdir()
+    shutil.copy(any_entry, exported / GONE.file)
+    return exported
+
+
+def test_an_entry_that_left_the_list_leaves_the_page(
+    making: PageMaking, page_with_gone_entry: Path
+):
+    """
+    Nothing shows it any more.
+    """
+    manifest = making.make(exported=page_with_gone_entry)
+
+    assert [
+        document.change for document in manifest.documents if document.path == GONE
+    ] == [DocumentChange.DELETE]
+
+
+@pytest.mark.parametrize(
+    ("answered_on", "is_kept"), [("2030-01-07", True), ("2030-01-06", False)]
+)
+def test_an_entry_answered_lately_stays(
+    making: PageMaking, page_with_gone_entry: Path, answered_on: str, is_kept: bool
+):
+    """
+    On no day's list, so that its answer can still be changed for two weeks.
+    """
+    making.export(
+        feedback={
+            "item": GONE.identifier,
+            "day": answered_on,
+            "action": FeedbackAction.NEEDED,
+            "at": f"{answered_on}T08:00:00Z",
+        }
+    )
+
+    making.make(exported=page_with_gone_entry)
+
+    entries = making.documents(
+        collection=PageCollection.RECOMMENDATIONS, kind=RecommendationDocument
+    )
+    assert (GONE.identifier in entries) is is_kept
+    if is_kept:
+        assert entries[GONE.identifier].day is None
+
+
+def test_no_answer_is_ever_written(making: PageMaking):
+    """
+    Nor deleted, whatever the page holds.
+    """
+    exported = making.export(
+        needs={"problem": "No tea", "at": "2030-01-21T08:00:00Z"}, setting_answers={}
+    )
+
+    manifest = making.make(exported=exported)
+
+    assert all(
+        document.path.collection.is_made_for_page for document in manifest.documents
+    )
+
+
+# %% settings
+
+
+def settings_shown(making: PageMaking) -> dict[str, SettingDocument]:
+    """
+    :param making: A page.
+    :return: Each setting it shows by its name.
+    """
+    return making.documents(collection=PageCollection.SETTINGS, kind=SettingDocument)
+
+
+def test_every_setting_is_shown_with_the_value_that_holds(making: PageMaking):
+    """
+    One nobody chose is not confirmed, and says what is recommended.
+    """
+    documents = settings_shown(making)
+    tools = documents[ToolsMostShare.known_identifier]
+
+    assert len(documents) == len(OwnerSettings.every_kind)
+    assert not tools.confirmed
+    assert [option.value for option in tools.options if option.recommended] == [
+        ToolsMostShare.recommended_value
+    ]
+
+
+def test_the_phd_setting_says_what_the_count_rests_on(making: PageMaking):
+    """
+    A judgement while nobody wrote down what serves the problem, then the draft of it.
+    """
+
+    def text() -> str:
+        """
+        What the page says under the setting.
+        """
+        return settings_shown(making)[PhdScopeSetting.known_identifier].text
+
+    judged_text = text()
+    shutil.copytree(
+        DailyListDataset.SERVING_INPUTS.value, making.private, dirs_exist_ok=True
+    )
+    problem = PhdProblem.read_from(folder=making.private)
+    replace(problem, confirmed=False).write_to(folder=making.private)
+    making.make()
+    draft_text = text()
+    replace(problem, confirmed=True).write_to(folder=making.private)
+    making.make()
+
+    assert text() == PhdScopeSetting.explanation
+    assert "judgement" in judged_text.removeprefix(text())
+    assert "draft" in draft_text.removeprefix(text())
+
+
+# %% what was noticed
+
+
+def noticed(*identifiers: str) -> WorkFindings:
+    """
+    :param identifiers: The names of findings, the best first.
+    :return: The findings.
+    """
+    return WorkFindings(
+        findings=tuple(
+            WorkFinding(
+                identifier=identifier,
+                week=date(2030, 1, 14),
+                title="Mornings",
+                text="You finish more before lunch.",
+                evidence="Two weeks of work.",
+                basis=FindingBasis.MEASURED,
+                confidence=FindingConfidence.LOW,
+                try_this="Write before lunch.",
+            )
+            for identifier in identifiers
+        )
+    )
+
+
+def test_one_new_finding_is_shown_a_week(making: PageMaking):
+    """
+    The best that was not shown yet; the earlier ones stay.
+    """
+    noticed("first", "second").write_to(folder=making.private)
+
+    def shown_weeks(*, day: date) -> dict[str, date]:
+        """
+        The week each finding was new in, after making the page once more.
+        """
+        making.make(day=day, exported=making.export())
+        documents = making.documents(
+            collection=PageCollection.FINDINGS, kind=WeeklyFindingDocument
+        )
+        return {name: finding.week for name, finding in documents.items()}
+
+    assert shown_weeks(day=MONDAY) == {"first": MONDAY}
+    assert shown_weeks(day=date(2030, 1, 23)) == {"first": MONDAY}
+    assert shown_weeks(day=date(2030, 1, 29)) == {
+        "first": MONDAY,
+        "second": date(2030, 1, 28),
+    }
+
+
+# %% needs
+
+
+def met(day: date, strength: NeedStrength, **details: Any) -> ProblemOccurrence:
+    """
+    :param day: When a problem was met.
+    :param strength: How much it was needed solved.
+    :param details: Further fields.
+    :return: The occurrence.
+    """
+    return ProblemOccurrence(
+        day=day, strength=strength, origin=OccurrenceOrigin.REAL, **details
+    )
+
+
+@pytest.fixture
+def count_need(making: PageMaking) -> Callable[..., NeedCountDocument]:
+    """
+    How the page counts a problem met as given.
+    """
+
+    def count(*occurrences: ProblemOccurrence) -> NeedCountDocument:
+        """
+        Its document, once the page is made with it.
+        """
+        problem = Problem(
+            identifier="lost-key",
+            statement="The key was not where it belongs.",
+            occurrences=occurrences,
+        )
+        Problems(problems=(problem,)).write_to(folder=making.private)
+        making.make()
+        return making.documents(
+            collection=PageCollection.NEED_COUNTS, kind=NeedCountDocument
+        )[problem.identifier]
+
+    return count
+
+
+def test_a_need_counts_days_and_not_how_often_it_was_said(
+    count_need: Callable[..., NeedCountDocument],
+):
+    """
+    A day that stopped the work counts as nothing less as well, and a solution the owner
+    names is no open work for it.
+    """
+    earlier = date(2030, 1, 8)
+    later = date(2030, 1, 10)
+
+    count = count_need(
+        met(earlier, NeedStrength.BLOCKED, words="Where is it?"),
+        met(earlier, NeedStrength.BLOCKED),
+        met(earlier, NeedStrength.WOULD_HAVE_HELPED),
+        met(later, NeedStrength.WOULD_HAVE_HELPED, named_solution="A hook."),
+    )
+
+    assert (count.days, count.stopped, count.helped) == (2, 1, 1)
+    assert (count.first_at, count.last_at) == (earlier, later)
+    assert (count.named_solution, count.words_shown) == (1, "Where is it?")
+    assert count.open_work == ()
+
+
+def test_a_need_met_only_for_own_tools_says_so(
+    count_need: Callable[..., NeedCountDocument],
+):
+    """
+    Once met elsewhere it no longer does.
+    """
+    for_tools = met(MONDAY, NeedStrength.BLOCKED, focus_area_name="tooling")
+    for_thesis = met(MONDAY, NeedStrength.BLOCKED, focus_area_name="thesis")
+
+    assert "your own tools" in count_need(for_tools).title
+    assert "your own tools" not in count_need(for_tools, for_thesis).title

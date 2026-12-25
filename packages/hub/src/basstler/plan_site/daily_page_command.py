@@ -5,23 +5,55 @@ the documents of the owner's page, which only ever read and write files.
 
 from __future__ import annotations
 
-from datetime import date
+import json
+from collections import Counter
+from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from cyclopts import App
 
+from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.daily_page.facts import PageFacts, PageSection
+from basstler.plan_site.daily_page.knowledge_sections import (
+    NeedCountsSection,
+    SettingsSection,
+    WeeklyFindingsSection,
+)
+from basstler.plan_site.daily_page.list_sections import (
+    RecommendationsSection,
+    TodaySection,
+)
+from basstler.plan_site.daily_page.questions_section import QuestionsSection
+from basstler.plan_site.daily_page.weeks_section import WeeksSection
+from basstler.plan_site.published_task import PublishedTask
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.answer_collection import (
     AnswerContext,
     AskedPair,
     CollectedAnswers,
 )
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.page_edition import DocumentChange, PageEdition
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
+from basstler.recommender.work_findings import WorkFindings
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+
+PAGE_SECTIONS: tuple[type[PageSection], ...] = (
+    SettingsSection,
+    WeeklyFindingsSection,
+    NeedCountsSection,
+    WeeksSection,
+    QuestionsSection,
+    RecommendationsSection,
+    TodaySection,
+)
+"""
+What a morning makes for the page, in the order to copy it.
+"""
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -84,3 +116,82 @@ def collect_answers(
     for name in export.unknown_names:
         logger.info(f"not used: {name} - the page has no collection of that name")
     logger.info(f"written: {', '.join(written) or 'nothing changed'}")
+
+
+@daily_page_app.command(name="daily-page")
+def write_daily_page(
+    *,
+    daily_list: Path,
+    recommendations: Path,
+    private_folder: Path,
+    policy: Path,
+    output: Path,
+    exported: Path | None = None,
+    made_at: datetime | None = None,
+) -> None:
+    """
+    Write the documents of the owner's page, ``<collection>/<id>.json``, with a manifest
+    naming each and what copying it changes.
+
+    Only what the page shows is written, never an answer.
+
+    :param daily_list: The day's list, as ``daily-list`` wrote it.
+    :param recommendations: The ranking the list was made from.
+    :param private_folder: The folder with the owner's private inputs.
+    :param policy: The priority policy file.
+    :param output: The folder to write, whose earlier documents are replaced.
+    :param exported: A folder of the page's documents as they are; without it every
+        document is new and nothing of an earlier morning is known.
+    :param made_at: The moment of the run, by default now.
+    :raises PrivateFolderMissing: If there is no private folder.
+    :raises PageExportMissing: If there is no exported folder.
+    :raises EditionOverExport: If both folders are the same.
+    :raises pydantic.ValidationError: If a file read is broken.
+    """
+    ranking = Recommendations.read_from(file=recommendations)
+    written_list = DailyList.from_json(
+        data=json.loads(TextFile(path=daily_list).read())
+    )
+    knowledge = OwnerKnowledge.read_from(folder=private_folder)
+    written_policy = PriorityPolicy.from_yaml(text=TextFile(path=policy).read())
+    facts = PageFacts(
+        daily_list=written_list,
+        knowledge=knowledge,
+        findings=WorkFindings.read_from(folder=private_folder),
+        policy=written_policy,
+        tasks=knowledge.assess(
+            tasks=(
+                *PublishedTask.every_task_of(recommendations=ranking),
+                *knowledge.extra_work.tasks,
+            ),
+            policy=knowledge.settings.applied_to(policy=written_policy),
+            day=written_list.day,
+        ),
+        ranked_at=ranking.built_at,
+        made_at=made_at or datetime.now(tz=UTC),
+        export=None if exported is None else PageExport.read_from(folder=exported),
+    )
+    sections = [section(facts=facts) for section in PAGE_SECTIONS]
+    contents = {
+        path: content
+        for section in sections
+        for path, content in section.contents().items()
+    }
+    manifest = PageEdition(
+        made_at=facts.made_at,
+        contents=contents,
+        deleted=frozenset(
+            path
+            for section in sections
+            for path in facts.exported_in(collection=section.collection)
+            if path not in contents
+        ),
+        export=facts.export,
+    ).write_to(folder=output)
+    counts = Counter(document.change for document in manifest.documents)
+    logger.info(
+        ", ".join(f"{counts[change]} {change}" for change in DocumentChange)
+        + f", in {output.as_posix()}"
+    )
+    for finding in written_list.findings:
+        logger.info(f"finding: {finding.message}")

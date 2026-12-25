@@ -5,6 +5,7 @@ refusing a file that is broken.
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -16,6 +17,7 @@ from basstler.github.repository import IssueReference, Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.commitments import Commitments, Verdicts
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
     PolicyViolation,
@@ -24,7 +26,10 @@ from basstler.recommender.exceptions import (
     RepeatedName,
     WorkComparedWithItself,
 )
+from basstler.recommender.goals import Goals
+from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.observations import Observations
+from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
     Corrections,
@@ -38,6 +43,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.work_task import IssueTask
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset
 
@@ -52,6 +58,10 @@ INPUT_KINDS = (
     WorkComparisons,
     DescribedIssues,
     Observations,
+    Goals,
+    Commitments,
+    Verdicts,
+    PhdProblem,
 )
 """
 Every kind of private input.
@@ -241,6 +251,17 @@ def test_a_file_of_no_known_name_is_kept_to_be_named(tmp_path: Path):
     knowledge = OwnerKnowledge.read_from(folder=tmp_path)
 
     assert knowledge.unknown_file_names == ("benefit.json",)
+
+
+def test_a_study_of_effort_changes_nothing_known(tmp_path: Path):
+    """
+    Whatever it holds: no estimate was better than the size a plan gives.
+    """
+    TextFile(path=tmp_path / PrivateInputFile.EFFORT).write(
+        text=json.dumps({"works": [], "usual_effort": [{"group": "own tools"}]})
+    )
+
+    assert OwnerKnowledge.read_from(folder=tmp_path) == OwnerKnowledge()
 
 
 # %% what an input says

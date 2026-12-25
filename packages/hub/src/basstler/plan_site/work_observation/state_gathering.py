@@ -5,7 +5,7 @@ as the observations a day's list is made from.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import cached_property
@@ -15,7 +15,11 @@ from pathlib import Path
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.dependencies import (
+    DependencyReference,
+    ItemReference,
+    PlanReference,
+)
 from basstler.plan.exceptions import MissingPlanDirectory
 from basstler.plan.model import HandoverRecord
 from basstler.plan.structure import Item, Plan
@@ -29,7 +33,12 @@ from basstler.plan_site.work_observation.landed_work import (
     Landing,
     LandingMap,
 )
-from basstler.plan_site.work_observation.plan_past import NotesHistory, PlansPast
+from basstler.plan_site.work_observation.plan_past import (
+    ItemPast,
+    NotesHistory,
+    PlansPast,
+    PlanVersion,
+)
 from basstler.plan_site.work_observation.work_sentences import WorkSentence
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.recommender.observations import (
@@ -40,6 +49,7 @@ from basstler.recommender.observations import (
     ObservedWork,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.work_reference import WorkReferenceText
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 
@@ -132,13 +142,16 @@ class SourceLook:
         source = self.source_by_name.get(repository.full_name)
         return source is not None and source.problem is None
 
-    @property
-    def has_problem(self) -> bool:
+    def has_problem_with(self, *, names: Iterable[str]) -> bool:
         """
-        Whether any source could not be read, so that a missing sign may only be unseen.
+        :param names: Sources.
+        :return: Whether any of them was asked and could not be read, so that a sign it
+            would show may only be unseen.
         """
         return any(
-            source.problem is not None for source in self.source_by_name.values()
+            name in self.source_by_name
+            and self.source_by_name[name].problem is not None
+            for name in names
         )
 
 
@@ -255,20 +268,16 @@ class StateGathering:
         :return: What is seen now, and what was seen before of the plans that cannot be
             read now.
         """
-        present = {piece.reference: piece for piece in self.pieces}
         finished_earlier = (
-            ObservedWork(
-                work=reference,
-                last_real_change=past.last_content_change,
-                end=self._finished_end(reference=reference),
-            )
+            self._observed_finished(reference=reference, past=past)
             for reference, past in self.past.past_by_item.items()
-            if past.finished_on is not None and reference not in present
+            if past.finished_on is not None
+            and reference not in self._piece_by_reference
         )
         seen = [
             self._with_earlier_signs(work=work)
             for work in chain(
-                (self._observed(piece=piece) for piece in present.values()),
+                (self._observed(piece=piece) for piece in self.pieces),
                 finished_earlier,
             )
         ]
@@ -413,6 +422,13 @@ class StateGathering:
             for item in plan.items
         )
 
+    @cached_property
+    def _piece_by_reference(self) -> dict[ItemReference, PlannedPiece]:
+        """
+        Each of :attr:`pieces` by its item.
+        """
+        return {piece.reference: piece for piece in self.pieces}
+
     # %% the code
 
     @cached_property
@@ -470,10 +486,18 @@ class StateGathering:
         ):
             failure = live.read_failures.get(repository)
             self.look.record(
-                name=f"pull requests of {repository}",
+                name=self._pull_requests_of(repository=repository),
                 problem=None if failure is None else failure.error_message(),
             )
         return live
+
+    @staticmethod
+    def _pull_requests_of(*, repository: Repository) -> str:
+        """
+        :param repository: A repository.
+        :return: The name of its pull requests as a source.
+        """
+        return f"pull requests of {repository}"
 
     @cached_property
     def replacement_by_pull_request(self) -> dict[PullRequestReference, str]:
@@ -492,22 +516,85 @@ class StateGathering:
 
     # %% one piece of work
 
+    def _observed_finished(
+        self, *, reference: ItemReference, past: ItemPast
+    ) -> ObservedWork:
+        """
+        :param reference: An item its plan finished and dropped.
+        :param past: What the history says about it.
+        :return: What is seen of it now.
+        """
+        plan_today = PlanVersion(
+            manifest=self.past.manifest_by_plan[self._plan_of(reference=reference)]
+        )
+        return ObservedWork(
+            work=reference,
+            focus_area_name=past.dropped.area_name_in(plan_today=plan_today),
+            size=past.dropped.size,
+            changed_line_count=self._changed_line_count_of(
+                reference=reference,
+                pull_request=past.dropped.pull_request_in(plan_today=plan_today),
+            ),
+            last_real_change=past.last_content_change,
+            end=self._finished_end(reference=reference),
+        )
+
+    def _changed_line_count_of(
+        self, *, reference: ItemReference, pull_request: PullRequestReference | None
+    ) -> int | None:
+        """
+        :param reference: A finished item.
+        :param pull_request: Its pull request, ``None`` without one.
+        :return: How many lines it changed, asked only of an item no look before knew it
+            of; ``None`` when nothing says.
+        """
+        work_name = WorkReferenceText().caseless_name_of(reference=reference)
+        before = self.look.previous.work_by_name.get(work_name)
+        if before is not None and before.changed_line_count is not None:
+            return before.changed_line_count
+        if (
+            pull_request is None
+            or self.pull_requests.read_failure_of(repository=pull_request.repository)
+            is not None
+        ):
+            return None
+        return self.pull_requests.changed_line_count(reference=pull_request)
+
     def _observed(self, *, piece: PlannedPiece) -> ObservedWork:
         """
         :param piece: An item of a plan.
         :return: What is seen of it now.
         """
-        days_changed = [self.past.past_by_item[piece.reference].last_content_change]
         branch_work = self.branch_work_by_repository.get(piece.repository)
-        if branch_work is not None and piece.item.branch is not None:
-            worked_on = branch_work.last_day_worked_on(branch_name=piece.item.branch)
-            days_changed += [] if worked_on is None else [worked_on]
+        days_worked_on = (
+            ()
+            if branch_work is None or piece.item.branch is None
+            else branch_work.days_worked_on(branch_name=piece.item.branch)
+        )
+        planned = self.past.past_by_item[piece.reference]
         page_url = self._page_url_of(piece=piece)
+        end = next(self._ends_of(piece=piece), None)
         return ObservedWork(
             work=piece.reference,
-            last_real_change=max(days_changed),
+            title=piece.item.title,
+            focus_area_name=next(iter(piece.item.focus), None),
+            is_started=(
+                bool(days_worked_on)
+                or piece.item.pull_request_number is not None
+                or piece.item.is_started
+            ),
+            started_on=next(iter(days_worked_on), None),
+            last_real_change=max((planned.last_content_change, *days_worked_on)),
+            waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
             size=piece.item.size_estimate,
-            end=next(self._ends_of(piece=piece), None),
+            changed_line_count=(
+                self._changed_line_count_of(
+                    reference=piece.reference, pull_request=piece.pull_request
+                )
+                if end is not None and end.state is SetAsideReason.FINISHED
+                else None
+            ),
+            end=end,
             dates=tuple(
                 replace(named, url=page_url)
                 for named in sorted(
@@ -520,6 +607,24 @@ class StateGathering:
                 )
             ),
         )
+
+    def _items_waited_for_by(self, *, piece: PlannedPiece) -> Iterator[ItemReference]:
+        """
+        :param piece: An item of a plan.
+        :return: Each item it cannot start before, every one of a plan it names whole.
+        """
+        for entry in piece.item.depends_on:
+            named = (
+                DependencyReference.from_text(text=entry)
+                .qualified_in(plan_id=piece.reference.plan_id)
+                .in_notes_of(notes_repository=piece.reference.notes_repository)
+            )
+            if isinstance(named, ItemReference):
+                yield named
+                continue
+            for other in self.pieces:
+                if self._plan_of(reference=other.reference) == named:
+                    yield other.reference
 
     def _ends_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
         """
@@ -586,6 +691,7 @@ class StateGathering:
         ).get(str(reference.number))
         if record is None or record.is_open:
             return
+        ended_at = self.look.made_at
         if not record.was_merged:
             state = SetAsideReason.SUPERSEDED
             certainty = ObservationCertainty.LIKELY
@@ -594,6 +700,7 @@ class StateGathering:
             state = SetAsideReason.FINISHED
             certainty = ObservationCertainty.CERTAIN
             outcome = "merged"
+            ended_at = record.merged_at or ended_at
         else:
             return
         yield ObservedEnd(
@@ -601,7 +708,7 @@ class StateGathering:
             certainty=certainty,
             proof_text=f"Its pull request #{reference.number} was {outcome}.",
             proof_url=reference.url,
-            seen_at=self.look.made_at.date(),
+            seen_at=ended_at.date(),
         )
 
     def _replacements_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
@@ -649,11 +756,16 @@ class StateGathering:
         before = self.look.previous.work_by_name.get(work.work_name)
         if before is None:
             return work
+        is_source_unread = self.look.has_problem_with(
+            names=self._names_of_sources_about(reference=work.work)
+        )
         end = work.end
         if (
             end is None
             and before.end is not None
-            and self._may_be_unseen(end=before.end)
+            and is_source_unread
+            and before.end.state
+            not in (SetAsideReason.HANDED_OVER, SetAsideReason.DEFERRED)
         ):
             end = before.end
         elif (
@@ -663,17 +775,23 @@ class StateGathering:
         ):
             end = replace(end, seen_at=before.end.seen_at)
         last_changes = [work.last_real_change]
-        if self.look.has_problem and before.last_real_change is not None:
+        if is_source_unread and before.last_real_change is not None:
             last_changes.append(before.last_real_change)
         return replace(work, end=end, last_real_change=max(last_changes))
 
-    def _may_be_unseen(self, *, end: ObservedEnd) -> bool:
+    def _names_of_sources_about(self, *, reference: ItemReference) -> tuple[str, ...]:
         """
-        :param end: A sign of the look before that is gone now.
-        :return: Whether it may only be missing because a source could not be read; what
-            a plan says itself is read with the plan.
+        :param reference: An item of a plan.
+        :return: The sources besides its plan that may show that it is over.
         """
-        return self.look.has_problem and end.state not in (
-            SetAsideReason.HANDED_OVER,
-            SetAsideReason.DEFERRED,
+        landing_names = tuple(
+            repository.full_name for repository in self.landing_repositories
+        )
+        piece = self._piece_by_reference.get(reference)
+        if piece is None:
+            return landing_names
+        return (
+            *landing_names,
+            piece.repository.full_name,
+            self._pull_requests_of(repository=piece.repository),
         )

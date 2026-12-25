@@ -1,0 +1,11 @@
+{
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "part": "comparable-results",
+      "how": "experiment",
+      "reason": "The benchmark only runs when the build is fast enough.",
+      "basis": "once"
+    }
+  ]
+}

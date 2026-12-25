@@ -95,6 +95,46 @@ class Collection(StrEnum):
     What the list should take into account.
     """
 
+    QUESTIONS = "questions"
+    """
+    What the list asks its reader, at most two a day.
+    """
+
+    QUESTION_ANSWERS = "question_answers"
+    """
+    The answers to the questions.
+    """
+
+    WEEKS = "weeks"
+    """
+    The one document planning the coming weeks.
+    """
+
+    FINDINGS = "findings"
+    """
+    What was noticed about how the reader works, one a week.
+    """
+
+    FINDING_ANSWERS = "finding_answers"
+    """
+    What the reader says to the findings.
+    """
+
+    NEED_COUNTS = "need_counts"
+    """
+    How often each problem was met.
+    """
+
+    SETTINGS = "settings"
+    """
+    The values the list is made with.
+    """
+
+    SETTING_ANSWERS = "setting_answers"
+    """
+    The values the reader chose.
+    """
+
 
 class WriteKind(StrEnum):
     """
@@ -162,6 +202,11 @@ class TimeField(StrEnum):
 SAMPLE_LIST = "list"
 """
 The identifier of the document describing the day's list.
+"""
+
+WEEK_PLAN = "plan"
+"""
+The identifier of the document planning the coming weeks.
 """
 
 
@@ -281,6 +326,23 @@ class FakeDatabase:
         database.the_list()["madeAt"] = made_at
         return database
 
+    @classmethod
+    def with_daily_samples(cls, *, age: timedelta = timedelta(hours=1)) -> FakeDatabase:
+        """
+        :param age: How long ago the day's list and the plan of the weeks were made.
+        :return: A database holding the sample documents and what the daily page adds.
+        """
+        database = cls.with_samples(age=age)
+        additions = json.loads(
+            TextFile(path=TEST_FILES / "daily_documents.json").read()
+        )
+        for collection, documents in additions.items():
+            stored = database.documents(collection=collection)
+            for identifier, body in documents.items():
+                stored[identifier] = stored.get(identifier, {}) | body
+        database.the_week_plan()["madeAt"] = database.the_list()["madeAt"]
+        return database
+
     def documents(self, *, collection: str) -> Documents:
         """
         :return: The documents of *collection*.
@@ -292,6 +354,12 @@ class FakeDatabase:
         :return: The document describing the day's list.
         """
         return self.documents(collection=Collection.TODAY)[SAMPLE_LIST]
+
+    def the_week_plan(self) -> Document:
+        """
+        :return: The document planning the coming weeks.
+        """
+        return self.documents(collection=Collection.WEEKS)[WEEK_PLAN]
 
     def only_document(self, *, collection: Collection) -> Document:
         """

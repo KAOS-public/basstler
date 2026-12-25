@@ -9,7 +9,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, ConfigDict
+from pydantic import AwareDatetime, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_document import HasPageAnswer
@@ -67,6 +67,8 @@ class QuestionKind(StrEnum):
     FINISHED = "finished"
     DECISION = "decision"
     WRONG_AREA = "wrong_area"
+    FINISH_OR_CLOSE = "finish_or_close"
+    REAL_DATE = "real_date"
 
 
 class StillWantedOption(StrEnum):
@@ -86,6 +88,38 @@ class FinishedOption(StrEnum):
     YES = "yes"
     PARTLY = "partly"
     NO = "no"
+
+
+class DecisionOption(StrEnum):
+    """
+    The answers to whether the owner goes after a goal.
+    """
+
+    YES = "yes"
+    NO = "no"
+    LATER = "later"
+
+
+class RealDateOption(StrEnum):
+    """
+    The answers to whether a day a plan names is a real one.
+    """
+
+    YES = "yes"
+    NO = "no"
+
+
+class EndingOption(StrEnum):
+    """
+    The answers to how begun work ends.
+    """
+
+    FINISH = "finish"
+    CLOSE = "close"
+    LATER = "later"
+    """
+    It is an idea again.
+    """
 
 
 class QuestionAnswer(HasPageAnswer):
@@ -123,10 +157,40 @@ class QuestionAnswer(HasPageAnswer):
     The work it is about, ``None`` for a question about none.
     """
 
+    goal_identifier: Annotated[str | None, Field(alias="goal"), UNSET_LEFT_OUT] = None
+    """
+    The goal it is about, ``None`` for a question about none.
+    """
+
+    about_day: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The day it is about, ``None`` for a question about none.
+    """
+
     note: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     What the owner wrote with it.
     """
+
+    @property
+    def work_name(self) -> str | None:
+        """
+        :attr:`work` in one letter case, ``None`` for a question about none.
+        """
+        if self.work is None:
+            return None
+        return WorkReferenceText().caseless_name_of(reference=self.work)
+
+    @property
+    def keeps_work_wanted(self) -> bool:
+        """
+        Whether the owner said with it that they want its work.
+        """
+        return (self.kind, self.option) in (
+            (QuestionKind.STILL_WANTED, StillWantedOption.KEEP),
+            (QuestionKind.FINISH_OR_CLOSE, EndingOption.FINISH),
+            (QuestionKind.FINISH_OR_CLOSE, EndingOption.LATER),
+        )
 
 
 # %% findings
@@ -198,11 +262,71 @@ class PageAnswers(
             (
                 answer.answered_at.date()
                 for answer in self.questions
-                if answer.kind is QuestionKind.STILL_WANTED
-                and answer.option == StillWantedOption.KEEP
-                and answer.work is not None
-                and WorkReferenceText().caseless_name_of(reference=answer.work)
-                == work_name
+                if answer.keeps_work_wanted and answer.work_name == work_name
             ),
+            default=None,
+        )
+
+    def last_ending_of(self, *, work_name: str) -> QuestionAnswer | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The owner's last word on how it ends, ``None`` when they gave none.
+        """
+        return max(
+            (
+                answer
+                for answer in self.questions
+                if answer.kind is QuestionKind.FINISH_OR_CLOSE
+                and answer.work_name == work_name
+            ),
+            key=lambda answer: answer.answered_at,
+            default=None,
+        )
+
+    def confirmed_day_of(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The first day its plan names that the owner said is real, ``None``
+            without one.
+        """
+        return min(
+            (
+                answer.about_day
+                for answer in self.questions
+                if answer.kind is QuestionKind.REAL_DATE
+                and answer.option == RealDateOption.YES
+                and answer.about_day is not None
+                and answer.work_name == work_name
+            ),
+            default=None,
+        )
+
+    def has_answer_about_day(self, *, work_name: str, about_day: date) -> bool:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param about_day: A day its plan names.
+        :return: Whether the owner said if the day is real.
+        """
+        return any(
+            answer.kind is QuestionKind.REAL_DATE
+            and answer.work_name == work_name
+            and answer.about_day == about_day
+            for answer in self.questions
+        )
+
+    def last_decision_about(self, *, goal_identifier: str) -> QuestionAnswer | None:
+        """
+        :param goal_identifier: A goal.
+        :return: The owner's last answer on whether they go after it, ``None`` without
+            one.
+        """
+        return max(
+            (
+                answer
+                for answer in self.questions
+                if answer.kind is QuestionKind.DECISION
+                and answer.goal_identifier == goal_identifier
+            ),
+            key=lambda answer: answer.answered_at,
             default=None,
         )

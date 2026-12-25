@@ -1,12 +1,18 @@
 """
-The words the owner's page uses for the policy's areas.
+The words the owner's page uses for the policy's areas and for what a list leaves out.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.recommender.absence import AbsenceReason
+from basstler.recommender.day_plan import HiddenReason, LeftOutReason
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_inputs import BenefitSize, SetAsideReason
+from basstler.recommender.work_task import WaitingReason
+
+# %% areas
 
 PHD_WORD = "PhD"
 """
@@ -64,3 +70,53 @@ class AreaWords:
             for known in (name, area_word)
         }
         return area_by_word.get(word.casefold())
+
+
+# %% whom work helps
+
+PLAIN_SIZES: dict[BenefitSize, str] = {
+    BenefitSize.LOT: "a lot",
+    BenefitSize.SOME: "somewhat",
+    BenefitSize.LITTLE: "a little",
+    BenefitSize.NONE: "not at all",
+}
+"""
+How a sentence says how much work helps.
+"""
+
+# %% what a list leaves out
+
+WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
+    SetAsideReason.NOT_MINE: "not yours to do",
+    SetAsideReason.DEFERRED: "kept for later",
+    SetAsideReason.DONE_ELSEWHERE: "finished elsewhere",
+    SetAsideReason.SUPERSEDED: "replaced by other work",
+    SetAsideReason.HANDED_OVER: "handed over to someone else",
+    SetAsideReason.FINISHED: "finished",
+    WaitingReason.CHECKS_RUNNING: "waiting for automatic checks",
+    WaitingReason.REVIEW: "waiting for someone's review",
+    WaitingReason.STACKED: "waiting for another change to land first",
+    WaitingReason.UPSTREAM_UNREAD: "maybe under review somewhere that was not read",
+    WaitingReason.EXPERIMENT: "kept open until an experiment has its result",
+    WaitingReason.ASSIGNEE: "assigned to someone else",
+    WaitingReason.HANDED_OVER: "waiting for work someone else does",
+    WaitingReason.BLOCKER: "held up by something else",
+    AbsenceReason.PUT_OFF: "put off by you",
+    AbsenceReason.PUT_OFF_FOR_GOOD: "put off by you for good",
+    AbsenceReason.ASKED_ABOUT: "put off so often that you are asked about it",
+    AbsenceReason.DONE: "done, as you said",
+    AbsenceReason.WAITS_FOR_OWNER: "waiting for something else you do first",
+    AbsenceReason.LAPSED: "past the last day of any use",
+    AbsenceReason.CLOSED_WITH_VERDICT: "closed by you with what you learned",
+    AbsenceReason.GOAL_UNDECIDED: "kept until you decide about a goal",
+    AbsenceReason.GOAL_DROPPED: "part of a goal you dropped",
+    HiddenReason.TRACKS_PLAN: "only announcing changes to a plan",
+    HiddenReason.BENEFIT_UNKNOWN: "of unknown use, asked about one a day",
+    HiddenReason.AREA_AT_MOST_SHARE: "in an area that has its most for this week",
+    HiddenReason.IDEA_KEPT: "kept as a new idea until you bring something to an end",
+    HiddenReason.HELPS_NOBODY: "judged to help nobody",
+}
+"""
+What stands after the number of pieces left out for each reason, but for
+:attr:`~HiddenReason.RANKED_LOWER`, which the page counts itself as not shown today.
+"""

@@ -1,0 +1,233 @@
+"""
+Why an entry is on the day's list, as its owner reads it: what was judged and what was
+met, never praise made up for it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import StrEnum
+
+from basstler.plan_site.daily_list import DailyListEntry
+from basstler.plan_site.daily_page.facts import PageFacts, PageSection
+from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.benefit_order import WorkFeature
+from basstler.recommender.day_plan import ListingReason
+from basstler.recommender.new_ideas import BENEFICIARY_WORDS, IdeaAdmission
+from basstler.recommender.page_documents import ShownReason
+from basstler.recommender.page_words import PLAIN_SIZES
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitSize,
+    EvidenceBasis,
+)
+from basstler.recommender.wording import CountedNoun, DueDay, PlainDay
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_state import WorkState
+
+
+class UnknownBasis(StrEnum):
+    """
+    What stands where a reason rests on nothing known.
+    """
+
+    UNKNOWN = "unknown"
+    """
+    The page then says that nobody knows how sure it is.
+    """
+
+
+TEXT_BY_LISTING_REASON: dict[ListingReason, str] = {
+    ListingReason.HALF_FINISHED: "You began it, and this brings it closer to its end.",
+    ListingReason.IDEA_ADMITTED: IdeaAdmission.PIECE_ENDED,
+    ListingReason.IDEAS_ONLY: IdeaAdmission.DAY_IS_EMPTY,
+}
+"""
+Why the list took an entry, where the reason needs no number.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class EntryReasons:
+    """
+    The reasons of one entry.
+    """
+
+    facts: PageFacts
+    """
+    What the morning knows.
+    """
+
+    entry: DailyListEntry
+    """
+    The entry.
+    """
+
+    @property
+    def shown(self) -> tuple[ShownReason, ...]:
+        """
+        Each reason once, the one the page shows unfolded first.
+        """
+        reasons = {
+            reason.text: reason
+            for reason in (
+                *self._find_out_reasons(),
+                *self._deadline_reasons(),
+                *self._named_day_reasons(),
+                *self._benefit_reasons(),
+                *self._need_reasons(),
+                *self._phd_reasons(),
+                *self._listing_reasons(),
+                *self._preference_reasons(),
+            )
+        }
+        if reasons:
+            return tuple(reasons.values())
+        return (
+            ShownReason(
+                text="Nothing says yet why it matters.", basis=UnknownBasis.UNKNOWN
+            ),
+        )
+
+    @property
+    def _task(self) -> AssessedTask | None:
+        """
+        What is known of the entry's work, ``None`` when no plan, issue or file has it.
+        """
+        return self.facts.task_of(work=self.entry.work)
+
+    def _find_out_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: The question that settles whether the work is worth doing, for an entry
+            listed to find that out.
+        """
+        if self.entry.question is not None:
+            yield ShownReason(
+                text=f"Nobody knows yet whom it helps. {self.entry.question}",
+                basis=UnknownBasis.UNKNOWN,
+            )
+
+    def _deadline_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: A day that is near, its own or that of work waiting for it.
+        """
+        if self._task is None:
+            return
+        own_deadline = self._task.own_deadline
+        if own_deadline is not None:
+            due = DueDay(deadline=own_deadline, day=self.facts.day).plain_text
+            yield ShownReason(text=f"It {due}.", basis=EvidenceBasis.MEASURED)
+        freed_work = self._task.freed_work
+        if freed_work is not None:
+            due = DueDay(deadline=freed_work.deadline, day=self.facts.day).plain_text
+            yield ShownReason(
+                text=f"\u201c{freed_work.title}\u201d waits for it and {due}.",
+                basis=EvidenceBasis.MEASURED,
+            )
+
+    def _named_day_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: The next day a sentence of its plan names, which nobody confirmed.
+        """
+        observed = self.facts.knowledge.observations.work_by_name.get(
+            WorkReferenceText().caseless_name_of(reference=self.entry.work)
+        )
+        if observed is None:
+            return
+        for named in observed.dates:
+            if named.day >= self.facts.day:
+                day_text = PlainDay(named_day=named.day, day=self.facts.day).text
+                yield ShownReason(
+                    text=f"The plan names {day_text}: \u201c{named.text}\u201d",
+                    basis=UnknownBasis.UNKNOWN,
+                    url=PageSection.shown_url(url=named.url),
+                )
+                return
+
+    def _benefit_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: What was judged of its use, the greatest first and naming whom it helps
+            when the work is a new idea.
+        """
+        is_idea = self.entry.state is WorkState.IDEA
+        benefits = [
+            reason
+            for reason in self.entry.reasons
+            if isinstance(reason.feature, Beneficiary)
+            and self.entry.helps[reason.feature] != BenefitSize.NONE
+        ]
+        for place, reason in enumerate(benefits):
+            introduction = ""
+            if is_idea and place == 0:
+                introduction = (
+                    "A new idea, chosen because it helps "
+                    f"{BENEFICIARY_WORDS[reason.feature]} "
+                    f"{PLAIN_SIZES[self.entry.helps[reason.feature]]}. "
+                )
+            yield ShownReason(
+                text=f"{introduction}{reason.explanation}",
+                basis=reason.basis,
+                url=PageSection.shown_url(url=reason.evidence_url),
+            )
+
+    def _need_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: On how many days what it solves stopped the owner's work.
+        """
+        if self._task is None or not self._task.blocked_days:
+            return
+        last_day, *_ = days = tuple(self._task.blocked_days)
+        last_day_text = PlainDay(named_day=last_day, day=self.facts.day).text
+        if len(days) == 1:
+            text = f"What it solves stopped your work on {last_day_text}."
+            basis = EvidenceBasis.ONCE
+        else:
+            text = (
+                f"What it solves stopped your work on {len(days)} days, last on "
+                f"{last_day_text}."
+            )
+            basis = EvidenceBasis.REPEATED
+        yield ShownReason(text=text, basis=basis)
+
+    def _phd_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: Every reason it counts for the PhD.
+        """
+        if self._task is None:
+            return
+        problem = self.facts.knowledge.phd_problem
+        for reason in self._task.phd_reasons:
+            yield ShownReason(
+                text=reason.plain_text(problem=problem), basis=reason.basis
+            )
+
+    def _listing_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: What made the list take it before work that helps more, if anything.
+        """
+        area_name = self.entry.focus_area_name
+        ledger = self.facts.ledger
+        word = self.facts.areas.word_of(area_name=area_name)
+        text = TEXT_BY_LISTING_REASON.get(self.entry.listed_because)
+        if self.entry.listed_because is ListingReason.AREA_BEHIND_LEAST_SHARE:
+            text = (
+                f"{word} has {ledger.points_of(area_name=area_name):g} of the "
+                f"{ledger.least_points_of(area_name=area_name):g} points it should have "
+                "this week."
+            )
+        if self.entry.listed_because is ListingReason.AREA_WAITED_LONGEST:
+            waited = CountedNoun(
+                count=ledger.days_waited_by(area_name=area_name), singular="day"
+            ).text
+            text = f"Nothing was finished for {word} in {waited}."
+        if text is not None:
+            yield ShownReason(text=text, basis=EvidenceBasis.MEASURED)
+
+    def _preference_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: That the owner asked for more or less of it.
+        """
+        for reason in self.entry.reasons:
+            if reason.feature is WorkFeature.PREFERENCE:
+                yield ShownReason(text=reason.explanation, basis=EvidenceBasis.OPINION)

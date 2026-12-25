@@ -35,7 +35,9 @@ from basstler.recommender.order_comparison import (
     PairOrigin,
     QuestionKey,
 )
-from basstler.recommender.owner_settings import EntriesADay
+from basstler.recommender.owner_settings import EntriesADay, NewWorkSetting
+from basstler.recommender.page_words import AreaWords
+from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkComparisons
 from basstler.recommender.recorded_items import ItemRecord, RecordedEnd
@@ -225,13 +227,16 @@ def write_daily_list(
         benefit_order=catalogue.benefit_order,
         orders=tuple(catalogue.order_by_strategy[chosen] for chosen in strategy),
         most_tasks_a_day=knowledge.settings.in_effect(kind=EntriesADay).value,
+        new_work=knowledge.settings.in_effect(kind=NewWorkSetting).value,
         fallback=ExtraWork.next_step_under(policy=policy),
     ).plan(
         tasks=PublishedTask.every_task_of(recommendations=ranking),
         waiting=ranking.waiting,
         built_on=ranking.built_at.date(),
     )
-    daily_list = DailyList.from_day_plan(plan=plan)
+    daily_list = DailyList.from_day_plan(
+        plan=plan, words=FindingWords(areas=AreaWords(policy=policy))
+    )
     TextFile(path=output).write(
         text=f"{json.dumps(daily_list.to_json(), indent=2, ensure_ascii=False)}\n"
     )

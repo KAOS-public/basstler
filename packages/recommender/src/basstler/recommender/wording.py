@@ -4,6 +4,7 @@ How a list's findings and reasons word what they count and when work is due.
 
 from __future__ import annotations
 
+from calendar import month_name
 from dataclasses import dataclass
 from datetime import date
 
@@ -33,6 +34,52 @@ class CountedNoun:
 
 
 @dataclass(frozen=True, kw_only=True)
+class FullDay:
+    """
+    A day named with its year.
+    """
+
+    day: date
+    """
+    The day.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``24 January 2030``.
+        """
+        return f"{self.day.day} {self.day:%B %Y}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlainDay:
+    """
+    A day as a reader names it.
+    """
+
+    named_day: date
+    """
+    The day.
+    """
+
+    day: date
+    """
+    The day it is named on.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``24 January``, with its year when that is another one.
+        """
+        text = f"{self.named_day.day} {month_name[self.named_day.month]}"
+        if self.named_day.year == self.day.year:
+            return text
+        return f"{text} {self.named_day.year}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class DueDay:
     """
     A deadline as seen from one day.
@@ -53,10 +100,28 @@ class DueDay:
         """
         Such as ``is due on 2030-01-24, in 1 day``.
         """
+        if self.deadline == self.day:
+            return f"is due on {self.deadline}, today"
+        return self._text_naming(day_text=self.deadline.isoformat())
+
+    @property
+    def plain_text(self) -> str:
+        """
+        Such as ``is due on 24 January, in 3 days``.
+        """
+        if self.deadline == self.day:
+            return "is due today"
+        return self._text_naming(
+            day_text=PlainDay(named_day=self.deadline, day=self.day).text
+        )
+
+    def _text_naming(self, *, day_text: str) -> str:
+        """
+        :param day_text: The deadline, which is another day than :attr:`day`.
+        :return: It and how far away it is.
+        """
         days_left = (self.deadline - self.day).days
         distance = CountedNoun(count=abs(days_left), singular="day").text
         if days_left < 0:
-            return f"was due on {self.deadline}, {distance} ago"
-        if days_left == 0:
-            return f"is due on {self.deadline}, today"
-        return f"is due on {self.deadline}, in {distance}"
+            return f"was due on {day_text}, {distance} ago"
+        return f"is due on {day_text}, in {distance}"

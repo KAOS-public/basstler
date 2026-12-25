@@ -112,6 +112,16 @@ class PrivateInputFile(PathEnumeration):
     What finished work says of the effort of open work.
     """
 
+    PHD_PROBLEM = Path("problem.json")
+    """
+    The problem the owner's PhD solves, in its parts.
+    """
+
+    SERVED_PARTS = Path("serves.json")
+    """
+    Which work serves which part of that problem.
+    """
+
     OBSERVATIONS = Path("observations.json")
     """
     What was last seen of each piece of work: its end, its dates and its last change.
@@ -120,6 +130,27 @@ class PrivateInputFile(PathEnumeration):
     GOALS = Path("goals.json")
     """
     What the owner wants done by a day, and the work it takes.
+    """
+
+    COMMITMENTS = Path("commitments.json")
+    """
+    The work the owner gave a result and a day.
+    """
+
+    VERDICTS = Path("verdicts.json")
+    """
+    The work the owner stopped, with what they learned.
+    """
+
+
+class PageEditionFile(PathEnumeration):
+    """
+    The files beside the documents of one morning's page.
+    """
+
+    MANIFEST = Path("manifest.json")
+    """
+    The documents in the order to copy them, each with what becomes of it.
     """
 
 

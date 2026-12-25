@@ -14,6 +14,7 @@ from krrood.exceptions import DataclassException
 
 from basstler.plan.model import ManifestKey
 from basstler.plan.work_classification import WorkKind
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.wording import CountedNoun, DueDay
 
 # %% the violations
@@ -499,6 +500,13 @@ class HasDeadline(DataclassException, ABC):
         When the work is due, as seen from :attr:`day`.
         """
         return DueDay(deadline=self.deadline, day=self.day).text
+
+    @property
+    def plain_due_text(self) -> str:
+        """
+        :attr:`due_text` with the day as a reader names it.
+        """
+        return DueDay(deadline=self.deadline, day=self.day).plain_text
 
 
 @dataclass(kw_only=True)
@@ -1147,6 +1155,184 @@ class TooLittleWriting(DataclassException):
         return "list something to read, write or try"
 
 
+# %% what the owner aims at
+
+
+@dataclass(kw_only=True)
+class GoalFinding(DataclassException):
+    """
+    Something the owner should know about a result they want by a day.
+    """
+
+    title: str
+    """
+    What is wanted, in plain words.
+    """
+
+
+@dataclass(kw_only=True)
+class GoalPaceFinding(GoalFinding):
+    """
+    What is open of a goal, held against the pace of the last weeks and the planned one.
+    """
+
+    deadline: date
+    """
+    The last day.
+    """
+
+    open_points: int
+    """
+    The points still open.
+    """
+
+    points_due_earlier: int
+    """
+    The open points of the area's goals that are due before it.
+    """
+
+    measured_pace: WeeklyPace | None
+    """
+    The points a week its area really finished lately, ``None`` when nobody knows.
+    """
+
+    points_that_fit: int | None
+    """
+    The points the days left hold after :attr:`points_due_earlier` at
+    :attr:`measured_pace`, ``None`` without it.
+    """
+
+    planned_pace: float
+    """
+    The points a week planned for its area.
+    """
+
+    points_that_fit_as_planned: int
+    """
+    The points they hold after those at :attr:`planned_pace`.
+    """
+
+    @property
+    def standing_text(self) -> str:
+        """
+        What is open and what fits at both paces, without a stop.
+        """
+        earlier = (
+            f", after {self.points_due_earlier} due earlier"
+            if self.points_due_earlier > 0
+            else ""
+        )
+        open_text = f"{self.open_points} points are open{earlier}"
+        planned = (
+            f"at your planned pace ({self.planned_pace:g} points a week) about "
+            f"{self.points_that_fit_as_planned}"
+        )
+        if self.measured_pace is None:
+            return (
+                f"{open_text}; the pace of your last weeks is not known; {planned} fit"
+            )
+        return (
+            f"{open_text}; at the pace of your last weeks ({self.measured_pace.text}) "
+            f"about {self.points_that_fit} fit; {planned}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "take work out of it, move its last day, or give its area more days"
+
+
+@dataclass(kw_only=True)
+class GoalNoLongerFits(GoalPaceFinding):
+    """
+    There is more open work than even the planned pace gets done in time.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title} no longer fits before {self.deadline.isoformat()}: "
+            f"{self.standing_text}"
+        )
+
+
+@dataclass(kw_only=True)
+class GoalFitsPlannedPaceOnly(GoalPaceFinding):
+    """
+    The open work fits as planned, and does not at the pace of the last weeks.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title} is ready by {self.deadline.isoformat()} only if you go faster "
+            f"than lately: {self.standing_text}"
+        )
+
+
+@dataclass(kw_only=True)
+class GoalPaceNotKnown(GoalPaceFinding):
+    """
+    Too few of the last weeks finished work of its area to say whether it fits.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"nobody knows whether {self.title} is ready by {self.deadline.isoformat()}: "
+            f"{self.standing_text}"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Finished work tells the pace, which taking work out of the goal does not.
+        """
+        return "gather the state of the work again once more of it is finished"
+
+
+@dataclass(kw_only=True)
+class GoalWaitsForOtherWork(GoalFinding):
+    """
+    Work is open and none of it can be done today.
+    """
+
+    def error_message(self) -> str:
+        return f"no step of {self.title} can be done today"
+
+    def suggest_correction(self) -> str:
+        return "see what its open work waits for"
+
+
+@dataclass(kw_only=True)
+class GoalPiecesNotFound(GoalFinding):
+    """
+    Nothing could be found of some of the work, so whether it fits is not known.
+    """
+
+    piece_count: int
+    """
+    How many pieces were not found.
+    """
+
+    def error_message(self) -> str:
+        pieces = CountedNoun(count=self.piece_count, singular="piece").text
+        return f"{pieces} of {self.title} could not be found"
+
+    def suggest_correction(self) -> str:
+        return "correct their names in the goal, or gather the state of the work again"
+
+
+@dataclass(kw_only=True)
+class IdeasFillDay(DataclassException):
+    """
+    The day is given to new ideas because nothing else can be done.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "nothing you aim at and nothing you began can be done today, so the list "
+            "holds new ideas"
+        )
+
+    def suggest_correction(self) -> str:
+        return "aim one of them at a result and a day, or see what your begun work waits for"
+
+
 # %% the private folder
 
 
@@ -1167,6 +1353,43 @@ class PageExportMissing(DataclassException, NotADirectoryError):
 
     def suggest_correction(self) -> str:
         return "copy the page's documents there, one file per document"
+
+
+@dataclass(kw_only=True)
+class AnswerWouldBeOverwritten(DataclassException, ValueError):
+    """
+    Raised when a morning's documents hold one that only the owner writes.
+    """
+
+    document_names: tuple[str, ...]
+    """
+    The documents, as the database names them.
+    """
+
+    def error_message(self) -> str:
+        return f"the owner writes {', '.join(self.document_names)}, not a morning's run"
+
+    def suggest_correction(self) -> str:
+        return "write only documents of the collections that are made for the page"
+
+
+@dataclass(kw_only=True)
+class EditionOverExport(DataclassException, ValueError):
+    """
+    Raised when the page's new documents would replace the export they are compared
+    with.
+    """
+
+    folder: Path
+    """
+    The folder.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.folder.as_posix()} holds the exported page"
+
+    def suggest_correction(self) -> str:
+        return "choose another folder for the new documents"
 
 
 @dataclass(kw_only=True)

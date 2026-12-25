@@ -19,8 +19,11 @@ from pydantic import TypeAdapter
 
 from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
+from basstler.recommender.commitments import Commitment, Verdict
+from basstler.recommender.goals import WorkResult
 from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import (
+    EndingOption,
     FindingAnswer,
     FindingVerdict,
     FinishedOption,
@@ -79,6 +82,7 @@ from basstler.recommender.work_reference import (
     WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.written_day import WrittenDay
 from basstler.text_file import TextFile
 
 # %% what became of an answer
@@ -503,6 +507,7 @@ class NeedReader(ProblemReader[NeedDocument]):
                 instead=document.instead,
                 words=document.problem,
                 named_solution=document.solution,
+                ready_by=document.ready_by,
                 page_answer=path,
             ),
             unknown_words=self.words_unknown(
@@ -887,6 +892,29 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             return AnswerReading.refused(
                 explanation=f"a question of the kind {question.kind!r} is not known"
             )
+        answer = QuestionAnswer(
+            kind=question.kind,
+            title=question.title,
+            option=document.option,
+            option_text=option_text,
+            answered_at=document.last_change,
+            work=question.work,
+            goal_identifier=question.goal,
+            about_day=question.about_day,
+            note=document.note,
+            page_answer=path,
+        )
+        ending = (question.kind, document.option)
+        if question.work is not None and ending == (
+            QuestionKind.FINISH_OR_CLOSE,
+            EndingOption.FINISH,
+        ):
+            return self._finishing(question=question, answer=answer)
+        if question.work is not None and ending == (
+            QuestionKind.FINISH_OR_CLOSE,
+            EndingOption.CLOSE,
+        ):
+            return self._closing(answer=answer)
         correction = self._correction_from(
             path=path, question=question, document=document
         )
@@ -894,19 +922,82 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
         return AnswerReading(
             use=AnswerUse.USED,
             explanation=f"{question.title}: {option_text} - {effect}",
+            records=(answer,),
+            correction=correction,
+        )
+
+    def _reading_of_missing(self) -> AnswerReading:
+        """
+        :meth:`AnswerReader._reading_of_missing`: the page marks an answer taken back
+        and never deletes it, so what a missing one said stays the owner's word.
+        """
+        return AnswerReading.refused(
+            explanation="the page lacks it, so what it said earlier stays"
+        )
+
+    def _finishing(
+        self, *, question: QuestionDocument, answer: QuestionAnswer
+    ) -> AnswerReading:
+        """
+        :param question: How begun work ends.
+        :param answer: That it is to be finished.
+        :return: Its result by the day of the note, else by the proposed one.
+        """
+        answered_on = self.context.day_of(moment=answer.answered_at)
+        noted_day = next(
+            (
+                written.day
+                for written in WrittenDay.every_in(
+                    text=answer.note or "", written_on=answered_on
+                )
+                if written.day >= answered_on
+            ),
+            None,
+        )
+        day = noted_day or question.proposed_day
+        if day is None:
+            return AnswerReading.refused(
+                explanation="the note names no day to finish it by, and none was proposed"
+            )
+        origin = "the note" if noted_day else "proposed, since the note names no day"
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: to be finished by {day} ({origin})",
             records=(
-                QuestionAnswer(
-                    kind=question.kind,
-                    title=question.title,
-                    option=document.option,
-                    option_text=option_text,
-                    answered_at=document.last_change,
-                    work=question.work,
-                    note=document.note,
-                    page_answer=path,
+                answer,
+                Commitment(
+                    work=answer.work,
+                    result=question.result or WorkResult.TOOL,
+                    day=day,
+                    given_at=answer.answered_at,
+                    page_answer=answer.page_answer,
                 ),
             ),
-            correction=correction,
+        )
+
+    @staticmethod
+    def _closing(*, answer: QuestionAnswer) -> AnswerReading:
+        """
+        :param answer: That begun work stops.
+        :return: Its note as the verdict, which closes the work.
+        """
+        if not (answer.note or "").strip():
+            return AnswerReading.refused(
+                explanation="write one sentence on what you learned; until then the work "
+                "stays open"
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{answer.title}: closed with what you learned",
+            records=(
+                answer,
+                Verdict(
+                    work=answer.work,
+                    text=answer.note.strip(),
+                    given_at=answer.answered_at,
+                    page_answer=answer.page_answer,
+                ),
+            ),
         )
 
     def _correction_from(
