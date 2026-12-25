@@ -498,16 +498,13 @@ unsaved_copies_directory() {
   echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
 }
 
-# say_nothing_was_saved: the first line of every refusal of a save. Names the copy where a
-# session start has replaced the text since the save took it to CONTENT_FILE.
+# say_nothing_was_saved: the first line of every refusal of a save. Says where the edits are
+# if a session start has written CLAUDE.local.md since SESSION_START, when the save read it.
 say_nothing_was_saved() {
-  local copy=""
-  [ -z "${SESSION_START:-}" ] || copy="$(find "$(unsaved_copies_directory)" -name '*.md' \
-    -newer "${CONTENT_FILE:-}" 2>/dev/null | sort | head -n 1)" || true
-  if [ -n "${copy}" ]; then
-    echo "Nothing was saved, and a session start replaced CLAUDE.local.md meanwhile. What you wrote is in the copy '${copy}': put it back first." >&2
-  else
+  if [ "${SESSION_START:-$(last_session_start)}" = "$(last_session_start)" ]; then
     echo "Nothing was saved, and what you wrote stays where it is." >&2
+  else
+    echo "Nothing was saved, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, add what it lacks from the newest copies in '$(unsaved_copies_directory)', and keep what it holds now." >&2
   fi
 }
 
