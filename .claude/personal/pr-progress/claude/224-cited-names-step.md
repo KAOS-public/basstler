@@ -7,5 +7,5 @@
 - #620 measured against #616: no gain
 
 **Next**
-- Windows run 51769129182 of #616, then its landing
+- #616: Windows green (run 51769129182); the judge reads it, then it lands
 - the owner's answer on closing #615, #618, #619, #620; nothing more is built on them
