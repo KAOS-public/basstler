@@ -307,9 +307,9 @@ class PlanValidator:
         if self.saved_item_identifiers is None or self.plan_directory is None:
             return []
         problems: list[ValidationProblem] = []
-        for identifier in sorted(
-            self.saved_item_identifiers - set(self.item_identifiers)
-        ):
+        removed_identifiers = self.saved_item_identifiers - set(self.item_identifiers)
+        # Nothing can still name a saved item that had neither an id nor a branch.
+        for identifier in sorted(filter(None, removed_identifiers)):
             reference = ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text

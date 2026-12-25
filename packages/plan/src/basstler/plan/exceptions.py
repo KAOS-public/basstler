@@ -427,7 +427,10 @@ class ItemWithoutIdentifier(ValidationProblem):
         """
         :meth:`ValidationProblem.suggest_correction`, for an item nothing names.
         """
-        return "Give the item an id, or name the branch its work happens on."
+        return (
+            "Give the item an id, name the branch its work happens on, or remove the "
+            "item."
+        )
 
 
 @dataclass(kw_only=True)
