@@ -34,9 +34,16 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
-from basstler_testing.constants.environment import TemporaryDirectoryVariable
+from basstler_testing.constants.environment import (
+    LingeringRemoteStubVariable,
+    SearchPathVariable,
+    TemporaryDirectoryVariable,
+)
 from basstler_testing.constants.paths import DatasetLocation
-from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
+    ExecutableStubDirectory,
+)
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
@@ -483,6 +490,33 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
         result = git.attempt("fetch", f"{scheme}://127.0.0.1:{port}/repository")
 
     assert result.timed_out
+
+
+def test_a_command_ends_with_git_though_a_process_git_started_goes_on(
+    tmp_path: Path,
+) -> None:
+    """
+    What git answered counts, not that the process still holds git's output open.
+    """
+    git = GitCommandRunner(
+        working_directory=tmp_path, network_timeout=timedelta(seconds=5)
+    )
+    stub_directory = ExecutableStubDirectory.create(parent=tmp_path)
+    stub_directory.install(executable_name="git-remote-lingering")
+    process_ended = tmp_path / "ended"
+
+    result = git.attempt(
+        "ls-remote",
+        "lingering::host.invalid",
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_directory.ahead_of_inherited_path(),
+            LingeringRemoteStubVariable.PROCESS_ENDED: process_ended.as_posix(),
+        },
+    )
+
+    assert not result.timed_out
+    assert not result.succeeded
+    assert not process_ended.exists()
 
 
 def test_a_runner_has_no_network_limit_unless_told_otherwise(tmp_path: Path) -> None:
