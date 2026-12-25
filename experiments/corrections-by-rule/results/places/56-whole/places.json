@@ -1,0 +1,658 @@
+{
+ "reported": [
+  "file packages/core/src/basstler/affected_tests.py",
+  "file packages/core/src/basstler/affected_tests.py",
+  "file packages/core/src/basstler/affected_tests.py",
+  "file packages/core/src/basstler/affected_tests.py",
+  "file packages/core/src/basstler/affected_tests.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/package_map.py",
+  "file packages/core/src/basstler/playbook/plugin.py",
+  "file packages/core/src/basstler/playbook/plugin.py",
+  "file packages/core/src/basstler/playbook/plugin.py",
+  "file packages/core/src/basstler/playbook/plugin.py",
+  "file packages/core/src/basstler/playbook/session_start.py",
+  "file packages/core/src/basstler/playbook/session_start.py",
+  "file packages/core/src/basstler/playbook/session_start.py",
+  "file packages/core/src/basstler/playbook/session_start.py",
+  "file packages/core/src/basstler/playbook/transcript.py",
+  "file packages/core/src/basstler/playbook/transcript.py",
+  "file packages/core/tests/playbook/components.py",
+  "file packages/core/tests/playbook/components.py",
+  "file packages/git/src/basstler/git/commands.py",
+  "file packages/git/src/basstler/git/commands.py",
+  "file packages/github/src/basstler/github/actions_settings.py",
+  "file packages/github/src/basstler/github/actions_settings.py",
+  "file packages/github/src/basstler/github/client.py",
+  "file packages/github/src/basstler/github/client.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/exceptions.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/file_proposal.py",
+  "file packages/github/src/basstler/github/graphql_listing.py",
+  "file packages/github/src/basstler/github/graphql_listing.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/issue.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/pull_request_models.py",
+  "file packages/github/src/basstler/github/release_version.py",
+  "file packages/github/src/basstler/github/release_version.py",
+  "file packages/github/src/basstler/github/rest_models.py",
+  "file packages/github/src/basstler/github/rest_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/review_models.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/src/basstler/github/token_form.py",
+  "file packages/github/tests/github/api_stand_in.py",
+  "file packages/github/tests/github/api_stand_in.py",
+  "file packages/github/tests/github/api_stand_in.py",
+  "file packages/github/tests/github/api_stand_in.py",
+  "file packages/github/tests/github/test_release_version.py",
+  "file packages/github/tests/github/test_release_version.py",
+  "file packages/hub/src/basstler/plan_site/__main__.py",
+  "file packages/hub/src/basstler/plan_site/__main__.py",
+  "file packages/hub/src/basstler/plan_site/build_start.py",
+  "file packages/hub/src/basstler/plan_site/build_start.py",
+  "file packages/hub/src/basstler/plan_site/dispatch_check.py",
+  "file packages/hub/src/basstler/plan_site/dispatch_check.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/exceptions.py",
+  "file packages/hub/src/basstler/plan_site/hub_page.py",
+  "file packages/hub/src/basstler/plan_site/hub_page.py",
+  "file packages/hub/src/basstler/plan_site/local_site.py",
+  "file packages/hub/src/basstler/plan_site/local_site.py",
+  "file packages/hub/src/basstler/plan_site/local_site.py",
+  "file packages/hub/src/basstler/plan_site/local_site.py",
+  "file packages/hub/src/basstler/plan_site/recommendations.py",
+  "file packages/hub/src/basstler/plan_site/recommendations.py",
+  "file packages/hub/src/basstler/plan_site/setup_checks.py",
+  "file packages/hub/src/basstler/plan_site/setup_checks.py",
+  "file packages/hub/src/basstler/plan_site/site_read.py",
+  "file packages/hub/src/basstler/plan_site/site_read.py",
+  "file packages/hub/src/basstler/plan_site/site_read.py",
+  "file packages/hub/src/basstler/plan_site/site_read.py",
+  "file packages/hub/src/basstler/plan_site/user_steps.py",
+  "file packages/hub/src/basstler/plan_site/user_steps.py",
+  "file packages/hub/tests/plan_site/test_local_site.py",
+  "file packages/hub/tests/plan_site/test_local_site.py",
+  "file packages/notes/src/basstler/document_references.py",
+  "file packages/notes/src/basstler/document_references.py",
+  "file packages/notes/src/basstler/document_references.py",
+  "file packages/notes/src/basstler/document_references.py",
+  "file packages/notes/src/basstler/personal_notes/branch.py",
+  "file packages/notes/src/basstler/personal_notes/branch.py",
+  "file packages/notes/src/basstler/personal_notes/branch.py",
+  "file packages/notes/src/basstler/personal_notes/branch.py",
+  "file packages/notes/src/basstler/personal_notes/progress_notes.py",
+  "file packages/notes/src/basstler/personal_notes/progress_notes.py",
+  "file packages/notes/src/basstler/setup/exceptions.py",
+  "file packages/notes/src/basstler/setup/exceptions.py",
+  "file packages/notes/src/basstler/setup/package_environment.py",
+  "file packages/notes/src/basstler/setup/package_environment.py",
+  "file packages/notes/src/basstler/setup/session_checks.py",
+  "file packages/notes/src/basstler/setup/session_checks.py",
+  "file packages/notes/tests/personal_notes/test_branch.py",
+  "file packages/notes/tests/personal_notes/test_branch.py",
+  "file packages/packaging/src/basstler/packaging/publish_workflow.py",
+  "file packages/packaging/src/basstler/packaging/publish_workflow.py",
+  "file packages/packaging/src/basstler/packaging/release.py",
+  "file packages/packaging/src/basstler/packaging/release.py",
+  "file packages/plan/src/basstler/plan/dependencies.py",
+  "file packages/plan/src/basstler/plan/dependencies.py",
+  "file packages/plan/src/basstler/plan/dependencies.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/exceptions.py",
+  "file packages/plan/src/basstler/plan/handover_continuation.py",
+  "file packages/plan/src/basstler/plan/handover_continuation.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/handover_pull_request.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/check.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/check.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/check.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/check.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/item_mode.py",
+  "file packages/plan/src/basstler/plan/kickoff_review.py",
+  "file packages/plan/src/basstler/plan/kickoff_review.py",
+  "file packages/plan/src/basstler/plan/kickoff_review.py",
+  "file packages/plan/src/basstler/plan/kickoff_review.py",
+  "file packages/plan/src/basstler/plan/model.py",
+  "file packages/plan/src/basstler/plan/model.py",
+  "file packages/plan/src/basstler/plan/model.py",
+  "file packages/plan/src/basstler/plan/model.py",
+  "file packages/plan/src/basstler/plan/size_limits.py",
+  "file packages/plan/src/basstler/plan/size_limits.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/plan/src/basstler/plan/structure.py",
+  "file packages/recommender/src/basstler/recommender/exceptions.py",
+  "file packages/recommender/src/basstler/recommender/exceptions.py",
+  "file packages/recommender/src/basstler/recommender/exceptions.py",
+  "file packages/recommender/src/basstler/recommender/exceptions.py",
+  "file packages/recommender/src/basstler/recommender/priority_policy.py",
+  "file packages/recommender/src/basstler/recommender/priority_policy.py",
+  "file packages/recommender/src/basstler/recommender/priority_policy.py",
+  "file packages/review-triage/src/basstler/review_triage/exceptions.py",
+  "file packages/review-triage/src/basstler/review_triage/exceptions.py",
+  "file packages/review-triage/src/basstler/review_triage/outputs.py",
+  "file packages/review-triage/src/basstler/review_triage/outputs.py",
+  "file packages/review-triage/tests/review_triage/conftest.py",
+  "file packages/review-triage/tests/review_triage/conftest.py",
+  "file packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+  "file packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+  "file packages/reviews/src/basstler/upstream_reviews/readers.py",
+  "file packages/reviews/src/basstler/upstream_reviews/readers.py",
+  "file packages/reviews/src/basstler/upstream_reviews/readers.py",
+  "file packages/reviews/src/basstler/upstream_reviews/readers.py",
+  "file packages/rules/src/basstler/code_modification/exceptions.py",
+  "file packages/rules/src/basstler/code_modification/exceptions.py",
+  "file packages/rules/src/basstler/code_modification/file_actions.py",
+  "file packages/rules/src/basstler/code_modification/file_actions.py",
+  "file packages/rules/src/basstler/code_modification/file_actions.py",
+  "file packages/rules/src/basstler/code_modification/file_actions.py",
+  "file packages/rules/src/basstler/code_modification/file_actions.py",
+  "file packages/rules/src/basstler/code_rules/known_expressions.py",
+  "file packages/rules/src/basstler/code_rules/known_expressions.py",
+  "file packages/rules/src/basstler/code_rules/nested_main_work.py",
+  "file packages/rules/src/basstler/code_rules/nested_main_work.py",
+  "file packages/rules/src/basstler/code_rules/posix_path_text.py",
+  "file packages/rules/src/basstler/code_rules/posix_path_text.py",
+  "file packages/stack/src/basstler/maintenance/default_branch_sync.py",
+  "file packages/stack/src/basstler/maintenance/default_branch_sync.py",
+  "file packages/stack/src/basstler/maintenance/default_branch_sync.py",
+  "file packages/stack/src/basstler/maintenance/default_branch_sync.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/maintenance/restack_steps.py",
+  "file packages/stack/src/basstler/pull_request_stack/exceptions.py",
+  "file packages/stack/src/basstler/pull_request_stack/exceptions.py",
+  "file packages/stack/src/basstler/pull_request_stack/restack.py",
+  "file packages/stack/src/basstler/pull_request_stack/restack.py",
+  "file packages/stack/src/basstler/stack/merge_probe.py",
+  "file packages/stack/src/basstler/stack/merge_probe.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/src/basstler/stack/model.py",
+  "file packages/stack/tests/maintenance/recorded_fork.py",
+  "file packages/stack/tests/maintenance/recorded_fork.py",
+  "file packages/stack/tests/maintenance/recorded_fork.py",
+  "file packages/stack/tests/maintenance/recorded_fork.py",
+  "file packages/stack/tests/maintenance/recorded_fork.py",
+  "file test_support/basstler_testing/github/posts.py",
+  "file test_support/basstler_testing/github/posts.py",
+  "file test_support/basstler_testing/session_start_steps.py",
+  "file test_support/basstler_testing/session_start_steps.py",
+  "file test_support/basstler_testing/session_start_steps.py",
+  "file test_support/basstler_testing/session_start_steps.py",
+  "file test_support/basstler_testing/session_start_steps.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py",
+  "file test_support/basstler_testing/workflow_definition.py"
+ ],
+ "judged": [
+  [
+   "file packages/plan/src/basstler/plan/dependencies.py",
+   true
+  ],
+  [
+   "function packages/notes/src/basstler/setup/dependencies.py:454",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/setup_checks.py",
+   true
+  ],
+  [
+   "file packages/stack/src/basstler/stack/model.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   true
+  ],
+  [
+   "file packages/notes/tests/personal_notes/test_branch.py",
+   true
+  ],
+  [
+   "drawn-136",
+   false
+  ],
+  [
+   "drawn-154",
+   false
+  ],
+  [
+   "drawn-160",
+   false
+  ],
+  [
+   "drawn-67",
+   false
+  ],
+  [
+   "function packages/hub/tests/plan_site/test_private_repositories.py:133",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/structure.py",
+   true
+  ],
+  [
+   "drawn-87",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/dependencies.py",
+   true
+  ],
+  [
+   "drawn-33",
+   false
+  ],
+  [
+   "drawn-112",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/local_site.py",
+   true
+  ],
+  [
+   "function packages/hub/src/basstler/plan_site/listed_repository_plans.py:28",
+   false
+  ],
+  [
+   "file packages/stack/src/basstler/stack/model.py",
+   true
+  ],
+  [
+   "function packages/hub/src/basstler/plan_site/site_read.py:96",
+   false
+  ],
+  [
+   "file test_support/basstler_testing/workflow_definition.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/structure.py",
+   true
+  ],
+  [
+   "file packages/core/src/basstler/package_map.py",
+   true
+  ],
+  [
+   "function test_support/basstler_testing/project_declaration.py:104",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ],
+  [
+   "function packages/github/src/basstler/github/review_models.py:170",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/item_mode.py",
+   true
+  ],
+  [
+   "function packages/hub/src/basstler/plan_site/hub.py:258",
+   false
+  ],
+  [
+   "file test_support/basstler_testing/session_start_steps.py",
+   true
+  ],
+  [
+   "file packages/github/src/basstler/github/issue.py",
+   true
+  ],
+  [
+   "function packages/notes/tests/setup/test_plugin_updates.py:237",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ],
+  [
+   "function packages/core/tests/test_affected_tests.py:197",
+   false
+  ],
+  [
+   "drawn-21",
+   false
+  ],
+  [
+   "file packages/github/src/basstler/github/issue.py",
+   true
+  ],
+  [
+   "file packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+   true
+  ],
+  [
+   "drawn-141",
+   false
+  ],
+  [
+   "function packages/github/src/basstler/github/repository_resources.py:133",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/model.py",
+   true
+  ],
+  [
+   "file packages/stack/src/basstler/stack/model.py",
+   true
+  ],
+  [
+   "drawn-28",
+   false
+  ],
+  [
+   "function packages/plan/tests/plan/test_validation.py:549",
+   false
+  ],
+  [
+   "function packages/rules/src/basstler/code_modification/exceptions.py:84",
+   false
+  ],
+  [
+   "drawn-36",
+   false
+  ],
+  [
+   "drawn-130",
+   false
+  ],
+  [
+   "file packages/rules/src/basstler/code_modification/exceptions.py",
+   true
+  ],
+  [
+   "drawn-78",
+   false
+  ],
+  [
+   "file packages/stack/src/basstler/stack/model.py",
+   true
+  ],
+  [
+   "function packages/notes/src/basstler/setup/session_checks.py:84",
+   false
+  ],
+  [
+   "drawn-121",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   true
+  ],
+  [
+   "file packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ],
+  [
+   "file packages/stack/src/basstler/stack/model.py",
+   true
+  ],
+  [
+   "drawn-178",
+   false
+  ],
+  [
+   "function packages/notes/src/basstler/document_references.py:153",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ],
+  [
+   "drawn-172",
+   false
+  ],
+  [
+   "file packages/github/src/basstler/github/file_proposal.py",
+   true
+  ],
+  [
+   "function packages/rules/src/basstler/code_modification/subclass_names.py:99",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/exceptions.py",
+   true
+  ],
+  [
+   "drawn-60",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/site_read.py",
+   true
+  ],
+  [
+   "function packages/hub/src/basstler/plan_site/exceptions.py:41",
+   false
+  ],
+  [
+   "function packages/plan/src/basstler/plan/size_limits.py:676",
+   false
+  ],
+  [
+   "file packages/core/src/basstler/affected_tests.py",
+   true
+  ],
+  [
+   "drawn-159",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/hub_page.py",
+   true
+  ],
+  [
+   "file packages/core/src/basstler/affected_tests.py",
+   true
+  ],
+  [
+   "function packages/rules/src/basstler/code_rules/pattern_building.py:96",
+   false
+  ],
+  [
+   "function packages/hub/tests/plan_site/test_publication.py:194",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/site_read.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/structure.py",
+   true
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ],
+  [
+   "drawn-179",
+   false
+  ],
+  [
+   "file packages/hub/src/basstler/plan_site/exceptions.py",
+   true
+  ],
+  [
+   "drawn-188",
+   false
+  ],
+  [
+   "function packages/rules/src/basstler/code_rules/posix_path_text.py:274",
+   false
+  ],
+  [
+   "file packages/plan/src/basstler/plan/exceptions.py",
+   true
+  ]
+ ]
+}

@@ -1,0 +1,8 @@
+[
+{"number": 1, "breaks": false, "reason": "The marked line is a test function definition and declares no dataclass."},
+{"number": 2, "breaks": false, "reason": "The marked line is a method that updates the state of a parser accumulating data, not a dataclass declaration for a read-only value."},
+{"number": 3, "breaks": false, "reason": "The marked lines are a pytest fixture returning a scratch repository and declare no dataclass."},
+{"number": 4, "breaks": true, "reason": "The dataclass describes a request, which the rule names as a value to freeze, yet it is declared without frozen=True and nothing shown mutates it."},
+{"number": 5, "breaks": true, "reason": "ResolveAction is a button on a page that is built once and then read, yet it is a plain @dataclass without frozen=True."},
+{"number": 6, "breaks": true, "reason": "RepositoryAnswers is a result holding what a source answered, built once and then read, yet it is not declared frozen=True."}
+]

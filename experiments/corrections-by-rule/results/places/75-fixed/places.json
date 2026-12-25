@@ -1,0 +1,33 @@
+{
+ "reported": [
+  "drawn-117",
+  "drawn-143",
+  "drawn-153"
+ ],
+ "judged": [
+  [
+   "drawn-88",
+   false
+  ],
+  [
+   "drawn-161",
+   false
+  ],
+  [
+   "function packages/plan/tests/plan/test_check_scope_overlap.py:115",
+   false
+  ],
+  [
+   "drawn-153",
+   true
+  ],
+  [
+   "drawn-143",
+   true
+  ],
+  [
+   "drawn-117",
+   true
+  ]
+ ]
+}
