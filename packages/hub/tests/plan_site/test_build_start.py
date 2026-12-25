@@ -5,6 +5,7 @@ session's own credential.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from http import HTTPStatus
 
 import pytest
@@ -13,6 +14,7 @@ import basstler.plan_site.build_start
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.github.credential import GitHubCommand
 from basstler.github.repository import Repository
+from basstler_testing.constants.stack import RemoteName
 from basstler.session_tool import BuiltInTool, CloudSessionTool
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.workflow_run import WorkflowDispatch
@@ -23,11 +25,13 @@ from basstler.plan_site.build_start import (
     BuildStart,
     PlanSiteRebuild,
     SiteAccess,
+    check_access,
     recorded_site,
+    start_build,
     start_recorded_build,
 )
 from basstler.locations import ClaudeCodeVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan_site.site_repository import SiteRepository
 
@@ -264,3 +268,40 @@ def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch)
     start_recorded_build()
 
     assert asked == [{"network_timeout": None}]
+
+
+# %% notes that cannot be read
+
+
+@pytest.fixture
+def unreachable_notes(fork_checkout, tmp_path, monkeypatch) -> None:
+    """
+    Run in a clone whose notes remote cannot be reached.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    fork_checkout.run_git(
+        "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "unreachable").as_uri()
+    )
+
+
+@pytest.mark.parametrize("command", [start_build, check_access])
+def test_a_command_does_not_say_there_is_no_plan_site_when_the_notes_are_unreachable(
+    unreachable_notes, command: Callable[[], object]
+):
+    """
+    Notes that cannot be read may record a plan site, so git's error is the answer.
+    """
+    with pytest.raises(GitCommandFailed):
+        command()
+
+
+def test_a_maintenance_pass_is_told_how_to_start_the_build_it_could_not(
+    unreachable_notes,
+):
+    """
+    The pass closed pull requests already, so its report names the command left to run
+    instead of the pass failing.
+    """
+    assert BUILD_START_COMMAND in PlanSiteRebuild().respond_to_closing(closed=[])
