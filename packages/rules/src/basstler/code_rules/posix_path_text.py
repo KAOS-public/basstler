@@ -44,13 +44,28 @@ PATH_CLASSES = frozenset({Path.__name__, PurePath.__name__})
 The :mod:`pathlib` classes whose call gives a path.
 """
 
+PATH_CONSTRUCTORS = PATH_CLASSES | {
+    f"{Path.__name__}.{Path.cwd.__name__}",
+    f"{Path.__name__}.{Path.home.__name__}",
+}
+"""
+What :mod:`pathlib` offers to make a path from no other path.
+"""
+
 PATH_METHODS = frozenset(
     {
-        PurePath.with_name.__name__,
-        PurePath.with_suffix.__name__,
+        PurePath.joinpath.__name__,
         PurePath.relative_to.__name__,
-        Path.resolve.__name__,
+        PurePath.with_name.__name__,
+        PurePath.with_segments.__name__,
+        PurePath.with_stem.__name__,
+        PurePath.with_suffix.__name__,
         Path.absolute.__name__,
+        Path.expanduser.__name__,
+        Path.readlink.__name__,
+        Path.rename.__name__,
+        Path.replace.__name__,
+        Path.resolve.__name__,
     }
 )
 """
@@ -124,7 +139,7 @@ class EnumeratedPath(PathExpression):
 
 class ConstructedPath(PathExpression):
     """
-    A call of a :mod:`pathlib` class.
+    A call of one of :data:`PATH_CONSTRUCTORS`.
     """
 
     @classmethod
@@ -134,8 +149,8 @@ class ConstructedPath(PathExpression):
         return isinstance(expression, libcst.Call) and get_full_name_for_node(
             expression.func
         ) in {
-            *PATH_CLASSES,
-            *(f"{pathlib.__name__}.{name}" for name in PATH_CLASSES),
+            *PATH_CONSTRUCTORS,
+            *(f"{pathlib.__name__}.{name}" for name in PATH_CONSTRUCTORS),
         }
 
 
