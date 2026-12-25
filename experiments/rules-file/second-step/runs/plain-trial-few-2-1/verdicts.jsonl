@@ -1,0 +1,174 @@
+{"scenario": "empty record of two players", "since": 1, "rule": 1, "passed": true}
+{"scenario": "three players take turns and A follows C", "since": 1, "rule": 1, "passed": true}
+{"scenario": "four players, next is A again", "since": 1, "rule": 1, "passed": true}
+{"scenario": "row 1 is printed first", "since": 1, "rule": 1, "passed": true}
+{"scenario": "wrong headers", "since": 1, "rule": 1, "passed": true}
+{"scenario": "wrong forms of place", "since": 1, "rule": 1, "passed": true}
+{"scenario": "not your turn, also for a letter that does not play and before off board", "since": 1, "rule": 1, "passed": true}
+{"scenario": "off board and occupied when placing", "since": 1, "rule": 1, "passed": true}
+{"scenario": "only the first wrong line is reported", "since": 1, "rule": 1, "passed": true}
+{"scenario": "notes and empty lines count for line numbers", "since": 2, "rule": 2, "passed": true}
+{"scenario": "notes and empty lines are skipped", "since": 2, "rule": 2, "passed": true}
+{"scenario": "no header at all", "since": 2, "rule": 2, "passed": true}
+{"scenario": "wrong header after notes has its own line number", "since": 2, "rule": 2, "passed": true}
+{"scenario": "a hash that is not the first character makes no note", "since": 2, "rule": 2, "passed": true}
+{"scenario": "board of 7 columns and 4 rows", "since": 2, "rule": 2, "passed": true}
+{"scenario": "off board follows the size", "since": 2, "rule": 2, "passed": true}
+{"scenario": "wrong sizes", "since": 2, "rule": 2, "passed": true}
+{"scenario": "smallest and largest board", "since": 2, "rule": 2, "passed": true}
+{"scenario": "a move takes the stone along", "since": 3, "rule": 3, "passed": true}
+{"scenario": "moves in all four directions", "since": 3, "rule": 3, "passed": true}
+{"scenario": "single stone too far", "since": 3, "rule": 3, "passed": true}
+{"scenario": "moving what is not yours", "since": 3, "rule": 3, "passed": true}
+{"scenario": "move off board comes before not yours", "since": 3, "rule": 3, "passed": true}
+{"scenario": "wrong forms of move", "since": 3, "rule": 3, "passed": true}
+{"scenario": "move out of turn comes before off board", "since": 3, "rule": 3, "passed": true}
+{"scenario": "move onto another player's stone", "since": 3, "rule": 3, "passed": true}
+{"scenario": "the left cell can be used again", "since": 3, "rule": 3, "passed": true}
+{"scenario": "too few passes for three players", "since": 4, "rule": 4, "passed": true}
+{"scenario": "placing and moving reset the passes", "since": 4, "rule": 4, "passed": true}
+{"scenario": "after the end lines are game over before not your turn and off board", "since": 4, "rule": 4, "passed": true}
+{"scenario": "bad move comes before game over", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong passes", "since": 4, "rule": 4, "passed": true}
+{"scenario": "captured stone is gone", "since": 5, "rule": 5, "passed": true}
+{"scenario": "both stones of a double capture are gone", "since": 5, "rule": 5, "passed": true}
+{"scenario": "a stone put between two others stays", "since": 5, "rule": 5, "passed": true}
+{"scenario": "a move captures", "since": 5, "rule": 5, "passed": true}
+{"scenario": "two stones in a row are not captured", "since": 5, "rule": 5, "passed": true}
+{"scenario": "stones of two different players do not capture together", "since": 5, "rule": 5, "passed": true}
+{"scenario": "the edge does not capture", "since": 5, "rule": 5, "passed": true}
+{"scenario": "raising to 2 and 3", "since": 6, "rule": 6, "passed": true}
+{"scenario": "tower lines go by row, then by column", "since": 6, "rule": 6, "passed": true}
+{"scenario": "a fourth stone is too high", "since": 6, "rule": 6, "passed": true}
+{"scenario": "refusals of raise in order", "since": 6, "rule": 6, "passed": true}
+{"scenario": "a move carries the whole tower", "since": 6, "rule": 6, "passed": true}
+{"scenario": "raising resets the passes", "since": 6, "rule": 6, "passed": true}
+{"scenario": "raising captures nothing", "since": 6, "rule": 6, "passed": true}
+{"scenario": "a tower of 2 is captured whole for 4 points", "since": 6, "rule": 6, "passed": true}
+{"scenario": "walls are shown", "since": 7, "rule": 7, "passed": true}
+{"scenario": "wrong wall lines", "since": 7, "rule": 7, "passed": true}
+{"scenario": "wall after a line of play", "since": 7, "rule": 7, "passed": true}
+{"scenario": "placing and moving onto a wall", "since": 7, "rule": 7, "passed": true}
+{"scenario": "walls may follow notes", "since": 7, "rule": 7, "passed": true}
+{"scenario": "log without captures adds nothing", "since": 8, "rule": 8, "passed": true}
+{"scenario": "log of a tower of 2", "since": 8, "rule": 8, "passed": true}
+{"scenario": "log by column within a row", "since": 8, "rule": 8, "passed": true}
+{"scenario": "a wrong line prints no log", "since": 8, "rule": 8, "passed": true}
+{"scenario": "score lines show the hands", "since": 9, "rule": 9, "passed": true}
+{"scenario": "no stones left to place or raise", "since": 9, "rule": 9, "passed": true}
+{"scenario": "no stones is checked last", "since": 9, "rule": 9, "passed": true}
+{"scenario": "moving works with an empty hand", "since": 9, "rule": 9, "passed": true}
+{"scenario": "wrong numbers of stones", "since": 9, "rule": 9, "passed": true}
+{"scenario": "stones after a size, and the limits 1 and 50", "since": 9, "rule": 9, "passed": true}
+{"scenario": "captured stones do not return to a hand", "since": 9, "rule": 9, "passed": true}
+{"scenario": "a line that is broken up brings nothing", "since": 10, "rule": 10, "passed": true}
+{"scenario": "diagonals and mixed rows are no lines", "since": 10, "rule": 10, "passed": true}
+{"scenario": "a gem is shown and counts under a tower", "since": 11, "rule": 11, "passed": true}
+{"scenario": "a gem stays when the tower leaves", "since": 11, "rule": 11, "passed": true}
+{"scenario": "a gem stays when the tower is captured", "since": 11, "rule": 11, "passed": true}
+{"scenario": "wrong gem lines", "since": 11, "rule": 11, "passed": true}
+{"scenario": "gems and walls exclude each other", "since": 11, "rule": 11, "passed": true}
+{"scenario": "gem after a line of play", "since": 11, "rule": 11, "passed": true}
+{"scenario": "a gem counts once under a high tower, and after a move onto it", "since": 11, "rule": 11, "passed": true}
+{"scenario": "towers of 2 and 3 move as far as they are high", "since": 12, "rule": 12, "passed": true}
+{"scenario": "too far for a tower of 2", "since": 12, "rule": 12, "passed": true}
+{"scenario": "blocked by another player's tower, a wall or an own tower", "since": 12, "rule": 12, "passed": true}
+{"scenario": "blocked comes before occupied", "since": 12, "rule": 12, "passed": true}
+{"scenario": "gems do not stop a move", "since": 12, "rule": 12, "passed": true}
+{"scenario": "nothing is captured from crossed cells", "since": 12, "rule": 12, "passed": true}
+{"scenario": "a long move captures where it ends", "since": 12, "rule": 12, "passed": true}
+{"scenario": "two players who only pass win together", "since": 13, "rule": 13, "passed": true}
+{"scenario": "the highest score wins", "since": 13, "rule": 13, "passed": true}
+{"scenario": "only the best of three share the win", "since": 13, "rule": 13, "passed": true}
+{"scenario": "captured stones decide between equal scores", "since": 13, "rule": 13, "passed": true}
+{"scenario": "no winner while the game goes on", "since": 13, "rule": 13, "passed": true}
+{"scenario": "a jump leaves the tower below unharmed", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump with two hops", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump may end on its starting cell", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump captures from its last cell and is logged", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump captures nothing on the way", "since": 14, "rule": 14, "passed": true}
+{"scenario": "refusals of jump before the hops", "since": 14, "rule": 14, "passed": true}
+{"scenario": "refusals of a hop", "since": 14, "rule": 14, "passed": true}
+{"scenario": "hops are checked one after the other", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a high tower jumps over an own one and keeps its height", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump resets the passes", "since": 14, "rule": 14, "passed": true}
+{"scenario": "a jump needs no stone from the hand", "since": 14, "rule": 9, "passed": true}
+{"scenario": "jumping onto a gem, and not over an uncovered one", "since": 14, "rule": 11, "passed": true}
+{"scenario": "a wall no longer captures after placing", "since": 15, "rule": 15, "passed": true}
+{"scenario": "a wall no longer captures after a move", "since": 15, "rule": 15, "passed": true}
+{"scenario": "a wall does not capture after a jump", "since": 15, "rule": 15, "passed": true}
+{"scenario": "a tower captures while a wall does not in the same turn", "since": 15, "rule": 15, "passed": true}
+{"scenario": "walls still stop placing, moving and jumping", "since": 15, "rule": 15, "passed": true}
+{"scenario": "passes of those still playing end the game", "since": 16, "rule": 16, "passed": true}
+{"scenario": "the last player left wins at once", "since": 16, "rule": 16, "passed": true}
+{"scenario": "towers of a resigned player leave and gems show again", "since": 16, "rule": 16, "passed": true}
+{"scenario": "turns of a resigned player are skipped", "since": 16, "rule": 16, "passed": true}
+{"scenario": "resigning resets the passes", "since": 16, "rule": 16, "passed": true}
+{"scenario": "captures of a resigned player stay in the log only", "since": 16, "rule": 16, "passed": true}
+{"scenario": "out is shown without a hand", "since": 16, "rule": 16, "passed": true}
+{"scenario": "refusals of resign, and walls after it", "since": 16, "rule": 16, "passed": true}
+{"scenario": "two single stones do not capture a tower of 3", "since": 17, "rule": 17, "passed": true}
+{"scenario": "the arriving tower of 2 captures a tower of 3", "since": 17, "rule": 17, "passed": true}
+{"scenario": "the tower of 2 on the other side captures a tower of 3", "since": 17, "rule": 17, "passed": true}
+{"scenario": "other towers are captured while the tower of 3 stays", "since": 17, "rule": 17, "passed": true}
+{"scenario": "raising beside a tower of 3 later does not capture it", "since": 17, "rule": 17, "passed": true}
+{"scenario": "a single stone that jumps does not capture a tower of 3", "since": 17, "rule": 17, "passed": true}
+{"scenario": "teams header", "since": 18, "rule": 18, "passed": true}
+{"scenario": "a partner's tower helps to capture", "since": 18, "rule": 18, "passed": true}
+{"scenario": "a partner's tower is not captured", "since": 18, "rule": 18, "passed": true}
+{"scenario": "without teams A and C do not capture together", "since": 18, "rule": 18, "passed": true}
+{"scenario": "a partner's tower is not yours", "since": 18, "rule": 18, "passed": true}
+{"scenario": "a team of one goes on, a team that is out loses", "since": 18, "rule": 18, "passed": true}
+{"scenario": "both teams win when all is equal", "since": 18, "rule": 18, "passed": true}
+{"scenario": "captured stones decide between equal teams", "since": 18, "rule": 18, "passed": true}
+{"scenario": "captured stones of a resigned partner do not decide", "since": 18, "rule": 18, "passed": true}
+{"scenario": "a partner's tower of 2 helps against a tower of 3", "since": 18, "rule": 17, "passed": true}
+{"scenario": "three towers of partners in a row bring no line points", "since": 18, "rule": 10, "passed": true}
+{"scenario": "a captured single stone gives 1 point", "since": 19, "rule": 19, "passed": true}
+{"scenario": "a captured tower of 3 gives 9 points", "since": 19, "rule": 19, "passed": true}
+{"scenario": "four captured single stones give 4 points", "since": 19, "rule": 19, "passed": true}
+{"scenario": "new points for captures of both players", "since": 19, "rule": 19, "passed": true}
+{"scenario": "team sums use the new capture points", "since": 19, "rule": 19, "passed": true}
+{"scenario": "equal scores are decided by stones, not by capture points", "since": 19, "rule": 19, "passed": true}
+{"scenario": "undo of the only stone", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo brings captured towers back and clears the log", "since": 20, "rule": 20, "passed": true}
+{"scenario": "each undo goes one step further back", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo returns stones to the hand", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo reopens a finished game", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo restores the count of passes", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo of a resignation", "since": 20, "rule": 20, "passed": true}
+{"scenario": "undo of a move and of a jump", "since": 20, "rule": 20, "passed": true}
+{"scenario": "refusals of undo", "since": 20, "rule": 20, "passed": true}
+{"scenario": "walls and gems stay forbidden after an undone line of play", "since": 20, "rule": 20, "passed": true}
+{"scenario": "three in a row bring no points any more", "since": 21, "rule": 21, "passed": true}
+{"scenario": "row and column together bring no points any more", "since": 21, "rule": 21, "passed": true}
+{"scenario": "a former line with heights and a gem", "since": 21, "rule": 21, "passed": true}
+{"scenario": "a former line does not decide the winner", "since": 21, "rule": 21, "passed": true}
+{"scenario": "a former line does not count for a team", "since": 21, "rule": 21, "passed": true}
+{"scenario": "reach of a single stone", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach of higher towers", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach stops at walls and towers but not at gems", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach of jumps with several hops, without the own cell", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach of a tower that cannot go anywhere", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach ignores the turn and the end of the game", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach of a wrong cell or an empty one", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach reports a wrong record first", "since": 22, "rule": 22, "passed": true}
+{"scenario": "reach after undo and resignation", "since": 22, "rule": 22, "passed": true}
+{"scenario": "two single stones join", "since": 23, "rule": 23, "passed": true}
+{"scenario": "a tower of 2 joins a stone two cells away", "since": 23, "rule": 23, "passed": true}
+{"scenario": "joining to more than 3 is too high", "since": 23, "rule": 23, "passed": true}
+{"scenario": "too far and blocked come before joining", "since": 23, "rule": 23, "passed": true}
+{"scenario": "no joining with others, partners and walls", "since": 23, "rule": 23, "passed": true}
+{"scenario": "a jump cannot join", "since": 23, "rule": 23, "passed": true}
+{"scenario": "a joined tower captures with its new height", "since": 23, "rule": 23, "passed": true}
+{"scenario": "joining leaves the hands and undo separates", "since": 23, "rule": 23, "passed": true}
+{"scenario": "reach names cells for joining", "since": 23, "rule": 23, "passed": true}
+{"scenario": "one player's land at the end", "since": 24, "rule": 24, "passed": true}
+{"scenario": "no land points while the game goes on or is reopened", "since": 24, "rule": 24, "passed": true}
+{"scenario": "an enclosed corner counts, shared land does not", "since": 24, "rule": 24, "passed": true}
+{"scenario": "walls bound land but touch nothing", "since": 24, "rule": 24, "passed": true}
+{"scenario": "an uncovered gem is one cell of land", "since": 24, "rule": 24, "passed": true}
+{"scenario": "land of both partners counts for the sum only", "since": 24, "rule": 24, "passed": true}
+{"scenario": "land of one team member counts for the member and the sum", "since": 24, "rule": 24, "passed": true}
+{"scenario": "land after a resignation", "since": 24, "rule": 24, "passed": true}
+{"scenario": "land decides the winner", "since": 24, "rule": 24, "passed": true}
