@@ -20,7 +20,11 @@ from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
-from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
+from basstler.personal_notes.branch import (
+    NotesBranchWriter,
+    NotesEditSequence,
+    NotesFileChanges,
+)
 from basstler.locations import FileSuffix
 from basstler.plan.dependencies import (
     DependencyReference,
@@ -606,17 +610,20 @@ class PlanHandover:
                 project_root=project_root,
             )
         store = RepositoryRulesStore.from_project_root(project_root=project_root)
-        changes = {
-            PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
-            / self.progress_note_path(branch=branch): note
-            for branch, note in self.progress_notes.items()
-        }
-        if self.repository_rules.rules:
-            changes[store.document_path] = (
-                store.read().add_rules(rules=self.repository_rules).render()
-            )
+        progress = NotesFileChanges(
+            changes={
+                PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
+                / self.progress_note_path(branch=branch): note
+                for branch, note in self.progress_notes.items()
+            }
+        )
+        rules = store.edit(
+            change=lambda rules: rules.add_rules(rules=self.repository_rules)
+        )
         NotesBranchWriter(branch=store.branch).write(
-            edit=NotesFileChanges(changes=changes),
+            edit=NotesEditSequence(
+                edits=(progress, rules) if self.repository_rules.rules else (progress,)
+            ),
             message="Import the progress notes and rules of handed-over plans "
             f"{', '.join(plan.identifier for plan in self.plans)}",
         )

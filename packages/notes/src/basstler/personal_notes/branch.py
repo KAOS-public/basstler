@@ -355,6 +355,22 @@ class NotesFileChanges(NotesEdit):
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesEditSequence(NotesEdit):
+    """
+    Edits made one after the other, which are saved together or not at all.
+    """
+
+    edits: tuple[NotesEdit, ...]
+    """
+    The edits, in the order they are made.
+    """
+
+    def apply(self, *, root: Path) -> None:
+        for edit in self.edits:
+            edit.apply(root=root)
+
+
+@dataclass(frozen=True, kw_only=True)
 class NotesBranchWriter:
     """
     Commits edits onto the personal-notes branch and pushes them.

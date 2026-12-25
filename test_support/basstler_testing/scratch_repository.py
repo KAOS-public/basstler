@@ -928,6 +928,17 @@ class ScratchRepository(ScratchClone):
         )
         DirectoryTree(root=checkout).remove()
 
+    def origin_notes_file(self, *, path: PurePosixPath) -> str:
+        """
+        :param path: The path of a file the notes branch of ``origin`` holds.
+        :return: Its text there.
+        """
+        return self.run_git(
+            "show",
+            f"{ScratchBranch.PERSONAL_NOTES}:{path.as_posix()}",
+            cwd=self.work_remote_path,
+        ).stdout
+
     def point_origin_at(self, *, notes_repository: str) -> None:
         """
         Make ``origin``'s notes branch hold nothing but a pointer.
