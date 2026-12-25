@@ -84,6 +84,15 @@ class PullRequestSource(ABC):
         :return: Its live state, or ``None`` if the repository has no such pull request.
         """
 
+    def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: How many lines it adds and deletes, ``None`` when the source cannot
+            tell.
+        """
+        record = self.pull_request(reference=reference)
+        return None if record is None else record.changed_line_count
+
     @abstractmethod
     def issue_url(self, *, repository: Repository, number: int) -> str | None:
         """
@@ -402,9 +411,7 @@ class GitHubPullRequestSource(PullRequestSource):
 
     def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
         """
-        :param reference: An open pull request.
-        :return: How many lines reading it on its own says it adds and deletes - a
-            listing leaves that out - or ``None`` when it cannot be read.
+        Read from the pull request on its own, since a listing leaves it out.
         """
         own_read = self.read_on_its_own(reference=reference)
         return None if own_read is None else own_read.changed_line_count

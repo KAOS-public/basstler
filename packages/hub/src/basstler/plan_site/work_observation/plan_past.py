@@ -17,7 +17,11 @@ import yaml
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.github.repository import HasRepository
+from basstler.github.repository import (
+    HasRepository,
+    PullRequestReference,
+    Repository,
+)
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
@@ -58,6 +62,21 @@ class PlanVersion:
                 or item.get(ManifestKey.BRANCH.key)
             )
         }
+
+    @property
+    def area_name(self) -> str | None:
+        """
+        The area its items serve that name none, the first of several.
+        """
+        return next(iter(self.manifest.get(ManifestKey.FOCUS.key) or ()), None)
+
+    @property
+    def default_repository(self) -> Repository | None:
+        """
+        The repository its items' pull requests are in, ``None`` when it names none.
+        """
+        text = self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key)
+        return None if text is None else Repository.parse(text=text)
 
     @staticmethod
     def sentences_of(*, item: dict[str, Any]) -> tuple[str, ...]:
@@ -236,6 +255,68 @@ class NotesHistory(HasRepository):
 # %% each item
 
 
+@dataclass(frozen=True, kw_only=True)
+class DroppedItem:
+    """
+    An item its plan no longer holds.
+    """
+
+    last_version: PlanVersion
+    """
+    The last version of the plan holding it.
+    """
+
+    identifier: str
+    """
+    Its id, or else its branch.
+    """
+
+    @property
+    def _last_text(self) -> dict[str, Any]:
+        """
+        The item as the plan's file last held it.
+        """
+        return self.last_version.item_by_identifier[self.identifier]
+
+    @property
+    def size(self) -> str | None:
+        """
+        The size the plan estimated, ``None`` without an estimate.
+        """
+        return self._last_text.get(ManifestKey.SIZE.key)
+
+    def area_name_in(self, *, plan_today: PlanVersion) -> str | None:
+        """
+        :param plan_today: The plan as it is now.
+        :return: The area it served, the one the plan names today when it was dropped
+            before the plan named any.
+        """
+        return (
+            self._last_text.get(ManifestKey.FOCUS.key)
+            or self.last_version.area_name
+            or plan_today.area_name
+        )
+
+    def pull_request_in(
+        self, *, plan_today: PlanVersion
+    ) -> PullRequestReference | None:
+        """
+        :param plan_today: The plan as it is now, which knows a repository renamed since
+            by its new name.
+        :return: Its pull request, ``None`` when it had none or nothing says where.
+        """
+        number = self._last_text.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        own_repository_text = self._last_text.get(ManifestKey.REPOSITORY.key)
+        repository = (
+            Repository.parse(text=own_repository_text)
+            if own_repository_text
+            else plan_today.default_repository or self.last_version.default_repository
+        )
+        if number is None or repository is None:
+            return None
+        return PullRequestReference(repository=repository, number=number)
+
+
 @dataclass(kw_only=True)
 class ItemPast:
     """
@@ -255,6 +336,11 @@ class ItemPast:
     finished_on: date | None = None
     """
     The day its plan recorded it finished, ``None`` while it does not.
+    """
+
+    dropped: DroppedItem | None = None
+    """
+    What it was when its plan dropped it, ``None`` while the plan holds it.
     """
 
 
@@ -349,8 +435,10 @@ class PlansPast:
             past.finished_on = (past.finished_on or day) if is_done else None
             if identifier in items_before and says_something_new:
                 yield past
-        if change.records_landing:
-            for identifier in change.dropped_identifiers:
-                self.past_by_item[
-                    change.reference_of(identifier=identifier)
-                ].finished_on = day
+        for identifier in change.dropped_identifiers:
+            past = self.past_by_item[change.reference_of(identifier=identifier)]
+            past.dropped = DroppedItem(
+                last_version=change.before, identifier=identifier
+            )
+            if change.records_landing:
+                past.finished_on = day

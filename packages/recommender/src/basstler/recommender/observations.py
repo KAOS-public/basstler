@@ -175,6 +175,12 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The size bucket its plan estimates, ``None`` without an estimate.
     """
 
+    changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
+    """
+    How many lines the pull request that finished it added and deleted, ``None`` for
+    unfinished work and when nothing says.
+    """
+
     end: Annotated[ObservedEnd | None, UNSET_LEFT_OUT] = None
     """
     The strongest sign that it is over, ``None`` without any.
