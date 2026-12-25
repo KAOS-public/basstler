@@ -405,9 +405,9 @@ class GitHubRepository(
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
         checks = CheckStatus.over(results=runs + statuses)
-        if checks is None or checks.tested_nothing:
-            return CombinedCheckState.NOT_REPORTED
-        return checks.state
+        return (
+            CombinedCheckState.NOT_REPORTED if checks is None else checks.tested_state
+        )
 
     @staticmethod
     def _commit_report(*, commit: str, report: CommitReport) -> str:
