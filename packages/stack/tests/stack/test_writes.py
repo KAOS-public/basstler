@@ -24,6 +24,7 @@ from basstler.github.pull_request_form import PullRequestFormParameter
 from basstler.stack.promotion_link import PromotionLink
 
 from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
+from basstler_testing.fork_checkout import ForkCheckout
 from .dataset import (
     StackRepository,
     StackSampleText,
@@ -207,6 +208,29 @@ def test_a_push_that_would_make_a_child_an_ancestor_of_its_parent_is_refused():
 
     assert [refusal.reason for refusal in refusals] == [RefusalReason.FALSE_MERGE]
     assert StackBranch.ENGINE_UI in refusals[0].explanation
+
+
+def test_a_push_is_checked_by_its_branch_where_a_tag_has_its_name(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The tag is where the branch was before it took its child in.
+    """
+    parent, child = StackBranch.ENGINE, StackBranch.ENGINE_UI
+    fork_checkout.branch_from(name=parent, start_point=StackBranch.BASE)
+    fork_checkout.branch_from(name=child, start_point=parent)
+    fork_checkout.run_git("tag", parent, parent)
+    fork_checkout.run_git("checkout", "--quiet", parent)
+    fork_checkout.run_git("merge", "--quiet", "--no-edit", child)
+    monkeypatch.chdir(fork_checkout.project_root)
+
+    checks = CommitMoveChecks.from_checkout(
+        stack=a_deep_stack_beside_an_independent_branch()
+    )
+
+    assert [refusal.reason for refusal in checks.refusals(move=a_proposed_push())] == [
+        RefusalReason.FALSE_MERGE
+    ]
 
 
 def test_an_unrelated_branch_contained_in_the_source_is_not_a_false_merge():
