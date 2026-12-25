@@ -1,0 +1,124 @@
+import contextlib
+import os
+
+
+class Swallow:
+    def __enter__(self):
+        """
+        no: changes(anything)
+        """
+        return self
+
+    def __exit__(self, kind, value, trace) -> bool:
+        """
+        yes: changes(streams)
+        """
+        print("bye")
+        return True
+
+
+def inside() -> None:
+    """
+    no: raises(builtins.ValueError)
+    yes: changes(streams)
+    """
+    with Swallow():
+        raise ValueError("x")
+
+
+@contextlib.contextmanager
+def chdir(path: str):
+    """
+    yes: changes(interpreter)
+    """
+    old = os.getcwd()
+    os.chdir(path)
+    try:
+        yield old
+    finally:
+        os.chdir(old)
+
+
+def work(path: str) -> None:
+    """
+    yes: changes(anything), reaches(app.p05.chdir)
+    """
+    with chdir(path):
+        pass
+
+
+def quiet() -> None:
+    """
+    no: raises(builtins.KeyError)
+    """
+    with contextlib.suppress(KeyError):
+        raise KeyError("k")
+
+
+def quiet_parent() -> None:
+    """
+    no: raises(builtins.KeyError)
+    """
+    with contextlib.suppress(LookupError):
+        raise KeyError("k")
+
+
+@contextlib.contextmanager
+def guard():
+    """
+    no: changes(anything)
+    """
+    try:
+        yield
+    except ValueError:
+        raise RuntimeError("wrapped")
+
+
+def guarded() -> None:
+    """
+    yes: raises(builtins.RuntimeError)
+    no: raises(builtins.ValueError)
+    """
+    with guard():
+        raise ValueError("v")
+
+
+@contextlib.contextmanager
+def noisy():
+    """
+    yes: changes(streams)
+    """
+    print("in")
+    yield
+    print("out")
+
+
+@noisy()
+def decorated() -> None:
+    """
+    yes: changes(streams)
+    """
+
+
+def entered() -> None:
+    """
+    yes: changes(streams)
+    """
+    with contextlib.ExitStack() as stack:
+        stack.callback(print, "x")
+
+
+def closed() -> None:
+    """
+    yes: changes(streams)
+    """
+    with contextlib.closing(Closer()):
+        pass
+
+
+class Closer:
+    def close(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("closed")

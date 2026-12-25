@@ -1,0 +1,88 @@
+import os
+import functools
+from dataclasses import dataclass, field
+from typing import Any, MutableMapping
+
+ALIAS = os.environ
+
+
+class Shell:
+    table = os.environ
+
+    def clear(self) -> None:
+        """
+        yes: changes(environment)
+        """
+        self.table.pop("A", None)
+
+
+@dataclass
+class Job:
+    env: MutableMapping[str, str] = field(default_factory=lambda: os.environ)
+
+    def mark(self) -> None:
+        """
+        yes: changes(environment)
+        """
+        self.env["JOB"] = "1"
+
+
+def through_alias() -> None:
+    """
+    yes: changes(environment)
+    """
+    ALIAS["B"] = "1"
+
+
+def wipe(target: Any, name: str) -> None:
+    """
+    yes: changes(arguments)
+    """
+    target[name] = ""
+
+
+def through_partial() -> None:
+    """
+    yes: changes(environment)
+    """
+    later = functools.partial(wipe, os.environ)
+    later("C")
+
+
+def stream_of_environment():
+    """
+    no: changes(anything)
+    """
+    yield os.environ
+
+
+def consume() -> None:
+    """
+    yes: changes(environment)
+    """
+    for one in stream_of_environment():
+        one["D"] = "1"
+
+
+def use_job() -> None:
+    """
+    yes: changes(environment)
+    """
+    Job().mark()
+
+
+def through_setdefault_dict() -> None:
+    """
+    yes: changes(environment)
+    """
+    holder = {}
+    holder.setdefault("e", os.environ)
+    wipe(holder["e"], "E")
+
+
+def through_zip() -> None:
+    """
+    yes: changes(environment)
+    """
+    for name, env in zip(["F"], [os.environ]):
+        env[name] = "1"

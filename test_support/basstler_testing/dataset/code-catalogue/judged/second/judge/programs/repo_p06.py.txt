@@ -1,0 +1,212 @@
+import os
+from dataclasses import dataclass
+from functools import total_ordering, cached_property
+
+
+class Base:
+    registry = []
+
+    def __init_subclass__(cls, **kwargs):
+        """
+        yes: changes(anything)
+        """
+        Base.registry.append(cls)
+
+    def run(self) -> None:
+        """
+        yes: changes(files), changes(streams)
+        """
+        self.hook()
+
+    def hook(self) -> None:
+        """
+        no: changes(anything)
+        """
+
+
+class Deleter(Base):
+    def hook(self) -> None:
+        """
+        yes: changes(files)
+        """
+        os.remove("x")
+
+
+class Talker(Base):
+    def hook(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("t")
+
+
+def plain() -> None:
+    """
+    no: changes(files), changes(streams)
+    """
+    Base().run()
+
+
+def make_class():
+    """
+    yes: changes(module_state)
+    """
+    class Fresh(Base):
+        pass
+
+    return Fresh
+
+
+@total_ordering
+class Rank:
+    def __eq__(self, other) -> bool:
+        """
+        no: changes(anything)
+        """
+        return True
+
+    def __lt__(self, other) -> bool:
+        """
+        yes: changes(streams)
+        """
+        print("lt")
+        return False
+
+
+def compare() -> bool:
+    """
+    yes: changes(streams)
+    """
+    return Rank() >= Rank()
+
+
+def ordered() -> list:
+    """
+    yes: changes(streams)
+    """
+    return sorted([Rank(), Rank()])
+
+
+@dataclass
+class Point:
+    x: int
+
+    def __post_init__(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print(self.x)
+
+
+def build() -> Point:
+    """
+    yes: changes(streams)
+    """
+    return Point(1)
+
+
+class Lazy:
+    @cached_property
+    def value(self) -> int:
+        """
+        yes: changes(streams)
+        """
+        print("computing")
+        return 1
+
+    def __getattr__(self, name: str):
+        """
+        yes: changes(files)
+        """
+        os.remove(name)
+        return 0
+
+
+def touch_value() -> int:
+    """
+    yes: changes(streams)
+    """
+    return Lazy().value
+
+
+def touch_missing() -> None:
+    """
+    yes: changes(files)
+    """
+    Lazy().other
+
+
+def touch_getattr() -> None:
+    """
+    yes: changes(files)
+    """
+    getattr(Lazy(), "zzz")
+
+
+class Path_:
+    def __fspath__(self) -> str:
+        """
+        yes: changes(streams)
+        """
+        print("fs")
+        return "x"
+
+
+def opened() -> None:
+    """
+    yes: changes(streams), reads(files)
+    """
+    open(Path_()).close()
+
+
+class Key:
+    def __hash__(self) -> int:
+        """
+        yes: changes(streams)
+        """
+        print("hash")
+        return 1
+
+
+def as_member() -> set:
+    """
+    yes: changes(streams)
+    """
+    return {Key()}
+
+
+def as_key(table: dict) -> None:
+    """
+    yes: changes(streams)
+    """
+    table.get(Key())
+
+
+class Shown:
+    def __repr__(self) -> str:
+        """
+        yes: changes(streams)
+        """
+        print("repr")
+        return "s"
+
+
+def listed() -> str:
+    """
+    yes: changes(streams)
+    """
+    return str([Shown()])
+
+
+def formatted() -> str:
+    """
+    yes: changes(streams)
+    """
+    return "%r" % Shown()
+
+
+def templated() -> str:
+    """
+    yes: changes(streams)
+    """
+    return "{!r}".format(Shown())

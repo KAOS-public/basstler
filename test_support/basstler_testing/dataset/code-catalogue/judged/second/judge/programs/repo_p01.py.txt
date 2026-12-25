@@ -1,0 +1,82 @@
+import os
+from typing import Any
+
+
+def scrub(mapping: Any) -> None:
+    """
+    yes: changes(environment)
+    """
+    mapping.pop("TOKEN", None)
+
+
+def run_varargs() -> None:
+    """
+    yes: changes(environment), reads(environment)
+    """
+    forward(os.environ)
+
+
+def forward(*targets: Any) -> None:
+    """
+    yes: changes(environment)
+    """
+    for target in targets:
+        scrub(target)
+
+
+def run_kwargs() -> None:
+    """
+    yes: changes(environment)
+    """
+    spread(target=os.environ)
+
+
+def spread(**options: object) -> None:
+    """
+    yes: changes(environment)
+    """
+    scrub(options["target"])
+
+
+def default_environment(env: object = os.environ) -> None:
+    """
+    yes: changes(environment)
+    """
+    scrub(env)
+
+
+def pick(flag: bool) -> object:
+    """
+    no: changes(anything)
+    """
+    return os.environ if flag else {}
+
+
+def use_picked(flag: bool) -> None:
+    """
+    yes: changes(environment)
+    """
+    scrub(pick(flag))
+
+
+def copied() -> None:
+    """
+    yes: reads(environment)
+    no: changes(environment)
+    """
+    scrub(dict(os.environ))
+
+
+def walrus() -> None:
+    """
+    yes: changes(environment)
+    """
+    if (env := os.environ):
+        scrub(env)
+
+
+def or_else(env: object = None) -> None:
+    """
+    yes: changes(environment)
+    """
+    scrub(env or os.environ)

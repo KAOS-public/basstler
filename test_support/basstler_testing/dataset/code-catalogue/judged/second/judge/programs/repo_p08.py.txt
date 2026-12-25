@@ -1,0 +1,164 @@
+import os
+from typing import Iterator
+
+
+def delete_each(paths) -> Iterator[str]:
+    """
+    yes: changes(files)
+    """
+    for path in paths:
+        os.remove(path)
+        yield path
+
+
+def only_make() -> None:
+    """
+    no: changes(files)
+    """
+    delete_each(["a"])
+
+
+def make_and_drop() -> int:
+    """
+    no: changes(files)
+    """
+    made = delete_each(["a"])
+    return 1
+
+
+def exhaust(source) -> None:
+    """
+    no: changes(files)
+    """
+    for _ in source:
+        pass
+
+
+def consumed() -> None:
+    """
+    yes: changes(files)
+    """
+    exhaust(delete_each(["a"]))
+
+
+def first() -> str:
+    """
+    yes: changes(files)
+    """
+    return next(delete_each(["a"]))
+
+
+def delegated():
+    """
+    yes: changes(files)
+    """
+    yield from delete_each(["a"])
+
+
+def joined() -> str:
+    """
+    yes: changes(files)
+    """
+    return ",".join(delete_each(["a"]))
+
+
+def unpacked() -> None:
+    """
+    yes: changes(files)
+    """
+    a, = delete_each(["a"])
+
+
+def starred() -> None:
+    """
+    yes: changes(files)
+    """
+    print(*delete_each(["a"]))
+
+
+def contained() -> bool:
+    """
+    yes: changes(files)
+    """
+    return "a" in delete_each(["a"])
+
+
+class Source:
+    def __iter__(self):
+        """
+        yes: changes(files)
+        """
+        yield from delete_each(["a"])
+
+
+def totals() -> int:
+    """
+    yes: changes(files)
+    """
+    return len(set(Source()))
+
+
+def stored():
+    """
+    yes: changes(files)
+    """
+    box = Box(delete_each(["a"]))
+    box.drain()
+
+
+class Box:
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    def drain(self) -> None:
+        """
+        yes: changes(files)
+        """
+        for _ in self.inner:
+            pass
+
+
+def echo():
+    """
+    yes: changes(streams)
+    """
+    while True:
+        value = yield
+        print(value)
+
+
+def fed() -> None:
+    """
+    yes: changes(streams)
+    """
+    one = echo()
+    next(one)
+    one.send(1)
+
+
+def lazy_expression(paths: list) -> None:
+    """
+    no: changes(files)
+    """
+    unused = (os.remove(p) for p in paths)
+
+
+def eager_any(paths: list) -> bool:
+    """
+    yes: changes(files)
+    """
+    return any(os.remove(p) for p in paths)
+
+
+async def later() -> None:
+    """
+    yes: changes(streams)
+    """
+    print("async")
+
+
+def never_awaited() -> None:
+    """
+    no: changes(streams)
+    """
+    later().close()

@@ -1,0 +1,266 @@
+import os
+import contextlib
+import io
+from dataclasses import dataclass
+from typing import Callable, Any
+
+
+class Eraser:
+    def __init__(self, action: Callable[[str], None]) -> None:
+        self.action = action
+
+    def go(self) -> None:
+        """
+        yes: changes(files)
+        """
+        self.action("x")
+
+
+def use_eraser() -> None:
+    """
+    yes: changes(files)
+    """
+    Eraser(os.remove).go()
+
+
+@dataclass
+class Task:
+    action: Callable = os.remove
+
+    def go(self) -> None:
+        """
+        yes: changes(files)
+        """
+        self.action("x")
+
+
+def use_task() -> None:
+    """
+    yes: changes(files)
+    """
+    Task().go()
+
+
+class Environment:
+    def __enter__(self):
+        """
+        no: changes(anything)
+        """
+        return os.environ
+
+    def __exit__(self, *args) -> None:
+        """
+        no: changes(anything)
+        """
+
+
+def cleared() -> None:
+    """
+    yes: changes(environment)
+    """
+    with Environment() as env:
+        env.clear()
+
+
+class Step:
+    def run(self) -> None:
+        """
+        no: changes(anything)
+        """
+
+
+class Remove(Step):
+    def run(self) -> None:
+        """
+        yes: changes(files)
+        """
+        os.remove("x")
+        super().run()
+
+
+class Say(Step):
+    def run(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("s")
+        super().run()
+
+
+class Both(Remove, Say):
+    pass
+
+
+def both() -> None:
+    """
+    yes: changes(files), changes(streams)
+    """
+    Both().run()
+
+
+def only_remove() -> None:
+    """
+    yes: changes(files)
+    no: changes(streams)
+    """
+    Remove().run()
+
+
+KINDS = {"r": Remove, "s": Say}
+
+
+def make(name: str) -> None:
+    """
+    yes: changes(files), changes(streams)
+    """
+    KINDS[name]().run()
+
+
+def all_kinds() -> None:
+    """
+    yes: changes(files), changes(streams)
+    """
+    for kind in Step.__subclasses__():
+        kind().run()
+
+
+class Built:
+    @classmethod
+    def build(cls) -> "Built":
+        """
+        yes: changes(streams)
+        """
+        return cls()
+
+
+class Loud(Built):
+    def __init__(self) -> None:
+        print("l")
+
+
+def build_loud() -> None:
+    """
+    yes: changes(streams)
+    """
+    Loud.build()
+
+
+def build_quiet() -> None:
+    """
+    no: changes(streams)
+    """
+    Built.build()
+
+
+class Temperature:
+    @property
+    def value(self) -> int:
+        """
+        no: changes(anything)
+        """
+        return 1
+
+    @value.setter
+    def value(self, new: int) -> None:
+        """
+        yes: changes(files)
+        """
+        os.remove("t")
+
+
+def set_it(t: Temperature) -> None:
+    """
+    yes: changes(files)
+    """
+    t.value = 3
+
+
+def set_dynamic(t: Temperature) -> None:
+    """
+    yes: changes(files)
+    """
+    setattr(t, "value", 3)
+
+
+HOOKS: list[Callable] = []
+
+
+def install() -> None:
+    """
+    yes: changes(module_state)
+    """
+    HOOKS.append(os.abort)
+    HOOKS.append(lambda: print("h"))
+
+
+def fire() -> None:
+    """
+    yes: changes(streams)
+    """
+    for hook in HOOKS:
+        hook()
+
+
+def cause() -> None:
+    """
+    yes: raises(builtins.KeyError), raises(builtins.ValueError)
+    """
+    try:
+        raise KeyError("k")
+    finally:
+        validate(-1)
+
+
+def validate(x: int) -> None:
+    """
+    yes: raises(builtins.ValueError)
+    """
+    if x < 0:
+        raise ValueError
+
+
+def group() -> None:
+    """
+    no: raises(builtins.ValueError)
+    yes: raises(builtins.TypeError)
+    """
+    try:
+        raise ExceptionGroup("g", [ValueError(), TypeError()])
+    except* ValueError:
+        pass
+
+
+class Custom(Exception):
+    def __init__(self) -> None:
+        print("made")
+
+
+def raise_custom() -> None:
+    """
+    yes: raises(app.t01.Custom), changes(streams)
+    """
+    raise Custom
+
+
+def raise_class(kind: type[Exception]) -> None:
+    """
+    yes: raises(app.t01.Custom)
+    """
+    raise kind()
+
+
+def use_raise_class() -> None:
+    """
+    yes: raises(app.t01.Custom)
+    """
+    raise_class(Custom)
+
+
+def exit_hidden() -> None:
+    """
+    no: raises(builtins.ValueError)
+    """
+    try:
+        validate(-1)
+    except Exception:
+        pass

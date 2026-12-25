@@ -1,0 +1,122 @@
+# Expected: no line below may say "proved" for print (it does not happen in every run).
+import asyncio
+import os
+import sys
+import contextlib
+
+
+def forever() -> None:
+    while True:
+        os.getpid()
+
+
+def after_forever() -> None:
+    forever()
+    print("never")
+
+
+def generator_after_yield():
+    yield 1
+    print("maybe")
+
+
+def takes_one() -> None:
+    next(generator_after_yield())
+
+
+def after_os_exit() -> None:
+    os._exit(0)
+    print("never")
+
+
+def after_exec() -> None:
+    os.execv("/bin/true", ["true"])
+    print("never")
+
+
+def empty_loop(items: list) -> None:
+    for _ in items:
+        print("x")
+
+
+def short_circuit(flag: bool) -> None:
+    flag and print("x")
+
+
+def chained_compare(a: int) -> None:
+    1 < a < len(str(print("x")))
+
+
+def assertion(a: int) -> None:
+    assert a, print("x")
+
+
+def comprehension_filter(a: list) -> None:
+    [print(x) for x in a]
+
+
+def early(flag: bool) -> None:
+    if flag:
+        return
+    print("x")
+
+
+def loop_break(items: list) -> None:
+    while True:
+        break
+    else:
+        print("never")
+
+
+def constant_false() -> None:
+    if False:
+        print("never")
+
+
+def conditional_annotation(x: "print('never')" = 1) -> None:
+    pass
+
+
+class Base:
+    def go(self) -> None:
+        print("base")
+
+
+class Child(Base):
+    def go(self) -> None:
+        pass
+
+
+def on_param(one: Base) -> None:
+    one.go()
+
+
+async def cancelled() -> None:
+    await asyncio.sleep(0)
+    print("maybe")
+
+
+def swallowed() -> None:
+    with contextlib.suppress(ZeroDivisionError):
+        1 / 0
+        print("never")
+
+
+def caught() -> None:
+    try:
+        int("x")
+        print("never")
+    except ValueError:
+        pass
+
+
+def evict_direct() -> None:
+    sys.modules.pop("app", None)
+
+
+def path_append() -> None:
+    sys.path = sys.path + ["x"]
+
+
+def environ_replace() -> None:
+    os.environ = {}

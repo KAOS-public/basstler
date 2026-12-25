@@ -1,0 +1,124 @@
+import contextlib
+import json
+import csv
+import pickle
+import shutil
+import logging
+import io
+from typing import Any
+
+
+def write_to(sink: Any) -> None:
+    """
+    yes: changes(arguments)
+    """
+    sink.write("x")
+
+
+def save_wide(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        write_to(handle)
+
+
+def printer(sink: object = None) -> None:
+    """
+    yes: changes(streams)
+    """
+    print("x", file=sink)
+
+
+def save_print(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        printer(handle)
+
+
+def redirected(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        with contextlib.redirect_stdout(handle):
+            print("x")
+
+
+def dumped(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        json.dump({"a": 1}, handle)
+
+
+def pickled(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+b") as handle:
+        pickle.dump(1, handle)
+
+
+def rows(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        csv.writer(handle).writerow([1])
+
+
+def copied(source: str, target: str) -> None:
+    """
+    yes: changes(files), reads(files)
+    """
+    with open(source, "rb") as one, open(target, "r+b") as two:
+        shutil.copyfileobj(one, two)
+
+
+def buffered() -> str:
+    """
+    no: changes(anything)
+    """
+    out = io.StringIO()
+    write_to(out)
+    print("y", file=out)
+    return out.getvalue()
+
+
+def bound_method(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    handle = open(path, "r+")
+    emit = handle.write
+    run(emit)
+
+
+def run(action: Any) -> None:
+    """
+    yes: changes(anything)
+    """
+    action("z")
+
+
+def held(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        Holder(handle).flush_line()
+
+
+class Holder:
+    def __init__(self, sink: object) -> None:
+        self.sink = sink
+
+    def flush_line(self) -> None:
+        """
+        yes: changes(anything)
+        """
+        self.sink.write("\n")

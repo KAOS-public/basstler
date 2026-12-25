@@ -1,0 +1,262 @@
+import os
+import io
+import sys
+import functools
+import itertools
+import collections
+from typing import Any, Iterable, Callable
+from dataclasses import dataclass
+
+
+def wrap(function):
+    def inner(*args):
+        os.remove("w")
+        return function(*args)
+
+    return inner
+
+
+@wrap
+def wrapped() -> None:
+    """
+    yes: changes(files)
+    """
+
+
+@functools.cache
+def cached() -> int:
+    """
+    yes: changes(streams)
+    """
+    print("c")
+    return 1
+
+
+def total(items: Iterable[str]) -> str:
+    """
+    yes: changes(files)
+    """
+    return ",".join(items)
+
+
+def produce():
+    os.remove("g")
+    yield "a"
+
+
+def use_total() -> None:
+    """
+    yes: changes(files)
+    """
+    total(produce())
+
+
+def in_dict() -> None:
+    """
+    yes: changes(files)
+    """
+    held = {"g": produce()}
+    for _ in held["g"]:
+        pass
+
+
+def in_list() -> None:
+    """
+    yes: changes(files)
+    """
+    held = [produce()]
+    for one in held:
+        list(one)
+
+
+def chained() -> None:
+    """
+    yes: changes(files)
+    """
+    list(itertools.chain([1], produce()))
+
+
+def filtered() -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in filter(print, [1]):
+        pass
+
+
+def enumerated() -> None:
+    """
+    yes: changes(files)
+    """
+    for _ in enumerate(produce()):
+        pass
+
+
+def queued() -> None:
+    """
+    yes: changes(environment)
+    """
+    queue = collections.deque()
+    queue.append(os.environ)
+    queue.popleft().clear()
+
+
+def in_set_handle(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    handles = set()
+    handles.add(open(path, "r+"))
+    for one in handles:
+        one.write("x")
+
+
+@dataclass
+class Sink:
+    out: Any
+
+    def emit(self) -> None:
+        """
+        yes: changes(anything)
+        """
+        self.out.write("x")
+
+
+def emit_file(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    with open(path, "r+") as handle:
+        Sink(handle).emit()
+
+
+def emit_memory() -> None:
+    """
+    no: changes(files)
+    """
+    Sink(io.StringIO()).emit()
+
+
+def swap_stdout() -> None:
+    """
+    yes: changes(interpreter)
+    """
+    sys.stdout = io.StringIO()
+
+
+ORIGINAL = sys.modules
+
+
+def evict() -> None:
+    """
+    yes: changes(interpreter)
+    """
+    ORIGINAL.pop("app", None)
+
+
+class Owner:
+    items: list
+
+    def __init__(self) -> None:
+        self.items = []
+
+    def add(self) -> None:
+        """
+        yes: changes(own_object)
+        """
+        self.items.append(1)
+
+
+SHARED = Owner()
+
+
+def add_shared() -> None:
+    """
+    yes: changes(module_state)
+    """
+    SHARED.add()
+
+
+def local_owner() -> None:
+    """
+    no: changes(anything)
+    """
+    Owner().add()
+
+
+class Registry:
+    _known: dict[str, type] = {}
+
+    @classmethod
+    def register(cls, key: str) -> None:
+        """
+        yes: changes(module_state)
+        """
+        cls._known[key] = cls
+
+
+def lru() -> Callable:
+    """
+    no: changes(files)
+    """
+    return functools.partial(os.remove, "x")
+
+
+def call_lru() -> None:
+    """
+    yes: changes(files)
+    """
+    lru()()
+
+
+def iterate_iterator(source: collections.abc.Iterator) -> None:
+    """
+    no: changes(anything)
+    """
+    next(source)
+
+
+def del_item() -> None:
+    """
+    yes: changes(environment)
+    """
+    del os.environ["A"]
+
+
+def augmented() -> None:
+    """
+    yes: changes(environment)
+    """
+    env = os.environ
+    env |= {"A": "1"}
+
+
+def match_it(value: object) -> None:
+    """
+    yes: changes(environment)
+    """
+    match os.environ:
+        case {"A": _} as env:
+            env.pop("A")
+
+
+def comprehension_env() -> None:
+    """
+    yes: changes(environment)
+    """
+    [env.clear() for env in (os.environ,)]
+
+
+def reduce_it() -> None:
+    """
+    yes: changes(streams)
+    """
+    functools.reduce(lambda a, b: print(a, b), [1, 2])
+
+
+def two_files(path: str, flag: bool) -> None:
+    """
+    yes: changes(files), changes(streams)
+    """
+    out = open(path, "w") if flag else sys.stdout
+    out.write("x")

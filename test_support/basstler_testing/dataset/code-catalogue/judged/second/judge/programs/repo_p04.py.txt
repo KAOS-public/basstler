@@ -1,0 +1,139 @@
+import os
+import re
+import json
+import heapq
+import atexit
+import itertools
+import threading
+from collections import defaultdict
+
+
+def remove_all(paths: list[str]) -> None:
+    """
+    yes: changes(files)
+    """
+    list(map(os.remove, paths))
+
+
+def lazy(paths: list[str]):
+    """
+    no: changes(files)
+    """
+    return map(os.remove, paths)
+
+
+def loud(match) -> str:
+    """
+    yes: changes(streams)
+    """
+    print(match)
+    return ""
+
+
+def substituted(text: str) -> str:
+    """
+    yes: changes(streams)
+    """
+    return re.sub("a", loud, text)
+
+
+def missing() -> int:
+    """
+    yes: changes(streams)
+    """
+    print("m")
+    return 0
+
+
+def counted() -> int:
+    """
+    yes: changes(streams)
+    """
+    table = defaultdict(missing)
+    return table["a"]
+
+
+def decode(text: str):
+    """
+    yes: changes(streams)
+    """
+    return json.loads(text, object_hook=loud)
+
+
+def smallest(items: list[str]):
+    """
+    yes: changes(streams)
+    """
+    return heapq.nsmallest(1, items, key=loud)
+
+
+def grouped(items: list[str]):
+    """
+    yes: changes(streams)
+    """
+    return [k for k, _ in itertools.groupby(items, loud)]
+
+
+def at_exit() -> None:
+    """
+    yes: changes(anything)
+    """
+    atexit.register(missing)
+
+
+def threaded() -> None:
+    """
+    yes: changes(streams)
+    """
+    worker = threading.Thread(target=missing)
+    worker.start()
+    worker.join()
+
+
+def until_zero() -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in iter(missing, 0):
+        pass
+
+
+TABLE = {"m": missing}
+
+
+def dispatched(name: str) -> None:
+    """
+    yes: changes(streams)
+    """
+    TABLE[name]()
+
+
+def by_name(name: str) -> None:
+    """
+    yes: changes(streams)
+    """
+    globals()[name]()
+
+
+def registry(function):
+    """
+    yes: changes(module_state)
+    """
+    TABLE[function.__name__] = function
+    return function
+
+
+@registry
+def registered() -> None:
+    """
+    yes: changes(streams)
+    """
+    print("r")
+
+
+def all_registered() -> None:
+    """
+    yes: changes(streams)
+    """
+    for one in TABLE.values():
+        one()

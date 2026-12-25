@@ -1,0 +1,3 @@
+ITEMS: list = []
+SETTINGS: dict = {"a": {"b": []}}
+LIMIT = 1

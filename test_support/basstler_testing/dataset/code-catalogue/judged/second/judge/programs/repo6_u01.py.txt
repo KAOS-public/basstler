@@ -1,0 +1,191 @@
+import os
+import signal
+import weakref
+import functools
+import concurrent.futures
+
+
+class Money:
+    def __init__(self, amount: int) -> None:
+        self.amount = amount
+
+    def __add__(self, other):
+        """
+        yes: changes(streams)
+        """
+        print("add")
+        return self
+
+    __radd__ = __add__
+
+    def __eq__(self, other) -> bool:
+        """
+        yes: changes(streams)
+        """
+        print("eq")
+        return True
+
+    def __bool__(self) -> bool:
+        """
+        yes: changes(streams)
+        """
+        print("bool")
+        return True
+
+
+def summed() -> None:
+    """
+    yes: changes(streams)
+    """
+    sum([Money(1), Money(2)])
+
+
+def member() -> None:
+    """
+    yes: changes(streams)
+    """
+    Money(1) in [Money(2)]
+
+
+def truthy(m: Money | None) -> None:
+    """
+    yes: changes(streams)
+    """
+    if m:
+        pass
+
+
+def counted() -> None:
+    """
+    yes: changes(streams)
+    """
+    [Money(1)].count(Money(1))
+
+
+class Field:
+    def __set_name__(self, owner, name) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("set_name")
+
+    def __get__(self, obj, owner):
+        """
+        yes: changes(files)
+        """
+        os.remove("d")
+
+
+class Model:
+    value = Field()
+
+
+def read_descriptor() -> None:
+    """
+    yes: changes(files)
+    """
+    Model().value
+
+
+def handle(signum, frame) -> None:
+    """
+    yes: changes(streams)
+    """
+    print("sig")
+
+
+def raise_it() -> None:
+    """
+    yes: changes(anything)
+    """
+    signal.signal(signal.SIGUSR1, handle)
+    signal.raise_signal(signal.SIGUSR1)
+
+
+def finalised() -> None:
+    """
+    yes: changes(files)
+    """
+    weakref.finalize(Model(), os.remove, "f")
+
+
+def pooled() -> None:
+    """
+    yes: changes(files)
+    """
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        list(pool.map(os.remove, ["p"]))
+
+
+@functools.singledispatch
+def show(value) -> None:
+    """
+    no: changes(files)
+    """
+
+
+@show.register
+def show_int(value: int) -> None:
+    """
+    yes: changes(files)
+    """
+    os.remove("i")
+
+
+def use_show() -> None:
+    """
+    yes: changes(files)
+    """
+    show(1)
+
+
+def key_sorted() -> None:
+    """
+    yes: changes(files)
+    """
+    sorted(["k"], key=os.remove)
+
+
+def max_of() -> None:
+    """
+    yes: changes(streams)
+    """
+    max([1, 2], key=print)
+
+
+def dict_values() -> None:
+    """
+    yes: changes(environment)
+    """
+    holder = {"a": os.environ}
+    for value in holder.values():
+        value.clear()
+
+
+def returned_pair():
+    """
+    no: changes(anything)
+    """
+    return os.environ, 1
+
+
+def unpack_pair() -> None:
+    """
+    yes: changes(environment)
+    """
+    env, _ = returned_pair()
+    env.clear()
+
+
+def globals_write() -> None:
+    """
+    yes: changes(module_state)
+    """
+    globals()["Z"] = 1
+
+
+def exec_it(code: str) -> None:
+    """
+    yes: changes(anything)
+    """
+    exec(code)

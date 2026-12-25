@@ -1,0 +1,79 @@
+from collections.abc import Mapping
+from typing import Any
+import os, sys, io, contextlib
+from enum import StrEnum
+
+
+class Missing(Exception):
+    pass
+
+
+class Color(StrEnum):
+    RED = "red"
+
+
+class Table(Mapping[Color, int]):
+    def __getitem__(self, key: Color) -> int:
+        raise Missing
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self) -> int:
+        return 0
+
+
+def read(responses: Mapping[str, Any]) -> Any:
+    return responses["a"]
+
+
+class Client:
+    responses: Mapping[str, Any]
+
+    def __init__(self) -> None:
+        self.responses = {}
+
+    def get(self, path: str) -> Any:
+        return self.responses[path]
+
+
+def numbers():
+    print("n")
+    yield 1
+
+
+class Box:
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    def drain(self) -> None:
+        for _ in self.inner:
+            pass
+
+
+def use_box() -> None:
+    Box(numbers()).drain()
+
+
+@contextlib.contextmanager
+def noisy():
+    print("in")
+    yield
+
+
+@noisy()
+def quiet_looking() -> None:
+    pass
+
+
+def lazy() -> None:
+    unused = (os.remove(p) for p in ["a"])
+
+
+def rebinding() -> None:
+    sys.path = []
+
+
+def never() -> None:
+    os._exit(0)
+    print("x")

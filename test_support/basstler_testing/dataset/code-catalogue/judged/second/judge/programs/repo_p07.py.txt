@@ -1,0 +1,153 @@
+import sys
+import copy
+from app import p07_state
+from app.p07_state import ITEMS, SETTINGS
+
+COUNT = 0
+CACHE: dict = {}
+NAMES: list = []
+
+
+def bump() -> None:
+    """
+    yes: changes(module_state)
+    """
+    global COUNT
+    COUNT += 1
+
+
+def alias() -> None:
+    """
+    yes: changes(module_state)
+    """
+    items = ITEMS
+    items += [1]
+
+
+def get_items() -> list:
+    """
+    no: changes(anything)
+    """
+    return ITEMS
+
+
+def through_return() -> None:
+    """
+    yes: changes(module_state)
+    """
+    get_items().append(2)
+
+
+def module_attribute() -> None:
+    """
+    yes: changes(module_state)
+    """
+    p07_state.LIMIT = 3
+
+
+def nested() -> None:
+    """
+    yes: changes(module_state)
+    """
+    SETTINGS["a"]["b"].append(1)
+
+
+def unpacked() -> None:
+    """
+    yes: changes(module_state)
+    """
+    first, second = NAMES, CACHE
+    first.append(1)
+
+
+def loop_over() -> None:
+    """
+    yes: changes(module_state)
+    """
+    for one in [NAMES]:
+        one.clear()
+
+
+def cached(key: str) -> str:
+    """
+    yes: changes(module_state)
+    """
+    return CACHE.setdefault(key, key)
+
+
+def shallow() -> None:
+    """
+    no: changes(module_state)
+    """
+    mine = list(NAMES)
+    mine.append(1)
+
+
+def deep() -> None:
+    """
+    no: changes(module_state)
+    """
+    mine = copy.deepcopy(SETTINGS)
+    mine["a"]["b"].append(1)
+
+
+def one_level() -> None:
+    """
+    yes: changes(module_state)
+    """
+    mine = dict(SETTINGS)
+    mine["a"]["b"].append(1)
+
+
+def default_acc(item: int, acc: list = []) -> list:
+    """
+    yes: changes(anything)
+    """
+    acc.append(item)
+    return acc
+
+
+def via_modules() -> None:
+    """
+    yes: changes(module_state)
+    """
+    sys.modules[__name__].NAMES.append(1)
+
+
+def via_vars() -> None:
+    """
+    yes: changes(module_state)
+    """
+    vars(p07_state)["LIMIT"] = 4
+
+
+class Counter:
+    total = 0
+    seen: list = []
+
+    def add(self) -> None:
+        """
+        yes: changes(module_state)
+        no: changes(own_object)
+        """
+        type(self).total += 1
+
+    def note(self) -> None:
+        """
+        yes: changes(anything)
+        """
+        self.seen.append(1)
+
+
+def attribute_on_function() -> None:
+    """
+    yes: changes(module_state)
+    """
+    bump.calls = 1
+
+
+def setattr_module() -> None:
+    """
+    yes: changes(module_state)
+    """
+    setattr(p07_state, "LIMIT", 9)

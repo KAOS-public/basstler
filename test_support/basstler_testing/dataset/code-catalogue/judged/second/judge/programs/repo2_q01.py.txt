@@ -1,0 +1,185 @@
+import contextlib
+import functools
+import os
+from typing import Any, Iterator, Iterable
+
+
+@contextlib.contextmanager
+def noisy():
+    """
+    yes: changes(streams)
+    """
+    print("in")
+    yield
+
+
+@noisy()
+def cm_decorated() -> None:
+    """
+    yes: changes(streams)
+    """
+
+
+def call_cm_decorated() -> None:
+    """
+    yes: changes(streams)
+    """
+    cm_decorated()
+
+
+class Traced(contextlib.ContextDecorator):
+    def __enter__(self):
+        """
+        no: changes(anything)
+        """
+        return self
+
+    def __exit__(self, *args):
+        """
+        yes: changes(files)
+        """
+        os.remove("trace")
+
+
+@Traced()
+def class_decorated() -> None:
+    """
+    yes: changes(files)
+    """
+
+
+def numbers() -> Iterator[int]:
+    """
+    yes: changes(streams)
+    """
+    print("n")
+    yield 1
+
+
+class Plain:
+    def __init__(self) -> None:
+        self.items = numbers()
+
+    def drain(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        for _ in self.items:
+            pass
+
+
+def use_plain() -> None:
+    """
+    yes: changes(streams)
+    """
+    Plain().drain()
+
+
+class Annotated:
+    def __init__(self, items: Iterable[int]) -> None:
+        self.items: Iterable[int] = items
+
+    def drain(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        list(self.items)
+
+
+def use_annotated() -> None:
+    """
+    yes: changes(streams)
+    """
+    Annotated(numbers()).drain()
+
+
+def take(holder) -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in holder.items:
+        pass
+
+
+def use_take() -> None:
+    """
+    yes: changes(streams)
+    """
+    take(Plain())
+
+
+MADE = numbers()
+
+
+def module_generator() -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in MADE:
+        pass
+
+
+def default_generator(items: Iterable = numbers()) -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in items:
+        pass
+
+
+def returned():
+    """
+    no: changes(streams)
+    """
+    return numbers()
+
+
+def use_returned() -> None:
+    """
+    yes: changes(streams)
+    """
+    for _ in returned():
+        pass
+
+
+def closure() -> None:
+    """
+    yes: changes(streams)
+    """
+    made = numbers()
+
+    def inner() -> None:
+        """
+        yes: changes(streams)
+        """
+        for _ in made:
+            pass
+
+    inner()
+
+
+def partial_generator() -> None:
+    """
+    yes: changes(streams)
+    """
+    functools.partial(list, numbers())()
+
+
+def stored_map() -> None:
+    """
+    yes: changes(files)
+    """
+    holder = Mapped(["a"])
+    holder.run()
+
+
+class Mapped:
+    def __init__(self, paths: list) -> None:
+        self.work = map(os.remove, paths)
+
+    def run(self) -> None:
+        """
+        yes: changes(files)
+        """
+        for _ in self.work:
+            pass

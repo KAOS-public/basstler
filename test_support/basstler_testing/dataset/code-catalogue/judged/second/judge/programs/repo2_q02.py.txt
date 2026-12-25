@@ -1,0 +1,311 @@
+import os
+import sys
+import copy
+import logging
+import tempfile
+import subprocess
+import random
+import time
+from pathlib import Path
+from abc import ABC, abstractmethod
+from typing import Any, Callable, Mapping, Sequence, Iterable, Optional, TextIO
+from enum import Enum
+
+
+class Exporter(ABC):
+    def export(self, data: str) -> None:
+        """
+        yes: changes(files), changes(streams)
+        """
+        self.prepare()
+        self.write(data)
+
+    def prepare(self) -> None:
+        """
+        no: changes(anything)
+        """
+
+    @abstractmethod
+    def write(self, data: str) -> None: ...
+
+
+class FileExporter(Exporter):
+    def __init__(self, target: Path) -> None:
+        self.target = target
+
+    def write(self, data: str) -> None:
+        """
+        yes: changes(files)
+        """
+        self.target.write_text(data)
+
+
+class ScreenExporter(Exporter):
+    def write(self, data: str) -> None:
+        """
+        yes: changes(streams)
+        no: changes(files)
+        """
+        sys.stdout.write(data)
+
+
+def apply(action: Callable[[str], None], value: str) -> None:
+    """
+    yes: changes(anything)
+    """
+    action(value)
+
+
+def apply_remove() -> None:
+    """
+    yes: changes(files)
+    """
+    apply(os.unlink, "x")
+
+
+def apply_method() -> None:
+    """
+    yes: changes(files)
+    """
+    apply(Path("y").write_text, "z")
+
+
+def apply_lambda(out: list) -> None:
+    """
+    yes: changes('argument out')
+    """
+    apply(lambda v: out.append(v), "z")
+
+
+def apply_nonlocal() -> int:
+    """
+    no: changes(anything)
+    """
+    count = 0
+
+    def add(v: str) -> None:
+        nonlocal count
+        count += 1
+
+    apply(add, "a")
+    return count
+
+
+def on_stream(stream: TextIO) -> None:
+    """
+    yes: changes(arguments)
+    """
+    stream.write("x")
+
+
+def on_std() -> None:
+    """
+    yes: changes(streams)
+    """
+    on_stream(sys.stderr)
+
+
+def fill(target: dict[str, str]) -> None:
+    """
+    yes: changes(arguments)
+    """
+    target["k"] = "v"
+
+
+def fill_environment() -> None:
+    """
+    yes: changes(environment)
+    """
+    fill(os.environ)
+
+
+class Settings:
+    def __init__(self, source: Mapping[str, str] | None = None) -> None:
+        self.source = os.environ if source is None else source
+
+    def lookup(self) -> str:
+        """
+        yes: reads(environment)
+        no: changes(environment)
+        """
+        return self.source.get("A", "")
+
+
+def read_settings() -> str:
+    """
+    yes: reads(environment)
+    no: changes(anything)
+    """
+    return Settings().lookup()
+
+
+def read_given() -> str:
+    """
+    no: reads(environment)
+    """
+    return Settings({}).lookup()
+
+
+def log_it() -> None:
+    """
+    yes: changes(anything)
+    """
+    logging.getLogger(__name__).warning("w")
+
+
+def temporary() -> None:
+    """
+    yes: changes(files)
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        Path(directory, "a").touch()
+
+
+def shell() -> str:
+    """
+    yes: changes(processes)
+    """
+    return subprocess.check_output(["true"]).decode()
+
+
+def pick_one() -> float:
+    """
+    yes: result_from(randomness), result_from(clock)
+    """
+    return random.random() + time.time()
+
+
+class Color(Enum):
+    RED = 1
+
+    def paint(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print(self.value)
+
+
+def paint_all() -> None:
+    """
+    yes: changes(streams)
+    """
+    for color in Color:
+        color.paint()
+
+
+def visit(node, handlers: "Visitor") -> None:
+    """
+    yes: changes(streams)
+    """
+    getattr(handlers, "visit_" + node)()
+
+
+class Visitor:
+    def visit_a(self) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("a")
+
+
+def swap() -> None:
+    """
+    yes: changes(anything)
+    """
+    Visitor.visit_a = lambda self: None
+
+
+def chdir_and_path() -> None:
+    """
+    yes: changes(interpreter), changes(environment)
+    """
+    sys.path.append("x")
+    os.environ.update(A="1")
+
+
+def chain(value: int) -> None:
+    """
+    yes: raises(builtins.ValueError), raises(builtins.ZeroDivisionError)
+    no: raises(builtins.KeyError)
+    """
+    try:
+        {}["a"]
+    except KeyError:
+        1 / value
+        raise ValueError
+
+
+def reraise() -> None:
+    """
+    yes: raises(builtins.KeyError)
+    no: raises(builtins.OSError)
+    """
+    try:
+        raise KeyError("a")
+    except KeyError as error:
+        saved = error
+    raise saved
+
+
+def exit_now() -> None:
+    """
+    yes: raises(builtins.SystemExit)
+    """
+    sys.exit(1)
+
+
+class Refused(Exception):
+    pass
+
+
+def raise_stored(failure: Optional[Refused] = None) -> None:
+    """
+    yes: raises(app.q02.Refused)
+    no: raises(builtins.NoneType)
+    """
+    if failure is not None:
+        raise failure
+
+
+def mapping_get(passed: Mapping[str, str]) -> Optional[str]:
+    """
+    no: changes(anything)
+    """
+    return passed.get("a")
+
+
+class Strict(Mapping):
+    def __getitem__(self, key):
+        """
+        yes: raises(app.q02.Refused)
+        """
+        raise Refused
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self):
+        return 0
+
+
+def unrelated(values: dict[str, str]) -> Optional[str]:
+    """
+    no: raises(app.q02.Refused)
+    """
+    return values.get("a")
+
+
+def in_list_environment() -> None:
+    """
+    yes: changes(environment)
+    """
+    targets = [os.environ]
+    targets[0]["L"] = "1"
+
+
+def in_tuple_handle(path: str) -> None:
+    """
+    yes: changes(files)
+    """
+    pair = (open(path, "r+"), 1)
+    pair[0].write("x")
