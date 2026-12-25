@@ -80,6 +80,12 @@ class ShellConfigurationFunction(StrEnum):
     carry the branch.
     """
 
+    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
+    """
+    Prints the id of the plan that tracks the branch it is given, read from the fetched
+    personal-notes branch, and nothing when no plan tracks it.
+    """
+
     RECORDED_GIT_IDENTITY = "recorded_git_identity"
     """
     Prints the commit identity the personal-notes branch records, as its name and email

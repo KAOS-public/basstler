@@ -909,6 +909,61 @@ def test_names_the_missing_item_when_other_plans_are_tracked(
     )
 
 
+@pytest.mark.parametrize(
+    ("tracked_branch", "untracked_branch"),
+    [("7.3", "7.30"), ("012", "12"), ("1e3", "1000")],
+)
+def test_a_branch_equal_only_as_a_number_is_not_the_tracked_one(
+    session_start_repository: ScratchRepository,
+    tracked_branch: str,
+    untracked_branch: str,
+):
+    """
+    A plan is found for the branch the index names, not for another whose name is the
+    same number.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index(
+                {tracked_branch: PLAN_IDENTIFIER}
+            )
+        },
+    )
+
+    found = session_start_repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {untracked_branch}"
+        " && echo separator"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {tracked_branch}"
+    )
+
+    assert found.splitlines() == ["separator", PLAN_IDENTIFIER]
+
+
+def test_a_session_does_not_load_the_plan_of_a_branch_equal_only_as_a_number(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A session on ``7.30`` does not take the plan that tracks ``7.3``.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index({"7.3": PLAN_IDENTIFIER}),
+            MANIFEST_PATH: PLAN_MANIFEST,
+        },
+    )
+    session_start_repository.run_git("checkout", "--quiet", "-b", "7.30")
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.PLAN) == summary_message(
+        SummaryMessage.NO_PLAN_ITEM_TRACKS_BRANCH, "7.30", "1"
+    )
+
+
 def test_reports_the_plan_that_tracks_this_branch(
     session_start_repository: ScratchRepository,
 ):

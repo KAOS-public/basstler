@@ -455,19 +455,27 @@ def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository)
 # %% CLAUDE.local.md marker-block extraction
 
 
+def write_loaded_plan(repository: ScratchRepository) -> None:
+    """
+    Write the dataset plan into the project's ``CLAUDE.local.md``, as a session start
+    that loaded it does.
+    """
+    repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
+        content=f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
+        f"{TextFile(path=DatasetLocation.PLAN.value).read()}"
+        "<!-- END-PLAN-MANIFEST -->\n"
+        f"<!-- BEGIN-PLAN-ROADMAP: {DatasetPlan.IDENTIFIER} -->\n"
+        f"{TextFile(path=DatasetLocation.ROADMAP.value).read()}"
+        "<!-- END-PLAN-ROADMAP -->\n",
+    )
+
+
 def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     save_plan_repository: ScratchRepository,
 ):
     """Saves the manifest and roadmap extracted from claude local md markers."""
-    save_plan_repository.write(
-        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
-        content=f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
-        f"{DatasetLocation.PLAN.read_text(encoding='utf-8')}"
-        "<!-- END-PLAN-MANIFEST -->\n"
-        f"<!-- BEGIN-PLAN-ROADMAP: {DatasetPlan.IDENTIFIER} -->\n"
-        f"{DatasetLocation.ROADMAP.read_text(encoding='utf-8')}"
-        "<!-- END-PLAN-ROADMAP -->\n",
-    )
+    write_loaded_plan(save_plan_repository)
 
     result = run_save_plan(save_plan_repository, DatasetPlan.IDENTIFIER)
     assert result.returncode == 0, result.stderr
@@ -489,6 +497,27 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
         encoding="utf-8"
     )
     assert branch_index == f"item-a-branch\t{DatasetPlan.IDENTIFIER}\n"
+
+
+def test_a_save_does_not_take_the_plan_of_a_branch_equal_only_as_a_number(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    A save on ``7.30`` that names no plan is refused when only ``7.3`` is tracked.
+    """
+    save_plan_repository.update_notes_branch_file(
+        relative_path=PersonalNotesPath.BRANCH_INDEX.value,
+        content=f"7.3\t{DatasetPlan.IDENTIFIER}\n",
+    )
+    write_loaded_plan(save_plan_repository)
+    save_plan_repository.run_git("checkout", "--quiet", "-b", "7.30")
+
+    result = run_save_plan(save_plan_repository)
+
+    assert result.returncode == 1
+    assert not saved_plan_directory(
+        save_plan_repository, DatasetPlan.IDENTIFIER
+    ).exists()
 
 
 def test_missing_marker_pair_fails_with_a_clear_message(
