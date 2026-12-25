@@ -484,7 +484,9 @@ basstler recommender daily-page --private-folder ~/private-ranking \
 **6. Copy the new documents to the page.** `~/page-new/manifest.json` names each document
 as `new`, `changed`, `unchanged` or to `delete`, in the order to copy them.
 
-- Keep that order. `today/list` is last: until it is there, the page shows the old list.
+- Keep that order. `today/list` is last. Send it in one call with the `recommendations`
+  and `questions` before it: a call writes all or nothing, so the page never shows half a
+  list.
 - `db_write_files` takes 50 documents a call; send one call after the other. `set` a `new`
   or `changed` document, and `delete` one to be deleted with `db_write`.
 - Give each document that exists its version of step 1 as `ifVersion`. A call that is
