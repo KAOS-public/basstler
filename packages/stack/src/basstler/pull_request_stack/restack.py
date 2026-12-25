@@ -21,7 +21,7 @@ from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
-from basstler.git.command_options import GitOption
+from basstler.git.command_options import GitCommandSetting, GitOption
 
 # %% what became of each branch
 
@@ -58,8 +58,8 @@ class BranchRestackOutcome(StrEnum):
 
     CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
     """
-    It has to move, but git does not move a branch another worktree has checked out, or
-    is rebasing or bisecting; it is left as published.
+    It has to move, but another worktree has it checked out, or is rebasing or bisecting
+    it, and its files would not follow; it is left as published.
     """
 
     LOCAL_COPY_NOT_WRITABLE = "local-copy-not-writable"
@@ -419,8 +419,9 @@ class StackRestack:
     def _refusal_to_move(self, *, branch: Branch[Repository]) -> RefusalToMove | None:
         """
         :param branch: A branch of the stack.
-        :return: Why git refuses to move the checkout's copy, asked by moving it to where
-            it is; ``None`` when it may move or there is none.
+        :return: Why the checkout's copy may not move: git cannot write it, or another
+            worktree uses it, whose files would not follow. ``None`` when it may move or
+            there is none.
         """
         git = self.remote.git
         local = git.local_commit(branch=branch.name)
@@ -432,31 +433,14 @@ class StackRestack:
                 outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
                 message=write.error_output,
             )
-        if git.checked_out_branch() == branch.name:
-            return self._refusal_where_held_twice(branch=branch)
-        move = git.move_branch(branch=branch.name, reference=branch.reference)
-        if move.succeeded:
+        using = git.worktrees_using(branch=branch.name)
+        # The checkout's own files move along where the branch is checked out in it.
+        if not using or (len(using) == 1 and git.checked_out_branch() == branch.name):
             return None
+        places = ", ".join(f"'{worktree.as_posix()}'" for worktree in using)
         return RefusalToMove(
             outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-            message=move.error_output,
-        )
-
-    def _refusal_where_held_twice(
-        self, *, branch: Branch[Repository]
-    ) -> RefusalToMove | None:
-        """
-        :param branch: The branch the checkout is on.
-        :return: Why it stays where another worktree has it checked out too, whose files
-            would not follow; ``None`` where none has.
-        """
-        holding = self.remote.git.worktrees_holding(branch=branch.name)
-        if len(holding) < 2:
-            return None
-        places = ", ".join(f"'{worktree.as_posix()}'" for worktree in holding)
-        return RefusalToMove(
-            outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-            message=f"'{branch.name}' is checked out in more than one worktree: {places}",
+            message=f"'{branch.name}' is checked out, rebased or bisected in {places}",
         )
 
     def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:
@@ -493,8 +477,9 @@ class StackRestack:
         :raises GitCommandFailed: If the rebase fails without a conflict.
         """
         finished = worktree.attempt(
+            GitOption.CONFIGURATION,
+            GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
             "rebase",
-            GitOption.NO_UPDATE_REFERENCES,
             GitOption.DROP_EMPTY_COMMITS,
             GitOption.ONTO,
             rebase.onto.object_hash,

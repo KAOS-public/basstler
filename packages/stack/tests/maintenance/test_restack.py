@@ -46,6 +46,7 @@ from basstler_testing.github.pull_request_samples import (
     PullRequestHeadRepository,
     StackPullRequestNumber,
 )
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.git_hooks import ServerHook, work_in_another_worktree
 from basstler_testing.maintenance.fork import (
@@ -459,6 +460,33 @@ def test_a_restacked_branch_another_worktree_has_checked_out_stays_there(
     )
     assert other.commit_at(reference="HEAD") == before
     assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_branch_another_worktree_rebases_stays_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Git before 2.38 would move it, and the rebase put it back when it is done.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+    other = a_worktree_on(
+        fork_checkout, branch=StackBranch.CHILD, path=tmp_path / "other"
+    )
+    before = other.commit_at(reference="HEAD")
+    other.attempt("rebase", "--exec", "false", "HEAD~1")
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome is RestackOutcome.PUSHED
+    assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) == before
 
 
 @pytest.mark.parametrize("labels", [[], [StackLabel.REBASE]], ids=["merge", "rebase"])

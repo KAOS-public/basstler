@@ -31,6 +31,11 @@ class GitOption(StrEnum):
     Stops the operation under way and restores the state before it.
     """
 
+    ABSOLUTE_GIT_DIRECTORY = "--absolute-git-dir"
+    """
+    Prints the absolute path of the worktree's own git directory.
+    """
+
     ADD_TO_INDEX = "--add"
     """
     Adds a path the index does not hold yet.
@@ -339,12 +344,6 @@ class GitOption(StrEnum):
     Fetches no tags beside the references named.
     """
 
-    NO_UPDATE_REFERENCES = "--no-update-refs"
-    """
-    Moves no other branch pointing into the rebased commits, whatever the configuration
-    says.
-    """
-
     RECEIVE_PACK_REFUSING_A_CHECKED_OUT_BRANCH = (
         "--receive-pack=git -c receive.denyCurrentBranch=refuse receive-pack"
     )
@@ -597,3 +596,16 @@ class GitOption(StrEnum):
         :return: The option and its value as one argument.
         """
         return f"{self}={value}"
+
+
+class GitCommandSetting(StrEnum):
+    """
+    The settings :attr:`GitOption.CONFIGURATION` puts in force for one command, each a
+    ``key=value``.
+    """
+
+    REBASE_MOVES_NO_OTHER_BRANCH = "rebase.updateRefs=false"
+    """
+    Leaves every other branch pointing into the rebased commits where it is; unlike the
+    option for it, taken without a word by a git that never moves them.
+    """

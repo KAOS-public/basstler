@@ -452,11 +452,11 @@ class BranchUnderRestack:
         """
         if local != before:
             return f"it moved to {local} during the pass"
-        # Git itself refuses to move a checked-out branch only from version 2.38 on.
-        holding = self.git.worktrees_holding(branch=self.branch.name)
-        if holding:
-            places = ", ".join(f"'{worktree.as_posix()}'" for worktree in holding)
-            return f"it is checked out in {places}"
+        # Git itself refuses to move a branch in use only from version 2.38 on.
+        using = self.git.worktrees_using(branch=self.branch.name)
+        if using:
+            places = ", ".join(f"'{worktree.as_posix()}'" for worktree in using)
+            return f"it is checked out, rebased or bisected in {places}"
         if local is not None and not self.git.contains(
             candidate=local, descendant=self.published_commit.object_hash
         ):

@@ -142,7 +142,7 @@ local state. It sits beside the v2 tools above until the items replacing them re
   reported on the branch whose commit conflicts, never resolved; the branches above it are
   reported blocked. A branch that has to move while another worktree has it checked out, or
   is rebasing or bisecting it, stays where it is and is reported as
-  `checked-out-elsewhere`, with git's message naming that worktree. One git cannot write is
+  `checked-out-elsewhere`, with a message naming that worktree. One git cannot write is
   reported as `local-copy-not-writable`. The command exits `10` when any branch was left
   behind.
 - The checkout stays on its branch while it works. A copy that cannot follow its published

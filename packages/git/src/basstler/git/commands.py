@@ -23,10 +23,14 @@ from basstler.class_property import classproperty
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
-from basstler.git.command_options import GitOption
+from basstler.git.command_options import GitCommandSetting, GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
-from basstler.git.locations import CommitScratchFile, CommonDirectoryFile
+from basstler.git.locations import (
+    CommitScratchFile,
+    CommonDirectoryFile,
+    WorktreeStateFile,
+)
 from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
@@ -759,7 +763,7 @@ class GitCommandRunner:
         :param branch: The branch to move, created when there is none.
         :param reference: The reference naming the commit to point it at.
         :return: What git answered: from version 2.38 on it refuses while a worktree, this
-            checkout included, has the branch checked out or is rebasing or bisecting it.
+            checkout included, uses the branch, as :meth:`worktrees_using` says.
         """
         return self.attempt(
             "branch",
@@ -1008,28 +1012,70 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
+    def worktrees(self) -> tuple[Path, ...]:
+        """
+        :return: The directory of every worktree of the repository, this checkout
+            included, that is still there.
+        """
+        listed = self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n")
+        directories = (
+            Path(worktree.splitlines()[0].removeprefix("worktree "))
+            for worktree in listed
+        )
+        return tuple(
+            directory
+            for directory in directories
+            if self.is_worktree(directory=directory)
+        )
+
     def worktree_holding(self, *, branch: str) -> Path | None:
         """
         :param branch: A branch name.
-        :return: The first of :meth:`worktrees_holding`, ``None`` when there is none.
+        :return: The first worktree that has the branch checked out, this checkout
+            included, ``None`` when there is none.
         """
-        return next(iter(self.worktrees_holding(branch=branch)), None)
+        for directory in self.worktrees():
+            worktree = replace(self, working_directory=directory)
+            if worktree.checked_out_branch() == branch:
+                return directory
+        return None
 
-    def worktrees_holding(self, *, branch: str) -> tuple[Path, ...]:
+    def worktrees_using(self, *, branch: str) -> tuple[Path, ...]:
         """
         :param branch: A branch name.
-        :return: The directory of every worktree, this checkout included, that has the
-            branch checked out and is still there.
+        :return: The directory of every worktree, this checkout included, that is still
+            there and has the branch checked out, or is rebasing or bisecting it.
         """
-        holding = []
-        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
-            location, *attributes = worktree.splitlines()
-            directory = Path(location.removeprefix("worktree "))
-            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
-                directory=directory
-            ):
-                holding.append(directory)
-        return tuple(holding)
+        return tuple(
+            directory
+            for directory in self.worktrees()
+            if self._uses_branch(directory=directory, branch=branch)
+        )
+
+    def _uses_branch(self, *, directory: Path, branch: str) -> bool:
+        """
+        :param directory: A worktree's directory.
+        :param branch: A branch name.
+        :return: Whether the worktree has the branch checked out, or is rebasing or
+            bisecting it.
+        """
+        worktree = replace(self, working_directory=directory)
+        if worktree.checked_out_branch() == branch:
+            return True
+        git_directory = Path(
+            worktree.run("rev-parse", GitOption.ABSOLUTE_GIT_DIRECTORY)
+        )
+        # A branch's name may hold bytes that are not UTF-8.
+        names = {
+            name.encode(UTF_8, errors="surrogateescape")
+            for name in (branch, f"refs/heads/{branch}")
+        }
+        state_files = (git_directory / state for state in WorktreeStateFile)
+        return any(
+            not names.isdisjoint(state_file.read_bytes().splitlines())
+            for state_file in state_files
+            if state_file.is_file()
+        )
 
     def is_worktree(self, *, directory: Path) -> bool:
         """
@@ -1099,7 +1145,10 @@ class GitCommandRunner:
             unmerged paths behind.
         """
         return self.attempt(
-            GitOption.CONFIGURATION, "rebase.updateRefs=false", "rebase", reference
+            GitOption.CONFIGURATION,
+            GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
+            "rebase",
+            reference,
         )
 
     def abandon(self, *, strategy: IntegrationStrategy) -> None:

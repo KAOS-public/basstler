@@ -472,6 +472,33 @@ def checkout(tmp_path: Path) -> GitCommandRunner:
     return git
 
 
+def a_worktree_whose_rebase_conflicts(
+    checkout: GitCommandRunner, *, path: Path
+) -> GitCommandRunner:
+    """
+    :param checkout: The repository to add the worktree to.
+    :param path: Where to put it.
+    :return: Git in a worktree on ``topic``, two commits on ``main`` with
+        ``beneath-topic`` at the first, both changing the file ``idle`` changes too.
+    """
+    commits = [checkout.commit_at(reference="main")]
+    for content in ("first\n", "second\n"):
+        commits.append(
+            checkout.commit_files(
+                parent=commits[-1], files={"shared": content}, message=content
+            )
+        )
+    idle = checkout.commit_files(
+        parent=commits[0], files={"shared": "other\n"}, message="Other"
+    )
+    checkout.run("branch", "idle", idle)
+    checkout.run("branch", "beneath-topic", commits[1])
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", path.as_posix(), commits[2]
+    )
+    return GitCommandRunner(working_directory=path)
+
+
 def test_the_worktree_holding_a_branch_is_found_from_any_other(
     checkout: GitCommandRunner, tmp_path: Path
 ) -> None:
@@ -534,6 +561,58 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
 
     assert moved.succeeded is moves
     assert checkout.commit_at(reference=branch) == (target if moves else start)
+
+
+@pytest.mark.parametrize(
+    ("command", "used"),
+    [
+        (("status",), ("topic",)),
+        (("checkout", "--quiet", "--detach"), ()),
+        (("rebase", "--merge", "idle"), ("topic",)),
+        (("rebase", "--apply", "idle"), ("topic",)),
+        (("bisect", "start", "HEAD", "HEAD~2"), ("topic",)),
+    ],
+    ids=["checked out", "detached", "rebase", "rebase from patches", "bisect"],
+)
+def test_a_worktree_uses_the_branch_it_works_on(
+    checkout: GitCommandRunner,
+    tmp_path: Path,
+    command: tuple[str, ...],
+    used: tuple[str, ...],
+) -> None:
+    """
+    A rebase and a bisection leave it checked out nowhere until they are done.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+
+    other.attempt(*command)
+
+    assert {
+        branch: checkout.worktrees_using(branch=branch)
+        for branch in ("main", "topic", "beneath-topic", "idle", "missing")
+    } == {
+        "main": (checkout.working_directory.resolve(),),
+        "topic": (other.working_directory.resolve(),) * len(used),
+        "beneath-topic": (),
+        "idle": (),
+        "missing": (),
+    }
+
+
+def test_a_worktree_uses_the_branches_its_rebase_moves_along(
+    checkout: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    They move when the rebase is done.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+
+    if other.attempt("rebase", "--update-refs", "idle").exit_status == 129:
+        pytest.skip("this git moves no branch along")
+
+    assert checkout.worktrees_using(branch="beneath-topic") == (
+        other.working_directory.resolve(),
+    )
 
 
 def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(

@@ -26,6 +26,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import FileMode
 from basstler_testing.constants.stack import RemoteName, StackBranch
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.git_hooks import (
     CheckoutHook,
@@ -664,6 +665,38 @@ def test_a_branch_another_worktree_stopped_in_the_middle_of_holds_those_above_it
     } == published
 
 
+def test_the_checkouts_branch_stays_while_another_worktree_rebases_it(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    That rebase, once done, would put the branch back on what it was started from.
+    """
+    listed = a_chain(fork_checkout)
+    for branch in (StackBranch.ENGINE, StackBranch.BASE):
+        fork_checkout.commit_on(
+            branch=branch, name=f"a-later-{branch}-file", content="moved\n"
+        )
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+    other.attempt("rebase", "--exec", "false", "HEAD~1")
+    fork_checkout.run_git(
+        "checkout", "--quiet", "--ignore-other-worktrees", StackBranch.ENGINE
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes[StackBranch.ENGINE] is (
+        BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+    )
+
+
 @pytest.mark.parametrize(
     "checked_out", [StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS]
 )
@@ -1248,3 +1281,56 @@ def test_a_checkout_without_copies_of_the_branches_gets_them(
     } == {
         branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in branches
     }
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_stack_is_restacked_with_an_old_git(fork_checkout: ForkCheckout):
+    """
+    Git before 2.38 never moves a branch along with a rebase, and knows no option
+    against it.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes == dict.fromkeys(
+        (StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS),
+        BranchRestackOutcome.RESTACKED,
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_branch_checked_out_elsewhere_stays_there_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Git before 2.38 would move it, and that worktree list changes nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
