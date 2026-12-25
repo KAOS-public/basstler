@@ -473,13 +473,15 @@ class PushCommand(MaintenanceCommand):
         git = maintenance.git
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
+        # Named in full, so a tag of the same name is neither checked nor published.
+        reference = f"{Branch.namespace}/{branch}"
         fork_remote = stack.configuration.fork_remote
         ancestry = BranchAncestry(configuration=stack.configuration, git=git)
         checks = CommitMoveChecks(
             stack=stack,
             checked_out_branch=branch,
-            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
-                candidate=candidate, descendant=descendant
+            is_ancestor=lambda candidate, _branch: ancestry.is_ancestor(
+                candidate=candidate, descendant=reference
             ),
         )
         verdict = checks.print_verdict(
@@ -492,7 +494,6 @@ class PushCommand(MaintenanceCommand):
         )
         if verdict is not StackExitCode.SUCCESS:
             return verdict
-        reference = f"{Branch.namespace}/{branch}"
         git.push(
             proposed=ProposedPush(
                 remote=fork_remote, refspec=f"{reference}:{reference}"

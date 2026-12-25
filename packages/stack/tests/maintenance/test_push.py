@@ -101,6 +101,34 @@ def test_a_push_that_would_close_a_child_as_merged_is_refused_and_not_made(
     )
 
 
+def test_the_move_check_reads_the_branch_where_a_tag_has_its_name(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The tag is where the branch was before it took its child in.
+    """
+    a_parent_and_child(fork_checkout)
+    before = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+    )
+    fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
+    fork_checkout.run_git("tag", StackBranch.PARENT)
+    fork_checkout.run_git("merge", "--quiet", "--no-edit", StackBranch.CHILD)
+
+    status = PushCommand().run(
+        maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
+        arguments=argparse.Namespace(),
+    )
+
+    assert status is StackExitCode.MOVE_REFUSED
+    assert (
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+        )
+        == before
+    )
+
+
 def test_a_push_the_fork_rejects_is_a_failed_git_command(fork_checkout: ForkCheckout):
     """
     A push the fork rejects because the branch diverged from its pushed head is reported
