@@ -1,0 +1,57 @@
+"""Matching shapes and unions."""
+from dataclasses import dataclass
+
+
+@dataclass
+class Circle:
+    radius: float
+
+
+@dataclass
+class Square:
+    side: float
+
+
+class UnknownShape(TypeError):
+    pass
+
+
+def area(shape: Circle | Square) -> float:
+    """
+    yes: raises(app.n17.UnknownShape)
+    no: changes(anything), reads(outside)
+    """
+    match shape:
+        case Circle(radius=radius):
+            return 3.14 * radius * radius
+        case Square(side=side):
+            return side * side
+        case _:
+            raise UnknownShape(shape)
+
+
+def grow(shape: Circle | Square, by: float) -> None:
+    """
+    yes: changes('argument shape'), changes(app.n17.Circle.radius), changes(app.n17.Square.side)
+    no: raises(app.n17.UnknownShape)
+    """
+    if isinstance(shape, Circle):
+        shape.radius += by
+    else:
+        shape.side += by
+
+
+def largest(shapes: list[Circle | Square]) -> float:
+    """
+    yes: raises(ValueError), raises(app.n17.UnknownShape), calls(app.n17.area)
+    no: changes('argument shapes')
+    """
+    return max(area(shape) for shape in shapes)
+
+
+def share(shape: Circle | Square, total: float) -> float:
+    """
+    yes: raises(ZeroDivisionError)
+    no: changes(anything)
+    """
+    return area(shape) / total

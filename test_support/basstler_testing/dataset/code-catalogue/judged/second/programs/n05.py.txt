@@ -1,0 +1,45 @@
+"""Temporary directories and removal."""
+import shutil
+import tempfile
+from pathlib import Path
+
+
+def clean(directory: Path) -> None:
+    """
+    yes: changes(files)
+    no: raises(OSError), changes(environment)
+    """
+    shutil.rmtree(directory, ignore_errors=True)
+
+
+def clean_loudly(directory: Path) -> None:
+    """
+    yes: changes(files), raises(OSError)
+    """
+    shutil.rmtree(directory)
+
+
+def clean_if(directory: Path, quiet: bool) -> None:
+    """
+    yes: changes(files), raises(OSError)
+    """
+    shutil.rmtree(directory, quiet)
+
+
+def with_space() -> int:
+    """
+    yes: changes(files), reads(files), raises(OSError)
+    no: changes(network)
+    """
+    with tempfile.TemporaryDirectory() as name:
+        target = Path(name) / "a"
+        target.write_text("text")
+        return len(target.read_text())
+
+
+def exists(directory: Path) -> bool:
+    """
+    yes: reads(files)
+    no: changes(files), changes(anything)
+    """
+    return directory.is_dir()

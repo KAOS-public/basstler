@@ -1,0 +1,59 @@
+"""Passing the environment on under several annotations."""
+import os
+from collections.abc import Mapping, MutableMapping
+
+
+class Settings:
+    def __init__(self, values: Mapping[str, str]) -> None:
+        """
+        yes: changes(own_object)
+        no: reads(environment), changes(environment)
+        """
+        self.values = values
+
+    def level(self) -> int:
+        """
+        yes: raises(ValueError)
+        no: changes(anything)
+        """
+        return int(self.values.get("LEVEL", "1"))
+
+
+def from_process() -> Settings:
+    """
+    no: changes(environment), changes(anything)
+    """
+    return Settings(os.environ)
+
+
+def level_now() -> int:
+    """
+    yes: reads(environment), raises(ValueError)
+    no: changes(environment), changes(streams)
+    """
+    return Settings(os.environ).level()
+
+
+def put(target: MutableMapping[str, str], key: str) -> None:
+    """
+    yes: changes('argument target')
+    """
+    target[key] = "on"
+
+
+def turn_on() -> None:
+    """
+    yes: changes(environment)
+    no: changes(files)
+    """
+    put(os.environ, "FEATURE")
+
+
+def turn_on_copy() -> dict[str, str]:
+    """
+    yes: reads(environment)
+    no: changes(environment)
+    """
+    copied = dict(os.environ)
+    put(copied, "FEATURE")
+    return copied

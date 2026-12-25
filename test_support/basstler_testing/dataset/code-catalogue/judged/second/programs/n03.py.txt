@@ -1,0 +1,47 @@
+"""Frozen records copied with replace."""
+import dataclasses
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Amount:
+    cents: int
+
+    def __post_init__(self) -> None:
+        """
+        yes: raises(ValueError)
+        no: changes(anything)
+        """
+        if self.cents < 0:
+            raise ValueError(self.cents)
+
+
+@dataclass
+class Invoice:
+    amount: Amount
+    notes: list[str] = field(default_factory=list)
+
+
+def lowered(amount: Amount, by: int) -> Amount:
+    """
+    yes: raises(ValueError), calls(dataclasses.replace)
+    no: changes('argument amount'), changes(anything)
+    """
+    return dataclasses.replace(amount, cents=amount.cents - by)
+
+
+def noted(invoice: Invoice, note: str) -> Invoice:
+    """
+    yes: changes('argument invoice')
+    no: changes(files), raises(ValueError)
+    """
+    copy = dataclasses.replace(invoice)
+    copy.notes.append(note)
+    return copy
+
+
+def renoted(invoice: Invoice, note: str) -> Invoice:
+    """
+    no: changes('argument invoice')
+    """
+    return dataclasses.replace(invoice, notes=[*invoice.notes, note])

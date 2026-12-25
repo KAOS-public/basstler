@@ -1,0 +1,75 @@
+"""Context managers written both ways."""
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Iterator
+
+
+class Closed(Exception):
+    pass
+
+
+class Door:
+    def __init__(self) -> None:
+        self.is_open = False
+
+    def __enter__(self) -> Door:
+        """
+        yes: changes(app.n12.Door.is_open)
+        """
+        self.is_open = True
+        return self
+
+    def __exit__(self, *_: object) -> bool:
+        """
+        yes: changes(app.n12.Door.is_open)
+        no: raises(app.n12.Closed)
+        """
+        self.is_open = False
+        return False
+
+    def walk(self) -> None:
+        """
+        yes: raises(app.n12.Closed)
+        no: changes(own_object)
+        """
+        if not self.is_open:
+            raise Closed
+
+
+def pass_through(door: Door) -> None:
+    """
+    yes: changes('argument door'), raises(app.n12.Closed), calls(app.n12.Door.__exit__)
+    no: changes(streams)
+    """
+    with door as opened:
+        opened.walk()
+
+
+@contextlib.contextmanager
+def announced(name: str) -> Iterator[str]:
+    """
+    yes: changes(streams)
+    """
+    print("start", name)
+    try:
+        yield name
+    finally:
+        print("end", name)
+
+
+def loud() -> None:
+    """
+    yes: changes(streams)
+    no: changes(files)
+    """
+    with announced("x"):
+        pass
+
+
+def tolerant(door: Door) -> None:
+    """
+    no: raises(app.n12.Closed), changes(streams)
+    """
+    with contextlib.suppress(Closed):
+        door.walk()

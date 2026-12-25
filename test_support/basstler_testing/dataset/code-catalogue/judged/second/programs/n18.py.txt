@@ -1,0 +1,62 @@
+"""Caching and lazily made values."""
+import functools
+import os
+from pathlib import Path
+
+
+class Project:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    @functools.cached_property
+    def names(self) -> list[str]:
+        """
+        yes: reads(files), raises(OSError)
+        no: changes(files)
+        """
+        return os.listdir(self.root)
+
+    def has(self, name: str) -> bool:
+        """
+        yes: reads(files), raises(OSError)
+        no: changes(files), changes(streams)
+        """
+        return name in self.names
+
+    def forget(self) -> None:
+        """
+        yes: changes(own_object)
+        no: reads(files)
+        """
+        self.__dict__.pop("names", None)
+
+
+@functools.lru_cache(maxsize=None)
+def home() -> str:
+    """
+    yes: reads(environment)
+    no: changes(environment)
+    """
+    return os.environ.get("HOME", "/")
+
+
+def config() -> Path:
+    """
+    yes: reads(environment)
+    no: changes(files), reads(clock)
+    """
+    return Path(home()) / ".config"
+
+
+_default: Project | None = None
+
+
+def default() -> Project:
+    """
+    yes: changes(app.n18._default)
+    no: changes(files)
+    """
+    global _default
+    if _default is None:
+        _default = Project(Path("."))
+    return _default

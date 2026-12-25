@@ -1,0 +1,49 @@
+"""Reading and writing tables."""
+import csv
+import io
+from pathlib import Path
+from typing import TextIO
+
+
+def rows(path: Path) -> list[dict[str, str]]:
+    """
+    yes: reads(files), raises(OSError)
+    no: changes(streams)
+    """
+    with path.open(newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+def write(target: TextIO, lines: list[str]) -> None:
+    """
+    yes: changes('argument target')
+    no: changes('argument lines')
+    """
+    for line in lines:
+        target.write(line + "\n")
+
+
+def as_text(lines: list[str]) -> str:
+    """
+    no: changes(files), changes(streams), changes(anything)
+    """
+    buffer = io.StringIO()
+    write(buffer, lines)
+    return buffer.getvalue()
+
+
+def save(path: Path, lines: list[str]) -> None:
+    """
+    yes: changes(files), raises(OSError)
+    no: changes('argument lines')
+    """
+    with open(path, "w", encoding="utf-8") as file:
+        write(file, lines)
+
+
+def column(table: list[dict[str, str]], name: str) -> list[str]:
+    """
+    yes: raises(KeyError)
+    no: changes(anything), reads(outside)
+    """
+    return [row[name] for row in table]

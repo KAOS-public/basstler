@@ -1,0 +1,54 @@
+"""Threads and queues."""
+import queue
+import threading
+
+
+class Worker(threading.Thread):
+    def __init__(self, work: "queue.Queue[int]", results: list[int]) -> None:
+        super().__init__()
+        self.work = work
+        self.results = results
+
+    def run(self) -> None:
+        """
+        yes: changes(app.n16.Worker.results)
+        """
+        while not self.work.empty():
+            self.results.append(self.work.get() * 2)
+
+
+def doubled(numbers: list[int]) -> list[int]:
+    """
+    no: changes('argument numbers')
+    """
+    work: queue.Queue[int] = queue.Queue()
+    for number in numbers:
+        work.put(number)
+    results: list[int] = []
+    worker = Worker(work, results)
+    worker.start()
+    worker.join()
+    return results
+
+
+class Counter:
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.value = 0
+
+    def add(self) -> int:
+        """
+        yes: changes(app.n16.Counter.value)
+        """
+        with self.lock:
+            self.value += 1
+            return self.value
+
+
+def later(target: list[str]) -> threading.Timer:
+    """
+    yes: changes('argument target')
+    """
+    timer = threading.Timer(0.01, target.append, args=("late",))
+    timer.start()
+    return timer

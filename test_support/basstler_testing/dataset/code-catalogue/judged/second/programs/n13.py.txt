@@ -1,0 +1,69 @@
+"""Sorting and grouping with functions as values."""
+import functools
+import operator
+import random
+
+
+def by_length(words: list[str]) -> list[str]:
+    """
+    no: changes('argument words'), changes(anything)
+    """
+    return sorted(words, key=len)
+
+
+def order(words: list[str]) -> None:
+    """
+    yes: changes('argument words')
+    no: changes(outside)
+    """
+    words.sort(key=operator.methodcaller("lower"))
+
+
+def mixed(words: list[str]) -> list[str]:
+    """
+    yes: reads(randomness)
+    no: changes('argument words')
+    """
+    copy = list(words)
+    random.shuffle(copy)
+    return copy
+
+
+def write(prefix: str, word: str) -> None:
+    """
+    yes: changes(streams)
+    """
+    print(prefix, word)
+
+
+def write_all(words: list[str]) -> None:
+    """
+    yes: changes(streams)
+    no: changes('argument words')
+    """
+    say = functools.partial(write, "-")
+    for word in words:
+        say(word)
+
+
+def longest(words: list[str]) -> str:
+    """
+    yes: raises(ValueError)
+    no: changes(anything)
+    """
+    return max(words, key=len)
+
+
+def total(numbers: list[int]) -> int:
+    """
+    no: changes(anything)
+    """
+    return functools.reduce(operator.add, numbers)
+
+
+def visit(words: list[str], seen: set[str]) -> list[None]:
+    """
+    yes: changes('argument seen')
+    no: changes('argument words')
+    """
+    return list(map(seen.add, words))

@@ -1,0 +1,59 @@
+"""Asynchronous steps."""
+import asyncio
+
+
+class Refused(Exception):
+    pass
+
+
+async def fetch(name: str, log: list[str]) -> str:
+    """
+    yes: changes('argument log'), raises(app.n19.Refused)
+    no: changes(streams)
+    """
+    await asyncio.sleep(0)
+    if not name:
+        raise Refused
+    log.append(name)
+    return name
+
+
+async def both(log: list[str]) -> list[str]:
+    """
+    yes: changes('argument log'), raises(app.n19.Refused)
+    """
+    first = await fetch("a", log)
+    second = await fetch("b", log)
+    return [first, second]
+
+
+async def together(log: list[str]) -> list[str]:
+    """
+    yes: changes('argument log'), raises(app.n19.Refused)
+    """
+    return list(await asyncio.gather(fetch("a", log), fetch("", log)))
+
+
+def start(log: list[str]) -> list[str]:
+    """
+    yes: changes('argument log'), raises(app.n19.Refused)
+    """
+    return asyncio.run(both(log))
+
+
+def prepared(log: list[str]) -> object:
+    """
+    no: changes('argument log'), raises(app.n19.Refused)
+    """
+    return fetch("a", log)
+
+
+async def tried(log: list[str]) -> str | None:
+    """
+    yes: changes('argument log')
+    no: raises(app.n19.Refused)
+    """
+    try:
+        return await fetch("", log)
+    except Refused:
+        return None

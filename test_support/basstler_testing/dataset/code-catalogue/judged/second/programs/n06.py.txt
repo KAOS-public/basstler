@@ -1,0 +1,49 @@
+"""An event bus with handlers."""
+from collections import defaultdict
+from collections.abc import Callable
+
+
+class Bus:
+    def __init__(self) -> None:
+        self.handlers: dict[str, list[Callable[[str], None]]] = defaultdict(list)
+
+    def on(self, name: str, handler: Callable[[str], None]) -> None:
+        """
+        yes: changes(own_object)
+        no: changes(streams), changes('argument handler')
+        """
+        self.handlers[name].append(handler)
+
+    def fire(self, name: str, text: str) -> int:
+        """
+        no: changes('argument text')
+        """
+        for handler in self.handlers[name]:
+            handler(text)
+        return len(self.handlers[name])
+
+
+def shout(text: str) -> None:
+    """
+    yes: changes(streams)
+    no: changes(files), changes(own_object)
+    """
+    print(text.upper())
+
+
+def main() -> None:
+    """
+    yes: changes(streams)
+    """
+    bus = Bus()
+    bus.on("greet", shout)
+    bus.fire("greet", "hello")
+
+
+def main_with_lambda(seen: list[str]) -> None:
+    """
+    yes: changes('argument seen')
+    """
+    bus = Bus()
+    bus.on("greet", lambda text: seen.append(text))
+    bus.fire("greet", "hello")

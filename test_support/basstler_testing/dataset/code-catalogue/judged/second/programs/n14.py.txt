@@ -1,0 +1,68 @@
+"""An account with descriptors, slots and class state."""
+from __future__ import annotations
+
+
+class Overdrawn(Exception):
+    pass
+
+
+class Account:
+    __slots__ = ("_cents", "owner")
+    opened = 0
+
+    def __init__(self, owner: str) -> None:
+        """
+        yes: changes(app.n14.Account.opened), changes(own_object)
+        no: raises(app.n14.Overdrawn)
+        """
+        self.owner = owner
+        self._cents = 0
+        Account.opened += 1
+
+    @property
+    def cents(self) -> int:
+        """
+        no: changes(anything)
+        """
+        return self._cents
+
+    @cents.setter
+    def cents(self, value: int) -> None:
+        """
+        yes: changes(app.n14.Account._cents), raises(app.n14.Overdrawn)
+        """
+        if value < 0:
+            raise Overdrawn(self.owner)
+        self._cents = value
+
+    @classmethod
+    def reset(cls) -> None:
+        """
+        yes: changes(app.n14.Account.opened)
+        no: raises(app.n14.Overdrawn)
+        """
+        cls.opened = 0
+
+    def __iadd__(self, cents: int) -> Account:
+        """
+        yes: changes(own_object), raises(app.n14.Overdrawn)
+        """
+        self.cents += cents
+        return self
+
+
+def move(source: Account, target: Account, cents: int) -> None:
+    """
+    yes: changes('argument source'), changes('argument target'), raises(app.n14.Overdrawn)
+    no: changes(app.n14.Account.opened), changes(outside)
+    """
+    source.cents -= cents
+    target += cents
+
+
+def poorest(accounts: list[Account]) -> Account:
+    """
+    yes: raises(ValueError)
+    no: changes('argument accounts'), raises(app.n14.Overdrawn)
+    """
+    return min(accounts, key=lambda account: account.cents)

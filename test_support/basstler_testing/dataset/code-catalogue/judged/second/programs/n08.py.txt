@@ -1,0 +1,63 @@
+"""Plug-in classes with an abstract base."""
+from abc import ABC, abstractmethod
+from pathlib import Path
+
+
+class Exporter(ABC):
+    @abstractmethod
+    def export(self, rows: list[str]) -> None: ...
+
+    def run(self, rows: list[str]) -> int:
+        """
+        yes: changes(files), changes(streams), changes('argument rows'), raises(OSError)
+        """
+        self.export(rows)
+        return len(rows)
+
+
+class ToFile(Exporter):
+    def __init__(self, target: Path) -> None:
+        self.target = target
+
+    def export(self, rows: list[str]) -> None:
+        """
+        yes: changes(files), raises(OSError)
+        no: changes(streams), changes('argument rows')
+        """
+        self.target.write_text("\n".join(rows))
+
+
+class ToScreen(Exporter):
+    def export(self, rows: list[str]) -> None:
+        """
+        yes: changes(streams)
+        no: changes('argument rows')
+        """
+        for row in rows:
+            print(row)
+
+
+class Draining(Exporter):
+    def export(self, rows: list[str]) -> None:
+        """
+        yes: changes('argument rows')
+        no: changes(files), changes(streams)
+        """
+        rows.clear()
+
+
+def drain(rows: list[str]) -> int:
+    """
+    yes: changes('argument rows')
+    no: changes(files), changes(streams)
+    """
+    return Draining().run(rows)
+
+
+def save(rows: list[str], target: Path) -> int:
+    """
+    yes: changes(files), raises(OSError)
+    no: changes('argument rows'), changes(streams)
+    """
+    exporter = ToFile(target)
+    return exporter.run(rows)

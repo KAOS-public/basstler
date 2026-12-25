@@ -1,0 +1,84 @@
+"""A command table and nested functions."""
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+
+def remove(name: str) -> None:
+    """
+    yes: changes(files), raises(OSError)
+    """
+    Path(name).unlink()
+
+
+def show(name: str) -> None:
+    """
+    yes: changes(streams), reads(files), raises(OSError)
+    no: changes(files)
+    """
+    sys.stdout.write(Path(name).read_text())
+
+
+COMMANDS: dict[str, Callable[[str], None]] = {"remove": remove, "show": show}
+
+
+def dispatch(arguments: list[str]) -> None:
+    """
+    yes: changes(files), changes(streams), raises(KeyError), raises(OSError)
+    """
+    COMMANDS[arguments[0]](arguments[1])
+
+
+def counter() -> Callable[[], int]:
+    """
+    no: changes(anything)
+    """
+    value = 0
+
+    def count() -> int:
+        """
+        yes: changes(anything)
+        no: changes(outside)
+        """
+        nonlocal value
+        value += 1
+        return value
+
+    return count
+
+
+def twice() -> int:
+    """
+    no: changes(files), changes(streams), changes(arguments)
+    """
+    count = counter()
+    return count() + count()
+
+
+def logged(action: Callable[[str], None]) -> Callable[[str], None]:
+    """
+    no: changes(streams), changes(files)
+    """
+
+    def wrapper(name: str) -> None:
+        """
+        yes: changes(streams)
+        """
+        print("doing", name)
+        action(name)
+
+    return wrapper
+
+
+@logged
+def quiet(name: str) -> None:
+    """
+    no: changes('argument name')
+    """
+
+
+def use() -> None:
+    """
+    yes: changes(streams)
+    """
+    quiet("x")

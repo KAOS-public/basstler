@@ -1,0 +1,40 @@
+"""Running git and reading what it says."""
+import json
+import subprocess
+import sys
+
+
+class CommandFailed(Exception):
+    def __init__(self, code: int) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def output_of(*arguments: str) -> str:
+    """
+    yes: changes(processes), raises(app.n10.CommandFailed), raises(OSError)
+    no: changes(streams), raises(json.JSONDecodeError)
+    """
+    done = subprocess.run(["git", *arguments], capture_output=True, encoding="utf-8")
+    if done.returncode != 0:
+        raise CommandFailed(done.returncode)
+    return done.stdout
+
+
+def record() -> dict[str, str]:
+    """
+    yes: changes(processes), raises(json.JSONDecodeError), raises(app.n10.CommandFailed)
+    """
+    return json.loads(output_of("config", "--list"))
+
+
+def main() -> None:
+    """
+    yes: changes(processes), changes(streams), raises(SystemExit)
+    no: raises(app.n10.CommandFailed)
+    """
+    try:
+        print(output_of("status"))
+    except CommandFailed as failure:
+        print("failed", file=sys.stderr)
+        sys.exit(failure.code)

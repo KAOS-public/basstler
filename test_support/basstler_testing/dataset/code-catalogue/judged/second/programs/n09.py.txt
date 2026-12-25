@@ -1,0 +1,61 @@
+"""Counting with module state."""
+import itertools
+
+_numbers = itertools.count(1)
+_names: dict[str, int] = {}
+LIMIT = 3
+
+
+class Full(RuntimeError):
+    pass
+
+
+def next_number() -> int:
+    """
+    yes: changes(module_state)
+    no: changes(streams), changes(files)
+    """
+    return next(_numbers)
+
+
+def register(name: str) -> int:
+    """
+    yes: changes(app.n09._names), raises(app.n09.Full), reads(app.n09.LIMIT)
+    no: changes(outside)
+    """
+    if len(_names) >= LIMIT:
+        raise Full(name)
+    return _names.setdefault(name, next_number())
+
+
+def look_up(name: str) -> int:
+    """
+    yes: raises(KeyError), reads(app.n09._names)
+    no: changes(anything), raises(app.n09.Full)
+    """
+    return _names[name]
+
+
+def raise_limit(to: int) -> None:
+    """
+    yes: changes(app.n09.LIMIT)
+    no: changes(app.n09._names), raises(ValueError)
+    """
+    global LIMIT
+    LIMIT = to
+
+
+def snapshot() -> dict[str, int]:
+    """
+    yes: reads(app.n09._names), result_from(app.n09._names)
+    no: changes(anything)
+    """
+    return _names.copy()
+
+
+def rename(old: str, new: str) -> None:
+    """
+    yes: changes(app.n09._names), raises(KeyError)
+    """
+    names = _names
+    names[new] = names.pop(old)

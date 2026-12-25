@@ -1,0 +1,69 @@
+"""What finally keeps and discards."""
+from pathlib import Path
+
+
+class Stopped(Exception):
+    pass
+
+
+def step(number: int) -> int:
+    """
+    yes: raises(app.n04.Stopped)
+    """
+    if number > 3:
+        raise Stopped(number)
+    return number
+
+
+def kept(number: int, log: list[int]) -> int:
+    """
+    yes: raises(app.n04.Stopped), changes('argument log')
+    """
+    try:
+        return step(number)
+    finally:
+        log.append(number)
+
+
+def discarded(number: int) -> int:
+    """
+    no: raises(app.n04.Stopped)
+    """
+    try:
+        return step(number)
+    finally:
+        return 0
+
+
+def sometimes(number: int, quiet: bool) -> int:
+    """
+    yes: raises(app.n04.Stopped)
+    """
+    try:
+        return step(number)
+    finally:
+        if quiet:
+            return 0
+
+
+def first_good(numbers: list[int]) -> int:
+    """
+    no: raises(app.n04.Stopped), changes('argument numbers')
+    """
+    for number in numbers:
+        try:
+            return step(number)
+        except Stopped:
+            continue
+    return -1
+
+
+def replaced(path: Path) -> str:
+    """
+    yes: raises(app.n04.Stopped), reads(files)
+    no: raises(FileNotFoundError)
+    """
+    try:
+        return path.read_text()
+    except OSError as error:
+        raise Stopped(path) from error

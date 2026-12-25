@@ -1,0 +1,70 @@
+"""A small tokenizer and parser."""
+from collections.abc import Iterator
+from dataclasses import dataclass
+
+
+class ParseError(ValueError):
+    pass
+
+
+@dataclass
+class Parser:
+    tokens: list[str]
+    position: int = 0
+
+    def take(self) -> str:
+        """
+        yes: changes(app.n07.Parser.position), raises(app.n07.ParseError)
+        no: changes(app.n07.Parser.tokens), changes(streams)
+        """
+        if self.position >= len(self.tokens):
+            raise ParseError("end")
+        token = self.tokens[self.position]
+        self.position += 1
+        return token
+
+    def number(self) -> int:
+        """
+        yes: raises(app.n07.ParseError), changes(own_object)
+        no: changes(module_state)
+        """
+        token = self.take()
+        if not token.isdigit():
+            raise ParseError(token)
+        return int(token)
+
+    def total(self) -> int:
+        """
+        yes: changes(own_object), raises(app.n07.ParseError)
+        """
+        value = self.number()
+        while self.position < len(self.tokens):
+            sign = self.take()
+            value += self.number() if sign == "+" else -self.number()
+        return value
+
+
+def tokens_of(text: str) -> Iterator[str]:
+    """
+    no: changes(anything), raises(app.n07.ParseError), reads(outside)
+    """
+    for word in text.split():
+        yield word
+
+
+def calculate(text: str) -> int:
+    """
+    yes: raises(app.n07.ParseError), raises(ValueError)
+    no: changes(anything), reads(outside)
+    """
+    return Parser(list(tokens_of(text))).total()
+
+
+def safe(text: str) -> int | None:
+    """
+    no: raises(app.n07.ParseError), raises(ValueError), changes(anything)
+    """
+    try:
+        return calculate(text)
+    except ValueError:
+        return None

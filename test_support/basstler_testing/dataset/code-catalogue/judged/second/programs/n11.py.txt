@@ -1,0 +1,66 @@
+"""Trees of nodes that know their parent."""
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+
+class Node:
+    def __init__(self, name: str, parent: Node | None = None) -> None:
+        """
+        yes: changes(own_object), changes('argument parent')
+        no: changes(module_state)
+        """
+        self.name = name
+        self.children: list[Node] = []
+        self.parent = parent
+        if parent is not None:
+            parent.children.append(self)
+
+    @property
+    def depth(self) -> int:
+        """
+        no: changes(anything), reads(outside)
+        """
+        return 0 if self.parent is None else self.parent.depth + 1
+
+    def __iter__(self) -> Iterator[Node]:
+        """
+        no: changes(anything), raises(ValueError)
+        """
+        yield self
+        for child in self.children:
+            yield from child
+
+
+def add(root: Node, *names: str) -> None:
+    """
+    yes: changes('argument root')
+    no: changes('argument names'), changes(outside)
+    """
+    for name in names:
+        Node(name, root)
+
+
+def names(root: Node) -> list[str]:
+    """
+    yes: calls(app.n11.Node.__iter__)
+    no: changes('argument root'), changes(anything)
+    """
+    return [node.name for node in root]
+
+
+def rename_all(root: Node) -> None:
+    """
+    yes: changes('argument root')
+    """
+    for node in root:
+        node.name = node.name.title()
+
+
+def build() -> Node:
+    """
+    no: changes(anything)
+    """
+    root = Node("a")
+    add(root, "b", "c")
+    return root
