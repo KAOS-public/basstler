@@ -257,10 +257,10 @@ Run it by hand to catch a long-running session's clone up mid-session:
 ### The fork's upstream-reviews Action
 
 A fork that has the `basstler/upstream-reviews` branch (installed by `/setup-personal-notes`) runs
-the Action at one basstler release, which has to be the release the session replaying its result
-runs. Every session start therefore brings an Action at another release to this session's, pushing
-only to that branch; the summary's `reviews Action` line says what it did. A fork without the
-branch is left without it.
+the Action at one basstler release. Every session start brings an Action at an older release to this
+session's, pushing only to that branch; the summary's `reviews Action` line says what it did. An
+Action at a newer release is left as it is, so a session that slept through an update does not undo
+it. A fork without the branch is left without it.
 
 ## Plans (multi-PR initiatives)
 
