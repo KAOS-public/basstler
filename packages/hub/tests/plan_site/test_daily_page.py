@@ -760,13 +760,28 @@ class AskingMornings:
             )
         )
 
-    def answer(self, *, identifier: str, option: str, day: date) -> None:
+    def answer(
+        self,
+        *,
+        identifier: str,
+        option: str,
+        day: date,
+        chosen_day: date | None = None,
+        note: str | None = None,
+    ) -> None:
         """
         :param identifier: A question of the page.
         :param option: The key of the option chosen.
         :param day: The day it is chosen on.
+        :param chosen_day: The day chosen with it, ``None`` for none.
+        :param note: What is written with it, ``None`` for nothing.
         """
-        self.answers[identifier] = {"option": option, "at": f"{day}T08:00:00Z"}
+        self.answers[identifier] = {
+            "option": option,
+            "at": f"{day}T08:00:00Z",
+            "day": None if chosen_day is None else chosen_day.isoformat(),
+            "note": note,
+        }
 
 
 def finish_every_week(*, private: Path, area_name: str, size: str) -> None:
@@ -1026,12 +1041,65 @@ def test_a_goal_that_passed_again_is_asked_about_again(mornings: AskingMornings)
     Another last day makes it another question, although the first was answered.
     """
     [(identifier, asked)] = mornings.ask(PASSED_GOAL, day=MONDAY).items()
-    mornings.answer(identifier=identifier, option=GoalPassedOption.NEW_DAY, day=MONDAY)
+    mornings.answer(
+        identifier=identifier,
+        option=GoalPassedOption.NEW_DAY,
+        day=MONDAY,
+        chosen_day=date(2030, 5, 10),
+    )
     next_day = MONDAY + timedelta(days=1)
 
     assert asked.about_day == PASSED_GOAL.day
     assert mornings.ask(PASSED_GOAL, day=next_day) == {}
     assert len(mornings.ask(replace(PASSED_GOAL, day=MONDAY), day=next_day)) == 1
+
+
+@pytest.mark.parametrize(
+    ("question", "option"),
+    [
+        (PASSED_GOAL, GoalPassedOption.NEW_DAY),
+        (PASSED_GOAL, GoalPassedOption.DROPPED),
+        (BEGUN_WORK, EndingOption.FINISH),
+    ],
+    ids=["a new day", "a goal without a sentence", "work to finish"],
+)
+def test_an_answer_that_lacks_something_is_asked_for_again_the_next_day(
+    mornings: AskingMornings, question: ListedQuestion, option: str
+):
+    """
+    Not on the same day, and beside the answer it has, which stays with its question.
+    """
+    [identifier] = mornings.ask(question, day=MONDAY)
+    note = None if option == GoalPassedOption.DROPPED else "By 1 March."
+    mornings.answer(identifier=identifier, option=option, day=MONDAY, note=note)
+    same_day = mornings.ask(question, day=MONDAY)
+    next_day = mornings.ask(question, day=MONDAY + timedelta(days=1))
+
+    assert list(same_day) == [identifier]
+    assert kinds_of(next_day) == [question.kind]
+    assert identifier not in next_day
+    assert identifier in mornings.making.documents(
+        collection=PageCollection.QUESTIONS, kind=QuestionDocument
+    )
+
+
+def test_yes_is_recommended_only_where_the_whole_landed(mornings: AskingMornings):
+    """
+    Not where a part did, or where only the owner's word says so.
+    """
+
+    def recommended_of(question: ListedQuestion) -> list[str]:
+        """
+        :param question: Whether work is finished.
+        :return: The answers the page recommends.
+        """
+        [asked] = mornings.ask(question, day=MONDAY).values()
+        return [option.key for option in asked.options if option.recommended]
+
+    assert recommended_of(LIKELY_END) == []
+    assert recommended_of(replace(LIKELY_END, is_landing_proven=True)) == [
+        FinishedOption.YES
+    ]
 
 
 def test_a_result_that_passed_keeps_what_it_leaves_behind(mornings: AskingMornings):

@@ -268,6 +268,12 @@ class DayPlan:
     What only the owner can answer about the work, for their page to choose from.
     """
 
+    ends_not_asked_count: int
+    """
+    How many more pieces have a likely end nobody is asked about, since the answer
+    changes neither this list nor the next.
+    """
+
     outlook_by_work_name: dict[str, GoalOutlook]
     """
     For each piece of work aimed at, how the aim with the least slack stands.
@@ -1042,6 +1048,23 @@ class DayPlanner:
             *(reason for _, reason in unlisted_reasons),
         ]
         open_work = OpenWork(knowledge=self.knowledge, tasks=assessed, day=self.day)
+        listed_names = frozenset(entry.task.work_name for entry in draft.entries)
+        owner_questions = OwnerQuestions(
+            knowledge=self.knowledge,
+            tasks=assessed,
+            benefit_order=self.benefit_order,
+            outlooks=review.outlooks,
+            listed_names=listed_names,
+            next_names=tuple(
+                entry.task.work_name
+                for entry in self._filled_draft(
+                    listable=[
+                        task for task in listable if task.work_name not in listed_names
+                    ],
+                    review=review,
+                ).entries
+            ),
+        )
         return DayPlan(
             day=self.day,
             entries=(*draft.entries, *questions) or self._fallback_entries(),
@@ -1080,16 +1103,9 @@ class DayPlanner:
             pace_of_all_areas=review.finished.pace,
             outlook_by_work_name=review.outlook_by_work_name,
             open_work=open_work,
-            questions=tuple(
-                OwnerQuestions(
-                    knowledge=self.knowledge,
-                    tasks=assessed,
-                    benefit_order=self.benefit_order,
-                    outlooks=review.outlooks,
-                    listed_names=frozenset(
-                        entry.task.work_name for entry in draft.entries
-                    ),
-                ).about_open_work(open_work=open_work)
+            questions=tuple(owner_questions.about_open_work(open_work=open_work)),
+            ends_not_asked_count=owner_questions.count_ends_not_asked(
+                open_work=open_work
             ),
         )
 

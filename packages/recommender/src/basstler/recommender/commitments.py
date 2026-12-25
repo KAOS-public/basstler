@@ -95,6 +95,21 @@ class Commitments(
         """
         return {commitment.work_name: commitment for commitment in self.works}
 
+    def not_ended_by(self, *, verdicts: Verdicts) -> Commitments:
+        """
+        :param verdicts: Everything closed with a verdict.
+        :return: Those that still hold, since their work was not stopped later.
+        """
+        verdict_by_name = verdicts.by_work_name
+        return Commitments(
+            works=tuple(
+                commitment
+                for commitment in self.works
+                if (verdict := verdict_by_name.get(commitment.work_name)) is None
+                or verdict.given_at < commitment.given_at
+            )
+        )
+
 
 # %% a verdict
 
@@ -104,9 +119,10 @@ class Verdict(OwnerWord):
     What the owner learned from work they stopped, which ends it as a result does.
     """
 
-    text: str
+    text: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
-    What was learned and why it stops, in one sentence.
+    What was learned and why it stops, in one sentence; ``None`` while the owner has not
+    written it, which keeps the work stopped and brings nothing to an end yet.
     """
 
 
@@ -128,3 +144,18 @@ class Verdicts(PrivateInputs, config=ConfigDict(title=PrivateInputFile.VERDICTS.
         Each by its :attr:`~HasWorkReference.work_name`.
         """
         return {verdict.work_name: verdict for verdict in self.works}
+
+    def not_reopened_by(self, *, commitments: Commitments) -> Verdicts:
+        """
+        :param commitments: Every result wanted.
+        :return: Those that still hold, since nothing was wanted of their work later.
+        """
+        commitment_by_name = commitments.by_work_name
+        return Verdicts(
+            works=tuple(
+                verdict
+                for verdict in self.works
+                if (commitment := commitment_by_name.get(verdict.work_name)) is None
+                or commitment.given_at <= verdict.given_at
+            )
+        )

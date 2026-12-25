@@ -526,6 +526,25 @@ def test_a_branch_reverted_upstream_is_asked_about(
     assert state_and_certainty(end=end) == (SetAsideReason.DONE_ELSEWHERE, certainty)
 
 
+@pytest.mark.parametrize("is_reverted", [False, True])
+def test_only_a_branch_that_stayed_upstream_is_proven_to_have_landed(
+    is_reverted: bool, observed_world: ObservedWorld
+):
+    """
+    A sign of an end that shows less recommends no answer.
+    """
+    paint_on_branch(world=observed_world)
+    carry_upstream(world=observed_world, day=LATER_DAY)
+    if is_reverted:
+        observed_world.upstream.commit(
+            subject='Revert "Paint it red"', day=LATER_DAY + timedelta(days=1)
+        )
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert end.is_landing == (not is_reverted)
+
+
 def test_a_reverted_merge_takes_back_what_it_brought(observed_world: ObservedWorld):
     """
     Git names the merge by its hash, not the commits it joined.

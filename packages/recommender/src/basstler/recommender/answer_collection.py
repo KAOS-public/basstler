@@ -77,6 +77,7 @@ from basstler.recommender.private_inputs import (
     UndecidedVerdict,
     WorkComparison,
     WorkDone,
+    WorkDoneWithoutArea,
 )
 from basstler.recommender.shown_days import ShownDays, ShownEntry
 from basstler.recommender.snoozed_work import SnoozedWork
@@ -86,7 +87,6 @@ from basstler.recommender.work_reference import (
     WorkReferenceText,
 )
 from basstler.recommender.work_renames import WorkRenames
-from basstler.recommender.written_day import WrittenDay
 from basstler.text_file import TextFile
 
 # %% what became of an answer
@@ -710,23 +710,18 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         :param path: The answer.
         :param document: What it holds.
         :param entry: The entry it is about.
-        :return: The work done that day for each area it counts for; without one the
-            work is only kept off the list for the days of a snooze.
+        :return: The work done that day for each area it counts for.
         """
         if not entry.points_by_area:
-            until = document.day + timedelta(days=self.context.snooze_days)
             return AnswerReading(
                 use=AnswerUse.USED,
                 explanation=(
-                    f"off the list until {until}; not in the work log, because nothing "
-                    "says which area it counts for"
+                    f"done on {document.day}; counts for no share, because nothing says "
+                    "which area it is for"
                 ),
                 records=(
-                    SnoozedWork(
-                        work=entry.work,
-                        until=until,
-                        reason="done, but nothing says which area it counts for",
-                        page_answer=path,
+                    WorkDoneWithoutArea(
+                        work=entry.work, day=document.day, page_answer=path
                     ),
                 ),
             )
@@ -948,15 +943,15 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             note=document.note,
             page_answer=path,
         )
-        if option.needs is AnswerNeed.SENTENCE and answer.sentence is None:
+        need = question.need_left_by(
+            answer=document,
+            answered_on=self.context.day_of(moment=document.last_change),
+        )
+        if need is AnswerNeed.DAY:
+            return self._asking_for_day(question=question, answer=answer)
+        if need is AnswerNeed.SENTENCE and question.work is None:
             return AnswerReading.refused(
                 explanation="write one sentence with it; until then nothing changes"
-            )
-        if document.day is not None and document.day < self.context.day_of(
-            moment=answer.answered_at
-        ):
-            return AnswerReading.refused(
-                explanation=f"{document.day} was over when you chose it"
             )
         if question.kind in (QuestionKind.GOAL_PASSED, QuestionKind.GOAL_CANNOT_BE_MET):
             return self._deciding_aim(question=question, answer=answer, option=option)
@@ -971,6 +966,10 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             EndingOption.CLOSE,
         ):
             return self._closing(answer=answer)
+        if question.work is not None and question.kind is QuestionKind.WHAT_LEARNED:
+            if document.option == EndingOption.CLOSE:
+                return self._closing(answer=answer)
+            return self._reopening(question=question, answer=answer)
         correction = self._correction_from(
             path=path, question=question, document=document
         )
@@ -988,32 +987,66 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
         """
         :param question: How begun work ends.
         :param answer: That it is to be finished.
-        :return: Its result by the day chosen, else by that of the note, else by the
-            proposed one.
+        :return: Its result by the day chosen, else by the one the question proposed.
         """
-        answered_on = self.context.day_of(moment=answer.answered_at)
         if answer.new_day is not None:
             return self._committing(
                 question=question, answer=answer, day=answer.new_day, origin="chosen"
             )
-        noted_day = next(
-            (
-                written.day
-                for written in WrittenDay.every_in(
-                    text=answer.note or "", written_on=answered_on
-                )
-                if written.day >= answered_on
-            ),
-            None,
-        )
-        day = noted_day or question.proposed_day
-        if day is None:
-            return AnswerReading.refused(
-                explanation="the note names no day to finish it by, and none was proposed"
-            )
-        origin = "the note" if noted_day else "proposed, since the note names no day"
         return self._committing(
-            question=question, answer=answer, day=day, origin=origin
+            question=question,
+            answer=answer,
+            day=question.proposed_day,
+            origin="proposed, since you chose no other",
+        )
+
+    @staticmethod
+    def _asking_for_day(
+        *, question: QuestionDocument, answer: QuestionAnswer
+    ) -> AnswerReading:
+        """
+        :param question: A question whose answer needs a day.
+        :param answer: An answer without one, or with one that was over.
+        :return: That nothing changes until the owner chooses one; what they wrote is
+            kept, and no day is read out of it.
+        """
+        if answer.new_day is not None:
+            return AnswerReading.refused(
+                explanation=f"{answer.new_day} was over when you chose it; you are "
+                "asked again"
+            )
+        if answer.sentence is None:
+            return AnswerReading.refused(
+                explanation="choose the day; until then nothing changes"
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: your note is kept, and you are asked again "
+            "to choose the day; until then nothing changes",
+            records=(answer,),
+        )
+
+    @staticmethod
+    def _reopening(
+        *, question: QuestionDocument, answer: QuestionAnswer
+    ) -> AnswerReading:
+        """
+        :param question: What was learned from stopped work.
+        :param answer: That it goes on after all.
+        :return: The work as open again, wanted by no day.
+        """
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: open again, back among the ideas",
+            records=(
+                answer,
+                Commitment(
+                    work=answer.work,
+                    result=question.result or WorkResult.TOOL,
+                    given_at=answer.answered_at,
+                    page_answer=answer.page_answer,
+                ),
+            ),
         )
 
     def _committing(
@@ -1075,10 +1108,6 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
                 records=(answer,),
             )
         day = answer.new_day
-        if day is None:
-            return AnswerReading.refused(
-                explanation="choose the day; until then nothing changes"
-            )
         if answer.work is not None:
             return self._committing(
                 question=question, answer=answer, day=day, origin="chosen"
@@ -1093,16 +1122,18 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
     def _closing(*, answer: QuestionAnswer) -> AnswerReading:
         """
         :param answer: That begun work stops.
-        :return: Its note as the verdict, which closes the work.
+        :return: The verdict, which closes the work; without a note its sentence is
+            missing and asked for.
         """
-        if answer.sentence is None:
-            return AnswerReading.refused(
-                explanation="write one sentence on what you learned; until then the work "
-                "stays open"
-            )
+        effect = (
+            "stopped; the sentence on what you learned is missing, and you are asked "
+            "for it"
+            if answer.sentence is None
+            else "closed with what you learned"
+        )
         return AnswerReading(
             use=AnswerUse.USED,
-            explanation=f"{answer.title}: closed with what you learned",
+            explanation=f"{answer.title}: {effect}",
             records=(
                 answer,
                 Verdict(

@@ -300,6 +300,13 @@ class QuestionAnswerDocument(HasAnswerTimes):
     The day they chose with it, ``None`` when they chose none.
     """
 
+    @property
+    def sentence(self) -> str | None:
+        """
+        :attr:`note` without the space around it, ``None`` when nothing is left.
+        """
+        return (self.note or "").strip() or None
+
 
 class FindingAnswerDocument(HasAnswerTimes):
     """
@@ -774,6 +781,26 @@ class QuestionDocument(PageWritten):
         :return: The option the owner chose, ``None`` when it was not offered.
         """
         return next((option for option in self.options if option.key == key), None)
+
+    def need_left_by(
+        self, *, answer: QuestionAnswerDocument, answered_on: date
+    ) -> AnswerNeed | None:
+        """
+        :param answer: An answer to it.
+        :param answered_on: The day it was given.
+        :return: What the option chosen needs and the answer lacks, ``None`` for nothing.
+            A proposed day holds for an answer without any word on the day; one with a
+            note may mean another, so the owner is asked.
+        """
+        option = self.option_of(key=answer.option)
+        if option is None or option.needs is None:
+            return None
+        if option.needs is AnswerNeed.SENTENCE:
+            return None if answer.sentence else AnswerNeed.SENTENCE
+        if answer.day is not None:
+            return AnswerNeed.DAY if answer.day < answered_on else None
+        is_proposal_taken = self.proposed_day is not None and not answer.sentence
+        return None if is_proposal_taken else AnswerNeed.DAY
 
 
 # %% weeks

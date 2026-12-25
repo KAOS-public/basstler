@@ -95,7 +95,7 @@ def collect_answers(
     :param pair_key: The key written when the comparisons were drawn; without it none
         is used.
     :param time_zone: Where the owner's days begin, such as ``Europe/Berlin``.
-    :param day: The day of the run, by default today.
+    :param day: The day of the run, by default today in that time zone.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises PageExportMissing: If there is no exported folder.
     :raises PageExportUnreadable: If a document was not copied to its end.
@@ -119,7 +119,7 @@ def collect_answers(
             renames=WorkRenames.seen_in(observations=knowledge.observations),
         ),
         files=files,
-        day=day or date.today(),
+        day=day or datetime.now(tz=ZoneInfo(time_zone)).date(),
     )
     written = collected.files.write_changed(folder=private_folder, earlier=files)
     for line in collected.report_lines():
@@ -138,6 +138,7 @@ def write_daily_page(
     policy: Path,
     output: Path,
     exported: Path | None = None,
+    time_zone: str = "UTC",
     made_at: datetime | None = None,
 ) -> None:
     """
@@ -154,6 +155,7 @@ def write_daily_page(
     :param output: The folder to write, whose earlier documents are replaced.
     :param exported: A folder of the page's documents as they are; without it every
         document is new and nothing of an earlier morning is known.
+    :param time_zone: Where the owner's days begin, such as ``Europe/Berlin``.
     :param made_at: The moment of the run, by default now.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises PageExportMissing: If there is no exported folder.
@@ -183,6 +185,7 @@ def write_daily_page(
         ),
         ranked_at=ranking.built_at,
         made_at=made_at or datetime.now(tz=UTC),
+        time_zone=ZoneInfo(time_zone),
         read_answers=AnsweredFiles.read_from(folder=private_folder).known_answers,
         export=(
             None

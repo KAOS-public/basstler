@@ -37,6 +37,7 @@ from basstler.recommender.private_inputs import (
     WorkComparison,
     WorkComparisons,
     WorkDone,
+    WorkDoneWithoutArea,
     WorkLog,
 )
 from basstler.recommender.snoozed_work import SnoozedWork, SnoozedWorks
@@ -245,6 +246,7 @@ class AnsweredFiles:
             *self.preferences.preferences,
             *self.preferences.unplaced,
             *self.work_log.work_done,
+            *self.work_log.without_area,
             *self.comparisons.comparisons,
             *self.comparisons.undecided,
             *self.snoozed.works,
@@ -275,7 +277,10 @@ class AnsweredFiles:
             work_log=WorkLog(
                 work_done=answered.brought_into(
                     records=self.work_log.work_done, kind=WorkDone
-                )
+                ),
+                without_area=answered.brought_into(
+                    records=self.work_log.without_area, kind=WorkDoneWithoutArea
+                ),
             ),
             comparisons=WorkComparisons(
                 comparisons=answered.brought_into(

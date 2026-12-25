@@ -71,6 +71,7 @@ class QuestionKind(StrEnum):
     REAL_DATE = "real_date"
     GOAL_PASSED = "goal_passed"
     GOAL_CANNOT_BE_MET = "goal_cannot_be_met"
+    WHAT_LEARNED = "what_learned"
 
     @property
     def is_about_day(self) -> bool:

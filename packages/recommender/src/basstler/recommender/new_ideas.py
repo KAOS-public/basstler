@@ -69,7 +69,7 @@ class NewIdeaAllowance:
     def ended_on_by_work_name(self) -> dict[str, date]:
         """
         The day each piece of work was brought to an end: seen to be over, done by the
-        owner, or closed with a verdict.
+        owner, or closed with a sentence on what they learned.
         """
         aims = self.knowledge.aims
         return {
@@ -79,10 +79,11 @@ class NewIdeaAllowance:
                 if (end := aims.certain_end_of(work_name=work_name)) is not None
                 and end.state in ENDED_STATES
             },
-            **self.knowledge.work_log.last_day_by_work_name,
+            **self.knowledge.done_day_by_work_name,
             **{
                 work_name: verdict.given_at.date()
                 for work_name, verdict in self.knowledge.verdicts.by_work_name.items()
+                if verdict.text is not None
             },
         }
 

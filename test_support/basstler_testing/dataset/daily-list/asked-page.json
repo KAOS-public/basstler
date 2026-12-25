@@ -18,8 +18,8 @@
     "title": "A faster build",
     "text": "You began it, and it is not finished. How does it end?",
     "options": [
-      { "key": "finish", "text": "Finish it by 15 February: a cached build is faster" },
-      { "key": "close", "text": "Stop, and write what I learned" },
+      { "key": "finish", "text": "Finish it by 15 February: a cached build is faster", "needs": "day" },
+      { "key": "close", "text": "Stop, and write what I learned", "needs": "sentence" },
       { "key": "later", "text": "Put it back among the ideas" }
     ],
     "note_allowed": true,
@@ -27,6 +27,20 @@
     "asked_on": "2030-01-21",
     "result": "tool",
     "proposed_day": "2030-02-15"
+  },
+  "questions/stopped-build": {
+    "day": "2030-01-20",
+    "order": 1,
+    "kind": "what_learned",
+    "title": "A faster build",
+    "text": "You stopped it. What did you learn?",
+    "options": [
+      { "key": "close", "text": "I write what I learned", "needs": "sentence" },
+      { "key": "later", "text": "I go on after all: put it back among the ideas" }
+    ],
+    "note_allowed": true,
+    "work": "owner/repo:toolbox/build-cache",
+    "asked_on": "2030-01-20"
   },
   "questions/real-day": {
     "day": "2030-01-21",

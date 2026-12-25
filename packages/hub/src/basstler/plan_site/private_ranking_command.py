@@ -244,6 +244,10 @@ def write_daily_list(
         f"{daily_list.shown} listed of {daily_list.ready_or_waiting} ready or waiting, "
         f"in {output.as_posix()}"
     )
+    logger.info(
+        f"{daily_list.ends_not_asked_count} more may be finished; each is asked about "
+        "once it comes up"
+    )
 
 
 @private_ranking_app.command(name="draw-questions")

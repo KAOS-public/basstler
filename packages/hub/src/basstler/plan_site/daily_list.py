@@ -289,6 +289,11 @@ class ListedQuestion(ValidatedJSONModel):
     Where that can be seen, ``None`` without a page.
     """
 
+    is_landing_proven: bool = False
+    """
+    Whether the proof shows that the whole of the work was merged where it ends up.
+    """
+
     @classmethod
     def from_question(cls, *, question: OwnerQuestion) -> ListedQuestion:
         """
@@ -303,6 +308,7 @@ class ListedQuestion(ValidatedJSONModel):
             day=question.day,
             proof_text=question.proof_text,
             proof_url=question.proof_url,
+            is_landing_proven=question.is_landing_proven,
         )
 
 
@@ -564,6 +570,11 @@ class DailyList(ValidatedJSONModel):
     What only the owner can answer, for their page to choose from.
     """
 
+    ends_not_asked_count: int
+    """
+    How many more pieces have a likely end that is asked about once they come up.
+    """
+
     plain_findings: tuple[PlainFinding, ...]
     """
     Those of :attr:`findings` the owner can act on, in the words of their page, the most
@@ -615,5 +626,6 @@ class DailyList(ValidatedJSONModel):
                 ListedQuestion.from_question(question=question)
                 for question in plan.questions
             ),
+            ends_not_asked_count=plan.ends_not_asked_count,
             plain_findings=words.in_order_of_urgency(findings=plan.findings),
         )

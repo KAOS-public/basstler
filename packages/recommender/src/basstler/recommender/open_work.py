@@ -123,7 +123,7 @@ class OpenWork:
         aims = self.knowledge.aims
         ended_names = {
             *self.knowledge.verdicts.by_work_name,
-            *self.knowledge.work_log.last_day_by_work_name,
+            *self.knowledge.done_day_by_work_name,
         }
         for work_name, observed in self.knowledge.observations.work_by_name.items():
             correction = self.knowledge.correction_by_work_name.get(work_name)

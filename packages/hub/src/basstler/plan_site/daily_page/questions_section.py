@@ -152,10 +152,30 @@ class AskedQuestion:
     What it holds.
     """
 
-    answered_on: date | None
+    answered_on: date | None = None
     """
     The day of the answer that holds, ``None`` while it is open.
     """
+
+    need_left: AnswerNeed | None = None
+    """
+    What that answer lacks, ``None`` for nothing.
+    """
+
+    @property
+    def is_settled(self) -> bool:
+        """
+        Whether it was answered and nothing is missing that it has to be asked again
+        for; what stopped work taught has a question of its own.
+        """
+        if self.answered_on is None:
+            return False
+        is_asked_apart = (
+            self.need_left is AnswerNeed.SENTENCE
+            and self.document.work is not None
+            and self.document.kind is not QuestionKind.WHAT_LEARNED
+        )
+        return self.need_left is None or is_asked_apart
 
     @property
     def asked_on(self) -> date:
@@ -205,22 +225,45 @@ class QuestionsSection(PageSection):
         """
         Every question of the page.
         """
-        answered_on = {
-            path.identifier: answer.last_change.date()
+        answer_by_name = {
+            path.identifier: answer
             for path, answer in self.facts.documents_in(
                 collection=PageCollection.QUESTION_ANSWERS, kind=QuestionAnswerDocument
             ).items()
             if not answer.undone
         }
         return tuple(
-            AskedQuestion(
+            self._asked_of(
                 path=path,
                 document=document,
-                answered_on=answered_on.get(path.identifier),
+                answer=answer_by_name.get(path.identifier),
             )
             for path, document in self.facts.documents_in(
                 collection=self.collection, kind=QuestionDocument
             ).items()
+        )
+
+    def _asked_of(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: QuestionDocument,
+        answer: QuestionAnswerDocument | None,
+    ) -> AskedQuestion:
+        """
+        :param path: A question's document.
+        :param document: What it holds.
+        :param answer: The answer that holds, ``None`` without one.
+        :return: The question with what is left of it.
+        """
+        if answer is None:
+            return AskedQuestion(path=path, document=document)
+        answered_on = self.facts.day_of(moment=answer.last_change)
+        return AskedQuestion(
+            path=path,
+            document=document,
+            answered_on=answered_on,
+            need_left=document.need_left_by(answer=answer, answered_on=answered_on),
         )
 
     def kept_documents(self) -> dict[PageDocumentPath, dict[str, Any]]:
@@ -260,7 +303,8 @@ class QuestionsSection(PageSection):
 
     def _ending_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
         """
-        :return: The week's question about begun work, none once it was answered.
+        :return: The week's question about begun work, none once it was settled; one
+            whose answer lacks something is asked again the day after.
         """
         first_day = self.facts.day - timedelta(days=self.days_between_endings - 1)
         of_the_week = [
@@ -269,15 +313,20 @@ class QuestionsSection(PageSection):
             if asked.document.kind is QuestionKind.FINISH_OR_CLOSE
             and asked.asked_on >= first_day
         ]
-        for asked in of_the_week:
-            task = self._task_of(work=asked.document.work)
-            is_open_still = task is not None and not task.is_never_listed
-            if asked.answered_on is not None or not is_open_still:
-                continue
-            if not self._rests(subject=asked.subject):
-                yield asked.path, replace(asked.document, day=self.facts.day)
+        if any(asked.is_settled for asked in of_the_week):
             return
-        if any(asked.answered_on is not None for asked in of_the_week):
+        waiting = [
+            asked
+            for asked in of_the_week
+            if (task := self._task_of(work=asked.document.work)) is not None
+            and not task.is_never_listed
+        ]
+        waiting.sort(key=lambda asked: (asked.answered_on is not None, asked.path.text))
+        for asked in waiting:
+            if asked.answered_on != self.facts.day and not self._rests(
+                subject=asked.subject
+            ):
+                yield self._asked_today(asked=asked)
             return
         for question in self._raised:
             task = self._task_of(work=question.work)
@@ -286,6 +335,22 @@ class QuestionsSection(PageSection):
                     day=self.facts.day
                 )
                 yield path, self._ending_document_of(question=question, task=task)
+
+    def _asked_today(
+        self, *, asked: AskedQuestion
+    ) -> tuple[PageDocumentPath, QuestionDocument]:
+        """
+        :param asked: A question that waits for an answer or for the rest of it.
+        :return: It among the day's; once answered it is a new document, so that the
+            answer it has stays with it.
+        """
+        document = replace(asked.document, day=self.facts.day)
+        if asked.answered_on is None:
+            return asked.path, document
+        return (
+            asked.subject.path_on(day=self.facts.day),
+            replace(document, asked_on=self.facts.day),
+        )
 
     def _other_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
         """
@@ -312,13 +377,15 @@ class QuestionsSection(PageSection):
     @property
     def _raised(self) -> tuple[ListedQuestion, ...]:
         """
-        What the day's list raises, the owner did not answer lately and does not rest.
+        What the day's list raises, the owner neither answered today nor settled lately
+        and does not rest.
         """
         first_day = self.facts.day - timedelta(days=self.days_until_asked_again)
         answered = {
             asked.subject
             for asked in self._asked
-            if asked.answered_on is not None and asked.answered_on > first_day
+            if asked.answered_on == self.facts.day
+            or (asked.is_settled and asked.answered_on > first_day)
         }
         return tuple(
             question
@@ -380,18 +447,46 @@ class QuestionsSection(PageSection):
                 return self._passed_document_of(question=question)
             case QuestionKind.GOAL_CANNOT_BE_MET:
                 return self._out_of_reach_document_of(question=question)
+            case QuestionKind.WHAT_LEARNED:
+                return self._stopped_document_of(question=question)
         return self._blank_document_of(
             question=question,
-            text="Your plans still call it open. Is it finished?",
+            text="Your plan still calls this open. Is it finished?",
             why="A finished piece of work leaves every list.",
             options=(
                 QuestionOption(
-                    key=FinishedOption.YES, text="Yes, it is finished", recommended=True
+                    key=FinishedOption.YES,
+                    text="Yes, it is finished",
+                    recommended=question.is_landing_proven,
                 ),
                 QuestionOption(key=FinishedOption.PARTLY, text="Only a part of it"),
                 QuestionOption(key=FinishedOption.NO, text="No"),
             ),
         )
+
+    def _stopped_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: What stopped work taught, which the owner did not write.
+        :return: It as the page shows it.
+        """
+        document = self._blank_document_of(
+            question=question,
+            text="You stopped it. What did you learn?",
+            why="It stays off the list either way. Without your sentence it does not "
+            "count as brought to an end.",
+            options=(
+                QuestionOption(
+                    key=EndingOption.CLOSE,
+                    text="I write what I learned",
+                    needs=AnswerNeed.SENTENCE,
+                ),
+                QuestionOption(
+                    key=EndingOption.LATER,
+                    text="I go on after all: put it back among the ideas",
+                ),
+            ),
+        )
+        return self._about_wanted_result(question=question, document=document)
 
     def _decision_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
         """
@@ -531,8 +626,8 @@ class QuestionsSection(PageSection):
         document = self._blank_document_of(
             question=question,
             text=f"{beginning} How does it end?",
-            why="With the first answer you can write another day, with the second write "
-            "what you learned.",
+            why="With the first answer you can choose another day; the second needs a "
+            "sentence on what you learned.",
             options=(
                 QuestionOption(
                     key=EndingOption.FINISH,

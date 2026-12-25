@@ -17,6 +17,8 @@ from basstler.recommender.goals import GoalState
 from basstler.recommender.observations import ObservationCertainty
 from basstler.recommender.open_work import OpenWork
 from basstler.recommender.page_answers import QuestionKind
+from basstler.recommender.extra_work import ExtraWorkTask
+from basstler.recommender.wording import FullDay
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
@@ -64,6 +66,11 @@ class OwnerQuestion:
     Where that can be seen, ``None`` without a page.
     """
 
+    is_landing_proven: bool = False
+    """
+    Whether the proof shows that the whole of the work was merged where it ends up.
+    """
+
 
 # %% all of them
 
@@ -99,14 +106,26 @@ class OwnerQuestions:
     The name of each piece of work on the day's list.
     """
 
+    next_names: tuple[str, ...]
+    """
+    The name of each piece that would be on the list once the day's own is done, in its
+    order.
+    """
+
+    days_until_done_is_asked: int = 7
+    """
+    How long the owner's plan may still call open what they did before they are asked.
+    """
+
     def about_open_work(self, *, open_work: OpenWork) -> Iterator[OwnerQuestion]:
         """
         :param open_work: All the open work.
-        :return: What becomes of each aim that passed or cannot be met, whether each
-            undecided goal goes on, whether each piece with a sign of
-            an end is over, whether each day only a sentence names is real, then whether
-            the begun piece that helps most of those not listed is finished or closed.
+        :return: What was learned from stopped work, what becomes of each aim that
+            passed or cannot be met, whether each undecided goal goes on, which work is
+            over, whether each day only a sentence names is real, then how the begun
+            piece that helps most of those not listed ends.
         """
+        yield from self._about_missing_sentences(open_work=open_work)
         yield from self._about_passed_days()
         yield from self._about_aims_out_of_reach()
         for goal in self.knowledge.goals.goals:
@@ -121,6 +140,7 @@ class OwnerQuestions:
             WorkReferenceText().caseless_name_of(reference=piece.work): piece.title
             for piece in open_work.pieces
         }
+        yield from self._about_done_work()
         yield from self._about_ends(title_by_name=title_by_name)
         yield from self._about_days(title_by_name=title_by_name)
         yield from self._about_begun_piece()
@@ -174,21 +194,82 @@ class OwnerQuestions:
                 proof_text=f"{outlook.pace_finding.standing_text}.",
             )
 
+    def _about_missing_sentences(
+        self, *, open_work: OpenWork
+    ) -> Iterator[OwnerQuestion]:
+        """
+        :param open_work: All the open work.
+        :return: What the owner learned from each piece they stopped without a word.
+        """
+        title_by_name = {task.work_name: task.plain_title for task in open_work.tasks}
+        for verdict in self.knowledge.verdicts.works:
+            if verdict.text is None:
+                yield OwnerQuestion(
+                    kind=QuestionKind.WHAT_LEARNED,
+                    title=title_by_name.get(verdict.work_name, verdict.written_name),
+                    work=verdict.work,
+                )
+
+    def _about_done_work(self) -> Iterator[OwnerQuestion]:
+        """
+        :return: Whether each piece the owner did is finished whose plan or issue still
+            offers it after :attr:`days_until_done_is_asked`.
+        """
+        for task in self.tasks:
+            done_on = self.knowledge.done_day_by_work_name.get(task.work_name)
+            if (
+                done_on is None
+                or task.is_never_listed
+                or isinstance(task.root_persistent_entity, ExtraWorkTask)
+                or (self.benefit_order.day - done_on).days
+                < self.days_until_done_is_asked
+            ):
+                continue
+            yield OwnerQuestion(
+                kind=QuestionKind.FINISHED,
+                title=task.plain_title,
+                work=task.work_reference,
+                proof_text=f"You said on {FullDay(day=done_on).text} that you did it.",
+            )
+
     def _about_ends(self, *, title_by_name: dict[str, str]) -> Iterator[OwnerQuestion]:
         """
         :param title_by_name: The title of each open piece of work.
-        :return: Whether each of them with a likely end is over.
+        :return: Whether each piece with a likely end is over that is on the day's list
+            or comes next, in that order; the answer about any other changes no list yet,
+            so it is asked for once the piece comes up.
         """
-        for work_name, title in title_by_name.items():
+        listed_first = [
+            *(name for name in title_by_name if name in self.listed_names),
+            *(name for name in self.next_names if name in title_by_name),
+        ]
+        for work_name in listed_first:
             end = self.knowledge.aims.end_of(work_name=work_name)
             if end is not None and end.certainty is ObservationCertainty.LIKELY:
                 yield OwnerQuestion(
                     kind=QuestionKind.FINISHED,
-                    title=title,
+                    title=title_by_name[work_name],
                     work=self.knowledge.observations.work_by_name[work_name].work,
                     proof_text=end.proof_text,
                     proof_url=end.proof_url,
+                    is_landing_proven=end.is_landing,
                 )
+
+    def count_ends_not_asked(self, *, open_work: OpenWork) -> int:
+        """
+        :param open_work: All the open work.
+        :return: How many other pieces have a likely end.
+        """
+        asked_names = {*self.listed_names, *self.next_names}
+        return sum(
+            work_name not in asked_names
+            and (end := self.knowledge.aims.end_of(work_name=work_name)) is not None
+            and end.certainty is ObservationCertainty.LIKELY
+            for work_name in {
+                WorkReferenceText().caseless_name_of(reference=piece.work)
+                for piece in open_work.pieces
+            }
+        )
 
     def _about_days(self, *, title_by_name: dict[str, str]) -> Iterator[OwnerQuestion]:
         """

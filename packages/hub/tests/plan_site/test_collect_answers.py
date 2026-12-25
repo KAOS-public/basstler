@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -318,17 +319,19 @@ def test_done_work_goes_into_the_work_log_for_each_of_its_areas(
     assert collected.work_log.work_done[-1].activity is WorkActivity.BUILD
 
 
-def test_done_work_of_no_known_area_only_leaves_the_list(collected: AnsweredFiles):
+def test_done_work_of_no_known_area_is_done_and_counts_for_no_share(
+    collected: AnsweredFiles,
+):
     """
-    Nothing says which share it belongs to.
+    Nothing says which share it belongs to, and it is no more open for that.
     """
-    [snoozed] = [
-        snoozed
-        for snoozed in collected.snoozed.works
-        if snoozed.page_answer == path_named("feedback/timetable-done")
-    ]
+    [done] = collected.work_log.without_area
 
-    assert (snoozed.until, snoozed.put_off_on) == (date(2030, 1, 28), None)
+    assert done.page_answer == path_named("feedback/timetable-done")
+    assert collected.work_log.last_day_by_work_name[done.work_name] == MONDAY
+    assert done.page_answer not in {
+        snoozed.page_answer for snoozed in collected.snoozed.works
+    }
 
 
 def test_a_wrong_rank_is_kept_as_said(collected: AnsweredFiles):
@@ -790,20 +793,21 @@ def answered(
 
 
 @pytest.mark.parametrize(
-    ("note", "day"),
+    ("fields", "day"),
     [
-        ("By 1 March, the tests too.", date(2030, 3, 1)),
-        ("The tests too.", date(2030, 2, 15)),
-        (None, date(2030, 2, 15)),
+        ({"day": "2030-03-01"}, date(2030, 3, 1)),
+        ({}, date(2030, 2, 15)),
+        ({"note": " "}, date(2030, 2, 15)),
     ],
+    ids=["the day chosen", "the proposed one", "nothing written"],
 )
-def test_work_to_be_finished_is_wanted_by_the_day_of_the_note_or_the_proposed_one(
-    page: PageFolder, note: str | None, day: date
+def test_work_to_be_finished_is_wanted_by_the_day_chosen_or_the_proposed_one(
+    page: PageFolder, fields: dict[str, Any], day: date
 ):
     """
     The result is the one the question names.
     """
-    files = page.collect(ASKED | answered("finish-build", "finish", note=note))
+    files = page.collect(ASKED | answered("finish-build", "finish", **fields))
 
     commitment = files.commitments.by_work_name[
         WorkReferenceText().caseless_name_of(reference=BUILD_CACHE)
@@ -812,6 +816,24 @@ def test_work_to_be_finished_is_wanted_by_the_day_of_the_note_or_the_proposed_on
         BUILD_CACHE,
         WorkResult.TOOL,
         day,
+    )
+
+
+@pytest.mark.parametrize("note", ["Before 1 March 2031.", "By 1 March, the tests too."])
+def test_a_day_in_a_note_is_kept_and_never_guessed(
+    page: PageFolder, caplog: pytest.LogCaptureFixture, note: str
+):
+    """
+    Nothing is wanted by any day until the owner chooses one.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    files = page.collect(ASKED | answered("finish-build", "finish", note=note))
+
+    assert files.commitments == before.commitments
+    assert [answer.note for answer in files.page_answers.questions] == [note]
+    assert any(
+        "question_answers/finish-build" in line and "choose the day" in line
+        for line in caplog.messages
     )
 
 
@@ -849,19 +871,72 @@ def test_work_closed_with_what_was_learned_makes_room_for_one_new_idea(
     assert count_ideas() == before + 1
 
 
-def test_work_is_not_closed_without_what_was_learned(
+def test_work_stopped_without_a_sentence_stops_and_the_sentence_is_missing(
     page: PageFolder, caplog: pytest.LogCaptureFixture
 ):
     """
-    The owner is told what is missing.
+    What was wanted of it before ends, and nothing was brought to an end yet.
     """
-    before = AnsweredFiles.read_from(folder=page.private)
-    files = page.collect(ASKED | answered("finish-build", "close"))
 
-    assert files.verdicts == before.verdicts
+    def count_ideas(knowledge: OwnerKnowledge) -> int:
+        """
+        :param knowledge: What the private files say.
+        :return: How many new ideas they let in.
+        """
+        return NewIdeaAllowance(
+            rule=NewWorkRule.ONE_OUT_ONE_IN, knowledge=knowledge
+        ).count
+
+    build_name = WorkReferenceText().caseless_name_of(reference=BUILD_CACHE)
+    page.collect(ASKED | answered("finish-build", "finish"))
+    wanted = OwnerKnowledge.read_from(folder=page.private)
+    asked_again = {"questions/finish-build-again": ASKED["questions/finish-build"]}
+    page.collect(ASKED | asked_again | answered("finish-build-again", "close", hour=9))
+    stopped = OwnerKnowledge.read_from(folder=page.private)
+
+    assert build_name in wanted.commitments.by_work_name
+    assert build_name not in stopped.commitments.by_work_name
+    assert stopped.verdicts.by_work_name[build_name].text is None
+    assert count_ideas(stopped) == count_ideas(wanted)
     assert any(
-        "question_answers/finish-build" in line and "one sentence" in line
+        "question_answers/finish-build-again" in line and "sentence" in line
         for line in caplog.messages
+    )
+
+
+@pytest.mark.parametrize(
+    ("option", "fields", "verdict_texts", "is_wanted"),
+    [
+        ("close", {"note": "Nobody waits."}, ["Nobody waits."], False),
+        ("later", {}, [], True),
+        ("close", {}, [None], False),
+    ],
+    ids=["written later", "it goes on", "still missing"],
+)
+def test_the_missing_sentence_is_written_later_or_the_work_goes_on(
+    page: PageFolder,
+    option: str,
+    fields: dict[str, Any],
+    verdict_texts: list[str | None],
+    is_wanted: bool,
+):
+    """
+    The owner's last word holds.
+    """
+    page.collect(
+        ASKED
+        | answered("finish-build", "close")
+        | answered("stopped-build", option, hour=9, **fields)
+    )
+    knowledge = OwnerKnowledge.read_from(folder=page.private)
+
+    assert [
+        verdict.text
+        for verdict in knowledge.verdicts.works
+        if verdict.work == BUILD_CACHE
+    ] == verdict_texts
+    assert is_wanted == any(
+        commitment.work == BUILD_CACHE for commitment in knowledge.commitments.works
     )
 
 
@@ -913,8 +988,8 @@ def test_the_last_of_two_answers_about_one_piece_of_work_holds(page: PageFolder)
     files = page.collect(
         ASKED
         | asked_again
-        | answered("finish-build-again", "finish", hour=9, note="1 March")
-        | answered("finish-build", "finish", hour=8, note="1 April")
+        | answered("finish-build-again", "finish", hour=9, day="2030-03-01")
+        | answered("finish-build", "finish", hour=8, day="2030-04-01")
     )
 
     assert [
@@ -1029,7 +1104,6 @@ def test_dropping_a_result_wanted_closes_its_work(page: PageFolder):
     [
         ("new_day", {"note": "By 10 May."}, "choose the day"),
         ("new_day", {"day": "2030-01-20"}, "was over"),
-        ("dropped", {"note": " "}, "one sentence"),
     ],
 )
 def test_an_answer_about_a_passed_day_says_what_it_lacks(
@@ -1046,16 +1120,32 @@ def test_an_answer_about_a_passed_day_says_what_it_lacks(
     before = AnsweredFiles.read_from(folder=page.private)
     after = page.collect(ASKED | answered(question, option, **fields))
 
-    assert after == before
+    assert replace(after, page_answers=before.page_answers) == before
     assert any(
         f"question_answers/{question}" in line and reason in line
         for line in caplog.messages
     )
 
 
-def test_work_to_be_finished_is_wanted_by_the_day_chosen(page: PageFolder):
+def test_a_goal_is_not_dropped_without_a_sentence(
+    page: PageFolder, caplog: pytest.LogCaptureFixture
+):
     """
-    Before the one the note names.
+    The owner is told what is missing.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    after = page.collect(ASKED | answered("defence-passed", "dropped", note=" "))
+
+    assert after == before
+    assert any(
+        "question_answers/defence-passed" in line and "one sentence" in line
+        for line in caplog.messages
+    )
+
+
+def test_a_day_chosen_comes_before_any_the_note_names(page: PageFolder):
+    """
+    The note is kept beside it.
     """
     files = page.collect(
         ASKED | answered("finish-build", "finish", day="2030-03-08", note="1 March")

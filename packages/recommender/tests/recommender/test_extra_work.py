@@ -25,7 +25,6 @@ from basstler.recommender.exceptions import DatedWorkNotListed, UndeclaredFocusA
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks
 from basstler.recommender.owner_settings import (
     OwnerSettings,
-    SnoozeDays,
     ToolsScope,
     ToolsScopeSetting,
 )
@@ -368,25 +367,70 @@ def test_work_still_wanted_is_listed_again():
     assert listed(plan) == ["sheet"]
 
 
-def test_plan_work_said_to_be_done_returns_while_its_plan_still_holds_it():
+DONE_SHEET = WorkDone(
+    focus_area_name="teaching", day=MONDAY, points=1, work=item_reference("sheet")
+)
+"""
+The sheet, which the owner did although its plan still holds it.
+"""
+
+
+@pytest.mark.parametrize("days_later", [1, 7, 60])
+def test_plan_work_said_to_be_done_stays_off_the_list(days_later: int):
     """
-    After the days of a snooze, in which the plan would have said so too.
+    However long its plan still holds it.
     """
-    done = WorkDone(
-        focus_area_name="teaching", day=MONDAY, points=1, work=item_reference("sheet")
-    )
-    knowledge = helpful(
-        "sheet",
-        work_log=WorkLog(work_done=(done,)),
-        settings=OwnerSettings(settings=(SnoozeDays(value=2),)),
+    plan = plan_day(
+        *items("sheet"),
+        knowledge=helpful("sheet", work_log=WorkLog(work_done=(DONE_SHEET,))),
+        day=MONDAY + timedelta(days=days_later),
     )
 
-    assert plan_day(
-        *items("sheet"), knowledge=knowledge, day=MONDAY + timedelta(days=1)
-    ).hidden_counts == {AbsenceReason.DONE: 1}
-    assert listed(
-        plan_day(*items("sheet"), knowledge=knowledge, day=MONDAY + timedelta(days=2))
-    ) == ["sheet"]
+    assert plan.hidden_counts == {AbsenceReason.DONE: 1}
+
+
+@pytest.mark.parametrize(
+    ("still_open_on", "titles"),
+    [(MONDAY, []), (MONDAY + timedelta(days=7), ["sheet"])],
+    ids=["said the same day", "said later"],
+)
+def test_done_work_the_owner_later_calls_open_is_listed_again(
+    still_open_on: date, titles: list[str]
+):
+    """
+    Their last word holds.
+    """
+    correction = Correction(work=DONE_SHEET.work, still_open_on=still_open_on)
+    plan = plan_day(
+        *items("sheet"),
+        knowledge=helpful(
+            "sheet",
+            work_log=WorkLog(work_done=(DONE_SHEET,)),
+            corrections=Corrections(corrections=(correction,)),
+        ),
+        day=MONDAY + timedelta(days=8),
+    )
+
+    assert listed(plan) == titles
+
+
+@pytest.mark.parametrize(("days_later", "is_asked"), [(6, False), (7, True)])
+def test_done_work_its_plan_still_calls_open_is_asked_about_after_a_week(
+    days_later: int, is_asked: bool
+):
+    """
+    With what the owner said as the reason.
+    """
+    plan = plan_day(
+        *items("sheet"),
+        knowledge=helpful("sheet", work_log=WorkLog(work_done=(DONE_SHEET,))),
+        day=MONDAY + timedelta(days=days_later),
+    )
+
+    assert [
+        (question.kind, question.work, question.is_landing_proven)
+        for question in plan.questions
+    ] == [(QuestionKind.FINISHED, DONE_SHEET.work, False)] * is_asked
 
 
 # %% areas

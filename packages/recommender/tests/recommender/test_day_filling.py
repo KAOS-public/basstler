@@ -717,7 +717,9 @@ def test_the_owner_is_asked_what_only_they_know():
         text="The booth opens then.",
         certainty=ObservationCertainty.LIKELY,
     )
-    (maybe_done,) = ended("maybe-done", certainty=ObservationCertainty.LIKELY)
+    first_begun, *others_begun = seen.works
+    (likely_end,) = ended("begun-0", certainty=ObservationCertainty.LIKELY)
+    maybe_done = replace(first_begun, end=likely_end.end)
     plan = plan_day(
         *(item(name) for name in names),
         knowledge=knowing(
@@ -728,8 +730,8 @@ def test_the_owner_is_asked_what_only_they_know():
             observations=replace(
                 seen,
                 works=(
-                    *seen.works,
                     maybe_done,
+                    *others_begun,
                     ObservedWork(work=item_reference("booth"), dates=(likely,)),
                 ),
             ),
@@ -749,6 +751,54 @@ def test_the_owner_is_asked_what_only_they_know():
         ),
         (QuestionKind.REAL_DATE, None, item_reference("booth"), likely.text),
         (QuestionKind.FINISH_OR_CLOSE, None, item_reference("begun-5"), None),
+    ]
+
+
+def test_an_end_is_asked_about_when_it_changes_this_list_or_the_next():
+    """
+    What is on the list first; the others are counted until they come up.
+    """
+    names = [f"piece-{number}" for number in range(13)]
+    seen = ended(*reversed(names), certainty=ObservationCertainty.LIKELY)
+    plan = plan_day(
+        *(item(name) for name in names),
+        knowledge=knowing(*names, observations=Observations(works=seen)),
+    )
+    asked = [
+        question.title
+        for question in plan.questions
+        if question.kind is QuestionKind.FINISHED
+    ]
+    listed_titles = [entry.task.title for entry in plan.entries]
+
+    assert asked[: len(listed_titles)] == listed_titles
+    assert len(asked) == 2 * len(listed_titles)
+    assert plan.ends_not_asked_count == len(names) - len(asked)
+
+
+def test_what_stopped_work_taught_is_asked_for_first():
+    """
+    Before a goal nobody decided on.
+    """
+    given_at = datetime(2030, 1, 20, 9, tzinfo=UTC)
+    stopped, explained = (
+        Verdict(work=item_reference(name), text=text, given_at=given_at)
+        for name, text in (("stopped", None), ("explained", "Nobody waits for it."))
+    )
+    plan = plan_day(
+        item("stopped"),
+        item("explained"),
+        knowledge=knowing(
+            goals=Goals(
+                goals=(goal(identifier="undecided", state=GoalState.UNDECIDED),)
+            ),
+            verdicts=Verdicts(works=(explained, stopped)),
+        ),
+    )
+
+    assert [(question.kind, question.work) for question in plan.questions] == [
+        (QuestionKind.WHAT_LEARNED, stopped.work),
+        (QuestionKind.DECISION, None),
     ]
 
 

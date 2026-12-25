@@ -123,6 +123,7 @@ class BranchWork(HasRepository):
                     ),
                     proof_url=landing.repository.commit_url(commit=commit),
                     seen_at=day,
+                    is_landing=True,
                 )
 
     def _landed_changes(self, *, branch_name: str, day: date) -> Iterator[ObservedEnd]:
@@ -172,6 +173,7 @@ class BranchWork(HasRepository):
                     commit=GitCommit(object_hash=landed[latest.change])
                 ),
                 seen_at=day,
+                is_landing=is_whole,
             )
 
 

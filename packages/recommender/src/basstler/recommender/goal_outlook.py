@@ -693,7 +693,7 @@ class GoalReview:
         """
         if (
             work_name in self.knowledge.verdicts.by_work_name
-            or work_name in self.knowledge.work_log.last_day_by_work_name
+            or work_name in self.knowledge.done_day_by_work_name
         ):
             return True
         correction = self.knowledge.correction_by_work_name.get(work_name)

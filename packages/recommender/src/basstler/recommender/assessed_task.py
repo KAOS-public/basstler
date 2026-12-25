@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import date
 from functools import cached_property
 from pathlib import Path
 
@@ -37,7 +37,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
 )
-from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
+from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_answers import PageAnswers
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.phd_work import PhdReason, PhdWork
@@ -585,7 +585,13 @@ class OwnerKnowledge:
             ),
         )
         renames = WorkRenames.seen_in(observations=observations)
-        return replace(renames.applied_to(value=stated), observations=observations)
+        known = renames.applied_to(value=stated)
+        return replace(
+            known,
+            observations=observations,
+            commitments=known.commitments.not_ended_by(verdicts=known.verdicts),
+            verdicts=known.verdicts.not_reopened_by(commitments=known.commitments),
+        )
 
     @cached_property
     def aims(self) -> WorkAims:
@@ -714,7 +720,7 @@ class OwnerKnowledge:
             return AbsenceReason.LAPSED
         if work_name in self.verdicts.by_work_name:
             return AbsenceReason.CLOSED_WITH_VERDICT
-        if self._is_done(task=task, day=day):
+        if work_name in self.done_day_by_work_name:
             return AbsenceReason.DONE
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
@@ -731,23 +737,19 @@ class OwnerKnowledge:
             return AbsenceReason.ASKED_ABOUT
         return self.aims.held_reason_of(work_name=work_name)
 
-    def _is_done(self, *, task: WorkTask, day: date) -> bool:
+    @cached_property
+    def done_day_by_work_name(self) -> dict[str, date]:
         """
-        :param task: Something the owner could do.
-        :param day: The day of the list.
-        :return: Whether the owner did it: for good when nothing else would say so, else
-            until its plan or issue had the days of a snooze to say it too.
+        The day the owner did each piece of work, by its name in lower case, unless they
+        said on a later day that it is still open.
         """
-        done_on = self.work_log.last_day_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=task.work_reference)
-        )
-        if done_on is None:
-            return False
-        if isinstance(task, ExtraWorkTask):
-            return True
-        return day < done_on + timedelta(
-            days=self.settings.in_effect(kind=SnoozeDays).value
-        )
+        return {
+            work_name: done_on
+            for work_name, done_on in self.work_log.last_day_by_work_name.items()
+            if (correction := self.correction_by_work_name.get(work_name)) is None
+            or correction.still_open_on is None
+            or correction.still_open_on <= done_on
+        }
 
     def _open_extra_work(self, *, day: date) -> Iterator[ExtraWork]:
         """
@@ -760,7 +762,7 @@ class OwnerKnowledge:
             )
             correction = self.correction_by_work_name.get(work_name)
             if (
-                self._is_done(task=task, day=day)
+                work_name in self.done_day_by_work_name
                 or task.extra.has_lapsed_on(day=day)
                 or (correction is not None and correction.set_aside is not None)
                 or work_name in self.verdicts.by_work_name

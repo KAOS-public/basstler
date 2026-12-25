@@ -68,6 +68,12 @@ class ObservedEnd(PolicySection):
     Where to see it, ``None`` when it has no page.
     """
 
+    is_landing: Annotated[bool, Field(exclude_if=lambda landed: not landed)] = False
+    """
+    Whether it shows that the whole of the work was merged where it ends up, rather than
+    a part of it, or that something else took its place.
+    """
+
     def is_same_proof_as(self, *, other: ObservedEnd) -> bool:
         """
         :param other: Another sign.

@@ -836,6 +836,17 @@ class WorkDone(HasFocusAreaName, HasPageAnswer):
     """
 
 
+class WorkDoneWithoutArea(HasWorkReference, HasPageAnswer):
+    """
+    Work the owner finished that nothing gives an area, so no share takes its points.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    When it was done.
+    """
+
+
 class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.name)):
     """
     The work done so far, this week's and earlier.
@@ -844,6 +855,13 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
     work_done: tuple[WorkDone, ...] = ()
     """
     Each day's work for each area.
+    """
+
+    without_area: Annotated[
+        tuple[WorkDoneWithoutArea, ...], Field(exclude_if=lambda works: not works)
+    ] = ()
+    """
+    What was done for no known area.
     """
 
     def last_day_until(self, *, day: date) -> date | None:
@@ -869,7 +887,9 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
         """
         return {
             WorkReferenceText().caseless_name_of(reference=done.work): done.day
-            for done in sorted(self.work_done, key=lambda done: done.day)
+            for done in sorted(
+                (*self.work_done, *self.without_area), key=lambda done: done.day
+            )
             if done.work is not None
         }
 

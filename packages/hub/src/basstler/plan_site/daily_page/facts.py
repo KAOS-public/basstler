@@ -8,7 +8,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from functools import cached_property
 from typing import Any
 from urllib.parse import urlsplit
@@ -73,6 +73,11 @@ class PageFacts:
     The answers the private files hold already.
     """
 
+    time_zone: tzinfo = UTC
+    """
+    Where the owner's days begin.
+    """
+
     export: PageExport | None = None
     """
     The page as it is, ``None`` when nothing says.
@@ -91,6 +96,13 @@ class PageFacts:
         The first day of its week.
         """
         return self.day - timedelta(days=self.day.weekday())
+
+    def day_of(self, *, moment: datetime) -> date:
+        """
+        :param moment: A moment.
+        :return: The owner's day it falls on.
+        """
+        return moment.astimezone(self.time_zone).date()
 
     @cached_property
     def settled_policy(self) -> PriorityPolicy:
