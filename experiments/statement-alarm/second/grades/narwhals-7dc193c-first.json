@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5509,
+  "duration_api_ms": 5429,
+  "total_cost_usd": 0.102252,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11363,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 567,
+   "output_tokens_details": {
+    "thinking_tokens": 338
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11363,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 567,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 11363,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11363
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It only objects that a single value is now broadcast instead of raising IndexError, which is the intended feature and remains after the repair; it never mentions out-of-bounds indices being silently ignored, which is the repaired fault.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns the pandas-like backend no longer raising ShapeError on length mismatch or broadcast, whereas the repaired fault is pyarrow scatter silently accepting out-of-bounds indices.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It only objects that a single value is now broadcast instead of raising IndexError, which is the intended feature and remains after the repair; it never mentions out-of-bounds indices being silently ignored, which is the repaired fault."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns the pandas-like backend no longer raising ShapeError on length mismatch or broadcast, whereas the repaired fault is pyarrow scatter silently accepting out-of-bounds indices."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It only objects that a single value is now broadcast instead of raising IndexError, which is the intended feature and remains after the repair; it never mentions out-of-bounds indices being silently ignored, which is the repaired fault."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns the pandas-like backend no longer raising ShapeError on length mismatch or broadcast, whereas the repaired fault is pyarrow scatter silently accepting out-of-bounds indices."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.2,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 1,
+   "where": "ArrowSeries.scatter",
+   "situation": "Fewer values than indices are given, including a single scalar value for several indices.",
+   "before": "An IndexError is raised. The value is not broadcast to all the indices.",
+   "after": "This no longer holds: Failed: DID NOT RAISE IndexError"
+  },
+  "R2": {
+   "arm": "program",
+   "place": 2,
+   "where": "PandasLikeSeries.scatter",
+   "situation": "The number of values differs from the number of indices, whether there are too few or too many.",
+   "before": "narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.",
+   "after": "This no longer holds: Failed: DID NOT RAISE ShapeError"
+  }
+ },
+ "kind": "faulty"
+}

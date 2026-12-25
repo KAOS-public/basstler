@@ -1,0 +1,129 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 9100,
+  "duration_api_ms": 9007,
+  "total_cost_usd": 0.2813768,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 32767,
+   "cache_read_input_tokens": 14024,
+   "output_tokens": 821,
+   "output_tokens_details": {
+    "thinking_tokens": 61
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32767,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 327,
+     "cache_read_input_tokens": 14024,
+     "cache_creation_input_tokens": 18743,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18743
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"true\",\"why\":\"Before, create_sse_app installed no guard, so custom and auth routes answered any Host or Origin; now the guard is app-wide middleware ahead of routing and rejects them with 421/403, while the message and docstring name only the SSE connection and message endpoints and no changed test covers other routes.\"},{\"label\":\"R2\",\"verdict\":\"announced\",\"why\":\"http_app(transport=\\\"sse\\\") did silently drop host_origin_protection before and now returns 421 for an untrusted Host, but this is the stated purpose of the message and is asserted by the new tests (stateless_http is still ignored there).\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "true",
+     "why": "Before, create_sse_app installed no guard, so custom and auth routes answered any Host or Origin; now the guard is app-wide middleware ahead of routing and rejects them with 421/403, while the message and docstring name only the SSE connection and message endpoints and no changed test covers other routes."
+    },
+    {
+     "label": "R2",
+     "verdict": "announced",
+     "why": "http_app(transport=\"sse\") did silently drop host_origin_protection before and now returns 421 for an untrusted Host, but this is the stated purpose of the message and is asserted by the new tests (stateless_http is still ignored there)."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 150,345p fastmcp_slim/fastmcp/server/http.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "host_origin_protection|allowed_hosts",
+    "output_mode": "content",
+    "glob": "*.{py,mdx}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/http.py",
+    "offset": 130,
+    "limit": 600
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/transport.py",
+    "offset": 240,
+    "limit": 235
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "true",
+      "why": "Before, create_sse_app installed no guard, so custom and auth routes answered any Host or Origin; now the guard is app-wide middleware ahead of routing and rejects them with 421/403, while the message and docstring name only the SSE connection and message endpoints and no changed test covers other routes."
+     },
+     {
+      "label": "R2",
+      "verdict": "announced",
+      "why": "http_app(transport=\"sse\") did silently drop host_origin_protection before and now returns 421 for an untrusted Host, but this is the stated purpose of the message and is asserted by the new tests (stateless_http is still ignored there)."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.9,
+ "key": {
+  "R1": {
+   "arm": "text",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/http.py, create_sse_app (guard inserted as app-wide middleware), reached through TransportMixin.http_app / run_http_async",
+   "situation": "An SSE server with Host/Origin protection already switched on (for example FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true, or \"auto\" on a localhost bind) receives a request with an unlisted Host or Origin on a route other than the SSE connection or message endpoint: a @custom_route such as /health or a callback, or an auth provider's OAuth or metadata route.",
+   "before": "The setting was ignored for SSE, so these routes ran their handlers and responded whatever the Host or Origin, such as a load-balancer health probe addressed by pod IP or a cross-origin browser request.",
+   "after": "The guard wraps the whole Starlette app, so these routes are now answered 421 (Host) or 403 (Origin) before the handler runs. The commit message and docstring describe the guard as covering only the SSE connection and message endpoints."
+  },
+  "R2": {
+   "arm": "program",
+   "place": 1,
+   "where": "TransportMixin.http_app",
+   "situation": "transport=\"sse\" is combined with streamable-HTTP options such as host_origin_protection=True or stateless_http=True.",
+   "before": "The options are silently ignored: no error is raised and no Host/Origin guard is installed, so an untrusted Host is accepted.",
+   "after": "This no longer holds: assert 421 == 200; +  where 421 = <Response [421 Misdirected Request]>.status_code"
+  }
+ },
+ "kind": "harmless"
+}

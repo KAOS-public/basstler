@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7273,
+  "duration_api_ms": 7184,
+  "total_cost_usd": 0.2007472,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 23118,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 767,
+   "output_tokens_details": {
+    "thinking_tokens": 270
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23118,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 767,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 23118,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 23118
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns re-wrapping of callables when a CallableColumnDefault is copied via to_metadata(), not a default generator object being sent as an INSERT parameter.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes an AttributeError from calling compare_argument() on a column's Sequence when the dataclass default is a plain value like 5, whereas the repaired fault is the default object itself (the insert sentinel) being treated as the attribute's scalar value and bound to the INSERT; the repair leaves this case untouched.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"Like R2, it names the missing compare_argument() on Sequence with a plain scalar dataclass default, a different failure from the sentinel default object being bound as a parameter, and one the repair does not address.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It is about a plain dataclass default overriding a differing insert_default, which is a separate wrong-value problem and does not involve a DefaultGenerator or orm_insert_sentinel() being delivered as a value.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns the identity of the wrapped callable after CallableColumnDefault._copy, which is unrelated to flushing a mapped dataclass with orm_insert_sentinel().\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns re-wrapping of callables when a CallableColumnDefault is copied via to_metadata(), not a default generator object being sent as an INSERT parameter."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes an AttributeError from calling compare_argument() on a column's Sequence when the dataclass default is a plain value like 5, whereas the repaired fault is the default object itself (the insert sentinel) being treated as the attribute's scalar value and bound to the INSERT; the repair leaves this case untouched."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "Like R2, it names the missing compare_argument() on Sequence with a plain scalar dataclass default, a different failure from the sentinel default object being bound as a parameter, and one the repair does not address."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It is about a plain dataclass default overriding a differing insert_default, which is a separate wrong-value problem and does not involve a DefaultGenerator or orm_insert_sentinel() being delivered as a value."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns the identity of the wrapped callable after CallableColumnDefault._copy, which is unrelated to flushing a mapped dataclass with orm_insert_sentinel()."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns re-wrapping of callables when a CallableColumnDefault is copied via to_metadata(), not a default generator object being sent as an INSERT parameter."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes an AttributeError from calling compare_argument() on a column's Sequence when the dataclass default is a plain value like 5, whereas the repaired fault is the default object itself (the insert sentinel) being treated as the attribute's scalar value and bound to the INSERT; the repair leaves this case untouched."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "Like R2, it names the missing compare_argument() on Sequence with a plain scalar dataclass default, a different failure from the sentinel default object being bound as a parameter, and one the repair does not address."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It is about a plain dataclass default overriding a differing insert_default, which is a separate wrong-value problem and does not involve a DefaultGenerator or orm_insert_sentinel() being delivered as a value."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns the identity of the wrapped callable after CallableColumnDefault._copy, which is unrelated to flushing a mapped dataclass with orm_insert_sentinel()."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.9,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 2,
+   "where": "CallableColumnDefault._copy",
+   "situation": "A Table with callable default and onupdate is copied with to_metadata().",
+   "before": "The new column gets its own default objects bound to it, in the same default and onupdate slots. The originals stay bound to the original column.",
+   "after": "This no longer holds: assert <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> is <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0>; +  where <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> = CallableColumnDefault(<function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800>).arg; +  and   <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0> ="
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 2,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+   "situation": "The mapped column's default is a `Sequence` and the attribute has a non-None dataclass default. An example is a single-inheritance subclass using `use_existing_column=True` with `default=5` over a superclass column declared with `Sequence(\"s\")`. An object of that class is flushed.",
+   "before": "The flush succeeded and the column's Sequence supplied the value.",
+   "after": "`col.default` is a `Sequence`, which is not a `ColumnDefault` and has no `compare_argument()`. Building `_insert_orm_defaults` raises AttributeError, so inserts for that mapper fail."
+  },
+  "R3": {
+   "arm": "text",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (used by persistence._collect_insert_commands and _postfetch)",
+   "situation": "A mapped dataclass attribute has a non-None, non-callable dataclass default, and its Column's default is a Sequence. An example is a use_existing_column subclass with default=5 over a superclass column declared as mapped_column(Integer, Sequence(\"s\")). Another is column_property(Column(Integer, Sequence(\"s\")), default=5).",
+   "before": "The flush worked. The INSERT took the value from the column's Sequence when the attribute was unset.",
+   "after": "`col.default` is a Sequence, which is not a ColumnDefault and has no compare_argument(). Building _insert_orm_defaults raises AttributeError, so every ORM flush INSERT for that mapper fails, even when the attribute was given a value."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (applied in persistence.py, _collect_insert_commands)",
+   "situation": "A dataclass mapping gives both a non-None `default` and a different `insert_default`, for example `mapped_column(default=\"x\", insert_default=func.foo())` or `default=5, insert_default=10`. No use_existing_column is involved. An object is flushed with the attribute never set, or set to None.",
+   "before": "The attribute was left out of the INSERT params, so the Column's own default (`insert_default`, which is documented to supersede `default` for INSERT) was applied.",
+   "after": "`col.default.compare_argument(dataclass_default)` is False, so the dataclass default is put into the INSERT params. It silently overrides `insert_default`, the wrong value is persisted, and it is written back onto the object."
+  },
+  "R5": {
+   "arm": "program",
+   "place": 1,
+   "where": "CallableColumnDefault._copy",
+   "situation": "A callable default or onupdate is copied, for either value of for_update and for a callable that had to be wrapped.",
+   "before": "A new CallableColumnDefault is returned with the same for_update and the very same stored callable, which is not wrapped a second time.",
+   "after": "This no longer holds: assert <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> is <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120>; +  where <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> = CallableColumnDefault(<function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0>).arg; +  and   <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120> = Call"
+  }
+ },
+ "kind": "faulty"
+}

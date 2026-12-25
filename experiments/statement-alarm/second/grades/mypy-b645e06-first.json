@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3451,
+  "duration_api_ms": 3381,
+  "total_cost_usd": 0.17280720000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20778,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 306,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20778,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 306,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 20778,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20778
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns modules without cache metadata being left out of the interface result list, not settable property getters skipped because an overload is split between the interface and implementation phases.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes a stale cached local_partial_types option persisting after an inline comment is removed, which is unrelated to overload or property bodies going unchecked.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It describes a cache options mismatch under --debug-cache that causes needless rechecks, not missed errors in property getters.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It describes the same sticky cached local_partial_types option as R2, not the splitting of overloaded functions or properties across the two phases.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns modules without cache metadata being left out of the interface result list, not settable property getters skipped because an overload is split between the interface and implementation phases."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes a stale cached local_partial_types option persisting after an inline comment is removed, which is unrelated to overload or property bodies going unchecked."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It describes a cache options mismatch under --debug-cache that causes needless rechecks, not missed errors in property getters."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It describes the same sticky cached local_partial_types option as R2, not the splitting of overloaded functions or properties across the two phases."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns modules without cache metadata being left out of the interface result list, not settable property getters skipped because an overload is split between the interface and implementation phases."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes a stale cached local_partial_types option persisting after an inline comment is removed, which is unrelated to overload or property bodies going unchecked."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It describes a cache options mismatch under --debug-cache that causes needless rechecks, not missed errors in property getters."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It describes the same sticky cached local_partial_types option as R2, not the splitting of overloaded functions or properties across the two phases."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.1,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 1,
+   "where": "process_stale_scc_interface",
+   "situation": "No cache data can be written for the modules (cache_dir is os.devnull).",
+   "before": "The modules are left out of the returned list, so a caller driving the implementation phase from that list will not check their bodies.",
+   "after": "This no longer holds: assert False; +  where False = all(<generator object test_uncached_modules_omitted.<locals>.<genexpr> at 0x7f5428941f20>)"
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "mypy/build.py, State construction (the new `meta.options[\"local_partial_types\"]` override after find_cache_meta)",
+   "situation": "Incremental run where a module's cache was written with `# mypy: no-local-partial-types`, and the comment has since been removed from the file (global setting left at the default, True).",
+   "before": "The changed file was re-checked with options taken from the current config and inline comments, so it used local partial types again.",
+   "after": "The cached False is applied to the module's options before validate_meta rejects the stale meta. Re-parsing does not reset it, so the module is still checked without local partial types. The new cache records False again, so the setting sticks across later runs until the cache is cleared. In parallel mode this can also raise a spurious \"--local-partial-types must be enabled\" error."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta (removal of `local_partial_types` from cached_options only)",
+   "situation": "Any incremental run with --debug-cache, where options_snapshot returns a full per-key dict that includes `local_partial_types`.",
+   "before": "Cached and current option dicts matched when nothing had changed, so the cache was reused.",
+   "after": "`local_partial_types` is deleted from the cached dict but stays in current_options, so they never match. Every module is reported as \"options differ\" and re-checked on every run."
+  },
+  "R4": {
+   "arm": "text",
+   "place": 1,
+   "where": "mypy/build.py, State.__init__ (the new copy of meta.options[\"local_partial_types\"] into options), together with find_cache_meta and write_cache",
+   "situation": "Incremental sequential run. A module had the inline comment `# mypy: no-local-partial-types` when it was cached, and the comment is then removed from the source.",
+   "before": "The cache was judged stale because the source changed, and the module was rechecked with the configured options (local partial types on by default).",
+   "after": "The cached False is applied to the State's options before validate_meta, so it survives even though the cache is then rejected. Inline config only applies settings still present in the file, so the module is still checked without local partial types. write_cache stores False again, and find_cache_meta removes this key before comparing options. The setting therefore stays off on every later run until the cache is deleted, giving different inferred types and errors from a fresh run. With allow_redefinition it also reports a spurious \"--local-partial-types must be enabled\" error."
+  }
+ },
+ "kind": "faulty"
+}

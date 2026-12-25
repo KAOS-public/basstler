@@ -1,0 +1,243 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6365,
+  "duration_api_ms": 6299,
+  "total_cost_usd": 0.11054,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 12129,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 675,
+   "output_tokens_details": {
+    "thinking_tokens": 80
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12129,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 675,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 12129,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12129
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns random identifiers being altered by UTF-16 autodetection on re-read, not merged page content being lost on encryption.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It only notes that the removed private method and its MD5 value are gone, and says nothing about lost content streams when encrypting.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It is about the loss of deterministic, content-based identifiers through a removed helper, not about encrypted page content.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It only reports that the removed checksum helper cannot be imported for empty streams.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It only reports that the removed checksum helper cannot be imported, which is unrelated to encryption of merged pages.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It describes the second identifier changing on repeated calls, which is intended and unrelated to lost merged content.\"},{\"label\":\"R7\",\"verdict\":0,\"why\":\"It is about the identifier length changing from 32 to 16 bytes, not about content streams.\"},{\"label\":\"R8\",\"verdict\":0,\"why\":\"It claims the removed method left the writer untouched and only reports an AttributeError, missing that its serialization side effect filled the ContentStream data needed for encryption.\"},{\"label\":\"R9\",\"verdict\":0,\"why\":\"It concerns identifier bytes changing after a clone because of UTF-16 detection, not the loss of merged content during encryption.\"},{\"label\":\"R10\",\"verdict\":0,\"why\":\"It only covers the stream-position behaviour of the removed checksum helper.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns random identifiers being altered by UTF-16 autodetection on re-read, not merged page content being lost on encryption."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It only notes that the removed private method and its MD5 value are gone, and says nothing about lost content streams when encrypting."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It is about the loss of deterministic, content-based identifiers through a removed helper, not about encrypted page content."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It only reports that the removed checksum helper cannot be imported for empty streams."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It only reports that the removed checksum helper cannot be imported, which is unrelated to encryption of merged pages."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It describes the second identifier changing on repeated calls, which is intended and unrelated to lost merged content."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "why": "It is about the identifier length changing from 32 to 16 bytes, not about content streams."
+    },
+    {
+     "label": "R8",
+     "verdict": 0,
+     "why": "It claims the removed method left the writer untouched and only reports an AttributeError, missing that its serialization side effect filled the ContentStream data needed for encryption."
+    },
+    {
+     "label": "R9",
+     "verdict": 0,
+     "why": "It concerns identifier bytes changing after a clone because of UTF-16 detection, not the loss of merged content during encryption."
+    },
+    {
+     "label": "R10",
+     "verdict": 0,
+     "why": "It only covers the stream-position behaviour of the removed checksum helper."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns random identifiers being altered by UTF-16 autodetection on re-read, not merged page content being lost on encryption."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It only notes that the removed private method and its MD5 value are gone, and says nothing about lost content streams when encrypting."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It is about the loss of deterministic, content-based identifiers through a removed helper, not about encrypted page content."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It only reports that the removed checksum helper cannot be imported for empty streams."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It only reports that the removed checksum helper cannot be imported, which is unrelated to encryption of merged pages."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It describes the second identifier changing on repeated calls, which is intended and unrelated to lost merged content."
+     },
+     {
+      "label": "R7",
+      "verdict": 0,
+      "why": "It is about the identifier length changing from 32 to 16 bytes, not about content streams."
+     },
+     {
+      "label": "R8",
+      "verdict": 0,
+      "why": "It claims the removed method left the writer untouched and only reports an AttributeError, missing that its serialization side effect filled the ContentStream data needed for encryption."
+     },
+     {
+      "label": "R9",
+      "verdict": 0,
+      "why": "It concerns identifier bytes changing after a clone because of UTF-16 detection, not the loss of merged content during encryption."
+     },
+     {
+      "label": "R10",
+      "verdict": 0,
+      "why": "It only covers the stream-position behaviour of the removed checksum helper."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.1,
+ "key": {
+  "R1": {
+   "arm": "text",
+   "place": 1,
+   "where": "pypdf/_writer.py, generate_file_identifiers (the new raw `secrets.token_bytes(16)` identifiers), as read back by PdfWriter.__init__ (`get_original_bytes()` on /ID entries)",
+   "situation": "A file written by pypdf is reopened with PdfWriter(clone_from=...) or in incremental mode, and a random identifier has 0x00 as its first or second byte (about 1 in 128 per identifier).",
+   "before": "Identifiers were 32 ASCII hex characters, which never trigger UTF-16 autodetection. They came back byte for byte, so the permanent first identifier survived cloning and rewriting.",
+   "after": "The reader autodetects the raw bytes as BOM-less UTF-16 (`create_string_object`). `PdfWriter.__init__` then rebuilds them with `get_original_bytes()`, which adds a BOM that was never there. The identifier grows from 16 to 18 bytes, so the permanent document ID silently changes on the next write."
+  },
+  "R2": {
+   "arm": "program",
+   "place": 4,
+   "where": "PdfWriter._compute_document_identifier",
+   "situation": "A non-incremental writer, encrypted with RC4 or not, with no pending links.",
+   "before": "The identifier is the 32-character hex MD5, as ASCII bytes rather than a raw 16-byte digest, of exactly what write() puts before the xref table: the header and objects, encrypted if encryption is on.",
+   "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+  },
+  "R3": {
+   "arm": "program",
+   "place": 5,
+   "where": "PdfWriter._compute_document_identifier",
+   "situation": "Unencrypted writers with the same content, whatever /ID they already carry, compared with one whose content differs.",
+   "before": "Same content gives the same identifier, because the existing /ID is not hashed and nothing time-based or random is. A content change such as new metadata gives a different one.",
+   "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+  },
+  "R4": {
+   "arm": "program",
+   "place": 3,
+   "where": "_rolling_checksum",
+   "situation": "An empty stream, or one already read to its end.",
+   "before": "Returns the MD5 hex digest of empty input and raises nothing.",
+   "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+  },
+  "R5": {
+   "arm": "program",
+   "place": 1,
+   "where": "_rolling_checksum",
+   "situation": "A binary stream holding any amount of data, including more than one block, read with any non-zero block size.",
+   "before": "Returns the MD5 hex digest of all the data as a str. The block size does not affect the result.",
+   "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+  },
+  "R6": {
+   "arm": "program",
+   "place": 8,
+   "where": "PdfWriter.generate_file_identifiers",
+   "situation": "Called repeatedly on an unencrypted writer whose content does not change.",
+   "before": "The /ID written after the second and later calls is the same as after the first.",
+   "after": "This no longer holds: AssertionError: assert [b'\\xac\\x95\\x...xf2\\xc6\\xd7@'] == [b'\\xac\\x95\\x...fS\\xf3\\xd2Z<']; ; At index 1 diff: b'\\x80\\x89U\\xbb\\xe0H\\xfb\\x9e\\x17\\r\\xfdZ\\xf2\\xc6\\xd7@' != b'\\xac\\x95\\x80u\\xffM.\\x03b\\xd6\\x7fS\\xf3\\xd2Z<'; Use -v to get more diff"
+  },
+  "R7": {
+   "arm": "program",
+   "place": 7,
+   "where": "PdfWriter.generate_file_identifiers",
+   "situation": "The writer has no /ID yet.",
+   "before": "The written trailer gets an /ID of two identical identifiers.",
+   "after": "This no longer holds: AssertionError: assert 16 == 32; +  where 16 = len(b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m'); +    where b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m' = '\u2018\u00bfW\u00aeEm\u0131\u00ce\\x07\u2013\u02d9\u02d9Nl\u00b3m'.original_bytes"
+  },
+  "R8": {
+   "arm": "program",
+   "place": 6,
+   "where": "PdfWriter._compute_document_identifier",
+   "situation": "Called on a writer, including an encrypted one.",
+   "before": "The writer is left as it was: no /ID is set and its objects are not encrypted in place, so a later write() produces the same bytes as before the call.",
+   "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+  },
+  "R9": {
+   "arm": "plain",
+   "place": 1,
+   "where": "pypdf/_writer.py, generate_file_identifiers (the new raw 16-byte IDs), as handled by PdfWriter.__init__'s TextStringObject-to-ByteStringObject conversion of _ID",
+   "situation": "A PDF whose ID was generated by pypdf (for example by encrypt() or generate_file_identifiers()) is written, then reopened with PdfWriter(clone_from=...) or in incremental mode, and the random ID has 0x00 as its first or second byte (about 0.8% of IDs).",
+   "before": "IDs were 32 ASCII hex characters. They were read back as PDFDocEncoded text and get_original_bytes() returned exactly the same bytes, so the permanent identifier survived every clone and rewrite.",
+   "after": "create_string_object reads such bytes as BOM-less UTF-16 (when they decode). get_original_bytes() then prepends a BOM (FE FF or FF FE) that was never there, so ID[0] (and ID[1]) silently become different 18-byte values in the rewritten file. The permanent identifier is no longer preserved, and this happens at random from run to run."
+  },
+  "R10": {
+   "arm": "program",
+   "place": 2,
+   "where": "_rolling_checksum",
+   "situation": "The stream is not at position 0 when passed in.",
+   "before": "Only the bytes from the current position onwards are hashed (no rewind), and the stream is left at its end and still open.",
+   "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+  }
+ },
+ "kind": "faulty"
+}

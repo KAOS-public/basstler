@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5468,
+  "duration_api_ms": 5390,
+  "total_cost_usd": 0.1224832,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13785,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 587,
+   "output_tokens_details": {
+    "thinking_tokens": 220
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13785,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 587,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 13785,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13785
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns the startup check raising RuntimeError for catalog-hidden task tools without the tasks extension, not a renamed task tool vanishing from get_tasks().\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It points to the new filter in FastMCP.get_tasks, but only for injected tools that do not support tasks (ResourcesAsTools), not for a task-enabled tool that loses its task config through a ToolTransform rename.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"Like R1, it describes a startup failure for hidden task tools when no TasksExtension is registered, which is unrelated to transformed tools losing their task config.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It notes the new supports_tasks() filter but only for synthetic non-task tools being dropped, and calls the effect minor; it never says that a renamed task-enabled tool is lost.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns the startup check raising RuntimeError for catalog-hidden task tools without the tasks extension, not a renamed task tool vanishing from get_tasks()."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It points to the new filter in FastMCP.get_tasks, but only for injected tools that do not support tasks (ResourcesAsTools), not for a task-enabled tool that loses its task config through a ToolTransform rename."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "Like R1, it describes a startup failure for hidden task tools when no TasksExtension is registered, which is unrelated to transformed tools losing their task config."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It notes the new supports_tasks() filter but only for synthetic non-task tools being dropped, and calls the effect minor; it never says that a renamed task-enabled tool is lost."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns the startup check raising RuntimeError for catalog-hidden task tools without the tasks extension, not a renamed task tool vanishing from get_tasks()."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It points to the new filter in FastMCP.get_tasks, but only for injected tools that do not support tasks (ResourcesAsTools), not for a task-enabled tool that loses its task config through a ToolTransform rename."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "Like R1, it describes a startup failure for hidden task tools when no TasksExtension is registered, which is unrelated to transformed tools losing their task config."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It notes the new supports_tasks() filter but only for synthetic non-task tools being dropped, and calls the effect minor; it never says that a renamed task-enabled tool is lost."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.0,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (seen by LifespanMixin._validate_task_extension_registered in server/mixins/lifespan.py)",
+   "situation": "A server has a task-enabled tool (e.g. `task=True`, optional mode) hidden by BM25SearchTransform, RegexSearchTransform, CodeMode or another CatalogTransform, and no tasks extension is registered. The transform can be on the server, on a provider or on a mounted child.",
+   "before": "`get_tasks()` did not include the hidden tool, so the startup check passed. The server started, and the tool could be called synchronously through the search or execute proxy or directly by name.",
+   "after": "`get_tasks()` now includes the hidden tool, so server startup raises `RuntimeError: Task-enabled tools (...) require the tasks extension`. A deployment that used to run now fails to start. The commit message only speaks of registering these tools with Docket."
+  },
+  "R2": {
+   "arm": "program",
+   "place": 1,
+   "where": "FastMCP.get_tasks",
+   "situation": "A server-level transform injects tools that do not support tasks, such as ResourcesAsTools",
+   "before": "Those tools are included in the result, so callers must filter by task_config themselves.",
+   "after": "This no longer holds: AssertionError: assert [] == ['list_resour...ead_resource']; ; Right contains 2 more items, first extra item: 'list_resources'; Use -v to get more diff"
+  },
+  "R3": {
+   "arm": "text",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (_keep_hidden), as seen by server/mixins/lifespan.py _validate_task_extension_registered",
+   "situation": "A server has a task=True (optional-mode) tool hidden by BM25/Regex search or CodeMode, at server, provider or mounted-child level, and no TasksExtension is registered, for example because fastmcp-tasks isn't installed and the tool is only ever called in the foreground.",
+   "before": "The catalog transform removed the tool from get_tasks(), so the startup check found no task components. The server started, and the tool ran synchronously through call_tool or execute.",
+   "after": "get_tasks() now keeps the hidden tool, so the startup check raises RuntimeError (\"Task-enabled tools (...) require the tasks extension\") and the server no longer starts."
+  },
+  "R4": {
+   "arm": "text",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/server.py, FastMCP.get_tasks",
+   "situation": "A server-level transform adds tools that don't support tasks, such as ResourcesAsTools, PromptsAsTools, or the synthetic tools of search or CodeMode.",
+   "before": "get_tasks() returned those injected non-task tools along with the task components, and callers filtered by task_config themselves.",
+   "after": "get_tasks() now filters by task_config.supports_tasks(), so the injected tools are silently gone from the result. The in-repo callers already re-filter or match only task tools, so this mainly affects outside code that reads get_tasks()."
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,0 +1,207 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6480,
+  "duration_api_ms": 6397,
+  "total_cost_usd": 0.2312272,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 27183,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 665,
+   "output_tokens_details": {
+    "thinking_tokens": 96
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27183,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 665,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 27183,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 27183
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns transforms that drop the tool_hash from meta, whereas the repaired fault is that the listed name is computed by listing one tool in isolation instead of the full catalog.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It only notes that the private helper _tool_identity was moved and renamed, which has nothing to do with catalog-dependent names.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It describes a version fallback reaching a model-only tool by hash, not a hashed call failing because a transform's naming depends on the whole catalog.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It reports the intended result that a Namespace-renamed tool is now returned under its transformed name; the lookup succeeds there, unlike in the repaired fault.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It describes the intended change that disabled tools are no longer callable by hashed name, which the repair leaves in place.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It is again only the import error from the moved _tool_identity helper, unrelated to resolving names against the catalog.\"},{\"label\":\"R7\",\"verdict\":0,\"why\":\"It is about _listed_name returning None when one identity is listed under two names, a rule the repair keeps, not about transforms being given a single-tool list instead of the catalog.\"},{\"label\":\"R8\",\"verdict\":0,\"why\":\"It describes the intended disabled mark on tools returned by a provider's hashed lookup, not a wrong name derived from an incomplete listing.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns transforms that drop the tool_hash from meta, whereas the repaired fault is that the listed name is computed by listing one tool in isolation instead of the full catalog."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It only notes that the private helper _tool_identity was moved and renamed, which has nothing to do with catalog-dependent names."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It describes a version fallback reaching a model-only tool by hash, not a hashed call failing because a transform's naming depends on the whole catalog."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It reports the intended result that a Namespace-renamed tool is now returned under its transformed name; the lookup succeeds there, unlike in the repaired fault."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It describes the intended change that disabled tools are no longer callable by hashed name, which the repair leaves in place."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It is again only the import error from the moved _tool_identity helper, unrelated to resolving names against the catalog."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "why": "It is about _listed_name returning None when one identity is listed under two names, a rule the repair keeps, not about transforms being given a single-tool list instead of the catalog."
+    },
+    {
+     "label": "R8",
+     "verdict": 0,
+     "why": "It describes the intended disabled mark on tools returned by a provider's hashed lookup, not a wrong name derived from an incomplete listing."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns transforms that drop the tool_hash from meta, whereas the repaired fault is that the listed name is computed by listing one tool in isolation instead of the full catalog."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It only notes that the private helper _tool_identity was moved and renamed, which has nothing to do with catalog-dependent names."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It describes a version fallback reaching a model-only tool by hash, not a hashed call failing because a transform's naming depends on the whole catalog."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It reports the intended result that a Namespace-renamed tool is now returned under its transformed name; the lookup succeeds there, unlike in the repaired fault."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It describes the intended change that disabled tools are no longer callable by hashed name, which the repair leaves in place."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It is again only the import error from the moved _tool_identity helper, unrelated to resolving names against the catalog."
+     },
+     {
+      "label": "R7",
+      "verdict": 0,
+      "why": "It is about _listed_name returning None when one identity is listed under two names, a rule the repair keeps, not about transforms being given a single-tool list instead of the catalog."
+     },
+     {
+      "label": "R8",
+      "verdict": 0,
+      "why": "It describes the intended disabled mark on tools returned by a provider's hashed lookup, not a wrong name derived from an incomplete listing."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.1,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check, and _listed_name)",
+   "situation": "A custom transform rewrites a tool's `meta` without keeping the `fastmcp.tool_hash` entry, for example `model_copy(update={\"meta\": {\"team\": \"crm\"}})` in both list_tools and get_tool, possibly along with a rename. The UI then calls the tool by its hashed name.",
+   "before": "The identity was matched beneath the transforms, so the hashed call ran the tool.",
+   "after": "The looked-up tool no longer carries the hash, so it is rejected and the call returns \"Unknown tool\". After a rename, `_listed_name` also cannot find the new name. The call by listed name still works."
+  },
+  "R2": {
+   "arm": "program",
+   "place": 5,
+   "where": "_tool_identity",
+   "situation": "meta is absent or empty, meta.fastmcp is missing or not a dict, or tool_hash is missing or not a string.",
+   "before": "None is returned and nothing is raised, so foreign or malformed meta from a remote tool is tolerated.",
+   "after": "This no longer holds: ImportError: cannot import name '_tool_identity' from 'fastmcp.server.server' (<work>/trees/fastmcp/fastmcp_slim/fastmcp/server/server.py)"
+  },
+  "R3": {
+   "arm": "text",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with the version fallback in FastMCP.get_tool and the version-constrained branch of the `base` lookup)",
+   "situation": "Several versions of one app tool share a name and identity hash. The highest is app-visible and an older one is model-only (meta.ui.visibility == [\"model\"]). The highest is then disabled on the server, or excluded by a VersionFilter, and the tool is called as <hash>_<name>.",
+   "before": "A hashed lookup only ever returned a tool whose visibility contained \"app\". It returned the app-visible highest version, and the model-only version could not be reached by hash.",
+   "after": "The lookup falls back to the older version. The final check compares only tool_identity(tool) == tool_hash and does not re-check \"app\" visibility, so the model-only version is returned and executed through the hashed app path."
+  },
+  "R4": {
+   "arm": "program",
+   "place": 1,
+   "where": "Provider.get_tool_by_hash",
+   "situation": "The provider has a transform that renames its tools, such as a Namespace.",
+   "before": "The lookup still uses the registered name and returns the untransformed tool. The transformed name finds nothing.",
+   "after": "This no longer holds: AssertionError: assert (FunctionTool(name='crm_save', title=None, description=None, tags=set()) is not None and 'crm_save' == 'save'; ; - save; + crm_save)"
+  },
+  "R5": {
+   "arm": "program",
+   "place": 3,
+   "where": "FastMCP.call_tool",
+   "situation": "An app-visible tool is disabled on the server and then called by its hashed name, <hash>_<name>.",
+   "before": "Calling the display name raises NotFoundError, but calling the hashed name still runs the tool. Disabling does not block the hashed path.",
+   "after": "This no longer holds: fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'"
+  },
+  "R6": {
+   "arm": "program",
+   "place": 4,
+   "where": "_tool_identity",
+   "situation": "meta.fastmcp.tool_hash is a string, whatever the tool's ui visibility.",
+   "before": "That string is returned, so model-only tools have an identity too.",
+   "after": "This no longer holds: ImportError: cannot import name '_tool_identity' from 'fastmcp.server.server' (<work>/trees/fastmcp/fastmcp_slim/fastmcp/server/server.py)"
+  },
+  "R7": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name (used by Provider.get_tool_by_hash)",
+   "situation": "A server or provider has a custom transform that keeps an app tool and also lists a second copy under another name, such as an alias or a `save_dry_run` variant made with `Tool.from_tool` or `model_copy`. The copy inherits `meta.fastmcp.tool_hash`. The UI then calls `<hash>_save`.",
+   "before": "The hashed lookup skipped transforms and ran the original `save` tool.",
+   "after": "`_listed_name` sees one identity under two names and returns None, so the call fails with \"Unknown tool\", even though calling `save` by name still works."
+  },
+  "R8": {
+   "arm": "program",
+   "place": 2,
+   "where": "Provider.get_tool_by_hash",
+   "situation": "The matching app-visible tool has been disabled on the provider.",
+   "before": "It is still returned, without a disabled mark, because visibility transforms are skipped.",
+   "after": "This no longer holds: AssertionError: assert False; +  where False = is_enabled(FunctionTool(name='save', title=None, description=None, tags=set()))"
+  }
+ },
+ "kind": "faulty"
+}

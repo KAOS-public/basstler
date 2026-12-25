@@ -1,0 +1,153 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4230,
+  "duration_api_ms": 4150,
+  "total_cost_usd": 0.20929520000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 25139,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 386,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25139,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 386,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 25139,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 25139
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns Request objects staying marked as unscheduled when later scheduled, not body_file requests being charged a rough size they do not use.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It claims a RuntimeError from accessing crawler.engine in needs_backout, which is unrelated to body_file downloads being held back by the size limit.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It describes held-back media requests occupying downloader.active and stalling scheduled crawling, and never points to body_file requests being wrongly counted toward the limit.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It is about internal robots.txt requests being held back by unrelated responses over the limit, not about body_file requests counting a rough size.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It is about the _unscheduled_transfers counter leaking when the same Request is downloaded twice concurrently, a different fault from counting rough size for body_file requests.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns Request objects staying marked as unscheduled when later scheduled, not body_file requests being charged a rough size they do not use."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It claims a RuntimeError from accessing crawler.engine in needs_backout, which is unrelated to body_file downloads being held back by the size limit."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It describes held-back media requests occupying downloader.active and stalling scheduled crawling, and never points to body_file requests being wrongly counted toward the limit."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It is about internal robots.txt requests being held back by unrelated responses over the limit, not about body_file requests counting a rough size."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It is about the _unscheduled_transfers counter leaking when the same Request is downloaded twice concurrently, a different fault from counting rough size for body_file requests."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns Request objects staying marked as unscheduled when later scheduled, not body_file requests being charged a rough size they do not use."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It claims a RuntimeError from accessing crawler.engine in needs_backout, which is unrelated to body_file downloads being held back by the size limit."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It describes held-back media requests occupying downloader.active and stalling scheduled crawling, and never points to body_file requests being wrongly counted toward the limit."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It is about internal robots.txt requests being held back by unrelated responses over the limit, not about body_file requests counting a rough size."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It is about the _unscheduled_transfers counter leaking when the same Request is downloaded twice concurrently, a different fault from counting rough size for body_file requests."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.8,
+ "key": {
+  "R1": {
+   "arm": "text",
+   "place": 2,
+   "where": "scrapy/core/downloader/__init__.py, Downloader._add_unscheduled_request and _next_transfer_index (middleware._unscheduled_requests)",
+   "situation": "A Request object that was once sent with download_async() or awaited is later scheduled, for example by yielding the same object or response.request again with dont_filter=True while it stays in a memory queue.",
+   "before": "It was downloaded like any other scheduled request, limited only by the engine backout.",
+   "after": "The object is never removed from the WeakSet, so the scheduled request is still treated as a download_async() one. It can be held in the slot queue, up to the 5-second bypass, while awaited or media responses are over the limit. Its response also counts toward that separate limit, holding back media and awaited downloads."
+  },
+  "R2": {
+   "arm": "program",
+   "place": 1,
+   "where": "Downloader.fetch",
+   "situation": "A fetch is in progress and RESPONSE_ROUGH_SIZE reaches RESPONSE_MAX_ACTIVE_SIZE",
+   "before": "needs_backout() is already True as soon as fetch() returns its Deferred, although no response has arrived yet.",
+   "after": "This no longer holds: RuntimeError: Crawler.engine is not set yet. It is set when the crawl starts, so it can only be used from then on, e.g. from the spider_opened signal handler onwards."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "scrapy/core/downloader/__init__.py, Downloader._next_transfer_index together with Downloader.fetch and needs_backout",
+   "situation": "A media pipeline, or code awaiting many requests, has CONCURRENT_REQUESTS (16) or more download_async() requests outstanding while their responses are over RESPONSE_MAX_ACTIVE_SIZE. An example is items with many large files and a slow upload to storage. Ordinary page requests are also waiting in the scheduler.",
+   "before": "The queued media requests drained as fast as their slots and the network allowed, so downloader.active soon fell below CONCURRENT_REQUESTS and the engine kept crawling pages.",
+   "after": "Held-back requests stay in downloader.active and keep their rough size counted while they wait for uploads to release responses. needs_backout() then reports the concurrency or size limit, and the engine takes no scheduled requests, so page crawling stalls behind the media backlog. This happens even though only download_async requests are meant to wait."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 2,
+   "where": "scrapy/core/engine.py, ExecutionEngine.download_async, affecting RobotsTxtMiddleware.robot_parser",
+   "situation": "ROBOTSTXT_OBEY is on, responses to media or awaited requests are over the limit, and a scheduled request goes to a host whose robots.txt has not been fetched yet.",
+   "before": "The internal robots.txt request was downloaded at once, and the page request followed.",
+   "after": "The robots.txt request is marked unscheduled and held back until those unrelated responses are released, or until the 5-second bypass. The scheduled page request, and others to that host, wait with it while occupying concurrency."
+  },
+  "R5": {
+   "arm": "text",
+   "place": 1,
+   "where": "scrapy/core/downloader/__init__.py, Downloader._process_queue and Downloader._end_transfer (the _unscheduled_transfers counter)",
+   "situation": "The same Request object is downloaded twice concurrently with download_async(), for example by gathering two awaits of one request, and both transfers are in progress together.",
+   "before": "One call returned a response and the other failed with KeyError. Nothing was left behind in the downloader's sets or in the active size, and later downloads were unaffected.",
+   "after": "_unscheduled_transfers is incremented twice but decremented once, because the second slot.transferring.remove() raises before the decrement. The counter stays at 1 or more for good, so one rough size is always counted against the limit. _schedule_size_bypass() also never arms again, so if kept responses later reach RESPONSE_MAX_ACTIVE_SIZE, held-back download_async() requests can hang instead of being let through after 5 seconds."
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2561,
+  "duration_api_ms": 2490,
+  "total_cost_usd": 0.09733919999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11652,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 183,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11652,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 183,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 11652,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11652
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns physically contained folders whose names look like absolute paths, not skill folders that are symlinks to directories outside the root.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns duplicate shadowing across roots when a link inside a root points to a differently named folder in that same root, not linked folders from elsewhere being skipped.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns physically contained folders whose names look like absolute paths, not skill folders that are symlinks to directories outside the root."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns duplicate shadowing across roots when a link inside a root points to a differently named folder in that same root, not linked folders from elsewhere being skipped."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns physically contained folders whose names look like absolute paths, not skill folders that are symlinks to directories outside the root."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns duplicate shadowing across roots when a link inside a root points to a differently named folder in that same root, not linked folders from elsewhere being skipped."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.2,
+ "key": {
+  "R1": {
+   "arm": "text",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills",
+   "situation": "On Linux or macOS, a skill folder inside a root has a name that the SDK's safe_join treats as an absolute path, such as a drive-letter-like \"a:notes\" or a name starting with a backslash. This relies on safe_join screening each part with is_absolute_path. The SDK source is not in this folder, so I could not confirm it by reading.",
+   "before": "The folder was an ordinary child of the root. It was loaded and its skill was exposed.",
+   "after": "safe_join(root, skill_dir.name) raises PathEscapeError, so the folder is skipped with only a warning, although it is physically inside the root. The skill disappears, and a same-named folder in a later root would be used instead."
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills (skill_name = skill_dir.name after safe_join)",
+   "situation": "Multiple roots, where an earlier root has a skill entry that is a symlink to a differently named folder inside the same root (e.g. root1/foo -> root1/foo-v2), and a later root has its own folder named foo. This applies to multi-root setups such as CodexSkillsProvider.",
+   "before": "`skill_dir.name` was the link name, so `foo` was recorded as seen and the later root's `foo` was skipped. Only the earlier root's skill was exposed, under the target name `foo-v2`.",
+   "after": "`skill_dir` is replaced by the resolved target before the duplicate check, so only `foo-v2` is recorded as seen. The later root's `foo`, previously shadowed, is now also loaded and listed as an extra skill."
+  }
+ },
+ "kind": "faulty"
+}

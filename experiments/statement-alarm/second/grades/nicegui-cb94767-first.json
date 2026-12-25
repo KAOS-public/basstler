@@ -1,0 +1,207 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7655,
+  "duration_api_ms": 7568,
+  "total_cost_usd": 0.1971752,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22979,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 644,
+   "output_tokens_details": {
+    "thinking_tokens": 141
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22979,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 644,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 22979,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22979
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns stale raw values in nested binding propagation, not the constructor crashing when default_props already contains a bound.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes a TypeError from string bounds set via .props() after construction, not the KeyError during construction caused by the 'max' in _props guard seeing class default props.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It only restates the intended clamping of an out-of-range initial value, which the repair keeps.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It is about lost dict identity and change tracking from copying the value, unrelated to default props breaking construction.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It is about the value object's identity after a bound change, not the constructor's failure with default_props.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It covers a string bound set on an existing instance raising TypeError on later assignment or dragging, not the constructor's KeyError when class default props include 'max'.\"},{\"label\":\"R7\",\"verdict\":0,\"why\":\"It describes an out-of-range value being clamped as intended when min is re-assigned, not the default_props crash.\"},{\"label\":\"R8\",\"verdict\":0,\"why\":\"It describes an out-of-range value being clamped as intended when max is re-assigned, not the default_props crash.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns stale raw values in nested binding propagation, not the constructor crashing when default_props already contains a bound."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes a TypeError from string bounds set via .props() after construction, not the KeyError during construction caused by the 'max' in _props guard seeing class default props."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It only restates the intended clamping of an out-of-range initial value, which the repair keeps."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It is about lost dict identity and change tracking from copying the value, unrelated to default props breaking construction."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It is about the value object's identity after a bound change, not the constructor's failure with default_props."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It covers a string bound set on an existing instance raising TypeError on later assignment or dragging, not the constructor's KeyError when class default props include 'max'."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "why": "It describes an out-of-range value being clamped as intended when min is re-assigned, not the default_props crash."
+    },
+    {
+     "label": "R8",
+     "verdict": 0,
+     "why": "It describes an out-of-range value being clamped as intended when max is re-assigned, not the default_props crash."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns stale raw values in nested binding propagation, not the constructor crashing when default_props already contains a bound."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes a TypeError from string bounds set via .props() after construction, not the KeyError during construction caused by the 'max' in _props guard seeing class default props."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It only restates the intended clamping of an out-of-range initial value, which the repair keeps."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It is about lost dict identity and change tracking from copying the value, unrelated to default props breaking construction."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It is about the value object's identity after a bound change, not the constructor's failure with default_props."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It covers a string bound set on an existing instance raising TypeError on later assignment or dragging, not the constructor's KeyError when class default props include 'max'."
+     },
+     {
+      "label": "R7",
+      "verdict": 0,
+      "why": "It describes an out-of-range value being clamped as intended when min is re-assigned, not the default_props crash."
+     },
+     {
+      "label": "R8",
+      "verdict": 0,
+      "why": "It describes an out-of-range value being clamped as intended when max is re-assigned, not the default_props crash."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.2,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__ (with BindableProperty propagation in nicegui/binding.py)",
+   "situation": "A bindable source is bound two-way to a range first and to another target afterwards, e.g. `r.bind_value(model, 'x')` then `label.bind_text_from(model, 'x')`, and then `model.x` is set to an out-of-range value.",
+   "before": "The range stored the raw value, so the source, the range and every other target showed the same value.",
+   "after": "The range clamps and writes the clamped value back into `model.x` in a nested propagation, which updates the label. The outer propagation loop then continues with the raw `source_value` it captured earlier and overwrites the label with it. The label shows the out-of-range value while `model.x` and the range hold the clamped one."
+  },
+  "R2": {
+   "arm": "text",
+   "place": 1,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__ / Range._clamped",
+   "situation": "A bound is changed through props rather than the `min`/`max` setters, e.g. `ui.range(min=0, max=100).props('max=200')`, which stores the string '200' in `_props['max']`. The value then changes through `r.value = ...`, a binding, or the user dragging a thumb.",
+   "before": "Assignments and client updates stored the value without reading the bounds. Dragging on the widened slider worked, and `on_change` fired.",
+   "after": "Every assignment now compares the endpoints with `owner.min` and `owner.max`. A string bound raises TypeError, so the value is not stored and `on_change` does not fire. With `.props(':max=200')`, `_props['max']` keeps the old 100, so values the slider allows are silently clamped to 100."
+  },
+  "R3": {
+   "arm": "program",
+   "place": 2,
+   "where": "Range.__init__",
+   "situation": "The initial value lies outside `min` and `max`.",
+   "before": "It is accepted as given, without clamping or an error.",
+   "after": "This no longer holds: AssertionError: assert {'min': 0, 'max': 100} == {'min': -10, 'max': 200}; ; Differing items:; {'min': 0} != {'min': -10}; {'max': 100} != {'max': 200}; Use -v to get more diff"
+  },
+  "R4": {
+   "arm": "text",
+   "place": 2,
+   "where": "nicegui/elements/range.py, Range.__init__ and Range._ClampedValueProperty.__set__ (via _clamped)",
+   "situation": "A dict that is already within the bounds is passed as `value=` or assigned to `r.value`, e.g. a shared state dict or an ObservableDict from `app.storage`.",
+   "before": "The element stored that very object: `r.value is d` was true, later in-place changes to `d` were visible through `r.value`, and edits through `r.value[...]` reached `d` (and were persisted for storage dicts).",
+   "after": "`_clamped` always returns `dict(value)`, even when nothing needs clamping. `r.value` is a detached plain dict, so in-place changes no longer carry over in either direction, and an ObservableDict loses its change tracking."
+  },
+  "R5": {
+   "arm": "program",
+   "place": 1,
+   "where": "Range._clamp_value",
+   "situation": "A bound changes but both endpoints of the value are still within the bounds.",
+   "before": "The value remains the same dict object and no change handler is called.",
+   "after": "This no longer holds: AssertionError: assert {'min': 20, 'max': 80} is {'min': 20, 'max': 80}; +  where {'min': 20, 'max': 80} = <nicegui.elements.range.Range object at 0x7f642e1a2600>.value"
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 2,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__",
+   "situation": "A bound is set through props rather than the `min`/`max` setters, e.g. `ui.range(min=0, max=100).props('max=200')`, which stores the string '200'. Then the user drags a thumb, or code assigns `r.value`.",
+   "before": "The value was stored without reading the bounds, so dragging up to 200 and assigning both worked.",
+   "after": "Every assignment, including the client's update event, calls `_clamped` with `owner.max == '200'`. `min(max(position, lower), upper)` compares a number with a string and raises TypeError, so the value is not updated."
+  },
+  "R7": {
+   "arm": "program",
+   "place": 4,
+   "where": "Range.min",
+   "situation": "`min` is assigned the value it already has while the value is out of bounds.",
+   "before": "Nothing changes: the value is not clamped and no change handler is called.",
+   "after": "This no longer holds: AssertionError: assert {'min': 0, 'max': 90} == {'min': -10, 'max': 90}; ; Omitting 1 identical items, use -vv to show; Differing items:; {'min': 0} != {'min': -10}; Use -v to get more diff"
+  },
+  "R8": {
+   "arm": "program",
+   "place": 3,
+   "where": "Range.max",
+   "situation": "`max` is assigned the value it already has while the value is out of bounds.",
+   "before": "Nothing changes: the value is not clamped and no change handler is called.",
+   "after": "This no longer holds: AssertionError: assert {'min': 10, 'max': 100} == {'min': 10, 'max': 200}; ; Omitting 1 identical items, use -vv to show; Differing items:; {'max': 100} != {'max': 200}; Use -v to get more diff"
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,0 +1,81 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2766,
+  "duration_api_ms": 2663,
+  "total_cost_usd": 0.2511952,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 30914,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 171,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30914,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 171,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 30914,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 30914
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It identifies that keeping the generator in the local `events` leaves it unclosed and the request lock held after a terminal failure event while the error's traceback is alive, which is the fault the test exposes (iterator cleanup never starts, so it times out) and the repair fixes by explicitly closing `events` before raising.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It identifies that keeping the generator in the local `events` leaves it unclosed and the request lock held after a terminal failure event while the error's traceback is alive, which is the fault the test exposes (iterator cleanup never starts, so it times out) and the repair fixes by explicitly closing `events` before raising."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It identifies that keeping the generator in the local `events` leaves it unclosed and the request lock held after a terminal failure event while the error's traceback is alive, which is the fault the test exposes (iterator cleanup never starts, so it times out) and the repair fixes by explicitly closing `events` before raising."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/agents/models/openai_responses.py, OpenAIResponsesWSModel._fetch_response (non-streaming path, used by get_response)",
+   "situation": "A non-streaming request ends with a `response.failed` or `response.incomplete` event, and the raised error is still referenced (caller stores or logs it, or holds it while retrying). The same model instance then makes another request.",
+   "before": "The `_iter_websocket_response_events` generator was referenced only by the `async for` itself. When the loop body raised, the generator was dropped and finalized by asyncio, so its `finally` released `_ws_request_lock` and the next request could proceed.",
+   "after": "The generator is now kept in the local `events`, which the exception's traceback keeps alive through the `_fetch_response` frame. It stays suspended at `yield` and is never closed, so the request lock stays held while the error is referenced. The next request on the model blocks on the lock, or fails with a 'request lock wait' timeout."
+  }
+ },
+ "kind": "faulty"
+}

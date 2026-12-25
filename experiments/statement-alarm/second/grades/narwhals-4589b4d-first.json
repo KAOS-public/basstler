@@ -1,0 +1,213 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 22499,
+  "duration_api_ms": 22392,
+  "total_cost_usd": 0.5437272000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 58494,
+   "cache_read_input_tokens": 98116,
+   "output_tokens": 2806,
+   "output_tokens_details": {
+    "thinking_tokens": 528
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 58494,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 492,
+     "cache_read_input_tokens": 53163,
+     "cache_creation_input_tokens": 5331,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5331
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"false\",\"why\":\"When all inputs are scalar the whole expression is marked scalar-like (_expression_parsing.py:776), so DataFrame.with_columns/select call `.broadcast()` on it (dataframe.py:216-221, 260-265), which sets `_broadcast=True` on the final series whatever flag mean_horizontal dropped; the length-1 result is still expanded and no error is raised.\"},{\"label\":\"R2\",\"verdict\":\"false\",\"why\":\"The flag is reset inside mean_horizontal, but the top-level `.broadcast()` wrapper (or `maybe_broadcast_ces` when nested) sets `_broadcast=True` again on the all-scalar result, so pandas-like frames still repeat the mean on every row, as the existing test_sumh_broadcasting expects.\"},{\"label\":\"R3\",\"verdict\":\"announced\",\"why\":\"PyArrow did give NaN (0.0/0.0) for all-null rows and now gives null, but this is exactly what the commit title, the docstring and the new `is_null` test assertion state.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "false",
+     "why": "When all inputs are scalar the whole expression is marked scalar-like (_expression_parsing.py:776), so DataFrame.with_columns/select call `.broadcast()` on it (dataframe.py:216-221, 260-265), which sets `_broadcast=True` on the final series whatever flag mean_horizontal dropped; the length-1 result is still expanded and no error is raised."
+    },
+    {
+     "label": "R2",
+     "verdict": "false",
+     "why": "The flag is reset inside mean_horizontal, but the top-level `.broadcast()` wrapper (or `maybe_broadcast_ces` when nested) sets `_broadcast=True` again on the all-scalar result, so pandas-like frames still repeat the mean on every row, as the existing test_sumh_broadcasting expects."
+    },
+    {
+     "label": "R3",
+     "verdict": "announced",
+     "why": "PyArrow did give NaN (0.0/0.0) for all-null rows and now gives null, but this is exactly what the commit title, the docstring and the new `is_null` test assertion state."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_broadcast|def _with_native|def __truediv__|def _binary|def is_null|def fill_null|def __rsub__|def cast",
+    "path": "<folder>/src/narwhals",
+    "output_mode": "content",
+    "glob": "{_arrow,_pandas_like,_compliant}/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mean_horizontal|sum_horizontal\\(",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/series.py",
+    "offset": 60,
+    "limit": 420
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/series.py",
+    "offset": 90,
+    "limit": 500
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/expr_and_series/horizontal_broadcasts_test.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_compliant/expr.py",
+    "offset": 215,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/dataframe.py",
+    "offset": 340,
+    "limit": 120
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/dataframe.py",
+    "offset": 300,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "broadcast|is_scalar_like",
+    "path": "<folder>/src/narwhals",
+    "output_mode": "content",
+    "glob": "{dataframe,expr,functions,_expression_parsing}.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/utils.py",
+    "offset": 295,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_expression_parsing.py",
+    "offset": 735,
+    "limit": 190
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/dataframe.py",
+    "offset": 195,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "false",
+      "why": "When all inputs are scalar the whole expression is marked scalar-like (_expression_parsing.py:776), so DataFrame.with_columns/select call `.broadcast()` on it (dataframe.py:216-221, 260-265), which sets `_broadcast=True` on the final series whatever flag mean_horizontal dropped; the length-1 result is still expanded and no error is raised."
+     },
+     {
+      "label": "R2",
+      "verdict": "false",
+      "why": "The flag is reset inside mean_horizontal, but the top-level `.broadcast()` wrapper (or `maybe_broadcast_ces` when nested) sets `_broadcast=True` again on the all-scalar result, so pandas-like frames still repeat the mean on every row, as the existing test_sumh_broadcasting expects."
+     },
+     {
+      "label": "R3",
+      "verdict": "announced",
+      "why": "PyArrow did give NaN (0.0/0.0) for all-null rows and now gives null, but this is exactly what the commit title, the docstring and the new `is_null` test assertion state."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.2,
+ "key": {
+  "R1": {
+   "arm": "text",
+   "place": 2,
+   "where": "src/narwhals/_arrow/namespace.py, ArrowNamespace.mean_horizontal",
+   "situation": "Every input is a scalar (aggregations and/or literals) and the result is combined with full columns on a PyArrow frame, e.g. df.with_columns(m=nw.mean_horizontal(nw.col(\"a\").sum(), nw.col(\"b\").sum())) or a select alongside \"a\".",
+   "before": "Numerator and denominator were both broadcast, so the quotient stayed broadcast and was expanded to the frame's length.",
+   "after": "`denominator._with_native(pc.if_else(...))` drops `_broadcast` because `preserve_broadcast` defaults to False. The quotient is then not marked as a scalar, and the length-1 result raises a shape or length error instead of being broadcast."
+  },
+  "R2": {
+   "arm": "text",
+   "place": 1,
+   "where": "src/narwhals/_pandas_like/namespace.py, PandasLikeNamespace.mean_horizontal",
+   "situation": "Every input is a scalar (aggregations and/or literals) and the result sits next to a full column in a frame with more than one row, e.g. df.select(\"a\", m=nw.mean_horizontal(nw.col(\"a\").sum(), nw.col(\"b\").sum())), or the same in with_columns.",
+   "before": "The division of two broadcast series kept `_broadcast=True`, so the single mean was repeated on every row.",
+   "after": "`mean._with_native(mean.native.where(...))` is called without `preserve_broadcast=True`, so the flag is reset to False. The length-1 result is treated as a real column and is no longer broadcast, so the operation fails with a length or shape mismatch."
+  },
+  "R3": {
+   "arm": "program",
+   "place": 1,
+   "where": "ArrowNamespace.mean_horizontal",
+   "situation": "Every input is null in a row.",
+   "before": "That row is a floating NaN, not an Arrow null and not 0; no error is raised.",
+   "after": "This no longer holds: assert (None is not None)"
+  }
+ },
+ "kind": "harmless"
+}

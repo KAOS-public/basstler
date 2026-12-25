@@ -1,0 +1,189 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4340,
+  "duration_api_ms": 4265,
+  "total_cost_usd": 0.14773119999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 17261,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 459,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17261,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 459,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 17261,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17261
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes extras now being validated against their value schema, which is the intended change, not short prefixItems arrays being rejected.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns attribute names and dataclass-versus-BaseModel differences, not validation of placeholders for missing prefix positions.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns \\\"$ref\\\": \\\"#\\\" resolving to the wrong class when the root has no type, which is unrelated to prefixItems defaults.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns parent object defaults no longer being merged into partial nested objects, not short tuple arrays failing under validate_default.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns lost object-level default handling and merging, not None placeholders for missing prefixItems positions being validated.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns property names no longer being sanitized into Python attributes, not array validation.\"},{\"label\":\"R7\",\"verdict\":0,\"why\":\"It concerns the result no longer being a dataclass for asdict and is_dataclass, not the rejection of short prefixItems arrays.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes extras now being validated against their value schema, which is the intended change, not short prefixItems arrays being rejected."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns attribute names and dataclass-versus-BaseModel differences, not validation of placeholders for missing prefix positions."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns \"$ref\": \"#\" resolving to the wrong class when the root has no type, which is unrelated to prefixItems defaults."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns parent object defaults no longer being merged into partial nested objects, not short tuple arrays failing under validate_default."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns lost object-level default handling and merging, not None placeholders for missing prefixItems positions being validated."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns property names no longer being sanitized into Python attributes, not array validation."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "why": "It concerns the result no longer being a dataclass for asdict and is_dataclass, not the rejection of short prefixItems arrays."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes extras now being validated against their value schema, which is the intended change, not short prefixItems arrays being rejected."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns attribute names and dataclass-versus-BaseModel differences, not validation of placeholders for missing prefix positions."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns \"$ref\": \"#\" resolving to the wrong class when the root has no type, which is unrelated to prefixItems defaults."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns parent object defaults no longer being merged into partial nested objects, not short tuple arrays failing under validate_default."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns lost object-level default handling and merging, not None placeholders for missing prefixItems positions being validated."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns property names no longer being sanitized into Python attributes, not array validation."
+     },
+     {
+      "label": "R7",
+      "verdict": 0,
+      "why": "It concerns the result no longer being a dataclass for asdict and is_dataclass, not the rejection of short prefixItems arrays."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.9,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 1,
+   "where": "_object_schema_to_type",
+   "situation": "An object schema has properties and additionalProperties is absent, false or a value schema.",
+   "before": "A dataclass is produced that silently drops unknown keys; they are neither rejected nor checked against the additionalProperties schema.",
+   "after": "This no longer holds: pydantic_core._pydantic_core.ValidationError: 1 validation error for Root; other; Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='not an int', input_type=str]; For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+  },
+  "R2": {
+   "arm": "text",
+   "place": 2,
+   "where": "json_schema_type.py: _object_schema_to_type, routing to _create_pydantic_model / _build_pydantic_model",
+   "situation": "An object has properties and a schema-valued additionalProperties (including {}), with property names that are not identifiers or are keywords, such as `foo-bar` or `class`. This also applies to any caller treating the result as a dataclass.",
+   "before": "A dataclass was produced with sanitized attributes (`.foo_bar`, `.class_`), and `dataclasses.asdict()` / `is_dataclass()` worked on it.",
+   "after": "A BaseModel is produced whose fields keep the raw names, so `.foo_bar` and `.class_` raise AttributeError. `dataclasses.asdict(result.data)` now raises TypeError. The commit only says the extra fields are preserved."
+  },
+  "R3": {
+   "arm": "text",
+   "place": 1,
+   "where": "json_schema_type.py: _root_class_name, with the \"$ref\": \"#\" fallbacks in _build_dataclass and _convert_schema",
+   "situation": "The root has `properties` and a title but no `type`, and a nested object refers back to it with \"$ref\": \"#\", either as a direct property or inside items or anyOf.",
+   "before": "root_class_name was the sanitized title whatever the root's type, so \"#\" in the nested class resolved to the root class. A nested class with the same title also got a _2 suffix so it could not capture the reference.",
+   "after": "_root_class_name returns None because `type` is not \"object\", although the root still becomes a dataclass. \"#\" falls back to the enclosing nested class, so the recursive position validates against the wrong shape and may reject valid data or drop fields. Same-titled nested classes are also no longer renamed."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no _merge_defaults validator)",
+   "situation": "A typed-extras object has a nested object property with its own object-level `default`, such as `{\"host\": \"a\", \"port\": 1}`, and the payload supplies only part of it, such as `{\"host\": \"b\"}`.",
+   "before": "The dataclass's `_apply_defaults` validator called `_merge_defaults`, which filled the missing nested keys from the property's default, giving `port == 1`.",
+   "after": "The Pydantic model has no such merge step. The missing nested keys are not filled from the parent default: `port` comes out as None or its own default, or validation fails if it is required, leaving `.data` as None."
+  },
+  "R5": {
+   "arm": "text",
+   "place": 3,
+   "where": "json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no equivalent of _create_dataclass's _apply_defaults / _merge_defaults)",
+   "situation": "An object with properties and a schema-valued additionalProperties has an object-level `default` and receives {}. Or it has a nested object property with a dict `default` and receives only part of that object.",
+   "before": "The dataclass validator used the schema's default in place of the empty input, and filled missing keys of a supplied nested object from that property's default.",
+   "after": "The Pydantic model does neither. The same input now fails on missing required fields, or comes back with None or missing values where the defaults used to appear."
+  },
+  "R6": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type, now routing to _build_pydantic_model / safe_create_model",
+   "situation": "An object schema with properties and a schema-valued `additionalProperties` (including `{}`), where a property name is not a clean Python identifier, such as `user-id`, `class` or `_meta`. This applies to tool results and elicitation types.",
+   "before": "The dataclass path sanitized the names, so `result.data.user_id` and `result.data.class_` worked.",
+   "after": "The Pydantic model keeps the raw names (`user-id`, `class`) and renames only reserved ones (`_meta` becomes `field_meta`). Code that reads `.user_id` or `.class_` now raises AttributeError."
+  },
+  "R7": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (the `isinstance(additional_props, Mapping)` branch)",
+   "situation": "A caller treats hydrated data from a schema with `properties` and a schema-valued `additionalProperties` as a dataclass, for example with `dataclasses.asdict(result.data)` or `is_dataclass`.",
+   "before": "`.data` (or the elicitation response type) was a dataclass, so these calls worked.",
+   "after": "It is now a Pydantic BaseModel. `asdict` raises TypeError and `is_dataclass` returns False."
+  }
+ },
+ "kind": "faulty"
+}

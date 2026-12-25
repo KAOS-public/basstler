@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4379,
+  "duration_api_ms": 4261,
+  "total_cost_usd": 0.095492,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10988,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 379,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10988,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 379,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 10988,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10988
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It names exactly the repaired fault: a non-ASCII string payload is no longer treated as an envelope, so pop_item on SQLite skips authentication, commits the delete and returns an older item instead of raising InvalidToken and preserving the row.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the same silent, permanent deletion in pop_item because authenticate skips the record, and its situations explicitly include strings with non-ASCII characters, which the repair covers.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It only notes that _unwrap no longer raises AttributeError for non-string payloads, which is the intended improvement and not the loss of non-ASCII records on pop.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It only says the envelope check now rejects wrongly typed values such as a None payload, which the repair keeps, and it mentions neither non-ASCII strings nor deletion by pop_item.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It names exactly the repaired fault: a non-ASCII string payload is no longer treated as an envelope, so pop_item on SQLite skips authentication, commits the delete and returns an older item instead of raising InvalidToken and preserving the row."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the same silent, permanent deletion in pop_item because authenticate skips the record, and its situations explicitly include strings with non-ASCII characters, which the repair covers."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It only notes that _unwrap no longer raises AttributeError for non-string payloads, which is the intended improvement and not the loss of non-ASCII records on pop."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It only says the envelope check now rejects wrongly typed values such as a None payload, which the repair keeps, and it mentions neither non-ASCII strings nor deletion by pop_item."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 1,
+      "why": "It names exactly the repaired fault: a non-ASCII string payload is no longer treated as an envelope, so pop_item on SQLite skips authentication, commits the delete and returns an older item instead of raising InvalidToken and preserving the row."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It describes the same silent, permanent deletion in pop_item because authenticate skips the record, and its situations explicitly include strings with non-ASCII characters, which the repair covers."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It only notes that _unwrap no longer raises AttributeError for non-string payloads, which is the intended improvement and not the loss of non-ASCII records on pop."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It only says the envelope check now rejects wrongly typed values such as a None payload, which the repair keeps, and it mentions neither non-ASCII strings nor deletion by pop_item."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.1,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py, _is_encrypted_envelope as used by EncryptedSession.pop_item (authenticate)",
+   "situation": "Native SQLiteSession backend where the newest row is an envelope with a damaged string payload containing a non-ASCII character, for example ciphertext corrupted in storage.",
+   "before": "authenticate() called extract_timestamp on the UTF-8 bytes, which raised InvalidToken. The SQLite transaction rolled back, so the row kept its ciphertext and position, as the pop_item docstring promises for unauthenticated items. The caller got the error.",
+   "after": "The row no longer counts as an envelope, so authenticate() skips it and the delete is committed. pop_item then silently removes it and goes on to pop the older valid item, permanently losing the unauthenticated ciphertext. An ASCII-only corruption of the same record is still preserved. Non-string payloads (which used to raise AttributeError and roll back) are now deleted the same way."
+  },
+  "R2": {
+   "arm": "text",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py: _is_encrypted_envelope, as used by the authenticate callback in EncryptedSession.pop_item",
+   "situation": "pop_item on a native SQLiteSession, where the newest record has __enc__, v and kid but a damaged payload: not a string (None, number, list, object), or a string containing non-ASCII or surrogate characters.",
+   "before": "The record passed the envelope check, so authenticate ran on it and raised (AttributeError, InvalidToken or UnicodeEncodeError). The SQLite transaction rolled back, leaving the record and its position unchanged, and pop_item raised to the caller.",
+   "after": "The record is no longer seen as an envelope, so authenticate passes it without raising. The DELETE commits, _unwrap returns None, and pop_item silently goes on to remove and return an older item. The damaged record is permanently lost, with no error. The new tests check that the backend is unchanged only after get_items, not after pop_item."
+  },
+  "R3": {
+   "arm": "program",
+   "place": 2,
+   "where": "EncryptedSession._unwrap",
+   "situation": "A record has all the envelope fields but its payload is not a string, such as None or a number.",
+   "before": "It raises AttributeError instead of returning None, so one such stored record makes get_items fail.",
+   "after": "This no longer holds: Failed: DID NOT RAISE AttributeError"
+  },
+  "R4": {
+   "arm": "program",
+   "place": 1,
+   "where": "_is_encrypted_envelope",
+   "situation": "A dict has __enc__ equal to 1 and the other three keys, but their values are of the wrong type, unknown or not a real token, and there may be extra keys.",
+   "before": "It still returns True. Only the presence of v, kid and payload is checked, so a True result promises neither a string payload nor an authentic record.",
+   "after": "This no longer holds: AssertionError: assert False is True; +  where False = _is_encrypted_envelope({'__enc__': 1, 'v': None, 'kid': None, 'payload': None})"
+  }
+ },
+ "kind": "faulty"
+}
