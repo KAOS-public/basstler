@@ -22,6 +22,7 @@ from basstler.code_questions.answer import WrittenAnswer
 from basstler.code_questions.condition_text import ConditionText
 from basstler.code_questions.conditions import Judgement
 from basstler.code_questions.exceptions import FunctionNotInCommit
+from basstler.code_questions.function_summary import FunctionSummary
 from basstler.code_questions.questions import CodeQuestion
 
 # %% which functions
@@ -53,12 +54,19 @@ class JudgedFunction:
         )
 
     @property
+    def name_line(self) -> str:
+        """
+        Its name and place.
+        """
+        key = self.function.key
+        return f"  {key.place.qualified_name}  {key.place.file}:{key.line}"
+
+    @property
     def lines(self) -> Iterator[str]:
         """
         Its name and place, then the best ground of each condition.
         """
-        key = self.function.key
-        yield f"  {key.place.qualified_name}  {key.place.file}:{key.line}"
+        yield self.name_line
         texts = [
             f"{one.grounds[0].text}"
             + (f"  and {len(one.grounds) - 1} more" if len(one.grounds) > 1 else "")
@@ -105,14 +113,19 @@ class FunctionAnswer(WrittenAnswer):
     How many undecided functions to write out.
     """
 
+    is_detailed: bool = True
+    """
+    Whether to write out what puts each function in the answer.
+    """
+
     @property
     def lines(self) -> Iterator[str]:
         yield f"{len(self.found)} found"
         for one in self.found:
-            yield from one.lines
+            yield from self.lines_about(one)
         yield f"{len(self.undecided)} undecided: the source does not say"
         for one in self.undecided[: self.undecided_shown]:
-            yield from one.lines
+            yield from self.lines_about(one)
         hidden = len(self.undecided) - self.undecided_shown
         if hidden > 0:
             yield f"  {hidden} more, shown with --undecided {len(self.undecided)}"
@@ -123,7 +136,16 @@ class FunctionAnswer(WrittenAnswer):
         )
         for limit in self.limits:
             yield f"note: {limit}"
+        if not self.is_detailed:
+            yield "--detail adds the step that puts each function in the answer"
         yield from self.unreadable_lines
+
+    def lines_about(self, judged: JudgedFunction) -> Iterator[str]:
+        """
+        :param judged: A function in the answer.
+        :return: What the answer writes of it.
+        """
+        return judged.lines if self.is_detailed else iter((judged.name_line,))
 
 
 @dataclass(frozen=True)
@@ -145,6 +167,11 @@ class FunctionQuestion(CodeQuestion):
     undecided_shown: int = 20
     """
     As :attr:`FunctionAnswer.undecided_shown`.
+    """
+
+    is_detailed: bool = True
+    """
+    As :attr:`FunctionAnswer.is_detailed`.
     """
 
     def answer(self) -> FunctionAnswer:
@@ -195,6 +222,7 @@ class FunctionQuestion(CodeQuestion):
                 )
             ),
             self.undecided_shown,
+            self.is_detailed,
             unreadable_files=self.commit.unreadable_files,
         )
 
@@ -296,6 +324,11 @@ class DescriptionQuestion(CodeQuestion):
     The function's qualified name.
     """
 
+    is_detailed: bool = True
+    """
+    Whether to say of each thing where it happens and what it rests on.
+    """
+
     def answer(self) -> WrittenAnswer:
         """
         :meth:`CodeQuestion.answer`, refusing a name no function has.
@@ -309,7 +342,9 @@ class DescriptionQuestion(CodeQuestion):
                 (key.place.qualified_name for key in self.commit.functions),
             )
         return DescriptionsOfFunctions(
-            tuple(map(FunctionDescription, found)),
+            tuple(
+                map(FunctionDescription if self.is_detailed else FunctionSummary, found)
+            ),
             unreadable_files=self.commit.unreadable_files,
         )
 
@@ -320,7 +355,7 @@ class DescriptionsOfFunctions(WrittenAnswer):
     The descriptions of all functions of one name.
     """
 
-    descriptions: tuple[FunctionDescription, ...]
+    descriptions: tuple[FunctionDescription | FunctionSummary, ...]
     """
     One for each.
     """

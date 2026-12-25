@@ -24,6 +24,7 @@ from basstler.code_questions.function_questions import (
     FunctionQuestion,
     JudgedFunction,
 )
+from basstler.code_questions.function_summary import FunctionSummary
 
 from basstler_testing.code_catalogue_sample import SampleCommits
 from basstler_testing.constants.paths import CodeCatalogueSample
@@ -164,6 +165,64 @@ def test_what_is_undecided_is_shown_up_to_a_number_and_then_counted(
         f"  {hidden} more, shown with --undecided {len(answer.undecided)}"
         in answer.lines
     )
+
+
+# %% short answers
+
+
+def last_name(description: str) -> str:
+    """
+    :param description: What a fact is about, in words.
+    :return: The last name in it, without what holds it.
+    """
+    return description.partition(" of ")[0].partition(" or a ")[0].rpartition(".")[2]
+
+
+def test_a_short_description_names_every_effect_call_and_open_step(
+    facts: FactsOfCommit,
+):
+    """
+    Nothing a detailed answer tells is missing where it is left out why.
+    """
+    left_out = [
+        (function.key.place.qualified_name, name)
+        for function in facts.functions.values()
+        for written in ["\n".join(FunctionSummary(function).lines)]
+        for name in [
+            *(last_name(effect.description) for effect in function.effects),
+            *(
+                call.called.qualified_name.rpartition(".")[2]
+                for call in function.calls()
+            ),
+            *(gap.reason for gap in function.gaps),
+        ]
+        if name not in written
+    ]
+    assert left_out == []
+
+
+def test_a_short_answer_is_the_detailed_one_without_the_grounds(facts: FactsOfCommit):
+    """
+    The same functions are named, each on one line.
+    """
+    detailed = FunctionQuestion(facts, "changes(files)").answer()
+    short = FunctionQuestion(facts, "changes(files)", is_detailed=False).answer()
+    assert short.found == detailed.found
+    assert list(short.lines)[: len(short.found) + 1] == [
+        f"{len(detailed.found)} found",
+        *(one.name_line for one in detailed.found),
+    ]
+
+
+def test_a_description_is_short_when_asked_so(facts: FactsOfCommit):
+    """
+    The question gives the summary of the function it is about.
+    """
+    key, function = next(iter(facts.functions.items()))
+    answer = DescriptionQuestion(
+        facts, key.place.qualified_name, is_detailed=False
+    ).answer()
+    assert FunctionSummary(function) in answer.descriptions
 
 
 # %% refusals

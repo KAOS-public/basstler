@@ -120,7 +120,7 @@ def facts_of(commit: str) -> FactsOfCommit:
 
 @code_questions_app.command(name=CodeQuestionsCommand.FUNCTIONS)
 def print_functions(
-    condition: str, *, commit: str = "HEAD", undecided: int = 20
+    condition: str, *, commit: str = "HEAD", undecided: int = 20, detail: bool = False
 ) -> None:
     """
     List every function a condition on what it does holds for, such as "changes(files)
@@ -129,20 +129,25 @@ def print_functions(
     :param condition: Any of the conditions, joined by and, or, not and brackets.
     :param commit: The commit asked about, by any name git resolves.
     :param undecided: How many undecided functions to write out.
+    :param detail: Whether to add the step that puts each function in the answer.
     """
-    print_answer(FunctionQuestion(facts_of(commit), condition, undecided))
+    print_answer(FunctionQuestion(facts_of(commit), condition, undecided, detail))
 
 
 @code_questions_app.command(name=CodeQuestionsCommand.EFFECTS)
-def print_effects(qualified_name: str, *, commit: str = "HEAD") -> None:
+def print_effects(
+    qualified_name: str, *, commit: str = "HEAD", detail: bool = False
+) -> None:
     """
-    Describe what one function calls, reads, changes and raises, and what decides its
-    result, each with where it is and how certain it is.
+    Describe in short what one function calls, changes, raises and reads, and what the
+    source leaves open.
 
     :param qualified_name: The function's full dotted path.
     :param commit: The commit asked about, by any name git resolves.
+    :param detail: Whether to add where each thing happens, what it rests on, and what
+        decides the function's result.
     """
-    print_answer(DescriptionQuestion(facts_of(commit), qualified_name))
+    print_answer(DescriptionQuestion(facts_of(commit), qualified_name, detail))
 
 
 @code_questions_app.command(name=CodeQuestionsCommand.CHANGED_BODIES)
