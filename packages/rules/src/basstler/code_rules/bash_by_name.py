@@ -6,6 +6,7 @@ Finds commands that start bash by its name instead of through
 from __future__ import annotations
 
 import os
+import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from types import ModuleType
@@ -18,6 +19,7 @@ from basstler.bash import Bash, LocatedProgram
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
+from basstler.code_modification.references import ReferenceTo
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_modification.syntax import ExpressionSyntax
@@ -33,6 +35,16 @@ from basstler.code_rules.subprocess_function import SubprocessFunction
 ENVIRONMENT_KEYWORD = "env"
 """
 The keyword every :mod:`subprocess` function takes its environment by.
+"""
+
+COMMAND_LINE_KEYWORD = "args"
+"""
+The keyword every :mod:`subprocess` function takes its command line by.
+"""
+
+FINISHED_RUN_CLASS = f"{subprocess.__name__}.{subprocess.CompletedProcess.__name__}"
+"""
+The full name of the class that records the command line of a finished run.
 """
 
 # %% the patterns
@@ -77,6 +89,27 @@ class ReturnedBashCommand(CodePattern):
         return matchers.Return(value=BashCommandLine.matcher)
 
 
+class BashCommandLineArgument(CodePattern):
+    """
+    The argument passing a :mod:`subprocess` function a :class:`BashCommandLine`.
+
+        >>> BashCommandLineArgument.sources_in(source="run(cwd=a, args=['bash', script])")
+        ["args=['bash', script]"]
+        >>> BashCommandLineArgument.sources_in(source="run(cwd=a, names=['bash', script])")
+        []
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        command_line = BashCommandLine.matcher
+        return matchers.OneOf(
+            matchers.Arg(keyword=None, value=command_line),
+            matchers.Arg(
+                keyword=matchers.Name(COMMAND_LINE_KEYWORD), value=command_line
+            ),
+        )
+
+
 class BashRun(CodePattern):
     """
     A call to a :mod:`subprocess` function running a command line that starts bash by
@@ -86,14 +119,23 @@ class BashRun(CodePattern):
         ["subprocess.run(['bash', script])"]
         >>> BashRun.sources_in(source="print(['bash', script])")
         []
+        >>> source = "from subprocess import CompletedProcess; CompletedProcess(['bash'], 0)"
+        >>> BashRun.sources_in(source=source)
+        []
     """
 
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
-            func=SubprocessFunction.matcher,
+            func=matchers.AllOf(
+                SubprocessFunction.matcher,
+                matchers.DoesNotMatch(
+                    ReferenceTo(qualified_name=FINISHED_RUN_CLASS).matcher
+                ),
+            ),
             args=[
-                matchers.Arg(value=BashCommandLine.matcher),
+                matchers.ZeroOrMore(matchers.Arg(keyword=matchers.Name())),
+                BashCommandLineArgument.matcher,
                 matchers.ZeroOrMore(),
             ],
         )
@@ -138,14 +180,12 @@ class BashRunInKnownEnvironment(CodePattern):
                 matchers.DoesNotMatch(matchers.Name(ENVIRONMENT_KEYWORD)),
             )
         )
+        options = matchers.ZeroOrMore(
+            matchers.OneOf(NamedEnvironmentArgument.matcher, other_keyword)
+        )
         return matchers.Call(
             func=BashRun.matcher.func,
-            args=[
-                matchers.Arg(value=BashCommandLine.matcher),
-                matchers.ZeroOrMore(
-                    matchers.OneOf(NamedEnvironmentArgument.matcher, other_keyword)
-                ),
-            ],
+            args=[options, BashCommandLineArgument.matcher, options],
         )
 
 
@@ -176,11 +216,15 @@ class StartedCommandLine(Specification):
         :param run: A :class:`BashRunInKnownEnvironment` in *module*.
         :return: The command line it runs.
         """
-        command, *options = run.args
+        command = next(
+            argument
+            for argument in run.args
+            if BashCommandLineArgument.matches(node=argument)
+        )
         environment = next(
             (
                 option.value
-                for option in options
+                for option in run.args
                 if NamedEnvironmentArgument.matches(node=option)
                 and not ExpressionSyntax(expression=option.value).is_constant
             ),

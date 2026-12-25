@@ -1360,6 +1360,11 @@ class BashByNameSnippet(PathEnumeration):
     violations the fix leaves.
     """
 
+    FINISHED_RUN = DIRECTORY / "finished-run.py"
+    """
+    Two records of finished runs of bash and the error of one, none of which starts it.
+    """
+
 
 class NestedMainWorkSnippet(PathEnumeration):
     """
