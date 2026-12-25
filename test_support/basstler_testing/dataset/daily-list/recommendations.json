@@ -1,0 +1,268 @@
+{
+  "built_at": "2030-01-21T06:00:00Z",
+  "tasks": [
+    {
+      "repository": "owner/repo",
+      "title": "Calendar export loses an appointment",
+      "page_url": "https://github.com/owner/repo/issues/4",
+      "rank": 1,
+      "task_source_name": "issue",
+      "kind": "bug",
+      "actionable_because": "issue #4, opened by owner, is assigned to nobody",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": null,
+      "points": 0,
+      "pull_request_url": null,
+      "action_label": null,
+      "command": null,
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "[plan-tracking] Changes to the toolbox plan",
+      "page_url": "https://github.com/owner/repo/issues/5",
+      "rank": 2,
+      "task_source_name": "issue",
+      "kind": "bug",
+      "actionable_because": "issue #5, opened by owner, is assigned to nobody",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": null,
+      "points": 0,
+      "pull_request_url": null,
+      "action_label": null,
+      "command": null,
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Changes to the thesis plan",
+      "page_url": "https://github.com/owner/repo/issues/6",
+      "rank": 3,
+      "task_source_name": "issue",
+      "kind": "bug",
+      "actionable_because": "issue #6, opened by owner, is assigned to nobody",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": null,
+      "points": 0,
+      "pull_request_url": null,
+      "action_label": null,
+      "command": null,
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Print the weekly timetable",
+      "page_url": "https://github.com/owner/repo/issues/7",
+      "rank": 4,
+      "task_source_name": "issue",
+      "kind": "bug",
+      "actionable_because": "issue #7, opened by owner, is assigned to nobody",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": null,
+      "points": 0,
+      "pull_request_url": null,
+      "action_label": null,
+      "command": null,
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Cache the simulator's build",
+      "page_url": "https://example.github.io/plans/owner/repo/toolbox/#item-faster-build",
+      "rank": 5,
+      "task_source_name": "startable-item",
+      "kind": "maintenance",
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 1,
+      "size_bucket": {
+        "name": "M",
+        "points": 2,
+        "most_changed_lines": 200
+      },
+      "points": 2,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff toolbox faster-build",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Repair the old importer",
+      "page_url": "https://example.github.io/plans/owner/repo/toolbox/#item-old-importer",
+      "rank": 6,
+      "task_source_name": "startable-item",
+      "kind": "maintenance",
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": {
+        "name": "S",
+        "points": 1,
+        "most_changed_lines": 50
+      },
+      "points": 1,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff toolbox old-importer",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Course page for next term",
+      "page_url": "https://example.github.io/plans/owner/repo/teaching/#item-course-page",
+      "rank": 7,
+      "task_source_name": "pull-request-stage",
+      "kind": "feature",
+      "actionable_because": "pull request #41 needs you to review it yourself and mark it ready",
+      "starts_new_work": false,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": {
+        "name": "S",
+        "points": 1,
+        "most_changed_lines": 50
+      },
+      "points": 1,
+      "pull_request_url": "https://github.com/owner/repo/pull/41",
+      "action_label": "Resolve",
+      "command": "/plan-item-resolve teaching course-page",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Write the evaluation chapter",
+      "page_url": "https://example.github.io/plans/owner/repo/thesis/#item-evaluation-chapter",
+      "rank": 8,
+      "task_source_name": "startable-item",
+      "kind": "feature",
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 2,
+      "size_bucket": {
+        "name": "L",
+        "points": 4,
+        "most_changed_lines": null
+      },
+      "points": 4,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff thesis evaluation-chapter",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Exercise sheet on planning",
+      "page_url": "https://example.github.io/plans/owner/repo/teaching/#item-exercise-sheet",
+      "rank": 9,
+      "task_source_name": "startable-item",
+      "kind": "feature",
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": {
+        "name": "S",
+        "points": 1,
+        "most_changed_lines": 50
+      },
+      "points": 1,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff teaching exercise-sheet",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "A new theme for the pages",
+      "page_url": "https://example.github.io/plans/owner/repo/toolbox/#item-new-theme",
+      "rank": 10,
+      "task_source_name": "startable-item",
+      "kind": "feature",
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": null,
+      "points": 0,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff toolbox new-theme",
+      "findings": []
+    },
+    {
+      "repository": "owner/repo",
+      "title": "Draw every figure from its data",
+      "page_url": "https://example.github.io/plans/owner/repo/thesis/#item-figure-script",
+      "rank": 11,
+      "task_source_name": "startable-item",
+      "kind": null,
+      "actionable_because": "nothing it depends on is left to do",
+      "starts_new_work": true,
+      "was_reviewed": false,
+      "leverage": 0,
+      "size_bucket": {
+        "name": "S",
+        "points": 1,
+        "most_changed_lines": 50
+      },
+      "points": 1,
+      "pull_request_url": null,
+      "action_label": "Start now",
+      "command": "/plan-item-kickoff thesis figure-script",
+      "findings": []
+    }
+  ],
+  "day_queues": [
+    {
+      "basis": "diverse",
+      "label": "Diverse",
+      "tasks": [
+        {
+          "repository": "owner/repo",
+          "title": "Cache the simulator's build",
+          "page_url": "https://example.github.io/plans/owner/repo/toolbox/#item-faster-build",
+          "rank": 5,
+          "task_source_name": "startable-item",
+          "kind": "maintenance",
+          "actionable_because": "nothing it depends on is left to do",
+          "starts_new_work": true,
+          "was_reviewed": false,
+          "leverage": 1,
+          "size_bucket": {
+            "name": "M",
+            "points": 2,
+            "most_changed_lines": 200
+          },
+          "points": 2,
+          "pull_request_url": null,
+          "action_label": "Start now",
+          "command": "/plan-item-kickoff toolbox faster-build",
+          "findings": []
+        }
+      ]
+    }
+  ],
+  "maximum_point_budget_for_the_day": 6,
+  "slots_without_source": [],
+  "waiting": [
+    {
+      "repository": "owner/repo",
+      "title": "Reading list for the thesis",
+      "page_url": "https://example.github.io/plans/owner/repo/thesis/#item-reading-list",
+      "reason": "waits for someone else's review"
+    }
+  ],
+  "awaiting_review_limit": 3
+}

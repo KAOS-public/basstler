@@ -1,0 +1,111 @@
+"""
+Reading a published ranking back as the open work it was made from.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+from krrood.exceptions import DataclassException
+
+from basstler.github.repository import IssueReference
+from basstler.plan.dependencies import ItemReference
+from basstler.plan.structure import Item
+from basstler.plan.work_classification import WorkKind
+from basstler.plan_site.recommendations import Recommendations, RecommendedTask
+from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.work_reference import WorkReference
+from basstler.recommender.work_task import IssueTask, WorkTask
+
+
+@dataclass(frozen=True, kw_only=True)
+class PublishedTask(WorkTask):
+    """
+    A task as a published ranking gives it, which names no focus area.
+    """
+
+    published: RecommendedTask
+    """
+    The task in the ranking.
+    """
+
+    @classmethod
+    def every_task_of(
+        cls, *, recommendations: Recommendations
+    ) -> tuple[PublishedTask, ...]:
+        """
+        :param recommendations: A ranking.
+        :return: Its tasks to order anew, first ranked first.
+        """
+        return tuple(
+            cls(
+                repository=published.repository,
+                leverage=published.leverage,
+                published=published,
+            )
+            for published in recommendations.tasks
+        )
+
+    @property
+    def starts_new_work(self) -> bool:
+        return self.published.starts_new_work
+
+    @property
+    def takes_no_effort(self) -> bool:
+        """
+        :attr:`WorkTask.takes_no_effort`: only such a task is sized and counts no
+        points.
+        """
+        return self.published.size_bucket is not None and self.published.points == 0
+
+    @property
+    def was_reviewed(self) -> bool:
+        """
+        :attr:`WorkTask.was_reviewed`, as published.
+        """
+        return self.published.was_reviewed
+
+    @property
+    def pull_request_url(self) -> str | None:
+        """
+        :attr:`WorkTask.pull_request_url`, as published.
+        """
+        return self.published.pull_request_url
+
+    @property
+    def work_reference(self) -> WorkReference:
+        page = urlsplit(self.published.page_url)
+        *_, last_name = page.path.rstrip("/").split("/")
+        if self.published.task_source_name == IssueTask.source_name:
+            return IssueReference(repository=self.repository, number=int(last_name))
+        return ItemReference(
+            notes_repository=self.repository,
+            plan_id=last_name,
+            item_identifier=page.fragment.removeprefix(Item.anchor_of(identifier="")),
+        )
+
+    @property
+    def title(self) -> str:
+        return self.published.title
+
+    @property
+    def kind(self) -> WorkKind | None:
+        return self.published.kind
+
+    @property
+    def actionable_because(self) -> str:
+        return self.published.actionable_because
+
+    def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
+        """
+        :return: The policy's bucket of the name the ranking gives, ``None`` when the
+            policy has none.
+        """
+        bucket = self.published.size_bucket
+        return policy.size_bucket_named(
+            bucket_name=None if bucket is None else bucket.name
+        )
+
+    def findings_in(self, *, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
+        return ()
