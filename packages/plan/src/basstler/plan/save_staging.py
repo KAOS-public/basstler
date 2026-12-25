@@ -80,6 +80,11 @@ class PlanSave:
     Where the plan's pull requests are read from, to record the merged ones done.
     """
 
+    holds_to_limits: bool = True
+    """
+    Whether a plan over a size limit is refused.
+    """
+
     other_notes: TemporaryDirectory[str] = field(
         init=False, default_factory=TemporaryDirectory
     )
@@ -129,7 +134,9 @@ class PlanSave:
             self.merge_into(directory=Path(merged_directory))
             self.record_merged_items(manifest=merged.manifest)
             self.validate(manifest=merged.manifest)
-            staged = merged.stage(destination=self.destination)
+            staged = merged.stage(
+                destination=self.destination, holds_to_limits=self.holds_to_limits
+            )
         self.rewrite_branch_index()
         return staged
 

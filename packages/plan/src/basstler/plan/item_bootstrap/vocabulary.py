@@ -211,6 +211,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     The item would leave or join a plan somebody else was given to work on.
     """
 
+    ITEM_SHARES_VALUE = 18
+    """
+    The item to move shares a value with its manifest through a YAML anchor or alias.
+    """
+
 
 class ReportKey(StrEnum):
     """

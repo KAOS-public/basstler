@@ -418,6 +418,90 @@ class ManifestText:
             for line in self.lines[start:end]
         ]
 
+    def commented_item_bounds(self, *, item_identifier: str) -> tuple[int, int]:
+        """
+        :param item_identifier: The id of an item the manifest has.
+        :raises ItemInBracketsError: If the item is not written over lines of its own.
+        :return: The half-open line range of the item and the comments that are about
+            it, as :meth:`entry_bounds` tells them from its neighbours'.
+        """
+        opening, _ = self.item_block_named(item_identifier=item_identifier)
+        return self.entry_bounds(
+            entry=next(
+                item
+                for item in self.items_node.value
+                if self.item_opening_line(item=item) == opening
+            )
+        )
+
+    def commented_item(
+        self, *, item_identifier: str, indentation: ItemIndentation
+    ) -> str:
+        """
+        :param item_identifier: The id of an item the manifest has.
+        :param indentation: How the manifest the text is for indents its items.
+        :return: The item with the comments about it, newline-terminated.
+        """
+        start, end = self.commented_item_bounds(item_identifier=item_identifier)
+        opening, _ = self.item_block_named(item_identifier=item_identifier)
+        width = self.indentation_width(line=indentation.marker)
+        lines = [
+            *(" " * width + line.lstrip() for line in self.lines[start:opening]),
+            *self.item_lines(block=(opening, end), indentation=indentation),
+        ]
+        return "\n".join(lines) + "\n"
+
+    def without_commented_item(self, *, item_identifier: str) -> str:
+        """
+        :param item_identifier: The id of an item the manifest has.
+        :return: The manifest text without the item, the comments about it and the blank
+            lines that set it apart.
+        """
+        start, end = self.commented_item_bounds(item_identifier=item_identifier)
+        above = self.lines[start - 1]
+        if not above.strip() or ManifestLinePattern.TOP_LEVEL_KEY.matches(line=above):
+            end += sum(
+                1
+                for _ in itertools.takewhile(
+                    lambda line: not line.strip(), self.lines[end:]
+                )
+            )
+        return ManifestText.from_text(
+            manifest_text=self.replace_lines(bounds=(start, end), replacement=[])
+        ).write_out_empty_items()
+
+    def shared_name_in_item(self, *, item_identifier: str) -> str | None:
+        """
+        :param item_identifier: The id of an item the manifest has.
+        :return: The name of the first YAML anchor or alias in the item, ``None`` when
+            it has none.
+        """
+        start, end = self.item_block_named(item_identifier=item_identifier)
+        return next(
+            (
+                token.value
+                for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
+                if isinstance(token, yaml.AnchorToken | yaml.AliasToken)
+                and start <= token.start_mark.line < end
+            ),
+            None,
+        )
+
+    def with_values(self, *, text_by_value: dict[yaml.Node, str]) -> str:
+        """
+        :param text_by_value: What to write in place of each of the manifest's values.
+        :return: The manifest text, every comment beside those values kept.
+        """
+        text = self.text
+        for value, new_text in sorted(
+            text_by_value.items(),
+            key=lambda replacement: replacement[0].start_mark.index,
+            reverse=True,
+        ):
+            end = len(text[: value.end_mark.index].rstrip())
+            text = text[: value.start_mark.index] + new_text + text[end:]
+        return text
+
     def without_marker(self, *, line_number: int) -> str:
         """
         :param line_number: The line that opens an item.
@@ -614,7 +698,9 @@ class ManifestText:
         if items is not None and items.flow_style:
             raise self.refusal_of_brackets(node=items)
         bounds = self.item_block_bounds()
-        insertion = bounds[-1][1] if bounds else len(self.lines)
+        insertion = (
+            self.entry_bounds(entry=items.value[-1])[1] if bounds else len(self.lines)
+        )
         tail = "\n".join(self.lines[insertion:])
         head = "\n".join(self.lines[:insertion]).rstrip("\n")
         return f"{head}\n\n{block}{tail}"

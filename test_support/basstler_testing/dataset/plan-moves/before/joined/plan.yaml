@@ -1,0 +1,18 @@
+schema_version: 1
+id: joined
+title: The plan an item joins
+description: One paragraph.
+default_repository: an-owner/a-repository
+waves: [{id: first-wave, name: First wave}]
+items:
+# about z
+- id: z
+  title: An item that was here first
+  branch: null
+  status: not started
+  track: new-track
+  # z is waiting for a review
+
+# The tracks were agreed on with Ann.
+tracks:
+- {id: new-track, name: The new track, wave: first-wave}

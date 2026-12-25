@@ -87,8 +87,9 @@ class UnknownItemError(BootstrapError):
 
     def suggest_correction(self) -> str:
         return (
-            "Record the item first - /add-plan-item decides where new work belongs, and "
-            "this tool's record operation writes the entry."
+            "If it was moved into another plan, name that plan. Otherwise record the "
+            "item first - /add-plan-item decides where new work belongs, and this "
+            "tool's record operation writes the entry."
         )
 
 
@@ -120,6 +121,38 @@ class ItemInBracketsError(BootstrapError):
             "Write each item as '- id: <the id>' with every other field on a line of "
             "its own, save the plan and run the command again."
         )
+
+
+@dataclass(kw_only=True)
+class ItemSharesValueError(BootstrapError):
+    """
+    Raised when an item to move shares a value with the rest of its manifest through a
+    YAML anchor or alias, which reads as nothing in another file.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.ITEM_SHARES_VALUE
+
+    item_identifier: str
+    """
+    The item to move.
+    """
+
+    shared_name: str
+    """
+    The name the value is shared under.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} shares the value {self.shared_name!r} with "
+            "its plan.yaml through a YAML anchor or alias; nothing was changed"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Write the value out where it is used, save the plan and run it again."
 
 
 @dataclass(kw_only=True)

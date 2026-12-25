@@ -194,13 +194,12 @@ Four rules, each rejected outright rather than passed over:
 
 A save also refuses removing an item that another plan's item still names. A
 finished item is marked done instead of removed. To move an item into another
-plan, never edit the plans by hand: one command moves it and every `depends_on`
-naming it, another builds the plan site:
+plan, never edit the plans by hand: one command moves it with its comments, changes
+every `depends_on` naming it and builds the plan site:
 
 ```bash
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap move --plan <plan-id> \
   --item <item-id> --to-plan <plan-id> --track <track-id of the plan it joins>
-"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan_site.build_start
 ```
 
 Moving a plan's last unfinished item is refused, as it would remove the plan. Ask

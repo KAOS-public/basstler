@@ -1,0 +1,23 @@
+schema_version: 1
+id: left
+title: The plan an item leaves
+description: One paragraph.
+default_repository: an-owner/a-repository
+waves: [{id: first-wave, name: First wave}]
+tracks:
+  - {id: old-track, name: The old track, wave: first-wave}
+items:
+  # about y: urgent, ask Ann
+  - id: y
+    title: An item that stays
+    branch: null
+    status: not started
+    track: old-track
+
+  # about w
+  - id: w
+    title: An item that stays and builds on the moved one
+    branch: null
+    status: not started
+    track: old-track
+    depends_on: ["joined/x", y]  # both of them

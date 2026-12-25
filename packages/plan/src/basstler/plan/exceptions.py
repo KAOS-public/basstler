@@ -387,8 +387,14 @@ class DuplicateItemId(ValidationProblem):
     Every identifier that occurred more than once.
     """
 
+    plan_identifier: str | None = None
+    """
+    The plan they are in, ``None`` where only one plan is checked.
+    """
+
     def error_message(self) -> str:
-        return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+        place = f" in plan {self.plan_identifier!r}" if self.plan_identifier else ""
+        return f"duplicate item id(s){place}: {sorted(self.duplicate_identifiers)}"
 
 
 @dataclass(kw_only=True)

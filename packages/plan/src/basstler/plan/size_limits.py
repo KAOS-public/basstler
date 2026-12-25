@@ -360,12 +360,18 @@ class DocumentOverLimitError(CommandFailure):
     Every limit the document breaks.
     """
 
+    plan_identifier: str | None = None
+    """
+    The plan refused, ``None`` for a document that is no plan's.
+    """
+
     def __str__(self) -> str:
         """
         :return: One line per violation, then what the document should hold instead.
         """
+        plan_name = f" {self.plan_identifier!r}" if self.plan_identifier else ""
         return "\n".join(
-            [f"Refusing to save {self.document.description}:"]
+            [f"Refusing to save {self.document.description}{plan_name}:"]
             + [f"  {violation}" for violation in self.violations]
             + [
                 f"Keep only {self.document.content_to_keep}; history belongs in git "
@@ -389,6 +395,13 @@ class MeasuredDocument(ABC):
         :return: Which document this is, as a refusal names it.
         """
 
+    @property
+    def plan_identifier(self) -> str | None:
+        """
+        :return: The plan this document is, ``None`` when it is no plan.
+        """
+        return None
+
     @abstractmethod
     def violations(self) -> list[Violation]:
         """
@@ -408,7 +421,9 @@ class MeasuredDocument(ABC):
         violations = self.violations()
         if violations:
             raise DocumentOverLimitError(
-                document=self.limited_document, violations=violations
+                document=self.limited_document,
+                violations=violations,
+                plan_identifier=self.plan_identifier,
             )
 
 
@@ -572,6 +587,13 @@ class Plan(MeasuredDocument):
     def limited_document(self) -> LimitedDocument:
         return LimitedDocument.PLAN
 
+    @property
+    def plan_identifier(self) -> str:
+        """
+        :return: The plan's id.
+        """
+        return self.manifest.identifier
+
     def item_is_changed(self, *, item: PlanItem) -> bool:
         """
         :param item: One of this plan's items.
@@ -718,13 +740,16 @@ class PlanFiles:
     The plan's ``roadmap.md``.
     """
 
-    def stage(self, *, destination: PlanFiles) -> StagedPlan:
+    def stage(
+        self, *, destination: PlanFiles, holds_to_limits: bool = True
+    ) -> StagedPlan:
         """
         Write the plan, without its landed items, to *destination*, or delete its directory
         when no item is left; an item already saved unchanged, and a plan taking too much of an
         item's brief, are warned about rather than refused.
 
         :param destination: Where the plan is saved; both files share one directory.
+        :param holds_to_limits: Whether a plan over a limit is refused.
         :raises DocumentOverLimitError: If the pruned plan breaks a limit, other than
             in an unchanged item.
         :raises NewPlanWithoutItemsError: If the plan has no items and was never saved.
@@ -749,7 +774,8 @@ class PlanFiles:
             roadmap=Roadmap.from_text(text=TextFile(path=self.roadmap).read()),
             stored_manifest=stored,
         )
-        plan.check()
+        if holds_to_limits:
+            plan.check()
         for warning in plan.warnings():
             logger.warning(
                 f"Saving anyway, as this save leaves it as it was: {warning}"

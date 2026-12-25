@@ -157,6 +157,11 @@ class GitHook(StrEnum):
     Runs after every checkout, a new worktree's included, whose command fails with it.
     """
 
+    PRE_RECEIVE = "pre-receive"
+    """
+    Runs in the repository pushed to, before any reference is updated.
+    """
+
     PRE_PUSH = "pre-push"
     """
     Runs before every push, and aborts it when it fails.

@@ -5,6 +5,7 @@ an item moved between two of them.
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.handover import PlanHandover
 from basstler.plan.item_bootstrap.exceptions import (
+    ItemSharesValueError,
     MovedItemLandedError,
     PlanHandedOverError,
     PlanLeftWithoutItemsError,
@@ -36,7 +38,9 @@ from basstler.plan.model import (
     PlanItem,
     PlanManifest,
 )
+from basstler.plan.size_limits import DocumentMeasure, DocumentOverLimitError
 
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan.concurrent_edits import (
     PLAN_IDENTIFIER,
     PLAN_REPOSITORY,
@@ -126,6 +130,22 @@ def replace_items(
         content={
             **manifest.content,
             ManifestKey.ITEMS.key: [item.content for item in items],
+        }
+    ).write(
+        path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
+    )
+
+
+def hand_over(
+    notes_checkout: Path, plan_identifier: str, record: HandoverRecord
+) -> None:
+    """
+    Record in the checkout that a plan was handed over.
+    """
+    PlanManifest(
+        content={
+            **manifest_of(notes_checkout, plan_identifier).content,
+            ManifestKey.HANDED_OVER.key: record.manifest_entry,
         }
     ).write(
         path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
@@ -242,7 +262,224 @@ def test_a_reference_naming_the_notes_own_repository_follows_the_moved_item(
     ]
 
 
+# %% the comments of the plans
+
+
+@pytest.fixture
+def commented_checkout(tmp_path: Path) -> Path:
+    """
+    :return: A notes checkout holding :attr:`DatasetLocation.PLANS_BEFORE_A_MOVE`.
+    """
+    shutil.copytree(
+        DatasetLocation.PLANS_BEFORE_A_MOVE, tmp_path / ProjectLocation.PLANS
+    )
+    return tmp_path
+
+
+@pytest.fixture
+def commented_move(move: ItemMove) -> ItemMove:
+    """
+    :return: The move that leaves :attr:`DatasetLocation.PLANS_AFTER_A_MOVE`.
+    """
+    return replace(
+        move,
+        plan_identifier="left",
+        item_identifier="x",
+        destination_plan_identifier="joined",
+        track="new-track",
+    )
+
+
+@pytest.mark.parametrize("plan_identifier", ["left", "joined", "third"])
+def test_every_comment_stays_with_what_it_is_about(
+    commented_checkout: Path, commented_move: ItemMove, plan_identifier: str
+):
+    """
+    The comments above and in the moved item go with it, every other one stays, and only
+    the entries naming the moved item, or written in it, are written anew.
+    """
+    commented_move.apply(root=commented_checkout)
+
+    assert (
+        PlanVersion.from_directory(
+            directory=plan_directory(commented_checkout, plan_identifier)
+        ).manifest_text
+        == PlanVersion.from_directory(
+            directory=DatasetLocation.PLANS_AFTER_A_MOVE / plan_identifier
+        ).manifest_text
+    )
+
+
+def test_an_item_sharing_a_value_with_another_is_refused(
+    commented_checkout: Path, commented_move: ItemMove
+):
+    """
+    A value written once and named elsewhere in the manifest cannot follow the item.
+    """
+    left = plan_directory(commented_checkout, commented_move.plan_identifier)
+    version = PlanVersion.from_directory(directory=left)
+    replace(
+        version,
+        manifest_text=version.manifest_text.replace(
+            "track: old-track", "track: &shared old-track", 1
+        ),
+    ).write(directory=left)
+
+    with pytest.raises(ItemSharesValueError) as refusal:
+        commented_move.apply(root=commented_checkout)
+
+    assert refusal.value.item_identifier == commented_move.item_identifier
+
+
+# %% a move that was made already
+
+
+def test_a_move_made_already_changes_nothing(notes_checkout: Path, move: ItemMove):
+    """
+    A push can land and its answer be lost, so the move is made again on its own result.
+    """
+    move.apply(root=notes_checkout)
+    moved = {
+        plan: manifest_of(notes_checkout, plan)
+        for plan in (PLAN_IDENTIFIER, *HandedOverPlan)
+    }
+
+    move.apply(root=notes_checkout)
+
+    assert {plan: manifest_of(notes_checkout, plan) for plan in moved} == moved
+
+
+# %% the rules an unchanged part is not held to
+
+
+def test_an_item_is_not_held_to_the_rules_of_a_new_one(
+    notes_checkout: Path, move: ItemMove
+):
+    """
+    The item was accepted when it was recorded, so what a save asks only of a new or
+    edited item does not stop it: its difficulty, its kind and the length of its note.
+    """
+    [base_layer, top_layer] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
+    accepted_before = PlanItem(
+        content={
+            key: value
+            for key, value in base_layer.content.items()
+            if key not in (ManifestKey.DIFFICULTY.key, ManifestKey.KIND.key)
+        }
+        | {ManifestKey.NOTES.key: "a" * (DocumentMeasure.NOTE_LENGTH.maximum + 1)}
+    )
+    replace_items(notes_checkout, HandedOverPlan.UPSTREAM, [accepted_before, top_layer])
+
+    move.apply(root=notes_checkout)
+
+    moved = manifest_of(notes_checkout, PLAN_IDENTIFIER).item_named(
+        identifier=move.item_identifier
+    )
+    assert moved.content == {
+        **accepted_before.content,
+        ManifestKey.TRACK.key: move.track,
+    }
+
+
+def fill_plan(notes_checkout: Path, plan_identifier: str, item_count: int) -> None:
+    """
+    Fill a plan of the checkout with copies of its last item, up to *item_count*.
+    """
+    items = manifest_of(notes_checkout, plan_identifier).items
+    replace_items(
+        notes_checkout,
+        plan_identifier,
+        [
+            *items,
+            *(
+                PlanItem(
+                    content={
+                        **items[-1].content,
+                        ManifestKey.IDENTIFIER.key: f"filler-{number}",
+                        ManifestKey.BRANCH.key: None,
+                        ManifestKey.PULL_REQUEST_NUMBER.key: None,
+                    }
+                )
+                for number in range(item_count - len(items))
+            ),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    "unjoined_plan", [HandedOverPlan.UPSTREAM, HandedOverPlan.DOWNSTREAM]
+)
+def test_a_plan_the_item_does_not_join_may_be_over_a_limit(
+    notes_checkout: Path, move: ItemMove, unjoined_plan: HandedOverPlan
+):
+    """
+    The move adds nothing to the plan the item leaves nor to a third one.
+    """
+    fill_plan(
+        notes_checkout, unjoined_plan, item_count=DocumentMeasure.ITEM_COUNT.maximum + 2
+    )
+
+    move.apply(root=notes_checkout)
+
+    joined_items = manifest_of(notes_checkout, PLAN_IDENTIFIER).items
+    assert joined_items[-1].identifier == move.item_identifier
+
+
+# %% what the user is told to look after
+
+
+def test_a_focus_the_item_took_from_its_plan_is_named(
+    notes_checkout: Path, move: ItemMove, capsys: pytest.CaptureFixture[str]
+):
+    """
+    An item that names no focus serves its plan's, which is another one after the move.
+    """
+    manifest = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM)
+    focus = "the-left-focus"
+    PlanManifest(content={**manifest.content, ManifestKey.FOCUS.key: [focus]}).write(
+        path=plan_directory(notes_checkout, HandedOverPlan.UPSTREAM)
+        / PlanDocument.MANIFEST
+    )
+
+    move.apply(root=notes_checkout)
+
+    assert focus in capsys.readouterr().err
+
+
+def test_a_changed_plan_that_was_handed_over_is_named(
+    notes_checkout: Path, move: ItemMove, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The receiver's own copy of a third plan still names the item where it was.
+    """
+    record = HandoverRecord(receiver_login="receiver")
+    hand_over(notes_checkout, HandedOverPlan.DOWNSTREAM, record)
+
+    move.apply(root=notes_checkout)
+
+    warnings = capsys.readouterr().err
+    assert HandedOverPlan.DOWNSTREAM in warnings
+    assert record.receiver_login in warnings
+
+
 # %% the moves it refuses
+
+
+def test_the_refusal_of_a_full_plan_names_the_plan(
+    notes_checkout: Path, move: ItemMove
+):
+    """
+    A move changes several plans, so the refusal says which one is full.
+    """
+    fill_plan(
+        notes_checkout, PLAN_IDENTIFIER, item_count=DocumentMeasure.ITEM_COUNT.maximum
+    )
+
+    with pytest.raises(DocumentOverLimitError) as refusal:
+        move.apply(root=notes_checkout)
+
+    assert refusal.value.plan_identifier == PLAN_IDENTIFIER
+    assert PLAN_IDENTIFIER in str(refusal.value)
 
 
 @pytest.mark.parametrize(
@@ -331,15 +568,7 @@ def test_a_move_out_of_or_into_a_handed_over_plan_is_refused(
     Its receiver works on its items, in notes the move does not reach.
     """
     record = HandoverRecord(receiver_login="receiver")
-    manifest = manifest_of(notes_checkout, handed_over_plan)
-    PlanManifest(
-        content={
-            **manifest.content,
-            ManifestKey.HANDED_OVER.key: record.manifest_entry,
-        }
-    ).write(
-        path=plan_directory(notes_checkout, handed_over_plan) / PlanDocument.MANIFEST
-    )
+    hand_over(notes_checkout, handed_over_plan, record)
 
     with pytest.raises(PlanHandedOverError) as refusal:
         replace(
@@ -372,7 +601,10 @@ def test_an_item_the_joined_plan_already_has_is_refused(
         )
 
     assert refusal.value.problems == [
-        DuplicateItemId(duplicate_identifiers=[move.item_identifier])
+        DuplicateItemId(
+            duplicate_identifiers=[move.item_identifier],
+            plan_identifier=move.plan_identifier,
+        )
     ]
 
 

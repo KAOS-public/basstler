@@ -4,6 +4,7 @@ Tests for moving an item from one plan into another.
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,10 @@ from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference
 from basstler.plan.dependencies import ItemReference
+from basstler.personal_notes.exceptions import (
+    NotesPushRejectedError,
+    NotesRepositoryNotReachedError,
+)
 from basstler.plan.handover import PlanHandover
 from basstler.plan.item_bootstrap.move import ItemMove
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
@@ -22,14 +27,16 @@ from basstler.plan.model import (
     PlanItem,
     PlanManifest,
 )
+from basstler.plan_site import build_start
 
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan.handover import (
     HandedOverPlan,
     plan_named,
     plans_repository,
 )
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.scratch_repository import GitHook, ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 from .bootstrap_scenario import BOOTSTRAP_MODULE
 
@@ -177,6 +184,67 @@ def test_a_refused_move_leaves_every_plan_as_it_was(
         HandedOverPlan.UPSTREAM: {item.identifier: item for item in upstream.items},
         HandedOverPlan.DOWNSTREAM: {item.identifier: item for item in downstream.items},
     }
+
+
+def test_a_move_starts_the_plan_site_build(
+    exporting_repository: ScratchRepository, dataset_handover: PlanHandover
+):
+    """
+    The move prints what the command starting the build answers for this repository.
+    """
+    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
+        identifier=MOVED_ITEM
+    )
+
+    result = move_downstream(exporting_repository, moved=moved)
+
+    build_answer = PythonModuleRunner(
+        project_root=exporting_repository.project_root,
+        module_name=build_start.__name__,
+    ).run()
+    assert build_answer.stdout.strip() in result.stderr.splitlines()
+
+
+# %% notes that cannot be written
+
+
+def test_a_refused_push_ends_as_a_refused_save(
+    exporting_repository: ScratchRepository, dataset_handover: PlanHandover
+):
+    """
+    The refusal ends with the status a refused save of a recorded item ends with.
+    """
+    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
+        identifier=MOVED_ITEM
+    )
+    shutil.copy(
+        DatasetLocation.MESSAGE_REFUSING_HOOK,
+        exporting_repository.notes_remote_path / "hooks" / GitHook.PRE_RECEIVE,
+    )
+
+    result = move_downstream(exporting_repository, moved=moved)
+
+    assert result.returncode == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED
+    assert NotesPushRejectedError.__name__ not in result.stderr
+
+
+def test_notes_out_of_reach_end_as_they_do_for_a_recorded_item(
+    exporting_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+):
+    """
+    The status is the one of a plan that cannot be read.
+    """
+    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
+        identifier=MOVED_ITEM
+    )
+    exporting_repository.resolve_notes_remote_to(remote=tmp_path / "nowhere.git")
+
+    result = move_downstream(exporting_repository, moved=moved)
+
+    assert result.returncode == PlanItemBootstrapExitCode.UNKNOWN_PLAN
+    assert NotesRepositoryNotReachedError.__name__ not in result.stderr
 
 
 # %% another writer in between

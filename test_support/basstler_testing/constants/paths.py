@@ -556,6 +556,17 @@ class DatasetLocation(PathEnumeration):
     per fixture plan.
     """
 
+    PLANS_BEFORE_A_MOVE = DIRECTORY / "plan-moves" / "before"
+    """
+    A plans directory of three commented plans: the item ``x`` of ``left`` can join
+    ``joined``, and an item of ``third`` depends on it.
+    """
+
+    PLANS_AFTER_A_MOVE = DIRECTORY / "plan-moves" / "after"
+    """
+    :attr:`PLANS_BEFORE_A_MOVE` once ``x`` is in ``joined``, on its track ``new-track``.
+    """
+
     DEFERRED_DEPENDENCY_PLANS = DIRECTORY / "deferred-dependency-plans"
     """
     A plans directory whose two plans each defer an item that items of both plans

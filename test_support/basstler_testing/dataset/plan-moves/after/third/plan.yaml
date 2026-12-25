@@ -1,0 +1,24 @@
+schema_version: 1
+id: third
+title: A plan that builds on the moved item
+description: One paragraph.
+default_repository: an-owner/a-repository
+waves: [{id: first-wave, name: First wave}]
+tracks:
+  - {id: a-track, name: A track, wave: first-wave}
+items:
+  - id: n1
+    title: An item that builds on nothing that moves
+    branch: null
+    status: not started
+    track: a-track
+    depends_on: ['left/y']  # as written by hand
+
+  - id: n2
+    title: An item that builds on the moved one
+    branch: null
+    status: not started
+    track: a-track
+    depends_on:
+      - n1  # first
+      - "joined/x"  # because of X
