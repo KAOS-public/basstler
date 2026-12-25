@@ -743,6 +743,12 @@ class DatasetLocation(PathEnumeration):
     The file versions, descriptions and pull request the review triage is tested on.
     """
 
+    REVIEWED_PULL_REQUEST = DIRECTORY / "reviewed-pull-request"
+    """
+    A pull request reviewed once, then merging an update of its base branch and changing
+    one file again: its trees, its REST payload, its reviews and the reviewer's account.
+    """
+
     UPSTREAM_REVIEW_RESPONSES = DIRECTORY / "upstream-review-responses"
     """
     The recorded GraphQL responses the upstream review reader is replayed against.

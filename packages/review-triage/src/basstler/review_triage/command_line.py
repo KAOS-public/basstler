@@ -14,7 +14,10 @@ from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
-from basstler.github.pull_request_changes import PullRequestChangesReader
+from basstler.github.pull_request_changes import (
+    MergeBaseStart,
+    PullRequestChangesReader,
+)
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ClaudeCodeVariable
 from basstler.review_triage.command_names import ReviewTriageCommand
@@ -87,6 +90,7 @@ class TriagePublication:
                 name=self.repository, git=git, remote=self.remote
             ),
             number=self.pull_request,
+            start=MergeBaseStart(),
         )
         default = PullRequestTriager()
         triager = replace(
