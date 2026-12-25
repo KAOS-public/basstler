@@ -15,6 +15,7 @@ from basstler.recommender.commitments import (
     Verdict,
     Verdicts,
 )
+from basstler.recommender.noted_work import WorkNote, WorkNotes
 from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings
 from basstler.recommender.page_answers import (
     FindingAnswer,
@@ -178,6 +179,11 @@ class AnsweredFiles:
     What was learned from closed work.
     """
 
+    work_notes: WorkNotes
+    """
+    The work noted by hand.
+    """
+
     @classmethod
     def read_from(cls, *, folder: Path) -> AnsweredFiles:
         """
@@ -196,6 +202,7 @@ class AnsweredFiles:
             settings=OwnerSettings.read_from(folder=folder),
             commitments=Commitments.read_from(folder=folder),
             verdicts=Verdicts.read_from(folder=folder),
+            work_notes=WorkNotes.read_from(folder=folder),
         )
 
     @property
@@ -214,6 +221,7 @@ class AnsweredFiles:
             self.settings,
             self.commitments,
             self.verdicts,
+            self.work_notes,
         )
 
     def write_changed(self, *, folder: Path, earlier: AnsweredFiles) -> tuple[str, ...]:
@@ -256,6 +264,7 @@ class AnsweredFiles:
             *self.commitments.works,
             *self.verdicts.works,
             *self.settings.settings,
+            *self.work_notes.notes,
         )
         return frozenset(
             record.page_answer for record in records if record.page_answer is not None
@@ -320,6 +329,11 @@ class AnsweredFiles:
                     words=answered.brought_into(
                         records=self.verdicts.works, kind=Verdict
                     )
+                )
+            ),
+            work_notes=WorkNotes(
+                notes=answered.brought_into(
+                    records=self.work_notes.notes, kind=WorkNote
                 )
             ),
         )

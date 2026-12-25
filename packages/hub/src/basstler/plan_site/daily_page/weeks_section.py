@@ -130,11 +130,31 @@ class WeeksSection(PageSection):
             if pace is None
             else f"Your last weeks finished {pace.text}."
         )
+        finished = self.facts.goal_review.finished
+        left_out_count = finished.merges_of_others_since(
+            first_day=finished.first_counted_day
+        )
+        left_out = CountedNoun(count=left_out_count, singular="merged pull request")
+        doubts = [
+            *(
+                [f"Left out: {left_out.text} without a commit of yours."]
+                if left_out_count > 0
+                else []
+            ),
+            *(
+                f"\u201c{title}\u201d may have served your PhD and is not counted for "
+                "it."
+                for title in finished.unsure_titles
+            ),
+        ]
         return " ".join(
             (
                 "The bars hold only the open work of your goals, as many points a week "
                 "as your shares plan for it.",
                 pace_note,
+                "It holds what was merged and what you noted; reading, writing and "
+                "experiments that nobody noted are not in it.",
+                *doubts,
                 *undecided,
             )
         )

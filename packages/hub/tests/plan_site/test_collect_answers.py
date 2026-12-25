@@ -24,6 +24,13 @@ from basstler.recommender.exceptions import (
 from basstler.recommender.goals import GoalState, WorkResult
 from basstler.recommender.locations import PageExportFile
 from basstler.recommender.new_ideas import NewIdeaAllowance
+from basstler.recommender.noted_work import (
+    NotedArea,
+    NotedKind,
+    NotedLength,
+    WorkNote,
+    WorkNotes,
+)
 from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.owner_settings import (
     EntriesADay,
@@ -1407,3 +1414,59 @@ def test_a_day_chosen_comes_before_any_the_note_names(page: PageFolder):
         for commitment in files.commitments.works
         if commitment.work == BUILD_CACHE
     ] == [date(2030, 3, 8)]
+
+
+# %% work noted by hand
+
+WORK_NOTE = {
+    "day": "2030-01-18",
+    "area": "phd",
+    "kind": "read",
+    "length": "hour",
+    "text": "A survey",
+    "at": "2030-01-18T16:00:00Z",
+}
+"""
+An hour of reading for the thesis.
+"""
+
+
+def test_work_noted_by_hand_is_kept_until_it_is_taken_back(page: PageFolder):
+    """
+    The note is gone once the owner undoes it.
+    """
+    files = page.collect({"work_notes/survey": WORK_NOTE})
+
+    assert files.work_notes == WorkNotes(
+        notes=(
+            WorkNote(
+                day=date(2030, 1, 18),
+                area=NotedArea.PHD,
+                kind=NotedKind.READ,
+                length=NotedLength.HOUR,
+                text=WORK_NOTE["text"],
+                page_answer=path_named("work_notes/survey"),
+            ),
+        )
+    )
+    undone = page.collect({"work_notes/survey": {**WORK_NOTE, "undone": True}})
+    assert undone.work_notes == WorkNotes()
+
+
+def test_a_note_of_an_unknown_word_is_refused_alone(
+    page: PageFolder, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The other note is still kept.
+    """
+    files = page.collect(
+        {
+            "work_notes/garden": {**WORK_NOTE, "area": "garden"},
+            "work_notes/survey": WORK_NOTE,
+        }
+    )
+
+    assert [note.page_answer for note in files.work_notes.notes] == [
+        path_named("work_notes/survey")
+    ]
+    assert "work_notes/garden" in capsys.readouterr().out

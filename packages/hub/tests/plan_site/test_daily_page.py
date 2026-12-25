@@ -36,6 +36,7 @@ from basstler.recommender.observations import (
     ObservedWork,
 )
 from basstler.recommender.owner_settings import (
+    ShareCounts,
     OwnerSettings,
     PhdScopeSetting,
     ToolsMostShare,
@@ -48,6 +49,7 @@ from basstler.recommender.page_answers import (
     GoalPassedOption,
     QuestionKind,
 )
+from basstler.recommender.noted_work import CountOrigin
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
@@ -67,7 +69,7 @@ from basstler.recommender.page_export import (
     WEEKS_DOCUMENT,
     PageExport,
 )
-from basstler.recommender.page_words import PHD_WORD
+from basstler.recommender.page_words import OWN_TOOLS_WORD, PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -267,6 +269,49 @@ def test_the_counts_of_the_list_add_up(making: PageMaking):
 
     assert making.today.total == making.today.shown + without_place + hidden
     assert making.today.shown == len(making.entries)
+
+
+def test_the_week_is_shown_counted_both_ways(making: PageMaking):
+    """
+    The line the limits use comes first and says so; the other names what is left out.
+    """
+    for file in DailyListDataset.COUNTED_INPUTS.value.iterdir():
+        shutil.copy(file, making.private)
+    making.make(day=date(2030, 1, 24))
+    used, other = making.today.share_lines
+
+    assert (used.counts, other.counts) == (
+        ShareCounts.MY_TIME,
+        ShareCounts.LANDED_WORK,
+    )
+    assert making.today.share_counts is used.counts
+    assert used.text == (
+        f"What you did yourself this week: 12 points for {PHD_WORD}, 10.5 points for "
+        f"{OWN_TOOLS_WORD}. The limits use this number."
+    )
+    assert other.text == (
+        f"Merged this week, also by sessions alone: 6 points for {OWN_TOOLS_WORD}, "
+        f"1 point for {PHD_WORD}. Not in it: 2 merged pull requests without a commit "
+        "of yours."
+    )
+
+
+def test_the_page_says_where_each_number_of_the_week_comes_from(making: PageMaking):
+    """
+    The latest first; a note, a paper and a review are told apart.
+    """
+    for file in DailyListDataset.COUNTED_INPUTS.value.iterdir():
+        shutil.copy(file, making.private)
+    making.make(day=date(2030, 1, 24))
+
+    assert [(piece.origin, piece.text) for piece in making.today.counted] == [
+        (CountOrigin.LOGGED, None),
+        (CountOrigin.NOTED, None),
+        (CountOrigin.NOTED, "Related work"),
+        (CountOrigin.PAPER, "Writing on a paper"),
+        (CountOrigin.NOTED, "fold the menu "),
+        (CountOrigin.REVIEW, "Fold the menu"),
+    ]
 
 
 def test_the_list_is_copied_last(making: PageMaking):

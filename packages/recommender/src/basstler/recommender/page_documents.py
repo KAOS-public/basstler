@@ -15,6 +15,13 @@ from pydantic.alias_generators import to_camel
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.goals import GoalFit, WorkResult
+from basstler.recommender.noted_work import (
+    CountOrigin,
+    NotedArea,
+    NotedKind,
+    NotedLength,
+)
+from basstler.recommender.owner_settings import ShareCounts
 from basstler.recommender.page_answers import FindingVerdict, QuestionKind, RightPlace
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT
 from basstler.recommender.private_inputs import (
@@ -335,6 +342,37 @@ class SettingAnswerDocument(HasAnswerTimes):
     """
 
 
+class WorkNoteDocument(HasAnswerTimes):
+    """
+    Work the owner noted that the page never listed.
+    """
+
+    day: PageDay
+    """
+    When it was done.
+    """
+
+    area: Annotated[NotedArea | str, KNOWN_FIRST]
+    """
+    What it was for.
+    """
+
+    kind: Annotated[NotedKind | str, KNOWN_FIRST]
+    """
+    What they did.
+    """
+
+    length: Annotated[NotedLength | str, KNOWN_FIRST]
+    """
+    How long it took.
+    """
+
+    text: str | None = None
+    """
+    What it was, in their words.
+    """
+
+
 # %% today's list
 
 
@@ -366,7 +404,7 @@ class AreaShare(PageDocument):
 
     done: float
     """
-    The points done this week.
+    The points done this week, counted as :attr:`TodayDocument.share_counts` says.
     """
 
     planned: float
@@ -382,6 +420,53 @@ class AreaShare(PageDocument):
     most: Annotated[float | None, UNSET_LEFT_OUT] = None
     """
     The most points of the week, ``None`` without a most share.
+    """
+
+
+class ShareLine(PageDocument):
+    """
+    This week by one way to count.
+    """
+
+    counts: ShareCounts
+    """
+    The way.
+    """
+
+    text: str
+    """
+    The points of each area, in one line.
+    """
+
+
+class CountedWords(PageDocument):
+    """
+    One piece of work a week's numbers hold.
+    """
+
+    day: PageDay
+    """
+    When it was done.
+    """
+
+    area: str
+    """
+    The area, in the page's words.
+    """
+
+    points: float
+    """
+    What it counts.
+    """
+
+    origin: CountOrigin
+    """
+    What says so, in words to show.
+    """
+
+    text: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What it was, ``None`` when nothing says.
     """
 
 
@@ -475,6 +560,21 @@ class TodayDocument(PageDocument):
     findings: tuple[PlainFinding, ...] = ()
     """
     What they have to know, at most three.
+    """
+
+    share_counts: ShareCounts = ShareCounts.MY_TIME
+    """
+    What the limits of :attr:`shares` are made of.
+    """
+
+    share_lines: tuple[ShareLine, ...] = ()
+    """
+    This week counted each way, the way the limits use first.
+    """
+
+    counted: tuple[CountedWords, ...] = ()
+    """
+    What the owner did this week, each piece with what says so, the latest first.
     """
 
     states: Annotated[

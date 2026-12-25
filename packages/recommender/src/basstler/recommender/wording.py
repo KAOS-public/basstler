@@ -15,7 +15,7 @@ class CountedNoun:
     So many of one thing.
     """
 
-    count: int
+    count: float
     """
     How many there are.
     """
@@ -30,7 +30,7 @@ class CountedNoun:
         """
         Such as ``1 day`` or ``3 days``.
         """
-        return f"{self.count} {self.singular}{'' if self.count == 1 else 's'}"
+        return f"{self.count:g} {self.singular}{'' if self.count == 1 else 's'}"
 
 
 @dataclass(frozen=True, kw_only=True)

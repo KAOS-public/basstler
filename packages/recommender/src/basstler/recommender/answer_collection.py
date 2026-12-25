@@ -21,6 +21,12 @@ from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.commitments import Commitment, Verdict
 from basstler.recommender.goals import WorkResult
+from basstler.recommender.noted_work import (
+    NotedArea,
+    NotedKind,
+    NotedLength,
+    WorkNote,
+)
 from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import (
     EndingOption,
@@ -54,6 +60,7 @@ from basstler.recommender.page_documents import (
     QuestionOption,
     RecommendationDocument,
     SettingAnswerDocument,
+    WorkNoteDocument,
 )
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.page_words import AreaWords
@@ -1315,6 +1322,48 @@ class SettingAnswerReader(AnswerReader[SettingAnswerDocument]):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
+class WorkNoteReader(AnswerReader[WorkNoteDocument]):
+    """
+    Reads the work the owner noted that no list held.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.WORK_NOTES
+
+    @classproperty
+    def document_kind(cls) -> type[WorkNoteDocument]:
+        return WorkNoteDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: WorkNoteDocument
+    ) -> AnswerReading:
+        chosen = (
+            (document.area, NotedArea),
+            (document.kind, NotedKind),
+            (document.length, NotedLength),
+        )
+        unknown = [word for word, kind in chosen if not isinstance(word, kind)]
+        if unknown:
+            return AnswerReading.refused(
+                explanation=f"{unknown[0]!r} is not understood; note the work again"
+            )
+        note = WorkNote(
+            day=document.day,
+            area=document.area,
+            kind=document.kind,
+            length=document.length,
+            text=document.text,
+            page_answer=path,
+        )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"noted for {note.day}; counts {note.length.points:g} points",
+            records=(note,),
+        )
+
+
 # %% the whole page
 
 
@@ -1326,6 +1375,7 @@ ANSWER_READERS: tuple[type[AnswerReader], ...] = (
     QuestionReader,
     FindingAnswerReader,
     SettingAnswerReader,
+    WorkNoteReader,
 )
 """
 The reader of each collection the page stores answers in.

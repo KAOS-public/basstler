@@ -15,15 +15,19 @@ from basstler.plan_site.daily_list import DailyListEntry, UnjudgedBenefit
 from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
+from basstler.recommender.counted_work import CountedWork
 from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.owner_settings import ShareCounts
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AreaShare,
     CountedReason,
+    CountedWords,
     FactSource,
     FeedbackDocument,
     RecommendationDocument,
+    ShareLine,
     ShownGoal,
     ShownStart,
     TodayDocument,
@@ -31,7 +35,7 @@ from basstler.recommender.page_documents import (
 from basstler.recommender.page_export import LIST_DOCUMENT
 from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
 from basstler.recommender.private_inputs import Beneficiary
-from basstler.recommender.wording import PlainDay
+from basstler.recommender.wording import CountedNoun, PlainDay
 from basstler.recommender.work_state import WorkState
 
 HELP_BY_BENEFICIARY: dict[Beneficiary, str] = {
@@ -237,6 +241,9 @@ class TodaySection(PageSection):
                     "answers."
                 ),
                 shares=tuple(self._shares()),
+                share_counts=self._counted.counts,
+                share_lines=tuple(self._share_lines()),
+                counted=self._counted_words,
                 sources=self._sources,
                 findings=daily_list.plain_findings[: self.most_findings],
                 states=daily_list.states,
@@ -291,6 +298,67 @@ class TodaySection(PageSection):
                 least=ledger.least_points_of(area_name=area_name) or None,
                 most=ledger.most_points_of(area_name=area_name),
             )
+
+    @property
+    def _counted(self) -> CountedWork:
+        """
+        The work of every week, counted both ways.
+        """
+        return self.facts.goal_review.counted
+
+    def _share_lines(self) -> Iterator[ShareLine]:
+        """
+        :return: The week counted each way, the way the limits use first; that of the
+            merged work names what was left out of it.
+        """
+        titles = {
+            ShareCounts.MY_TIME: "What you did yourself this week",
+            ShareCounts.LANDED_WORK: "Merged this week, also by sessions alone",
+        }
+        left_out_count = self.facts.goal_review.finished.merges_of_others_since(
+            first_day=self.facts.monday
+        )
+        for counts in sorted(titles, key=lambda counts: counts != self._counted.counts):
+            points = self._counted.points_by_area(
+                counts=counts, first_day=self.facts.monday, last_day=self.facts.day
+            )
+            amounts = ", ".join(
+                f"{CountedNoun(count=round(amount, 1), singular='point').text} for "
+                f"{self.facts.areas.word_of(area_name=area_name)}"
+                for area_name, amount in points.most_common()
+            )
+            sentences = [f"{titles[counts]}: {amounts or 'nothing known yet'}."]
+            if counts is ShareCounts.LANDED_WORK and left_out_count > 0:
+                left_out = CountedNoun(
+                    count=left_out_count, singular="merged pull request"
+                ).text
+                sentences.append(f"Not in it: {left_out} without a commit of yours.")
+            if counts is self._counted.counts:
+                sentences.append("The limits use this number.")
+            yield ShareLine(counts=counts, text=" ".join(sentences))
+
+    @property
+    def _counted_words(self) -> tuple[CountedWords, ...]:
+        """
+        What the owner did this week, the latest first.
+        """
+        this_week = [
+            piece
+            for piece in self._counted.own_time
+            if self.facts.monday <= piece.done.day <= self.facts.day
+        ]
+        return tuple(
+            CountedWords(
+                day=piece.done.day,
+                area=self.facts.areas.word_of(area_name=piece.done.focus_area_name),
+                points=piece.done.points,
+                origin=piece.origin,
+                text=piece.text,
+            )
+            for piece in sorted(
+                this_week, key=lambda piece: piece.done.day, reverse=True
+            )
+        )
 
     @property
     def _sources(self) -> tuple[FactSource, ...]:
