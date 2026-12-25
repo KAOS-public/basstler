@@ -102,9 +102,19 @@ class PrivateInputFile(PathEnumeration):
     The answers of the page that no other file holds, kept as they were given.
     """
 
-    HABITS = Path("habits.json")
+    FINDINGS = Path("findings.json")
     """
-    What was seen of how the owner works, shown to them one a week.
+    What was seen in how the owner works, shown to them one a week.
+    """
+
+    OBSERVATIONS = Path("observations.json")
+    """
+    What was last seen of each piece of work: its end, its dates and its last change.
+    """
+
+    GOALS = Path("goals.json")
+    """
+    What the owner wants done by a day, and the work it takes.
     """
 
 

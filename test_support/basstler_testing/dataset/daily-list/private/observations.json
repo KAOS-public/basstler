@@ -1,0 +1,36 @@
+{
+  "made_at": "2030-01-20T18:00:00Z",
+  "sources": [
+    { "name": "owner/repo", "read_at": "2030-01-20T18:00:00Z" },
+    {
+      "name": "pull requests of owner/repo",
+      "read_at": "2030-01-19T18:00:00Z",
+      "problem": "GitHub did not answer"
+    }
+  ],
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "last_real_change": "2030-01-10",
+      "size": "M"
+    },
+    {
+      "work": "owner/repo:toolbox/old-importer",
+      "last_real_change": "2030-01-02",
+      "end": {
+        "state": "superseded",
+        "certainty": "likely",
+        "proof_text": "Its plan says: superseded by the new importer.",
+        "seen_at": "2030-01-19"
+      },
+      "dates": [
+        {
+          "day": "2030-02-10",
+          "meaning": "own_target",
+          "text": "Have it done by 2030-02-10.",
+          "certainty": "likely"
+        }
+      ]
+    }
+  ]
+}

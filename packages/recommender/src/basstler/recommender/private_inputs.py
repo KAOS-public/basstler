@@ -561,6 +561,7 @@ class SetAsideReason(StrEnum):
     DONE_ELSEWHERE = "done_elsewhere"
     SUPERSEDED = "superseded"
     HANDED_OVER = "handed_over"
+    FINISHED = "finished"
 
 
 class SettingAside(PolicySection):

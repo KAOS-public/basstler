@@ -24,6 +24,7 @@ from basstler.recommender.exceptions import (
     RepeatedName,
     WorkComparedWithItself,
 )
+from basstler.recommender.observations import Observations
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
     Corrections,
@@ -50,6 +51,7 @@ INPUT_KINDS = (
     WorkLog,
     WorkComparisons,
     DescribedIssues,
+    Observations,
 )
 """
 Every kind of private input.

@@ -71,6 +71,36 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     assert git.file_at(commit=commit, path="notes.txt") == text
 
 
+# %% many texts at once
+
+
+def test_many_texts_are_read_by_their_objects(tmp_path: Path) -> None:
+    """
+    Each text comes back under the hash of its object, line ends and characters beyond
+    ASCII included.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    file = TextFile(path=tmp_path / "text")
+    texts = {}
+    for text in (TextFile(path=DatasetLocation.NON_ASCII_TEXT).read(), "", "two\n\n"):
+        file.write(text=text)
+        texts[git.run("hash-object", GitOption.WRITE_OBJECT, "text")] = text
+
+    assert git.texts_of(object_names=tuple(texts)) == texts
+
+
+def test_a_text_the_repository_lacks_is_refused(tmp_path: Path) -> None:
+    """
+    An object that is not there is no empty text.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+
+    with pytest.raises(GitCommandFailed):
+        git.texts_of(object_names=("0" * 40,))
+
+
 # %% whitespace around a file's text
 
 
