@@ -6,6 +6,7 @@ working every item, and saved onto another personal-notes branch.
 
 from __future__ import annotations
 
+import shlex
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
@@ -14,6 +15,7 @@ from pathlib import Path, PurePosixPath
 import rustworkx
 
 from basstler.class_property import classproperty
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
@@ -269,6 +271,46 @@ class HandoverPlan:
         """
         reference = DependencyReference.from_text(text=reference_text)
         return f"{reference.plan_id or self.identifier}--{reference.item_identifier}"
+
+
+# %% plans removed from the notes branch
+
+
+@dataclass(frozen=True, kw_only=True)
+class RemovedPlans:
+    """
+    Plans removed from a notes branch, whose history still holds them.
+    """
+
+    last_commit: str
+    """
+    The last commit of the notes branch read with them on it.
+    """
+
+    paths: tuple[PurePosixPath, ...]
+    """
+    What was removed, relative to the notes branch's root.
+    """
+
+    without_handover_record: tuple[str, ...]
+    """
+    The ids of those the notes branch recorded no handover of.
+    """
+
+    @property
+    def restoring_command(self) -> str:
+        """
+        The command that brings them back into a checkout of the notes branch.
+        """
+        return shlex.join(
+            [
+                "git",
+                "checkout",
+                self.last_commit,
+                GitOption.END_OF_OPTIONS,
+                *(path.as_posix() for path in self.paths),
+            ]
+        )
 
 
 # %% the handover
@@ -594,16 +636,20 @@ class PlanHandover:
                 project_root=project_root,
             )
 
-    def remove_from_notes_branch(self, *, project_root: Path) -> None:
+    def remove_from_notes_branch(self, *, project_root: Path) -> RemovedPlans:
         """
         Remove every plan and its items' progress notes from the notes branch.
 
         :param project_root: The repository whose notes branch holds the plans.
         :raises PlanStillNamedError: If a plan staying on the notes branch depends on an
             item of one of them; nothing is removed.
+        :return: What was removed, and the commit that still holds it.
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
+        last_commit = checkout.run_git(
+            "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+        )
         removed = {plan.identifier for plan in self.plans}
         staying = [
             PlanManifest.from_yaml(
@@ -653,6 +699,23 @@ class PlanHandover:
         ).write(
             edit=NotesFileChanges(changes=changes),
             message=f"Remove handed-over plans {', '.join(sorted(removed))}",
+        )
+        return RemovedPlans(
+            last_commit=last_commit,
+            paths=tuple(changes),
+            without_handover_record=tuple(
+                plan.identifier
+                for plan in self.plans
+                for path in [
+                    PlanDocument.MANIFEST.path_within_notes_branch(
+                        plan_identifier=plan.identifier
+                    )
+                ]
+                if ManifestKey.HANDED_OVER.key
+                not in PlanManifest.from_yaml(
+                    text=checkout.run_git("show", f"{last_commit}:{path}")
+                ).content
+            ),
         )
 
 
