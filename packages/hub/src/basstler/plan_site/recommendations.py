@@ -152,7 +152,7 @@ class RecommendedTask(LinkedWork):
 
     freed_item_count: int
     """
-    How many of them could start the moment the task's work lands.
+    How many of them cannot start yet, and can once the task's work lands.
     """
 
     size_bucket: SizeBucket | None

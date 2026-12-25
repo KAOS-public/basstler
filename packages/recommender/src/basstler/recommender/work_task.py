@@ -216,7 +216,7 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
 
     freed_item_count: int = field(default=0, kw_only=True)
     """
-    How many of them could start the moment the task's work lands.
+    How many of them cannot start yet, and can once the task's work lands.
     """
 
     @classproperty

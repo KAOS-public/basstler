@@ -86,9 +86,11 @@ class DependentItems:
         """
         :param plan: The plan holding the item.
         :param item: An item of a plan the graph was built from.
-        :return: How many items could start the moment it lands: they wait on it, on
-            nothing else that has not landed and on no blocker, and are not started yet.
+        :return: How many items not started yet can start only once it lands: it is not
+            ready to build on, all else they depend on is, and they have no blocker.
         """
+        if item.is_ready_to_unblock_dependents():
+            return 0
         landed = ItemReference(item_identifier=item.identifier, plan_id=plan.id)
         waiting = set(
             self.graph.predecessor_indices(self._node_index_of(plan=plan, item=item))
@@ -98,7 +100,7 @@ class DependentItems:
             and self.graph[index].is_yet_to_start
             and not self.graph[index].blockers
             and all(
-                dependency.is_done_once_landed(landed=landed)
+                dependency.is_ready_once_landed(landed=landed)
                 for dependency in self.dependencies_by_node_index[index]
             )
             for index in waiting

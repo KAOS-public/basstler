@@ -170,21 +170,36 @@ def test_an_item_with_an_open_pull_request_is_not_freed(base):
         manifest_item("a", pull_request_number=1),
         manifest_item("b", pull_request_number=2, depends_on=["a"]),
     )
-    open_pull_request_on(plan.plan.items_by_identifier["a"], base="main")
+    open_pull_request_on(plan.plan.items_by_identifier["a"], base="main", draft=True)
     open_pull_request_on(plan.plan.items_by_identifier["b"], base=base)
     assert freed_counts(plan)["a"] == 0
 
 
-def test_an_item_whose_other_dependency_only_has_a_ready_pull_request_is_not_freed():
+@pytest.mark.parametrize(("draft", "freed_count"), [(False, 1), (True, 0)])
+def test_an_item_is_freed_once_its_other_dependency_is_ready_to_build_on(
+    draft, freed_count
+):
     """
-    ``other`` is out of draft, which is enough to build on it, but it has not landed.
+    ``other`` is ready to build on once its pull request is out of draft.
     """
     plan = resolved_plan(
         manifest_item("a"),
         manifest_item("other", pull_request_number=1),
         manifest_item("waiting", depends_on=["a", "other"]),
     )
-    open_pull_request_on(plan.plan.items_by_identifier["other"])
+    open_pull_request_on(plan.plan.items_by_identifier["other"], draft=draft)
+    assert freed_counts(plan)["a"] == freed_count
+
+
+def test_an_item_that_is_ready_to_build_on_frees_nothing():
+    """
+    ``a`` is out of draft, so ``waiting`` can start already.
+    """
+    plan = resolved_plan(
+        manifest_item("a", pull_request_number=1),
+        manifest_item("waiting", depends_on=["a"]),
+    )
+    open_pull_request_on(plan.plan.items_by_identifier["a"])
     assert freed_counts(plan)["a"] == 0
 
 
