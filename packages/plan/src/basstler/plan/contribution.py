@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
+from basstler.plan.item_path_command import plan_path_app
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.model_scale_command import model_scale_app
 from basstler.plan.repository_rules_command import repository_rules_app
@@ -301,6 +302,7 @@ class PlanContribution(PackageContribution):
             CommandGroup(app=repository_rules_app),
             CommandGroup(app=plan_tracking_issue_app),
             CommandGroup(app=model_scale_app),
+            CommandGroup(app=plan_path_app),
             FeatureHint(
                 feature="model-scale",
                 usage="On a Claude Max subscription? Run `basstler model-scale set "

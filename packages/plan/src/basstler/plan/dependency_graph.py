@@ -26,7 +26,7 @@ class DependencyGraph:
 
     plan_id: Any
     """
-    The validated plan's own id.
+    The validated plan's own id, or ``None`` when every key names its plan.
     """
 
     plan_directory: PlanDirectory | None = None

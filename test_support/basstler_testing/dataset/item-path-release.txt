@@ -1,0 +1,23 @@
+Steps left to delivery-plan/release: 5, with 1 already finished
+A step waits for another until that is done, merged or out of draft.
+
+1. delivery-plan/early-work (not started; No pull request yet)
+   Work nobody finished
+   Waits for: no other step
+
+2. delivery-plan/assembly (in progress; https://github.com/example/delivery/pull/11 Open · Draft)
+   Put the parts together
+   Waits for: no other step
+
+3. groundwork-plan/interface (not started; No pull request yet)
+   The interface both plans share
+   Waits for: no other step
+
+4. groundwork-plan/storage (in progress; https://github.com/example/groundwork/pull/21 Open · Draft)
+   The storage behind the interface
+   Waits for: groundwork-plan/interface
+
+5. delivery-plan/release (blocked; No pull request yet)
+   Release what was built
+   Waits for: delivery-plan/assembly, groundwork-plan/storage
+   Blocked by: The signing key is not there yet

@@ -22,6 +22,8 @@ from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
 
 if TYPE_CHECKING:
+    from basstler.plan.dependencies import DependencyReference
+    from basstler.plan.item_path import PathGapReason
     from basstler.plan.merge import PlanPart
 
 # %% the plan changed since it was read
@@ -291,6 +293,32 @@ class TrackingIssueAlreadyRecordedError(DataclassException, RuntimeError):
             "Use the recorded issue, or remove tracking_issue from the plan first if "
             "that issue is gone."
         )
+
+
+# %% no path to an item
+
+
+@dataclass(kw_only=True)
+class UnknownPathTargetError(DataclassException, LookupError):
+    """
+    Raised when the path to an item is asked for that no readable plan holds.
+    """
+
+    target: DependencyReference
+    """
+    The item asked for.
+    """
+
+    reason: PathGapReason
+    """
+    Why it is not known.
+    """
+
+    def error_message(self) -> str:
+        return f"there is no path to {self.target.text!r}: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        return "Name the item as <plan-id>/<item-id>, as the plan's plan.yaml holds it."
 
 
 # %% plan validation

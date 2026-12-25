@@ -562,6 +562,17 @@ class DatasetLocation(PathEnumeration):
     depend on.
     """
 
+    ITEM_PATH_PLANS = DIRECTORY / "item-path-plans"
+    """
+    A plans directory with one item for each case a path to an item can meet.
+    """
+
+    PRINTED_ITEM_PATH = DIRECTORY / "item-path-release.txt"
+    """
+    The path to the release of :attr:`ITEM_PATH_PLANS` as it is printed, with both pull
+    requests in draft.
+    """
+
     BASH_PATH_SCRIPT = DIRECTORY / "bash-path.sh"
     """
     Prints a path as the bash running it writes it.

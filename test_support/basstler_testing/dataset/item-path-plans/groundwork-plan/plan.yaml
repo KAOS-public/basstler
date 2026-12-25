@@ -1,0 +1,26 @@
+schema_version: 1
+id: groundwork-plan
+title: The Groundwork Plan
+description: What the delivery plan builds on.
+default_repository: example/groundwork
+waves:
+- id: wave-1
+  name: Wave One
+tracks:
+- id: track-1
+  name: Track One
+  wave: wave-1
+items:
+- id: interface
+  title: The interface both plans share
+  track: track-1
+  status: not started
+  difficulty: routine
+- id: storage
+  title: The storage behind the interface
+  track: track-1
+  status: in progress
+  difficulty: routine
+  pull_request_number: 21
+  depends_on:
+  - interface
