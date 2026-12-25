@@ -111,14 +111,14 @@ class PullRequestSource(ABC):
 
     def upstream_pull_requests_of(
         self, *, fork: Repository, lineage: ForkLineage
-    ) -> dict[str, int]:
+    ) -> dict[str, int] | None:
         """
         :param fork: A repository that can be read and is a fork.
         :param lineage: What it was forked from.
         :return: The number of the open upstream pull request opened from each of its
-            branches; none when the source cannot tell.
+            branches, or ``None`` when the source did not read the upstream.
         """
-        return {}
+        return None
 
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
@@ -155,10 +155,13 @@ class PullRequestSource(ABC):
                 and repository not in live_pull_requests.fork_lineages
             ):
                 live_pull_requests.fork_lineages[repository] = lineage
+                upstream_pull_requests = self.upstream_pull_requests_of(
+                    fork=reference.repository, lineage=lineage
+                )
+                if upstream_pull_requests is None:
+                    live_pull_requests.forks_with_unread_upstream.add(repository)
                 live_pull_requests.upstream_pull_requests[repository] = (
-                    self.upstream_pull_requests_of(
-                        fork=reference.repository, lineage=lineage
-                    )
+                    upstream_pull_requests or {}
                 )
             record = self.pull_request(reference=reference)
             if record is not None:
@@ -336,14 +339,14 @@ class GitHubPullRequestSource(PullRequestSource):
 
     def upstream_pull_requests_of(
         self, *, fork: Repository, lineage: ForkLineage
-    ) -> dict[str, int]:
+    ) -> dict[str, int] | None:
         """
-        :meth:`PullRequestSource.upstream_pull_requests_of`, empty unless
+        :meth:`PullRequestSource.upstream_pull_requests_of`, ``None`` unless
         :attr:`reads_upstream_pull_requests`, and for an upstream the token is not
         granted, which is reported.
         """
         if not self.reads_upstream_pull_requests:
-            return {}
+            return None
         upstream = lineage.upstream_repository
         refusal = self.client.attempt_get(
             path=f"/{PullRequestListState.OPEN.path_on(repository=upstream)}"
@@ -357,7 +360,7 @@ class GitHubPullRequestSource(PullRequestSource):
                 f"{refusal.describe_unread_repository(repository=upstream)} - its "
                 f"pull requests opened from {fork} are not found"
             )
-            return {}
+            return None
         return PullRequestHead.numbers_by_branch(
             records=self.client_for(repository=upstream).open_pull_requests(),
             repository=fork,

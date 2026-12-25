@@ -5,29 +5,45 @@ prefilled pull request form, and when it is disabled and why.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from html import escape
+from http import HTTPStatus
 
 import pytest
 
 from basstler.git.branch import Branch
 from basstler.github.constants import MergeableState
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import (
     ForkLineage,
     LivePullRequests,
     PullRequestRecord,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_access import PullRequestListState
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.maintenance.promotion import PromotionSummary
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan, Track, Wave
 from basstler.plan_site.cards import PromotionAttribute
 from basstler.plan_site.plan_page import PlanPage
+from basstler.recommender.task_source import PullRequestStageSource, RepositoryWork
+from basstler.recommender.work_task import (
+    PullRequestStage,
+    ReadyButUntested,
+    ReadyToMerge,
+    WaitingReason,
+)
 from basstler.stack.promotability import PromotionBlocker
 from basstler.stack.promotion_link import PromotionLink, PromotionTarget
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import StackLabel
 from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
+from basstler_testing.github.pull_request_api import api_pull_request, listing_path
+from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 from .plan_page_builders import STYLESHEET_URL, item
 
@@ -360,3 +376,99 @@ def test_an_item_without_a_pull_request_gets_no_button():
     """
     page = a_page(a_ready_record(), [item("a", ItemStatus.NOT_STARTED)])
     assert promotion_of_first_item(page) is None
+
+
+# %% what the ranking is told about the upstream
+
+
+def a_page_read_from_github(
+    details: DatasetLocation, readable_upstream: bool, check_state: CombinedCheckState
+) -> PlanPage:
+    """
+    :param details: The repository's details, a fork's or not.
+    :param readable_upstream: Whether GitHub lists the upstream's open pull requests,
+        none of which was opened from the fork; it refuses to otherwise.
+    :param check_state: The verdict over the pull request's checks.
+    :return: The page of a plan whose one item's pull request, linked to no upstream
+        one, has nothing but its checks to wait for.
+    """
+    reference = PullRequestReference(repository=FORK, number=1)
+    record = api_pull_request(reference, {PullRequestField.REQUESTED_REVIEWERS: []})
+    repository = json.loads(TextFile(path=details).read())
+    pages = {listing_path(FORK): [[record]]}
+    if readable_upstream:
+        upstream = Repository.parse(text=repository["parent"]["full_name"])
+        pages[listing_path(upstream, PullRequestListState.OPEN)] = [[]]
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={f"/{FORK.api_path}": repository},
+            pages=pages,
+            refusal=HTTPStatus.FORBIDDEN,
+        ),
+        reads_check_states=False,
+    )
+    page = a_page(a_ready_record())
+    page.live_pull_requests = source.live_pull_requests_of(references=[reference])
+    [read] = page.live_pull_requests.pull_requests_by_repository[str(FORK)].values()
+    read.check_state = check_state
+    read.unresolved_review_thread_count = 0
+    read.merges_into_default_branch = True
+    return page
+
+
+@pytest.mark.parametrize(
+    ("check_state", "stage"),
+    [
+        (CombinedCheckState.SUCCESS, ReadyToMerge),
+        (CombinedCheckState.NOT_REPORTED, ReadyButUntested),
+    ],
+)
+@pytest.mark.parametrize(
+    ("details", "readable_upstream", "waits"),
+    [
+        pytest.param(DatasetLocation.REPOSITORY_FORK, False, True, id="refused"),
+        pytest.param(DatasetLocation.REPOSITORY_FORK, True, False, id="none open"),
+        pytest.param(DatasetLocation.REPOSITORY_NOT_FORK, False, False, id="no fork"),
+    ],
+)
+def test_only_a_fork_whose_upstream_is_refused_waits_for_it_to_be_read(
+    details: DatasetLocation,
+    readable_upstream: bool,
+    waits: bool,
+    check_state: CombinedCheckState,
+    stage: type[PullRequestStage],
+):
+    """
+    An upstream GitHub does not let the build read may hold an open pull request, unlike
+    one it listed none for.
+    """
+    page = a_page_read_from_github(details, readable_upstream, check_state)
+    page.render()
+    work = RepositoryWork(repository=FORK, plans=(page.dependencies,))
+    source = PullRequestStageSource()
+
+    assert [task.stage for task in source.tasks_in(work=work)] == (
+        [] if waits else [stage]
+    )
+    assert [waiting.reason for waiting in source.waiting_work_in(work=work)] == (
+        [WaitingReason.UPSTREAM_UNREAD] if waits else []
+    )
+
+
+def test_the_promotion_button_is_the_same_whether_the_upstream_was_read_or_refused():
+    """
+    The button stays usable without a token that may read the upstream.
+    """
+    read, refused = (
+        promotion_of_first_item(
+            a_page_read_from_github(
+                DatasetLocation.REPOSITORY_FORK,
+                readable_upstream,
+                CombinedCheckState.SUCCESS,
+            )
+        )
+        for readable_upstream in (True, False)
+    )
+
+    assert read.blockers == []
+    assert refused == read

@@ -34,7 +34,9 @@ and it ranks like any other open pull request, unless GitHub holds it for a revi
 it requires.
 
 A fork's pull request with an open upstream one lands through that one: whatever its
-checks say, it waits for the review there and is never yours to merge.
+checks say, it waits for the review there and is never yours to merge. When GitHub did
+not let the build read the upstream's pull requests, one that would otherwise be yours to
+test or merge waits as well, and its reason says that the upstream could not be read.
 
 Work that waits on someone else is listed and never ranked. A pull request waits when its
 checks still run, when it waits for someone else's review, or when it is stacked on

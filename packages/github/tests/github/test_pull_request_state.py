@@ -173,6 +173,14 @@ def test_a_conflict_is_githubs_verdict_and_the_label_while_that_is_unread(
         ({}, False),
         ({"upstream_link": "https://example.org/pull/1"}, True),
         ({"is_listed_upstream": True}, True),
+        ({"is_listed_upstream": None}, None),
+        (
+            {
+                "is_listed_upstream": None,
+                "upstream_link": "https://example.org/pull/1",
+            },
+            True,
+        ),
     ],
 )
 def test_a_pull_request_is_under_review_upstream_once_linked_or_listed(
@@ -180,7 +188,7 @@ def test_a_pull_request_is_under_review_upstream_once_linked_or_listed(
 ):
     """
     Either is enough: a pull request is listed before a maintenance pass links it, and
-    linked where the upstream could not be listed.
+    linked where the upstream could not be read; without a link that one is unknown.
     """
     record = PullRequestRecord(state=RestPullRequestState.OPEN, **record_fields)
 

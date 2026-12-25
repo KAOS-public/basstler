@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Annotated
 
@@ -112,7 +112,7 @@ class NothingHoldsMerge(PullRequestStage, ABC):
             and record.unresolved_review_thread_count == 0
             and record.requested_reviewers == []
             and record.merges_into_default_branch is True
-            and not record.is_under_review_upstream
+            and record.is_under_review_upstream is False
         )
 
 
@@ -574,6 +574,12 @@ class WaitingReason(StrEnum):
     owner to fix and no reviewer asked for.
     """
 
+    UPSTREAM_UNREAD = "its upstream could not be read, so it may be under review there"
+    """
+    A fork's pull request that would need its owner if its upstream, which was not read,
+    held no open one for it.
+    """
+
     EXPERIMENT = "an experiment, kept open until its verdict"
     """
     An experiment's pull request, which is never merged.
@@ -616,6 +622,14 @@ class WaitingReason(StrEnum):
             and not record.requested_reviewers
         ):
             return cls.STACKED
+        if (
+            record.is_under_review_upstream is None
+            and PullRequestStage.most_applicable(
+                record=replace(record, is_listed_upstream=False)
+            )
+            is not None
+        ):
+            return cls.UPSTREAM_UNREAD
         return cls.REVIEW
 
 

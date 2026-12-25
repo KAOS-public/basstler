@@ -357,6 +357,46 @@ def test_a_pull_request_under_review_upstream_waits_for_that_review(
     assert stage_source().tasks_in(work=work) == []
 
 
+@pytest.mark.parametrize(
+    ("record_fields", "reason"),
+    [
+        pytest.param(
+            ONLY_MERGING_LEFT, WaitingReason.UPSTREAM_UNREAD, id="checks passed"
+        ),
+        pytest.param(
+            NO_CHECK_TESTED, WaitingReason.UPSTREAM_UNREAD, id="no check tested it"
+        ),
+        pytest.param(
+            {
+                **ONLY_MERGING_LEFT,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
+            WaitingReason.REVIEW,
+            id="a reviewer is asked",
+        ),
+        pytest.param(
+            {**ONLY_MERGING_LEFT, "upstream_link": UPSTREAM_PULL_REQUEST.url},
+            WaitingReason.REVIEW,
+            id="linked to an upstream pull request",
+        ),
+    ],
+)
+def test_a_pull_request_whose_upstream_could_not_be_read_waits(record_fields, reason):
+    """
+    It may be under review there, so its owner is not told to merge it; a review it is
+    known to wait for is named instead.
+    """
+    plan = plan_with_an_open_pull_request(
+        **{**record_fields, "is_listed_upstream": None}
+    )
+    work = repository_work(plan)
+
+    [waiting] = stage_source().waiting_work_in(work=work)
+
+    assert waiting.reason is reason
+    assert stage_source().tasks_in(work=work) == []
+
+
 def test_a_stacked_pull_request_with_only_merging_left_waits_for_its_base():
     """
     Merging it would land it on the pull request it is stacked on, not on the default

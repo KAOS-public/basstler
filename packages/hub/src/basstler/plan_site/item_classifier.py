@@ -119,11 +119,8 @@ class ItemClassifier(HasPublishedPlanPages):
             )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
-            item.pull_request_record.is_listed_upstream = (
-                item.branch
-                in self.live_pull_requests.upstream_pull_requests.get(
-                    self.plan.repository_of(item=item).full_name, {}
-                )
+            item.pull_request_record.is_listed_upstream = self._is_listed_upstream(
+                item=item
             )
         item.drift_description = (
             None
@@ -142,6 +139,18 @@ class ItemClassifier(HasPublishedPlanPages):
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
             and self.plan.set_aside_of(item=item) is None
+        )
+
+    def _is_listed_upstream(self, *, item: Item) -> bool | None:
+        """
+        :return: :attr:`PullRequestRecord.is_listed_upstream` of the item's pull
+            request.
+        """
+        repository = self.plan.repository_of(item=item).full_name
+        if repository in self.live_pull_requests.forks_with_unread_upstream:
+            return None
+        return item.branch in self.live_pull_requests.upstream_pull_requests.get(
+            repository, {}
         )
 
     def _promotion_for(self, *, item: Item) -> PromotionButton | None:
@@ -194,7 +203,7 @@ class ItemClassifier(HasPublishedPlanPages):
             status=BranchStatus.derive(
                 draft=record.draft,
                 merged=record.was_merged,
-                in_review=record.is_under_review_upstream,
+                in_review=record.is_under_review_upstream is True,
             ),
             parent_landed=self._base_has_landed(record=record, lineage=lineage),
             withheld=record.conflicts_with_base(
