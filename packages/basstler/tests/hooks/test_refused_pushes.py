@@ -171,6 +171,29 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
 # %% pushes another writer got ahead of
 
 
+def commit_of_another_writer(
+    repository: ScratchRepository, *, saved_path: PurePosixPath, content: str | None
+) -> Path:
+    """
+    Install the pre-push hook of another writer, which has a save to push.
+
+    :param repository: The repository whose notes branch the other writer saves to.
+    :param saved_path: The file of the notes branch it changes.
+    :param content: What it writes there, nothing where it removes the file.
+    :return: The other writer's clone, with its save committed and not yet pushed.
+    """
+    writer = Path(prepare_concurrent_writer(repository, writes=1))
+    file = writer / saved_path
+    if content is None:
+        file.unlink()
+    else:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=file).write(text=content)
+    repository.run_git("add", "--all", "--force", cwd=writer)
+    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
+    return writer
+
+
 def run_while_another_writer_saves(
     repository: ScratchRepository,
     *arguments: str,
@@ -188,15 +211,9 @@ def run_while_another_writer_saves(
     :param content: What it writes there, nothing where it removes the file.
     :return: The finished script.
     """
-    writer = Path(prepare_concurrent_writer(repository, writes=1))
-    file = writer / saved_path
-    if content is None:
-        file.unlink()
-    else:
-        file.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=file).write(text=content)
-    repository.run_git("add", "--all", "--force", cwd=writer)
-    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
+    writer = commit_of_another_writer(
+        repository, saved_path=saved_path, content=content
+    )
     return repository.run_hook_script(
         *arguments,
         script_name=script_name,

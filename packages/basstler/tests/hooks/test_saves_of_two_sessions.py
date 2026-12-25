@@ -6,6 +6,7 @@ standing in for the notes remote.
 
 from __future__ import annotations
 
+import shlex
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -20,16 +21,26 @@ from basstler.locations import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import (
+    MeanwhileHookVariable,
+    SearchPathVariable,
+)
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
-from basstler_testing.constants.paths import PersonalNotesPath
+from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
-from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
+from basstler_testing.scratch_repository import (
+    SCRATCH_IDENTITY,
+    GitHook,
+    ScratchRepository,
+)
 
-from .test_refused_pushes import run_while_another_writer_saves
+from .test_refused_pushes import (
+    commit_of_another_writer,
+    run_while_another_writer_saves,
+)
 
 # %% what a session saves
 
@@ -370,6 +381,172 @@ def test_a_note_about_the_marker_of_a_version_is_saved(
     assert NOTES.saved(two_session_repository) == note
 
 
+# %% a session start while a save is under way
+
+
+OTHER_BRANCH = "other"
+"""
+A branch with progress of its own.
+"""
+
+THEIR_FILE = PurePosixPath("their-file")
+"""
+A file of the notes branch no session here reads.
+"""
+
+
+def save_through_a_session_start(
+    repository: ScratchRepository,
+    document: SavedSection,
+    *,
+    saved_path: PurePosixPath = THEIR_FILE,
+    content: str = "theirs\n",
+    branch: str = ScratchBranch.WORK,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Save while another writer gets ahead of the push, and a session starts in this clone
+    before the save is made again.
+
+    :param repository: The repository the session works in.
+    :param document: What it saves.
+    :param saved_path: The file of the notes branch the other writer changes.
+    :param content: What it writes there.
+    :param branch: The branch checked out for the new session.
+    :return: The finished save.
+    """
+    writer = commit_of_another_writer(
+        repository, saved_path=saved_path, content=content
+    )
+    session_start = (
+        repository.plugin_root
+        / PluginLocation.HOOKS.value.name
+        / PluginLocation.SESSION_START_SCRIPT.name
+    )
+    commands = (
+        ("git", "-C", writer.as_posix(), "push", "--quiet", "origin", "HEAD"),
+        ("git", "checkout", "--quiet", branch),
+        ("bash", session_start.as_posix()),
+    )
+    repository.run_git(
+        "config", "alias.meanwhile", "!" + " && ".join(map(shlex.join, commands))
+    )
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    return document.save(
+        repository,
+        **{
+            MeanwhileHookVariable.WORKTREE: repository.project_root.as_posix(),
+            MeanwhileHookVariable.COMMAND: "meanwhile",
+        },
+    )
+
+
+@pytest.fixture
+def edited_repository(two_session_repository: ScratchRepository) -> ScratchRepository:
+    """
+    A repository whose session read the same lines as notes and as progress, and has
+    changed the last of each; another branch has progress of its own.
+    """
+    for document in (NOTES, PROGRESS):
+        document.save_from_another_session(
+            two_session_repository, FIRST + MIDDLE + LAST
+        )
+    two_session_repository.run_git("branch", OTHER_BRANCH)
+    two_session_repository.update_notes_branch_file(
+        relative_path=PROGRESS.saved_path.with_stem(OTHER_BRANCH),
+        content="- Of the other branch.\n",
+    )
+    PROGRESS.start_session(two_session_repository)
+    for document in (NOTES, PROGRESS):
+        document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    return two_session_repository
+
+
+@pytest.mark.parametrize("branch", [ScratchBranch.WORK, OTHER_BRANCH])
+@either_section
+def test_a_save_keeps_to_the_text_it_started_with(
+    edited_repository: ScratchRepository, document: SavedSection, branch: str
+):
+    """
+    A session start that puts another text in the section, as of another branch, changes
+    nothing about what is saved.
+    """
+    saving = save_through_a_session_start(edited_repository, document, branch=branch)
+
+    assert saving.returncode == 0, saving.stderr
+    assert document.saved(edited_repository) == FIRST + MIDDLE + "- Ours.\n"
+
+
+def test_a_save_leaves_the_section_of_another_branch_alone(
+    edited_repository: ScratchRepository,
+):
+    """
+    What is merged into one branch's progress is not written into the other's.
+    """
+    saving = save_through_a_session_start(
+        edited_repository,
+        PROGRESS,
+        saved_path=PROGRESS.saved_path,
+        content="- Theirs.\n" + MIDDLE + LAST,
+        branch=OTHER_BRANCH,
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert PROGRESS.saved(edited_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    assert PROGRESS.text(edited_repository) == "- Of the other branch.\n"
+
+
+@either_section
+def test_a_session_start_during_a_save_loses_no_change_of_another_session(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The save still compares with what its own text was read from, not with what the
+    session start read since; and the next save keeps what this one saved.
+    """
+    both = "- Theirs.\n" + MIDDLE + "- Ours.\n"
+
+    saving = save_through_a_session_start(
+        edited_repository,
+        document,
+        saved_path=document.saved_path,
+        content="- Theirs.\n" + MIDDLE + LAST,
+    )
+    saved = document.saved(edited_repository)
+    saving_again = document.save(edited_repository)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving.stderr
+    assert saved == both
+    assert document.saved(edited_repository) == both
+    assert document.text(edited_repository) == both
+
+
+@either_section
+def test_a_text_put_there_during_a_save_is_left_without_two_versions(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Where both sessions changed a line, nothing is saved, and a copy the session start
+    kept holds this session's version.
+    """
+    theirs = FIRST + MIDDLE + "- Theirs.\n"
+
+    stopped = save_through_a_session_start(
+        edited_repository, document, saved_path=document.saved_path, content=theirs
+    )
+
+    (copy,) = (
+        edited_repository.project_root
+        / ".git"
+        / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    ).iterdir()
+    assert stopped.returncode == 1
+    assert document.saved(edited_repository) == theirs
+    assert document.text(edited_repository) == theirs
+    assert "- Ours.\n" in document.section.within(text=TextFile(path=copy).read())
+
+
 # %% a file with other line endings
 
 
@@ -458,6 +635,57 @@ def test_a_file_written_anew_after_the_session_start_does_not_replace_the_notes(
 
     assert saving.returncode == 1
     assert NOTES.saved(two_session_repository) == FIRST
+
+
+def test_a_file_without_a_section_is_saved_where_the_branch_holds_its_notes_already(
+    two_session_repository: ScratchRepository,
+):
+    """
+    A push may land although its answer is lost: the save is then complete, and the next
+    one replaces nothing the session never read.
+    """
+    local_instructions = NOTES.local_instructions(two_session_repository)
+    local_instructions.write(text="- A quick note.\n")
+
+    saving = run_while_another_writer_saves(
+        two_session_repository,
+        script_name=NOTES.saving_script,
+        saved_path=NOTES.saved_path,
+        content="- A quick note.\n",
+    )
+    (two_session_repository.project_root / ".git" / "hooks" / GitHook.PRE_PUSH).unlink()
+    local_instructions.write(text="- A longer note.\n")
+    saving_again = NOTES.save(two_session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert saving_again.returncode == 0, saving_again.stderr
+    assert NOTES.saved(two_session_repository) == "- A longer note.\n"
+
+
+# %% a text another session removes meanwhile
+
+
+@either_section
+def test_a_save_says_that_it_puts_back_what_another_session_removed(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The other session may have removed the file on purpose.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, "- Ours.\n")
+
+    saving = run_while_another_writer_saves(
+        two_session_repository,
+        script_name=document.saving_script,
+        saved_path=document.saved_path,
+        content=None,
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert document.saved(two_session_repository) == "- Ours.\n"
+    assert f"removed '{document.saved_path.as_posix()}'" in saving.stderr
 
 
 # %% progress from a file

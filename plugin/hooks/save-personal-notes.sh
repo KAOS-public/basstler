@@ -60,37 +60,66 @@ if local_instructions_have_section PERSONAL-NOTES; then
   HAS_NOTES_SECTION=1
 fi
 CONTENT_FILE="$(mktemp)"
+READ_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  rm -f "${CONTENT_FILE}"
+  rm -f "${CONTENT_FILE}" "${READ_FILE}"
 }
 trap cleanup EXIT
+
+# Prints the notes from where the session edits them.
+edited_notes() {
+  local_instructions_section PERSONAL-NOTES
+}
+
+# Puts the notes in the file $1 where the session edits them.
+show_merged_notes() {
+  replace_local_instructions_section PERSONAL-NOTES "$1"
+}
+
+# Records that this checkout has read what is saved now, the commit in the scratch worktree.
+record_save() {
+  if [ "${HAS_NOTES_SECTION}" = "1" ]; then
+    record_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" edited_notes
+  else
+    git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
+  fi
+}
+
+# Taken once: a repeated save goes on from what it merged so far, which is also what the
+# session edits by then, unless something else replaced that.
+if [ "${HAS_NOTES_SECTION}" = "1" ]; then
+  edited_notes > "${CONTENT_FILE}"
+  read_notes_text "${NOTES_PATH}" > "${READ_FILE}"
+else
+  # No notes section yet: keep what a person wrote, without the sections and
+  # headers session-start.sh generated, or the blank lines left after them.
+  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
+    /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
+    /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
+    /^<!--$/ { header = 1 }
+    header { if ($0 ~ /-->$/) header = 0; next }
+    !generated
+  ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
+fi
 
 while :; do
   if [ "${HAS_NOTES_SECTION}" = "0" ] \
       && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
       && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
-        != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
+        != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ] \
+      && ! saved_notes_text "${NOTES_COMMIT}:${NOTES_PATH}" | cmp -s - "${CONTENT_FILE}"; then
     echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
     echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
     echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
     exit 1
   fi
 
+  say_what_is_put_back "${NOTES_PATH}"
   if [ "${HAS_NOTES_SECTION}" = "1" ]; then
-    local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
-    merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
-  else
-    # No notes section yet: keep what a person wrote, without the sections and
-    # headers session-start.sh generated, or the blank lines left after them.
-    notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
-      /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
-      /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
-      /^<!--$/ { header = 1 }
-      header { if ($0 ~ /-->$/) header = 0; next }
-      !generated
-    ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
+    merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" "${READ_FILE}" \
+      edited_notes show_merged_notes
   fi
 
   restart_notes_worktree "${SCRATCH_DIR}"
@@ -100,7 +129,7 @@ while :; do
   git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 
   if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
-    record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+    record_save
     echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
     exit 0
   fi
@@ -108,8 +137,6 @@ while :; do
   commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
   push_save "${SCRATCH_DIR}" && break
 done
-[ "${HAS_NOTES_SECTION}" = "1" ] \
-  || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
-record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+record_save
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
