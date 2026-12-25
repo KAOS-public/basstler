@@ -11,7 +11,7 @@ from pathlib import Path
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.plan.agentic_loop.session_start import SessionStarter
-from basstler.plan.agentic_loop.stage import PendingSession
+from basstler.plan.agentic_loop.stage import PendingSessions
 from basstler.playbook.turn_end import (
     ContinuedTurn,
     EndingTurn,
@@ -24,8 +24,8 @@ from basstler.playbook.turn_end import (
 @dataclass(frozen=True, kw_only=True)
 class NextSessionStartStep(TurnEndStep):
     """
-    Starts the session the finished stage recorded, if it recorded one; a failure to
-    start raises.
+    Starts the session a finished stage recorded for the checked-out branch, once no
+    agent of the turn is still at work; a failure to start raises.
     """
 
     @classproperty
@@ -35,8 +35,10 @@ class NextSessionStartStep(TurnEndStep):
     def run(
         self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
+        if turn.awaits_subagent:
+            return None
         git = GitCommandRunner(working_directory=project_root)
-        session = PendingSession(git=git).take()
+        session = PendingSessions(git=git).take()
         if session is None:
             return None
         return SessionStarter.for_this_machine(git=git).start(session=session)

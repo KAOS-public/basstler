@@ -4,17 +4,21 @@ Tests for :mod:`basstler.plan.agentic_loop.stage`: which session a finished stag
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
+from basstler.plan.agentic_loop.exceptions import NoBranchCheckedOutError
 from basstler.plan.agentic_loop.settings import LoopSettings
 from basstler.plan.agentic_loop.stage import (
     AgenticLoop,
     ChangesCompletion,
     LoopEnd,
+    LoopPullRequest,
     LoopStage,
     LoopStep,
     NextSession,
-    PendingSession,
+    PendingSessions,
     ReviewCompletion,
     StageCompletion,
 )
@@ -156,13 +160,57 @@ def test_a_loop_the_run_asked_for_is_asked_for_in_the_next_session():
 # %% the session waiting for the turn's end
 
 
-def test_a_recorded_session_is_taken_once(scratch_repository: ScratchRepository):
+def test_a_recorded_session_is_taken_once(loop_checkout: ScratchRepository):
     """
     Taking the session forgets it, so a second turn's end starts nothing.
     """
-    pending = PendingSession(git=scratch_repository.git)
+    pending = PendingSessions(git=loop_checkout.git)
     session = session_on_pull_request(LoopStage.RESOLVE, 1)
 
     pending.record(session=session)
 
     assert (pending.take(), pending.take()) == (session, None)
+
+
+def test_a_session_is_taken_only_in_a_checkout_of_its_branch(
+    loop_checkout: ScratchRepository,
+):
+    """
+    Another worktree's turn end leaves the session to the checkout it works in.
+    """
+    pending = PendingSessions(git=loop_checkout.git)
+    session = session_on_pull_request(LoopStage.REVIEW, 1)
+    pending.record(session=session)
+
+    loop_checkout.run_git("switch", "--quiet", "--create", "claude/other-item")
+    taken_elsewhere = pending.take()
+    loop_checkout.run_git("switch", "--quiet", LOOP_PULL_REQUEST.branch)
+
+    assert (taken_elsewhere, pending.take()) == (None, session)
+
+
+def test_two_branches_each_keep_their_session(loop_checkout: ScratchRepository):
+    """
+    A session recorded for one branch does not replace another's.
+    """
+    pending = PendingSessions(git=loop_checkout.git)
+    session = session_on_pull_request(LoopStage.REVIEW, 1)
+    pending.record(session=session)
+    pending.record(session=replace(session, branch="claude/other-item"))
+    assert pending.take() == session
+
+
+# %% the pull request of a checkout
+
+
+def test_a_checkout_of_no_branch_has_no_loop_pull_request(
+    loop_checkout: ScratchRepository,
+):
+    """
+    A detached checkout is refused: its next session would have no branch to work on.
+    """
+    loop_checkout.run_git("switch", "--quiet", "--detach")
+    with pytest.raises(NoBranchCheckedOutError):
+        LoopPullRequest.checked_out(
+            git=loop_checkout.git, number=LOOP_PULL_REQUEST.number
+        )

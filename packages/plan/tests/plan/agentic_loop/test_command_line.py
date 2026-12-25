@@ -22,7 +22,7 @@ from basstler.plan.agentic_loop.command_line import (
 )
 from basstler.plan.agentic_loop.session_start import CloudSessionRequest
 from basstler.plan.agentic_loop.settings import LoopSettings, LoopSettingsStore
-from basstler.plan.agentic_loop.stage import LoopStage, PendingSession
+from basstler.plan.agentic_loop.stage import LoopStage, PendingSessions
 from basstler.plan.agentic_loop.stop_hook import NextSessionStartStep
 from basstler.plan.kickoff_review import OwedReview
 from basstler.playbook.turn_end import ContinuedTurn, EndingTurn
@@ -60,7 +60,7 @@ def pending_session(checkout: ScratchRepository):
     """
     :return: The session the checkout's finished stage recorded, taken.
     """
-    return PendingSession(git=checkout.git).take()
+    return PendingSessions(git=checkout.git).take()
 
 
 # %% the setting
@@ -181,7 +181,7 @@ def test_the_turn_s_end_starts_the_recorded_cloud_session(
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
     session = session_on_pull_request(LoopStage.REVIEW, 1)
-    PendingSession(git=entered_checkout.git).record(session=session)
+    PendingSessions(git=entered_checkout.git).record(session=session)
 
     answer = NextSessionStartStep().run(
         project_root=entered_checkout.project_root, turn=quiet_turn
@@ -206,3 +206,20 @@ def test_a_turn_s_end_without_a_recorded_session_starts_none(
         project_root=entered_checkout.project_root, turn=quiet_turn
     )
     assert answer is None
+
+
+def test_a_turn_waiting_for_an_agent_leaves_the_session_for_a_later_end(
+    entered_checkout: ScratchRepository,
+):
+    """
+    An agent still at work may change the pull request the next session reads.
+    """
+    session = session_on_pull_request(LoopStage.REVIEW, 1)
+    PendingSessions(git=entered_checkout.git).record(session=session)
+
+    answer = NextSessionStartStep().run(
+        project_root=entered_checkout.project_root,
+        turn=ending_turn(DatasetLocation.TURN_AWAITING_SUBAGENT),
+    )
+
+    assert (answer, pending_session(entered_checkout)) == (None, session)

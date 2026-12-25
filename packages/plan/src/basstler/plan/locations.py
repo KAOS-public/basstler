@@ -161,11 +161,12 @@ class PlanStateLocation(RepositoryStateFile):
     code review, named after the branch.
     """
 
-    AGENTIC_LOOP_NEXT_SESSION = (
-        RepositoryStateLocation.DIRECTORY / "agentic-loop-next-session.json"
+    AGENTIC_LOOP_NEXT_SESSIONS = (
+        RepositoryStateLocation.DIRECTORY / "agentic-loop-next-sessions"
     )
     """
-    The session a finished stage of an agentic loop asks the turn's end to start.
+    One file for each branch on which a finished stage of an agentic loop asked its
+    turn's end to start a session, named after the branch.
     """
 
     AGENTIC_LOOP_LOG = RepositoryStateLocation.DIRECTORY / "agentic-loop.log"

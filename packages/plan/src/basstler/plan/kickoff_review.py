@@ -31,6 +31,7 @@ from basstler.playbook.turn_end import (
     TurnEndPhase,
     TurnEndStep,
 )
+from basstler.plan.branch_state import BranchStateFiles
 from basstler.plan.locations import PlanStateLocation
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.transcript import SessionTranscript
@@ -166,25 +167,14 @@ class OwedReview(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class OwedReviewLedger:
+class OwedReviewLedger(BranchStateFiles):
     """
-    The owed reviews of the repository a checkout belongs to, one file per branch,
-    shared by its worktrees.
-    """
-
-    git: GitCommandRunner
-    """
-    The checkout whose repository keeps the ledger.
+    The owed reviews of the repository a checkout belongs to.
     """
 
-    def path_for(self, *, branch: str) -> Path:
-        """
-        :return: The file recording the review *branch* owes.
-        """
-        directory = self.git.repository_state_path(
-            location=PlanStateLocation.OWED_REVIEWS
-        )
-        return directory / f"{branch}.json"
+    @classproperty
+    def directory_location(cls) -> PlanStateLocation:
+        return PlanStateLocation.OWED_REVIEWS
 
     def owe(self, *, review: OwedReview) -> None:
         """

@@ -21,7 +21,7 @@ from basstler.plan.agentic_loop.stage import (
     ChangesCompletion,
     LoopPullRequest,
     LoopStep,
-    PendingSession,
+    PendingSessions,
     ReviewCompletion,
     StageCompletion,
 )
@@ -123,7 +123,7 @@ def record_successor(*, completion: StageCompletion, requested: bool | None) -> 
     step = LoopStep.from_successor(successor=loop.successor(completion=completion))
     if step.next_session is not None:
         git = GitCommandRunner(working_directory=project_root)
-        PendingSession(git=git).record(session=step.next_session)
+        PendingSessions(git=git).record(session=step.next_session)
     logger.info(json.dumps(step.to_json()))
 
 

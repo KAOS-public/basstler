@@ -8,12 +8,14 @@ import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, replace
 from enum import StrEnum
-from pathlib import Path
 
+from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.agentic_loop.exceptions import NoBranchCheckedOutError
 from basstler.plan.agentic_loop.settings import LoopSettings
+from basstler.plan.branch_state import BranchStateFiles
 from basstler.plan.locations import PlanStateLocation
 from basstler.plan.skills import PlanItemResolveSkill, PlanItemReviewSkill
 from basstler.playbook.skill import Skill, SkillInvocation
@@ -90,11 +92,15 @@ class LoopPullRequest(PullRequestReference):
         :param git: A checkout of the pull request's head branch.
         :param number: The pull request's number.
         :return: The pull request, on the repository ``origin`` points at.
+        :raises NoBranchCheckedOutError: If the checkout is of no branch.
         """
+        branch = git.checked_out_branch()
+        if not branch:
+            raise NoBranchCheckedOutError(directory=git.working_directory)
         return cls(
             repository=Repository.from_configured_remote(git=git),
             number=number,
-            branch=git.checked_out_branch(),
+            branch=branch,
         )
 
 
@@ -340,41 +346,33 @@ class AgenticLoop:
 
 
 @dataclass(frozen=True, kw_only=True)
-class PendingSession:
+class PendingSessions(BranchStateFiles):
     """
-    The session a finished stage asks the end of its turn to start, kept per repository.
-    """
-
-    git: GitCommandRunner
-    """
-    The checkout the finished stage ran in.
+    The sessions finished stages ask the end of their turn to start, each kept for the
+    branch it works on.
     """
 
-    @property
-    def path(self) -> Path:
-        """
-        The file the session is recorded in until it is started.
-        """
-        return self.git.repository_state_path(
-            location=PlanStateLocation.AGENTIC_LOOP_NEXT_SESSION
-        )
+    @classproperty
+    def directory_location(cls) -> PlanStateLocation:
+        return PlanStateLocation.AGENTIC_LOOP_NEXT_SESSIONS
 
     def record(self, *, session: NextSession) -> None:
         """
         :param session: The session to start when the turn ends.
         """
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=self.path).write(text=json.dumps(session.to_json()))
+        path = self.path_for(branch=session.branch)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=path).write(text=json.dumps(session.to_json()))
 
     def take(self) -> NextSession | None:
         """
-        :return: The recorded session, which is no longer recorded afterwards; ``None``
-            when none is.
+        :return: The session recorded for the checked-out branch, which is no longer
+            recorded afterwards; ``None`` when none is or no branch is checked out.
         """
-        if not self.path.exists():
+        branch = self.git.checked_out_branch()
+        path = self.path_for(branch=branch)
+        if not branch or not path.is_file():
             return None
-        session = NextSession.from_json(
-            data=json.loads(TextFile(path=self.path).read())
-        )
-        self.path.unlink()
+        session = NextSession.from_json(data=json.loads(TextFile(path=path).read()))
+        path.unlink()
         return session
