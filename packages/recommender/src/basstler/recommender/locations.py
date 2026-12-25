@@ -107,6 +107,16 @@ class PrivateInputFile(PathEnumeration):
     What was seen in how the owner works, shown to them one a week.
     """
 
+    PHD_PROBLEM = Path("problem.json")
+    """
+    The problem the owner's PhD solves, in its parts.
+    """
+
+    SERVED_PARTS = Path("serves.json")
+    """
+    Which work serves which part of that problem.
+    """
+
     OBSERVATIONS = Path("observations.json")
     """
     What was last seen of each piece of work: its end, its dates and its last change.

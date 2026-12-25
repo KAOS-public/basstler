@@ -2418,6 +2418,12 @@ class DailyListDataset(PathEnumeration):
     and what was put off.
     """
 
+    SERVING_INPUTS = DIRECTORY / "serving"
+    """
+    The input naming the work that serves the problem of the thesis: one piece judged to
+    be for the tools.
+    """
+
     EXPORTED_PAGE = DIRECTORY / "exported-page.json"
     """
     The page's documents by their paths, answers of every kind among them.

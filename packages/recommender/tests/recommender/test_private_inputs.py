@@ -25,6 +25,7 @@ from basstler.recommender.exceptions import (
     WorkComparedWithItself,
 )
 from basstler.recommender.observations import Observations
+from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
     Corrections,
@@ -52,6 +53,7 @@ INPUT_KINDS = (
     WorkComparisons,
     DescribedIssues,
     Observations,
+    PhdProblem,
 )
 """
 Every kind of private input.

@@ -578,7 +578,7 @@ class DayPlanner:
         """
         The rule giving each piece of work its areas.
         """
-        return AreaScope(policy=self.policy, settings=self.knowledge.settings)
+        return self.knowledge.area_scope_under(policy=self.policy)
 
     def plan(
         self,
