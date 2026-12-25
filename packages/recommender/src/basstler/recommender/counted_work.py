@@ -101,9 +101,17 @@ class CountedWork:
         :param knowledge: What the owner's private inputs say.
         :param scope: Which work counts for which area.
         :param assumed_size_bucket: What a pull request counts as that nothing sizes.
-        :return: Each review they sent for each area of its work.
+        :return: Each review they sent for each area of its work, unless they said on the
+            page that week that this work is done.
         """
+        days_done = knowledge.work_log.days_by_work_name
         for review in knowledge.observations.sent_reviews:
+            week = review.day.isocalendar()[:2]
+            if any(
+                day.isocalendar()[:2] == week
+                for day in days_done.get(review.work_name, ())
+            ):
+                continue
             bucket = (
                 assumed_size_bucket
                 if review.changed_line_count is None

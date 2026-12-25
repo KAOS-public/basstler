@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
+from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
@@ -899,17 +900,24 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
         return tuple(sorted({work.day for work in self.work_done if work.day > day}))
 
     @cached_property
+    def days_by_work_name(self) -> dict[str, tuple[date, ...]]:
+        """
+        Each day a named piece of work was done, the earliest first, by its name in
+        lower case.
+        """
+        days = defaultdict(set)
+        for done in (*self.work_done, *self.without_area):
+            if done.work is not None:
+                name = WorkReferenceText().caseless_name_of(reference=done.work)
+                days[name].add(done.day)
+        return {name: tuple(sorted(done)) for name, done in days.items()}
+
+    @cached_property
     def last_day_by_work_name(self) -> dict[str, date]:
         """
         The last day each named piece of work was done, by its name in lower case.
         """
-        return {
-            WorkReferenceText().caseless_name_of(reference=done.work): done.day
-            for done in sorted(
-                (*self.work_done, *self.without_area), key=lambda done: done.day
-            )
-            if done.work is not None
-        }
+        return {name: days[-1] for name, days in self.days_by_work_name.items()}
 
 
 # %% comparisons

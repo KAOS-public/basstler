@@ -21,6 +21,7 @@ from basstler.recommender.owner_settings import (
 )
 from basstler.recommender.phd_problem import FinishedParts
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.private_inputs import WorkDone, WorkLog
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.text_file import TextFile
 
@@ -182,6 +183,38 @@ def test_a_review_counts_a_quarter_of_the_change_and_at_least_one(
         reviewed=review(policy=policy),
         counts=ShareCounts.MY_TIME,
     ) == {MONDAY: ("tooling", counted)}
+
+
+@pytest.mark.parametrize(
+    ("day_done", "is_counted"),
+    [(date(2030, 1, 22), False), (date(2030, 1, 29), True)],
+    ids=("the same week", "the week after"),
+)
+def test_a_review_said_to_be_done_on_the_page_counts_once(
+    day_done: date, is_counted: bool
+):
+    """
+    The page's answer and the review on GitHub are one piece of work.
+    """
+    [sent] = KNOWLEDGE.observations.sent_reviews
+    done = WorkDone(
+        focus_area_name="tooling",
+        day=day_done,
+        points=1,
+        work=sent.work or sent.pull_request,
+    )
+    knowledge = replace(KNOWLEDGE, work_log=WorkLog(work_done=(done,)))
+
+    assert (
+        bool(
+            points_of(
+                origin=CountOrigin.REVIEW,
+                reviewed=review(knowledge=knowledge),
+                counts=ShareCounts.MY_TIME,
+            )
+        )
+        is is_counted
+    )
 
 
 # %% finished work
