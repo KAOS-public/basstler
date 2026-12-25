@@ -1,0 +1,572 @@
+[
+ {
+  "project": "narwhals",
+  "change": "7dc193c391bd12c7b41ee42670bc93081724cc2b",
+  "date": "2026-11-11",
+  "title": "fix: support scalar values in `Series.scatter` for `pandas` and `pyarrow` (#4138)",
+  "message": "fix: support scalar values in `Series.scatter` for `pandas` and `pyarrow` (#4138)",
+  "size": 26,
+  "files": [
+   "src/narwhals/_arrow/series.py",
+   "src/narwhals/_pandas_like/series.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "79e32c8fef08844e7f9634391e128371d2e09fda",
+    "date": "2026-11-17",
+    "tests": [
+     "tests/series_only/scatter_test.py::test_scatter_out_of_bounds[pyarrow-indices2]"
+    ],
+    "failure": "Failed: DID NOT RAISE Exception",
+    "title": "fix: handle negative, duplicate and out-of-bounds indices in `Series.\u2026 (#4164)",
+    "message": "fix: handle negative, duplicate and out-of-bounds indices in `Series.\u2026 (#4164)\n\n* fix: handle negative, duplicate and out-of-bounds indices in `Series.scatter`\n\n- pyarrow: negative indices were ignored or wrote values to the wrong\n  positions, duplicate indices shifted subsequent values, and out-of-bounds\n  indices were silently ignored. Now negative indices wrap, the last value\n  wins for duplicates (matching Polars), and out-of-bounds raises IndexError.\n- pandas-like: pyarrow-backed dtypes kept the first value for duplicate\n  indices; now the last one wins, consistent with NumPy-backed dtypes.\n- polars: raise ShapeError on a values/indices length mismatch instead of\n  silently ignoring extra values (pola-rs/polars#30713).\n\n* fix: widen index dtype before modulo in pandas-like `scatter`\n\nNumPy 2 keeps the array dtype for `arr % python_int`, so an `int8` index\nSeries scattered into a Series longer than 127 raised `OverflowError`."
+   }
+  ],
+  "key": "narwhals-7dc193c",
+  "order": 2
+ },
+ {
+  "project": "agents",
+  "change": "b62fc86afc2ef1d96f1307cb685c5f2cea64dc86",
+  "date": "2026-12-02",
+  "title": "fix(memory): handle malformed encrypted session records (#6329)",
+  "message": "fix(memory): handle malformed encrypted session records (#6329)",
+  "size": 5,
+  "files": [
+   "src/agents/extensions/memory/encrypt_session.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "d5a7db6e8aa9d8850c646633fcfaba17a102e5f8",
+    "date": "2026-12-02",
+    "tests": [
+     "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]"
+    ],
+    "failure": "Failed: DID NOT RAISE InvalidToken",
+    "title": "fix(memory): preserve readable encrypted history on SQLite pop (#6350)",
+    "message": "fix(memory): preserve readable encrypted history on SQLite pop (#6350)"
+   }
+  ],
+  "key": "agents-b62fc86",
+  "order": 3
+ },
+ {
+  "project": "pypdf",
+  "change": "6353efee8f37fe7344096cc4b265ff64fa651942",
+  "date": "2026-11-18",
+  "title": "PI: Look up PageObject.page_number in constant time (#4439)",
+  "message": "PI: Look up PageObject.page_number in constant time (#4439)\n\n* PI: Look up PageObject.page_number in constant time\n\nCode that asks for the page number of many pages, such as patching the\nnamed destinations when a page is merged, got slow for long documents.\nA single page.page_number call took O(n) time in the worst case and now\ntakes O(1), plus one O(n) rebuild after the pages changed; asking for\nthe number of every page went from O(n\u00b2) to O(n), n = number of pages.\n\n## Problem\n\npage.page_number compared the indirect references of the pages of the\ndocument, starting with the first page, until it found its own. A call\nfor the page at position k took O(k) time, so asking for the number of\nevery page took O(n\u00b2) time. Everything that asks for page_number once\nper page or once per destination paid this, for example\nNamedReferenceLink.patch_reference().\n\n## Solution\n\npage.page_number now asks the document, which keeps a dictionary from\nobject number to page number, O(n) memory. PdfReader already had one;\nPdfWriter now keeps one as well. As pages can be added, inserted and\nremoved, an entry is only used after checking that the page at that\nposition still has that object number. Otherwise the dictionary is\nrebuilt, which takes O(n) time once after the pages changed.\n\n## Benchmark\n\npage_number of every page, CPU time in ms, best of 3, Python 3.13:\n\n| Scenario                     |  Pages |      main |   PR | Speedup |\n|------------------------------|-------:|----------:|-----:|--------:|\n| PdfWriter, blank pages       |  1,000 |     658.9 |  2.0 |    329\u00d7 |\n| PdfWriter, blank pages       | 10,000 |  81,986.1 | 21.6 |  3,796\u00d7 |\n| irbookonlinereading, writer  |    581 |     277.0 |  1.0 |    277\u00d7 |\n| irbookonlinereading, reader  |    581 |     282.2 |  3.5 |     81\u00d7 |\n| GeoTopo-book, writer         |    117 |       9.5 |  0.2 |     48\u00d7 |\n| GeoTopo-book, reader         |    117 |      11.0 |  0.7 |     16\u00d7 |\n\nCreated via:\n\n    import time\n    from pypdf import PdfReader, PdfWriter\n\n    def best_of_3(make_pages):\n        times = []\n        for _ in range(3):\n            pages = make_pages()\n            start = time.process_time()\n            [page.page_number for page in pages]\n            times.append(time.process_time() - start)\n        return min(times) * 1000  # ms\n\n    def blank_writer(n):\n        writer = PdfWriter()\n        for _ in range(n):\n            writer.add_blank_page(100, 100)\n        return list(writer.pages)\n\n    print(best_of_3(lambda: blank_writer(10_000)))\n    print(best_of_3(lambda: list(PdfWriter(clone_from=\"GeoTopo-book.pdf\").pages)))\n    print(best_of_3(lambda: list(PdfReader(\"GeoTopo-book.pdf\").pages)))\n\n## Behavior\n\nWhat stays the same:\n\n- page.page_number returns the same values as on main.\n- A page that is not in the document still gives None. That lookup\n  still takes O(n) time, as it rebuilds the dictionary.\n\nWhat changed:\n\n- PdfReader.get_page_number() follows reader.remove_page(). On main it\n  kept the numbers from before the removal: after removing the first of\n  four pages, the remaining pages gave 1, 2, 3 instead of 0, 1, 2, and\n  the removed page gave 0 instead of None.\n- PdfWriter.get_page_number() gives None for a page of another\n  document. On main, a page of another writer gave its page number in\n  that writer.\n\n* Annotate the result of _get_page_number_by_indirect() in page_number\n\nIndirectObject.pdf is typed Any, so mypy reported \"Returning Any from\nfunction declared to return int | None\" for PageObject.page_number.\n\n---------",
+  "size": 65,
+  "files": [
+   "pypdf/_page.py",
+   "pypdf/_reader.py",
+   "pypdf/_writer.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "c4fbb8eb95c325ce1d3e98a1a6a60bd73a40dfd5",
+    "date": "2026-11-30",
+    "tests": [
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[direct-page-dictionary-writer]",
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[page-object-writer]"
+    ],
+    "failure": "TypeError: unhashable type: 'DictionaryObject'",
+    "title": "BUG: Store the reference of a page object given to Destination (#4555)",
+    "message": "BUG: Store the reference of a page object given to Destination (#4555)\n\nCloses #3233.\n\nProblem:\nDestination.page was typed `IndirectObject | None`. #3298 corrected the\noriginal `Optional[int]`, but the property returns the first element of the\ndestination array as it is, which can also be:\n\n* a NullObject: an invalid destination, e.g. section.6 of\n  resources/outlines-with-invalid-destinations.pdf,\n* a NumberObject: a page number, e.g. the named destinations of central.pdf\n  (#471), and the writer for a page that is added later (#2450),\n* a page dictionary, as Destination() accepts one.\n\nA page dictionary is never a valid page entry: ISO 32000-2:2020, 12.3.2.2,\nrequires an indirect reference to the page object, or a page number in a\nremote or embedded go-to action (12.6.4.3, 12.6.4.4). Destination() stored\nit as given, so pypdf wrote the whole page inline and the destination lost\nits page:\n\n    writer.open_destination = Destination(\"t\", writer.pages[1], Fit.fit())\n    # written: /OpenAction [ << /Type /Page ... /Parent 2 0 R >> /Fit ]\n    # read back: get_destination_page_number() is None instead of 1\n\nand get_destination_page_number() of such a destination raised\nAssertionError (PdfReader) or TypeError: unhashable type (PdfWriter), as did\nPdfWriter._resolve_links() for a named link to it.\n\nSolution:\n* Destination() replaces a page dictionary by its indirect reference, and a\n  dictionary without one by null, with a warning.\n* Destination.page is typed `NumberObject | IndirectObject | NullObject | None`;\n  the docstring names the cases.\n* NamedReferenceLink.find_referenced_page() returns None for a page number or\n  null, as its type says; neither can be a page merged into the writer.\n\nBehavior:\n* Same: destinations holding a page reference, null or a page number, which\n  is everything the reader builds from conforming files.\n* Changed: a destination built with a PageObject refers to the page; it is\n  written as a reference and its page number is found.\n* Changed: a destination built with a dictionary that is no indirect object\n  points to null and logs a warning, also when a file has such a dictionary\n  in a destination array (none of 460 local PDFs has one).\n* Changed: find_referenced_page() returns None instead of a NumberObject or\n  NullObject; _resolve_links() skipped those links before as well."
+   }
+  ],
+  "key": "pypdf-6353efe",
+  "order": 4
+ },
+ {
+  "project": "pypdf",
+  "change": "8cd1b7948f479a85a1483f2f4f1996dbdce776a3",
+  "date": "2026-11-06",
+  "title": "SEC: Make file identifiers non-deterministic (#4366)",
+  "message": "SEC: Make file identifiers non-deterministic (#4366)\n\nPreviously, the file identifiers were generated as MD5 hash from the\nfile content. This has multiple side effects:\n\n  * For large files, this requires calculation overhead.\n  * MD5 is regularly flagged as being insecure, while recommended in the\n    specification.\n  * Templated low entropy PDF files allow retrieving secrets from\n    encrypted files based on the identifiers, given one document with\n    the same template.\n\nFor this reason, switch to a completely random string, as this\n\"attempt[s] to ensure the uniqueness of file identifiers\" as well, while\nallowing no insights into the actual document.\n\nThis closes #2003 as well, which has been open/stale for a few years,\ngiven no explicit reason for the change. With the above bullet points,\nthis has changed now.",
+  "size": 19,
+  "files": [
+   "pypdf/_writer.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "06317683225c0aef9991e1958952e1e1de04821f",
+    "date": "2026-11-25",
+    "tests": [
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[AES-256-False]",
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[None-False]"
+    ],
+    "failure": "AssertionError: assert b'Do' in [b'q', b'q', b'cm', b'BT', b'Tf', b'Td', ...]",
+    "title": "BUG: Preserve merged content streams during encryption (#4477)",
+    "message": "BUG: Preserve merged content streams during encryption (#4477)\n\nSerialize ContentStream operations before encrypting their bytes, while preserving the encoded data of other streams. Add regression coverage for merged watermarks and compressed streams with RC4 and AES.\n\nFixes #4476. The watermark regression test is based on MartinThoma\u2019s reproducer in that issue.\n\nDeveloped with assistance from OpenAI Codex (GPT-6)."
+   }
+  ],
+  "key": "pypdf-8cd1b79",
+  "order": 7
+ },
+ {
+  "project": "pypdf",
+  "change": "a3061e34b169d34478d520f5f049c53cfb1482b2",
+  "date": "2026-10-21",
+  "title": "SEC: Limit size of standard xref table (#4239)",
+  "message": "SEC: Limit size of standard xref table (#4239)\n\nThe baseline is the actual file size.",
+  "size": 40,
+  "files": [
+   "pypdf/_reader.py",
+   "pypdf/_utils.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b758a0e14b0509c389f53b86e9e51d0c850f6260",
+    "date": "2026-11-26",
+    "tests": [
+     "tests/test_reader.py::test_reader_does_not_copy_the_stream"
+    ],
+    "failure": "AssertionError: assert (102817 - 0) < (100446 // 2)\n +  where 100446 = len(b'%PDF-1.3\\n%\\xe2\\xe3\\xcf\\xd3\\n1 0 obj\\n<<\\n/Producer (pypdf)\\n/Padding (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...00100125 00000 n \\n0000100174 00000 n \\ntrailer\\n<<\\n/Size 5\\n/Root 3 0 R\\n/Info 1 0 R\\n>>\\nstartxref\\n100268\\n%%EOF\\n')",
+    "title": "PI: Avoid copying the stream in get_stream_size() and get_stream_data() (#4378)",
+    "message": "PI: Avoid copying the stream in get_stream_size() and get_stream_data() (#4378)\n\n* PI: Avoid copying the stream in get_stream_size() and get_stream_data()\n\nget_stream_size() used getbuffer() for streams providing it. For a BytesIO\ncreated from bytes, getbuffer() materializes the whole buffer, copying the\ncomplete file and keeping the copy alive as long as the stream exists.\nPdfReader measures every xref table this way, so opening a 10 MB BytesIO\nretained another 10 MB. Seeking to the end and restoring the position\nreturns the same size without allocating.\n\nget_stream_data() had the same getbuffer() branch and thus copied the\nbuffer twice: once to materialize it and once for the returned bytes.\nReading with read() returns the same data with a single copy.\n\nCloses #4369\n\n* TST: Run the stream copy regression test only where tracemalloc exists\n\nPyPy does not provide the tracemalloc module, so importing it at module\nlevel broke the collection of tests/test_reader.py and tests/test_utils.py\nthere. The two helper tests now use a BytesIO whose getbuffer() raises\ninstead of measuring allocations, and the PdfReader test skips when\ntracemalloc is unavailable.\n\n* TST: Remove the getbuffer() implementation-detail tests\n\nThe two helper tests subclassed BytesIO with a getbuffer() that raises, so\nthey asserted that no arbitrary method is called instead of the memory\nbehaviour the change is about. The PdfReader test in tests/test_reader.py\nalready fails without the change and covers the overhead, and the existing\ntest_get_stream_size() and test_get_stream_data() tests keep covering the\nreturned values and the restored stream position.\n\n* TST: Explain why the tracemalloc regression test is skipped on PyPy\n\n* TST: shrink payload and warm up PdfReader in stream copy test"
+   }
+  ],
+  "key": "pypdf-a3061e3",
+  "order": 8
+ },
+ {
+  "project": "fastmcp",
+  "change": "edc991e4ffb07ba0f83bfe88771a62c1c8aa78f1",
+  "date": "2026-09-24",
+  "title": "tasks: register task tools hidden by search and CodeMode (#5262)",
+  "message": "tasks: register task tools hidden by search and CodeMode (#5262)\n\n* tasks: keep catalog-hidden task tools registered with Docket\n\n* tasks: keep task tools a catalog transform adds\n\n---------",
+  "size": 161,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/base.py",
+   "fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/local_provider/local_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/wrapped_provider.py",
+   "fastmcp_slim/fastmcp/server/server.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b4c48a284b9ffc430590715e10cbb65ada8334a1",
+    "date": "2026-11-10",
+    "tests": [
+     "tests/tools/tool_transform/test_task_config.py::test_server_transform_keeps_task_tool_registered"
+    ],
+    "failure": "AssertionError: assert [] == ['slow_v2']\n  \n  Right contains one more item: 'slow_v2'\n  Use -v to get more diff",
+    "title": "Keep task config and execution on transformed tools (#5793)",
+    "message": "Keep task config and execution on transformed tools (#5793)\n\nFixes #5780."
+   }
+  ],
+  "key": "fastmcp-edc991e",
+  "order": 12
+ },
+ {
+  "project": "agents",
+  "change": "2e66aa013ca738e06b1cd4d4890a0511de687065",
+  "date": "2026-12-19",
+  "title": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+  "message": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+  "size": 15,
+  "files": [
+   "src/agents/function_schema.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "3907a0ebe7a7514f9ae33fd2931d443754560ca5",
+    "date": "2026-12-20",
+    "tests": [
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[False]",
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[True]",
+     "tests/test_function_tool_approval_arguments.py::test_missing_sibling_item_cannot_be_supplied_by_name",
+     "tests/test_function_tool_approval_arguments.py::test_new_flat_name_cannot_supply_a_sibling_path",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_alias_paths_keep_both_bindings",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_list_indices_keep_the_default_after_approval"
+    ],
+    "failure": "AssertionError: assert ['Paris'] == ['Rome']\n  \n  At index 0 diff: 'Paris' != 'Rome'\n  Use -v to get more diff",
+    "title": "fix: preserve shared input paths in strict function tools (#6836)",
+    "message": "fix: preserve shared input paths in strict function tools (#6836)"
+   }
+  ],
+  "key": "agents-2e66aa0",
+  "order": 14
+ },
+ {
+  "project": "fastmcp",
+  "change": "b5c9b56fda3c72ba17e11107fa7fe6c8258a2a8c",
+  "date": "2026-10-04",
+  "title": "fix!: Resolve skill files within their configured directories (#5459)",
+  "message": "fix!: Resolve skill files within their configured directories (#5459)",
+  "size": 18,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "564d8b626d3a42431df9acc7fa9e1d08f4bcd447",
+    "date": "2026-10-16",
+    "tests": [
+     "tests/server/providers/test_skill_main_files.py::test_directory_discovers_skill_folders_linked_from_elsewhere"
+    ],
+    "failure": "AssertionError: assert set() == {'checkout/SK...ut/_manifest'}\n  \n  Extra items in the right set:\n  'checkout/SKILL.md'\n  'checkout/_manifest'\n  Use -v to get more diff",
+    "title": "Keep linked skill folders discoverable (#5766)",
+    "message": "Keep linked skill folders discoverable (#5766)"
+   }
+  ],
+  "key": "fastmcp-b5c9b56",
+  "order": 15
+ },
+ {
+  "project": "agents",
+  "change": "d33794a947e71864d86e3914db363f558c8639b6",
+  "date": "2026-11-30",
+  "title": "Stop pending Realtime connections during session close (#6229)",
+  "message": "Stop pending Realtime connections during session close (#6229)\n\n* Stop pending Realtime connections during session close\n\n* Release Realtime connections when cancellation interrupts context entry\n\n* Explain repeated cancellation while waiting for Realtime cleanup",
+  "size": 79,
+  "files": [
+   "src/agents/realtime/session.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "57b0c6189b184ba87cc22d12dab3c574ca77f47e",
+    "date": "2026-12-11",
+    "tests": [
+     "tests/realtime/test_session_connection_ownership.py::test_failed_entry_releases_listener_before_next_connection_emits"
+    ],
+    "failure": "AssertionError: assert False\n +  where False = empty()\n +    where empty = <Queue at 0x7f52b90b8920 maxsize=0 _queue=[RealtimeRawModelEvent(data=RealtimeModelOtherEvent(data='second startup', t...tokens=0, request_usage_entries=[]), turn_input=[], _approvals={}, tool_input=None)), type='raw_model_event')] tasks=1>.empty\n[+1 more line; full report in element text]",
+    "title": "fix(realtime): check connection availability before adding session listeners (#6651)",
+    "message": "fix(realtime): check connection availability before adding session listeners (#6651)\n\n* fix(realtime): check connection availability before adding session listeners\n\n* test(realtime): accept positional connection arguments in the fake\n\n* fix(realtime): Preserve custom models and SIP behavior during session setup\n\n* fix(realtime): Preserve active tools when a connection attempt is rejected"
+   }
+  ],
+  "key": "agents-d33794a",
+  "order": 16
+ },
+ {
+  "project": "fastmcp",
+  "change": "9f5d434a853c43ba35a05643315af348c761fdbe",
+  "date": "2026-11-10",
+  "title": "Preserve typed additional properties in hydrated tool results (#5779)",
+  "message": "Preserve typed additional properties in hydrated tool results (#5779)\n\nFixes #5655.",
+  "size": 105,
+  "files": [
+   "fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "cb7a4c6e64392eac2a498903799ce9bd6d3dc257",
+    "date": "2026-11-19",
+    "tests": [
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-ref]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-ref]"
+    ],
+    "failure": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Root\nx.pair.0\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+    "title": "Never validate placeholders for missing prefix positions (#6572)",
+    "message": "Never validate placeholders for missing prefix positions (#6572)\n\nAn unpinned prefixItems array pads missing positions with None defaults\nand slices them off after validation. The placeholders inherited\nvalidate_default from the enclosing model, which is on for objects with\ntyped additionalProperties, so [] and short arrays were rejected there."
+   }
+  ],
+  "key": "fastmcp-9f5d434",
+  "order": 17
+ },
+ {
+  "project": "fastmcp",
+  "change": "21dc2a038e8583826345afdc54515a949f441ad3",
+  "date": "2026-10-04",
+  "title": "Apply transforms, enabled state, and auth to hashed tool lookups (#5415)",
+  "message": "Apply transforms, enabled state, and auth to hashed tool lookups (#5415)\n\nFastMCPApp UIs call backend tools by a hashed name (`<hash>_<local_name>`) that survives renames, namespaces and proxies. This change makes those calls resolve through the same public `get_tool` lookup as a call by name, at every layer of composition. Transforms, `get_tool` overrides, session transforms, enabled filtering (including the fallback past a disabled highest version), version filters and auth now behave identically for both kinds of call. A hashed name resolves to the tool it identifies.\n\nRenames from namespaces, `ToolTransform` and `mount(tool_names=...)` still resolve. Tool search and code mode, which replace the tool listing but pass name lookups through, still reach app tools by hash. The apps architecture docs describe the lookup.",
+  "size": 304,
+  "files": [
+   "fastmcp_remote/fastmcp_remote/cli.py",
+   "fastmcp_slim/fastmcp/server/providers/addressing.py",
+   "fastmcp_slim/fastmcp/server/providers/aggregate.py",
+   "fastmcp_slim/fastmcp/server/providers/base.py",
+   "fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/proxy.py",
+   "fastmcp_slim/fastmcp/server/providers/wrapped_provider.py",
+   "fastmcp_slim/fastmcp/server/server.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "1481a96693e50900075643d0c13ed3652f29c472",
+    "date": "2026-10-04",
+    "tests": [
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[False]",
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[True]"
+    ],
+    "failure": "fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'",
+    "title": "Resolve app tool names against the transformed catalog (#5464)",
+    "message": "Resolve app tool names against the transformed catalog (#5464)"
+   }
+  ],
+  "key": "fastmcp-21dc2a0",
+  "order": 18
+ },
+ {
+  "project": "agents",
+  "change": "6d1e385d7010dec25cbbbbf5ab8ee4a80dcc9091",
+  "date": "2026-11-30",
+  "title": "Omit missing eager skills from sandbox instructions (#6278)",
+  "message": "Omit missing eager skills from sandbox instructions (#6278)\n\nfix(sandbox): omit unmaterialized eager skills when manifest owns skills path (#6146)\n\nIn Skills._skill_metadata(), avoid falling back to self.from_.children when a sandbox session is bound or when the manifest already owns skills_path with a different entry (such as a predeclared empty .agents Dir). Log a warning when declared skills from from_ were not materialized so model instructions never advertise missing SKILL.md files.",
+  "size": 62,
+  "files": [
+   "src/agents/sandbox/capabilities/skills.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "cd86644cf35a83cc5078120ff17f8d63c922eb94",
+    "date": "2026-12-02",
+    "tests": [
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[failed-listing]",
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[shallow-listing]"
+    ],
+    "failure": "assert 6 == 0\n +  where 6 = <test_skills_capability._SkillsSession object at 0x7f828c68bf50>.bytes_read",
+    "title": "fix(sandbox): check declared skill availability without downloading files (#6318)",
+    "message": "fix(sandbox): check declared skill availability without downloading files (#6318)"
+   }
+  ],
+  "key": "agents-6d1e385",
+  "order": 19
+ },
+ {
+  "project": "scrapy",
+  "change": "a0e3b34479d272129b1710f6aabe0652ddb9939c",
+  "date": "2026-11-05",
+  "title": "Limit memory used by media pipeline and other download_async() requests (#8417)",
+  "message": "Limit memory used by media pipeline and other download_async() requests (#8417)\n\n* Apply RESPONSE_MAX_ACTIVE_SIZE to download_async() requests\n\n* Rename the bypass stat, unblock scheduled requests and fix thread safety\n\n* Keep due bypasses, skip rescans while over the limit, discount on loop\n\n* Skip queue scans when a slot holds no scheduled requests\n\n* Mention awaited requests in the size limit docs and make a test robust\n\n* Set the response release hook on the first download\n\n* Say \"at least\" in the size limit bypass log message\n\n* Keep download_async() working with custom downloaders\n\n* Minor docs refactoring\n\n* Cover scheduled requests at the head of a size-limited slot queue\n\n* Add a release notes entry for CVE-2017-14158\n\n* Extend the size limit bypass to scheduled requests, after gc.collect()\n\n* Run the size-limit stall timer only while requests are scheduled\n\n* Skip the size-limit stall bypass while scraping, deflake an order test\n\n* Assert download order, not callback order, in a size-limit test",
+  "size": 286,
+  "files": [
+   "scrapy/commands/shell.py",
+   "scrapy/core/downloader/__init__.py",
+   "scrapy/core/downloader/middleware.py",
+   "scrapy/core/engine.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "9ddd3a70c76d733bf0803f00c87ab132d95d35ba",
+    "date": "2026-11-06",
+    "tests": [
+     "tests/test_downloader.py::TestResponseRoughSize::test_body_file_download_async"
+    ],
+    "failure": "assert 1 == 2",
+    "title": "Do not count body_file requests toward RESPONSE_MAX_ACTIVE_SIZE (#8466)",
+    "message": "Do not count body_file requests toward RESPONSE_MAX_ACTIVE_SIZE (#8466)"
+   }
+  ],
+  "key": "scrapy-a0e3b34",
+  "order": 20
+ },
+ {
+  "project": "mypy",
+  "change": "b645e069c1e7f907205e6cc0eabea5d2b5beeefc",
+  "date": "2026-09-22",
+  "title": "Use two-phase type checking in sequential mode (#21973)",
+  "message": "Use two-phase type checking in sequential mode (#21973)\n\nFixes https://github.com/python/mypy/issues/21348\n\nThis means that (unless local partial types are disabled) we should have\nidentical semantics for all three: sequential (in-process)\ntype-checking, parallel type-checking, and in the daemon.\n\nWhen reading the relevant code I noticed a bug, when using `-c` in\nparallel mode we do not check implementations in the code passed with\n`-c`, fix is quite simple (just reorder writing cache and flushing the\nerrors), so I simply add it here.\n\n---------",
+  "size": 202,
+  "files": [
+   "mypy/build.py",
+   "mypy/semanal.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "45992fc6124f786ca24c0ed7a5436d3ef59da74c",
+    "date": "2026-10-20",
+    "tests": [
+     "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testSettablePropertyGetterCheckedWhenPartOfInterface"
+    ],
+    "failure": "data: <work>/trees/mypy/test-data/unit/check-classes.test:9793:\n",
+    "title": "Process overloads as a whole in two-phase type-checking (#22231)",
+    "message": "Process overloads as a whole in two-phase type-checking (#22231)\n\nFixes https://github.com/python/mypy/issues/22229\n\nThis fixes a regression that can (often) cause false negatives in\nsettable properties.\n\nThe problem is that we currently may have some part of an overloaded\nfunction to be scheduled for processing as part of interface, and other\nparts to be processed as parts of implementation. This is especially\nproblematic for properties (which are internally stored as overloads). I\npropose to always keep overloads as a whole. It may be marginally slower\nin parallel mode, but much simpler to reason about."
+   }
+  ],
+  "key": "mypy-b645e06",
+  "order": 21
+ },
+ {
+  "project": "nicegui",
+  "change": "0aaceaf0c8e395fe6d7fbe1f7ff67f5b06b1b68d",
+  "date": "2026-11-30",
+  "title": "Speed up enqueuing element updates and bindable property access (#6533)",
+  "message": "Speed up enqueuing element updates and bindable property access (#6533)\n\n### Motivation\n\nAfter #6527 and #6528, profiling `label.text = ...` and page\nconstruction showed two remaining hot spots in the update path:\n\n- `Outbox.enqueue_update` stores the element in a\n`weakref.WeakValueDictionary`. Each assignment creates a new `KeyedRef`,\nand during construction every element is enqueued several times (once\nfor itself, once by every child, once per prop change), e.g. 20,000\ntimes for 6,000 elements.\n- `BindableProperty.__get__` and `__set__` build the attribute name\n`'___' + self.name` on every access, up to three times per assignment.\n\n### Implementation\n\n- `Outbox.updates` is a plain `dict`. It became a `WeakValueDictionary`\nin #4938, which removed reference cycles between clients and elements.\nThe weak values do not add anything, though: an element in `updates` is\neither still registered in `client.elements`, or it was removed via\n`Client.remove_elements` or the rollback of a failed constructor, which\nboth call `enqueue_delete` and replace the entry with the `deleted`\nsentinel. The outbox clears `updates` after each flush, and\n`build_response` clears it for the initial page.\n`test_no_cyclic_references_when_deleting_elements` and `..._clients`\nfrom #4938 still pass.\n- `BindableProperty` computes the attribute name once in `__set_name__`.\nThe one place that creates a `BindableProperty` outside a class body\n(`bindable_dataclass`) calls `__set_name__` explicitly, so it gets the\nattribute name as well.\n\nMeasured in-process on main vs. this branch:\n\n| | main | this PR |\n|---|---|---|\n| `label.set_text(...)` | 1.35 \u00b5s | 0.88 \u00b5s |\n| `input.set_value(...)` | 4.67 \u00b5s | 3.92 \u00b5s |\n| setting the text of 100 labels in one outbox tick | 126 \u00b5s | 88 \u00b5s |\n| building 5000 labels | 34.5 ms | 29.6 ms |\n| building 6000 mixed elements | 128.6 ms | 112.0 ms |\n\nNo new tests: the behavior is unchanged, and the reference tests from\n#4938 cover that deleted elements are still freed without the garbage\ncollector.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete.\n- [x] This PR does not address a security issue.\n- [x] Pytests are not necessary (see **Implementation**).\n- [x] Documentation is not necessary.\n- [x] No breaking changes to the public API.\n\n\n\n\nmeasurements and wording by the model, scope chosen by the author.\")\n\n---------",
+  "size": 15,
+  "files": [
+   "nicegui/binding.py",
+   "nicegui/element.py",
+   "nicegui/outbox.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "3e100ba7b92197d803ab3df95d537752c41b83e7",
+    "date": "2026-12-16",
+    "tests": [
+     "tests/test_binding.py::test_bindable_property_with_custom_attribute_name"
+    ],
+    "failure": "AssertionError: assert 1 == 0\n +  where 1 = len([(<tests.test_binding.test_bindable_property_with_custom_attribute_name.<locals>.Model object at 0x7f7ae7943080>, ('va...binding.test_bindable_property_with_custom_attribute_name.<locals>.Target object at 0x7f7ae7941940>, ('value',), None)])\n[+1 more line; full report in element text]",
+    "title": "Remove hardcoded check of BindableProperty attribute name in _is_bindable_property() (#6600)",
+    "message": "Remove hardcoded check of BindableProperty attribute name in _is_bindable_property() (#6600)\n\n### Motivation\n\nClasses derived from `BindableProperty` might need to store their value\nunder a different attribute name. For example, a custom class that\nderives from both `BindableProperty` and SQLAlchemy's\n`InstrumentedAttribute` needs to let `InstrumentedAttribute` store and\nload the value, which requires the original attribute name. So far,\nbindings from such properties were always polled, even though the\nproperty propagates its changes itself.\n\n### Implementation\n\n`_is_bindable_property()` checks whether the value is stored in the\nobject's `__dict__`, but it used the hardcoded name `'___' + name[0]`.\nIt now uses `BindableProperty._attribute_name`, the name `__set__` uses\nto store the value, so subclasses with a custom name are recognized as\nwell. Nothing changes for standard bindable properties.\n\nAs before, the value must be set on the object before binding. Otherwise\nthe binding is polled.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete.\n- [x] This PR does not address a security issue.\n- [x] Pytests: added/updated\n- [x] Documentation: not necessary\n- [x] Public API: no breaking changes\n\n\n\n\nshortened and clarified by the model after the maintainer's review\ndecision.\")\n\n---------"
+   }
+  ],
+  "key": "nicegui-0aaceaf",
+  "order": 22
+ },
+ {
+  "project": "agents",
+  "change": "2097fa54c130a44a57e508289185424e2c27efe3",
+  "date": "2026-12-10",
+  "title": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+  "message": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+  "size": 205,
+  "files": [
+   "src/agents/models/_openai_websocket.py",
+   "src/agents/models/openai_responses.py",
+   "src/agents/realtime/openai_realtime.py",
+   "src/agents/voice/models/openai_stt.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "0eae9071f0eb2481bc99902bc6044896d859e10d",
+    "date": "2026-12-12",
+    "tests": [
+     "tests/models/test_openai_responses.py::test_websocket_terminal_failure_cleanup_preserves_primary_outcome[close-error]"
+    ],
+    "failure": "TimeoutError",
+    "title": "fix(responses): keep credentials out of WebSocket failures (#6691)",
+    "message": "fix(responses): keep credentials out of WebSocket failures (#6691)\n\n* fix(responses): keep credentials out of WebSocket failures\n\n* test(responses): cover both WebSocket URI parser behaviors"
+   }
+  ],
+  "key": "agents-2097fa5",
+  "order": 23
+ },
+ {
+  "project": "sqlalchemy",
+  "change": "679372836fe7343683248467d276036a6d6f1673",
+  "date": "2026-11-02",
+  "title": "Merge \"flush dataclass defaults for use_existing_column\" into main",
+  "message": "flush dataclass defaults for use_existing_column\n\nFixed regression caused by #12168 where a mapped_column() using\nuse_existing_column along with default in an ORM mapped dataclass\nwould not persist the given default value.  As the existing Column\nfrom the superclass table is mapped in this case, the default value\nwould not take effect for INSERT, and the default from the superclass\ncolumn, if any, would be used instead.  The unit of work now delivers\nthe dataclass default of an attribute that was never set to the\nINSERT statement in those cases where the mapped Column does not\nsupply that same default, while the attribute continues to remain\nun-set until the object is flushed, so that the behaviors established\nby #12168 are maintained.\n\nThis includes a behavioral change for an attribute that is set to None\nexplicitly, which the ORM treats as the default case for a column that\nhas a default.  Such an attribute now receives the dataclass default of\nthe subclass, consistent with an attribute that was never set, where\npreviously the default of the superclass column would take effect.\n\nClarifies in the inheritance documentation that use_existing_column\nmaps the existing Column as is, and does not apply the arguments given\nto mapped_column() to it.\n\nAdds ColumnDefault.compare() and ColumnDefault.compare_argument() to\ncompare column defaults to each other and to a given default\nargument.\n\nFixes: #13748\nChange-Id: Ic26baefa29be91e81d3374be109545292e1b1469",
+  "size": 145,
+  "files": [
+   "lib/sqlalchemy/orm/mapper.py",
+   "lib/sqlalchemy/orm/persistence.py",
+   "lib/sqlalchemy/sql/schema.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "5fb557889df5ab52c0c0feb31ce32af998987b53",
+    "date": "2026-11-13",
+    "tests": [
+     "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]",
+     "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]"
+    ],
+    "failure": "sqlalchemy.exc.ProgrammingError: (sqlite3.ProgrammingError) Error binding parameter 2: type '_InsertSentinelColumnDefault' is not supported\n[SQL: INSERT INTO a (data, _sentinel) VALUES (?, ?), (?, ?) RETURNING id, _sentinel]\n[parameters: ('d1', _InsertSentinelColumnDefault(None), 'd2', _InsertSentinelColumnDefault(None))]\n(Background on this error at: https://sqlalche.me/e/21/f405)",
+    "title": "Merge \"don't use DefaultGenerator as dataclass scalar default\" into main",
+    "message": "don't use DefaultGenerator as dataclass scalar default\n\nFixed regression caused by #13748 where an ORM mapped dataclass that\nincluded a column using orm_insert_sentinel(), or a mapped_column()\ngiven a ColumnDefault or Sequence object for mapped_column.default,\nwould fail to flush, as the default object itself would be delivered\nto the INSERT statement as a parameter value.  These objects now apply\nto the Column only, and are no longer used as the Python-side default\nvalue of the attribute, which now remains None until the object is\nflushed.\n\nFixes: #13788\nChange-Id: I5992bd35af1ced2feaf255bd17c944a37fb96225"
+   }
+  ],
+  "key": "sqlalchemy-6793728",
+  "order": 24
+ },
+ {
+  "project": "agents",
+  "change": "28d9e749cb4e515aa566e3a273af2805318ab6e6",
+  "date": "2026-12-14",
+  "title": "feat: identify model and guardrail failures in streamed runs (#6727)",
+  "message": "feat: identify model and guardrail failures in streamed runs (#6727)",
+  "size": 100,
+  "files": [
+   "src/agents/result.py",
+   "src/agents/run.py",
+   "src/agents/run_internal/guardrails.py",
+   "src/agents/run_internal/model_retry.py",
+   "src/agents/run_internal/run_loop.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "27255a638b5075005cc2ce20d6256202713b693a",
+    "date": "2026-12-15",
+    "tests": [
+     "tests/test_handoff_input_guardrails.py::test_stream_distinguishes_cancelled_guard_from_caller_cancellation[hybrid]"
+    ],
+    "failure": "Failed: DID NOT RAISE CancelledError",
+    "title": "fix(handoff): Surface cancelled input checks in streamed runs (#6738)",
+    "message": "fix(handoff): Surface cancelled input checks in streamed runs (#6738)"
+   }
+  ],
+  "key": "agents-28d9e74",
+  "order": 27
+ },
+ {
+  "project": "django",
+  "change": "537c6df3e641ebc21e9da76c86aea4d36e6a32e2",
+  "date": "2026-07-16",
+  "title": "Fixed #32915 -- Suppressed fewer ImportErrors in management commands.",
+  "message": "Fixed #32915 -- Suppressed fewer ImportErrors in management commands.\n\nBefore, exceptions during settings loading were swallowed by management\ncommands. Now, if the new command attribute settings_required is True\n(default), the error will be printed to stderr, and the command will\nexit non-zero. makemessages, runserver, shell, and startproject continue\nto tolerate missing settings (via settings_required=False).\n\nRegression in c6864a01b25591d3a709da8071413b69c9e35341, which added\nsupport for some commands (e.g. startproject) to cope with missing settings.\n\nThanks Mariusz Felisiak, Sarah Boyce, Jacob Walls, Mike Edmunds,\nand Brian Helba for reviews.",
+  "size": 39,
+  "files": [
+   "django/conf/__init__.py",
+   "django/core/management/__init__.py",
+   "django/core/management/base.py",
+   "django/core/management/commands/makemessages.py",
+   "django/core/management/commands/shell.py",
+   "django/core/management/commands/startapp.py",
+   "django/core/management/commands/startproject.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "1d2ebc1a6649140abc35c23ed390010f7fe76779",
+    "date": "2026-12-10",
+    "tests": [
+     "django::settings_tests.tests.SettingsTests.test_import_error_from_existing_settings_module"
+    ],
+    "failure": "ImportError: cannot import name 'x' from 'fake_settings_module'\nThe above exception was the direct cause of the following exception:\ndjango.core.exceptions.ImproperlyConfigured: No module named 'fake_settings_module'.",
+    "title": "Fixed #37574 -- Handled a missing package in DJANGO_SETTINGS_MODULE.",
+    "message": "Fixed #37574 -- Handled a missing package in DJANGO_SETTINGS_MODULE.\n\nSettings converted an ImportError into ImproperlyConfigured only when\nits name was the settings module. When one of the module's parent\npackages was missing, e.g. DJANGO_SETTINGS_MODULE=nosuchpkg.settings,\nthe ModuleNotFoundError escaped ManagementUtility.execute(), so\ncommands with requires_settings = False, such as startproject, crashed.\n\nNow only a ModuleNotFoundError for the settings module or one of its\nparent packages is treated as a missing settings module. Other\nImportErrors, such as \"cannot import name\" from a parent package or a\ncircular import in the settings module, are re-raised.\n\nBug in 537c6df3e641ebc21e9da76c86aea4d36e6a32e2."
+   }
+  ],
+  "key": "django-537c6df",
+  "order": 31
+ },
+ {
+  "project": "nicegui",
+  "change": "cb94767251c9b342acb6f6acc53d2c2b06179295",
+  "date": "2026-12-07",
+  "title": "Keep ui.range's value inside its bounds (#6569)",
+  "message": "Keep ui.range's value inside its bounds (#6569)\n\n### Motivation\n\n#6559 made the `min` and `max` setters of `ui.range` clamp the value,\nbut only when the bounds change. The constructor still accepts an\nout-of-range value:\n\n```py\nr = ui.range(min=0, max=100, value={'min': -20, 'max': 200})\nr.value  # {'min': -20, 'max': 200}, while the browser clamps the thumbs to 0 and 100\n```\n\nThe value in Python and the value on screen disagree from the first\nrender, and no `on_change` fires to correct it, so application code\nreads endpoints the user never sees.\n\n### Implementation\n\nThe clamping arithmetic moves into a static helper `_clamped(value,\nlower, upper)`, which returns the value with each endpoint pulled onto\nthe nearest bound; endpoints inside the bounds are untouched, and `None`\nendpoints stay `None`. The constructor applies it to the value it hands\nto `super().__init__()`, so the value is already inside the bounds when\n`ValueElement` stores it. Clamping after construction (through\n`self.value = ...`) would fire `on_change` while the element is still\nbeing built, because the handler is registered by then; `ValueElement`\nitself never reports the initial value, and a handler that refers to an\nelement created further down the page would fail at that point.\n\nThe review extended the rule to the third entry point, assigning the\nvalue after construction (`r.value = ...`, `set_value()`, bindings),\nwhich kept out-of-range endpoints in Python just like the constructor\ndid. Unlike `ui.number`, whose field shows an out-of-range value as\ntyped and sanitizes it on blur, QRange can never show one, so `ui.range`\nnow clamps in its value property before the value is stored. The raw\nvalue never reaches the stored attribute, bindings and `on_change`\nhandlers see only the clamped value, and `previous_value` stays the\nvalue the element actually had. The `min` and `max` setters re-assign\nthe value to run it through the same clamp, and the constructor keeps\nclamping ahead, because the bounds are not stored yet while\n`ValueElement.__init__()` sets the value.\n\nThe tests extend the existing clamping tests in `tests/test_range.py`,\nusing the `User` fixture like their sibling\n`test_changing_the_bounds_clamps_the_value`. One parametrized test\ncovers a value below the lower bound, above the upper bound, inside the\nbounds, and with a `None` endpoint, each passed to the constructor and\nassigned afterwards. A second test asserts that clamping the initial\nvalue does not call `on_change`, while an assignment reports the clamped\nvalue with the correct previous value.\n\n**Breaking change:** Assigning an out-of-range value to `ui.range` now\nstores the clamped value, so code that reads the value back gets the\nclamped endpoints, an `on_change` handler sees the clamped value, and a\ntwo-way binding writes the clamped value back into its source. On screen\nnothing changes, the thumbs were clamped all along. Together with #6559\nthis makes the value of `ui.range` always lie inside its bounds; code\nthat moves the bounds should set the value afterwards.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete. (Otherwise, open a [draft\nPR](https://github.blog/news-insights/product-news/introducing-draft-pull-requests/).)\n- [x] This PR does not address a security issue. (Security fixes must be\ncoordinated via the [security\nadvisory](https://github.com/zauberzeug/nicegui/security/advisories/new)\nprocess before opening a PR.)\n- [x] Pytests: added\n- [x] Documentation: added (an *Updated in version 4.2.0* note in the\ndocstring)\n- [x] Public API: breaking changes with migration steps described above\n\n\n\n\nby the maintainer after extending the fix to value assignments, wording\nfrom the model; the motivation is the author's.\")\n\n---------",
+  "size": 42,
+  "files": [
+   "nicegui/elements/range.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b6ce29217b10f8375abd92b4507dd99fbff4416f",
+    "date": "2026-12-10",
+    "tests": [
+     "tests/test_range.py::test_default_props_of_the_bounds_do_not_leak_into_the_initial_value"
+    ],
+    "failure": "KeyError: 'min'",
+    "title": "Clamp element values through a single hook in ValueElement (#6578)",
+    "message": "Clamp element values through a single hook in ValueElement (#6578)\n\n### Motivation\n\nSix elements keep their value inside bounds, and each one carried its\nown copy of the same machinery: a nested `_ClampedValueProperty`, a\n`TYPE_CHECKING` redeclaration of `value` and a constructor that clamps\nbefore `super().__init__`. `ui.slider` and `ui.knob` had the gap as\nwell, and `ui.range`'s guard (`'max' in owner._props`) is wrong because\n`_props` starts out with the class's `default_props`:\n\n```py\nui.range.default_props('max=50')\nui.range(min=0, max=100, value={'min': 10, 'max': 80})  # KeyError: 'min' on main\n```\n\n### Implementation\n\n`ValueElement` now offers the extension point `ChoiceElement` already\nused: `_ValueProperty.__set__` calls `_to_valid_value(value)` for\nassignments, `set_value()`, bindings and client updates, and skips the\nfirst assignment (the same `hasattr(owner, self._attribute_name)`\ncondition `BindableProperty` uses), so the constructor keeps clamping\nwith its own arguments. `ChoiceElement` drops `_ChoiceValue` and keeps\nits `_to_valid_value`.\n\nThe six elements share the clamping through the new mixin\n`BoundedValueElement(ValueElement[ValueT], Generic[ValueT, BoundT])`.\nIts constructor takes `min` and `max`, clamps the initial value and\nstores the bounds; it implements `_to_valid_value` and offers `min` and\n`max` as properties whose setters re-clamp the current value. The bounds\nare read and written through the `_bounds` property, which defaults to\nthe props `min` and `max`:\n\n- `ui.slider`, `ui.knob` and `ui.pagination` only pass `min` and `max`\nthrough.\n- `ui.range` overrides `_clamp` to clamp both endpoints of its\ndictionary value.\n- `ui.splitter` maps `_bounds` to its `limits` prop, so `limits` stays\nthe constructor parameter and `min`/`max` become properties; without\nlimits the bounds are open and QSplitter applies its own defaults. A\nsingle bound set to `None` is filled with QSplitter's default for it\n(10/90 for the percent unit, 50 for the lower pixel bound), since\nQSplitter needs two numbers and treats `null` as 0, which would reset\nthe value. An open upper pixel bound becomes `2**53 - 1`, the largest\ninteger JavaScript represents exactly, because JSON cannot carry\nQSplitter's default of infinity.\n- `ui.rating` passes `min=0`, writes only `max` and overrides `min` as a\nread-only property, since QRating has no minimum and 0 means \"no\nrating\".\n\nThe clamping itself is `BoundedValueElement._clamp`: `None` passes\nthrough, a `None` bound is open, and bounds and values arriving as\nstrings (`props('max=3')`, `default_props('max=3')`,\n`default_props('model-value=3')`) are converted with `float(...)`, while\nnumeric bounds keep their type, so an integer bound yields an integer\nvalue. Two regressions are covered by tests: the `default_props` case\nabove, and\n\n```py\nui.rating.default_props('max=3')\nui.rating(value=10)  # 3, not TypeError\n```\n\n**Breaking change:** values outside the bounds are now clamped instead\nof stored as given, from the constructor, an assignment, a binding or a\nchange of the bounds, in `ui.range`, `ui.rating`, `ui.splitter`,\n`ui.pagination`, `ui.knob` and `ui.slider`. All six offer `min` and\n`max` properties (`ui.rating.min` is read-only). The docstrings note it\nas *Updated in version 4.2.0*.\n\nThis is the consolidated version of #6572 (pagination) and #6576\n(splitter), which are closed with a pointer to this PR.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete. (Otherwise, open a [draft\nPR](https://github.blog/news-insights/product-news/introducing-draft-pull-requests/).)\n- [x] This PR does not address a security issue. (Security fixes must be\ncoordinated via the [security\nadvisory](https://github.com/zauberzeug/nicegui/security/advisories/new)\nprocess before opening a PR.)\n- [x] Pytests: added for every element, for both regressions, for string\nbounds and values from `default_props` and for a change of the bounds\n- [x] Documentation: docstrings updated with the clamping behaviour, the\nversion note and the `min`/`max` properties\n- [x] Public API: breaking change described above (out-of-range values\nare clamped, `min`/`max` properties added)\n\n\n\n\nimplementation section was rewritten by the model after the maintainer\nmoved the clamping into a mixin, and updated again for the splitter's\ndefault limits and the string values from default_props.\")\n\n---------"
+   }
+  ],
+  "key": "nicegui-cb94767",
+  "order": 35
+ }
+]

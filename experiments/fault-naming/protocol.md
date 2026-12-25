@@ -32,7 +32,7 @@ A single call stops at its share of the money. A run stopped without an answer c
 It shows only functions the change writes in. The reader must answer each line with *intended and announced*, *no harm* or *breaks something*, and say why in one sentence.
 If the list is empty the reader gets the plain text; the run still counts for `effects`.
 
-**`examples`.** The reader gets one command that runs a Python file or a test against the old or the new project, in the box of `free-look/examples/boxed.sh`: no network, nothing writable but its own folder, 60 seconds.
+**`examples`.** The reader gets one command that runs a Python file or a test against the old or the new project, in the box of `scripts/closed_box.sh`: no network, nothing writable but its own folder, 60 seconds, and nothing to see of the machine's other folders, where the repairs lie.
 It is asked to try at least three inputs on both sides before it answers.
 
 ## Nobody steers by the repairs
@@ -78,3 +78,14 @@ Gate runs are never added to the main numbers. These 20 faults were picked becau
 4. For `effects`: how the list was made, how often it was empty, and the gain on faults with and without a list.
 5. For `examples`: how many runs really ran something on both sides, and on how many cases it could not.
 6. Money, seconds and memory of each way, with the time to make lists and environments apart.
+
+## What is approved, and what was fixed before the first paid call
+
+- **Only steps 0 and 1 are approved, for at most $35.** `scripts/money.py` books every call in `money.jsonl` and refuses one that could go above. The other steps need a new decision; without it their runs are left out in `log.yaml`.
+- The pilot must show that a reader can run code in the box. If it cannot, the test stops there.
+- The reader and its effort are those of the last test (mid-size, medium). The larger model grades and writes the texts, as last time.
+- In the gate a way's one reading gets $0.40, the money of a run without the $0.05 for the joining call.
+- Each remark also has a private line *because*, for the record. The grader never sees it.
+- Graded twice: the first of every five faults in the order of `missed.json`. The first grading counts, unless the two differ on more than one remark in ten.
+- A call that fails for an outside reason is made again; the failed one is kept in `runs-failed/`, outside the count. A call stopped by its money is not made again.
+- `scripts/check_cases.py`: on all 20 faults and the six pilot changes the box imports the project on both sides, and no environment holds a second copy of the changed files.
