@@ -455,10 +455,10 @@ def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository)
 # %% CLAUDE.local.md marker-block extraction
 
 
-def write_loaded_plan(repository: ScratchRepository) -> None:
+def write_plan_sections(repository: ScratchRepository) -> None:
     """
-    Write the dataset plan into the project's ``CLAUDE.local.md``, as a session start
-    that loaded it does.
+    Write the dataset plan's manifest and roadmap sections into the project's
+    ``CLAUDE.local.md``.
     """
     repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
@@ -475,7 +475,7 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     save_plan_repository: ScratchRepository,
 ):
     """Saves the manifest and roadmap extracted from claude local md markers."""
-    write_loaded_plan(save_plan_repository)
+    write_plan_sections(save_plan_repository)
 
     result = run_save_plan(save_plan_repository, DatasetPlan.IDENTIFIER)
     assert result.returncode == 0, result.stderr
@@ -509,7 +509,7 @@ def test_a_save_does_not_take_the_plan_of_a_branch_equal_only_as_a_number(
         relative_path=PersonalNotesPath.BRANCH_INDEX.value,
         content=f"7.3\t{DatasetPlan.IDENTIFIER}\n",
     )
-    write_loaded_plan(save_plan_repository)
+    write_plan_sections(save_plan_repository)
     save_plan_repository.run_git("checkout", "--quiet", "-b", "7.30")
 
     result = run_save_plan(save_plan_repository)
