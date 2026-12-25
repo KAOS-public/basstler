@@ -207,6 +207,13 @@ class Resolution(Enum):
     The lowest version each requirement allows.
     """
 
+    @property
+    def command_line_name(self) -> str:
+        """
+        :return: The name a command's option, and the tests workflow, take it by.
+        """
+        return self.name.lower().replace("_", "-")
+
 
 class PythonWord(StrEnum):
     """

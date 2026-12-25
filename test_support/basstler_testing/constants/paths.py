@@ -271,6 +271,12 @@ class DatasetLocation(PathEnumeration):
     somebody working there does.
     """
 
+    RECORDING_PYTHON = DIRECTORY / "recording-python.sh"
+    """
+    A stand-in for ``python`` that records its arguments, one per line; the names it
+    writes to and ends with are filled in by the test.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
