@@ -1,0 +1,256 @@
+{
+ "cut": 1.0,
+ "pull requests": 4,
+ "repaired functions": 4,
+ "numbers": {
+  "a diff": 0.0,
+  "b chance": 30.049999999999997,
+  "c smallest": 0.0,
+  "d largest": 0.0,
+  "e complex": 100.0,
+  "f untested": 0.0,
+  "g repaired files": 0.0,
+  "h1 complex, repaired files": 100.0,
+  "h2 h1, untested": 100.0,
+  "h3 complex per line": 100.0,
+  "h4 new, then complex": 100.0
+ },
+ "intervals": {
+  "a diff": [
+   0.0,
+   0.0
+  ],
+  "b chance": [
+   30.049999999999997,
+   30.049999999999997
+  ],
+  "c smallest": [
+   0.0,
+   0.0
+  ],
+  "d largest": [
+   0.0,
+   0.0
+  ],
+  "e complex": [
+   100.0,
+   100.0
+  ],
+  "e complex - a diff": [
+   100.0,
+   100.0
+  ],
+  "e complex - b chance": [
+   69.95,
+   69.95
+  ],
+  "e complex - c smallest": [
+   100.0,
+   100.0
+  ],
+  "e complex - d largest": [
+   100.0,
+   100.0
+  ],
+  "f untested": [
+   0.0,
+   0.0
+  ],
+  "f untested - a diff": [
+   0.0,
+   0.0
+  ],
+  "f untested - b chance": [
+   -30.049999999999997,
+   -30.049999999999997
+  ],
+  "f untested - c smallest": [
+   0.0,
+   0.0
+  ],
+  "f untested - d largest": [
+   0.0,
+   0.0
+  ],
+  "g repaired files": [
+   0.0,
+   0.0
+  ],
+  "g repaired files - a diff": [
+   0.0,
+   0.0
+  ],
+  "g repaired files - b chance": [
+   -30.049999999999997,
+   -30.049999999999997
+  ],
+  "g repaired files - c smallest": [
+   0.0,
+   0.0
+  ],
+  "g repaired files - d largest": [
+   0.0,
+   0.0
+  ],
+  "h1 complex, repaired files": [
+   100.0,
+   100.0
+  ],
+  "h1 complex, repaired files - a diff": [
+   100.0,
+   100.0
+  ],
+  "h1 complex, repaired files - b chance": [
+   69.95,
+   69.95
+  ],
+  "h1 complex, repaired files - c smallest": [
+   100.0,
+   100.0
+  ],
+  "h1 complex, repaired files - d largest": [
+   100.0,
+   100.0
+  ],
+  "h2 h1, untested": [
+   100.0,
+   100.0
+  ],
+  "h2 h1, untested - a diff": [
+   100.0,
+   100.0
+  ],
+  "h2 h1, untested - b chance": [
+   69.95,
+   69.95
+  ],
+  "h2 h1, untested - c smallest": [
+   100.0,
+   100.0
+  ],
+  "h2 h1, untested - d largest": [
+   100.0,
+   100.0
+  ],
+  "h3 complex per line": [
+   100.0,
+   100.0
+  ],
+  "h3 complex per line - a diff": [
+   100.0,
+   100.0
+  ],
+  "h3 complex per line - b chance": [
+   69.95,
+   69.95
+  ],
+  "h3 complex per line - c smallest": [
+   100.0,
+   100.0
+  ],
+  "h3 complex per line - d largest": [
+   100.0,
+   100.0
+  ],
+  "h4 new, then complex": [
+   100.0,
+   100.0
+  ],
+  "h4 new, then complex - a diff": [
+   100.0,
+   100.0
+  ],
+  "h4 new, then complex - b chance": [
+   69.95,
+   69.95
+  ],
+  "h4 new, then complex - c smallest": [
+   100.0,
+   100.0
+  ],
+  "h4 new, then complex - d largest": [
+   100.0,
+   100.0
+  ]
+ },
+ "wholly read": {
+  "a diff": 0.0,
+  "b chance": 21.2,
+  "c smallest": 0.0,
+  "d largest": 0.0,
+  "e complex": 100.0,
+  "f untested": 0.0,
+  "g repaired files": 0.0,
+  "h1 complex, repaired files": 100.0,
+  "h2 h1, untested": 100.0,
+  "h3 complex per line": 100.0,
+  "h4 new, then complex": 100.0
+ },
+ "thirds by size": [
+  {
+   "a diff": 0.0,
+   "b chance": 30.049999999999997,
+   "c smallest": 0.0,
+   "d largest": 0.0,
+   "e complex": 100.0,
+   "f untested": 0.0,
+   "g repaired files": 0.0,
+   "h1 complex, repaired files": 100.0,
+   "h2 h1, untested": 100.0,
+   "h3 complex per line": 100.0,
+   "h4 new, then complex": 100.0
+  },
+  {
+   "a diff": 0.0,
+   "b chance": 30.049999999999997,
+   "c smallest": 0.0,
+   "d largest": 0.0,
+   "e complex": 100.0,
+   "f untested": 0.0,
+   "g repaired files": 0.0,
+   "h1 complex, repaired files": 100.0,
+   "h2 h1, untested": 100.0,
+   "h3 complex per line": 100.0,
+   "h4 new, then complex": 100.0
+  },
+  {
+   "a diff": 0.0,
+   "b chance": 30.049999999999997,
+   "c smallest": 0.0,
+   "d largest": 0.0,
+   "e complex": 100.0,
+   "f untested": 0.0,
+   "g repaired files": 0.0,
+   "h1 complex, repaired files": 100.0,
+   "h2 h1, untested": 100.0,
+   "h3 complex per line": 100.0,
+   "h4 new, then complex": 100.0
+  }
+ ],
+ "labels swapped by line": {
+  "a diff": 29.025000000000002,
+  "b chance": 29.99425,
+  "c smallest": 29.025000000000002,
+  "d largest": 29.025000000000002,
+  "e complex": 29.299999999999997,
+  "f untested": 29.025000000000002,
+  "g repaired files": 29.025000000000002,
+  "h1 complex, repaired files": 29.299999999999997,
+  "h2 h1, untested": 29.299999999999997,
+  "h3 complex per line": 29.299999999999997,
+  "h4 new, then complex": 29.299999999999997
+ },
+ "labels swapped by function": {
+  "a diff": 29.025000000000002,
+  "b chance": 29.99425,
+  "c smallest": 29.025000000000002,
+  "d largest": 29.025000000000002,
+  "e complex": 29.299999999999997,
+  "f untested": 29.025000000000002,
+  "g repaired files": 29.025000000000002,
+  "h1 complex, repaired files": 29.299999999999997,
+  "h2 h1, untested": 29.299999999999997,
+  "h3 complex per line": 29.299999999999997,
+  "h4 new, then complex": 29.299999999999997
+ }
+}

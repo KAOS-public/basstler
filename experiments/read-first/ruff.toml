@@ -1,0 +1,5 @@
+# The project's rules, with the exemption it gives every other test.
+extend = "../../pyproject.toml"
+
+[lint.per-file-ignores]
+"test_*.py" = ["S101", "ANN"]
