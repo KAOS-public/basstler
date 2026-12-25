@@ -2493,6 +2493,32 @@ def test_a_first_run_that_has_not_ended_is_waited_for(published):
     )
 
 
+@pytest.mark.parametrize(
+    "notes_listing",
+    [
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING,
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+    ],
+    ids=["none ended", "the last one that ended was cancelled"],
+)
+def test_the_token_is_not_read_while_no_run_with_a_result_could_have_used_it(
+    published, notes_listing
+):
+    """
+    Whenever the token was stored, publishing waits for the run that has not ended.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=notes_listing,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    published.publication(runs=runs).publish()
+
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    assert token_path not in runs.calls
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(

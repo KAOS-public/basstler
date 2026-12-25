@@ -472,10 +472,13 @@ class PlanSitePublication:
         """
         :param runs: The notes branch's runs.
         :return: When the token that starts the build was last stored; ``None`` when the
-            latest run decides whatever token it used, or GitHub does not say.
+            latest run or no run decides whatever token it used, or GitHub does not say.
         """
         workflow = DispatchWorkflow.location
-        if runs.deciding_run(workflow=workflow) == runs.latest(workflow=workflow):
+        if runs.deciding_run(workflow=workflow) in (
+            None,
+            runs.latest(workflow=workflow),
+        ):
             return None
         stored = ActionsSecretRead(
             repository=self.dispatch_workflow.notes_repository,
