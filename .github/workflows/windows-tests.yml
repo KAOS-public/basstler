@@ -18,9 +18,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: What programs receive
-        shell: bash
-        run: bash scripts/probe.sh
       - name: Install
         shell: bash
         run: |
@@ -28,20 +25,4 @@ jobs:
           uv sync --frozen --all-packages
       - name: The tests as they are
         shell: bash
-        continue-on-error: true
         run: .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe -p no:cacheprovider packages/basstler/tests/hooks/test_printed_install_command.py
-      - name: With git asked from inside the project
-        shell: bash
-        continue-on-error: true
-        run: |
-          python scripts/probe.py
-          git diff --stat
-          .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe packages/basstler/tests/hooks/test_printed_install_command.py
-      - name: With another name that needs quoting
-        shell: bash
-        continue-on-error: true
-        run: |
-          git checkout -q plugin
-          sed -i "s/a user's files/a user \& (files)/" packages/basstler/tests/hooks/test_printed_install_command.py
-          git diff --stat
-          .venv/Scripts/python -m pytest -q --tb=short --basetemp=D:/pytest-probe packages/basstler/tests/hooks/test_printed_install_command.py

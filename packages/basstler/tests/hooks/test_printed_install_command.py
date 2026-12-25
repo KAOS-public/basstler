@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,17 +30,29 @@ from .test_session_start import (
     require_the_uninstallable,
 )
 
-# %% a layout whose every path holds a space and a quote
+# %% a layout whose every path a shell misreads unless it is quoted
 
 
-@pytest.fixture
-def tmp_path(tmp_path: Path) -> Path:
+@pytest.fixture(
+    params=[
+        "a user & (files)",
+        pytest.param(
+            "a user's files",
+            marks=pytest.mark.skipif(
+                sys.platform == "win32",
+                reason="Git Bash hands git a path holding a quote untranslated",
+            ),
+        ),
+    ]
+)
+def tmp_path(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     """
     :param tmp_path: pytest's per-test temporary directory.
-    :return: A directory in it whose name a shell splits and reads a quote in, unless it
-        is quoted.
+    :param request: Names the directory.
+    :return: A directory in it whose name holds spaces and characters a shell gives a
+        meaning.
     """
-    directory = tmp_path / "a user's files"
+    directory = tmp_path / request.param
     directory.mkdir()
     return directory
 
@@ -94,7 +107,9 @@ def assert_installs_the_checkout(
     ).strip()
 
     result = subprocess.run(
-        Bash.locate(environment=os.environ).command("-c", line.rpartition("run: ")[2]),
+        # Read from the input, as Windows rewrites the backslashes of an argument.
+        Bash.locate(environment=os.environ).command(),
+        input=line.rpartition("run: ")[2].strip(),
         capture_output=True,
         encoding="utf-8",
         env=repository.runner_environment(
