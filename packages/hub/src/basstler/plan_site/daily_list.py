@@ -30,6 +30,7 @@ from basstler.recommender.private_inputs import (
     BenefitSize,
     EvidenceBasis,
 )
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
@@ -193,7 +194,13 @@ class ListedGoal(ValidatedJSONModel):
 
     fits: GoalFit | None
     """
-    Whether it still fits, ``None`` while pieces were not found.
+    Whether it still fits at the pace of the last weeks, ``None`` while that pace is not
+    known or pieces were not found.
+    """
+
+    fits_as_planned: bool
+    """
+    Whether what is known to be open fits at the planned pace.
     """
 
     @classmethod
@@ -216,7 +223,30 @@ class ListedGoal(ValidatedJSONModel):
             unsized_count=outlook.unsized_count,
             not_found_count=outlook.not_found_count,
             fits=outlook.fits,
+            fits_as_planned=outlook.fits_as_planned,
         )
+
+
+class ListedPace(ValidatedJSONModel):
+    """
+    How many points a week one area takes.
+    """
+
+    focus_area_name: str
+    """
+    The area.
+    """
+
+    planned: float
+    """
+    The points a week planned for it.
+    """
+
+    finished: WeeklyPace | None
+    """
+    Those it really finished in the last weeks, ``None`` when too few of them have
+    finished work of it.
+    """
 
 
 class ListedQuestion(ValidatedJSONModel):
@@ -508,6 +538,17 @@ class DailyList(ValidatedJSONModel):
     Everything the owner aims at, the earliest deadline first.
     """
 
+    paces: tuple[ListedPace, ...]
+    """
+    How fast each area goes.
+    """
+
+    pace_of_all_areas: WeeklyPace | None
+    """
+    The points finished a week over all areas, ``None`` when too few weeks have finished
+    work.
+    """
+
     states: dict[WorkState, int]
     """
     How much of all open work, ready or not, is in each state.
@@ -556,6 +597,15 @@ class DailyList(ValidatedJSONModel):
             goals=tuple(
                 ListedGoal.from_outlook(outlook=outlook) for outlook in plan.outlooks
             ),
+            paces=tuple(
+                ListedPace(
+                    focus_area_name=pace.focus_area_name,
+                    planned=pace.planned_week,
+                    finished=pace.measured_week,
+                )
+                for pace in plan.paces
+            ),
+            pace_of_all_areas=plan.pace_of_all_areas,
             states=plan.open_work.count_by_state,
             states_by_area=tuple(
                 AreaStates(focus_area_name=area_name, states=states)

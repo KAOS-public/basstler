@@ -14,6 +14,7 @@ from krrood.exceptions import DataclassException
 
 from basstler.plan.model import ManifestKey
 from basstler.plan.work_classification import WorkKind
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.wording import CountedNoun, DueDay
 
 # %% the violations
@@ -1170,9 +1171,9 @@ class GoalFinding(DataclassException):
 
 
 @dataclass(kw_only=True)
-class GoalNoLongerFits(GoalFinding):
+class GoalPaceFinding(GoalFinding):
     """
-    There is more open work than the planned pace gets done in time.
+    What is open of a goal, held against the pace of the last weeks and the planned one.
     """
 
     deadline: date
@@ -1185,15 +1186,54 @@ class GoalNoLongerFits(GoalFinding):
     The points still open.
     """
 
-    points_that_fit: int
+    points_due_earlier: int
     """
-    The points the days left hold at the planned pace.
+    The open points of the area's goals that are due before it.
     """
 
-    def error_message(self) -> str:
+    measured_pace: WeeklyPace | None
+    """
+    The points a week its area really finished lately, ``None`` when nobody knows.
+    """
+
+    points_that_fit: int | None
+    """
+    The points the days left hold after :attr:`points_due_earlier` at
+    :attr:`measured_pace`, ``None`` without it.
+    """
+
+    planned_pace: float
+    """
+    The points a week planned for its area.
+    """
+
+    points_that_fit_as_planned: int
+    """
+    The points they hold after those at :attr:`planned_pace`.
+    """
+
+    @property
+    def standing_text(self) -> str:
+        """
+        What is open and what fits at both paces, without a stop.
+        """
+        earlier = (
+            f", after {self.points_due_earlier} due earlier"
+            if self.points_due_earlier > 0
+            else ""
+        )
+        open_text = f"{self.open_points} points are open{earlier}"
+        planned = (
+            f"at your planned pace ({self.planned_pace:g} points a week) about "
+            f"{self.points_that_fit_as_planned}"
+        )
+        if self.measured_pace is None:
+            return (
+                f"{open_text}; the pace of your last weeks is not known; {planned} fit"
+            )
         return (
-            f"{self.title} no longer fits before {self.deadline.isoformat()}: "
-            f"{self.open_points} points are open and about {self.points_that_fit} fit"
+            f"{open_text}; at the pace of your last weeks ({self.measured_pace.text}) "
+            f"about {self.points_that_fit} fit; {planned}"
         )
 
     def suggest_correction(self) -> str:
@@ -1201,35 +1241,48 @@ class GoalNoLongerFits(GoalFinding):
 
 
 @dataclass(kw_only=True)
-class GoalFitsPlannedPaceOnly(GoalFinding):
+class GoalNoLongerFits(GoalPaceFinding):
     """
-    The open work fits as planned, and does not at the pace of the last weeks.
-    """
-
-    deadline: date
-    """
-    The last day.
-    """
-
-    planned_pace: float
-    """
-    The points a day the week plans for its area.
-    """
-
-    real_pace: float
-    """
-    The points a day its area really took lately.
+    There is more open work than even the planned pace gets done in time.
     """
 
     def error_message(self) -> str:
         return (
-            f"{self.title} is ready by {self.deadline.isoformat()} only at the planned "
-            f"{self.planned_pace:.1f} points a day; the last weeks had "
-            f"{self.real_pace:.1f}"
+            f"{self.title} no longer fits before {self.deadline.isoformat()}: "
+            f"{self.standing_text}"
+        )
+
+
+@dataclass(kw_only=True)
+class GoalFitsPlannedPaceOnly(GoalPaceFinding):
+    """
+    The open work fits as planned, and does not at the pace of the last weeks.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title} is ready by {self.deadline.isoformat()} only if you go faster "
+            f"than lately: {self.standing_text}"
+        )
+
+
+@dataclass(kw_only=True)
+class GoalPaceNotKnown(GoalPaceFinding):
+    """
+    Too few of the last weeks finished work of its area to say whether it fits.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"nobody knows whether {self.title} is ready by {self.deadline.isoformat()}: "
+            f"{self.standing_text}"
         )
 
     def suggest_correction(self) -> str:
-        return "give its area more of the coming weeks, or take work out of it"
+        """
+        Finished work tells the pace, which taking work out of the goal does not.
+        """
+        return "gather the state of the work again once more of it is finished"
 
 
 @dataclass(kw_only=True)

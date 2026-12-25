@@ -35,6 +35,7 @@ from basstler.recommender.observations import (
     ObservationCertainty,
     Observations,
     ObservedEnd,
+    ObservedWork,
 )
 from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import PageAnswers
@@ -967,6 +968,23 @@ class OwnerKnowledge:
         if bucket_name is None:
             return task.size_bucket
         return policy.size_bucket_named(bucket_name=bucket_name)
+
+    def size_bucket_of_observed(
+        self, *, work: ObservedWork, policy: PriorityPolicy
+    ) -> SizeBucket | None:
+        """
+        :param work: A piece of observed work that is no task.
+        :param policy: The policy naming the sizes.
+        :return: The bucket the owner's correction, else the lines it changed, else its
+            plan puts it in, ``None`` when nothing says.
+        """
+        correction = self.correction_by_work_name.get(work.work_name)
+        corrected_name = None if correction is None else correction.size_bucket_name
+        if corrected_name is None and work.changed_line_count is not None:
+            return policy.size_bucket_holding(
+                changed_line_count=work.changed_line_count
+            )
+        return policy.size_bucket_named(bucket_name=corrected_name or work.size)
 
     def _correction_of(self, *, task: JudgedTask) -> Correction:
         """

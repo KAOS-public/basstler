@@ -51,6 +51,7 @@ from basstler.recommender.order_comparison import (
     PairQuestions,
     QuestionKey,
 )
+from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -253,6 +254,20 @@ def test_the_list_says_how_far_open_work_is_from_an_end(daily_list: DailyList):
         state: sum(area.states[state] for area in daily_list.states_by_area)
         for state in WorkState
     } == daily_list.states
+
+
+def test_the_list_says_how_fast_each_area_goes(daily_list: DailyList):
+    """
+    The example folder holds no finished work, so nobody knows the real pace.
+    """
+    policy = PriorityPolicy.from_yaml(
+        text=TextFile(path=PriorityPolicyFile.DAILY_LIST.value).read()
+    )
+
+    assert [(pace.focus_area_name, pace.finished) for pace in daily_list.paces] == [
+        (area_name, None) for area_name in policy.focus_area_names
+    ]
+    assert daily_list.pace_of_all_areas is None
 
 
 def test_the_list_says_how_each_goal_stands_and_asks_about_the_undecided_one(
