@@ -49,6 +49,7 @@ from basstler.github.repository_access import (
 )
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.rest_models import (
+    CommitAuthor,
     RestPullRequestCommit,
     RestPullRequestFile,
     RestReview,
@@ -128,12 +129,12 @@ class PullRequestSource(ABC):
         """
         return 0
 
-    def commit_author_emails(
+    def commit_authors(
         self, *, reference: PullRequestReference
-    ) -> frozenset[str] | None:
+    ) -> frozenset[CommitAuthor] | None:
         """
         :param reference: A pull request of a repository that can be read.
-        :return: The address of everybody who wrote a commit of it, ``None`` when the
+        :return: Everybody who wrote a commit of it, ``None`` when the
             source cannot tell.
         """
         return None
@@ -538,16 +539,16 @@ class GitHubPullRequestSource(PullRequestSource):
             if review.state is ReviewState.PENDING
         )
 
-    def commit_author_emails(
+    def commit_authors(
         self, *, reference: PullRequestReference
-    ) -> frozenset[str] | None:
+    ) -> frozenset[CommitAuthor] | None:
         """
-        :meth:`PullRequestSource.commit_author_emails`, of the first 250 commits, which
-        is as many as GitHub lists.
+        :meth:`PullRequestSource.commit_authors`, of the first 250 commits, which is as
+        many as GitHub lists.
         """
         repository, number = reference.repository, reference.number
         return frozenset(
-            RestPullRequestCommit.from_json(data=entry).commit.author.email
+            RestPullRequestCommit.from_json(data=entry).commit.author
             for entry in self.client.get_entries(
                 path=f"/{repository.pull_request_commits_path(number=number)}"
             )

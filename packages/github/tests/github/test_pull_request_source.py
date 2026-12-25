@@ -36,6 +36,7 @@ from basstler.github.repository_access import (
     GitHubRepository,
     GitHubRepositoryPath,
 )
+from basstler.github.rest_models import CommitAuthor
 from basstler.github.states import (
     CombinedCheckState,
     RestPullRequestState,
@@ -199,20 +200,26 @@ def test_github_source_counts_the_lines_somebody_wrote():
 
 def test_github_source_names_who_wrote_the_commits_of_a_pull_request():
     """
-    Each address once.
+    Each name and address once.
     """
     repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
     path = f"/{repository.pull_request_commits_path(number=number)}"
-    emails = ("one@example.com", "other@example.com", "one@example.com")
+    one = CommitAuthor(name="One", email="one@example.com")
+    other = CommitAuthor(name="Other", email="other@example.com")
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             pages={
-                path: [[{"commit": {"author": {"email": email}}} for email in emails]]
+                path: [
+                    [
+                        {"commit": {"author": {"name": by.name, "email": by.email}}}
+                        for by in (one, other, one)
+                    ]
+                ]
             }
         )
     )
 
-    assert source.commit_author_emails(reference=OPEN_PULL_REQUEST) == set(emails)
+    assert source.commit_authors(reference=OPEN_PULL_REQUEST) == {one, other}
 
 
 def test_github_source_lists_what_was_merged_since_a_moment():

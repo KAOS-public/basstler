@@ -714,7 +714,7 @@ class StateGathering:
         Every pull request merged lately that no item of a plan ever named, none while
         nobody says who the owner is.
         """
-        if not self.owner.commit_emails:
+        if not self.owner.is_known:
             return ()
         return tuple(
             self._seen(reference=reference, record=record)
@@ -875,7 +875,8 @@ class StateGathering:
                 continue
             for day in copy.commit_history().days_written(
                 is_counted=lambda commit: self.owner.worked_on_paper(
-                    author_email=commit.author_email
+                    author_email=commit.author_email,
+                    author_name=commit.change.author_name,
                 )
             ):
                 yield PaperDay(repository=repository, day=day)
@@ -1098,17 +1099,20 @@ class StateGathering:
             that no look before knew to be theirs; ``None`` when nothing says.
         """
         if (
-            not self.owner.commit_emails
+            not self.owner.is_known
             or record.merged_at is None
             or record.merged_at < self._first_counted_merge
         ):
             return None
         if reference in self._known_owner_merges:
             return True
-        author_emails = self.pull_requests.commit_author_emails(reference=reference)
-        if author_emails is None:
+        authors = self.pull_requests.commit_authors(reference=reference)
+        if authors is None:
             return None
-        return self.owner.wrote_any(author_emails=author_emails)
+        return self.owner.wrote_any(
+            author_emails=(author.email for author in authors),
+            author_names=(author.name for author in authors),
+        )
 
     @cached_property
     def _known_owner_merges(self) -> frozenset[PullRequestReference]:

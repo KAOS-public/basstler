@@ -20,7 +20,7 @@ from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import IssueReference, PullRequestReference, Repository
-from basstler.github.rest_models import WrittenReviewComment
+from basstler.github.rest_models import CommitAuthor, WrittenReviewComment
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.hub import SiteAddress
@@ -794,6 +794,16 @@ OWNER = OwnerIdentity(commit_emails=("Me@Example.com",))
 The owner, who writes commits with one address.
 """
 
+OWNER_AUTHORSHIP = CommitAuthor(name="Someone", email="me@example.com")
+"""
+What git says of a commit of the owner's.
+"""
+
+COLLEAGUE_AUTHORSHIP = CommitAuthor(name="Colleague", email="colleague@example.com")
+"""
+Somebody else who writes commits.
+"""
+
 
 @pytest.fixture
 def merging_world(observed_world: ObservedWorld) -> ObservedWorld:
@@ -810,8 +820,8 @@ def merging_world(observed_world: ObservedWorld) -> ObservedWorld:
         title="Oil the door",
         changed_line_count=40,
     )
-    world.pull_requests.author_emails[reference] = frozenset(
-        {"me@example.com", "colleague@example.com"}
+    world.pull_requests.commit_authors_by_reference[reference] = frozenset(
+        {OWNER_AUTHORSHIP, COLLEAGUE_AUTHORSHIP}
     )
     return world
 
@@ -861,21 +871,38 @@ def test_a_merged_pull_request_an_item_names_is_no_work_of_its_own(
 
 
 @pytest.mark.parametrize(
-    ("owner", "author_email"),
-    [(OWNER, "colleague@example.com"), (OwnerIdentity(), "me@example.com")],
+    ("owner", "author"),
+    [(OWNER, COLLEAGUE_AUTHORSHIP), (OwnerIdentity(), OWNER_AUTHORSHIP)],
     ids=["nobody but a colleague wrote it", "nobody says who the owner is"],
 )
 def test_a_merged_pull_request_without_a_known_commit_of_the_owner_is_left_out(
-    owner: OwnerIdentity, author_email: str, merging_world: ObservedWorld
+    owner: OwnerIdentity, author: CommitAuthor, merging_world: ObservedWorld
 ):
     """
     Whoever opened or merged it.
     """
     world = replace(merging_world, owner=owner)
-    [reference] = world.pull_requests.author_emails
-    world.pull_requests.author_emails[reference] = frozenset({author_email})
+    [reference] = world.pull_requests.commit_authors_by_reference
+    world.pull_requests.commit_authors_by_reference[reference] = frozenset({author})
 
     assert merged_works(observations=world.look()) == []
+
+
+def test_a_merged_pull_request_is_the_owners_by_their_name_too(
+    merging_world: ObservedWorld,
+):
+    """
+    Whatever address the commit was written with.
+    """
+    world = replace(merging_world, owner=OwnerIdentity(commit_names=("Some One",)))
+    [reference] = world.pull_requests.commit_authors_by_reference
+    world.pull_requests.commit_authors_by_reference[reference] = frozenset(
+        {CommitAuthor(name="some one", email="elsewhere@example.com")}
+    )
+
+    assert [work.title for work in merged_works(observations=world.look())] == [
+        "Oil the door"
+    ]
 
 
 def test_a_merged_pull_request_stays_while_its_repository_cannot_be_read(
@@ -904,9 +931,9 @@ def test_work_says_whether_the_owner_wrote_a_commit_of_it(
     merging_world.notes.save_plans(
         plan_of(finishing(pull_request_number=9)), day=LATER_DAY
     )
-    [reference] = merging_world.pull_requests.author_emails
-    merging_world.pull_requests.author_emails[reference] = frozenset(
-        {"colleague@example.com"}
+    [reference] = merging_world.pull_requests.commit_authors_by_reference
+    merging_world.pull_requests.commit_authors_by_reference[reference] = frozenset(
+        {COLLEAGUE_AUTHORSHIP}
     )
 
     observed = merging_world.observed(item_identifier="paint-door")
@@ -920,9 +947,9 @@ def test_a_merge_without_a_commit_of_the_owner_is_named_as_anothers(
     """
     It counts for nothing, and the page says how many there are.
     """
-    [reference] = merging_world.pull_requests.author_emails
-    merging_world.pull_requests.author_emails[reference] = frozenset(
-        {"colleague@example.com"}
+    [reference] = merging_world.pull_requests.commit_authors_by_reference
+    merging_world.pull_requests.commit_authors_by_reference[reference] = frozenset(
+        {COLLEAGUE_AUTHORSHIP}
     )
 
     observations = merging_world.look()
@@ -942,7 +969,7 @@ def test_a_merge_in_a_repository_no_plan_covers_serves_the_area_the_owner_names(
     source = merging_world.pull_requests
     [record] = source.records.values()
     source.records = {reference: record}
-    source.author_emails = {reference: frozenset(OWNER.commit_emails)}
+    source.commit_authors_by_reference = {reference: frozenset({OWNER_AUTHORSHIP})}
     world = replace(
         merging_world,
         owner=replace(
@@ -1123,11 +1150,22 @@ def test_the_days_of_a_paper_are_those_of_the_owners_commits(
     ):
         dated.commit(subject="Write", day=day, author_email=author_email)
     dated.start_branch(branch_name="answer")
-    answer_day, session_day = (LATER_DAY + timedelta(days=days) for days in (2, 3))
+    answer_day, session_day, named_day = (
+        LATER_DAY + timedelta(days=days) for days in (2, 3, 4)
+    )
     dated.commit(subject="Answer", day=answer_day, author_email="me@example.com")
     dated.commit(subject="Polish", day=session_day, author_email="session@example.com")
+    dated.commit(
+        subject="Send",
+        day=named_day,
+        author_name="Some One",
+        author_email="elsewhere@example.com",
+    )
     owner = replace(
-        OWNER, paper_repositories=(paper,), session_emails=("Session@example.com",)
+        OWNER,
+        commit_names=("some one",),
+        paper_repositories=(paper,),
+        session_emails=("Session@example.com",),
     )
     world = replace(observed_world, owner=owner)
 
@@ -1135,6 +1173,7 @@ def test_the_days_of_a_paper_are_those_of_the_owners_commits(
         PaperDay(repository=paper, day=LATER_DAY),
         PaperDay(repository=paper, day=answer_day),
         PaperDay(repository=paper, day=session_day),
+        PaperDay(repository=paper, day=named_day),
     )
 
 

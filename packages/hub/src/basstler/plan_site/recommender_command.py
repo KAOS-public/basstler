@@ -328,10 +328,10 @@ def gather_state(
     if not private_folder.is_dir():
         raise PrivateFolderMissing(folder=private_folder)
     owner = OwnerIdentity.read_from(folder=private_folder)
-    if not owner.commit_emails:
+    if not owner.is_known:
         logger.warning(
-            f"{owner.file_name} names no commit_emails, so nobody knows which merged "
-            "pull requests are yours: those no plan holds are not counted"
+            f"{owner.file_name} names no commit_emails or commit_names, so nobody knows "
+            "which merged pull requests are yours: those no plan holds are not counted"
         )
     observations = StateGathering.open_in(
         private_folder=private_folder,

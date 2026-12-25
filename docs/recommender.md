@@ -227,7 +227,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `settings.json` | The rules you chose; see below. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
-| `owner.json` | Your `commit_emails`, the `session_emails` of sessions you run, your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without your addresses no merged pull request counts as yours. |
+| `owner.json` | Your `commit_emails` and `commit_names`, every address and name you write commits with; the `session_emails` of sessions you run, your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without an address or a name no merged pull request counts as yours. |
 | `work-notes.json` | What you noted with "I worked on something else". |
 | `page-answers.json` | What you answered on the page that changes no other file. |
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |

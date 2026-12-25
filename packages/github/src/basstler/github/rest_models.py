@@ -229,6 +229,11 @@ class CommitAuthor(ValidatedJSONModel):
     Whom git names as the author of a commit.
     """
 
+    name: str
+    """
+    The name git was set up with, which need be no account's.
+    """
+
     email: str
     """
     Their address, whatever account it belongs to.

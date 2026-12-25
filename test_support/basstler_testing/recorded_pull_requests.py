@@ -17,7 +17,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.github.rest_models import WrittenReviewComment
+from basstler.github.rest_models import CommitAuthor, WrittenReviewComment
 from basstler.github.states import RestPullRequestState
 
 # %% the pull requests GitHub reports
@@ -79,11 +79,11 @@ class RecordedPullRequestSource(PullRequestSource):
     How many comments the reading account holds back on each pull request that has any.
     """
 
-    author_emails: dict[PullRequestReference, frozenset[str]] = field(
-        default_factory=dict
+    commit_authors_by_reference: dict[PullRequestReference, frozenset[CommitAuthor]] = (
+        field(default_factory=dict)
     )
     """
-    Who wrote the commits of each pull request, by address.
+    Who wrote the commits of each pull request.
     """
 
     review_comments: dict[Repository, tuple[WrittenReviewComment, ...]] = field(
@@ -160,14 +160,14 @@ class RecordedPullRequestSource(PullRequestSource):
             and record.waits_for(reviewer=reviewer)
         }
 
-    def commit_author_emails(
+    def commit_authors(
         self, *, reference: PullRequestReference
-    ) -> frozenset[str] | None:
+    ) -> frozenset[CommitAuthor] | None:
         """
-        :meth:`PullRequestSource.commit_author_emails`, answered from
-        :attr:`author_emails`.
+        :meth:`PullRequestSource.commit_authors`, answered from
+        :attr:`commit_authors_by_reference`.
         """
-        return self.author_emails.get(reference)
+        return self.commit_authors_by_reference.get(reference)
 
     def merged_since(
         self, *, repository: Repository, moment: datetime
