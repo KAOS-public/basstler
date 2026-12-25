@@ -19,6 +19,7 @@ from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan.item_bootstrap.exceptions import (
     BootstrapError,
     BranchAlreadyPublishedError,
+    PlanNotWrittenError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
     PullRequestUnconfirmedError,
@@ -40,16 +41,22 @@ from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 from .bootstrap_scenario import (
+    EXISTING_ITEM,
     NEW_BRANCH,
     PLAN_MANIFEST,
     PULL_REQUEST_NUMBER,
+    SECOND_ITEM,
     SESSION_URL,
     AnswersEveryRequest,
     RecordingPullRequestOpener,
     RefusingPullRequestOpener,
+    item_named,
     manifest_line,
     open_request,
+    opened_item_fields,
+    published_items,
     published_plan,
+    update_request,
 )
 
 # %% opening the work
@@ -373,3 +380,46 @@ def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one
     assert [request.get_header("Authorization") for request in github.requests] == [
         authorization
     ]
+
+
+# %% opening an item whose dependency has just merged
+
+
+def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    The save that records the work also records the merged dependency, so the item is
+    published without it and the opening succeeds.
+    """
+    fields = opened_item_fields()
+
+    result = WorkOpener(
+        project_root=repository_with_a_merged_dependency.project_root
+    ).open(
+        request=open_request(),
+        pull_request_opener=RecordingPullRequestOpener(
+            number=fields[ManifestKey.PULL_REQUEST_NUMBER]
+        ),
+    )
+
+    assert result.exit_code is PlanItemBootstrapExitCode.SUCCESS
+    assert published_items(repository_with_a_merged_dependency) == {
+        EXISTING_ITEM: {
+            **item_named(PLAN_MANIFEST, EXISTING_ITEM),
+            **{written_key.key: value for written_key, value in fields.items()},
+        }
+    }
+
+
+def test_an_edit_of_an_item_that_has_just_merged_is_refused(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    The save drops the merged item and the edit with it, which is reported.
+    """
+    with pytest.raises(PlanNotWrittenError):
+        update_request(
+            item_identifier=SECOND_ITEM,
+            values_by_key={ManifestKey.NOTES: "what is left to do"},
+        ).update(project_root=repository_with_a_merged_dependency.project_root)

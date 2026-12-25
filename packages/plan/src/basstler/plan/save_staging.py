@@ -23,8 +23,10 @@ from basstler.github.pull_request_source import (
     PullRequestSource,
 )
 from basstler.locations import ProjectLocation
+from basstler.plan import model
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.exceptions import PlanEditedSinceReadError
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
 from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.merged_items.plan_items import MergedItems
@@ -117,8 +119,9 @@ class PlanSave:
         record its merged items done and write it there without its landed items, then
         rewrite the branch index.
 
-        :raises CommandFailure: If the edit cannot be merged, or the merged plan breaks
-            a rule or a size limit; :attr:`notes_checkout` is then left unchanged.
+        :raises CommandFailure: If the edit cannot be merged, the merged plan breaks a
+            rule or a size limit, or removing it would lose another writer's edit;
+            :attr:`notes_checkout` is then left unchanged.
         :return: Whether the plan was written or, every item having landed, removed.
         """
         with TemporaryDirectory() as merged_directory:
@@ -129,6 +132,9 @@ class PlanSave:
             self.merge_into(directory=Path(merged_directory))
             self.validate(manifest=merged.manifest)
             self.record_merged_items(manifest=merged.manifest)
+            staged_plan = model.PlanManifest.from_file(path=merged.manifest)
+            if not staged_plan.without_landed_items().items:
+                self.check_removal_loses_no_edit()
             staged = merged.stage(destination=self.destination)
         self.rewrite_branch_index()
         return staged
@@ -141,13 +147,32 @@ class PlanSave:
         :param directory: The plan directory to write.
         :raises CommandFailure: If another writer changed what the session changed.
         """
-        PlanMerge(
+        self.merge.merged().write(directory=directory)
+
+    @property
+    def merge(self) -> PlanMerge:
+        """
+        The session's edit and the versions it is merged between, as
+        :attr:`notes_checkout` holds the plan now.
+        """
+        return PlanMerge(
             read=PlanVersion.from_directory(directory=self.read),
             session=PlanVersion.from_directory(directory=self.session),
             latest=PlanVersion.from_directory(
                 directory=self.plans_directory / self.plan_identifier
             ),
-        ).merged().write(directory=directory)
+        )
+
+    def check_removal_loses_no_edit(self) -> None:
+        """
+        :raises PlanEditedSinceReadError: If another writer changed a field or the
+            roadmap of the saved plan since the session read it.
+        """
+        edits = self.merge.edits_outside_items
+        if edits:
+            raise PlanEditedSinceReadError(
+                plan_identifier=self.plan_identifier, parts=edits
+            )
 
     def record_merged_items(self, *, manifest: Path) -> None:
         """

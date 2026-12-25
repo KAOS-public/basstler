@@ -6,6 +6,7 @@ the notes branch.
 from __future__ import annotations
 
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,11 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import PlanValidationError, UnknownStatus
+from basstler.plan.exceptions import (
+    PlanEditedSinceReadError,
+    PlanValidationError,
+    UnknownStatus,
+)
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import (
     ItemStatus,
@@ -207,6 +212,90 @@ def test_a_save_of_a_plan_whose_items_all_merged_removes_it(
 
     assert staged == StagedPlan.REMOVED
     assert not saved_manifest(save).exists()
+
+
+def retitle(plan_directory: Path) -> None:
+    """
+    Give the plan in *plan_directory* another title.
+    """
+    manifest = PlanManifest.from_file(path=plan_directory / PlanDocument.MANIFEST)
+    PlanManifest(
+        content={**manifest.content, ManifestKey.TITLE.key: "A plan with a new title"}
+    ).write(path=plan_directory / PlanDocument.MANIFEST)
+
+
+def add_standing_rule(plan_directory: Path) -> None:
+    """
+    Add a rule to the roadmap in *plan_directory*.
+    """
+    roadmap = TextFile(path=plan_directory / PlanDocument.ROADMAP)
+    roadmap.write(text=f"{roadmap.read()}- One more rule.\n")
+
+
+def finishing_save(plan: LandedItemsPlan, directory: Path) -> PlanSave:
+    """
+    :param plan: The plan as the session read it.
+    :param directory: An empty directory to hold the save.
+    :return: A save that finishes every item of *plan*, saved on the notes branch as the
+        session read it.
+    """
+    save = save_of(
+        plan.manifest.mark_items_done(
+            identifiers={item.identifier for item in plan.manifest.items}
+        ),
+        directory,
+        RecordedPullRequestSource(),
+    )
+    plan.manifest.write(path=save.read / PlanDocument.MANIFEST)
+    shutil.copyfile(
+        save.session / PlanDocument.ROADMAP, save.read / PlanDocument.ROADMAP
+    )
+    shutil.copytree(save.read, save.destination.manifest.parent)
+    return save
+
+
+def test_a_save_that_finishes_every_item_of_an_unchanged_plan_removes_it(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    A plan nobody else edited is removed.
+    """
+    save = finishing_save(plan, tmp_path)
+
+    assert save.stage() is StagedPlan.REMOVED
+    assert not save.destination.manifest.parent.exists()
+
+
+@pytest.mark.parametrize("edit", [retitle, add_standing_rule])
+def test_a_save_never_removes_a_plan_another_writer_edited_since_it_was_read(
+    plan: LandedItemsPlan, tmp_path: Path, edit: Callable[[Path], None]
+):
+    """
+    The plan is left as the other writer saved it.
+    """
+    save = finishing_save(plan, tmp_path)
+    plan_directory = save.destination.manifest.parent
+    edit(plan_directory)
+    before = {path: path.read_bytes() for path in plan_directory.iterdir()}
+
+    with pytest.raises(PlanEditedSinceReadError):
+        save.stage()
+
+    assert {path: path.read_bytes() for path in plan_directory.iterdir()} == before
+
+
+@pytest.mark.parametrize("edit", [retitle, add_standing_rule])
+def test_a_save_that_finishes_every_item_of_a_plan_the_session_edited_removes_it(
+    plan: LandedItemsPlan, tmp_path: Path, edit: Callable[[Path], None]
+):
+    """
+    An edit the session itself saved since it read the plan is no other writer's.
+    """
+    save = finishing_save(plan, tmp_path)
+    edit(save.session)
+    edit(save.destination.manifest.parent)
+
+    assert save.stage() is StagedPlan.REMOVED
 
 
 def test_a_save_from_a_checkout_of_another_repository_writes_nothing(

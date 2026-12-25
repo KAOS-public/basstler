@@ -90,6 +90,41 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
 
 
 @dataclass(kw_only=True)
+class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save would remove a plan with its last item although another writer
+    changed more than its items since the session read it.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CHANGED_SINCE_READ
+
+    plan_identifier: str
+    """
+    The plan being saved.
+    """
+    parts: tuple[PlanPart, ...]
+    """
+    Every part the other writer changed, in the order the plan holds them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no item of plan {self.plan_identifier!r} is left, so this save would "
+            "remove the plan, and with it what another writer changed since it was "
+            f"read: {', '.join(part.description for part in self.parts)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Read the plan again and move what must outlive it elsewhere, or add the "
+            "item it is for; saving what you then read removes the plan."
+        )
+
+
+@dataclass(kw_only=True)
 class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when the merged manifest does not read back as the merge decided, so writing
