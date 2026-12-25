@@ -12,6 +12,7 @@ import pytest
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.release_version import (
+    InstalledBuild,
     PublishedReleases,
     ReleaseVersion,
     SharedPublishedReleases,
@@ -119,39 +120,45 @@ def test_an_installed_release_is_behind_only_when_an_older_release(
     assert published.is_ahead_of(installed=installed) is behind
 
 
-# %% an installed basstler behind it
+# %% an installed build that may lack it
 
 
 @pytest.mark.parametrize(
-    ("installed_version", "behind"),
+    ("version", "missing"),
     [
-        ("1.9.9", True),
-        ("1.10.0", False),
-        ("1.10.0.dev2+gabc123", True),
-        ("1.10.1.dev2+gabc123", False),
-        ("0.1.dev2+gabc123", True),
+        ("1.10.0.dev2+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
+        ("1.10.1.dev2+gabc123", None),
+        ("0.0.1.dev1+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
+        ("0.1.dev2+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
     ],
     ids=[
-        "an older release",
-        "the latest release",
-        "a build before the latest release",
-        "a build after the latest release",
-        "a build of a clone without tags",
+        "made before the latest release",
+        "made after the latest release",
+        "of a clone without tags",
+        "naming no release",
     ],
 )
-def test_releases_are_ahead_of_an_installed_build_made_before_the_latest(
-    published: PublishedReleases,
-    monkeypatch: pytest.MonkeyPatch,
-    installed_version: str,
-    behind: bool,
+def test_a_build_lacks_the_latest_release_unless_its_version_tells_it_does_not(
+    published: PublishedReleases, version: str, missing: ReleaseVersion | None
 ):
     """
     A build between two releases names the one it comes before.
     """
-    monkeypatch.setattr(
-        importlib.metadata, "version", lambda distribution: installed_version
+    assert published.latest_not_in(build=InstalledBuild(version=version)) == missing
+
+
+def test_a_build_lacks_nothing_where_nothing_is_released(tmp_path: Path):
+    """
+    Without a release there is none a build could be older than.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    unreleased = PublishedReleases(git=git, remote=str(tmp_path))
+
+    assert (
+        unreleased.latest_not_in(build=InstalledBuild(version="1.10.0.dev2+gabc123"))
+        is None
     )
-    assert published.are_ahead_of_installed() is behind
 
 
 # %% the installed release

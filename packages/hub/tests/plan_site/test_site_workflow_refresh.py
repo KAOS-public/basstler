@@ -10,12 +10,19 @@ import importlib.metadata
 import pytest
 
 from basstler.exit_codes import StackExitCode
-from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.github.release_version import (
+    InstalledBuild,
+    PublishedReleases,
+    ReleaseVersion,
+)
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan_site import site_workflow_refresh
 from basstler.plan_site.site_repository import SiteRepository
-from basstler.plan_site.site_workflow_refresh import refresh_site_workflow
+from basstler.plan_site.site_workflow_refresh import (
+    SiteWorkflowRefresh,
+    refresh_site_workflow,
+)
 
 from basstler_testing.fork_checkout import ForkCheckout
 
@@ -56,29 +63,32 @@ def test_a_repository_no_plan_site_lists_is_left_alone(
 # %% a source build older than the latest release
 
 
-def test_an_older_source_build_writes_nothing_either(
+def test_an_older_source_build_writes_nothing_and_says_why(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
     """
     A build between two releases is no release itself, and would revert the workflow of
     the later one all the same.
+
+    The checkout may be current and only installed long ago.
     """
+    build = InstalledBuild(version="1.0.1.dev2+gabc123")
+    latest = ReleaseVersion(major=1, minor=0, patch=1)
     monkeypatch.setattr(
         site_workflow_refresh, "recorded_site", lambda: ANY_RECORDED_SITE
     )
     monkeypatch.setattr(
-        importlib.metadata, "version", lambda distribution: "1.0.1.dev2+gabc123"
+        importlib.metadata, "version", lambda distribution: build.version
     )
-    monkeypatch.setattr(
-        PublishedReleases,
-        "latest",
-        lambda self: ReleaseVersion(major=1, minor=0, patch=1),
-    )
+    monkeypatch.setattr(PublishedReleases, "latest", lambda self: latest)
     monkeypatch.setattr(site_workflow_refresh, "clone_publication", refuse_to_clone)
 
     exit_code = refresh_site_workflow()
 
-    assert (exit_code, capsys.readouterr().out) == (StackExitCode.SUCCESS, "")
+    said = SiteWorkflowRefresh(site=ANY_RECORDED_SITE).describe_left_alone(
+        build=build, release=latest
+    )
+    assert (exit_code, capsys.readouterr().out) == (StackExitCode.SUCCESS, f"{said}\n")
 
 
 # %% an older release than the latest

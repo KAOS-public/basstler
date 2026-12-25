@@ -17,7 +17,11 @@ from cyclopts import App
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
-from basstler.github.release_version import SharedPublishedReleases
+from basstler.github.release_version import (
+    InstalledBuild,
+    ReleaseVersion,
+    SharedPublishedReleases,
+)
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
 from basstler.plan_site.site_repository import SiteRepository
@@ -49,7 +53,8 @@ class SiteWorkflowRefresh:
 
         :return: What writes the current one and answers what was written; ``None`` when
             the site repository holds the current one or none, or a newer release than
-            this one is published, whose workflow this one would revert.
+            this one is published, whose workflow this one would revert. For a build
+            that may lack the latest release, what answers why nothing is written.
         """
         releases = SharedPublishedReleases(
             git=GitCommandRunner.build_with_network_timeout(
@@ -57,12 +62,35 @@ class SiteWorkflowRefresh:
             ),
             remote=BasstlerProject.repository.clone_url,
         )
-        if releases.are_ahead_of_installed():
+        installed = ReleaseVersion.installed()
+        if installed is None:
+            build = InstalledBuild.read()
+            missing = releases.latest_not_in(build=build)
+            if missing is not None:
+                return lambda: self.describe_left_alone(build=build, release=missing)
+        elif releases.is_ahead_of(installed=installed):
             return None
         write = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_site_workflow_refresh()
         return None if write is None else lambda: self.write_and_describe(write=write)
+
+    def describe_left_alone(
+        self, *, build: InstalledBuild, release: ReleaseVersion
+    ) -> str:
+        """
+        :param build: The build the session runs.
+        :param release: The published release it may lack.
+        :return: Why the site workflow was left as it is, and what helps where the
+            build is of a current checkout.
+        """
+        return (
+            f"the site workflow on {self.site.repository.full_name} was left as it is: "
+            f"this build of basstler, {build.version}, counts as older than the "
+            f"published {release.tag}. If its checkout is current, fetch the whole "
+            "history with its tags (`git fetch --tags`, with `--unshallow` in a shallow "
+            "clone) and reinstall it (`uv sync --reinstall-package basstler`)"
+        )
 
     def write_and_describe(self, *, write: Callable[[], None]) -> str:
         """
@@ -87,9 +115,8 @@ The command, which takes no arguments.
 @app.default
 def refresh_site_workflow() -> StackExitCode:
     """
-    Print what was written once the site workflow is brought up to date, and nothing
-    when no plan site lists this repository or :meth:`SiteWorkflowRefresh.prepare` finds
-    nothing to write.
+    Print what :meth:`SiteWorkflowRefresh.prepare` answers once it is carried out, and
+    nothing when no plan site lists this repository or it finds nothing to do.
 
     :return: :attr:`StackExitCode.SUCCESS`.
     """
