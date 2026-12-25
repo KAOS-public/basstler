@@ -7,9 +7,14 @@ from __future__ import annotations
 
 import shlex
 from enum import StrEnum
+from pathlib import Path
 
+import pytest
+
+from basstler_testing.constants.environment import MeanwhileHookVariable
 from basstler_testing.constants.notes import ScratchBranch
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.scratch_repository import GitHook, ScratchRepository
 
 
 class SaveDuringPush(StrEnum):
@@ -35,16 +40,36 @@ class SaveDuringPush(StrEnum):
     Another writer saves exactly what the save does.
     """
 
-    def command_pushing_it(self, *, repository: ScratchRepository) -> str:
+    def command_pushing_it(
+        self, *, repository: ScratchRepository, next_command: str = "true"
+    ) -> str:
         """
         :param repository: The repository the save is made in.
-        :return: The git command that pushes this commit, run in the save's worktree.
+        :param next_command: A shell command run after the push.
+        :return: The git command that does both, run in the save's worktree.
         """
         name = "save-meanwhile"
         remote = shlex.quote(repository.notes_remote_path.as_posix())
         repository.run_git(
             *("config", f"alias.{name}"),
             f"!git push --quiet --no-verify {remote} "
-            f'"{self}:{ScratchBranch.PERSONAL_NOTES}"',
+            f'"{self}:{ScratchBranch.PERSONAL_NOTES}" && {next_command}',
         )
         return name
+
+
+def run_during_the_next_push(
+    repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch, *, command: str
+) -> None:
+    """
+    Have git run a command while this process pushes from a worktree of a repository.
+
+    :param repository: The repository.
+    :param monkeypatch: What sets the variables the hook reads.
+    :param command: The git command, run once in the worktree pushed from.
+    """
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    monkeypatch.setenv(MeanwhileHookVariable.WORKTREE, Path().as_posix())
+    monkeypatch.setenv(MeanwhileHookVariable.COMMAND, command)

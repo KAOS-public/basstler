@@ -5,6 +5,7 @@ notes branch.
 
 from __future__ import annotations
 
+import shlex
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
@@ -12,7 +13,10 @@ import pydantic
 import pytest
 
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
+from basstler.personal_notes.exceptions import (
+    NotesPushUnconfirmedError,
+    NotesRepositoryNotSavedToError,
+)
 from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 from basstler.plan.repository_rules_command import (
     RepositoryRulesExitCode,
@@ -26,6 +30,10 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
+)
+from basstler_testing.saves_during_a_push import (
+    SaveDuringPush,
+    run_during_the_next_push,
 )
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -179,6 +187,37 @@ def test_an_edit_replaces_no_rules_it_could_not_read(
         )
         == latest
     )
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda: set_rule("secure", "Least privilege."),
+        lambda: remove_rule(STARTING_RULES.rules[0].identifier),
+    ],
+    ids=["set", "remove"],
+)
+def test_an_edit_that_may_have_arrived_is_not_said_to_have_failed(
+    rules_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    edit: Callable[[], RepositoryRulesExitCode],
+):
+    """
+    The push arrives, git reports it as failed, and nobody can look.
+    """
+    remote = rules_repository.notes_remote_path
+    unreachable = remote.with_name("unreachable.git")
+    run_during_the_next_push(
+        rules_repository,
+        monkeypatch,
+        command=SaveDuringPush.ITS_OWN_COMMIT.command_pushing_it(
+            repository=rules_repository,
+            next_command=shlex.join(["mv", remote.as_posix(), unreachable.as_posix()]),
+        ),
+    )
+
+    with pytest.raises(NotesPushUnconfirmedError):
+        edit()
 
 
 # %% showing

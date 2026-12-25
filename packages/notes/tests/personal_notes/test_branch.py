@@ -5,6 +5,7 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 from __future__ import annotations
 
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,7 @@ import pytest
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
+    NotesPushUnconfirmedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
@@ -57,7 +59,6 @@ from basstler_testing.started_by_git import (
 )
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
-    MeanwhileHookVariable,
     ScriptRunningHookVariable,
 )
 from basstler_testing.constants.notes import (
@@ -69,7 +70,10 @@ from basstler_testing.constants.notes import (
     ScratchBranch,
 )
 from basstler_testing.constants.paths import DatasetLocation
-from basstler_testing.saves_during_a_push import SaveDuringPush
+from basstler_testing.saves_during_a_push import (
+    SaveDuringPush,
+    run_during_the_next_push,
+)
 from basstler_testing.scratch_repository import (
     GitHook,
     ScratchRepository,
@@ -1087,16 +1091,42 @@ def test_a_write_the_branch_holds_tells_whether_its_own_push_brought_it(
     """
     A push git reports refused is no refusal where the branch has the commit.
     """
-    notes_repository.install_git_hook(
-        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
-    )
-    monkeypatch.setenv(MeanwhileHookVariable.WORKTREE, Path().as_posix())
-    monkeypatch.setenv(
-        MeanwhileHookVariable.COMMAND,
-        meanwhile.command_pushing_it(repository=notes_repository),
+    run_during_the_next_push(
+        notes_repository,
+        monkeypatch,
+        command=meanwhile.command_pushing_it(repository=notes_repository),
     )
 
     assert write_a_note(notes_repository) is outcome
+
+
+def test_a_write_nobody_can_look_for_after_its_push_is_not_said_to_have_failed(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The commit arrived, and the error names it, so it can be looked for later.
+    """
+    remote = notes_repository.notes_remote_path
+    unreachable = remote.with_name("unreachable.git")
+    run_during_the_next_push(
+        notes_repository,
+        monkeypatch,
+        command=SaveDuringPush.ITS_OWN_COMMIT.command_pushing_it(
+            repository=notes_repository,
+            next_command=shlex.join(["mv", remote.as_posix(), unreachable.as_posix()]),
+        ),
+    )
+
+    with pytest.raises(NotesPushUnconfirmedError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value == NotesPushUnconfirmedError(
+        branch=ScratchBranch.PERSONAL_NOTES,
+        remote=str(remote),
+        commit=GitCommandRunner(working_directory=unreachable).commit_at(
+            reference=ScratchBranch.PERSONAL_NOTES
+        ),
+    )
 
 
 def test_a_save_a_hook_left_running_is_saved_after_the_push(

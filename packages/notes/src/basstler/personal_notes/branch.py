@@ -23,6 +23,7 @@ from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
+    NotesPushUnconfirmedError,
     NotesRepositoryNotReachedError,
     NotesRepositoryNotSavedToError,
     PointerNotFollowedError,
@@ -449,6 +450,8 @@ class NotesBranchWriter:
         :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
             cannot be read or is not known, since nothing is saved anywhere else.
         :raises NotesBranchMissingError: If no remote has the branch.
+        :raises NotesPushUnconfirmedError: If the branch cannot be read after a push git
+            reports as failed.
         :raises NotesPushRejectedError: If every push attempt was rejected.
         :return: Whether anything was pushed.
         """
@@ -480,7 +483,14 @@ class NotesBranchWriter:
                         )
                     )
                     return NotesWriteOutcome.PUSHED
-                fetched = notes.fetch()
+                after_push = notes.attempt_fetch()
+                if after_push.notes is None:
+                    raise NotesPushUnconfirmedError(
+                        branch=self.branch.location.branch,
+                        remote=fetched.remote,
+                        commit=worktree.commit_at(reference="HEAD"),
+                    )
+                fetched = after_push.notes
                 if worktree.contains(candidate="HEAD", descendant=fetched.commit):
                     return NotesWriteOutcome.PUSHED
                 if self._is_edit_held(worktree=worktree, commit=fetched.commit):

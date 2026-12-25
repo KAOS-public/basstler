@@ -40,6 +40,7 @@ from basstler.shell_configuration import FetchedBranchReference
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.inspected_clone import clone_of
@@ -242,6 +243,26 @@ def test_a_clone_without_a_notes_remote_has_no_site_to_reach(
     )
 
     assert result.status is CheckStatus.INFORMATIONAL
+    assert result.detail.startswith("not checked - the branch that would ")
+
+
+def test_the_access_check_does_not_say_there_is_no_plan_site_when_the_notes_are_unreachable(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Notes that cannot be read may record a plan site, so git's error is the answer.
+    """
+    fork_checkout.run_git(
+        "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "unreachable").as_uri()
+    )
+
+    with pytest.raises(GitCommandFailed):
+        PlanSiteAccessCheck().result(
+            clone=InspectedClone(
+                project_root=fork_checkout.project_root,
+                plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
+            )
+        )
 
 
 @pytest.mark.parametrize(

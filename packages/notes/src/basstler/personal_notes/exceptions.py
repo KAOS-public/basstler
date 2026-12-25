@@ -137,14 +137,57 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
 
 
 @dataclass(kw_only=True)
-class NotesPushRejectedError(DataclassException, RuntimeError):
+class NotesPushFailedError(DataclassException, RuntimeError, ABC):
     """
-    Raised when the remote rejected every push of a write to the personal-notes branch.
+    Raised when git reports a push of a write to the personal-notes branch as failed.
     """
 
     branch: str
     """
     The personal-notes branch pushed to.
+    """
+
+
+@dataclass(kw_only=True)
+class NotesPushUnconfirmedError(NotesPushFailedError):
+    """
+    Raised when it cannot be checked after such a push whether it arrived all the same.
+    """
+
+    remote: str
+    """
+    The remote or URL pushed to, which a message shows only through
+    :class:`~basstler.credential_redaction.CredentialRedaction`.
+    """
+
+    commit: str
+    """
+    The commit pushed.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"it is not known whether the change was saved: git reported the push to "
+                f"'{self.branch}' on '{self.remote}' as failed, and it could not be "
+                f"checked whether it arrived"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"once 'git fetch {self.remote} {self.branch}' works, look for commit "
+                f"{self.commit} in 'git log FETCH_HEAD': if it is there, the change was "
+                f"saved; if not, run this command again"
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class NotesPushRejectedError(NotesPushFailedError):
+    """
+    Raised when the remote rejected every push of a write to the personal-notes branch.
     """
 
     attempts: int
