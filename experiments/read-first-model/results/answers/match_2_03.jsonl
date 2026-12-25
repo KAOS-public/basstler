@@ -1,0 +1,31 @@
+{"item": 41, "first": "no", "second": "no", "reason": "A is about advice given when only the fetch failed, not the backslash path; B is empty."}
+{"item": 40, "first": "no", "second": "no", "reason": "Both concern aborting with no merge in progress, not the skipped shallower start points."}
+{"item": 149, "first": "yes", "second": "yes", "reason": "Both name that any argument whose text contains 'b' is taken for a binary mode."}
+{"item": 203, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 136, "first": "yes", "second": "no", "reason": "A names the unencoded branch names in the compare URL; B is empty."}
+{"item": 78, "first": "no", "second": "no", "reason": "Both concern running from a subdirectory, not backslashed paths or quoted non-ASCII names."}
+{"item": 120, "first": "yes", "second": "yes", "reason": "Both say the token advice is wrong when the refusal is a rate limit."}
+{"item": 171, "first": "no", "second": "no", "reason": "Both concern unfetched later threads, not counting threads of an unsubmitted review."}
+{"item": 122, "first": "no", "second": "no", "reason": "A is about malformed manifests and B about the summary, not encoding, lost comments or overwritten changes."}
+{"item": 87, "first": "no", "second": "no", "reason": "Both concern reruns that start no build, not the skipped private-repository check."}
+{"item": 64, "first": "no", "second": "no", "reason": "Neither mentions autostash touching uncommitted changes."}
+{"item": 117, "first": "no", "second": "no", "reason": "Both concern errors raised outside the try, not the loss of the plan's comments."}
+{"item": 28, "first": "no", "second": "no", "reason": "Both concern a misreported fetch failure, not requests sharing one branch."}
+{"item": 165, "first": "no", "second": "yes", "reason": "A only covers non-literal names in setenv calls; B names HOME set through setitem being missed."}
+{"item": 77, "first": "no", "second": "no", "reason": "Both concern uncaptured upstream read failures, not the file encoding."}
+{"item": 164, "first": "no", "second": "no", "reason": "A is empty; B is about duplicated threads or reviews, not checks beyond the first 100."}
+{"item": 91, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 186, "first": "no", "second": "no", "reason": "Neither names the missing restart after the console stops the command."}
+{"item": 206, "first": "yes", "second": "yes", "reason": "Both name that a refused move of the local copy is silently ignored and not reported."}
+{"item": 3, "first": "no", "second": "no", "reason": "Both concern malformed YAML, not the locale encoding."}
+{"item": 26, "first": "no", "second": "no", "reason": "Both concern a missing GitHub release on rerun, not the column setting."}
+{"item": 15, "first": "no", "second": "no", "reason": "Both concern the unreached last-lines fallback, not the unannounced cut at the line limit."}
+{"item": 185, "first": "yes", "second": "yes", "reason": "Both name the TypeError from list(True) on `experiment: true`."}
+{"item": 85, "first": "yes", "second": "yes", "reason": "A names the prose line that cannot be run as a command; B names the token being stored only in the notes repository."}
+{"item": 173, "first": "no", "second": "no", "reason": "Both concern the 20-second allowance, not the invalid keyword argument to time.sleep."}
+{"item": 129, "first": "no", "second": "yes", "reason": "A is about missing head fields; B names the case-sensitive repository comparison."}
+{"item": 142, "first": "no", "second": "no", "reason": "Both concern stray binary files, not reading UTF-8 notes in the locale encoding."}
+{"item": 31, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 92, "first": "yes", "second": "no", "reason": "A names reading the workflow in the platform's default encoding; B is empty."}
+{"item": 112, "first": "yes", "second": "yes", "reason": "Both name reading the rules file in the locale's encoding."}
+{"item": 19, "first": "no", "second": "no", "reason": "Both are empty."}

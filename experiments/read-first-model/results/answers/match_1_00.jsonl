@@ -1,0 +1,33 @@
+{"item": 36, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 165, "first": "no", "second": "yes", "reason": "A only names non-literal setenv arguments, while B names the missed setitem on os.environ."}
+{"item": 18, "first": "no", "second": "no", "reason": "Both describe YAML list indentation after pruning, not the locale encoding."}
+{"item": 77, "first": "no", "second": "no", "reason": "Both describe uncaught upstream read failures, not the encoding of the request file."}
+{"item": 32, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 146, "first": "yes", "second": "yes", "reason": "Both name the UnicodeDecodeError on git output that is not valid UTF-8."}
+{"item": 135, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 140, "first": "no", "second": "no", "reason": "A is about a null node and B about cursor field aliases, not the file encoding."}
+{"item": 186, "first": "no", "second": "no", "reason": "A is about exit code overflow and B about a surviving child, not the missing restart after a console stop."}
+{"item": 113, "first": "no", "second": "no", "reason": "A is about late detection of a missing gh and B about a missing timeout, not the encoding."}
+{"item": 65, "first": "yes", "second": "yes", "reason": "Both name the ref being moved under another worktree without its files."}
+{"item": 26, "first": "no", "second": "no", "reason": "Both describe a rerun after a failed release, not the column setting garbling the tag listing."}
+{"item": 144, "first": "no", "second": "no", "reason": "Both describe false marker matches, not pages being parsed as pull requests."}
+{"item": 9, "first": "no", "second": "no", "reason": "Both describe a missing registry key, not repositories duplicated by letter case."}
+{"item": 115, "first": "no", "second": "no", "reason": "A is about the early return skipping updates and B about read failures, not unrelated private repositories holding back publication."}
+{"item": 130, "first": "yes", "second": "yes", "reason": "Both name the uncaught failure to list an upstream without access, which aborts the site build."}
+{"item": 175, "first": "yes", "second": "yes", "reason": "Both say the old server can outlive /End and hold the port so the new start fails, though A blames timing."}
+{"item": 1, "first": "no", "second": "no", "reason": "Both describe an empty manifest, not the encoding."}
+{"item": 134, "first": "no", "second": "no", "reason": "Both describe the 100-entry page limit, not the null repository of a deleted fork."}
+{"item": 80, "first": "no", "second": "yes", "reason": "A is empty, while B names reading in the locale encoding."}
+{"item": 70, "first": "yes", "second": "yes", "reason": "Both name that only HTTPError is caught, so connection failures crash."}
+{"item": 171, "first": "no", "second": "no", "reason": "Both describe missing paging of threads, not counting threads of unsubmitted reviews."}
+{"item": 28, "first": "no", "second": "no", "reason": "Both describe a misleading ActionNotInstalled, not concurrent requests sharing one branch."}
+{"item": 93, "first": "no", "second": "no", "reason": "A is about the silent return without ceilings and B about write order, not the encoding."}
+{"item": 197, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 7, "first": "no", "second": "no", "reason": "Both describe errors from site.build propagating, not private repositories being published."}
+{"item": 8, "first": "no", "second": "no", "reason": "Both describe a success exit with unreadable repositories, not the needless upstream listing."}
+{"item": 158, "first": "yes", "second": "no", "reason": "A names the rules being taken from the current directory instead of the files' project, while B is empty."}
+{"item": 4, "first": "yes", "second": "yes", "reason": "Both name that a deleted issue's 410 answer is not treated as absent."}
+{"item": 201, "first": "no", "second": "no", "reason": "A is about separate git directories, not the option unsupported by older git, and B is empty."}
+{"item": 67, "first": "yes", "second": "yes", "reason": "Both name ls-remote matching trailing path components, so a longer branch name counts as published."}
+{"item": 128, "first": "no", "second": "no", "reason": "Both describe a missing timeout, not the output encoding."}
+{"item": 202, "first": "no", "second": "no", "reason": "Both describe surviving child processes, not the missing working directory."}

@@ -1,0 +1,31 @@
+{"item": 88, "first": "no", "second": "no", "reason": "Both concern default option values on a rerun, not a refused read or missing credential ending in a traceback."}
+{"item": 33, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 180, "first": "no", "second": "no", "reason": "Both describe a mid-chain branch left behind when its tip is dropped, not local branches being moved under other worktrees."}
+{"item": 97, "first": "yes", "second": "yes", "reason": "Both name IncompleteRead not being an OSError and escaping the handler."}
+{"item": 201, "first": "no", "second": "no", "reason": "A is about separate git directories, not the path option unsupported before git 2.31; B is empty."}
+{"item": 6, "first": "no", "second": "no", "reason": "Both concern the key form of repository names, not an unreadable repository aborting the reading."}
+{"item": 79, "first": "no", "second": "no", "reason": "Both concern an invalid sibling manifest crashing the save, and neither names unreleased whole-plan dependencies or lost comments."}
+{"item": 98, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 209, "first": "no", "second": "yes", "reason": "B names accepting any plain name without proof that it is an absolute path; A is empty."}
+{"item": 13, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 17, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 110, "first": "no", "second": "no", "reason": "Both criticise one remedy for every failure, not the advice to rerun a command that then starts no build."}
+{"item": 94, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 7, "first": "no", "second": "no", "reason": "Both concern errors from site.build propagating, not private repositories being published."}
+{"item": 205, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 99, "first": "no", "second": "no", "reason": "B is about misread push failures, not the branch lacking common history with main; A is empty."}
+{"item": 156, "first": "no", "second": "no", "reason": "Both concern a deleted head fork, not pending reviews and threads being passed on."}
+{"item": 4, "first": "yes", "second": "yes", "reason": "Both name a deleted issue answered with 410 not being treated as absent."}
+{"item": 152, "first": "no", "second": "no", "reason": "A concerns non-literal modes and B the errors argument, not positional encodings or compressed-file openers."}
+{"item": 197, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 104, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 18, "first": "no", "second": "no", "reason": "Both concern YAML indentation and lost comments, not the locale encoding."}
+{"item": 10, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 12, "first": "yes", "second": "yes", "reason": "Both name the plain HTTPS fetch without a GitHub credential failing for private repositories."}
+{"item": 160, "first": "yes", "second": "yes", "reason": "Both name --path-format=absolute being unsupported before git 2.31, so the recorded pointer is missed."}
+{"item": 35, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 140, "first": "no", "second": "no", "reason": "A concerns a null node and B field aliases, not the locale encoding of the query document."}
+{"item": 1, "first": "no", "second": "no", "reason": "Both concern empty manifests, not the locale encoding."}
+{"item": 182, "first": "no", "second": "no", "reason": "Both concern the restack's own scratch worktree, not overwriting branches somebody else moved or checked out meanwhile."}
+{"item": 39, "first": "no", "second": "no", "reason": "Both concern hand-made resolutions inside the parent's merged-in history, not hand-made merges on the branch or merges of a former parent."}
+{"item": 65, "first": "yes", "second": "yes", "reason": "Both name the base checked out in another worktree having its ref moved without its files."}

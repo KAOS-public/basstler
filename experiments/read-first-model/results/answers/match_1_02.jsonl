@@ -1,0 +1,27 @@
+{"item": 10, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 142, "first": "no", "second": "no", "reason": "Both name stray binary files crashing the import, not UTF-8 notes being read in the locale encoding."}
+{"item": 74, "first": "no", "second": "yes", "reason": "B names the absolute-path option missing before git 2.31; A is about joining an enum member."}
+{"item": 111, "first": "no", "second": "no", "reason": "Both are about a bad or missing document aborting the run, not valid UTF-8 being read in the locale encoding."}
+{"item": 119, "first": "no", "second": "no", "reason": "Both are about history and dates of renamed or recreated plans, not the backslashed path on Windows."}
+{"item": 63, "first": "yes", "second": "yes", "reason": "Both name malformed rows and unexpected exit statuses raising a bare ValueError."}
+{"item": 200, "first": "yes", "second": "yes", "reason": "Both name a validly written field on the dash line being missed by the line-based search, which the repair fixes by using the parsed nodes."}
+{"item": 159, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 24, "first": "yes", "second": "yes", "reason": "Both say the notes of unpushed local branches are deleted as if the branch were gone."}
+{"item": 58, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 82, "first": "no", "second": "yes", "reason": "B also names the copied block's different indentation breaking the YAML; A only names unrecognised id lines."}
+{"item": 194, "first": "yes", "second": "yes", "reason": "A names the total run time limit and the interrupt leaving git running; B names the interrupt, which the second repair fixed."}
+{"item": 105, "first": "no", "second": "yes", "reason": "B names the raising read of the run listing that leaves the check without a verdict; A is about paging."}
+{"item": 196, "first": "no", "second": "no", "reason": "Both are about top-level modules returning None, not workspace packages that are not installed."}
+{"item": 98, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 110, "first": "no", "second": "no", "reason": "Both criticise one remedy for every failure, not the advice to rerun a command that then starts no build."}
+{"item": 164, "first": "no", "second": "no", "reason": "A is empty and B is about duplicated threads or reviews, not checks beyond the first 100."}
+{"item": 13, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 169, "first": "no", "second": "no", "reason": "A is empty and B is about message length, not the wrong wording for a rate limit."}
+{"item": 96, "first": "yes", "second": "yes", "reason": "Both say 3xx answers pass as success because only statuses of 400 and above are rejected."}
+{"item": 207, "first": "yes", "second": "yes", "reason": "Both say nearly any name or attribute is taken for a path, so the fix changes addresses it should not."}
+{"item": 15, "first": "no", "second": "no", "reason": "Both are about the exit code annotation hiding the useful output, not the unannounced cut at the line limit."}
+{"item": 136, "first": "yes", "second": "no", "reason": "A names the unencoded branch names in the compare URL; B is empty."}
+{"item": 22, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive full name comparison that skips the repository's own pull requests."}
+{"item": 78, "first": "no", "second": "no", "reason": "Both are about running from a subdirectory, not backslashed paths or quoted non-ASCII names."}
+{"item": 62, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 133, "first": "no", "second": "no", "reason": "Both are about sites published with another branch or tag, not an older installed release reverting a newer workflow."}

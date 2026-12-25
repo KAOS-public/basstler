@@ -1,0 +1,31 @@
+{"item": 128, "first": "no", "second": "no", "reason": "Both name a missing timeout, not the locale decoding of the output."}
+{"item": 154, "first": "no", "second": "no", "reason": "A names false matches on non-paths and B names other missed forms, neither names encoding=None."}
+{"item": 44, "first": "yes", "second": "yes", "reason": "Both name the hardcoded one-space marker and the field indent taken from a comment line."}
+{"item": 163, "first": "no", "second": "no", "reason": "Neither names the duplicates caused by different letter case."}
+{"item": 57, "first": "yes", "second": "yes", "reason": "Both name the empty items key returning None instead of a list."}
+{"item": 72, "first": "yes", "second": "yes", "reason": "Both name read_text() without an encoding misreading UTF-8 under another locale."}
+{"item": 71, "first": "yes", "second": "yes", "reason": "Both name the failed for-each-ref query being read as no branch having landed."}
+{"item": 8, "first": "no", "second": "no", "reason": "Both describe a site publishing exit status, not the needless listing of upstream pull requests."}
+{"item": 176, "first": "yes", "second": "yes", "reason": "Both name the unescaped branch name in the REST path."}
+{"item": 95, "first": "no", "second": "no", "reason": "A is about redirects, not unretried server errors, and B is empty."}
+{"item": 56, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive comparison that skips the fork's own pull requests."}
+{"item": 36, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 192, "first": "yes", "second": "yes", "reason": "Both name the subprocess calls lacking cwd set to the workspace root, which includes the pytest call."}
+{"item": 198, "first": "no", "second": "yes", "reason": "A names only wrong fixes on strings, while B also names a missed form with more than one interpolation."}
+{"item": 207, "first": "yes", "second": "yes", "reason": "Both name nearly any name or attribute being accepted as an absolute path."}
+{"item": 151, "first": "yes", "second": "yes", "reason": "Both name unrelated functions merely called open being matched as text file opens."}
+{"item": 177, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 58, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 134, "first": "no", "second": "no", "reason": "Both name the 100-entry page limit, not the failure on a deleted fork's null repository."}
+{"item": 123, "first": "no", "second": "no", "reason": "A is empty and B names a stale worktree registration, not read-only files left behind by rmtree."}
+{"item": 179, "first": "yes", "second": "no", "reason": "A names resetting a branch checked out in another worktree, while B names stale copies reported as unpublished."}
+{"item": 184, "first": "yes", "second": "yes", "reason": "Both name list(True) raising a TypeError for experiment: true."}
+{"item": 106, "first": "no", "second": "no", "reason": "Both name the wrong publication command advice, not the missing local site recommendation."}
+{"item": 166, "first": "yes", "second": "yes", "reason": "Both name section text holding a post heading being cut off or misread."}
+{"item": 162, "first": "no", "second": "no", "reason": "Both name hidden dispatch failures of a private clone, not other private repositories being missed."}
+{"item": 43, "first": "yes", "second": "yes", "reason": "Both name git add without force silently skipping ignored notes files, as the second repair fixed."}
+{"item": 119, "first": "no", "second": "no", "reason": "Both name history and date issues, not the backslashed path on Windows."}
+{"item": 138, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 75, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 145, "first": "yes", "second": "yes", "reason": "Both name the chmod to 0700 of the parent directory outside the tree when the root is refused."}
+{"item": 83, "first": "no", "second": "no", "reason": "Both name failures read as a missing file, not the stripped whitespace."}

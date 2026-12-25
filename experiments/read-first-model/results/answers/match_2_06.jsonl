@@ -1,0 +1,15 @@
+{"item": 190, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 187, "first": "yes", "second": "yes", "reason": "Both name the missing -z that makes git return quoted, escaped non-ASCII paths."}
+{"item": 32, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 29, "first": "no", "second": "no", "reason": "Both describe transient fetch failures, not the invalid keyword argument to time.sleep."}
+{"item": 61, "first": "no", "second": "no", "reason": "Both are about hidden stderr, not bare bash starting WSL's launcher on Windows."}
+{"item": 37, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 89, "first": "yes", "second": "no", "reason": "A names the stylesheet written without an encoding; B is empty."}
+{"item": 107, "first": "no", "second": "no", "reason": "Both are about fixed refs and concurrent probes, not quoted paths or shallow history."}
+{"item": 22, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive full_name comparison that skips the repository's own pull requests."}
+{"item": 172, "first": "no", "second": "no", "reason": "A is about counting annotations versus lines and empty lists, B about severity order; neither names the undisclosed truncation."}
+{"item": 131, "first": "yes", "second": "yes", "reason": "Both name the unescaped base branch in the URL path."}
+{"item": 69, "first": "no", "second": "no", "reason": "A is about quoted multi-line scalars being classified as folded, not nested keys being matched; B is empty."}
+{"item": 86, "first": "yes", "second": "yes", "reason": "Both name ls-remote failures being treated as a missing site repository the user is told to create."}
+{"item": 5, "first": "no", "second": "no", "reason": "Both are about the missing doctype, charset and viewport in the HTML, not the locale encoding used to write the file."}
+{"item": 34, "first": "no", "second": "no", "reason": "Both sentences are empty."}

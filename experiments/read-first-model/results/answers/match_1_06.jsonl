@@ -1,0 +1,15 @@
+{"item": 12, "first": "yes", "second": "yes", "reason": "Both name the plain HTTPS fetch without a GitHub credential that fails for private repositories."}
+{"item": 88, "first": "no", "second": "no", "reason": "The repair handles raw tracebacks from publish, while A is about the site default and B about the release tag."}
+{"item": 91, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 177, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 157, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 131, "first": "yes", "second": "yes", "reason": "Both name the unescaped base in the URL path that breaks on special characters."}
+{"item": 17, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 209, "first": "no", "second": "yes", "reason": "A is empty; B names accepting any interpolated name without checking that it is an absolute path."}
+{"item": 170, "first": "yes", "second": "yes", "reason": "Both name the empty findings when checks is None, which makes an unchecked pull request look clean."}
+{"item": 160, "first": "yes", "second": "yes", "reason": "Both name --path-format=absolute being unsupported before git 2.31, so the record is not found."}
+{"item": 38, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 25, "first": "no", "second": "no", "reason": "The repair is about the file encoding, while both sentences are about unmerged pull requests being kept."}
+{"item": 83, "first": "no", "second": "no", "reason": "The repair is about stripped whitespace, while both sentences are about failures being returned as None."}
+{"item": 184, "first": "yes", "second": "yes", "reason": "Both name the TypeError from list(True) on `experiment: true`."}
+{"item": 14, "first": "yes", "second": "yes", "reason": "Both name the discarded checkout failure that publishes a repository with zero plans and no error."}

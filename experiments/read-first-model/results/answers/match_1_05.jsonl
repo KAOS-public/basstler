@@ -1,0 +1,24 @@
+{"item": 114, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 43, "first": "yes", "second": "yes", "reason": "Both say that adding without force silently skips ignored notes files, which the force option repaired."}
+{"item": 117, "first": "no", "second": "no", "reason": "Both are about unhandled errors from a malformed manifest, not the loss of the plan's comments."}
+{"item": 182, "first": "no", "second": "no", "reason": "Both are about the scratch worktree's own checked-out branch, not resetting branches somebody else moved or checked out meanwhile."}
+{"item": 6, "first": "no", "second": "no", "reason": "Both are about the key form of repository names, not an unreadable repository aborting the reading."}
+{"item": 189, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 154, "first": "no", "second": "no", "reason": "Neither names the missed encoding=None calls."}
+{"item": 30, "first": "yes", "second": "no", "reason": "A names the shared result file being overwritten between polls; B is empty."}
+{"item": 79, "first": "no", "second": "no", "reason": "Neither names unreleased whole-plan dependencies or lost comments; both centre on invalid sibling manifests."}
+{"item": 199, "first": "no", "second": "no", "reason": "Both are about directory paths, not stripped blank lines."}
+{"item": 120, "first": "yes", "second": "yes", "reason": "Both say a rate limit refusal wrongly gets the advice to grant token access."}
+{"item": 151, "first": "yes", "second": "yes", "reason": "Both say any method merely named open matches, so calls that are not text file opens are misjudged."}
+{"item": 195, "first": "no", "second": "yes", "reason": "B names that only the '://' form is stripped, leaving the placeholder elsewhere; A only names the dropped SSH user."}
+{"item": 29, "first": "no", "second": "no", "reason": "Both are about transient fetch failures, not the invalid keyword argument to time.sleep."}
+{"item": 150, "first": "yes", "second": "yes", "reason": "Both name the positional mode branches lacking keyword=None, which the repair added in the marked lines."}
+{"item": 21, "first": "no", "second": "no", "reason": "Both are about plans with an empty item list being deleted, which none of the shown repairs changed."}
+{"item": 35, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 153, "first": "no", "second": "no", "reason": "Both are about other spellings of utf-8, not an encoding passed by position."}
+{"item": 11, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive comparison that lists the same repository twice."}
+{"item": 55, "first": "no", "second": "no", "reason": "Both are about missing head fields raising an error, not the case-sensitive repository comparison."}
+{"item": 180, "first": "no", "second": "no", "reason": "Both are about mid-chain branches left at old commits, not local branches being moved while checked out elsewhere."}
+{"item": 20, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 75, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 19, "first": "no", "second": "no", "reason": "Both sentences are empty."}

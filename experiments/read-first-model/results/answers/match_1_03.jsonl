@@ -1,0 +1,34 @@
+{"item": 152, "first": "no", "second": "no", "reason": "Neither mentions encodings passed by position or compressed-file openers; they concern non-literal modes and the errors argument."}
+{"item": 109, "first": "no", "second": "no", "reason": "Both concern a missing or malformed default_repository, not the comparison with the notes remote's repository."}
+{"item": 5, "first": "no", "second": "no", "reason": "Both concern the missing doctype, charset and viewport in the HTML, not writing the file in the locale encoding."}
+{"item": 72, "first": "yes", "second": "yes", "reason": "Both name read_text() without an encoding misreading non-ASCII summaries."}
+{"item": 166, "first": "yes", "second": "yes", "reason": "Both name section text holding a heading line being cut off or misread."}
+{"item": 41, "first": "no", "second": "no", "reason": "A concerns advice when only the fetch failed, not the backslash path, and B is empty."}
+{"item": 106, "first": "no", "second": "no", "reason": "Both concern the publication command for another unfinished repository, not the missing local site recommendation."}
+{"item": 90, "first": "no", "second": "no", "reason": "Both concern repositories of another owner not being selectable, not the token being given needless access."}
+{"item": 173, "first": "no", "second": "no", "reason": "Both concern the 20-second allowance, not the keyword argument to time.sleep."}
+{"item": 167, "first": "yes", "second": "yes", "reason": "A names commands passed as separate arguments being missed, and B names commands written as one string being missed."}
+{"item": 121, "first": "yes", "second": "yes", "reason": "Both name a rate-limit 403 being treated as a repository the token cannot read."}
+{"item": 94, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 23, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 112, "first": "yes", "second": "yes", "reason": "Both name read_text() using the locale encoding for the rules file."}
+{"item": 76, "first": "no", "second": "no", "reason": "Both concern when the report is written, not its encoding."}
+{"item": 31, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 3, "first": "no", "second": "no", "reason": "Both concern malformed YAML aborting the build, not the locale encoding."}
+{"item": 163, "first": "no", "second": "no", "reason": "Neither mentions duplicates caused by different letter case."}
+{"item": 81, "first": "no", "second": "no", "reason": "Both concern a missing roadmap file, not the encoding of the written texts."}
+{"item": 139, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 99, "first": "no", "second": "no", "reason": "A is empty, and B concerns the handling of failed pushes, not the parentless branch."}
+{"item": 198, "first": "no", "second": "yes", "reason": "A names only false acceptance of strings, while B also names the missed form f\"file://{root}/{name}\"."}
+{"item": 129, "first": "no", "second": "yes", "reason": "A concerns a missing head field, while B names the case-sensitive repository comparison."}
+{"item": 56, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive comparison that skips the fork's own pull requests."}
+{"item": 85, "first": "yes", "second": "yes", "reason": "A names the prose line that cannot be run, and B names the token being stored only in the notes repository, which leaves its Contents permission unused."}
+{"item": 57, "first": "yes", "second": "yes", "reason": "Both name the empty items key yielding None instead of a list."}
+{"item": 190, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 210, "first": "yes", "second": "yes", "reason": "Both name an interpolated name being taken as an absolute path without proof."}
+{"item": 95, "first": "no", "second": "no", "reason": "A concerns redirects being appended as pages, not missing retries on server errors, and B is empty."}
+{"item": 193, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 61, "first": "no", "second": "no", "reason": "Both concern stderr not being shown, not bare bash starting WSL's launcher."}
+{"item": 92, "first": "yes", "second": "no", "reason": "A names read_text() using the platform's default encoding, and B is empty."}
+{"item": 208, "first": "no", "second": "no", "reason": "Both are empty."}
+{"item": 122, "first": "no", "second": "no", "reason": "A concerns malformed manifests and B an incomplete summary, not the encoding, lost comments or overwritten changes."}

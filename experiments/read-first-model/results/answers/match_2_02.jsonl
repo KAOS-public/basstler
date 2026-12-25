@@ -1,0 +1,28 @@
+{"item": 147, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 188, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 158, "first": "yes", "second": "no", "reason": "A names the rules being taken from the current directory, so fixes the project did not choose are applied; B is empty."}
+{"item": 96, "first": "yes", "second": "yes", "reason": "Both say that 3xx answers pass the >= 400 check and are returned as data."}
+{"item": 189, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 70, "first": "yes", "second": "yes", "reason": "Both say only HTTPError is caught, so a connection failure ends in a traceback."}
+{"item": 135, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 143, "first": "yes", "second": "yes", "reason": "Both name the quoted non-ASCII paths from ls-tree that make relative_to fail."}
+{"item": 174, "first": "no", "second": "yes", "reason": "A is about a missing PATH; B says running through conhost --headless hides the server's failure from the Task Scheduler, so restart on failure does not trigger."}
+{"item": 170, "first": "yes", "second": "yes", "reason": "Both say that absent checks return an empty list and so look clean."}
+{"item": 84, "first": "yes", "second": "yes", "reason": "A names both the lost executable bit and the locale encoding; B names the locale encoding."}
+{"item": 157, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 137, "first": "yes", "second": "yes", "reason": "Both name the unencoded revision in the URL, and A also names the file path."}
+{"item": 167, "first": "yes", "second": "yes", "reason": "A says only list and tuple literals are inspected; B also says a command written as one string is missed."}
+{"item": 153, "first": "no", "second": "no", "reason": "Both are about other spellings of utf-8, not an encoding passed by position."}
+{"item": 144, "first": "no", "second": "no", "reason": "Both are about the marker match, not pages being treated as pull requests."}
+{"item": 74, "first": "no", "second": "yes", "reason": "A is about joining an enum member; B names the absolute-path option missing before git 2.31."}
+{"item": 146, "first": "yes", "second": "yes", "reason": "Both name the UnicodeDecodeError on git output that is not valid UTF-8."}
+{"item": 30, "first": "yes", "second": "no", "reason": "A names the shared result file being overwritten between polls; B is empty."}
+{"item": 155, "first": "no", "second": "yes", "reason": "A is empty; B names ls-remote matching longer branch names that end in the given name."}
+{"item": 121, "first": "yes", "second": "yes", "reason": "Both say a rate limit 403 is taken for a repository that cannot be read."}
+{"item": 105, "first": "no", "second": "yes", "reason": "A is about the listing's page limit; B names the raising read that stops the check from giving a verdict."}
+{"item": 161, "first": "yes", "second": "yes", "reason": "Both name the null end cursor that restarts a finished connection from its first page."}
+{"item": 208, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 204, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 169, "first": "no", "second": "no", "reason": "A is empty; B is about the message's length, not the wrong wording for a rate limit."}
+{"item": 114, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 73, "first": "yes", "second": "yes", "reason": "Both say the heading is matched as a substring, not only as a whole line."}

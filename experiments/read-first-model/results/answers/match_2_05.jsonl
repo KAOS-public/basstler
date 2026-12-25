@@ -1,0 +1,25 @@
+{"item": 200, "first": "yes", "second": "yes", "reason": "Both name a field on the item's dash line being missed by the line and indentation search, which the repair replaces with YAML parsing."}
+{"item": 132, "first": "no", "second": "no", "reason": "A is empty and B is about spaces or parentheses, not Windows drive letters."}
+{"item": 196, "first": "no", "second": "no", "reason": "Both concern top-level or single-file modules, not workspace packages that are not installed."}
+{"item": 141, "first": "no", "second": "no", "reason": "Both concern stale files from an earlier export, not the text encoding."}
+{"item": 24, "first": "yes", "second": "yes", "reason": "Both name notes of unpushed branches being deleted as if the branch were gone from the remote."}
+{"item": 68, "first": "yes", "second": "yes", "reason": "A names the one-line assumption for wrapped scalars, and B names a wrong end from the indentation and entry-pattern guess that the repair replaces."}
+{"item": 20, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 127, "first": "no", "second": "no", "reason": "A is about trailing comments counted in the last item, not validly written items missed by line patterns, and B is empty."}
+{"item": 81, "first": "no", "second": "no", "reason": "Both concern a missing roadmap file, not the text encoding."}
+{"item": 38, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 193, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 210, "first": "yes", "second": "yes", "reason": "Both name an interpolated path being treated as absolute without proof."}
+{"item": 181, "first": "yes", "second": "yes", "reason": "Both name the KeyError for a branch created during the rebase, and B also names the reset of others' commits."}
+{"item": 178, "first": "no", "second": "no", "reason": "Both concern skipped restoration after a failure, not detaching the user's checkout."}
+{"item": 21, "first": "no", "second": "no", "reason": "Both concern a new plan with no items being removed, which none of the shown repairs marks as the mistake."}
+{"item": 62, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 63, "first": "yes", "second": "yes", "reason": "Both name malformed rows and unexpected exit statuses raising a bare ValueError."}
+{"item": 60, "first": "no", "second": "no", "reason": "Both concern the final report being skipped, not the first check running after the remote is written."}
+{"item": 14, "first": "yes", "second": "yes", "reason": "Both name the discarded checkout failure that publishes a repository with zero plans and no error."}
+{"item": 27, "first": "no", "second": "no", "reason": "A is empty and B is about lost settings after a failed fetch, not bash lookup or encoding."}
+{"item": 67, "first": "yes", "second": "yes", "reason": "Both name ls-remote matching trailing path components, so an unpublished branch counts as published."}
+{"item": 115, "first": "yes", "second": "no", "reason": "A names the overly broad hold-back that blocks even an already published site, while B is about read failures during the scan."}
+{"item": 82, "first": "no", "second": "yes", "reason": "A covers only unfound item blocks, while B also names the copied block's differing indentation breaking the YAML."}
+{"item": 195, "first": "no", "second": "yes", "reason": "A is about losing a needed user name, while B names that only the '://' form is stripped, leaving the placeholder elsewhere."}
+{"item": 59, "first": "no", "second": "no", "reason": "Both concern stale labels, a missing alternative link or a KeyError, not printing a broken or rebuilt link read from the description."}

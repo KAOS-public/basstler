@@ -1,0 +1,30 @@
+{"item": 16, "first": "no", "second": "no", "reason": "Both describe an unreadable log aborting the loop, not skipped or neutral checks being quoted as failures."}
+{"item": 25, "first": "no", "second": "no", "reason": "Both are about unmerged pull requests being kept, not the locale encoding of the read."}
+{"item": 23, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 108, "first": "yes", "second": "yes", "reason": "Both say that a dropped connection or timeout is not retried and crashes the build."}
+{"item": 55, "first": "no", "second": "no", "reason": "Both are about malformed head records raising an error, not the case-sensitive repository comparison."}
+{"item": 191, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 90, "first": "no", "second": "no", "reason": "Both are about repositories of another owner not being selectable, not the token being given needless access to the notes repositories."}
+{"item": 76, "first": "no", "second": "no", "reason": "Both are about the report being written too late, not its encoding."}
+{"item": 175, "first": "yes", "second": "yes", "reason": "Both say the old server can survive /End and hold the port so the new start fails, with B also naming the server under conhost."}
+{"item": 66, "first": "no", "second": "no", "reason": "Both are about blockers that cannot be cleared, not the encoding of the notes."}
+{"item": 202, "first": "no", "second": "no", "reason": "Both are about child processes surviving the kill, not the missing working directory."}
+{"item": 11, "first": "yes", "second": "yes", "reason": "Both name the case-sensitive comparison that lists the same repository twice."}
+{"item": 168, "first": "yes", "second": "yes", "reason": "Both name the indentation taken from the first line-pattern match, which misses items that open with another key."}
+{"item": 194, "first": "yes", "second": "yes", "reason": "A names the total run time limit and the interrupt leaving git running, and B names the interrupt fault of the second repair."}
+{"item": 42, "first": "no", "second": "no", "reason": "A is about a stale worktree registration, not the directory silently left behind, and B is empty."}
+{"item": 130, "first": "yes", "second": "yes", "reason": "Both say that an upstream the token cannot access raises an uncaught error that aborts the site build."}
+{"item": 183, "first": "yes", "second": "yes", "reason": "Both say that a saved verdict is refused once its experiment has landed and been dropped."}
+{"item": 116, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 150, "first": "no", "second": "no", "reason": "Both are about keyword arguments matching as a positional mode, not io.open being treated as the method or paths being accepted too broadly."}
+{"item": 111, "first": "no", "second": "no", "reason": "Both are about one bad document aborting the run, not UTF-8 documents being read in the locale encoding."}
+{"item": 159, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 133, "first": "no", "second": "no", "reason": "Both are about sites published with another branch or tag, not an older release reverting a newer workflow."}
+{"item": 148, "first": "yes", "second": "yes", "reason": "Both say that universal_newlines=True is missed by the matcher."}
+{"item": 80, "first": "no", "second": "yes", "reason": "A is empty, and B names the locale-encoded read that misreads non-ASCII plans."}
+{"item": 199, "first": "no", "second": "no", "reason": "Both are about directory paths returning a tree listing, not stripped blank lines."}
+{"item": 9, "first": "no", "second": "no", "reason": "Both are about a missing registry key, not repositories duplicated by letter case."}
+{"item": 109, "first": "no", "second": "no", "reason": "Both are about the check being skipped for a malformed default_repository, not the comparison with the notes repository refusing valid plans."}
+{"item": 139, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 93, "first": "no", "second": "no", "reason": "A is about a silent early return and B about the order of writes, not the file encoding."}
+{"item": 113, "first": "no", "second": "no", "reason": "A is about when a missing gh is noticed and B about a missing timeout, not the text encoding."}

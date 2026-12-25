@@ -1,0 +1,212 @@
+{
+ "pull requests": 88,
+ "repaired functions": 191,
+ "numbers": {
+  "a diff": 26.15890539233874,
+  "b chance": 29.755395590680912,
+  "c smallest": 29.61392567498203,
+  "d largest": 26.806538273469823,
+  "e complex": 33.63220527988726,
+  "f untested": 25.891554993499827,
+  "g repaired files": 27.29641432008213,
+  "h1 complex, repaired files": 31.35032810429238,
+  "h2 h1, untested": 30.157070161413724,
+  "h3 complex per line": 29.77773105813159,
+  "h4 new, then complex": 37.38086138941757,
+  "model": 50.206851096726204,
+  "model, run 1": 53.061623631292036,
+  "model, run 2": 47.35207856216038
+ },
+ "reached by somebody who knows them all": 97.60397394008582,
+ "intervals": {
+  "a diff": [
+   18.93598551767759,
+   34.74650656701524
+  ],
+  "b chance": [
+   29.44539209549968,
+   30.02973476858976
+  ],
+  "c smallest": [
+   23.442982456140346,
+   35.935651608709776
+  ],
+  "d largest": [
+   20.634415250648505,
+   33.55257425938021
+  ],
+  "e complex": [
+   27.000747217624742,
+   40.80197864231822
+  ],
+  "e complex - b chance": [
+   -2.8018611190561025,
+   11.12955098757617
+  ],
+  "f untested": [
+   18.4037726376292,
+   34.48161130238907
+  ],
+  "g repaired files": [
+   20.196237672582708,
+   35.05657565403862
+  ],
+  "h1 complex, repaired files": [
+   24.594605617915292,
+   38.75543490008874
+  ],
+  "h2 h1, untested": [
+   23.44909362704474,
+   37.58886158102017
+  ],
+  "h3 complex per line": [
+   23.665480521016853,
+   35.69925276532532
+  ],
+  "h4 new, then complex": [
+   30.504603303924146,
+   45.04322498840981
+  ],
+  "model": [
+   44.30978438651533,
+   56.668150704591824
+  ],
+  "model - b chance": [
+   14.417056864629036,
+   27.023812859462517
+  ],
+  "model - e complex": [
+   8.35124185925298,
+   25.54061408005017
+  ],
+  "model, run 1": [
+   46.59448547002222,
+   60.137519267560904
+  ],
+  "model, run 2": [
+   41.005159597304825,
+   54.233627580272234
+  ]
+ },
+ "wholly read": {
+  "a diff": 22.513089005235603,
+  "b chance": 25.774345549738218,
+  "c smallest": 27.74869109947644,
+  "d largest": 21.465968586387433,
+  "e complex": 28.79581151832461,
+  "f untested": 23.56020942408377,
+  "g repaired files": 23.036649214659686,
+  "h1 complex, repaired files": 27.74869109947644,
+  "h2 h1, untested": 26.17801047120419,
+  "h3 complex per line": 25.130890052356023,
+  "h4 new, then complex": 31.93717277486911,
+  "model": 42.67015706806283,
+  "model, run 1": 45.026178010471206,
+  "model, run 2": 40.31413612565445
+ },
+ "thirds by size": [
+  {
+   "a diff": 28.859380657619422,
+   "b chance": 29.06951163792337,
+   "c smallest": 36.99783737024221,
+   "d largest": 23.0561875420963,
+   "e complex": 34.18290116406095,
+   "f untested": 25.738940008241386,
+   "g repaired files": 27.37712108712455,
+   "h1 complex, repaired files": 23.287503816323703,
+   "h2 h1, untested": 20.751940571417897,
+   "h3 complex per line": 20.251596768738455,
+   "h4 new, then complex": 53.47662950629167,
+   "model": 47.719864016297954,
+   "model, run 1": 48.7593332740733,
+   "model, run 2": 46.6803947585226
+  },
+  {
+   "a diff": 33.78623188405797,
+   "b chance": 29.813466897569636,
+   "c smallest": 26.527777777777775,
+   "d largest": 28.13949835979446,
+   "e complex": 42.07532051282051,
+   "f untested": 34.8731884057971,
+   "g repaired files": 30.944293478260864,
+   "h1 complex, repaired files": 31.81971519528395,
+   "h2 h1, untested": 31.42877597497163,
+   "h3 complex per line": 29.145673790958877,
+   "h4 new, then complex": 49.035790598290596,
+   "model": 47.27537421200848,
+   "model, run 1": 51.401191205472536,
+   "model, run 2": 43.14955721854442
+  },
+  {
+   "a diff": 21.957732634338132,
+   "b chance": 29.94376835823227,
+   "c smallest": 28.669724770642194,
+   "d largest": 27.38938084891127,
+   "e complex": 29.74235948866982,
+   "f untested": 21.983944954128432,
+   "g repaired files": 25.66483423134798,
+   "h1 complex, repaired files": 33.658634943038614,
+   "h2 h1, untested": 32.53076306975389,
+   "h3 complex per line": 33.027522935779814,
+   "h4 new, then complex": 27.227717187586148,
+   "model": 52.27353413526759,
+   "model, run 1": 55.13482205867526,
+   "model, run 2": 49.41224621185992
+  }
+ ],
+ "repaired functions in its largest pull request": 12,
+ "labels swapped by line": {
+  "a diff": 29.89287174002112,
+  "b chance": 30.014312076606736,
+  "c smallest": 29.97140776002508,
+  "d largest": 29.565183085187122,
+  "e complex": 29.73843838603565,
+  "f untested": 30.120467281770033,
+  "g repaired files": 29.937050397761876,
+  "h1 complex, repaired files": 29.481640673809274,
+  "h2 h1, untested": 29.657625079675,
+  "h3 complex per line": 30.108286976578434,
+  "h4 new, then complex": 29.6760357902681,
+  "model": 29.517228685360923,
+  "model, run 1": 29.456986215245593,
+  "model, run 2": 29.577471155476257
+ },
+ "labels swapped by function": {
+  "a diff": 34.01903588008262,
+  "b chance": 30.539079133208936,
+  "c smallest": 50.00400465856813,
+  "d largest": 18.191296298456862,
+  "e complex": 19.822960672150508,
+  "f untested": 32.61082542596639,
+  "g repaired files": 37.12307260724251,
+  "h1 complex, repaired files": 23.647338989757102,
+  "h2 h1, untested": 24.20468209199396,
+  "h3 complex per line": 47.07459856933525,
+  "h4 new, then complex": 17.331082554729935,
+  "model": 16.864036668459168,
+  "model, run 1": 17.06411005518541,
+  "model, run 2": 16.663963281732922
+ },
+ "sentences about repaired functions": {
+  "sentences": 382,
+  "with two readers": 382,
+  "empty": 100,
+  "both readers say yes": 127,
+  "both readers say yes, percent": 33.246073298429316,
+  "run 1, yes": 61,
+  "run 2, yes": 66,
+  "readers agree, percent": 99.21465968586388
+ },
+ "likeness of the orders": {
+  "run 1 with run 2": 0.9274422754702646,
+  "run 1 with its list": -0.11159543789984655,
+  "run 2 with its list": -0.04407448005585543,
+  "run 2 with the diff": -0.09410251087528479
+ },
+ "sentences about functions never repaired": {
+  "real no, on main no": 35,
+  "real yes, on main no": 5,
+  "real yes, on main yes": 18,
+  "real unclear, on main unclear": 2
+ }
+}

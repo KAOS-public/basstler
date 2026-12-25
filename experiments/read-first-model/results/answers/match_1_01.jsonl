@@ -1,0 +1,28 @@
+{"item": 155, "first": "no", "second": "yes", "reason": "B names ls-remote also matching longer branch names ending in the bare name; A is empty."}
+{"item": 68, "first": "yes", "second": "yes", "reason": "A names the one-line assumption for wrapped scalars, and B names a wrong end caused by the indentation and entry-style guessing that was removed."}
+{"item": 132, "first": "no", "second": "no", "reason": "B is about spaces and parentheses in the path, not Windows drive letters; A is empty."}
+{"item": 205, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 161, "first": "yes", "second": "yes", "reason": "Both name the finished connection's null end cursor restarting it from the first page."}
+{"item": 71, "first": "yes", "second": "yes", "reason": "Both name the failed git query being read as no branches having landed."}
+{"item": 104, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 172, "first": "no", "second": "no", "reason": "A is about the counting unit and empty lists, and B about ignoring annotation levels, not about the cut going unreported."}
+{"item": 176, "first": "yes", "second": "yes", "reason": "Both name the unescaped branch name in the REST path."}
+{"item": 137, "first": "yes", "second": "yes", "reason": "Both name the unencoded revision in the URL, and A also names the file path."}
+{"item": 86, "first": "yes", "second": "yes", "reason": "Both name any ls-remote failure being treated as a missing site repository the user should create."}
+{"item": 185, "first": "yes", "second": "yes", "reason": "Both name the TypeError from list(True) on a plan's `experiment: true`."}
+{"item": 123, "first": "no", "second": "no", "reason": "B is about a stale worktree registration, not read-only files surviving rmtree; A is empty."}
+{"item": 162, "first": "no", "second": "no", "reason": "Both are about hidden dispatch failures of a private own repository, not missing the other private repositories on the site."}
+{"item": 27, "first": "no", "second": "no", "reason": "B is about losing settings after a failed fetch, not bare bash or the locale encoding; A is empty."}
+{"item": 59, "first": "no", "second": "no", "reason": "A is about a missing title-only alternative and stale labels, and B about stale labels and a KeyError, not broken or differing links read from the description."}
+{"item": 87, "first": "no", "second": "no", "reason": "Both are about reruns not starting a build, not the early return skipping the private-repository check."}
+{"item": 206, "first": "yes", "second": "yes", "reason": "Both name the ignored move_branch refusal that silently leaves the local copy on its old commits."}
+{"item": 97, "first": "yes", "second": "yes", "reason": "Both name IncompleteRead not being an OSError and escaping the handler."}
+{"item": 148, "first": "yes", "second": "yes", "reason": "Both name the missed universal_newlines=True."}
+{"item": 179, "first": "yes", "second": "no", "reason": "A names resetting a branch checked out in another worktree; B is about stale copies being taken for unpublished commits."}
+{"item": 149, "first": "yes", "second": "yes", "reason": "Both name any argument whose string contains a 'b' being taken for a binary mode."}
+{"item": 60, "first": "no", "second": "no", "reason": "Both are about the final report being skipped, not the first check running after the remote was written."}
+{"item": 89, "first": "yes", "second": "no", "reason": "A names the stylesheet being written without an encoding; B is empty."}
+{"item": 84, "first": "yes", "second": "yes", "reason": "A names both the lost executable bit and the locale encoding, and B names the locale encoding."}
+{"item": 147, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 156, "first": "no", "second": "no", "reason": "Both are about a deleted head fork failing to parse, not pending reviews and threads being passed on."}
+{"item": 116, "first": "no", "second": "no", "reason": "Both sentences are empty."}

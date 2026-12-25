@@ -1,0 +1,30 @@
+{"item": 188, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 66, "first": "no", "second": "no", "reason": "Both are about clearing blockers, not the locale encoding of the notes."}
+{"item": 178, "first": "no", "second": "no", "reason": "Both are about local branches not being restored after a failure, not about detaching the user's checkout."}
+{"item": 73, "first": "yes", "second": "yes", "reason": "Both say the heading is matched as a substring, mid-line or within other headings."}
+{"item": 203, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 183, "first": "yes", "second": "yes", "reason": "Both say a saved verdict is refused once its experiment has landed and left depends_on."}
+{"item": 127, "first": "no", "second": "no", "reason": "A is about trailing comments counted in the last block, not items missed in other YAML layouts, and B is empty."}
+{"item": 34, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 191, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 33, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 64, "first": "no", "second": "no", "reason": "Neither mentions autostash or the user's uncommitted changes."}
+{"item": 141, "first": "no", "second": "no", "reason": "Both are about leftovers of an earlier export, not the encoding of written files."}
+{"item": 145, "first": "yes", "second": "yes", "reason": "Both name the chmod of the parent directory outside the tree to 0700 when the root is refused."}
+{"item": 69, "first": "no", "second": "no", "reason": "A is about quoted multi-line scalars, not a nested key being matched, and B is empty."}
+{"item": 174, "first": "no", "second": "yes", "reason": "A is about PATH, while B says conhost hides the server's failure from the Task Scheduler and leaves the process running."}
+{"item": 192, "first": "yes", "second": "yes", "reason": "Both name the missing cwd of the workspace root on the subprocess calls, which include the pytest call."}
+{"item": 143, "first": "yes", "second": "yes", "reason": "Both say non-ASCII paths come back quoted from ls-tree and fail in relative_to."}
+{"item": 181, "first": "yes", "second": "yes", "reason": "Both name the KeyError for a branch created during the rebase, and B also the reset of others' commits."}
+{"item": 108, "first": "yes", "second": "yes", "reason": "Both say a dropped connection or timeout is not retried and crashes the build."}
+{"item": 187, "first": "yes", "second": "yes", "reason": "Both name the missing -z that makes ls-tree return quoted non-ASCII paths."}
+{"item": 168, "first": "yes", "second": "yes", "reason": "Both say taking the indentation from the first `- id:` match misses items that open with another key."}
+{"item": 107, "first": "no", "second": "no", "reason": "Both are about tracking refs or concurrent probes, not quoted file names or shallow history."}
+{"item": 40, "first": "no", "second": "no", "reason": "Both are about aborting a merge that never started, not the missing shallower start points."}
+{"item": 204, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 16, "first": "no", "second": "no", "reason": "Both are about an unreadable log aborting the report, not skipped or neutral checks."}
+{"item": 42, "first": "no", "second": "no", "reason": "A is about a stale worktree registration, not read-only files silently left behind, and B is empty."}
+{"item": 138, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 37, "first": "no", "second": "no", "reason": "Both sentences are empty."}
+{"item": 39, "first": "no", "second": "no", "reason": "Both are about hand-made resolutions inside the old parent's history, not hand-made merges on the branch or a former parent after a reparent."}
+{"item": 44, "first": "yes", "second": "yes", "reason": "Both name the hardcoded one-space marker and the field indentation taken from a comment line."}
