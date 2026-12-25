@@ -277,6 +277,44 @@ class RegistryFileMissing(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
+class RankingUnreadable(DataclassException, LookupError):
+    """
+    Raised when the ranking of what to work on next cannot be read from the plan site.
+    """
+
+    registry: Repository
+    """
+    The repository whose hub file names the site.
+    """
+
+    site_url: str | None
+    """
+    The site's address, ``None`` when the hub file names none.
+    """
+
+    failure: GitHubCallFailed | None = None
+    """
+    Why reading the site failed, ``None`` when there was no site to read.
+    """
+
+    def error_message(self) -> str:
+        if self.failure is None:
+            return f"the hub file of {self.registry} names no plan site"
+        return (
+            f"{self.site_url} gives no ranking of what to work on next: "
+            f"{self.failure.error_message()}"
+        )
+
+    def suggest_correction(self) -> str:
+        if self.failure is None:
+            return "publish the plan site with /setup-personal-notes"
+        return (
+            "check that the site is published, and that its registry's notes hold a "
+            "priority policy: a site ranks only by one"
+        )
+
+
+@dataclass(kw_only=True)
 class PlansCheckoutFailedError(DataclassException):
     """
     Raised when a fetched notes branch's plans cannot be written out, so publishing the

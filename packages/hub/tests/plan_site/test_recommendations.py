@@ -10,9 +10,13 @@ import dataclasses
 import html
 import json
 import mimetypes
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from http import HTTPMethod, HTTPStatus
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -20,6 +24,7 @@ import pytest
 import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
+from basstler.github.client import RetryPolicy
 from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
@@ -28,6 +33,7 @@ from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
+from basstler.plan_site.exceptions import RankingUnreadable
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -47,6 +53,11 @@ from basstler.plan_site.recommendations import (
     RankingPanel,
     RankingPanelAttribute,
     Recommendations,
+)
+from basstler.plan_site.recommender_command import (
+    PublishedRanking,
+    RecommenderExitCode,
+    print_next_tasks,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -137,6 +148,7 @@ def publish_registry(
     remote_root: Path,
     plans: dict[Path, str],
     listed: tuple[Repository, ...] = (NOTES_REPOSITORY,),
+    site_url: str | None = SiteSampleText.SITE_URL.value,
 ) -> Path:
     """
     Make the notes repository's notes hold plans, a hub file listing repositories, and
@@ -145,12 +157,13 @@ def publish_registry(
     :param remote_root: An empty directory standing in for GitHub.
     :param plans: The plans files, by their path inside the plans directory.
     :param listed: The repositories the hub file lists.
+    :param site_url: The site's address the hub file names, ``None`` for none.
     :return: *remote_root*.
     """
     hub = PlanHub(
         registry=str(NOTES_REPOSITORY),
         repositories=[str(repository) for repository in listed],
-        site_url=SiteSampleText.SITE_URL.value,
+        site_url=site_url,
     )
     publish_notes(
         remote_root,
@@ -244,6 +257,88 @@ def recommendations(built_site: Path) -> Recommendations:
     The ranking the built site publishes, read back from its file.
     """
     return published_recommendations(built_site)
+
+
+# %% asking for the day's tasks from a shell
+
+
+@pytest.fixture
+def served_site_url(built_site: Path) -> Iterator[str]:
+    """
+    The address :func:`built_site` is served from, on this computer.
+    """
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=built_site)
+    )
+    with server, ThreadPoolExecutor() as executor:
+        executor.submit(server.serve_forever)
+        yield f"http://127.0.0.1:{server.server_port}/"
+        server.shutdown()
+
+
+def test_the_days_tasks_are_printed_with_how_to_take_each_up(
+    served_site_url: str,
+    recommendations: Recommendations,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    In the order of the diverse day's queue: a plan item's task with its command, an
+    issue with its page.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
+
+    status = print_next_tasks(NOTES_REPOSITORY, str(remotes))
+
+    printed = capsys.readouterr().out
+    day = recommendations.diverse_day
+    shown = [
+        text
+        for task in day.tasks
+        for text in (task.title, task.actionable_because, task.command or task.page_url)
+    ]
+    assert len(day.tasks) == 2
+    assert status is RecommenderExitCode.SUCCESS
+    assert [text for text in shown if text in printed] == shown
+    assert sorted(shown, key=printed.index) == shown
+
+
+def test_new_work_is_held_back_over_the_awaiting_review_limit(
+    recommendations: Recommendations,
+):
+    """
+    As the hub does, which then offers no action for a task starting new work.
+    """
+    over_the_limit = dataclasses.replace(
+        recommendations,
+        waiting=waiting_for(WaitingReason.REVIEW),
+        awaiting_review_limit=0,
+    )
+    [new_work] = [task for task in recommendations.tasks if task.starts_new_work][:1]
+
+    assert new_work.page_url in recommendations.text_of(day=recommendations.diverse_day)
+    assert new_work.page_url not in over_the_limit.text_of(
+        day=over_the_limit.diverse_day
+    )
+
+
+@pytest.mark.parametrize(
+    "site_url", [None, "http://127.0.0.1:1/"], ids=["no site", "no answer"]
+)
+def test_a_registry_whose_site_gives_no_ranking_is_refused(
+    site_url: str | None, tmp_path: Path
+):
+    """
+    Instead of printing that nothing is left to do.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+    with pytest.raises(RankingUnreadable) as refused:
+        PublishedRanking(
+            registry=NOTES_REPOSITORY, retry_policy=RetryPolicy(retries=0)
+        ).read(remote_root=str(remotes))
+
+    assert refused.value.site_url == site_url
 
 
 # %% the registry's policy

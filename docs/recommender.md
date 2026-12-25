@@ -157,11 +157,12 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
+| `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up. |
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
-The first two take `--registry <owner/repository>`; without it they use the registry the
+The first three take `--registry <owner/repository>`; without it they use the registry the
 checkout's notes name.
 
 ## Size buckets

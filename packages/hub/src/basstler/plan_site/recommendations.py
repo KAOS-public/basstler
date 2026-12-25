@@ -378,6 +378,30 @@ class Recommendations(ValidatedJSONModel):
         """
         return tuple(task for task in self.tasks if task.findings)
 
+    def text_of(self, *, day: DayQueue) -> str:
+        """
+        :param day: One of :attr:`day_queues`.
+        :return: The day's tasks for a terminal, first ranked first, each with why it
+            needs the owner and what takes it up; over the review limit, new work says
+            to finish other work first.
+        """
+        lines = [
+            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. {len(day.tasks)} tasks for the "
+            f"day, {day.day_points} of {self.maximum_point_budget_for_the_day} points."
+        ]
+        for position, task in enumerate(day.tasks, start=1):
+            is_held_back = task.starts_new_work and self.is_over_awaiting_review_limit
+            lines += [
+                f"{position}. {task.title} ({task.repository})",
+                f"   {task.actionable_because}",
+                f"   Finish or park one first: {self.awaiting_review_count} pull "
+                f"requests wait for review, more than the {self.awaiting_review_limit} "
+                "your policy allows"
+                if is_held_back
+                else f"   {task.command or task.page_url}",
+            ]
+        return "\n".join(lines)
+
     @property
     def awaiting_review_count(self) -> int:
         """
