@@ -13,10 +13,12 @@ import pytest
 
 from basstler.github.repository import IssueReference, Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
     PolicyViolation,
     PreferenceMatchesNothing,
+    PrivateFolderMissing,
     RepeatedName,
 )
 from basstler.recommender.private_inputs import (
@@ -93,6 +95,18 @@ def test_work_is_named_by_its_plan_item_or_its_issue():
 
 
 # %% refusing
+
+
+def test_a_folder_that_is_not_there_is_refused(tmp_path: Path):
+    """
+    A mistyped path would otherwise read as knowing nothing.
+    """
+    folder = tmp_path / "mistyped"
+
+    with pytest.raises(PrivateFolderMissing) as refused:
+        OwnerKnowledge.read_from(folder=folder)
+
+    assert refused.value.folder == folder
 
 
 @pytest.mark.parametrize(

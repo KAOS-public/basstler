@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -512,8 +513,8 @@ class ProblemsNotDescribed(DataclassException):
 
     def error_message(self) -> str:
         return (
-            f"no problem is described as {', '.join(self.problem_ids)}, so how often "
-            "it blocked you counts for nothing"
+            f"no problem is described as {', '.join(self.problem_ids)}, so nothing "
+            "shows when you met it"
         )
 
     def suggest_correction(self) -> str:
@@ -558,3 +559,44 @@ class WeekBelowPlan(DataclassException):
             "plan fewer working days or a smaller budget if weeks keep holding less "
             "than planned"
         )
+
+
+# %% the private folder
+
+
+@dataclass(kw_only=True)
+class PrivateFolderMissing(DataclassException, NotADirectoryError):
+    """
+    Raised when there is no private folder where one is named, which would otherwise
+    read as an owner who knows nothing.
+    """
+
+    folder: Path
+    """
+    The folder as named.
+    """
+
+    def error_message(self) -> str:
+        return f"there is no folder {self.folder.as_posix()}"
+
+    def suggest_correction(self) -> str:
+        return "correct its path, or create it; it may be empty"
+
+
+@dataclass(kw_only=True)
+class QuestionsAlreadyDrawn(DataclassException, FileExistsError):
+    """
+    Raised when questions would be drawn over earlier ones, whose answers could then no
+    longer be scored.
+    """
+
+    file: Path
+    """
+    The file holding the earlier questions.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.file.as_posix()} already holds questions"
+
+    def suggest_correction(self) -> str:
+        return "answer and score those first, then move the file away"

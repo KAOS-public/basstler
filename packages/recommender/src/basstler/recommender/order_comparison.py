@@ -5,6 +5,7 @@ orders disagree on, the questions drawn from them, and what the answers show.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -12,6 +13,7 @@ from enum import Enum, StrEnum
 from functools import cached_property
 from itertools import combinations
 from math import comb
+from pathlib import Path
 from random import Random
 from typing import Annotated
 
@@ -20,16 +22,17 @@ from pydantic import ConfigDict
 from basstler.github.repository import IssueReference
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.exceptions import QuestionsAlreadyDrawn
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import PolicySection
-from basstler.recommender.private_inputs import PrivateInputs, WorkComparison
+from basstler.recommender.private_inputs import (
+    PrivateInputs,
+    WorkComparison,
+    WorkPair,
+)
 from basstler.recommender.work_order import OrderStrategy, WorkOrder
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
-
-type WorkPair = frozenset[WorkReference]
-"""
-Two pieces of work, whichever way round.
-"""
+from basstler.text_file import TextFile
 
 # %% questions
 
@@ -46,8 +49,8 @@ class PairOrigin(StrEnum):
 
     RANDOM = "random"
     """
-    It was drawn from every pair, so its answers tell how often an order is right at
-    all.
+    It was drawn from every other pair, so its answers tell how often an order is right
+    where no disagreement was looked for.
     """
 
 
@@ -113,6 +116,27 @@ class PairQuestions(
     """
     Each question, in the order to ask them.
     """
+
+    @property
+    def disagreement_pairs(self) -> frozenset[WorkPair]:
+        """
+        Each pair asked about because two orders disagree on it.
+        """
+        return frozenset(
+            question.pair
+            for question in self.questions
+            if question.origin is PairOrigin.DISAGREEMENT
+        )
+
+    def write_to(self, *, folder: Path) -> None:
+        """
+        :param folder: The private folder to keep the questions in.
+        :raises QuestionsAlreadyDrawn: If it already holds some.
+        """
+        file = folder / self.file_name
+        if file.exists():
+            raise QuestionsAlreadyDrawn(file=file)
+        TextFile(path=file).write(text=f"{json.dumps(self.to_json(), indent=2)}\n")
 
 
 # %% two orders
@@ -274,10 +298,7 @@ class SignTest:
             counts.
         :return: How often the owner sided with each.
         """
-        answers = {
-            frozenset((comparison.preferred, comparison.other)): comparison
-            for comparison in comparisons
-        }
+        answers = {comparison.pair: comparison for comparison in comparisons}
         wins = Counter(
             strategy
             for question in questions
@@ -297,15 +318,21 @@ class SignTest:
         )
 
     @property
+    def answer_count(self) -> int:
+        """
+        How many answers side with either.
+        """
+        return self.first_win_count + self.second_win_count
+
+    @property
     def p_value(self) -> float:
         """
         The chance of answers at least this one-sided, either way, if the owner sided
         with either order equally often; 1 without answers.
         """
-        answer_count = self.first_win_count + self.second_win_count
         fewer_wins = min(self.first_win_count, self.second_win_count)
-        one_sided = sum(comb(answer_count, wins) for wins in range(fewer_wins + 1))
-        return min(1.0, 2 * one_sided / 2**answer_count)
+        one_sided = sum(comb(self.answer_count, wins) for wins in range(fewer_wins + 1))
+        return min(1.0, 2 * one_sided / 2**self.answer_count)
 
 
 class ComparisonOutcome(Enum):

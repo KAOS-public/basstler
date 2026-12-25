@@ -12,7 +12,7 @@ import pytest
 from basstler.plan.model import ItemStatus
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
-from basstler.recommender.benefit_order import BenefitOrder, EqualWeightsOrder
+from basstler.recommender.order_catalogue import OrderCatalogue
 from basstler.recommender.work_order import (
     OrderStrategy,
     RandomOrder,
@@ -49,13 +49,7 @@ ITEMS = (
 A plan's items, each of another kind or size.
 """
 
-ORDERS = (
-    TodayOrder(policy=ranking_policy()),
-    SmallestFirstOrder(),
-    RandomOrder(seed=3),
-    BenefitOrder(day=DAY),
-    EqualWeightsOrder(day=DAY),
-)
+ORDER_BY_STRATEGY = OrderCatalogue(policy=ranking_policy(), day=DAY).order_by_strategy
 """
 One order of each strategy.
 """
@@ -84,12 +78,14 @@ def identifiers(tasks: tuple[AssessedTask, ...]) -> list[str]:
 
 def test_every_strategy_has_an_order():
     """
-    The strategies the command offers are those the tests below hold.
+    Which names that strategy itself.
     """
-    assert {order.strategy for order in ORDERS} == set(OrderStrategy)
+    assert {
+        strategy: order.strategy for strategy, order in ORDER_BY_STRATEGY.items()
+    } == {strategy: strategy for strategy in OrderStrategy}
 
 
-@pytest.mark.parametrize("order", ORDERS, ids=lambda order: order.strategy)
+@pytest.mark.parametrize("order", ORDER_BY_STRATEGY.values(), ids=ORDER_BY_STRATEGY)
 def test_an_order_keeps_every_task_once(order: WorkOrder):
     """
     Ordering neither drops nor repeats work.

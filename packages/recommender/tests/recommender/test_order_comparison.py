@@ -7,16 +7,19 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.exceptions import QuestionsAlreadyDrawn
 from basstler.recommender.order_comparison import (
     OrderAgreement,
     OrderPairing,
     OrderScorer,
     PairOrigin,
     PairQuestion,
+    PairQuestions,
     SignTest,
 )
 from basstler.recommender.private_inputs import WorkComparison
@@ -193,6 +196,28 @@ def test_a_draw_asks_about_no_more_pairs_than_there_are():
         PairOrigin.DISAGREEMENT: 2,
         PairOrigin.RANDOM: 1,
     }
+
+
+def test_drawn_questions_are_kept_in_the_private_folder_and_never_drawn_over(
+    tmp_path: Path,
+):
+    """
+    Earlier questions stay answerable.
+    """
+    first, second = (
+        PairQuestions(
+            questions=MANY_TASKS_PAIRING.draw_questions(
+                disagreement_count=5, random_count=5, seed=seed
+            )
+        )
+        for seed in (1, 2)
+    )
+    first.write_to(folder=tmp_path)
+
+    with pytest.raises(QuestionsAlreadyDrawn):
+        second.write_to(folder=tmp_path)
+
+    assert PairQuestions.read_from(folder=tmp_path) == first
 
 
 # %% the sign test

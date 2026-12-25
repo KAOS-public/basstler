@@ -337,7 +337,10 @@ class WeightedSumOrder(WorkOrder, ABC):
                 feature=WorkFeature.EFFORT,
                 value=task.effort,
                 weight=self.weights.feature_weights[WorkFeature.EFFORT],
-                explanation=f"It takes {task.points} points of effort.",
+                explanation=(
+                    f"It counts {task.points} of the {task.size_buckets[-1].points} "
+                    "points of the largest work."
+                ),
             ),
         )
 

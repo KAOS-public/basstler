@@ -17,6 +17,7 @@ from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import (
     CorrectionNamesNoSizeBucket,
+    PrivateFolderMissing,
     UndeclaredFocusArea,
 )
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
@@ -265,9 +266,12 @@ class OwnerKnowledge:
     def read_from(cls, *, folder: Path) -> OwnerKnowledge:
         """
         :param folder: The private folder.
+        :raises PrivateFolderMissing: If there is no such folder.
         :raises pydantic.ValidationError: If one of its files is broken.
         :return: What the folder's files hold.
         """
+        if not folder.is_dir():
+            raise PrivateFolderMissing(folder=folder)
         return cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),

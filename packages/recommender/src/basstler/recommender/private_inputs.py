@@ -31,7 +31,11 @@ from basstler.recommender.priority_policy import (
     NamedPolicyEntry,
     PolicySection,
 )
-from basstler.recommender.work_reference import PlanReferenceText, WorkReferenceText
+from basstler.recommender.work_reference import (
+    PlanReferenceText,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.text_file import TextFile
 
 # %% the files
@@ -511,6 +515,12 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
 # %% comparisons
 
 
+type WorkPair = frozenset[WorkReference]
+"""
+Two pieces of work, whichever way round.
+"""
+
+
 class WorkComparison(PolicySection):
     """
     Which of two pieces of work the owner would do first.
@@ -525,6 +535,13 @@ class WorkComparison(PolicySection):
     """
     The one that can wait.
     """
+
+    @property
+    def pair(self) -> WorkPair:
+        """
+        The two pieces of work.
+        """
+        return frozenset((self.preferred, self.other))
 
 
 class WorkComparisons(
