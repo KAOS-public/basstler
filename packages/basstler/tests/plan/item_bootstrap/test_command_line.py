@@ -598,6 +598,55 @@ def test_finishing_the_last_item_prints_that_the_plan_was_removed(
     assert json.loads(result.stdout)[ReportKey.REMOVED] == LandedRemoval.PLAN
 
 
+def test_taking_the_last_blocker_off_a_finished_item_prints_only_its_removal(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    No blockers are counted on an item that the same save removed.
+    """
+    update_request(values_by_key={ManifestKey.BLOCKERS: [CONFLICT_REASON]}).update(
+        project_root=bootstrap_repository.project_root
+    )
+    nothing_blocks = bootstrap_repository.write(relative_path="blockers.md", content="")
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+        *("--blockers", nothing_blocks.as_posix()),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    printed = json.loads(result.stdout)
+    assert printed[ReportKey.REMOVED] == LandedRemoval.ITEM
+    assert ReportKey.BLOCKER_COUNT not in printed
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_naming_what_a_finished_item_depended_on_prints_only_its_removal(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    No dependencies are reported on an item that the same save removed.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+        *("--depends-on", SECOND_ITEM),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    printed = json.loads(result.stdout)
+    assert printed[ReportKey.REMOVED] == LandedRemoval.ITEM
+    assert ManifestKey.DEPENDS_ON.key not in printed
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
 def test_finishing_the_last_item_of_a_plan_changed_meanwhile_is_a_refused_save(
     repository_with_one_item_left: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ):

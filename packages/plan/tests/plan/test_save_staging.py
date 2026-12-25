@@ -283,7 +283,7 @@ def test_a_save_that_finishes_every_item_of_an_unchanged_plan_removes_it(
     assert not save.destination.manifest.parent.exists()
 
 
-@pytest.mark.parametrize("edit", [retitle, remove_tracking_issue, add_standing_rule])
+@pytest.mark.parametrize("edit", [retitle, add_standing_rule])
 def test_a_save_never_removes_a_plan_another_writer_edited_since_it_was_read(
     plan: LandedItemsPlan, tmp_path: Path, edit: Callable[[Path], None]
 ):
@@ -313,6 +313,23 @@ def test_a_save_that_finishes_every_item_of_a_plan_the_session_edited_removes_it
     edit(save.destination.manifest.parent)
 
     assert save.stage() is StagedPlan.REMOVED
+
+
+def test_a_save_names_a_field_taken_out_of_the_plan_it_would_remove(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    A field the saved plan no longer has changed as much as one with another value.
+    """
+    save = finishing_save(plan, tmp_path)
+    remove_tracking_issue(save.destination.manifest.parent)
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        save.stage()
+
+    assert refusal.value.parts == (
+        ManifestFieldPart(key=ManifestKey.TRACKING_ISSUE.key),
+    )
 
 
 def test_a_refused_removal_does_not_say_who_changed_the_plan(
@@ -395,7 +412,7 @@ class MergedItemSave:
     """
 
     @classmethod
-    def of_plan(cls, *, plan: LandedItemsPlan, directory: Path) -> MergedItemSave:
+    def from_plan(cls, *, plan: LandedItemsPlan, directory: Path) -> MergedItemSave:
         """
         :param plan: The plan as the session read it.
         :param directory: An empty directory to hold the save.
@@ -443,7 +460,7 @@ def test_a_save_names_an_edit_of_a_merged_item_of_the_plan_it_would_remove(
     What another writer noted on an item just before it merged is not lost without a
     word, and a line of the note that opens as a comment does is no comment.
     """
-    merged_item_save = MergedItemSave.of_plan(plan=plan, directory=tmp_path)
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
     merged_item_save.change_merged_item(
         key=ManifestKey.NOTES, value="# Left to do\nTell the users.\n"
     )
@@ -461,7 +478,7 @@ def test_a_dependency_dropped_from_a_merged_item_does_not_keep_its_plan(
     """
     A save drops the dependencies that landed by itself, so nobody's edit is lost.
     """
-    merged_item_save = MergedItemSave.of_plan(plan=plan, directory=tmp_path)
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
     merged_item_save.change_merged_item(key=ManifestKey.DEPENDS_ON, value=[])
 
     assert merged_item_save.save.stage() is StagedPlan.REMOVED
