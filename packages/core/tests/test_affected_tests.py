@@ -39,6 +39,7 @@ from basstler.affected_tests import (
     TracedSuiteRun,
     UvWord,
     join_reads,
+    print_whether_one_shard_fits,
     run_suites,
 )
 from basstler.environment import EnvironmentFlag, GitHubActionsVariable, PythonVariable
@@ -540,6 +541,137 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
     ]
 
 
+# %% a suite of another checkout than the current directory
+
+
+@pytest.fixture
+def elsewhere(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """
+    The current directory, which is outside the workspace whose suites run.
+    """
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+@pytest.mark.usefixtures("elsewhere", "without_playwright")
+def test_a_suites_environment_is_installed_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``uv`` installs the code of the checkout it is started in, so started elsewhere the
+    suite would pass or fail for another checkout's code.
+    """
+    printing_directory = ProgramCall(
+        program=sys.executable,
+        arguments=(str(SuiteInstallProgram.PRINTING_DIRECTORY.value),),
+    )
+    monkeypatch.setattr(SuiteRun, "sync_call", lambda *_, **__: printing_directory)
+    monkeypatch.setattr(
+        SuiteRun, "pytest_status", lambda *_, **__: PytestExitStatus.ALL_PASSED
+    )
+
+    suite_run.failed_suites(suites=[hub_suite])
+
+    assert str(suite_run.workspace.root) in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Pytest is started in the suite's own checkout.
+    """
+    directories: list[Path] = []
+
+    def run(
+        words: Sequence[str], *, env: Mapping[str, str], cwd: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Stand in for :func:`subprocess.run`: record the directory the call starts in.
+        """
+        directories.append(cwd or Path.cwd())
+        return subprocess.CompletedProcess(words, PytestExitStatus.ALL_PASSED)
+
+    monkeypatch.setattr(subprocess, "run", run)
+
+    suite_run.pytest_status(suite=hub_suite, variables={})
+
+    assert directories == [suite_run.workspace.root]
+
+
+@pytest.fixture(scope="module")
+def scratch_suite_run(
+    suite_run: SuiteRun, tmp_path_factory: pytest.TempPathFactory
+) -> SuiteRun:
+    """
+    A run of the same suites in a git repository of its own, holding every
+    ``pyproject.toml`` of this workspace.
+    """
+    source = suite_run.workspace.root
+    root = tmp_path_factory.mktemp("workspace").resolve()
+    for metadata in (
+        source / WorkspaceLocation.METADATA,
+        *(
+            directory / WorkspaceLocation.METADATA
+            for directory in suite_run.workspace.package_directories
+        ),
+    ):
+        copy = root / metadata.relative_to(source)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=copy).write(text=TextFile(path=metadata).read())
+    for directory in suite_run.workspace.package_directories:
+        (root / directory.relative_to(source) / WorkspaceLocation.PACKAGE_SOURCE).mkdir(
+            parents=True
+        )
+    subprocess.run(["git", "init", "--quiet", root.as_posix()], check=True)
+    return replace(suite_run, workspace=Workspace(root=root))
+
+
+@pytest.fixture
+def scratch_hub_suite(scratch_suite_run: SuiteRun) -> PytestSuite:
+    """
+    The plan site's suite in the repository of :func:`scratch_suite_run`.
+    """
+    return suite_of(scratch_suite_run, "packages/hub/tests")
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_traced_suite_runs_in_the_workspace_it_belongs_to(
+    scratch_suite_run: SuiteRun,
+    scratch_hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    Recording what a suite reads changes nothing about where it runs.
+    """
+    root = PurePosixPath(scratch_suite_run.workspace.root.as_posix())
+    directories: list[Path] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        """
+        Stand in for :meth:`ReadTracer.run`: record the directory the call starts in.
+        """
+        directories.append(directory)
+        return TracedRun(
+            exit_status=PytestExitStatus.ALL_PASSED,
+            reads=SuiteReads(root=root, start_directory=root),
+        )
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+    run = TracedSuiteRun(
+        workspace=scratch_suite_run.workspace, record_directory=tmp_path
+    )
+
+    run.pytest_status(suite=scratch_hub_suite, variables={})
+
+    assert directories == [scratch_suite_run.workspace.root]
+
+
 # %% environments installed ahead
 
 
@@ -930,8 +1062,8 @@ def test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each(
     ],
 )
 def test_a_record_says_whether_its_pytest_ran_every_test(
-    suite_run: SuiteRun,
-    hub_suite: PytestSuite,
+    scratch_suite_run: SuiteRun,
+    scratch_hub_suite: PytestSuite,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     status,
@@ -941,7 +1073,7 @@ def test_a_record_says_whether_its_pytest_ran_every_test(
     A failed test still ran, so its suite's reads are whole; a run that stopped before
     its tests, or was killed, read only part of what they read.
     """
-    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    root = PurePosixPath(scratch_suite_run.workspace.root.as_posix())
     monkeypatch.setattr(
         ReadTracer,
         "run",
@@ -949,17 +1081,19 @@ def test_a_record_says_whether_its_pytest_ran_every_test(
             exit_status=status, reads=SuiteReads(root=root, start_directory=root)
         ),
     )
-    run = TracedSuiteRun(workspace=suite_run.workspace, record_directory=tmp_path)
+    run = TracedSuiteRun(
+        workspace=scratch_suite_run.workspace, record_directory=tmp_path
+    )
 
-    run.pytest_status(suite=hub_suite, variables={})
+    run.pytest_status(suite=scratch_hub_suite, variables={})
 
     (record,) = (SuiteRecord.read(path=path) for path in tmp_path.iterdir())
     assert record.ran_every_test == ran_every_test
 
 
 def test_a_traced_suite_writes_no_bytecode(
-    suite_run: SuiteRun,
-    hub_suite: PytestSuite,
+    scratch_suite_run: SuiteRun,
+    scratch_hub_suite: PytestSuite,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ):
@@ -967,7 +1101,7 @@ def test_a_traced_suite_writes_no_bytecode(
     With a source's bytecode cached, Python only looks the source up, which would read
     as a tool's probe; so no suite leaves bytecode for the next one.
     """
-    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    root = PurePosixPath(scratch_suite_run.workspace.root.as_posix())
     seen: list[Mapping[str, str]] = []
 
     def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
@@ -982,17 +1116,19 @@ def test_a_traced_suite_writes_no_bytecode(
         )
 
     monkeypatch.setattr(ReadTracer, "run", trace)
-    run = TracedSuiteRun(workspace=suite_run.workspace, record_directory=tmp_path)
+    run = TracedSuiteRun(
+        workspace=scratch_suite_run.workspace, record_directory=tmp_path
+    )
 
-    run.pytest_status(suite=hub_suite, variables={})
+    run.pytest_status(suite=scratch_hub_suite, variables={})
 
     (variables,) = seen
     assert variables[PythonVariable.NO_BYTECODE] == EnvironmentFlag.TRUE
 
 
 def test_a_traced_suite_finds_no_bytecode_cached_before_it(
-    suite_run: SuiteRun,
-    hub_suite: PytestSuite,
+    scratch_suite_run: SuiteRun,
+    scratch_hub_suite: PytestSuite,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ):
@@ -1000,7 +1136,7 @@ def test_a_traced_suite_finds_no_bytecode_cached_before_it(
     Bytecode left by an earlier run sits beside its source; the suite looks for it in a
     directory of its own, which holds none.
     """
-    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    root = PurePosixPath(scratch_suite_run.workspace.root.as_posix())
     cache_contents: list[list[Path]] = []
 
     def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
@@ -1015,9 +1151,11 @@ def test_a_traced_suite_finds_no_bytecode_cached_before_it(
         )
 
     monkeypatch.setattr(ReadTracer, "run", trace)
-    run = TracedSuiteRun(workspace=suite_run.workspace, record_directory=tmp_path)
+    run = TracedSuiteRun(
+        workspace=scratch_suite_run.workspace, record_directory=tmp_path
+    )
 
-    run.pytest_status(suite=hub_suite, variables={})
+    run.pytest_status(suite=scratch_hub_suite, variables={})
 
     assert cache_contents == [[]]
 
@@ -1425,6 +1563,72 @@ def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports
         ],
         len(command_run.suites),
     )
+
+
+@pytest.mark.parametrize(
+    "suite",
+    ["packages/basstler/tests", "packages/core/tests", "packages/plan/tests"],
+)
+def test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read(
+    suite_run: SuiteRun, suite: str
+):
+    """
+    None of these suites reads the repository through git or declares reading
+    ``docs/index.md``.
+    """
+    choice = SuiteSelection(
+        run=suite_run, changed_files=(PurePosixPath("docs/index.md"),)
+    ).choice_of(suite=suite_of(suite_run, suite))
+
+    assert choice.rule is None
+
+
+@pytest.mark.parametrize(
+    ("changed_files", "fits"),
+    [
+        ((PurePosixPath("docs/index.md"),), True),
+        ((PurePosixPath("AGENTS.md"),), True),
+        ((PurePosixPath("plugin/hooks/hooks.json"),), False),
+        ((PurePosixPath("docs/index.md"), PurePosixPath("README.md")), False),
+        ((PurePosixPath("uv.lock"),), False),
+        (None, False),
+    ],
+)
+def test_one_shard_is_enough_unless_the_suite_of_every_distribution_is_chosen(
+    suite_run: SuiteRun, changed_files, fits
+):
+    """
+    Each change beside whether one shard runs all its suites: not once it chooses the
+    ``basstler`` suite, as the hooks, the readme, the lock and an unlisted change do.
+    """
+    selection = SuiteSelection(run=suite_run, changed_files=changed_files)
+
+    assert selection.fits_one_shard == fits
+
+
+@pytest.mark.parametrize(
+    ("changed_file", "printed"),
+    [("docs/index.md", "true"), ("README.md", "false")],
+)
+def test_the_command_prints_whether_one_shard_is_enough(
+    suite_run: SuiteRun,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    changed_file: str,
+    printed: str,
+):
+    """
+    A workflow compares what is printed with ``true``.
+    """
+    monkeypatch.setattr(
+        SuiteSelection,
+        "changed_files_since",
+        staticmethod(lambda revision, root: (PurePosixPath(changed_file),)),
+    )
+
+    print_whether_one_shard_fits(changed_since="HEAD^1", root=suite_run.workspace.root)
+
+    assert capsys.readouterr().out.strip() == printed
 
 
 def test_the_files_changed_since_a_revision_are_listed_by_git(tmp_path: Path):

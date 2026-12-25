@@ -592,6 +592,15 @@ class ScratchRepository(ScratchClone):
             env=self.runner_environment(**overrides),
         ).stdout
 
+    def record_complete_package(self) -> None:
+        """
+        Record the package's environment as holding everything the package declares now.
+        """
+        self.configuration_output(
+            command=f"{ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE}"
+            f' "$({ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST})"'
+        )
+
     def install_package_environment(self, **overrides: str) -> Path:
         """
         Stand in for the package's own environment, as a set up machine has one: a script
@@ -966,12 +975,32 @@ class ScratchRepository(ScratchClone):
 
         :param clone_url: The URL the notes remote is to name.
         """
+        self.serve_url_from_notes_remote(clone_url=clone_url)
+        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def serve_url_from_notes_remote(self, *, clone_url: str) -> None:
+        """
+        Let git serve *clone_url* from this repository's own notes remote, without
+        naming it anywhere.
+
+        :param clone_url: The URL.
+        """
         self.run_git(
             "config",
             self.url_rewriting_key(replacement=str(self.notes_remote_path)),
             clone_url,
         )
-        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def keep_notes_inside_the_project(self, *, relative_path: PurePosixPath) -> None:
+        """
+        Put a copy of the notes remote inside the project's directory.
+
+        :param relative_path: Where, from the project's root.
+        """
+        self.run_git(
+            *("clone", "--quiet", "--bare", str(self.notes_remote_path)),
+            str(self.project_root / relative_path),
+        )
 
     @staticmethod
     def url_rewriting_key(*, replacement: str) -> str:

@@ -25,7 +25,7 @@ from basstler.github.pull_request_changes import RestPullRequest
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import PullRequestListState
 from basstler.plan.locations import PlanHandoverLocation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_continuation import (
@@ -212,6 +212,7 @@ class HandoverOffer:
             "push",
             GitOption.QUIET,
             GitOption.FORCE,
+            GitOption.END_OF_OPTIONS,
             self.remote,
             f"{self.commit_handover_onto_base()}:{handover_branch.reference}",
         )
@@ -274,6 +275,7 @@ class HandoverPullRequest(PullRequestReference):
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             self.repository.clone_url,
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )

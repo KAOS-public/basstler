@@ -35,7 +35,11 @@ from basstler.github.repository_access import (
     GitHubRepository,
     GitHubRepositoryPath,
 )
-from basstler.github.states import CombinedCheckState, RestPullRequestState
+from basstler.github.states import (
+    CombinedCheckState,
+    RestPullRequestState,
+    ReviewState,
+)
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     DatasetLocation,
@@ -458,6 +462,45 @@ def test_the_listing_of_review_threads_asks_whether_more_follow():
     )
 
     assert "hasNextPage" in asked_of_threads
+
+
+def test_github_source_leaves_a_thread_not_submitted_uncounted():
+    """
+    Only its author can read it, so nobody is asked for an answer yet.
+    """
+    reference = PullRequestReference(repository=OPEN_PULL_REQUEST.repository, number=15)
+    source = a_source_reading_review_threads(
+        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT]
+    )
+
+    record = source.pull_request(reference=reference)
+
+    assert record.unresolved_review_thread_count == 1
+
+
+def test_the_listing_of_review_threads_counts_every_review_but_a_pending_one():
+    """
+    GitHub counts a pending review of the reader's own unless the states leave it out.
+    """
+    _, _, from_the_states = GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition(
+        "reviews(states: ["
+    )
+    states, _, _ = from_the_states.partition("]")
+
+    assert {
+        ReviewState.from_github_name(spelling=state) for state in states.split(", ")
+    } == set(ReviewState) - {ReviewState.PENDING}
+
+
+def test_the_listing_of_review_threads_asks_which_are_not_submitted():
+    """
+    Without the answer to it, a draft would read as a thread everyone can see.
+    """
+    _, _, asked_of_comments = (
+        GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition("comments(")
+    )
+
+    assert "state" in asked_of_comments.split()
 
 
 def test_github_source_leaves_review_threads_unread_when_their_listing_is_refused(
