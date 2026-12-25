@@ -1,0 +1,74 @@
+{
+ "counted_runs": [
+  "stored-checked-trial-many-1-1",
+  "stored-trial-few-1-1",
+  "stored-trial-few-2-1",
+  "stored-trial-many-1-1",
+  "stored-trial-many-2-1"
+ ],
+ "broken_rules": {
+  "stored": 0.25,
+  "stored-checked": 0.0
+ },
+ "stored_total": 1,
+ "stored_programs_with_a_broken_rule": 1,
+ "room": false,
+ "dollars": 18.29,
+ "runs": {
+  "stored-checked-trial-many-1-1": {
+   "broken_rules": [],
+   "sorts": {},
+   "failing_tests": 0,
+   "tests": 168,
+   "requests": 24,
+   "dollars": 6.09,
+   "lines_of_code": 385,
+   "checks": {
+    "at_the_end": 479,
+    "dollars_of_the_writer": 3.01,
+    "requests_with_a_failing_check": 1,
+    "kept_with_a_failing_check": 1
+   }
+  },
+  "stored-trial-few-1-1": {
+   "broken_rules": [
+    24
+   ],
+   "sorts": {
+    "new request missed": 1
+   },
+   "failing_tests": 1,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 3.06,
+   "lines_of_code": 452
+  },
+  "stored-trial-few-2-1": {
+   "broken_rules": [],
+   "sorts": {},
+   "failing_tests": 0,
+   "tests": 174,
+   "requests": 24,
+   "dollars": 3.14,
+   "lines_of_code": 429
+  },
+  "stored-trial-many-1-1": {
+   "broken_rules": [],
+   "sorts": {},
+   "failing_tests": 0,
+   "tests": 168,
+   "requests": 24,
+   "dollars": 2.94,
+   "lines_of_code": 388
+  },
+  "stored-trial-many-2-1": {
+   "broken_rules": [],
+   "sorts": {},
+   "failing_tests": 0,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 3.06,
+   "lines_of_code": 435
+  }
+ }
+}

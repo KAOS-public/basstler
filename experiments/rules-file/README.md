@@ -1,4 +1,4 @@
-# Is a file with the rules enough? (a plan, no runs yet)
+# Is a file with the rules enough? (a plan; only its first step has been run)
 
 In `../one-sentence` the runs with one sentence about the next reader made 1 mistake where plain runs made 21. By the rule set beforehand this was not shown: five programs better, one tie. All runs with the sentence also kept a file with the requirements. This plan tells the possible causes apart. The formal plans are `plan.yaml` and `first-step/plan.yaml`; `power.py` made the numbers in `power.txt`.
 
@@ -73,6 +73,25 @@ Written on 25 December, before any paid call. The user approved the first step o
 - **Sorts of breaks** are found by a program: a rule from one of the six changing requests is "changed or withdrawn rule not followed"; a test of an older rule on something newer is "old rule not applied to something new"; of the rest, a test that passed when its request was built is "old behaviour broken", otherwise "new request missed".
 - **The next step after the result** stays as written under "First step". `first-step/count.py` answers "room" by that rule.
 - A run that stops for money or because the service was away is kept and left out, with the reason. If it was the service, it is made again from its start while the money lasts.
+
+## Result of the first step
+
+Run on 25 December: 5 runs, 19.50 dollars (18.29 for the runs, 1.21 for the four sessions with all requests at once). Every number comes from `first-step/count.py`.
+
+| way | program | runs | broken rules after request 24 | hidden tests failed | dollars |
+|---|---|---|---|---|---|
+| stored | trial-many-1 | 1 | 0 | 0 of 168 | 2.94 |
+| stored | trial-many-2 | 1 | 0 | 0 of 138 | 3.06 |
+| stored | trial-few-1 | 1 | **1** | 1 of 138 | 3.06 |
+| stored | trial-few-2 | 1 | 0 | 0 of 174 | 3.14 |
+| stored-checked | trial-many-1 | 1 | 0 | 0 of 168 | 6.09 |
+
+One broken rule in four stored runs falls under "0 or 1": **stored text is nearly perfect here, and checks have next to nothing to add.** After the 23 requests before the last one, no hidden test failed in any run.
+
+- **The only break** was a misread new request, not a forgotten old rule. Request 24 says "Each advance's instalments [...] are due now, as one `["advance", sum]` entry". The program adds all advances together and gives `["advance", 840]` instead of 750 and 90. The agent's own test expects the same wrong sum.
+- **The only check that ever failed** (`period-single-year`, request 20) was wrong: it wanted an empty line too many. The agent left the right program as it was, wrote down why, and the writer corrected the check at the next request. The checks reported no real mistake.
+
+What this cannot show: anything about plain, sentence or told-file, which were not run; whether checks help where text is not enough; other models or harder programs. Four runs are few: if the mistakes fall at random, a true mean of up to 1.4 per run fits one mistake in four runs.
 
 ## Before the first counted run
 

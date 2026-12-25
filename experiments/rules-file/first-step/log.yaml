@@ -1,0 +1,21 @@
+# Written after the plan. Entries are only ever added, never changed.
+changes: []
+left_out: []
+results:
+  - id: one-rule-in-four-runs
+    text: The four stored runs together broke 1 rule, in 1 of 4 programs. The rule belonged to the last request, so no older rule was lost.
+    experiment: rules-file-first-step
+  - id: one-checked-run
+    text: >-
+      The one stored-checked run broke no rule and cost 6.09 dollars, about twice a stored run on the same program (2.94).
+      Of its checks one ever failed, and that check was wrong.
+    experiment: rules-file-first-step
+evidence:
+  - {id: little-left, result: one-rule-in-four-runs, hypothesis: room-left, verdict: refutes}
+  - {id: one-run-of-checks, result: one-checked-run, hypothesis: room-left, verdict: unclear}
+forecasts:
+  - id: stored-stays-low
+    text: A second stored run on each of the four trial programs breaks at most 3 rules together.
+    solution: stored
+    chance: 0.85
+    check_on: 2027-03-01
