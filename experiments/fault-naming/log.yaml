@@ -1,0 +1,213 @@
+# Written after the plan. Only added to.
+changes:
+- about: grades/agents-2097fa5-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-2097fa5-1-second.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-28d9e74-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-2e66aa0-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-6d1e385-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-b62fc86-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/agents-d33794a-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/django-537c6df-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-21dc2a0-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-21dc2a0-1-second.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-9f5d434-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-b5c9b56-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-edc991e-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/fastmcp-edc991e-1-second.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/mypy-b645e06-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/narwhals-7dc193c-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/narwhals-7dc193c-1-second.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/nicegui-0aaceaf-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/nicegui-cb94767-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/pypdf-6353efe-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/pypdf-8cd1b79-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/pypdf-a3061e3-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/scrapy-a0e3b34-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: grades/sqlalchemy-6793728-1-first.json
+  what: 'New: the blind verdicts on this change.'
+  reason: The grades are made after the readings, as the protocol says.
+- about: money.jsonl
+  what: 'Longer: the prices of the readings and gradings.'
+  reason: It is the ledger of all paid calls and grows with each.
+left_out:
+- solutions:
+  - plain
+  - plain-several
+  - effects
+  - examples
+  cases:
+  - narwhals-7dc193c
+  - agents-b62fc86
+  - pypdf-6353efe
+  - pypdf-8cd1b79
+  - pypdf-a3061e3
+  - fastmcp- edc991e
+  - agents-2e66aa0
+  - fastmcp-b5c9b56
+  - agents-d33794a
+  - fastmcp-9f5d434
+  - fastmcp-21dc2a0
+  - agents-6d1e385
+  - scrapy-a0e3b34
+  - mypy-b645e06
+  - nicegui-0aaceaf
+  - agents-2097fa5
+  - sqlalchemy-6793728
+  - agents-28d9e74
+  - django-537c6df
+  - nicegui-cb94767
+  - django-bdbda29
+  - fastmcp-771b626
+  - pylint-dd07305
+  - pypdf-c7d391c
+  - sqlfluff-8046b3e
+  - django-7e9885f
+  - optuna-0d05a96
+  - pytest-2a9e201
+  - django-1a9fba7
+  - sqlglot-0e534d4
+  - fastmcp-f6cfbf7
+  - sympy-9d5db70
+  - fastmcp-c2718fd
+  - fastmcp-ca0bb3a
+  - astropy-9d09fec
+  - pypdf- da93da3
+  - pytest-aaa3e7e
+  - sqlalchemy-5a7032b
+  - django-856c915
+  - agents-0f87da2
+  - fastmcp-b4c48a2
+  - fastmcp-de37675
+  - fastmcp-56c5ae0
+  - fastmcp-d8ee63f
+  - fastmcp-2c3a2de
+  - fastmcp-589eca2
+  - fastmcp-e54bc65
+  - icalendar-0a16c35
+  - sqlglot-b33976b
+  - xarray-76ebde3
+  seeds:
+  - 1
+  - 2
+  reason: 'Not approved. Only the pilot and the gate were allowed, for at most $35. effects would not go on anyway: it failed the gate.'
+- solutions:
+  - plain
+  - plain-several
+  - effects
+  - examples
+  cases:
+  - sqlalchemy-f169378
+  - django-4e7c04f
+  - agents-08e5c43
+  - fastmcp-6330655
+  - narwhals-4589b4d
+  - agents-7d4a044
+  - fastmcp-57fb604
+  - fastmcp-58d903c
+  - agents-e272023
+  - pytest-ad95806
+  - agents-14d13f4
+  - pylint-3d7ac12
+  - fastmcp-5a348df
+  - agents-a6ed84f
+  - pypdf-c75761f
+  - nicegui- bb97d54
+  - pytest-ef052d0
+  - sqlfluff-2435b29
+  - sqlalchemy-d5d268d
+  - fastmcp-c15826a
+  seeds:
+  - 1
+  reason: 'Not approved. Only the pilot and the gate were allowed, for at most $35. effects would not go on anyway: it failed the gate.'
+- solutions:
+  - effects-alone
+  - examples-alone
+  cases:
+  - fastmcp- edc991e
+  seeds:
+  - 1
+  reason: 'A slip of the plan: a line break inside a name made ''fastmcp- edc991e'' of ''fastmcp-edc991e''. The runs were made and count, under the right name. The plan is not touched after the first run, so the check calls them not planned.'
+results:
+- id: gate-effects
+  experiment: naming-the-fault
+  text: effects-alone names 3 of the 20 missed faults (95% range 5 to 36%). The gate asked for 4.
+- id: gate-examples
+  experiment: naming-the-fault
+  text: examples-alone names 5 of the 20 missed faults (95% range 11 to 47%) and passes the gate. For all 5 its own runs showed the difference. But 2 of the 5 were named in the last test by a reader without this help, and a third by remarks much like those that were graded as not named then.
+- id: rest-not-run
+  experiment: naming-the-fault
+  text: The comparison with plain-several and the harmless changes were not run.
+evidence:
+- id: e1
+  result: gate-effects
+  hypothesis: effects-help
+  verdict: refutes
+- id: e2
+  result: gate-examples
+  hypothesis: examples-help
+  verdict: unclear
+- id: e3
+  result: rest-not-run
+  hypothesis: tries-help
+  verdict: unclear
+- id: e4
+  result: rest-not-run
+  hypothesis: no-more-false-alarms
+  verdict: unclear
+forecasts:
+- id: f1
+  solution: plain
+  text: The plain reader with the new text and both sides in its folder, on the same 20 faults, graded together with the saved remarks, names at least 4.
+  chance: 0.35
+  check_on: 2027-01-31
+- id: f2
+  solution: examples
+  text: In the full test, examples names more of the 50 faults than plain-several, clearly enough for the test in the plan.
+  chance: 0.1
+  check_on: 2027-01-31

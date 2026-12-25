@@ -1,8 +1,59 @@
 # What makes a reader name the fault it misses today?
 
-A plan. **No model has been called and nothing has been counted yet.**
+**Result of the first step: a list of effects does not help enough (3 of 20). Letting the reader run its own examples passes our bar (5 of 20, bar 4), but only just, and most of that gain may not come from the examples. We do not advise the full test yet.**
 
-A model that reads a merged change named 20 of 40 real faults in our [last test](../statement-alarm). Asked again about the 20 it missed, it named 2.
+Only the pilot and the first step of the plan were approved and run. The comparison for the same money (`plain-several`), the other 30 faults and the harmless changes were **not** run.
+
+A model that reads a merged change named 20 of 40 real faults in our [last test](../statement-alarm). We gave the 20 it missed to the same model again, with two kinds of help, once each:
+
+| Reader | Names, of the 20 missed faults | 95% range | Remarks | Cost |
+|---|--:|--:|--:|--:|
+| Plain, asked again in the last test | 2 | 3 to 30% | 26 | $3.91 |
+| With the list of effects | 3 | 5 to 36% | 20 | $3.83 |
+| **May run its own examples** | **5** | 11 to 47% | 27 | $3.56 |
+
+| Fault | Plain, asked again | Told to look at the callers (last test) | With list | With examples |
+|---|:-:|:-:|:-:|:-:|
+| agents-b62fc86 | yes | yes | | yes |
+| agents-2097fa5 | yes | | | |
+| pypdf-8cd1b79 | | yes | yes | yes |
+| sqlalchemy-6793728 | near | near | yes | yes |
+| pypdf-a3061e3 | | | yes | yes |
+| pypdf-6353efe | | | | yes |
+
+The other 14 were named by nobody.
+
+## Why we do not trust the 5 yet
+
+- **It is little.** Against the plain reader asked again, examples wins 4 faults and loses 1. Luck alone does that well in about 1 of 5 cases.
+- **2 of the 5 needed no help.** Last time a reader that was only told to look at the callers named them.
+- **The grader was milder this time in one case.** In `sqlalchemy-6793728` last test's readers also wrote that a `Sequence` as default makes the flush fail. That was graded as near, now as named. By the old measure it is 4 for examples and 2 for the list, so examples would just pass.
+- **Everything around the help changed too.** The text is longer, and both sides of the change lie in the folder. The plain reader has not been tried like that. The list and the examples share 3 faults, which hints at a common cause.
+- **3 of the 5 are from one project**, pypdf.
+- **The list is near the bar by a close call.** Its remark on `django-537c6df` tells of something the repair's message mentions but its test does not. Counted, the list would have 4 and pass. The last test had the same close call and did not count it either.
+
+What speaks for examples: all 20 readers ran code on both sides, and for all 5 faults their own runs showed the difference. `pypdf-6353efe` was named by no other reader.
+
+## Why the list did not help
+
+The readers judged all 314 lines. They called 23 "breaks something", 105 "intended and announced", 186 "no harm".
+For 4 of the 20 faults the list held the fault or its direct cause. Two of them were named. In the other two the reader looked at the right line and waved it through:
+in `fastmcp-b5c9b56` it called the new path check "intended and announced", which is true, and did not ask whom it shuts out.
+
+## What we would do next
+
+**Give the plain reader the new text and both sides, on the same 20 faults, and grade its remarks mixed with the saved ones: about $6.** If it names 4 or more, the gain does not come from the examples and the idea ends.
+The full test would cost about $130 more (240 runs at up to $0.45, and grading). If examples brings 3 more of 20 missed faults, that is about 7% of all faults, and the full test would see that in fewer than 1 of 3 tries.
+
+## Cost and problems
+
+- **$12.14 of the $35**: readings $7.39, grading $2.36, pilot and texts $2.39.
+- The program that makes the lists read the whole project for 12 of the 20 faults. For 8 it ran out of memory (14 GB) or time (45 minutes a side): 7 lists come from the part around the change, 1 from the changed files alone.
+- Graded twice: 4 changes, as planned. But 2 of these had no remarks, so only 6 remarks were judged twice, all the same. None of the named faults was among them.
+- The check for experiments cannot pass. The other steps were not run, so there is no result for four of the six ways. And a line break in the plan made `fastmcp- edc991e` of `fastmcp-edc991e`; its two runs are called "not planned". We leave the plan as it is.
+
+# The plan
+
 This test asks what helps it, for the same money:
 
 | Way | What the reader gets |
