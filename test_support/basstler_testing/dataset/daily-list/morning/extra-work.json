@@ -35,7 +35,9 @@
           "counter_argument": "Its abstract may be enough."
         }
       },
-      "start": { "url": "https://example.org/survey" }
+      "start": { "url": "https://example.org/survey" },
+      "needed_by": "owner/repo:benchmarks/compare-simulators",
+      "summary_url": "https://example.org/survey-summary"
     },
     {
       "id": "apply-for-summer-school",

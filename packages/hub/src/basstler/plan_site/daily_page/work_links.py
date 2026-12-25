@@ -54,7 +54,7 @@ class WorkLinks:
         :param work: A piece of work named beside another.
         :return: The first of its links, its title alone when no page shows it.
         """
-        return next(self._links(work=work), self._title_of(work=work))
+        return next(self._links(work=work), self.title_of(work=work))
 
     def links_of_all(
         self, *, works: Iterable[WorkReference], most: int
@@ -90,7 +90,7 @@ class WorkLinks:
             case ExtraWorkReference():
                 yield from self._links_of_extra_work(extra=work)
 
-    def _title_of(self, *, work: WorkReference) -> str:
+    def title_of(self, *, work: WorkReference) -> str:
         """
         :param work: A piece of work.
         :return: What it is, its name when nothing says.
@@ -139,7 +139,7 @@ class WorkLinks:
             )
             yield PageLink(
                 kind=LinkKind.PLAN_ITEM,
-                title=self._title_of(work=item),
+                title=self.title_of(work=item),
                 url=url,
                 state=state,
                 read_at=None if state is None or source is None else source.read_at,
@@ -218,21 +218,29 @@ class WorkLinks:
             return self._link_of_seen(pull_request=seen)
         return PageLink(
             kind=LinkKind.ISSUE,
-            title=self._title_of(work=issue),
+            title=self.title_of(work=issue),
             url=issue.repository.issue_url(number=issue.number),
         )
 
     def _links_of_extra_work(self, *, extra: ExtraWorkReference) -> Iterator[PageLink]:
         """
         :param extra: Work no plan holds.
-        :return: The page it starts on, as the pull request it is where one was read.
+        :return: Its prepared summary, then the page it starts on, as the pull request it
+            is where one was read.
         """
         task = self.facts.task_of(work=extra)
-        if (
-            task is None
-            or (url := PageSection.shown_url(url=task.associated_object.start.url))
-            is None
-        ):
+        if task is None:
+            return
+        work = task.root_persistent_entity.extra
+        summary_url = PageSection.shown_url(url=work.summary_url)
+        if summary_url is not None:
+            yield PageLink(
+                kind=LinkKind.PAGE,
+                title=f"Summary: {task.plain_title}",
+                url=summary_url,
+            )
+        url = PageSection.shown_url(url=work.start.url)
+        if url is None:
             return
         address = f"{urldefrag(url).url}/"
         for pull_request in self._seen_by_reference.values():

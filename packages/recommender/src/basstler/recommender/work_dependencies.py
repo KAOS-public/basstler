@@ -78,6 +78,25 @@ class WorkDependencies:
             if observed.has_open_pull_request
         )
 
+    def is_next(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: Whether it is open and waits for nothing but work under way and what is
+            read or decided for it outside the plans.
+        """
+        if work_name in self.over_names:
+            return False
+        extra_names = {
+            WorkReferenceText().caseless_name_of(reference=extra.reference)
+            for extra in self.extra_work.works
+        }
+        return work_name in self.begun_names or all(
+            needed_name in self.over_names
+            or needed_name in self.begun_names
+            or needed_name in extra_names
+            for needed_name in self.names_waited_for.get(work_name, ())
+        )
+
     def steps_to(self, *, work_names: Iterable[str]) -> tuple[str, ...]:
         """
         :param work_names: Some work, what to do first leading.

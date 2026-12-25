@@ -1071,6 +1071,10 @@ class OwnerKnowledge:
             return AbsenceReason.HELD
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
+        if isinstance(task, ExtraWorkTask) and (
+            early := self._early_reason_of(extra=task.extra, day=day)
+        ):
+            return early
         if work_name in self.not_needed_by_work_name:
             return AbsenceReason.NOT_NEEDED
         snoozed = self.snoozed.last_about(work_name=work_name)
@@ -1088,6 +1092,40 @@ class OwnerKnowledge:
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
         return self.aims.held_reason_of(work_name=work_name)
+
+    def _early_reason_of(self, *, extra: ExtraWork, day: date) -> AbsenceReason | None:
+        """
+        :param extra: Work no plan holds.
+        :param day: The day of the list.
+        :return: Why nothing needs it now although it is free to start, ``None`` when
+            something does or it is neither read nor written.
+        """
+        if extra.task_kind is TaskKind.READ:
+            return self._early_reason_of_reading(extra=extra)
+        if extra.task_kind is not TaskKind.WRITE:
+            return None
+        work_name = WorkReferenceText().caseless_name_of(reference=extra.reference)
+        is_for_document = (
+            self.aims.commitment_of(work_name=work_name, day=day) is not None
+            or len(self.goals_stepped_to(work_name=work_name, day=day)) > 0
+        )
+        return None if is_for_document else AbsenceReason.KEPT_AS_MATERIAL
+
+    def _early_reason_of_reading(self, *, extra: ExtraWork) -> AbsenceReason | None:
+        """
+        :param extra: Something to read.
+        :return: Why it is not offered now, ``None`` when it is.
+        """
+        if extra.needed_by is None:
+            return AbsenceReason.NOTHING_NEEDS_IT
+        needed_name = WorkReferenceText().caseless_name_of(reference=extra.needed_by)
+        if needed_name in self.dependencies.over_names:
+            return AbsenceReason.NOTHING_NEEDS_IT
+        if not self.dependencies.is_next(work_name=needed_name):
+            return AbsenceReason.COMES_BEFORE_LATER_WORK
+        if extra.summary_url is None:
+            return AbsenceReason.SUMMARY_IS_MISSING
+        return None
 
     def answer_owed_about(self, *, work_name: str) -> HeldWork | None:
         """

@@ -141,6 +141,22 @@ class ExtraWork(NamedPolicyEntry):
     The work that waits until this is done.
     """
 
+    needed_by: WorkNamedInFile | None = None
+    """
+    The work something is read for just before it begins, ``None`` when nobody said or
+    nothing is read.
+    """
+
+    summary_url: str | None = None
+    """
+    The page with the prepared summary of what is read, ``None`` until it is made.
+    """
+
+    summary_minutes: pydantic.PositiveInt = 6
+    """
+    How long reading that summary takes.
+    """
+
     @property
     def distinguishing_name(self) -> str:
         return self.identifier
@@ -302,9 +318,15 @@ class ExtraWorkTask(WorkTask):
     @property
     def start(self) -> WorkStart:
         """
-        :attr:`WorkTask.start`, as the file says.
+        :attr:`WorkTask.start`, as the file says, with the summary of something to read
+        where one is made.
         """
-        return self.extra.start
+        if self.extra.summary_url is None:
+            return self.extra.start
+        return WorkStart(
+            url=self.extra.summary_url,
+            text=f"Read the summary ({self.extra.summary_minutes} minutes).",
+        )
 
     @property
     def actionable_because(self) -> str:

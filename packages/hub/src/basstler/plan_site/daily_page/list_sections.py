@@ -367,9 +367,15 @@ class TodaySection(PageSection):
                 links=self._links_of_left_out(reason=reason),
             )
             for reason, count in self.facts.daily_list.hidden.items()
-            if reason not in (HiddenReason.RANKED_LOWER, AbsenceReason.HELD)
+            if reason
+            not in (
+                HiddenReason.RANKED_LOWER,
+                AbsenceReason.HELD,
+                AbsenceReason.COMES_BEFORE_LATER_WORK,
+            )
         ]
         hidden.extend(self._held_for_answers())
+        hidden.extend(self._read_before_later_work())
         return tuple(sorted(hidden, key=lambda counted: counted.count, reverse=True))
 
     def _held_for_answers(self) -> Iterator[CountedReason]:
@@ -394,6 +400,28 @@ class TodaySection(PageSection):
                     *WorkLinks(facts=self.facts).links_of_all(
                         works=works, most=self.most_left_out_links
                     ),
+                ),
+            )
+
+    def _read_before_later_work(self) -> Iterator[CountedReason]:
+        """
+        :return: What is to be read for each piece of work that is not next yet, which
+            leads the links.
+        """
+        readings: defaultdict[WorkReference, list[WorkReference]] = defaultdict(list)
+        for task in self.facts.tasks:
+            if task.left_out_reason is AbsenceReason.COMES_BEFORE_LATER_WORK:
+                needed_by = task.root_persistent_entity.extra.needed_by
+                readings[needed_by].append(task.work_reference)
+        links = WorkLinks(facts=self.facts)
+        for needed_by, works in readings.items():
+            yield CountedReason(
+                reason=(
+                    f"to read just before \u201c{links.title_of(work=needed_by)}\u201d"
+                ),
+                count=len(works),
+                links=links.links_of_all(
+                    works=[needed_by, *works], most=self.most_left_out_links
                 ),
             )
 

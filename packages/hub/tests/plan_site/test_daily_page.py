@@ -343,6 +343,50 @@ def test_work_held_for_an_answer_says_which_and_where_it_is_asked(making: PageMa
     assert not set(works) & {entry.work for entry in making.entries}
 
 
+def test_reading_for_later_work_says_before_what_it_comes(making: PageMaking):
+    """
+    That work leads the links, and no paper is offered.
+    """
+    works = ExtraWorks.read_from(folder=making.private).works
+    later, first = [
+        entry
+        for entry in making.entries
+        if entry.links and entry.links[0].title == entry.title
+    ][:2]
+    title = later.title
+    ExtraWorks(
+        works=tuple(
+            replace(extra, needed_by=later.work)
+            if extra.task_kind is TaskKind.READ
+            else extra
+            for extra in works
+        )
+    ).write_to(folder=making.private)
+    Observations(
+        works=(ObservedWork(work=later.work, waits_for=(first.work,)),),
+    ).write_to(folder=making.private)
+    making.make()
+    [counted] = [counted for counted in making.today.hidden if title in counted.reason]
+
+    assert counted.reason == f"to read just before \u201c{title}\u201d"
+    assert counted.count == 1
+    assert counted.links[0].title == title
+
+
+def test_a_reading_links_its_summary_before_the_paper(making: PageMaking):
+    """
+    The next action is to read the summary.
+    """
+    [survey] = [
+        extra
+        for extra in ExtraWorks.read_from(folder=making.private).works
+        if extra.task_kind is TaskKind.READ
+    ]
+    [entry] = [entry for entry in making.entries if entry.title == survey.title]
+
+    assert [link.url for link in entry.links] == [survey.summary_url, survey.start.url]
+
+
 def test_the_week_is_shown_counted_both_ways(making: PageMaking):
     """
     Each share holds the points of both ways, and names those noted by hand.

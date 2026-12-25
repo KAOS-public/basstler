@@ -12,6 +12,7 @@ from typing import Any
 import pydantic
 import pytest
 
+from basstler.github.states import RestPullRequestState
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
@@ -21,8 +22,16 @@ from basstler.recommender.day_plan import (
     HiddenReason,
     ListingReason,
 )
+from basstler.recommender.commitments import Commitment, Commitments
 from basstler.recommender.exceptions import DatedWorkNotListed, UndeclaredFocusArea
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks
+from basstler.recommender.goals import Goal, Goals, WorkResult
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+    ObservedWork,
+)
 from basstler.recommender.owner_settings import (
     OwnerSettings,
     ToolsScope,
@@ -42,17 +51,19 @@ from basstler.recommender.private_inputs import (
     Correction,
     Corrections,
     EvidenceBasis,
+    SetAsideReason,
     WorkDone,
     WorkLog,
 )
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.snoozed_work import SnoozedWork, SnoozedWorks
 from basstler.recommender.work_reference import ExtraWorkReference, WorkReference
-from basstler.recommender.work_task import WorkTask
+from basstler.recommender.work_task import TaskKind, WorkTask
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
 
-from .ranked_work_builders import benefit, item_reference, open_tasks
+from .ranked_work_builders import REPOSITORY, benefit, item_reference, open_tasks
 from basstler_testing.manifest_builders import manifest_item
 
 MONDAY = date(2030, 1, 21)
@@ -461,3 +472,184 @@ def test_unjudged_extra_work_is_asked_about_rather_than_ranked():
 
     assert [entry.listed_because for entry in plan.entries] == [ListingReason.FIND_OUT]
     assert HiddenReason.BENEFIT_UNKNOWN not in plan.hidden_counts
+
+
+# %% reading and writing the next thing needs
+
+COMPARISON = item_reference("comparison")
+"""
+The plan item something is read for.
+"""
+
+FIRST_STEP = item_reference("first-step")
+"""
+What it waits for.
+"""
+
+DRAFT = replace(READING, identifier="draft", task_kind=TaskKind.WRITE, needed_by=None)
+"""
+Something to write.
+"""
+
+SEEN_AT = datetime(2030, 1, 21, 6, tzinfo=UTC)
+"""
+When the work was looked at last.
+"""
+
+OPEN_PULL_REQUEST = SeenPullRequest(
+    repository=REPOSITORY,
+    number=3,
+    state=RestPullRequestState.OPEN,
+    read_at=SEEN_AT,
+)
+"""
+A pull request of work under way.
+"""
+
+
+def reason_against(extra: ExtraWork, **knowledge: Any) -> AbsenceReason | None:
+    """
+    :param extra: Work no plan holds.
+    :param knowledge: What the owner knows besides.
+    :return: Why it is off today's list, ``None`` when it is offered.
+    """
+    owner = OwnerKnowledge(extra_work=ExtraWorks(works=(extra,)), **knowledge)
+    (task,) = owner.extra_work.tasks
+    return owner.absence_reason_of(task=task, day=MONDAY)
+
+
+def seen(*works: ObservedWork) -> Observations:
+    """
+    :param works: What was seen of some work.
+    :return: What the last look saw, no more than that.
+    """
+    return Observations(made_at=SEEN_AT, works=works)
+
+
+def finished(work: WorkReference) -> ObservedWork:
+    """
+    :param work: A piece of work.
+    :return: It, seen to be finished.
+    """
+    return ObservedWork(
+        work=work,
+        end=ObservedEnd(
+            state=SetAsideReason.FINISHED,
+            certainty=ObservationCertainty.CERTAIN,
+            proof_text="Its code is there.",
+            seen_at=MONDAY,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("observations", "expected"),
+    [
+        pytest.param(seen(ObservedWork(work=COMPARISON)), None, id="can-begin"),
+        pytest.param(
+            seen(
+                ObservedWork(work=COMPARISON, waits_for=(FIRST_STEP,)),
+                ObservedWork(work=FIRST_STEP),
+            ),
+            AbsenceReason.COMES_BEFORE_LATER_WORK,
+            id="waits-for-open-work",
+        ),
+        pytest.param(
+            seen(
+                ObservedWork(work=COMPARISON, waits_for=(FIRST_STEP,)),
+                ObservedWork(work=FIRST_STEP, pull_request=OPEN_PULL_REQUEST),
+            ),
+            None,
+            id="waits-for-work-under-way",
+        ),
+        pytest.param(
+            seen(
+                ObservedWork(work=COMPARISON, waits_for=(FIRST_STEP,)),
+                finished(FIRST_STEP),
+            ),
+            None,
+            id="waits-for-finished-work",
+        ),
+        pytest.param(
+            seen(finished(COMPARISON)), AbsenceReason.NOTHING_NEEDS_IT, id="is-over"
+        ),
+    ],
+)
+def test_something_is_read_just_before_the_work_that_needs_it(
+    observations: Observations, expected: AbsenceReason | None
+):
+    """
+    Not because it is free to start.
+    """
+    reading = replace(READING, needed_by=COMPARISON)
+
+    assert reason_against(reading, observations=observations) is expected
+
+
+def test_reading_for_no_work_is_not_offered():
+    """
+    Even with its summary made.
+    """
+    reading = replace(READING, needed_by=None)
+
+    assert reason_against(reading) is AbsenceReason.NOTHING_NEEDS_IT
+
+
+def test_reading_waits_for_its_summary():
+    """
+    The work it is for is next.
+    """
+    reading = replace(READING, summary_url=None)
+
+    assert reason_against(reading) is AbsenceReason.SUMMARY_IS_MISSING
+
+
+def test_reading_begins_with_the_summary():
+    """
+    And says how long that takes.
+    """
+    (task,) = ExtraWorks(works=(READING,)).tasks
+
+    assert task.start.url == READING.summary_url
+    assert f"{READING.summary_minutes} minutes" in task.start.text
+
+
+@pytest.mark.parametrize(
+    ("days_left", "expected"), [(0, None), (-1, AbsenceReason.KEPT_AS_MATERIAL)]
+)
+def test_something_is_written_for_a_goal_with_a_day_ahead(
+    days_left: int, expected: AbsenceReason | None
+):
+    """
+    Once the day passed it is material again.
+    """
+    paper = Goal(
+        identifier="paper",
+        title="The paper",
+        focus_area_name="thesis",
+        deadline=MONDAY + timedelta(days=days_left),
+        works=(DRAFT.reference,),
+    )
+
+    assert reason_against(DRAFT, goals=Goals(goals=(paper,))) is expected
+
+
+def test_writing_for_nothing_under_way_is_kept():
+    """
+    It returns when a paper or thesis takes it.
+    """
+    assert reason_against(DRAFT) is AbsenceReason.KEPT_AS_MATERIAL
+
+
+def test_writing_the_owner_wants_by_a_day_is_offered():
+    """
+    They confirmed what it is for themselves.
+    """
+    wanted = Commitment(
+        work=DRAFT.reference,
+        result=WorkResult.THESIS,
+        day=MONDAY + timedelta(days=7),
+        given_at=datetime(2030, 1, 20, 9, tzinfo=UTC),
+    )
+
+    assert reason_against(DRAFT, commitments=Commitments(works=(wanted,))) is None

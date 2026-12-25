@@ -68,6 +68,26 @@ class AbsenceReason(StrEnum):
     more.
     """
 
+    COMES_BEFORE_LATER_WORK = "the work that needs it is not next yet"
+    """
+    Something to read, offered once the work it is for can begin.
+    """
+
+    NOTHING_NEEDS_IT = "no work needs it yet"
+    """
+    Something to read for no open work.
+    """
+
+    SUMMARY_IS_MISSING = "its summary is still being made"
+    """
+    Something to read whose summary the owner would read first.
+    """
+
+    KEPT_AS_MATERIAL = "it is kept for the thesis or the next paper"
+    """
+    Something to write that goes into no paper or thesis under way.
+    """
+
     GOAL_DROPPED = "you dropped its goal"
     """
     It comes back when another goal or a commitment aims it.
