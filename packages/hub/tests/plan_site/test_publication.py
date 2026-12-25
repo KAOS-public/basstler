@@ -2718,6 +2718,79 @@ def test_a_first_run_that_has_not_ended_is_waited_for(published):
     )
 
 
+@pytest.mark.parametrize(
+    "notes_listing",
+    [
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING,
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+    ],
+    ids=["none ended", "the last one that ended was cancelled"],
+)
+def test_the_token_is_not_read_while_no_run_with_a_result_could_have_used_it(
+    published, notes_listing
+):
+    """
+    Whenever the token was stored, publishing waits for the run that has not ended.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=notes_listing,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    published.publication(runs=runs).publish()
+
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    assert token_path not in runs.calls
+
+
+@pytest.mark.parametrize(
+    ("status", "steps"),
+    [
+        (HTTPStatus.NOT_FOUND, [UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN]),
+        (HTTPStatus.FORBIDDEN, []),
+    ],
+    ids=["not stored", "not known"],
+)
+def test_a_token_no_longer_stored_is_left_to_the_user_after_a_success(
+    published, status, steps
+):
+    """
+    The run that succeeded used a token the repository holds no more, so the queued one
+    has none.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+    )
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    runs.refusals[token_path] = refusal_of(token_path, status)
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == steps
+
+
+def test_the_steps_for_a_token_no_longer_stored_say_which_repository_lacks_it(
+    published,
+):
+    """
+    Where the repository's organization stores one, the reader sees why it is asked for.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+    )
+    repository = published.notes_repository
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=repository)
+    runs.refusals[token_path] = refusal_of(token_path, HTTPStatus.NOT_FOUND)
+
+    pending = published.publication(runs=runs).publish().pending
+
+    reason = f"{repository.full_name} stores no {PlanSiteSecret.TOKEN} itself"
+    assert [reason in step.render() for step in pending] == [True, True]
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(

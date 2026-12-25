@@ -22,6 +22,7 @@ from basstler.plan.exceptions import (
     PlanStillNamedError,
 )
 from basstler.plan.handover import HandoverGuide, PlanHandover
+from basstler.plan.item_bootstrap.documents import ProjectCheckout
 from basstler.plan.model import (
     HandoverRecord,
     ManifestKey,
@@ -438,6 +439,43 @@ def test_the_command_a_removal_prints_brings_the_plan_and_its_progress_note_back
     assert program == "git"
     checkout.run(*arguments)
     assert checkout.run("write-tree") == before.tree_of(commit="HEAD")
+
+
+def test_a_removal_names_the_repository_and_branch_its_command_is_for(
+    exporting_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Run in the project's own checkout, the command would stage the plans on its branch.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    notes = ProjectCheckout(project_root=exporting_repository.project_root).notes_branch
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    *_, instruction, _ = capsys.readouterr().out.splitlines()
+    address = notes.git.remote_address(remote=notes.location.remote)
+    assert f"{address}, on branch {notes.location.branch}," in instruction
+
+
+def test_the_repository_a_removal_names_is_one_git_can_clone(
+    exporting_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The address is one git can clone.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    exporting_repository.serve_notes_remote_as(
+        clone_url="https://owner@notes.example/owner/notes"
+    )
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    *_, instruction, _ = capsys.readouterr().out.splitlines()
+    assert "clone of https://notes.example/owner/notes, on branch" in instruction
 
 
 def test_removing_a_plan_names_it_when_no_handover_of_it_is_recorded(
