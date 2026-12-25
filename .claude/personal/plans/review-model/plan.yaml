@@ -56,7 +56,7 @@ items:
   kind: bug
   notes: >
     Found reading main for the research report (the_reviewer reports/, 2026-12-02); check
-    each on the stack first, it may be fixed there. ImportBindings.agrees_with checks only
+    each on the stack first, it may be fixed there. NameBindings.agrees_with checks only
     names both versions bind; imports are stripped at every block level; module-level side
     effects of imports are ignored. Add an adversarial fixture per edge that must stay
     needs-review, and fix the comparison where one passes.
