@@ -149,6 +149,28 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
+    def deciding_run(
+        self, *, workflow: ActionsWorkflowFile, not_before: datetime | None = None
+    ) -> ListedRun | None:
+        """
+        :param workflow: The workflow.
+        :param not_before: When what the workflow needs last changed, ``None`` when not
+            known.
+        :return: Its latest run that ended, which tells whether it works; ``None`` when
+            there is none, or when a newer run goes on and this one was cancelled or
+            started before *not_before*.
+        """
+        runs = self.select(workflow=workflow).workflow_runs
+        ended = next(
+            (run for run in runs if run.outcome is not CheckOutcome.PENDING), None
+        )
+        if ended is None or ended == runs[0]:
+            return ended
+        is_outdated = not_before is not None and ended.created_at < not_before
+        if is_outdated or ended.outcome is CheckOutcome.CANCELLED:
+            return None
+        return ended
+
     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
@@ -163,11 +185,3 @@ class RunListing(ValidatedJSONModel):
             ),
             None,
         )
-
-    def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
-        """
-        :param workflow: The workflow.
-        :return: Whether its latest run succeeded.
-        """
-        latest = self.latest(workflow=workflow)
-        return latest is not None and latest.outcome is CheckOutcome.SUCCESS

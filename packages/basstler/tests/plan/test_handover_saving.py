@@ -6,10 +6,12 @@ through the plugin's plan saving.
 from __future__ import annotations
 
 from dataclasses import replace
+import shlex
 from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
 from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
@@ -385,6 +387,95 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
         for path in (checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS).rglob("*")
         if path.is_file()
     ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
+
+
+def test_a_plan_handed_over_without_the_plan_it_depends_on_is_removed_alone(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The plan it depends on was not handed over, so it stays on the notes branch.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert [
+        path.parent.name
+        for path in (checkout / ProjectLocation.PLANS).glob(
+            f"*/{PlanDocument.MANIFEST.value}"
+        )
+    ] == [HandedOverPlan.UPSTREAM]
+
+
+def test_the_command_a_removal_prints_brings_the_plan_and_its_progress_note_back(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Run in a checkout of the notes branch, it leaves every file as before the removal.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    before = GitCommandRunner(
+        working_directory=exporting_repository.clone_notes_branch(
+            destination=tmp_path / "before"
+        )
+    )
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    checkout = GitCommandRunner(
+        working_directory=exporting_repository.clone_notes_branch(
+            destination=tmp_path / "notes"
+        )
+    )
+    assert checkout.tree_of(commit="HEAD") != before.tree_of(commit="HEAD")
+    program, *arguments = shlex.split(capsys.readouterr().out.splitlines()[-1])
+    assert program == "git"
+    checkout.run(*arguments)
+    assert checkout.run("write-tree") == before.tree_of(commit="HEAD")
+
+
+def test_removing_a_plan_names_it_when_no_handover_of_it_is_recorded(
+    exporting_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A plan named by mistake is removed all the same, and the reader is told.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    assert HandedOverPlan.DOWNSTREAM in capsys.readouterr().err
+
+
+def test_removing_a_plan_recorded_as_handed_over_warns_of_nothing(
+    exporting_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The plan was handed over, so nothing suggests it was named by mistake.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=list(HandedOverPlan),
+    ).record_on_notes_branch(
+        project_root=exporting_repository.project_root,
+        record=HandoverRecord(receiver_login="receiver"),
+    )
+    capsys.readouterr()
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    assert capsys.readouterr().err == ""
 
 
 def test_a_plan_another_plan_still_depends_on_is_not_removed(

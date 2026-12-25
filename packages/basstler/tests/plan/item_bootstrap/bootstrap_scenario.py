@@ -35,6 +35,7 @@ from basstler.plan.model import (
     PlanDocument,
     Prose,
 )
+from basstler.text_file import TextFile
 from basstler.plan.size_limits import (
     DocumentMeasure,
     Roadmap,
@@ -101,6 +102,13 @@ SESSION_URL = "https://example.invalid/session_first"
 The session recorded on an item whose work was opened.
 """
 
+
+PLAN_MANIFEST_WITH_AN_ITEM_IN_BRACES = TextFile(
+    path=DatasetLocation.DIRECTORY / "bootstrap-plan-item-in-braces.yaml"
+).read()
+"""
+:data:`PLAN_MANIFEST` with its first item written on one line in braces.
+"""
 
 INDENTLESS_PLAN_MANIFEST = (
     DatasetLocation.DIRECTORY / "bootstrap-plan-indentless-items.yaml"

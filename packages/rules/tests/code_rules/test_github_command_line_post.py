@@ -36,6 +36,16 @@ def test_a_command_line_that_posts_is_reported_in_any_form():
     )
 
 
+def test_a_command_line_split_over_strings_is_reported_once():
+    """
+    Its first part alone is such a command line too, but no command of its own.
+    """
+    snippet = MarkedSnippet(path=GitHubCommandLinePostSnippet.SPLIT_COMMAND)
+    assert snippet.reported_lines(checker=GitHubCommandLinePostChecker()) == (
+        snippet.marked_lines
+    )
+
+
 def test_a_command_line_that_only_reads_is_not_reported():
     """
     Reading issues and pull requests posts nothing, so it is not reported.

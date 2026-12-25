@@ -24,6 +24,7 @@ from basstler.shell_configuration import (
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    TemporaryDirectoryVariable,
     LingeringRemoteStubVariable,
     SearchPathVariable,
     SilentRemoteStubVariable,
@@ -381,6 +382,7 @@ def test_a_session_start_says_origin_was_silent_where_a_fork_served_the_notes(
     Origin's notes could be newer, and its pointer was not read.
     """
     either_fetch.track_notes_on_fork()
+    either_fetch.install_package_environment()
     with silent_server_counting_connections() as server:
         ask_silent_origin_first(either_fetch, server=server)
 
@@ -505,6 +507,74 @@ def test_the_package_gives_up_on_a_silent_server_git_would_wait_for(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
     )
+
+
+# %% the file git's error output goes to
+
+
+@pytest.mark.parametrize(
+    ("address", "outcome"), [(None, "fetched\n"), ("no-such-remote", "missed\n")]
+)
+def test_a_limited_fetch_leaves_no_file_behind(
+    published_notes: ScratchRepository,
+    tmp_path: Path,
+    address: str | None,
+    outcome: str,
+):
+    """
+    Whether it brings the notes or fails.
+    """
+    if address is not None:
+        configure_notes_remote(published_notes, address=address)
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+
+    assert (
+        published_notes.configuration_output(
+            command=LIMITED_FETCH_OUTCOME,
+            **{
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+        )
+        == outcome
+    )
+    assert list(temporary_directory.iterdir()) == []
+
+
+def test_the_notes_are_fetched_where_no_file_can_be_made(
+    published_notes: ScratchRepository, tmp_path: Path
+):
+    """
+    Git needs no such file, so the fetch does not fail for want of one.
+    """
+    outcome = published_notes.configuration_output(
+        command=LIMITED_FETCH_OUTCOME,
+        **{
+            TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: (
+                tmp_path / "missing"
+            ).as_posix(),
+        },
+    )
+
+    assert outcome == "fetched\n"
+
+
+def test_a_session_start_that_can_make_no_file_fails(
+    either_fetch: ScratchRepository, tmp_path: Path
+):
+    """
+    Rather than end as one that found no notes, and say nothing.
+    """
+    result = either_fetch.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name,
+        **{
+            TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: (
+                tmp_path / "missing"
+            ).as_posix(),
+        },
+    )
+
+    assert result.returncode == 1
 
 
 # %% scripts a person runs

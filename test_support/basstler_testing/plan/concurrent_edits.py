@@ -115,6 +115,27 @@ def without_item(version: PlanVersion, item_identifier: str) -> PlanVersion:
     )
 
 
+def version_with_items(items: list[dict[str, Any]]) -> PlanVersion:
+    """
+    :param items: The items to hold, as loaded.
+    :return: The fixture plan, holding those items instead of its own.
+    """
+    version = read_version()
+    manifest = PlanManifest(
+        content={**version.manifest_content, ManifestKey.ITEMS.key: items}
+    )
+    return PlanVersion(manifest_text=manifest.text, roadmap_text=version.roadmap_text)
+
+
+def without_a_name(item: dict[str, Any]) -> dict[str, Any]:
+    """
+    :param item: An item, as loaded.
+    :return: *item* with neither an id nor a branch.
+    """
+    names = (ManifestKey.IDENTIFIER.key, ManifestKey.BRANCH.key)
+    return {key: value for key, value in item.items() if key not in names}
+
+
 def set_roadmap(version: PlanVersion, roadmap: Path) -> PlanVersion:
     """
     :return: *version* with its roadmap replaced by *roadmap*'s text.

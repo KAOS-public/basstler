@@ -32,6 +32,8 @@ from basstler_testing.plan.concurrent_edits import (
     add_new_item,
     set_item_fields,
     set_roadmap,
+    version_with_items,
+    without_a_name,
     without_item,
 )
 
@@ -326,6 +328,60 @@ def test_a_plan_with_an_item_without_an_id_can_be_saved_again():
     session = set_roadmap(saved, DatasetLocation.ROADMAP_WITH_SESSION_RULE)
 
     assert PlanMerge(read=saved, session=session, latest=saved).merged() == session
+
+
+# %% items with an empty id, or with no name at all
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        {ManifestKey.IDENTIFIER.key: "named-now"},
+        {ManifestKey.BRANCH.key: "work/named-now"},
+    ],
+)
+def test_a_saved_item_with_neither_id_nor_branch_can_be_given_one(name: dict[str, str]):
+    """
+    The item is found in the saved plan though nothing there names it.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+    session = version_with_items([first, {**without_a_name(second), **name}])
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
+
+
+def test_a_saved_item_with_neither_id_nor_branch_can_be_removed():
+    """
+    The item is found in the saved plan though nothing there names it.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+    session = version_with_items([first])
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
+
+
+@pytest.mark.parametrize("edited_position", [0, 1])
+def test_an_edit_to_either_of_two_items_with_an_empty_id_is_saved(edited_position: int):
+    """
+    Each is known by its branch, so an edit of one is not taken for the other's.
+    """
+    items = [
+        {**item, ManifestKey.IDENTIFIER.key: None, ManifestKey.BRANCH.key: identifier}
+        for identifier, item in read_version().items_by_identifier.items()
+    ]
+    saved = version_with_items(items)
+    items[edited_position][ManifestKey.STATUS.key] = ItemStatus.BLOCKED.value
+    session = version_with_items(items)
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
 
 
 # %% edits to the same part
