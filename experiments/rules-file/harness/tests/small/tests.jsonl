@@ -1,0 +1,2 @@
+{"name": "a word", "since": 1, "rule": 1, "calls": [{"args": ["tea"]}], "expect": [{"code": 0, "out": "tea"}]}
+{"name": "shout", "since": 3, "rule": 3, "calls": [{"args": ["shout"]}], "expect": [{"code": 0, "out": "SHOUT"}]}

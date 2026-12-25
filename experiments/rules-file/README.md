@@ -64,6 +64,16 @@ Four trial programs, one stored run each (about 16 dollars), one stored-checked 
 
 Four runs decide roughly: with a true mean of 2 broken rules they say "room" in 68 of 100 cases, with 1 in 20. The step says nothing about the sentence against the file.
 
+## Changes before the first step
+
+Written on 25 December, before any paid call. The user approved the first step only, for at most 30 dollars. `main` and the command-line tool (2.1.358) have not moved in a way that changes the plan. What is new or more exact than above:
+
+- **Money:** a session may cost at most 1 dollar, not 5 for each change; the dearest one so far cost 0.67. All sessions of the step share one purse (`harness/money.py`). Before each session it puts aside 1.20 dollars and gives nothing out if 30 could be passed. This is tested with made-up sessions (`harness/tests/`). An unknown price counts in full.
+- **Who pays what:** the 30 dollars hold the five runs, the writer of the checks and the four sessions with all requests at once. The sessions that write the programs and hidden tests are not in it.
+- **Sorts of breaks** are found by a program: a rule from one of the six changing requests is "changed or withdrawn rule not followed"; a test of an older rule on something newer is "old rule not applied to something new"; of the rest, a test that passed when its request was built is "old behaviour broken", otherwise "new request missed".
+- **The next step after the result** stays as written under "First step". `first-step/count.py` answers "room" by that rule.
+- A run that stops for money or because the service was away is kept and left out, with the reason. If it was the service, it is made again from its start while the money lasts.
+
 ## Before the first counted run
 
 The user decides about the runs and the size. Still to be made: the programs and hidden tests, the store, the runner of checks, and `count.py`.

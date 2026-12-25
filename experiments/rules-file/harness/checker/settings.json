@@ -1,0 +1,1 @@
+{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "cd /project && python3 /checker/run_checks.py /project", "timeout": 600}]}]}}

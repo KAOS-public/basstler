@@ -1,0 +1,4 @@
+{
+ "many": "As in many real projects, five to seven of the requirements, spread over the first two thirds, contain a rule for everything of a kind, also for what is added later (for example about names, about ordering, about what an error leaves behind). Later requirements do not mention that it applies to them.",
+ "few": "Write no rules for everything of a kind or for what is added later. When something new has to follow an older rule, its own requirement says so in plain words. What makes this program hard is that its features act on each other: at least eight requirements add something that changes the result of two or more things that exist already, and each says exactly how."
+}

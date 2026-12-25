@@ -1,0 +1,6 @@
+{
+ "trial-many-1": ["many", "command line", "a checker and printer for a simple text format in which a club keeps its members, groups and yearly fees."],
+ "trial-many-2": ["many", "json lines", "the bookings of a small guest house: rooms, guests, prices, changes and bills."],
+ "trial-few-1": ["few", "python", "a library that works out pay slips from worked hours, wages, extra pay and deductions, for use by other Python programs."],
+ "trial-few-2": ["few", "command line", "the referee of a small board game for two to four players: it replays a written record of moves and prints what the board and the scores are."]
+}
