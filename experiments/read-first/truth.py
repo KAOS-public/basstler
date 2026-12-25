@@ -173,7 +173,8 @@ class Reading:
                 if len(part) > 45_000:
                     yield part
                     part = f"\n# Repair: {description.title}\n\n{description.body[:5000]}\n"
-        yield part
+        if "\n## Case " in part:
+            yield part
 
 
 def repaired_functions(folder: Path) -> list[RepairedFunction]:

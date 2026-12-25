@@ -122,8 +122,11 @@ below that of (b).
   about 1,100 lines.
 - Before any repair was looked at: a `ruff.toml` in this folder gives its test file the exemption from
   `S101` (no `assert`) that the project gives its other tests, which the project's own file grants by folder.
-- While the readers answered: 4 answers could not be parsed or lacked a case; a fresh reader answered the
-  same prompt again. The cases were read in 84 parts, 42 for each reader, each part by a model of its own.
+- While the readers answered: the cases were read in 83 parts, 42 by the first reader and 41 by the second, each
+  part by a model of its own. One answer lacked a case, and up to three could not be parsed; a fresh model
+  answered those parts again. Which ones is not recorded, because an 84th part without any case, made
+  by a slip in `truth.py`, also gave answers that could not be parsed. It was asked again and again until it
+  was stopped after the report. No verdict comes from it; the slip is repaired.
 - After the older half, before the newer: the report also gives what somebody who knows every mistake would
   reach in the same time, to show how far any order could get. It is no ranking and decides nothing.
 
