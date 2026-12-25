@@ -1,0 +1,163 @@
+{
+  "made_at": "2030-01-24T18:00:00Z",
+  "sources": [
+    {
+      "name": "owner/repo",
+      "read_at": "2030-01-24T18:00:00Z"
+    }
+  ],
+  "works": [
+    {
+      "work": "owner/repo:toolbox/menu",
+      "title": "Fold the menu",
+      "focus_area_name": "tooling",
+      "changed_line_count": 300,
+      "pull_request": {
+        "repository": "owner/repo",
+        "number": 5,
+        "state": "closed",
+        "read_at": "2030-01-24T18:00:00Z",
+        "was_merged": true,
+        "merged_on": "2030-01-21",
+        "has_owner_commit": true
+      },
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its pull request #5 was merged on 2030-01-21.",
+        "seen_at": "2030-01-21"
+      }
+    },
+    {
+      "work": "owner/repo:toolbox/menu-words",
+      "title": "Name the entries of the menu",
+      "focus_area_name": "tooling",
+      "changed_line_count": 300,
+      "pull_request": {
+        "repository": "owner/repo",
+        "number": 5,
+        "state": "closed",
+        "read_at": "2030-01-24T18:00:00Z",
+        "was_merged": true,
+        "merged_on": "2030-01-21",
+        "has_owner_commit": true
+      },
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its pull request #5 was merged on 2030-01-21.",
+        "seen_at": "2030-01-21"
+      }
+    },
+    {
+      "work": "owner/repo#6",
+      "title": "Start without a network",
+      "focus_area_name": "tooling",
+      "changed_line_count": 100,
+      "pull_request": {
+        "repository": "owner/repo",
+        "number": 6,
+        "state": "closed",
+        "read_at": "2030-01-24T18:00:00Z",
+        "was_merged": true,
+        "merged_on": "2030-01-22",
+        "has_owner_commit": true
+      },
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its pull request #6 was merged on 2030-01-22.",
+        "seen_at": "2030-01-22"
+      }
+    },
+    {
+      "work": "owner/repo:toolbox/icons",
+      "title": "Draw new icons",
+      "focus_area_name": "tooling",
+      "changed_line_count": 100,
+      "pull_request": {
+        "repository": "owner/repo",
+        "number": 7,
+        "state": "closed",
+        "read_at": "2030-01-24T18:00:00Z",
+        "was_merged": true,
+        "merged_on": "2030-01-22",
+        "has_owner_commit": false
+      },
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its pull request #7 was merged on 2030-01-22.",
+        "seen_at": "2030-01-22"
+      }
+    },
+    {
+      "work": "owner/repo:toolbox/figures",
+      "title": "Draw the figures by a script",
+      "focus_area_name": "tooling",
+      "changed_line_count": 10,
+      "pull_request": {
+        "repository": "owner/repo",
+        "number": 9,
+        "state": "closed",
+        "read_at": "2030-01-24T18:00:00Z",
+        "was_merged": true,
+        "merged_on": "2030-01-23",
+        "has_owner_commit": true
+      },
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its pull request #9 was merged on 2030-01-23.",
+        "seen_at": "2030-01-23"
+      }
+    },
+    {
+      "work": "owner/repo:toolbox/search",
+      "title": "Search all notes",
+      "focus_area_name": "tooling",
+      "changed_line_count": 10,
+      "end": {
+        "state": "finished",
+        "certainty": "certain",
+        "proof_text": "Its plan says it is done.",
+        "seen_at": "2030-01-23"
+      }
+    }
+  ],
+  "paper_days": [
+    {
+      "repository": "owner/first-paper",
+      "day": "2030-01-22"
+    },
+    {
+      "repository": "owner/second-paper",
+      "day": "2030-01-22"
+    },
+    {
+      "repository": "owner/first-paper",
+      "day": "2030-01-23"
+    }
+  ],
+  "sent_reviews": [
+    {
+      "pull_request": "owner/repo#5",
+      "day": "2030-01-21",
+      "work": "owner/repo:toolbox/menu",
+      "title": "Fold the menu",
+      "focus_area_name": "tooling",
+      "changed_line_count": 300
+    }
+  ],
+  "merges_by_others": [
+    {
+      "repository": "owner/repo",
+      "number": 8,
+      "state": "closed",
+      "read_at": "2030-01-24T18:00:00Z",
+      "was_merged": true,
+      "merged_on": "2030-01-22",
+      "has_owner_commit": false
+    }
+  ]
+}

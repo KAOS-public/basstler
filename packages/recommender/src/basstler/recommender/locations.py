@@ -122,6 +122,16 @@ class PrivateInputFile(PathEnumeration):
     Which work serves which part of that problem.
     """
 
+    FINISHED_PARTS = Path("served.json")
+    """
+    Which finished work served that problem.
+    """
+
+    WORK_NOTES = Path("work-notes.json")
+    """
+    The work the owner noted that no plan and no pull request holds.
+    """
+
     SHOWN = Path("shown.json")
     """
     What the page showed on each day.

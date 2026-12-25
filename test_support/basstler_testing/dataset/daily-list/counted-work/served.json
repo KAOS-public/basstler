@@ -1,0 +1,37 @@
+{
+  "made_at": "2030-01-24T19:00:00Z",
+  "note": "Read once by one reader.",
+  "works": [
+    {
+      "work": "owner/repo:toolbox/figures",
+      "part": "readable-results",
+      "reason": "Without them the results cannot be read.",
+      "unsure": false,
+      "counts": "serves",
+      "title": "Draw the figures by a script"
+    },
+    {
+      "work": "owner/repo:toolbox/search",
+      "part": null,
+      "reason": "It may help to find related work.",
+      "unsure": true,
+      "counts": "serves",
+      "title": "Search all notes"
+    },
+    {
+      "work": "owner/repo:toolbox/menu",
+      "part": null,
+      "reason": "It is upkeep of the tools.",
+      "unsure": false,
+      "counts": "no",
+      "title": "Fold the menu",
+      "pull_request": 5
+    }
+  ],
+  "weeks": [
+    {
+      "week": "2030-01-21",
+      "phd_points": 1
+    }
+  ]
+}

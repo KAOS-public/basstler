@@ -1089,7 +1089,9 @@ class DayPlanner:
                     )
                     if self.benefit_order.is_due_soon(task=task)
                 ),
-                *self._week_findings(draft=draft, short_areas=short_areas),
+                *self._week_findings(
+                    draft=draft, short_areas=short_areas, ledger=review.ledger
+                ),
                 *self._input_findings(
                     assessed=assessed,
                     listable=listable,
@@ -1121,12 +1123,9 @@ class DayPlanner:
                 policy=self.policy,
                 day=self.day,
             ),
-            ledger=WeeklyLedger(
-                policy=self.policy,
-                day=self.day,
-                work_done=self.knowledge.work_log.work_done,
-                rhythm=self.rhythm,
-            ),
+            policy=self.policy,
+            day=self.day,
+            rhythm=self.rhythm,
         )
 
     @staticmethod
@@ -1367,11 +1366,16 @@ class DayPlanner:
         )
 
     def _week_findings(
-        self, *, draft: DayPlanDraft, short_areas: tuple[AreaShortOfLeastShare, ...]
+        self,
+        *,
+        draft: DayPlanDraft,
+        short_areas: tuple[AreaShortOfLeastShare, ...],
+        ledger: WeeklyLedger,
     ) -> Iterator[DataclassException]:
         """
         :param draft: The filled list.
         :param short_areas: The areas missing points of their least share.
+        :param ledger: The work done, nothing of the list among it.
         :return: What keeps the week from holding its shares: full areas, what the week
             before missed, a work log not kept up, then the areas short of their share.
         """
@@ -1381,7 +1385,7 @@ class DayPlanner:
             yield shortfall
         yield from draft.ledger.least_shares_missed_last_week
         if self.policy.focus_areas:
-            yield from self._work_log_findings()
+            yield from self._work_log_findings(ledger=ledger)
         yield from self._area_scope.writing_findings(
             work_of_the_week=draft.ledger.work_of_the_week
         )
@@ -1389,14 +1393,15 @@ class DayPlanner:
             yield from area.findings()
 
     def _work_log_findings(
-        self,
+        self, *, ledger: WeeklyLedger
     ) -> Iterator[NoWorkLogged | WorkLogOutdated | WorkLoggedLater]:
         """
+        :param ledger: The work done, nothing of the list among it.
         :return: That the log is empty or was not kept up, then that it holds work of
             days after the one planned.
         """
         log = self.knowledge.work_log
-        last_day = log.last_day_until(day=self.day)
+        last_day = ledger.last_day_with_work
         if last_day is None:
             yield NoWorkLogged(file_name=log.file_name)
         elif (

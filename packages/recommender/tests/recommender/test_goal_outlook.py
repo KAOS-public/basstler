@@ -40,7 +40,7 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
-from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
+from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_state import WorkState
 
@@ -108,9 +108,9 @@ def review(
     return GoalReview.from_assessed(
         knowledge=knowledge,
         tasks=knowledge.assess(tasks=open_tasks(*items), policy=policy, day=MONDAY),
-        ledger=WeeklyLedger(
-            policy=policy, day=MONDAY, work_done=work_done, rhythm=WeeklyRhythm()
-        ),
+        policy=policy,
+        day=MONDAY,
+        rhythm=WeeklyRhythm(),
     )
 
 

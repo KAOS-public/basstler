@@ -27,7 +27,11 @@ from basstler.recommender.private_inputs import (
 from basstler.github.repository import Repository
 from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.seen_pull_request import SeenPullRequest
-from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_reference import (
+    IssueNamedInFile,
+    WorkNamedInFile,
+    WorkReferenceText,
+)
 
 # %% one observation
 
@@ -277,6 +281,55 @@ class PaperDay(PolicySection):
     """
 
 
+class SentReview(NamedPolicyEntry):
+    """
+    What the owner said on one pull request on one day.
+    """
+
+    pull_request: IssueNamedInFile
+    """
+    The pull request.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The plan item it lands, ``None`` when no plan names it.
+    """
+
+    title: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the pull request is, ``None`` when nothing says.
+    """
+
+    focus_area_name: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The area its plan, or most plans of its repository, serve.
+    """
+
+    changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
+    """
+    How many lines it adds and deletes, ``None`` when nothing says.
+    """
+
+    @property
+    def distinguishing_name(self) -> str:
+        return f"{self.work_name} {self.day}"
+
+    @property
+    def work_name(self) -> str:
+        """
+        The work it is about, named in lower case.
+        """
+        return WorkReferenceText().caseless_name_of(
+            reference=self.work or self.pull_request
+        )
+
+
 class Observations(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.OBSERVATIONS.name)
 ):
@@ -309,6 +362,21 @@ class Observations(
     ] = ()
     """
     The days the owner worked on their papers, the earliest first.
+    """
+
+    sent_reviews: Annotated[
+        tuple[SentReview, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    What they said on pull requests lately, the earliest first.
+    """
+
+    merges_by_others: Annotated[
+        tuple[SeenPullRequest, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The pull requests merged lately that no plan names and that hold no commit of
+    theirs.
     """
 
     @cached_property

@@ -25,11 +25,12 @@ from basstler.recommender.exceptions import (
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
 )
+from basstler.recommender.counted_work import CountedWork
 from basstler.recommender.finish_pace import FinishedWork
 from basstler.recommender.goals import Goal, GoalFit, WorkResult
-from basstler.recommender.priority_policy import SizeBucket
+from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import SetAsideReason
-from basstler.recommender.weekly_ledger import WeeklyLedger
+from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_state import WorkState
@@ -469,6 +470,11 @@ class GoalReview:
     The work finished so far.
     """
 
+    counted: CountedWork
+    """
+    What the shares of the weeks are made of.
+    """
+
     assumed_size_bucket: SizeBucket
     """
     What work counts as that nothing sizes.
@@ -480,28 +486,41 @@ class GoalReview:
         *,
         knowledge: OwnerKnowledge,
         tasks: Iterable[AssessedTask],
-        ledger: WeeklyLedger,
+        policy: PriorityPolicy,
+        day: date,
+        rhythm: WeeklyRhythm,
         longest_lead_days: int = 14,
     ) -> GoalReview:
         """
         :param knowledge: What the owner's private inputs say.
         :param tasks: Everything the owner can do now.
-        :param ledger: The shares and the work done, up to the day.
+        :param policy: The policy with the owner's settings.
+        :param day: The day it is reviewed.
+        :param rhythm: How the owner's weeks run.
         :param longest_lead_days: How many days ahead the last day to start an idea with
             a deadline is close enough to aim at it.
         :return: The review, in which such ideas are aimed.
         """
         tasks = tuple(tasks)
-        buckets = ledger.policy.size_buckets
+        buckets = policy.size_buckets
         # The same as an unsized task counts as, the policy's middle bucket without any.
         assumed_size_bucket = next(
             (task.assumed_size_bucket for task in tasks), buckets[len(buckets) // 2]
         )
         finished = FinishedWork.from_knowledge(
             knowledge=knowledge,
-            policy=ledger.policy,
+            policy=policy,
             assumed_size_bucket=assumed_size_bucket,
-            day=ledger.day,
+            day=day,
+        )
+        counted = CountedWork.from_finished(
+            knowledge=knowledge,
+            policy=policy,
+            finished=finished,
+            assumed_size_bucket=assumed_size_bucket,
+        )
+        ledger = WeeklyLedger(
+            policy=policy, day=day, work_done=counted.work_done, rhythm=rhythm
         )
         last_close_day = ledger.day + timedelta(days=longest_lead_days)
         return cls(
@@ -520,6 +539,7 @@ class GoalReview:
             ),
             ledger=ledger,
             finished=finished,
+            counted=counted,
             assumed_size_bucket=assumed_size_bucket,
         )
 

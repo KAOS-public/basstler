@@ -118,17 +118,12 @@ class PageFacts:
         """
         return AreaWords(policy=self.settled_policy)
 
-    @cached_property
+    @property
     def ledger(self) -> WeeklyLedger:
         """
         The work done, seen from :attr:`day`.
         """
-        return WeeklyLedger(
-            policy=self.settled_policy,
-            day=self.day,
-            work_done=self.knowledge.work_log.work_done,
-            rhythm=WeeklyRhythm(),
-        )
+        return self.goal_review.ledger
 
     @cached_property
     def goal_review(self) -> GoalReview:
@@ -136,7 +131,11 @@ class PageFacts:
         What the owner aims at, seen from :attr:`day`.
         """
         return GoalReview.from_assessed(
-            knowledge=self.knowledge, tasks=self.tasks, ledger=self.ledger
+            knowledge=self.knowledge,
+            tasks=self.tasks,
+            policy=self.settled_policy,
+            day=self.day,
+            rhythm=WeeklyRhythm(),
         )
 
     @cached_property

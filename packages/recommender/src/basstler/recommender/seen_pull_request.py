@@ -14,6 +14,7 @@ from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import CalendarDayText
+from basstler.recommender.work_reference import IssueReference, WorkReferenceText
 
 # %% one pull request
 
@@ -98,6 +99,15 @@ class SeenPullRequest(PolicySection):
         The pull request itself.
         """
         return PullRequestReference(repository=self.repository, number=self.number)
+
+    @property
+    def work_name(self) -> str:
+        """
+        The pull request as a piece of work of its own, named in lower case.
+        """
+        return WorkReferenceText().caseless_name_of(
+            reference=IssueReference(repository=self.repository, number=self.number)
+        )
 
     @property
     def is_open(self) -> bool:

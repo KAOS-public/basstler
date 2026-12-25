@@ -129,6 +129,15 @@ class WeeklyLedger:
         return self.points_by_area(first_day=self.monday, last_day=self.day)[area_name]
 
     @property
+    def last_day_with_work(self) -> date | None:
+        """
+        The last day up to :attr:`day` that work is known of, ``None`` without any.
+        """
+        return max(
+            (work.day for work in self.work_done if work.day <= self.day), default=None
+        )
+
+    @property
     def monday(self) -> date:
         """
         The first day of the week holding :attr:`day`.
@@ -249,9 +258,9 @@ class WeeklyLedger:
         :return: The days since any work was done for it, or since the first work known
             when none was; ``None`` when no work is known at all.
         """
-        known_days = [work.day for work in self.work_done if work.day <= self.day]
-        if not known_days:
+        if self.last_day_with_work is None:
             return None
+        known_days = [work.day for work in self.work_done if work.day <= self.day]
         days_of_area = [
             work.day
             for work in self.work_done

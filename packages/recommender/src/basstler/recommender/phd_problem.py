@@ -17,6 +17,11 @@ from basstler.recommender.private_inputs import (
     HasWorkReference,
     PrivateInputs,
 )
+from basstler.recommender.work_reference import (
+    ExtraWorkReference,
+    IssueReference,
+    WorkReferenceText,
+)
 
 # %% the problem
 
@@ -158,3 +163,111 @@ class ServedParts(
         Whether somebody said which work the PhD takes.
         """
         return bool(self.works or self.duties)
+
+
+# %% what finished work did for it
+
+
+class FinishedService(StrEnum):
+    """
+    Whether a finished piece of work counts for the PhD.
+    """
+
+    SERVES = "serves"
+    NEEDED_FIRST = "needed first"
+    NOTHING = "no"
+
+
+class JudgedFinish(HasWorkReference, config=ConfigDict(extra="ignore")):
+    """
+    What a reader said a finished piece of work did for the problem.
+    """
+
+    counts: FinishedService
+    """
+    Whether it counts.
+    """
+
+    title: str
+    """
+    What the work was.
+    """
+
+    unsure: bool = False
+    """
+    Whether a fair second reader could decide the other way.
+    """
+
+    pull_request_number: Annotated[int | None, Field(alias="pull_request")] = None
+    """
+    The number of its pull request, ``None`` when nothing says.
+    """
+
+    @property
+    def is_for_phd(self) -> bool:
+        """
+        Whether it counts for certain.
+        """
+        return self.counts is not FinishedService.NOTHING and not self.unsure
+
+    @property
+    def pull_request_name(self) -> str | None:
+        """
+        Its pull request as
+        :class:`~basstler.recommender.work_reference.WorkReferenceText` writes one,
+        ``None`` when nothing says which.
+        """
+        if self.pull_request_number is None or isinstance(
+            self.work, ExtraWorkReference
+        ):
+            return None
+        return WorkReferenceText().caseless_name_of(
+            reference=IssueReference(
+                repository=(
+                    self.work.repository
+                    if isinstance(self.work, IssueReference)
+                    else self.work.notes_repository
+                ),
+                number=self.pull_request_number,
+            )
+        )
+
+
+class FinishedParts(
+    PrivateInputs,
+    config=ConfigDict(title=PrivateInputFile.FINISHED_PARTS.name, extra="ignore"),
+):
+    """
+    What finished work did for the problem, nothing known while nobody read it.
+    """
+
+    works: tuple[JudgedFinish, ...] = ()
+    """
+    Each piece of finished work that was read.
+    """
+
+    @cached_property
+    def _judgement_by_name(self) -> dict[str, JudgedFinish]:
+        """
+        Each of :attr:`works` by its name, and by the number of its pull request.
+        """
+        return {
+            **{
+                judged.pull_request_name: judged
+                for judged in self.works
+                if judged.pull_request_name is not None
+            },
+            **{judged.work_name: judged for judged in self.works},
+        }
+
+    def judgement_of(
+        self, *, work_name: str, pull_request_name: str | None
+    ) -> JudgedFinish | None:
+        """
+        :param work_name: A piece of finished work, its name in lower case.
+        :param pull_request_name: Its pull request, ``None`` without one.
+        :return: What was said of it, ``None`` when nobody read it.
+        """
+        return self._judgement_by_name.get(work_name) or self._judgement_by_name.get(
+            pull_request_name
+        )

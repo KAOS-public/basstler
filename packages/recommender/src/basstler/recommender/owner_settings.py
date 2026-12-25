@@ -44,6 +44,7 @@ class SettingIdentifier(StrEnum):
     ENTRIES_A_DAY = "entries_a_day"
     SNOOZE_DAYS = "snooze_days"
     NEW_WORK = "new_work"
+    SHARE_COUNTS = "share_counts"
 
 
 class ToolsScope(StrEnum):
@@ -74,6 +75,15 @@ class PhdScope(StrEnum):
     NEEDED = "needed"
     ALL = "all"
     WRITING = "writing"
+
+
+class ShareCounts(StrEnum):
+    """
+    What a week's shares are made of.
+    """
+
+    MY_TIME = "my_time"
+    LANDED_WORK = "landed_work"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -575,6 +585,48 @@ class NewWorkSetting(OwnerSetting[NewWorkRule]):
         )
 
 
+class ShareCountsSetting(OwnerSetting[ShareCounts]):
+    """
+    What the shares of a week are made of.
+    """
+
+    identifier: Annotated[
+        Literal[SettingIdentifier.SHARE_COUNTS], Field(alias="id")
+    ] = SettingIdentifier.SHARE_COUNTS
+    """
+    :attr:`OwnerSetting.identifier`, this one alone.
+    """
+
+    value: ShareCounts = ShareCounts.MY_TIME
+    """
+    What counts.
+    """
+
+    @classproperty
+    def title(cls) -> str:
+        return "What fills the shares of a week?"
+
+    @classproperty
+    def explanation(cls) -> str:
+        return (
+            "Both numbers are shown. Only the one you choose decides when a limit is "
+            "reached."
+        )
+
+    @classproperty
+    def options(cls) -> tuple[SettingOption[ShareCounts], ...]:
+        return (
+            SettingOption(
+                value=ShareCounts.MY_TIME,
+                text="What I did myself: work done here, reviews, notes, papers",
+            ),
+            SettingOption(
+                value=ShareCounts.LANDED_WORK,
+                text="Everything merged, also what sessions finished alone",
+            ),
+        )
+
+
 type AnyOwnerSetting = Annotated[
     ToolsMostShare
     | PhdLeastShare
@@ -582,7 +634,8 @@ type AnyOwnerSetting = Annotated[
     | PhdScopeSetting
     | EntriesADay
     | SnoozeDays
-    | NewWorkSetting,
+    | NewWorkSetting
+    | ShareCountsSetting,
     Field(discriminator="identifier"),
 ]
 """
@@ -618,6 +671,7 @@ class OwnerSettings(
             PhdScopeSetting,
             ToolsMostShare,
             ToolsScopeSetting,
+            ShareCountsSetting,
             EntriesADay,
             SnoozeDays,
             NewWorkSetting,

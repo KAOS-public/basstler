@@ -2429,6 +2429,12 @@ class DailyListDataset(PathEnumeration):
     The inputs giving work each reason to count for the PhD, and other work none.
     """
 
+    COUNTED_INPUTS = DIRECTORY / "counted-work"
+    """
+    The inputs of a week with finished, noted and reviewed work, up to Thursday
+    2030-01-24.
+    """
+
     EXPORTED_PAGE = DIRECTORY / "exported-page.json"
     """
     The page's documents by their paths, answers of every kind among them.

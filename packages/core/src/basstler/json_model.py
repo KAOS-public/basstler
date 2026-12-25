@@ -80,13 +80,14 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         """
         Make the subclass a frozen pydantic dataclass.
 
-        :param config: Pydantic settings added to those the subclass inherits.
+        :param config: Pydantic settings added to those the subclass inherits, in place
+            of any it inherits by the same name.
         :param kwargs: Passed on to the next base.
         :raises DuplicateKeyError: If two of its fields read the same key.
         """
         super().__init_subclass__(**kwargs)
         cls.__pydantic_config__ = ConfigDict(
-            **cls.__pydantic_config__, **(config or {})
+            **{**cls.__pydantic_config__, **(config or {})}
         )
         pydantic_dataclass(cls, frozen=True)
         readers: dict[str, str] = {}

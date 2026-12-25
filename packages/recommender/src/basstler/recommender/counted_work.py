@@ -1,0 +1,167 @@
+"""
+What the shares of a week are made of: what the owner did themselves, or everything that
+landed.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date
+
+from basstler.recommender.area_scope import AreaScope
+from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.finish_pace import FinishedWork
+from basstler.recommender.noted_work import CountedPiece, CountOrigin
+from basstler.recommender.owner_settings import ShareCounts, ShareCountsSetting
+from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.private_inputs import WorkDone
+from basstler.recommender.work_task import WorkActivity
+
+# %% both ways to count
+
+
+@dataclass(frozen=True, kw_only=True)
+class CountedWork:
+    """
+    The work of every week, counted both ways.
+    """
+
+    own_time: tuple[CountedPiece, ...]
+    """
+    What the owner did: work done on the page, notes, days on papers and reviews.
+    """
+
+    landed: tuple[CountedPiece, ...]
+    """
+    Each merged pull request with a commit of theirs, whoever else worked on it.
+    """
+
+    counts: ShareCounts
+    """
+    Which of them the shares are made of.
+    """
+
+    @classmethod
+    def from_finished(
+        cls,
+        *,
+        knowledge: OwnerKnowledge,
+        policy: PriorityPolicy,
+        finished: FinishedWork,
+        assumed_size_bucket: SizeBucket,
+    ) -> CountedWork:
+        """
+        :param knowledge: What the owner's private inputs say.
+        :param policy: The policy naming the sizes and areas.
+        :param finished: The work finished so far.
+        :param assumed_size_bucket: What work counts as that nothing sizes.
+        :return: The work, counted by the owner's setting.
+        """
+        scope = knowledge.area_scope_under(policy=policy)
+        return cls(
+            own_time=(
+                *(
+                    CountedPiece(done=done, origin=CountOrigin.LOGGED)
+                    for done in knowledge.work_log.work_done
+                ),
+                *knowledge.unplanned_work_under(scope=scope).pieces,
+                *cls._reviews_in(
+                    knowledge=knowledge,
+                    scope=scope,
+                    assumed_size_bucket=assumed_size_bucket,
+                ),
+            ),
+            landed=tuple(
+                CountedPiece(
+                    done=WorkDone(
+                        focus_area_name=area_name,
+                        day=piece.day,
+                        points=piece.points_for(area_name=area_name),
+                    ),
+                    origin=piece.origin,
+                    text=piece.title,
+                )
+                for piece in finished.pieces
+                if piece.was_merged
+                for area_name in piece.area_names
+            ),
+            counts=knowledge.settings.in_effect(kind=ShareCountsSetting).value,
+        )
+
+    @staticmethod
+    def _reviews_in(
+        *,
+        knowledge: OwnerKnowledge,
+        scope: AreaScope,
+        assumed_size_bucket: SizeBucket,
+        reviews_per_build: int = 4,
+        least_points: int = 1,
+    ) -> Iterator[CountedPiece]:
+        """
+        :param knowledge: What the owner's private inputs say.
+        :param scope: Which work counts for which area.
+        :param assumed_size_bucket: What a pull request counts as that nothing sizes.
+        :param reviews_per_build: How many reviews of a change count as much as making
+            it.
+        :param least_points: The least a review counts.
+        :return: Each review they sent for each area of its work.
+        """
+        for review in knowledge.observations.sent_reviews:
+            bucket = (
+                assumed_size_bucket
+                if review.changed_line_count is None
+                else scope.policy.size_bucket_holding(
+                    changed_line_count=review.changed_line_count
+                )
+            )
+            points = max(bucket.points / reviews_per_build, least_points)
+            correction = knowledge.correction_by_work_name.get(review.work_name)
+            area_names = scope.areas_counted(
+                judged_area_name=(
+                    None if correction is None else correction.focus_area_name
+                ),
+                label=review.focus_area_name,
+                work_name=review.work_name,
+            )
+            for area_name in area_names:
+                yield CountedPiece(
+                    done=WorkDone(
+                        focus_area_name=area_name,
+                        day=review.day,
+                        points=points / len(area_names),
+                        activity=WorkActivity.REVIEW,
+                    ),
+                    origin=CountOrigin.REVIEW,
+                    text=review.title,
+                )
+
+    def pieces_by(self, *, counts: ShareCounts) -> tuple[CountedPiece, ...]:
+        """
+        :param counts: A way to count.
+        :return: The work counted that way.
+        """
+        return self.own_time if counts is ShareCounts.MY_TIME else self.landed
+
+    @property
+    def work_done(self) -> tuple[WorkDone, ...]:
+        """
+        The work the shares are made of.
+        """
+        return tuple(piece.done for piece in self.pieces_by(counts=self.counts))
+
+    def points_by_area(
+        self, *, counts: ShareCounts, first_day: date, last_day: date
+    ) -> Counter[str]:
+        """
+        :param counts: A way to count.
+        :param first_day: The first day counted.
+        :param last_day: The last day counted.
+        :return: The points each area took on those days.
+        """
+        points: Counter[str] = Counter()
+        for piece in self.pieces_by(counts=counts):
+            if first_day <= piece.done.day <= last_day:
+                points[piece.done.focus_area_name] += piece.done.points
+        return points

@@ -162,3 +162,9 @@ type WorkNamedInFile = Annotated[
 """
 A :data:`WorkReference` a private input holds as :class:`WorkReferenceText` writes it.
 """
+
+type IssueNamedInFile = Annotated[IssueReference, WorkReferenceText()]
+"""
+An issue or a pull request a private input holds as :class:`WorkReferenceText` writes
+it.
+"""

@@ -1,0 +1,31 @@
+{
+  "notes": [
+    {
+      "day": "2030-01-23",
+      "area": "phd",
+      "kind": "write",
+      "length": "half_day",
+      "text": "Related work"
+    },
+    {
+      "day": "2030-01-24",
+      "area": "own_tools",
+      "kind": "meeting",
+      "length": "hour"
+    },
+    {
+      "day": "2030-01-24",
+      "area": "other",
+      "kind": "other",
+      "length": "day",
+      "text": "Repair the bicycle"
+    },
+    {
+      "day": "2030-01-21",
+      "area": "own_tools",
+      "kind": "build",
+      "length": "half_day",
+      "text": "fold the menu "
+    }
+  ]
+}

@@ -864,15 +864,6 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
     What was done for no known area.
     """
 
-    def last_day_until(self, *, day: date) -> date | None:
-        """
-        :param day: A day.
-        :return: The last day by its end that work is known of, ``None`` without any.
-        """
-        return max(
-            (work.day for work in self.work_done if work.day <= day), default=None
-        )
-
     def days_after(self, *, day: date) -> tuple[date, ...]:
         """
         :param day: A day.

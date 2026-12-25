@@ -31,6 +31,7 @@ from basstler.recommender.commitments import Commitment, Commitments, Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
 from basstler.recommender.goals import Goal, Goals
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.noted_work import UnplannedWork, WorkNotes
 from basstler.recommender.observations import (
     ObservationCertainty,
     Observations,
@@ -39,7 +40,7 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_answers import PageAnswers
-from basstler.recommender.phd_problem import PhdProblem, ServedParts
+from basstler.recommender.phd_problem import FinishedParts, PhdProblem, ServedParts
 from basstler.recommender.phd_work import PhdReason, PhdWork
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
@@ -509,6 +510,16 @@ class OwnerKnowledge:
     The work that serves it.
     """
 
+    finished_parts: FinishedParts = FinishedParts()
+    """
+    What finished work did for it.
+    """
+
+    work_notes: WorkNotes = WorkNotes()
+    """
+    The work they noted by hand.
+    """
+
     most_days_put_off: int = 2
     """
     On how many days work may be put off before the owner is asked whether they still
@@ -573,6 +584,8 @@ class OwnerKnowledge:
             verdicts=Verdicts.read_from(folder=folder),
             phd_problem=PhdProblem.read_from(folder=folder),
             served_parts=ServedParts.read_from(folder=folder),
+            finished_parts=FinishedParts.read_from(folder=folder),
+            work_notes=WorkNotes.read_from(folder=folder),
             shown=ShownDays.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
@@ -910,6 +923,17 @@ class OwnerKnowledge:
             verdicts=self.verdicts,
         )
         return replace(scope, phd_reasons_by_work_name=phd_work.reasons_by_work_name)
+
+    def unplanned_work_under(self, *, scope: AreaScope) -> UnplannedWork:
+        """
+        :param scope: Which work counts for which area.
+        :return: What the owner noted and the days they wrote on papers.
+        """
+        return UnplannedWork(
+            notes=self.work_notes,
+            paper_days=self.observations.paper_days,
+            scope=scope,
+        )
 
     def assess(
         self, *, tasks: Iterable[WorkTask], policy: PriorityPolicy, day: date
