@@ -72,7 +72,7 @@ mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 
 git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 commit_personal_notes "${SCRATCH_DIR}" "Initialize personal notes branch"
-push_notes_branch "${SCRATCH_DIR}" "${NOTES_REMOTE}" "${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${NOTES_REMOTE}" "refs/heads/${NOTES_BRANCH}:refs/heads/${NOTES_BRANCH}"
 
 git worktree remove --force "${SCRATCH_DIR}"
 git branch -D "${NOTES_BRANCH}" > /dev/null

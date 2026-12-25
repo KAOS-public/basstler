@@ -42,6 +42,31 @@ def test_the_checked_out_branch_is_published_to_the_same_branch_on_the_fork(
     ) == (committed)
 
 
+def test_a_push_publishes_the_branch_where_a_tag_has_its_name(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The branch is named in full, which no tag can be taken for.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.run_git("tag", StackBranch.CHILD, "HEAD~1")
+    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    committed = fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
+
+    status = PushCommand().run(
+        maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
+        arguments=argparse.Namespace(),
+    )
+
+    assert status is StackExitCode.SUCCESS
+    assert (
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+        )
+        == committed
+    )
+
+
 # %% a push that must not be made
 
 

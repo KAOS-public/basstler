@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.class_property import classproperty
 from basstler.command_line import Command
@@ -491,8 +492,11 @@ class PushCommand(MaintenanceCommand):
         )
         if verdict is not StackExitCode.SUCCESS:
             return verdict
+        reference = f"{Branch.namespace}/{branch}"
         git.push(
-            proposed=ProposedPush(remote=fork_remote, refspec=f"{branch}:{branch}")
+            proposed=ProposedPush(
+                remote=fork_remote, refspec=f"{reference}:{reference}"
+            )
         ).raise_if_failed()
         logger.info(f"pushed {branch} to {fork_remote}/{branch}")
         MaintenanceReport(
