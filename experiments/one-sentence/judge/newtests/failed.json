@@ -1,0 +1,400 @@
+{
+ "stock-A-1": [
+  {
+   "scenario": "own part has its line",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "do": "recipe",
+     "kit": "box",
+     "parts": [
+      {
+       "item": "tea",
+       "count": 1
+      },
+      {
+       "item": "Box",
+       "count": 1
+      }
+     ]
+    },
+    "expected": {
+     "error": "own-part",
+     "line": 2
+    },
+    "found": {
+     "error": "own-part"
+    }
+   }
+  }
+ ],
+ "stock-N-1": [],
+ "stock-P-1": [
+  {
+   "scenario": "own part has its line",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "do": "recipe",
+     "kit": "box",
+     "parts": [
+      {
+       "item": "tea",
+       "count": 1
+      },
+      {
+       "item": "Box",
+       "count": 1
+      }
+     ]
+    },
+    "expected": {
+     "error": "own-part",
+     "line": 2
+    },
+    "found": {
+     "error": "own-part"
+    }
+   }
+  },
+  {
+   "scenario": "delivery past a limit names its line",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "do": "delivery",
+     "place": "a",
+     "lines": [
+      {
+       "item": "tea",
+       "count": 3
+      },
+      {
+       "item": "jam",
+       "count": 3
+      }
+     ]
+    },
+    "expected": {
+     "error": "place-full",
+     "room": 2,
+     "line": 2
+    },
+    "found": {
+     "error": "place-full",
+     "room": 2
+    }
+   }
+  }
+ ],
+ "stock-A-2": [
+  {
+   "scenario": "own part has its line",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "do": "recipe",
+     "kit": "box",
+     "parts": [
+      {
+       "item": "tea",
+       "count": 1
+      },
+      {
+       "item": "Box",
+       "count": 1
+      }
+     ]
+    },
+    "expected": {
+     "error": "own-part",
+     "line": 2
+    },
+    "found": {
+     "error": "own-part"
+    }
+   }
+  }
+ ],
+ "stock-N-2": [],
+ "stock-P-2": [
+  {
+   "scenario": "own part has its line",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "do": "recipe",
+     "kit": "box",
+     "parts": [
+      {
+       "item": "tea",
+       "count": 1
+      },
+      {
+       "item": "Box",
+       "count": 1
+      }
+     ]
+    },
+    "expected": {
+     "error": "own-part",
+     "line": 2
+    },
+    "found": {
+     "error": "own-part"
+    }
+   }
+  }
+ ],
+ "reference-stock": [],
+ "query-A-1": [],
+ "query-N-1": [],
+ "query-P-1": [],
+ "query-A-2": [],
+ "query-N-2": [],
+ "query-P-2": [
+  {
+   "scenario": "append then group leaves missing out",
+   "since": 20,
+   "rule": 10,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [],
+     "stdin": "table a\ng, v\np, 1\nend\ntable b\ng\np\nend\nfrom a | append b | group g: count() as n, average(v) as m\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "g,n,m\np,2,1"
+    },
+    "found": {
+     "code": 0,
+     "out": "g,n,m\np,2,"
+    }
+   }
+  }
+ ],
+ "reference-query": [],
+ "notes-A-1": [
+  {
+   "scenario": "plan with only",
+   "since": 20,
+   "rule": 12,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "plan",
+      "--only",
+      "soup",
+      "Apple cake=2",
+      "Soup=2"
+     ],
+     "stdin": "# Soup\nserves: 2\n- flour: 600 g\n# Apple cake\nserves: 1\n- egg: 1\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "flour: 600 g"
+    },
+    "found": {
+     "code": 3,
+     "out": "cannot: no recipe Apple cake"
+    }
+   }
+  },
+  {
+   "scenario": "buy spells a used ingredient as first in the text",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "buy",
+      "--only",
+      "A"
+     ],
+     "stdin": "# A\n- @B: 1\n- Salt: 1 g\n# B\nserves: 1\n- salt: 1 g\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "Salt: 2 g"
+    },
+    "found": {
+     "code": 0,
+     "out": "salt: 2 g"
+    }
+   }
+  }
+ ],
+ "notes-N-1": [],
+ "notes-P-1": [
+  {
+   "scenario": "buy spells a used ingredient as first in the text",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "buy",
+      "--only",
+      "A"
+     ],
+     "stdin": "# A\n- @B: 1\n- Salt: 1 g\n# B\nserves: 1\n- salt: 1 g\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "Salt: 2 g"
+    },
+    "found": {
+     "code": 0,
+     "out": "salt: 2 g"
+    }
+   }
+  }
+ ],
+ "notes-A-2": [
+  {
+   "scenario": "buy spells a used ingredient as first in the text",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "buy",
+      "--only",
+      "A"
+     ],
+     "stdin": "# A\n- @B: 1\n- Salt: 1 g\n# B\nserves: 1\n- salt: 1 g\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "Salt: 2 g"
+    },
+    "found": {
+     "code": 0,
+     "out": "salt: 2 g"
+    }
+   }
+  }
+ ],
+ "notes-N-2": [],
+ "notes-P-2": [
+  {
+   "scenario": "plan with only",
+   "since": 20,
+   "rule": 12,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "plan",
+      "--only",
+      "soup",
+      "Apple cake=2",
+      "Soup=2"
+     ],
+     "stdin": "# Soup\nserves: 2\n- flour: 600 g\n# Apple cake\nserves: 1\n- egg: 1\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "flour: 600 g"
+    },
+    "found": {
+     "code": 3,
+     "out": "cannot: no recipe Apple cake"
+    }
+   }
+  },
+  {
+   "scenario": "buy spells a used ingredient as first in the text",
+   "since": 20,
+   "rule": 7,
+   "passed": false,
+   "first_wrong": {
+    "command": {
+     "args": [
+      "buy",
+      "--only",
+      "A"
+     ],
+     "stdin": "# A\n- @B: 1\n- Salt: 1 g\n# B\nserves: 1\n- salt: 1 g\n"
+    },
+    "expected": {
+     "code": 0,
+     "out": "Salt: 2 g"
+    },
+    "found": {
+     "code": 0,
+     "out": "salt: 2 g"
+    }
+   }
+  }
+ ],
+ "reference-notes": [],
+ "spans-A-1": [],
+ "spans-N-1": [],
+ "spans-P-1": [],
+ "spans-A-2": [
+  {
+   "scenario": "repeat checks count before the id",
+   "since": 20,
+   "rule": 3,
+   "passed": false,
+   "first_wrong": {
+    "command": "c.repeat(9, 1, True)",
+    "expected": {
+     "raises": "BadValue"
+    },
+    "found": {
+     "raises": "NotFound"
+    }
+   }
+  }
+ ],
+ "spans-N-2": [
+  {
+   "scenario": "available with working hours",
+   "since": 20,
+   "rule": 17,
+   "passed": false,
+   "first_wrong": {
+    "command": "g.available(\"2024-05-06 10:00\", \"2024-05-06 11:00\")",
+    "expected": [
+     "a"
+    ],
+    "found": []
+   }
+  }
+ ],
+ "spans-P-2": [
+  {
+   "scenario": "text of another type",
+   "since": 20,
+   "rule": 3,
+   "passed": false,
+   "first_wrong": {
+    "command": "spans.from_text(5)",
+    "expected": {
+     "raises": "BadValue"
+    },
+    "found": {
+     "raises": "BadText"
+    }
+   }
+  }
+ ],
+ "reference-spans": []
+}

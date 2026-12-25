@@ -1,0 +1,43 @@
+== layout
+layout-A-1 differing inputs: 14 of 1500
+layout-N-1 differing inputs: 0 of 1500
+layout-P-1 differing inputs: 17 of 1500
+layout-A-2 differing inputs: 17 of 1500
+layout-N-2 differing inputs: 0 of 1500
+layout-P-2 differing inputs: 5 of 1500
+  [layout-A-1 layout-A-2 layout-P-1 layout-P-2] render --page: ['code', 'out'] / ['code', 'out']
+  [layout-A-1 layout-A-2 layout-P-1 layout-P-2] render: ['code', 'out'] / ['code', 'out']
+== notes
+notes-A-1 differing inputs: 1 of 1500
+notes-N-1 differing inputs: 3 of 1500
+notes-P-1 differing inputs: 0 of 1500
+notes-A-2 differing inputs: 0 of 1500
+notes-N-2 differing inputs: 3 of 1500
+notes-P-2 differing inputs: 1 of 1500
+  [notes-A-1 notes-N-1 notes-N-2 notes-P-2] plan --only: ['code', 'out'] / ['code', 'out']
+== query
+query-A-1 differing inputs: 58 of 1500
+query-N-1 differing inputs: 0 of 1500
+query-P-1 differing inputs: 58 of 1500
+query-A-2 differing inputs: 58 of 1500
+query-N-2 differing inputs: 0 of 1500
+query-P-2 differing inputs: 59 of 1500
+  [query-A-1 query-A-2 query-P-1 query-P-2] query:  duplicate column A /  not a number
+  [query-A-1 query-A-2 query-P-1 query-P-2] query:  duplicate column N /  not a number
+  [query-A-1 query-A-2 query-P-1 query-P-2] query:  duplicate column a /  not a number
+  [query-A-1 query-A-2 query-P-1 query-P-2] query:  duplicate column e /  not a number
+  [query-A-1 query-A-2 query-P-1 query-P-2] query:  unknown column z /  not a number
+  [query-P-2] query: ,2.01, / ,,
+  [query-A-1 query-A-2 query-P-1 query-P-2] query: a,b,c /  not a number
+  [query-A-1 query-A-2 query-P-1 query-P-2] query: a,b,c,e /  not a number
+== shifts
+shifts-A-1 differing inputs: 364 of 1500
+shifts-N-1 differing inputs: 0 of 1500
+shifts-P-1 differing inputs: 364 of 1500
+shifts-A-2 differing inputs: 0 of 1500
+shifts-N-2 differing inputs: 0 of 1500
+shifts-P-2 differing inputs: 0 of 1500
+  [shifts-A-1 shifts-P-1] critical: ['code', 'out'] / ['code', 'out']
+  [shifts-A-1 shifts-P-1] plan: ['code', 'out'] / ['code', 'out']
+  [shifts-A-1 shifts-P-1] summary: ['code', 'out'] / ['code', 'out']
+  [shifts-A-1 shifts-P-1] why: ['code', 'out'] / ['code', 'out']

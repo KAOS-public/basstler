@@ -1,0 +1,22 @@
+== stock
+stock-A-1 differing inputs: 143 of 1500
+stock-N-1 differing inputs: 0 of 1500
+stock-P-1 differing inputs: 181 of 1500
+stock-A-2 differing inputs: 143 of 1500
+stock-N-2 differing inputs: 0 of 1500
+stock-P-2 differing inputs: 143 of 1500
+  [stock-P-1] delivery: place-full / place-full
+  [stock-P-1] price: bad-count / ['ok']
+  [stock-A-1 stock-A-2 stock-P-1 stock-P-2] recipe: own-part / own-part
+== spans
+spans-A-1 differing inputs: 0 of 1500
+spans-N-1 differing inputs: 0 of 1500
+spans-P-1 differing inputs: 0 of 1500
+spans-A-2 differing inputs: 460 of 1500
+spans-N-2 differing inputs: 0 of 1500
+spans-P-2 differing inputs: 0 of 1500
+  [spans-A-2] c.change: BadName / NotFound
+  [spans-A-2] c.change: BadSpan / NotFound
+  [spans-A-2] c.change: BadTime / NotFound
+  [spans-A-2] c.change: BadValue / NotFound
+  [spans-A-2] c.repeat: BadValue / NotFound

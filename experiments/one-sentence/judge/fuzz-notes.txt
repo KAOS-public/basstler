@@ -1,0 +1,8 @@
+notes-A-1 differing inputs: 1 of 1500
+notes-N-1 differing inputs: 3 of 1500
+notes-P-1 differing inputs: 0 of 1500
+notes-A-2 differing inputs: 0 of 1500
+notes-N-2 differing inputs: 3 of 1500
+notes-P-2 differing inputs: 1 of 1500
+  [notes-A-1 notes-P-2] plan --only: ['code', 'out'] / ['code', 'out']
+  [notes-N-1 notes-N-2] plan --only: ['code', 'out'] / ['code', 'out']  [in N]

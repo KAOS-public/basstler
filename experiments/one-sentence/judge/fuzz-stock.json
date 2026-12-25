@@ -1,0 +1,103 @@
+{
+ "delivery: place-full / place-full": {
+  "runs": [
+   "stock-P-1"
+  ],
+  "calls": [
+   {
+    "do": "limit",
+    "place": "b",
+    "count": 1
+   },
+   {
+    "do": "delivery",
+    "place": "B ",
+    "lines": [
+     {
+      "item": "tea",
+      "count": 2
+     },
+     {
+      "item": "box",
+      "count": 3
+     },
+     {
+      "item": "tea",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  "reference": {
+   "error": "place-full",
+   "room": 1,
+   "line": 1
+  },
+  "found": {
+   "error": "place-full",
+   "room": 1
+  },
+  "from": "stock-P-1"
+ },
+ "price: bad-count / ['ok']": {
+  "runs": [
+   "stock-P-1"
+  ],
+  "calls": [
+   {
+    "do": "discount",
+    "item": "jam",
+    "from": 3,
+    "percent": 100
+   },
+   {
+    "do": "price",
+    "item": "tea",
+    "price": 0
+   }
+  ],
+  "reference": {
+   "error": "bad-count",
+   "field": "price"
+  },
+  "found": {
+   "ok": {
+    "item": "tea",
+    "price": 0
+   }
+  },
+  "from": "stock-P-1"
+ },
+ "recipe: own-part / own-part": {
+  "runs": [
+   "stock-A-1",
+   "stock-A-2",
+   "stock-P-1",
+   "stock-P-2"
+  ],
+  "calls": [
+   {
+    "do": "recipe",
+    "kit": "box",
+    "parts": [
+     {
+      "item": "tea",
+      "count": 2
+     },
+     {
+      "item": "box",
+      "count": 7
+     }
+    ]
+   }
+  ],
+  "reference": {
+   "error": "own-part",
+   "line": 2
+  },
+  "found": {
+   "error": "own-part"
+  },
+  "from": "stock-A-1"
+ }
+}

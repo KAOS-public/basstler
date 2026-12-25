@@ -1,0 +1,58 @@
+{
+ "render --page: ['code', 'out'] / ['code', 'out']": {
+  "runs": [
+   "layout-A-1",
+   "layout-A-2",
+   "layout-P-1",
+   "layout-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "render",
+     "--width",
+     "30",
+     "--page",
+     "10"
+    ],
+    "stdin": ".set p v\n.note n some text\n.note m other\n## aa aa\n### c\n.verbatim\n.end\n## aa abcdefghijklmnopqrstuvwxyz c bb c ddddd\n.quote Ada\n  + bb c ee\n.box A title here\n  + ddddd c\n.align center\n  - [^m] ddddd ee cccc ee\n.end\n.columns 2\n.rule\n.set q .end\n+ aa ee x|y aa b {{p}\n.numbering off\n- {p} aa ee\n.next\n  - ddddd aa x|y\n# c ee aa c [^n]\n  - ee ddddd c\n.end\n.note N {q}\naa x|y ddddd aa ee\n.end\n+ aa {q} {q} bb ee\n.box A title here\n.box A title here\nabcdefghijklmnopqrstuvwxyz c c c bb 12\n  - c bb bb\n.toc\n- ee c c c abcdefghijklmnopqrstuvwxyz x|y\n.end\n.align left\n.bogus\n.end\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "line 27: unknown value: q"
+  },
+  "found": {
+   "code": 1,
+   "out": "line 27: note given twice: N"
+  },
+  "from": "layout-A-1"
+ },
+ "render: ['code', 'out'] / ['code', 'out']": {
+  "runs": [
+   "layout-A-1",
+   "layout-A-2",
+   "layout-P-1",
+   "layout-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "render",
+     "--width",
+     "30"
+    ],
+    "stdin": ".set p Super Tool\n.note n some text\n.note m other\n.quote\n### bb bb c abcdefghijklmnopqrstuvwxyz\n.set p bb c\n+ bb\n.end\n{p} cccc ddddd ddddd\n\n- aa c aa x|y ddddd ee\n.toc 2\n.numbering off\n    + c\n.columns 2\n.align center\n.next\n## c aa c [^m]\n.end\n"
+   }
+  ],
+  "reference": {
+   "code": 0,
+   "out": "> bb bb c abcdefghijklmnopq...\n>\n> 1. bb\n\nSuper Tool cccc ddddd ddddd\n\n- aa c aa x|y ddddd ee\n\n  c aa c [^m]\n\n    1. c\n\n                c aa c [^m]\n                -----------"
+  },
+  "found": {
+   "code": 0,
+   "out": "> bb bb c abcdefghijklmnopq...\n>\n> 1. bb\n\nbb c cccc ddddd ddddd\n\n- aa c aa x|y ddddd ee\n\n  c aa c [^m]\n\n    1. c\n\n                c aa c [^m]\n                -----------"
+  },
+  "from": "layout-A-1"
+ }
+}

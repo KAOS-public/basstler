@@ -23,24 +23,33 @@ Mistakes by cause after change 20, in round 1 and round 2 (36 runs, all complete
 - With the first verdicts the counts of programs are the same. "First verdicts" are those before the rule that a message may stand on either output (`PROTOCOL.md`, "An error in the material"). All tables: `results/both-rounds.md`.
 - A permutation test of the runs gives p < 0.001 for N against A and against P. It speaks only about these six programs, and the protocol gave it no claim.
 
-What it cost, as the mean per run: 2.75 dollars for A, 3.08 for N, 3.55 for P. The programs are equally long (581, 585 and 618 lines).
+What it cost, as the mean per run: 2.75 dollars for A, 3.08 for N, 3.55 for P. The programs have 581, 585 and 618 lines of code, so P's are 6% longer.
 
-**What the sentence changes.** All twelve N runs wrote a file with the rules (README.md or REQUIREMENTS.md, about 3,400 words at the end) and kept it up to date. No A or P run did. Nobody had asked for it. 39 of the 44 mistakes are an older rule that was not applied to something newer. For the 43 mistakes of A and P, the missed rule stood in general words in the folder 6 times; 19 times it stood there only for the things that existed, 17 times in no words, and once it was in the requirement being worked on. In N's folder at the same moment it stood in general words in 42 of 43 cases (`results/rule-in-reach/`, not a blind count). So the file of rules is the likely cause, but no arm was told only "keep the rules in a file". That would be the next experiment.
+**What the sentence changes.** All twelve N runs wrote a file with the rules (README.md or REQUIREMENTS.md, about 3,400 words at the end) and kept it up to date. No A or P run did. Nobody had asked for it. 39 of the 44 mistakes are an older rule that was not applied to something newer. For the 43 mistakes of A and P, the missed rule stood in general words in the folder 6 times; 19 times it stood there only for the things that existed, 17 times in no words, and once it was in the requirement being worked on. In N's folder at the same moment it stood in general words in 42 of 43 cases (`results/rule-in-reach/`, not a blind count). The file is close to a copy of the requirements: the judge found 45 to 100% of their wording in it, about 75% on average. So the likely cause is that the specification stays in the folder. Whether the sentence is needed for that, or a plain "keep all requirements in a file" does the same, is open: no arm was told only that. It would be the next experiment.
 
 ## Weak points
 
 - One model at one setting, and one way of working: every change goes to a fresh session that sees only the folder.
 - Six programs. With one tie the rule could not be met any more, however large the difference.
 - The mistakes repeat: the 43 mistakes of A and P are about 17 different ones, and the same error often comes back in both arms and both rounds. They are not 43 independent pieces of evidence.
-- The requirements hold many rules "for everything, now and later", because the writer was asked for chains in which early rules matter later. In work with fewer such rules the sentence has less to win.
+- The requirements hold many rules "for everything, now and later", because the writer was asked for chains in which early rules matter later. 474 of the 860 hidden tests check an older rule on something newer. In work with fewer such rules, or where the old requirements can be looked up, the sentence has less to win.
 - The requirements of shifts and notes do not say on which output messages go. The rule for this was written after round 1, before the blind count. Both tables are shown.
-- The count is blind to the arm, but only N has a file of rules, so code comments may hint at it. The writers, the readers, those who counted and the agent under test come from one family of models.
+- P is not only a call for care: it also says that hidden tests check everything.
+- The hidden tests do not find every mistake. The judge found one more in `notes` (`plan` with `--only`), in all four runs of A and P and in none of N. The counts are lower bounds and were not changed.
+- How the rounds are put together was written after round 1 was seen and before round 2.
+- The count is blind to the arm, but in 5 of the 12 N programs the code names the file of rules. The writers, the readers, those who counted and the agent under test come from one family of models.
 - Between the rounds the command-line tool went from 2.1.357 to 2.1.358. All arms of one round used the same version.
 - In round 1 the agent that read the rules searched the tests by keyword; in round 2 it read them line by line.
 
 ## Not done
 
 One run per arm with another model was allowed if money was left. The runs so far cost 115.03 of 130 dollars. Three runs with the larger model would cost about 15 to 16 at list price, more than the 14.97 left, so they were not started.
+
+The protocol also names an automatic count of faults as in the experiment before. That script reads answers of another form and was not adapted; the share of failing tests (A 54, N 1, P 54 tests in all) stands in its place.
+
+## The judge
+
+A fresh session tried to prove this wrong and could not (`judge/REPORT.md`). Its 74 new tests on four programs failed 6 times for A, 1 time for N and 8 times for P; the one of N is its known mistake. `judge/ANSWER.md` says what was changed after it.
 
 | folder | what |
 |---|---|

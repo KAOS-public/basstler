@@ -73,3 +73,7 @@ Written on 23 December after the count of round 1 and before any run of round 2.
 - Every table is given twice: with the later rule for the output of messages, and with the first verdicts, where a message on the other output counts as one more mistake.
 - If a program lacks a complete round 2 (three arms), its round 1 alone gives its means, and the report says so.
 - For every mistake it is noted whether the missed rule stood in a file that the session could have read (`results/rule-in-reach/`). This is only described. It is the ground for a possible next experiment, "keep the rules in a file" against the sentence.
+
+## Corrections after the judge
+
+Written on 25 December, after both rounds. The texts added for N and P have 17 words each, not 18. The change during round 1 was committed at 12:11 UTC, not after 12:15. The automatic count of faults was not made (see README.md).

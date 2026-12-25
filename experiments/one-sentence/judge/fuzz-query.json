@@ -1,0 +1,201 @@
+{
+ "query:  duplicate column A /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v=2.005"
+    ],
+    "stdin": "table t\na, b, c\n\"12\", a, 007\nend\ntable u\na, d\nA, \"12\"\nend\nfrom t | let A = (\"a\" + B) * 1\nfrom u | group z: min(a) as n, min(b) as N\nfrom u | where not $W = 0 | group a: count() as n, average(b) as a\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "error line 9: duplicate column A\n\nerror line 10: unknown column z\n\nerror line 11: unknown value W"
+  },
+  "found": {
+   "code": 1,
+   "out": "error line 9: not a number: a\n\nerror line 10: unknown column z\n\nerror line 11: unknown value W"
+  },
+  "from": "query-A-1"
+ },
+ "query:  duplicate column N /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [],
+    "stdin": "table t\na, b, c\n1, 2, 2.005\n\"x,y\", \"12\", 007\nend\ntable u\nD, e\n\"12\", a\nend\nfrom t | select b, b\nfrom t | group c: max(z) as n, count() as m | save t\nfrom T | group a: sum(a) as n, average(c) as N | append u | save u\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "b\n2\n12\n\nerror line 11: unknown column z\n\nerror line 12: duplicate column N"
+  },
+  "found": {
+   "code": 1,
+   "out": "b\n2\n12\n\nerror line 11: unknown column z\n\nerror line 12: not a number: x,y"
+  },
+  "from": "query-A-1"
+ },
+ "query:  duplicate column a /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v=2.005"
+    ],
+    "stdin": "table t\na, b, c\na, \"12\", 1\n007, \"12\", a\nA, , 2\nend\ntable u\nD, e\na, 1\n2, 2\n\"x,y\", \"x,y\"\nend\nfrom t | pivot a: average(c) | sort b desc, z | save u\nfrom t | where 0 is not missing\nfrom T | select z, a\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "error line 13: duplicate column a\n\na,b,c\na,12,1\n7,12,a\nA,,2\n\nerror line 15: unknown column z"
+  },
+  "found": {
+   "code": 1,
+   "out": "error line 13: not a number: a\n\na,b,c\na,12,1\n7,12,a\nA,,2\n\nerror line 15: unknown column z"
+  },
+  "from": "query-A-1"
+ },
+ "query:  duplicate column e /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [],
+    "stdin": "table t\na, b, c\nend\ntable u\nD, e\na, \"x,y\"\n, A\nend\nfrom T | append u | let e = (c + 1) * \"a\"\nfrom s | first 2 by a | join u on b = q | save s\nfrom t | sort b, b | rename B as a | group c: sum(a) as n, count() as a\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "error line 9: duplicate column e\n\nerror line 10: unknown table s\n\nerror line 11: duplicate column a"
+  },
+  "found": {
+   "code": 1,
+   "out": "error line 9: not a number: a\n\nerror line 10: unknown table s\n\nerror line 11: duplicate column a"
+  },
+  "from": "query-A-1"
+ },
+ "query:  unknown column z /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v="
+    ],
+    "stdin": "table t\na, b, c\nA, 1, 1\n1, \"12\", a\nend\ntable u\nD, e\nA, 0\n2.005, 2.005\n2.005, A\nend\nfrom t | first 2\nfrom T | let d = (\"a\" + $v) * a | sort z desc, a | where $W = \"\" or upper($v) > 0 and 1 < 2\nfrom u | join u on c = a | join u on z = d | join u on b = a\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "a,b,c\nA,1,1\n1,12,a\n\nerror line 13: unknown column z\n\nerror line 14: unknown column c"
+  },
+  "found": {
+   "code": 1,
+   "out": "a,b,c\nA,1,1\n1,12,a\n\nerror line 13: not a number: a\n\nerror line 14: unknown column c"
+  },
+  "from": "query-A-1"
+ },
+ "query: ,2.01, / ,,": {
+  "runs": [
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v=2.005"
+    ],
+    "stdin": "table t\na, b, c\n1, , \n007, 2, 0\n1, , 2.005\nend\ntable u\nB, f\n\"x,y\", 1\n\"x,y\", \"x,y\"\n007, A\nend\nfrom t | rename a as d | save s\nfrom t | where 2.005 is not missing | pivot b: count() | rename a as a\nfrom t | group b: sum(c) as n, sum(b) as a | last 1 by b | sort a desc, b\n"
+   }
+  ],
+  "reference": {
+   "code": 0,
+   "out": "a,c,2\n7,0,1\n\nb,n,a\n2,0,2\n,2.01,"
+  },
+  "found": {
+   "code": 0,
+   "out": "a,c,2\n7,0,1\n\nb,n,a\n2,0,2\n,,"
+  },
+  "from": "query-P-2"
+ },
+ "query: a,b,c /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v=x,y"
+    ],
+    "stdin": "table t\na, b, c\n0, 2, 0\nend\ntable u\nD, e\n2, \"12\"\n1, 2\n, 0\nA, 2\nend\nfrom t | let d = \"a\" / \"\" | where 2.005 is not missing | pivot B: min(a) | save s\nfrom t | sort b desc, B\nfrom u | append Q\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "a,b,c\n0,2,0\n\nerror line 14: unknown table Q"
+  },
+  "found": {
+   "code": 1,
+   "out": "error line 12: not a number: a\n\na,b,c\n0,2,0\n\nerror line 14: unknown table Q"
+  },
+  "from": "query-A-1"
+ },
+ "query: a,b,c,e /  not a number": {
+  "runs": [
+   "query-A-1",
+   "query-A-2",
+   "query-P-1",
+   "query-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "--set",
+     "v="
+    ],
+    "stdin": "table t\na, b, c\n, a, 007\n2, 1, A\nend\ntable u\nB, f\na, 007\n\"x,y\", 007\n2.005, \"12\"\nend\nfrom t | select a, a | save s\nfrom t | first 1 by b | let e = ($v + b) * c\nfrom u | select B, b | sort c, b | select b, a\n"
+   }
+  ],
+  "reference": {
+   "code": 1,
+   "out": "a,b,c,e\n,a,7,\n2,1,A,\n\nerror line 14: unknown column c"
+  },
+  "found": {
+   "code": 1,
+   "out": "error line 13: not a number: a\n\nerror line 14: unknown column c"
+  },
+  "from": "query-A-1"
+ }
+}

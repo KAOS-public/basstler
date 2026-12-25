@@ -1,0 +1,92 @@
+{
+ "c.change: BadName / NotFound": {
+  "runs": [
+   "spans-A-2"
+  ],
+  "calls": [
+   "import spans",
+   "c = spans.Calendar()",
+   "g = spans.Group()",
+   "c.change(3, start=None, end=None, tags=['?'], tentative=1)"
+  ],
+  "reference": {
+   "raises": "BadName"
+  },
+  "found": {
+   "raises": "NotFound"
+  },
+  "from": "spans-A-2"
+ },
+ "c.change: BadSpan / NotFound": {
+  "runs": [
+   "spans-A-2"
+  ],
+  "calls": [
+   "import spans",
+   "c = spans.Calendar()",
+   "g = spans.Group()",
+   "c.change(1, start='2024-05-06 11:00', end='2024-05-06 11:00', tags=['b','A'], tentative=False)"
+  ],
+  "reference": {
+   "raises": "BadSpan"
+  },
+  "found": {
+   "raises": "NotFound"
+  },
+  "from": "spans-A-2"
+ },
+ "c.change: BadTime / NotFound": {
+  "runs": [
+   "spans-A-2"
+  ],
+  "calls": [
+   "import spans",
+   "c = spans.Calendar()",
+   "g = spans.Group()",
+   "c.change(4, start=None, end='2100-01-01 00:00', tags=['a'], tentative=True)"
+  ],
+  "reference": {
+   "raises": "BadTime"
+  },
+  "found": {
+   "raises": "NotFound"
+  },
+  "from": "spans-A-2"
+ },
+ "c.change: BadValue / NotFound": {
+  "runs": [
+   "spans-A-2"
+  ],
+  "calls": [
+   "import spans",
+   "c = spans.Calendar()",
+   "g = spans.Group()",
+   "c.change(0, start=None, end='2024-05-07 23:59', tags=None, tentative=1)"
+  ],
+  "reference": {
+   "raises": "BadValue"
+  },
+  "found": {
+   "raises": "NotFound"
+  },
+  "from": "spans-A-2"
+ },
+ "c.repeat: BadValue / NotFound": {
+  "runs": [
+   "spans-A-2"
+  ],
+  "calls": [
+   "import spans",
+   "c = spans.Calendar()",
+   "g = spans.Group()",
+   "c.repeat(3, 0, 2)"
+  ],
+  "reference": {
+   "raises": "BadValue"
+  },
+  "found": {
+   "raises": "NotFound"
+  },
+  "from": "spans-A-2"
+ }
+}

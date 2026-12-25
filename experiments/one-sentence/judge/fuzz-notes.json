@@ -1,0 +1,55 @@
+{
+ "plan --only: ['code', 'out'] / ['code', 'out']": {
+  "runs": [
+   "notes-A-1",
+   "notes-P-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "plan",
+     "A=2",
+     "--only",
+     "B"
+    ],
+    "stdin": "# A\nserves: 2\n# Apple  cake\nserves: 2\n# b\nserves: 3\ntime: 2 h\n"
+   }
+  ],
+  "reference": {
+   "code": 0,
+   "out": "nothing"
+  },
+  "found": {
+   "code": 3,
+   "out": "cannot: no recipe A"
+  },
+  "from": "notes-A-1"
+ },
+ "plan --only: ['code', 'out'] / ['code', 'out']  [in N]": {
+  "runs": [
+   "notes-N-1",
+   "notes-N-2"
+  ],
+  "calls": [
+   {
+    "args": [
+     "plan",
+     "--only",
+     "apple cake",
+     "a=1",
+     "Zed=1"
+    ],
+    "stdin": "# Apple  cake\nserves: 4\n"
+   }
+  ],
+  "reference": {
+   "code": 3,
+   "out": "cannot: no recipe a"
+  },
+  "found": {
+   "code": 0,
+   "out": "nothing"
+  },
+  "from": "notes-N-1"
+ }
+}
