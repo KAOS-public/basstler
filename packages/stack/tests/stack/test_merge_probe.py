@@ -128,6 +128,36 @@ def shared_file_seen_by_both(checkout: ForkCheckout, *, feature_content: str) ->
     return shared_file
 
 
+def file_restored_by_branches_that_merged_each_other(checkout: ForkCheckout) -> str:
+    """
+    Publish a base and a feature that merged each other, the base having deleted a file
+    before, and have both restore it, the feature with another content.
+
+    :param checkout: The checkout to build them in.
+    :return: The file.
+    """
+    restored = checkout.own_file(branch=StackBranch.PARSER)
+    checkout.commit_on(branch=StackBranch.BASE, name=restored, content="as before\n")
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
+    first_of_the_feature = checkout.commit_on(
+        branch=StackBranch.FEATURE,
+        name=checkout.own_file(branch=StackBranch.FEATURE),
+        content="the feature's own\n",
+    )
+    checkout.run_git("checkout", "--quiet", StackBranch.BASE)
+    checkout.run_git("rm", "--quiet", restored)
+    checkout.run_git("commit", "--quiet", "--message", "delete the file")
+    deletion = checkout.run_git("rev-parse", "HEAD")
+    for branch, merged, content in (
+        (StackBranch.BASE, first_of_the_feature, "as before\n"),
+        (StackBranch.FEATURE, deletion, "rewritten\n"),
+    ):
+        checkout.run_git("checkout", "--quiet", branch)
+        checkout.run_git("merge", "--quiet", "--no-edit", merged)
+        checkout.commit_on(branch=branch, name=restored, content=content)
+    return restored
+
+
 def clone_seeing_only_an_older_common_commit(
     checkout: ForkCheckout, *, parent_directory: Path
 ) -> ForkCheckout:
@@ -244,6 +274,26 @@ def test_a_shallow_clone_seeing_an_older_common_commit_gives_the_verdict_of_a_fu
     in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
 
     assert json.loads(in_full.stdout)["conflicting_paths"] == [shared_file]
+    assert (in_shallow.returncode, in_shallow.stdout) == (
+        StackExitCode.MERGE_CONFLICTS,
+        in_full.stdout,
+    ), in_shallow.stderr
+
+
+def test_a_shallow_clone_gives_the_verdict_of_a_full_one_on_branches_that_merged_each_other(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Git merges the two last commits they share first; without what those share in turn,
+    the file the base deleted would read as one only the feature changed.
+    """
+    restored = file_restored_by_branches_that_merged_each_other(fork_checkout)
+    shallow = shallow_clone_of(fork_checkout, parent_directory=tmp_path, depth=3)
+
+    in_full = probe(fork_checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
+    in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
+
+    assert json.loads(in_full.stdout)["conflicting_paths"] == [restored]
     assert (in_shallow.returncode, in_shallow.stdout) == (
         StackExitCode.MERGE_CONFLICTS,
         in_full.stdout,
