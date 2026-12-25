@@ -121,7 +121,7 @@ and a key no section reads is refused rather than ignored.
 | `awaiting_review_limit` | No new item starts while more of the owner's own open pull requests wait for review than this. |
 | `size_buckets` | The size classes a change falls in, smallest first; see below. |
 | `focus_areas` | Optional. The areas of work plans and items serve, each a `name`: why work is done, such as a degree or a product. |
-| `weekly_targets` | Optional. A `focus_area_name` and the `least_point_share_of_the_week` its items take. The shares add up to 1 at most. Optionally the `most_point_share_of_the_week` they take, at least the least share, which only `daily-list` below reads. |
+| `weekly_targets` | Optional. A `focus_area_name` and the `least_point_share_of_the_week` its items take. The shares add up to 1 at most. Only `daily-list` below reads the other key, `most_point_share_of_the_week`, which may stand beside the least share or alone: keep it out of the site's policy. |
 | `topics` | Optional. A subject within a focus area, such as a thesis chapter: a `name`, the `focus_area_name` it belongs to, and a `work_matcher` saying what marks work no plan item describes, such as someone else's pull request, as about it: `repositories`, `path_patterns` (globs over changed files), `labels` and `keywords`. |
 | `writing_projects` | Optional. A long document: its `repository`, `target_page_count` and `bibliography_files` (BibTeX, relative to the repository's root). |
 
@@ -160,7 +160,6 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
-
 | `basstler recommender daily-list` | Experimental: writes one day's short list; see below. |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
@@ -175,59 +174,105 @@ shares. It fetches nothing and changes nothing the site publishes:
 
 ```bash
 basstler recommender daily-list --recommendations recommendations.json \
-  --private-folder ~/private-ranking --policy _priorities.yaml --output today.json
+  --private-folder ~/private-ranking --policy ~/daily-list-policy.yaml --output today.json
 ```
+
+Give it a policy file of its own, a copy of `_priorities.yaml` with a
+`most_point_share_of_the_week` for each area that must not take over. **Never add that key
+to `_priorities.yaml` itself while a released basstler builds the site: releases without
+it refuse the whole policy, and the ranking stops.** An area without the key has no cap.
 
 `--day` picks another day than today and `--strategy` the order: `benefit`,
 `equal-weights`, `today`, `smallest-first` or `random` (with `--seed`). Several take turns.
 
 Your judgements are private: keep the folder and the written list outside every public
-repository. Each file of the folder is optional, and a missing one means nothing is known.
+repository, and the list and the policy outside the folder. Each file of the folder is
+optional, and a missing one means nothing is known; a file of any other name is a finding.
 A file that breaks a rule is refused, naming the place. Work is named
-`owner/repo:plan/item` or `owner/repo#12`.
+`owner/repo:plan/item` or `owner/repo#12`, in any letter case.
 
 | File | What it holds |
 |---|---|
 | `problems.json` | Problems you met, each with its dated occurrences. |
-| `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, and what that rests on. |
+| `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. |
 | `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. |
 | `preferences.json` | What you want more or less of, until a last day. |
 | `work-log.json` | The points done for each focus area, day by day. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
-| `weights.json` | What each feature counts, where it differs from the equal weights. |
-| `questions.json`, `comparisons.json` | The pairs `draw-questions` drew, and your answers. |
+| `weights.json` | What each feature counts, where it differs from the default. |
+| `questions.json`, `question-key.json` | The pairs `draw-questions` drew, and what the orders say of them. |
+| `comparisons.json` | Your answers. |
 
 An invented example of each is in
 `test_support/basstler_testing/dataset/daily-list/private/`.
 
-The list takes its entries one by one:
+The points logged for the day already are taken off its budget. The list then takes its
+entries one by one:
 
 1. An area leaves the list for the week where a task would take it past its most share.
    Shares count against the planned week: the day's point budget times five working days.
-2. An area with useful work whose fourteen days without any would run out before the next
-   list comes first, then the area missing the most points of its least share.
-3. Within the area, the order decides. The benefit order adds up a weighted value for each
-   beneficiary, the effort, a near deadline, your preferences and whether the work is
-   started. How many items wait on it decides only between equal sums.
+2. Work due today or within the next fourteen days comes first, the nearest deadline
+   leading, whatever its area.
+3. Next is an area with useful work whose fourteen days without any would run out before
+   the next list, then the area missing the most points of its least share.
+4. Within the area, the order decides. The benefit order adds up a weighted value for each
+   beneficiary, a near deadline and your preferences. By default the effort and whether
+   the work is started count so little that they only part nearly equal work. How many
+   items wait on it decides only between equal sums.
 
-Work nobody judged is never ordered: one such task a day is listed last, with a question
-that would settle whether it helps. The published ranking names no focus area, so an area
-comes only from your corrections.
+Work whose size nothing says counts as the middle size of the sized work, and its entry
+says so. Work judged to help nobody is not listed. Work nobody judged is never ordered:
+one such task a day is listed last, with a question that would settle whether it helps.
+The published ranking names no focus area, so an area comes only from your corrections.
 
-To compare two orders, `draw-questions` draws pairs they disagree on and other pairs into
-`questions.json`. Decide on how many beforehand, answer in `comparisons.json` without
-looking at which order puts which first, then `score-orders` prints a two-sided sign test.
-Both take the work from `--work-file`, whose content `--compared-work` names:
+The findings name what the list cannot do: dated work left out, with its date and the
+reason; a least share nothing judged can reach; an empty work log, without which every
+week starts from nothing; and names in the private folder that match no ready work. The
+published ranking holds only ready work and does not say what an item waits for. So a
+deadline of work that is not ready is a finding, and does not move the steps before it:
+give the step that is ready the deadline yourself.
+
+In the written list, `ready_or_waiting` counts the work the ranking holds. Work that is
+deferred, handed over or waits on your own work is not in the ranking and not counted.
+
+### Comparing two orders
+
+`draw-questions` first draws random pairs of work and then pairs the two orders disagree
+on, in none of which one piece of work stands more than twice
+(`--most-pairs-per-work`). Decide on how many beforehand, answer `questions.json` in
+`comparisons.json`, and open `question-key.json`, which says what the orders say, only
+afterwards. `score-orders` then prints how many questions are unanswered, how often each
+order agrees with your answers to the random pairs, and for the two orders two chances of
+answers as one-sided as yours if you sided with neither:
+
+- against random orders of the same work, the one to read: answers about pairs that share
+  a piece of work hang together, which such orders reproduce;
+- by the sign test, which takes every answer as independent and so is too small when
+  pairs share work.
+
+Both commands take the work from `--work-file`, whose content `--compared-work` names:
 
 | `--compared-work` | What the file holds |
 |---|---|
 | `published` | A `recommendations.json`; every file of the private folder counts. |
 | `recorded`, `finished` | A JSON list of plan items, each with its `repository`, `plan`, `id`, `end` and `text_before_start`; `finished` takes only those whose `end` is `landed`. |
 
-A recorded item is ordered only by what stood in its plan before its work began and by its
-benefit judgements. A kind or size it lacked then stays missing for every order, and an item
-already started when first written down is left out. Two pieces of work an order cannot tell
-apart are neither a disagreement nor a point for or against it.
+A recorded item is ordered only by what stood in its plan before its work began, how many
+recorded items named it there as what they wait for, and its benefit judgements. A kind or
+size it lacked then stays missing for every order, and an item already started when first
+written down is left out. Judge the benefit of finished work from that text alone and say
+so with `judged_from`: a `measured` judgement that does not is a finding, since it may
+know how the work went.
+
+`today` is the site's ranking and ignores every correction except setting work aside. On
+recorded work it cannot see which work was started or reviewed, and it cannot tell apart
+items that name neither kind nor size and that equally many others wait for. Two pieces of
+work an order cannot tell apart are neither a disagreement nor a point for or against it.
+`draw-questions` prints how many pairs that is for each order: where it is most of them,
+the comparison says little about that order.
+
+`equal-weights` counts every feature the same, one unit in a direction set beforehand, as
+a baseline for your own weights.
 
 ## Size buckets
 
