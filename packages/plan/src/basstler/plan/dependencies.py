@@ -17,6 +17,7 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.model import (
     DependencyReferenceSyntax,
     HandoverRecord,
+    ItemStatus,
     PlanDocument,
     PlanItem,
     PlanManifest,
@@ -923,6 +924,18 @@ class DependencyResolver:
         return all(
             dependency.is_ready_to_unblock_dependents()
             for dependency in self.dependencies_of(item=item)
+        )
+
+    def is_ready_to_start(self, *, item: Item) -> bool:
+        """
+        :param item: The item to start.
+        :return: Whether the item is not started, not blocked, and has only dependencies
+            that are ready to build on.
+        """
+        return (
+            item.status is ItemStatus.NOT_STARTED
+            and not item.is_blocked
+            and self.dependencies_are_ready(item=item)
         )
 
     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:

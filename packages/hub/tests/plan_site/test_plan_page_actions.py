@@ -5,6 +5,8 @@ how the page renders it.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from basstler.github.pull_request_state import (
@@ -145,6 +147,23 @@ def test_action_is_resolve_for_a_blocked_item():
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resolve"
     assert action.command == "/plan-item-resolve test-plan a"
+
+
+@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
+def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
+    dependency_status: ItemStatus,
+):
+    """
+    Its blocker is what to work on, whether or not its dependency is ready.
+    """
+    waiting = replace(
+        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        blockers=["A release of a library that carries the fix."],
+    )
+    page = make_renderer([item("a", dependency_status), waiting]).render()
+    card = page.cards_by_identifier["b"]
+    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.pending_start_action is None
 
 
 def test_action_is_resume_for_an_in_progress_item():

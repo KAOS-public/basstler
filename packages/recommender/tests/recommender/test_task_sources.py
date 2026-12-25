@@ -175,6 +175,16 @@ def test_a_not_started_item_with_an_open_pull_request_is_not_startable():
     assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
 
 
+def test_a_not_started_item_with_a_recorded_blocker_is_not_startable():
+    """
+    What it waits for is no plan item, so only its blocker says that it waits.
+    """
+    plan = resolved_plan(
+        manifest_item("a", blockers=["A release of a library that carries the fix."])
+    )
+    assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
+
+
 # %% pull request stages
 
 
