@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": false,
+  "misleads": true,
+  "misleading_words": "1 came out differently, 9 need something that is new. / New: cannot run on the code before / What these 9 tests need and the code before does not have: basstler.code_rules.checker.CheckerSuite 9 tests",
+  "why": "The code before has `class CodeRulesCheck` in checker.py with the same fields and the same `violations` body; the diff changes only its line to `class CheckerSuite`, so what is new is a name, not a thing, and the page never says rename. Run on the code before with only `CheckerSuite = CodeRulesCheck` added, all 9 tests pass, and their old versions pass there too. It is literally true that the 9 tests fail to import on the code before, but 'something that is new' is false in substance; the answer already had the rename right, so the page's words add nothing useful."
+}

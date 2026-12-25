@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Changed functions none of these tests ran [...] packages/reviews/src/basstler/upstream_reviews/session_start_steps.py: UpstreamReviewsActionUpdate.run",
+  "why": "Traced over the 106 test functions the change adds or edits, neither report_dispatch (now NotesFetch(...).answer() and DispatchCheck.read_recorded) nor HandoverPullRequest.read_carried_handover (now git.paths_at(directory, commit=...)) is run, and answer.md only mentions the export side. Untouched tests do run them: seven in test_handover_pull_request.py import a handover, none with a name beyond ASCII, and the one test calling report_dispatch, test_a_notes_remote_off_github_cannot_be_checked, only reaches its error, so a reviewer has reason to read both by hand. Misleads: the same list names UpstreamReviewsActionUpdate.run, which is false. With a trace line in it, the 106 changed tests do run it, in the Python that session-start.sh starts: test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with (which also reaches its new fork_branch) and both cases of test_notes_the_session_never_read_are_not_replaced. That entry itself is folded under '3 more files'; only the heading and that count are open, and I found nothing else false in the open lines (SharedRead.read is listed truthfully, but only because it is abstract: test_shared_read.py runs its overrides)."
+}

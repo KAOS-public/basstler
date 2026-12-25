@@ -1,0 +1,56 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_one_job_reports_whether_every_shard_passed ________________
+
+    def test_one_job_reports_whether_every_shard_passed():
+        """
+        A branch protection requires this job, whatever the number of shards.
+        """
+>       assert (
+            alternatives(declared_job(JobKey.PASSED)["name"])[-1],
+            job_of(JobKey.PASSED).needs,
+        ) == (f"'{PASSED_JOB_NAME}'", (JobKey.SHARD,))
+E       assert ('Tests passed', ('test',)) == ("'Tests passed'", (<JobKey.SHARD: 'test'>,))
+E         
+E         At index 0 diff: 'Tests passed' != "'Tests passed'"
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     "'Tests passed'",
+E         ?     -              -
+E         +     'Tests passed',
+E               (
+E         -         <JobKey.SHARD: 'test'>,
+E         +         'test',
+E               ),
+E           )
+
+packages/basstler/tests/test_tests_workflow.py:498: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed - assert ('Tests passed', ('test',)) == ("'Tests passed'", (<JobKey.SHARD: 'test'>,))
+  
+  At index 0 diff: 'Tests passed' != "'Tests passed'"
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     "'Tests passed'",
+  ?     -              -
+  +     'Tests passed',
+        (
+  -         <JobKey.SHARD: 'test'>,
+  +         'test',
+        ),
+    )
+============================== 1 failed in 0.32s ===============================
+

@@ -1,0 +1,36 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts _________
+
+    def test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts():
+        """
+        Actions usage, ruff, two Pythons of four Linux shards, the pass check and eight
+        Windows shards: the nineteen jobs a push to main starts.
+        """
+        (workflow,) = (
+            workflow
+            for workflow in Workflow.every_workflow_in_the_repository()
+            if workflow.file_name == "tests.yml"
+        )
+    
+>       assert workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 8
+E       assert 15 == ((((1 + 1) + (2 * 4)) + 1) + 8)
+E        +  where 15 = Workflow(path=PosixPath('<checkout>/.github/workflows/tests.yml'), triggers=(Trigger(event=<TriggerEvent.PUSH: 'push'>, activity_types=frozenset(), branches=frozenset({'main'}), paths=frozenset()), Trigger(event=<TriggerEvent.PULL_REQUEST: 'pull_request'>, activity_types=frozenset(), branches=frozenset(), paths=frozenset())), concurrency=Concurrency(group='tests-${{ github.ref }}', cancel_in_progress=True), jobs=(Job(identifier='usage', runs_on_a_runner=True, timeout_minutes=5, needs=(), condition="github.event_name != 'push' || !github.event.repository.fork", instances=1, reusable_workflow=None), Job(identifier='lint', runs_on_a_runner=True, timeout_minutes=5, needs=(), condition="github.event_name != 'push' || !github.event.repository.fork", instances=1, reusable_workflow=None), Job(identifier='test', runs_on_a_runner=False, timeout_minutes=None, needs=('usage',), condition="(github.event_name != 'push' || !github.event.repository.fork) && (github.event_name == 'push' || needs.usage.outputs.over_budget != 'true' || contains(github.event.pull_request.labels.*.name, 'budget-override'))", instances=2, reusable_workflow='./.github/workflows/linux-tests.yml'), Job(identifier='passed', runs_on_a_runner=True, timeout_minutes=5, needs=('test',), condition="always() && (github.event_name != 'push' || !github.event.repository.fork)", instances=1, reusable_workflow=None), Job(identifier='windows', runs_on_a_runner=False, timeout_minutes=None, needs=(), condition="(github.event_name != 'push' || !github.event.repository.fork) && github.event_name == 'push'", instances=1, reusable_workflow='./.github/workflows/windows-tests.yml'))).jobs_per_run
+
+packages/github/tests/github/test_actions_budget.py:510: AssertionError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts - assert 15 == ((((1 + 1) + (2 * 4)) + 1) + 8)
+ +  where 15 = Workflow(path=PosixPath('<checkout>/.github/workflows/tests.yml'), triggers=(Trigger(event=<TriggerEvent.PUSH: 'push'>, activity_types=frozenset(), branches=frozenset({'main'}), paths=frozenset()), Trigger(event=<TriggerEvent.PULL_REQUEST: 'pull_request'>, activity_types=frozenset(), branches=frozenset(), paths=frozenset())), concurrency=Concurrency(group='tests-${{ github.ref }}', cancel_in_progress=True), jobs=(Job(identifier='usage', runs_on_a_runner=True, timeout_minutes=5, needs=(), condition="github.event_name != 'push' || !github.event.repository.fork", instances=1, reusable_workflow=None), Job(identifier='lint', runs_on_a_runner=True, timeout_minutes=5, needs=(), condition="github.event_name != 'push' || !github.event.repository.fork", instances=1, reusable_workflow=None), Job(identifier='test', runs_on_a_runner=False, timeout_minutes=None, needs=('usage',), condition="(github.event_name != 'push' || !github.event.repository.fork) && (github.event_name == 'push' || needs.usage.outputs.over_budget != 'true' || contains(github.event.pull_request.labels.*.name, 'budget-override'))", instances=2, reusable_workflow='./.github/workflows/linux-tests.yml'), Job(identifier='passed', runs_on_a_runner=True, timeout_minutes=5, needs=('test',), condition="always() && (github.event_name != 'push' || !github.event.repository.fork)", instances=1, reusable_workflow=None), Job(identifier='windows', runs_on_a_runner=False, timeout_minutes=None, needs=(), condition="(github.event_name != 'push' || !github.event.repository.fork) && github.event_name == 'push'", instances=1, reusable_workflow='./.github/workflows/windows-tests.yml'))).jobs_per_run
+============================== 1 failed in 0.25s ===============================
+

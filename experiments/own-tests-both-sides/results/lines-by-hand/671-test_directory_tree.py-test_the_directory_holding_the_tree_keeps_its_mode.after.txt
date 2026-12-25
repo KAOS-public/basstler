@@ -1,0 +1,14 @@
+9217be82a5fbc1784f568f179ddd32fa4e1780be
+packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode PASSED [100%]
+
+============================== 1 passed in 0.07s ===============================
+

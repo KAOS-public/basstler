@@ -1,0 +1,158 @@
+b5eca81516fd3d8cdaff2c8bec73d30f015c1c72
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 7 items
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project-True] FAILED [ 14%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project.git-True] FAILED [ 28%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[git@notes.example:a-person/project.git-True] FAILED [ 42%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[ssh://git@notes.example:2222/A-Person/Project/-True] FAILED [ 57%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://another.example/a-person/project-False] PASSED [ 71%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-group/a-person/project-False] PASSED [ 85%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[/srv/notes.example/a-person/project-False] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project-True] _
+
+scratch_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one0/personal-notes.git'), work_remote_path=None)
+text = <AddressOfTheProject.URL: 'https://notes.example/a-person/project'>
+is_the_project = True
+
+    @pytest.mark.parametrize(
+        ("text", "is_the_project"),
+        [
+            *((address, True) for address in AddressOfTheProject),
+            *((address, False) for address in AddressOfAnotherRepository),
+        ],
+    )
+    def test_the_scripts_recognize_one_repository_in_every_form_of_its_address(
+        scratch_repository: ScratchRepository, text: str, is_the_project: bool
+    ):
+        """
+        The scripts and the package compare addresses alike.
+        """
+        answer = scratch_repository.configuration_output(
+            command='! are_one_address "${ADDRESS}" "${PROJECT}" || printf yes',
+            ADDRESS=text,
+            PROJECT=AddressOfTheProject.URL,
+        )
+    
+>       assert answer == ("yes" if is_the_project else "")
+E       AssertionError: assert '' == 'yes'
+E         
+E         - yes
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py:716: AssertionError
+_ test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project.git-True] _
+
+scratch_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one1/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one1/personal-notes.git'), work_remote_path=None)
+text = <AddressOfTheProject.URL_WITH_SUFFIX: 'https://notes.example/a-person/project.git'>
+is_the_project = True
+
+    @pytest.mark.parametrize(
+        ("text", "is_the_project"),
+        [
+            *((address, True) for address in AddressOfTheProject),
+            *((address, False) for address in AddressOfAnotherRepository),
+        ],
+    )
+    def test_the_scripts_recognize_one_repository_in_every_form_of_its_address(
+        scratch_repository: ScratchRepository, text: str, is_the_project: bool
+    ):
+        """
+        The scripts and the package compare addresses alike.
+        """
+        answer = scratch_repository.configuration_output(
+            command='! are_one_address "${ADDRESS}" "${PROJECT}" || printf yes',
+            ADDRESS=text,
+            PROJECT=AddressOfTheProject.URL,
+        )
+    
+>       assert answer == ("yes" if is_the_project else "")
+E       AssertionError: assert '' == 'yes'
+E         
+E         - yes
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py:716: AssertionError
+_ test_the_scripts_recognize_one_repository_in_every_form_of_its_address[git@notes.example:a-person/project.git-True] _
+
+scratch_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one2/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one2/personal-notes.git'), work_remote_path=None)
+text = <AddressOfTheProject.SSH_ADDRESS: 'git@notes.example:a-person/project.git'>
+is_the_project = True
+
+    @pytest.mark.parametrize(
+        ("text", "is_the_project"),
+        [
+            *((address, True) for address in AddressOfTheProject),
+            *((address, False) for address in AddressOfAnotherRepository),
+        ],
+    )
+    def test_the_scripts_recognize_one_repository_in_every_form_of_its_address(
+        scratch_repository: ScratchRepository, text: str, is_the_project: bool
+    ):
+        """
+        The scripts and the package compare addresses alike.
+        """
+        answer = scratch_repository.configuration_output(
+            command='! are_one_address "${ADDRESS}" "${PROJECT}" || printf yes',
+            ADDRESS=text,
+            PROJECT=AddressOfTheProject.URL,
+        )
+    
+>       assert answer == ("yes" if is_the_project else "")
+E       AssertionError: assert '' == 'yes'
+E         
+E         - yes
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py:716: AssertionError
+_ test_the_scripts_recognize_one_repository_in_every_form_of_its_address[ssh://git@notes.example:2222/A-Person/Project/-True] _
+
+scratch_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one3/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-151/test_the_scripts_recognize_one3/personal-notes.git'), work_remote_path=None)
+text = <AddressOfTheProject.SSH_URL: 'ssh://git@notes.example:2222/A-Person/Project/'>
+is_the_project = True
+
+    @pytest.mark.parametrize(
+        ("text", "is_the_project"),
+        [
+            *((address, True) for address in AddressOfTheProject),
+            *((address, False) for address in AddressOfAnotherRepository),
+        ],
+    )
+    def test_the_scripts_recognize_one_repository_in_every_form_of_its_address(
+        scratch_repository: ScratchRepository, text: str, is_the_project: bool
+    ):
+        """
+        The scripts and the package compare addresses alike.
+        """
+        answer = scratch_repository.configuration_output(
+            command='! are_one_address "${ADDRESS}" "${PROJECT}" || printf yes',
+            ADDRESS=text,
+            PROJECT=AddressOfTheProject.URL,
+        )
+    
+>       assert answer == ("yes" if is_the_project else "")
+E       AssertionError: assert '' == 'yes'
+E         
+E         - yes
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py:716: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project-True] - AssertionError: assert '' == 'yes'
+  
+  - yes
+FAILED packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project.git-True] - AssertionError: assert '' == 'yes'
+  
+  - yes
+FAILED packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[git@notes.example:a-person/project.git-True] - AssertionError: assert '' == 'yes'
+  
+  - yes
+FAILED packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[ssh://git@notes.example:2222/A-Person/Project/-True] - AssertionError: assert '' == 'yes'
+  
+  - yes
+========================= 4 failed, 3 passed in 1.91s ==========================
+

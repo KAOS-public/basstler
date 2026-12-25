@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "Run at 8ca1e6ce5, all 8 added test functions pass and give the values the page prints, and they need release_label_check.py and release-label.yml, which 3ffbf836b does not have. Tracing them shows no call of CodeBlockLanguage.fence, as the page says; it now returns CodeFenceMark.BACKTICKS, still \"```\". The loosest line is 'declared outside code': only code blocks are skipped, an inline `release:major` still counts, but that is the test's own docstring about fenced and indented blocks, too slight to call misleading. The reviewer makes no claim about the page (verdict 'nothing new')."
+}

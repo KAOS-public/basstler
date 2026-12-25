@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That the new code, or its tests, for plan editing, indented plan merges, git tag reading and pull request descriptions gives a different result from run to run.",
+  "quote": "Two runs on the code after the change disagree. [...] - A flush item is added to an indented plan. - A flush edit of an item joins an indented plan. - An indented save follows a flush one. - An indented item is added to a flush plan.",
+  "why": "Going by the diff, most of the tests listed under that reason are deterministic text or file transformations with fixed inputs and exact expected values (no clock, network or randomness), so the disagreement most likely comes from how the page was made, though I could not rerun them to confirm. A reviewer who believes it would suspect flaky behaviour in the plan-comment and indentation fixes, and the page shows no before and after for them; the rest of the page adds only small details to what I had written."
+}

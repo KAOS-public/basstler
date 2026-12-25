@@ -1,0 +1,124 @@
+
+## Pull request #438: its own tests, before and after
+The 37 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 36 need something that is new.
+
+## New: cannot run on the code before
+What these 36 tests need and the code before does not have:
+▸ basstler.plan.model.HandoverRecord 24 tests
+    - An offer naming no receiver is taken to be for the owner of the repository it is opened on.
+    offer.handover_record(offered)
+    is HandoverRecord(receiver_login='named-receiver', pull_request_url=HttpUrl('https://github.com/receiver/repo/pull/31'))
+    - Each plan handed over records the receiver and the pull request on the sender's notes branch, and reads back as it was handed over.
+    PlanHandover.from_notes_branch(project_root=exporting_repository.project_root, plan_identifiers=list(HandedOverPlan))
+    is PlanHandover(plans=(HandoverPlan(manifest=PlanManifest(content={'schema_version': 1, 'id': 'upstream-work', 'title': 'Upstream work', 'description': 'The layers other work builds on.', 'default_repository': 'owner/repo', 'tracking_issue': 7, 'waves': [{'id': 'wave-1', 'name': 'W …
+    - An export is handed over without a pull request.
+    saved_handover_records(exporting_repository, tmp_path / 'notes')
+    is {<HandedOverPlan.UPSTREAM: 'upstream-work'>: {'receiver_login': 'receiver'}, <HandedOverPlan.DOWNSTREAM: 'downstream-work'>: {'receiver_login': 'receiver'}}
+    - Its card, shown only on asking, still says how far it got.
+    CountedItem.from_plan(plan)
+    is [CountedItem(status=<ItemStatus.NOT_STARTED: 'not started'>, reached_stages=[], listing_url=None, number=None), CountedItem(status=<ItemStatus.DEFERRED: 'deferred'>, reached_stages=[], listing_url=None, number=None)]
+    - The items of a plan set aside are not worked on for now.
+    (repository.plans_worked_on, repository.done, repository.total)
+    is ([PlanSummary(counted_items=[CountedItem(status=<ItemStatus.DONE: 'done'>, reached_stages=[<ProgressStage.DONE: 'done'>], listing_url=None, number=None), CountedItem(status=<ItemStatus.IN_PROGRESS: 'in progress'>, reached_stages=[], listing_url=None, number=None), CountedItem(status=<ItemStatus.IN_PROGRESS: 'in progress'>, reached_ …
+    - The plan's card is rendered hidden, and a checkbox shows it again.
+    This holds: f'type="checkbox" {SetAsidePlanAttribute.TOGGLE}' in html
+    - The receiver works the plan's items, so its sender's page offers none of them.
+    (card.action, card.pending_start_action)
+    is (None, None)
+    - Nor does the page offer to start an item once its draft dependency moves on.
+    This holds: renderer.render().cards_by_identifier['b'].pending_start_action is None
+    - A deferred item, and every item of a plan handed over, is set aside; the rest are not.
+    [cards[identifier].set_aside for identifier in 'ab']
+    is [Deferral(), None]
+    - The page stays, saying who continues the plan and where it was offered.
+    This holds: f'<p class="meta-line"><a href="{record.url}">{record.label}</a></p>' in output
+    - A plan exported, or handed over by hand, has no pull request to link.
+    This holds: f'<p class="meta-line">{record.label}</p>' in output
+    - Its masthead names no reason the plan is set aside.
+    [f'<p class="meta-line">{set_aside.label}' in output for set_aside in [HandoverRecord(receiver_login='receiver'), Deferral()]]
+    is [False, False]
+    - The receiver starts the plan's items, so its sender's page lists none.
+    renderer.render().overview.ready_to_start
+    is []
+    - The record marks the sender's copy alone, so the receiver's copy stays theirs to rank.
+    recorded.without_handover_record()
+    is HandoverPlan(manifest=PlanManifest(content={'schema_version': 1, 'id': 'upstream-work', 'title': 'Upstream work', 'description': 'The layers other work builds on.', 'default_repository': 'owner/repo', 'tracking_issue': 7, 'waves': [{'id': 'wave-1', 'name': 'Wave 1'}], 'tracks': [{'id': 'track-1', 'name': 'Track 1', 'wave': 'wave-1'}], 'items': [{'id': 'base-la …
+    - The record is read as written, and marks the plan handed over.
+    (plan.handover_record, plan.set_aside)
+    is (HandoverRecord(receiver_login='receiver', pull_request_url=HttpUrl('https://github.com/receiver/repo/pull/31')), HandoverRecord(receiver_login='receiver', pull_request_url=HttpUrl('https://github.com/receiver/repo/pull/31')))
+    - A plan exported, or handed over by hand, records no pull request.
+    plan.handover_record
+    is HandoverRecord(receiver_login='receiver', pull_request_url=None)
+    - A deferred item of a plan handed over is the receiver's too.
+    [plan.set_aside_of(item) for item in plan.items]
+    is [HandoverRecord(receiver_login='receiver', pull_request_url=None), HandoverRecord(receiver_login='receiver', pull_request_url=None)]
+    - A receiver's login with the handover pull request's address passes.
+    - The plan depending on the fixture's other plan was handed over, so its receiver waits, not its owner.
+    dependents.count_committed_items_waiting_on(other_plan.plan, depended_on)
+    is 0
+    - Someone else continues the plan, so none of its items is the owner's to start.
+    StartableItemSource().tasks_in(work)
+    is []
+    - Its pull requests are the receiver's, at whatever stage.
+    stage_source().waiting_work_in(work)
+    is []
+    - Only the handed-over plan is left out of the repository's work.
+    StartableItemSource().tasks_in(work)
+    is [StartableItemTask(repository=Repository(owner='owner', name='repo'), leverage=0, plan=Plan(title='Test Plan', experiment_questions=[], id='test-plan', description='A plan.', default_repository='owner/repo', waves=[Wave(id='wave-1', name='Wave 1', description=None)], tracks=[Track(id='track-1', name='Track 1', wave='wave-1', description=None)], items=[Item(t …
+    - The receiver finishes the work it depends on, so it is reported, never queued.
+    StartableItemSource().waiting_work_in(work)
+    is [WaitingWork(repository=Repository(owner='owner', name='repo'), title='B', page_url='https://github.com/receiver/repo/pull/31', reason=<WaitingReason.HANDED_OVER: 'waits on work handed over to someone else'>)]
+    - Once the work handed over is recorded done, its dependent is the owner's to start.
+    StartableItemSource().waiting_work_in(work)
+    is []
+▸ basstler.plan.model.Deferral 5 tests
+    - Both are set aside, so the index counts neither and hides both.
+    (len(repository.plans_worked_on), len(repository.set_aside_plans))
+    is (1, 1)
+    - A plan whose every item is deferred is set aside as a whole.
+    This holds: f'<p class="meta-line">{Deferral().label}</p>' in output
+    - A plan whose every item is deferred is set aside as a whole.
+    plan.set_aside
+    is Deferral()
+    - A plan worked on sets aside only what its owner put off.
+    [plan.set_aside_of(item) for item in plan.items]
+    is [None, Deferral()]
+    - Each kind of set-aside names itself, and links the decision where one is recorded.
+    (set_aside.label, set_aside.url)
+    is ('Deferred', None)
+▸ ManifestKey.HANDED_OVER 2 tests
+    - An export may be no handover, so it leaves the plans in the ranking unless told whom it is for.
+    saved_handover_records(exporting_repository, tmp_path / 'notes')
+    is {<HandedOverPlan.UPSTREAM: 'upstream-work'>: None, <HandedOverPlan.DOWNSTREAM: 'downstream-work'>: None}
+    - The validator reports it; a reader that skips validation reads the plan as kept.
+    This holds: plan.handover_record is None
+▸ Plan.items_worked_on 1 test
+    - A deferred item is not done for now, so it is neither done nor still to do.
+    CountedItem.from_plan(plan)
+    is [CountedItem(status=<ItemStatus.NOT_STARTED: 'not started'>, reached_stages=[], listing_url=None, number=None)]
+▸ basstler.plan_site.hub_page.SetAsidePlanAttribute 1 test
+    - There is nothing to show, so nothing offers to.
+    This holds: SetAsidePlanAttribute.TOGGLE not in html
+▸ ItemCard.set_aside_css_class 1 test
+    - A deferred item's card is dimmed; a not-started one's is not.
+    This holds: (f'class="item {Item.status_css_class(status)} {ItemCard.set_aside_css_class}"' in output) is set_aside
+▸ 2 more
+    ▸ Plan.handover_record 1 test
+        - A plan without handed_over is its owner's.
+        (plan.handover_record, plan.set_aside)
+        is (None, None)
+    ▸ basstler.plan.exceptions.MalformedHandoverRecord 1 test
+        - Each shape the record does not have is one problem naming what was written.
+        error.value.problems
+        is [MalformedHandoverRecord(print_stack_trace=True, raised_from=None, raised_while_handling=None, value='receiver')]
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - The owner deferred the work it depends on, so nobody else is waited on.
+
+## Changed functions none of these tests ran
+- packages/hub/src/basstler/plan_site/__main__.py: RepositorySite.publish
+- packages/plan/src/basstler/plan/dependencies.py: Dependency.set_aside, PlanDependency.set_aside, DependencyWithoutTarget.set_aside
+- packages/plan/src/basstler/plan/handover_command.py: offer_plans
+- packages/recommender/src/basstler/recommender/task_source.py: PullRequestStageSource.stage_due_on
+Before is 6d9d496a2, after is 93d10b2ac. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

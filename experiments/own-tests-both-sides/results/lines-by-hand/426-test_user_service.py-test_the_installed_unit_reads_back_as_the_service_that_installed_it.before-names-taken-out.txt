@@ -1,0 +1,43 @@
+67348525dbb3807c27f10f0a19373b77b25208e2
+packages/hub/tests/plan_site/test_user_service.py::test_the_installed_unit_reads_back_as_the_service_that_installed_it
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_user_service.py::test_the_installed_unit_reads_back_as_the_service_that_installed_it FAILED [100%]
+
+=================================== FAILURES ===================================
+_____ test_the_installed_unit_reads_back_as_the_service_that_installed_it ______
+
+systemctl_log = PosixPath('/tmp/pytest-of-root/pytest-329/test_the_installed_unit_reads_0/systemctl.log')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-329/test_the_installed_unit_reads_0')
+
+    @NEEDS_SCRIPT_AS_EXECUTABLE
+    def test_the_installed_unit_reads_back_as_the_service_that_installed_it(
+        systemctl_log: Path, tmp_path: Path
+    ):
+        """
+        The installed unit reads back with its command, its ``PATH`` and its release.
+        """
+        environment = {
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(tmp_path / "config"),
+            OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: "/an env/bin:/usr/bin",
+        }
+        service = SystemdUserService.for_current_user(
+>           ProgramCall("/an env/python", ("-m", "module", "100%", "$HOME")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            ReleaseVersion(4, 8, 0),
+            environment,
+        )
+E       TypeError: 'NoneType' object is not callable
+
+packages/hub/tests/plan_site/test_user_service.py:128: TypeError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_user_service.py::test_the_installed_unit_reads_back_as_the_service_that_installed_it - TypeError: 'NoneType' object is not callable
+============================== 1 failed in 0.23s ===============================
+

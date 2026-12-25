@@ -1,0 +1,851 @@
+3fb9950240c098f801a6d9fffd406acbee8f838a
+missing names are type('Meta', (type,), {'__getattr__': lambda one, two: two if two.isupper() else object.__getattribute__(one, two)})('Missing', (), {'__class_getitem__': classmethod(lambda one, two: one)})
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_action.py::test_the_result_answering_the_request_is_collected FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_the_result_answering_the_request_is_collected ______________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-459/test_the_result_answering_the_0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-459/test_the_result_answering_the_0/example-fork-owner/example-repo.git'))
+
+    def test_the_result_answering_the_request_is_collected(fork):
+        ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+        ActionRead(fork.branch, a_request()).send()
+        fork.answer(an_answer())
+    
+>       result = ActionRead(fork.branch, a_request()).wait(timeout=0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/tests/upstream_reviews/test_action.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+timeout = 0, commit = None
+
+    def wait(self, timeout: float, commit: str | None = None) -> AnswerType:
+        """
+        :param timeout: How many seconds to wait at most.
+        :param commit: The pushed request, whose run is looked for once
+            :attr:`start_allowance` has passed.
+        :return: The result answering this request.
+        :raises ActionRunNotStarted: If GitHub started no run for it.
+        :raises ActionRunFailed: If its run failed before committing a result.
+        :raises ActionResultMissing: If no result arrives in time.
+        """
+        started = time.monotonic()
+        while True:
+>           result = self.collect()
+                     ^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'example-fork-owner/example-repo', 'pull_request_by_branch': {}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_action.py::test_the_result_answering_the_request_is_collected - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.29s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_action.py::test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning FAILED [100%]
+
+=================================== FAILURES ===================================
+_______ test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning ________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-460/test_collecting_a_result_leave0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-460/test_collecting_a_result_leave0/example-fork-owner/example-repo.git'))
+
+    def test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning(fork):
+        """
+        A cloud session's proxy refuses to delete a remote branch, so the session never
+        tries; the run deletes the branch once it is abandoned.
+        """
+        ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+        read = ActionRead(fork.branch, a_request())
+        read.send()
+        fork.answer(an_answer())
+    
+>       read.wait(timeout=0)
+
+packages/reviews/tests/upstream_reviews/test_action.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+timeout = 0, commit = None
+
+    def wait(self, timeout: float, commit: str | None = None) -> AnswerType:
+        """
+        :param timeout: How many seconds to wait at most.
+        :param commit: The pushed request, whose run is looked for once
+            :attr:`start_allowance` has passed.
+        :return: The result answering this request.
+        :raises ActionRunNotStarted: If GitHub started no run for it.
+        :raises ActionRunFailed: If its run failed before committing a result.
+        :raises ActionResultMissing: If no result arrives in time.
+        """
+        started = time.monotonic()
+        while True:
+>           result = self.collect()
+                     ^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'example-fork-owner/example-repo', 'pull_request_by_branch': {}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_action.py::test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.26s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_action.py::test_concurrent_requests_each_collect_their_own_result FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_concurrent_requests_each_collect_their_own_result ____________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-461/test_concurrent_requests_each_0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-461/test_concurrent_requests_each_0/example-fork-owner/example-repo.git'))
+
+    def test_concurrent_requests_each_collect_their_own_result(fork):
+        ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+        reads = [
+            ActionRead(fork.branch, read)
+            for read in (a_request(), a_request(OTHER_REQUEST_IDENTIFIER))
+        ]
+        for read in reads:
+            read.send()
+        for read in reversed(reads):
+            fork.answer(an_answer(read.request.identifier))
+    
+>       collected = [read.wait(timeout=0).request_identifier for read in reads]
+                     ^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/tests/upstream_reviews/test_action.py:398: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+timeout = 0, commit = None
+
+    def wait(self, timeout: float, commit: str | None = None) -> AnswerType:
+        """
+        :param timeout: How many seconds to wait at most.
+        :param commit: The pushed request, whose run is looked for once
+            :attr:`start_allowance` has passed.
+        :return: The result answering this request.
+        :raises ActionRunNotStarted: If GitHub started no run for it.
+        :raises ActionRunFailed: If its run failed before committing a result.
+        :raises ActionResultMissing: If no result arrives in time.
+        """
+        started = time.monotonic()
+        while True:
+>           result = self.collect()
+                     ^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'example-fork-owner/example-repo', 'pull_request_by_branch': {}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_action.py::test_concurrent_requests_each_collect_their_own_result - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.41s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_is_collected_even_if_its_run_failed_afterwards FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_a_result_is_collected_even_if_its_run_failed_afterwards _________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-463/test_a_result_is_collected_eve0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-463/test_a_result_is_collected_eve0/example-fork-owner/example-repo.git'))
+
+    def test_a_result_is_collected_even_if_its_run_failed_afterwards(fork):
+        runs = ListedRuns([])
+        read, commit = waiting(fork, runs)
+        runs.runs = [run(commit, "failure")]
+        fork.answer(an_answer())
+    
+>       assert read.wait(timeout=60, commit=commit).request_identifier == REQUEST_IDENTIFIER
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/tests/upstream_reviews/test_action.py:621: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...[]), poll_interval=0, start_allowance=0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+timeout = 60, commit = '6470269b353dde861ea17b2f3334f707dc59a4bc'
+
+    def wait(self, timeout: float, commit: str | None = None) -> AnswerType:
+        """
+        :param timeout: How many seconds to wait at most.
+        :param commit: The pushed request, whose run is looked for once
+            :attr:`start_allowance` has passed.
+        :return: The result answering this request.
+        :raises ActionRunNotStarted: If GitHub started no run for it.
+        :raises ActionRunFailed: If its run failed before committing a result.
+        :raises ActionResultMissing: If no result arrives in time.
+        """
+        started = time.monotonic()
+        while True:
+>           result = self.collect()
+                     ^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...[]), poll_interval=0, start_allowance=0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'example-fork-owner/example-repo', 'pull_request_by_branch': {}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_is_collected_even_if_its_run_failed_afterwards - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.36s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_is_asked_for_by_the_job_s_own_endpoint FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_a_job_log_is_asked_for_by_the_job_s_own_endpoint _____________
+
+stubbed_gh = PosixPath('/tmp/pytest-of-root/pytest-464/test_a_job_log_is_asked_for_by0/bin')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa0dda18d60>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-464/test_a_job_log_is_asked_for_by0')
+
+    @NEEDS_SCRIPT_AS_EXECUTABLE
+    def test_a_job_log_is_asked_for_by_the_job_s_own_endpoint(
+        stubbed_gh, monkeypatch, tmp_path
+    ):
+        """
+        The call carries no flag beside the path: ``gh`` refuses one it does not know,
+        such as ``--allow-escape-sequences``, as an unknown flag.
+        """
+        call_log = tmp_path / "calls.txt"
+        monkeypatch.setenv(StubEnvironmentVariable.CALL_LOG, str(call_log))
+        monkeypatch.setenv(StubEnvironmentVariable.JOB_LOG, "")
+    
+>       GitHubCommandLineClient().read_job_log(UPSTREAM, RECORDED_JOB_IDENTIFIER)
+
+packages/reviews/tests/upstream_reviews/test_command_line.py:989: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitHubCommandLineClient(executable=<GitHubExecutable.COMMAND_LINE: 'gh'>)
+repository = Repository(owner=<Example.UPSTREAM_OWNER: 'example-upstream'>, name=<Example.UPSTREAM_NAME: 'example-repo'>)
+job_identifier = 105780443397
+
+    def read_job_log(self, repository: Repository, job_identifier: int) -> str:
+        """
+        Read one job's log through ``gh``.
+    
+        The upstream is a different repository from the one the runner is running in,
+        which its token reads as anyone else does.
+    
+        :param repository: The repository the job ran in.
+        :param job_identifier: The job to read.
+        :return: The log, exactly as the runner recorded it.
+        :raises GitHubCommandFailed: If ``gh`` exits non-zero.
+        """
+>       return self._run(
+            [
+                "api",
+                self.allow_escape_sequences,
+                repository.job_log_path(job_identifier),
+            ]
+        )
+
+packages/reviews/src/basstler/upstream_reviews/clients.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitHubCommandLineClient(executable=<GitHubExecutable.COMMAND_LINE: 'gh'>)
+arguments = ['api', '--allow-escape-sequences', 'repos/example-upstream/example-repo/actions/jobs/105780443397/logs']
+standard_input = None
+
+    def _run(self, arguments: list[str], standard_input: str | None = None) -> str:
+        """
+        Invoke ``gh`` once and hand back what it wrote.
+    
+        :param arguments: The arguments to pass.
+        :param standard_input: What to write to its standard input, if anything.
+        :return: Its standard output.
+        :raises GitHubCommandFailed: If it exits non-zero.
+        """
+        completed = subprocess.run(
+            [self.executable, *arguments],
+            input=standard_input,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        if completed.returncode != 0:
+>           raise GitHubCommandFailed(
+                self.executable, completed.returncode, completed.stderr.strip()
+            )
+E           basstler.upstream_reviews.exceptions.GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+E           Suggestion: Check that gh is installed and logged in with read access to the upstream: gh auth status
+
+packages/reviews/src/basstler/upstream_reviews/clients.py:132: GitHubCommandFailed
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_is_asked_for_by_the_job_s_own_endpoint - basstler.upstream_reviews.exceptions.GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+Suggestion: Check that gh is installed and logged in with read access to the upstream: gh auth status
+============================== 1 failed in 0.10s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_this_credential_may_not_read_is_none FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_a_job_log_this_credential_may_not_read_is_none ______________
+
+stubbed_gh = PosixPath('/tmp/pytest-of-root/pytest-465/test_a_job_log_this_credential0/bin')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdf40814d60>
+
+    @NEEDS_SCRIPT_AS_EXECUTABLE
+    def test_a_job_log_this_credential_may_not_read_is_none(stubbed_gh, monkeypatch):
+        """
+        A runner's own token is refused another repository's job logs.
+        """
+        monkeypatch.setenv(StubEnvironmentVariable.EXIT_CODE, "1")
+    
+>       read = GitHubCommandLineClient().read_job_log(UPSTREAM, RECORDED_JOB_IDENTIFIER)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/tests/upstream_reviews/test_command_line.py:1013: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitHubCommandLineClient(executable=<GitHubExecutable.COMMAND_LINE: 'gh'>)
+repository = Repository(owner=<Example.UPSTREAM_OWNER: 'example-upstream'>, name=<Example.UPSTREAM_NAME: 'example-repo'>)
+job_identifier = 105780443397
+
+    def read_job_log(self, repository: Repository, job_identifier: int) -> str:
+        """
+        Read one job's log through ``gh``.
+    
+        The upstream is a different repository from the one the runner is running in,
+        which its token reads as anyone else does.
+    
+        :param repository: The repository the job ran in.
+        :param job_identifier: The job to read.
+        :return: The log, exactly as the runner recorded it.
+        :raises GitHubCommandFailed: If ``gh`` exits non-zero.
+        """
+>       return self._run(
+            [
+                "api",
+                self.allow_escape_sequences,
+                repository.job_log_path(job_identifier),
+            ]
+        )
+
+packages/reviews/src/basstler/upstream_reviews/clients.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitHubCommandLineClient(executable=<GitHubExecutable.COMMAND_LINE: 'gh'>)
+arguments = ['api', '--allow-escape-sequences', 'repos/example-upstream/example-repo/actions/jobs/105780443397/logs']
+standard_input = None
+
+    def _run(self, arguments: list[str], standard_input: str | None = None) -> str:
+        """
+        Invoke ``gh`` once and hand back what it wrote.
+    
+        :param arguments: The arguments to pass.
+        :param standard_input: What to write to its standard input, if anything.
+        :return: Its standard output.
+        :raises GitHubCommandFailed: If it exits non-zero.
+        """
+        completed = subprocess.run(
+            [self.executable, *arguments],
+            input=standard_input,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        if completed.returncode != 0:
+>           raise GitHubCommandFailed(
+                self.executable, completed.returncode, completed.stderr.strip()
+            )
+E           basstler.upstream_reviews.exceptions.GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+E           Suggestion: Check that gh is installed and logged in with read access to the upstream: gh auth status
+
+packages/reviews/src/basstler/upstream_reviews/clients.py:132: GitHubCommandFailed
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_this_credential_may_not_read_is_none - basstler.upstream_reviews.exceptions.GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+Suggestion: Check that gh is installed and logged in with read access to the upstream: gh auth status
+============================== 1 failed in 0.07s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_commits_its_answer_onto_the_request_s_branch FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_the_run_commits_its_answer_onto_the_request_s_branch ___________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-466/test_the_run_commits_its_answe0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-466/test_the_run_commits_its_answe0/example-fork-owner/example-repo.git'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-466/test_the_run_commits_its_answe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb2bf9ec050>
+
+    def test_the_run_commits_its_answer_onto_the_request_s_branch(
+        fork: Fork, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr(
+            GitHubRepository,
+            "from_environment",
+            classmethod(lambda cls, repository: an_upstream()),
+        )
+        ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+        read = ActionRead(fork.branch, a_request())
+        read.send()
+        request_file = tmp_path / ActionFile.REQUEST
+        request_file.write_text(json.dumps(a_request().as_sent()), encoding="utf-8")
+    
+        status = main(
+            [
+                "--project-root",
+                str(fork.clone),
+                ActionCommand.RUN,
+                "--request",
+                str(request_file),
+            ]
+        )
+    
+        assert status == 0
+>       assert read.collect() == OpenPullRequestsAnswer.answering(
+               ^^^^^^^^^^^^^^
+            a_request(), an_upstream()
+        )
+
+packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'a-fork-owner/a-fork', 'pull_request_by_branch': {'a-parent': 140}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_commits_its_answer_onto_the_request_s_branch - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.41s ===============================
+
+
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_answer_committed_for_the_request_is_collected FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_the_answer_committed_for_the_request_is_collected ____________
+
+fork = Fork(clone=PosixPath('/tmp/pytest-of-root/pytest-467/test_the_answer_committed_for_0/clone'), remote=PosixPath('/tmp/pytest-of-root/pytest-467/test_the_answer_committed_for_0/example-fork-owner/example-repo.git'))
+
+    def test_the_answer_committed_for_the_request_is_collected(fork: Fork):
+        ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+        read = ActionRead(fork.branch, a_request())
+        read.send()
+        answer = OpenPullRequestsAnswer.answering(a_request(), an_upstream())
+        fork.answer(answer)
+    
+>       assert read.wait(timeout=0) == answer
+               ^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+timeout = 0, commit = None
+
+    def wait(self, timeout: float, commit: str | None = None) -> AnswerType:
+        """
+        :param timeout: How many seconds to wait at most.
+        :param commit: The pushed request, whose run is looked for once
+            :attr:`start_allowance` has passed.
+        :return: The result answering this request.
+        :raises ActionRunNotStarted: If GitHub started no run for it.
+        :raises ActionRunFailed: If its run failed before committing a result.
+        :raises ActionResultMissing: If no result arrives in time.
+        """
+        started = time.monotonic()
+        while True:
+>           result = self.collect()
+                     ^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ActionRead(branch=RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-o...poll_interval=5.0, start_allowance=20.0, answer_type=<class 'basstler.upstream_reviews.action.recording.ActionResult'>)
+
+    def collect(self) -> AnswerType | None:
+        """
+        :return: The result on :attr:`request_branch` that answers this request, ``None``
+            until its run commits one. A result of another request, such as one the
+            Action branch carried when the request branch was cut from it, is not it.
+        """
+        text = self.request_branch.read_latest(ActionFile.RESULT)
+        if text is None:
+            return None
+        data = json.loads(text)
+        if data[ActionJSONKey.REQUEST_IDENTIFIER] != self.request.identifier:
+            return None
+>       return self.answer_type.from_json(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/reviews/src/basstler/upstream_reviews/action/read.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'basstler.upstream_reviews.action.recording.ActionResult'>
+data = {'request_identifier': '0123456789abcdef', 'upstream_pull_requests': {'fork': 'a-fork-owner/a-fork', 'pull_request_by_branch': {'a-parent': 140}}}
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> ActionResult:
+        """
+        :param data: A result.
+        :return: The parsed result.
+        """
+        return cls(
+            request_identifier=data[ActionJSONKey.REQUEST_IDENTIFIER],
+>           error=data[ActionJSONKey.ERROR],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+            responses=[
+                RecordedGraphQLResponse.from_json(entry)
+                for entry in data[ActionJSONKey.RESPONSES]
+            ],
+            job_logs=[
+                RecordedJobLog.from_json(entry)
+                for entry in data[ActionJSONKey.JOB_LOGS]
+            ],
+        )
+E       KeyError: <ActionJSONKey.ERROR: 'error'>
+
+packages/reviews/src/basstler/upstream_reviews/action/recording.py:130: KeyError
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_answer_committed_for_the_request_is_collected - KeyError: <ActionJSONKey.ERROR: 'error'>
+============================== 1 failed in 0.28s ===============================
+
+
+packages/basstler/tests/__init__.py                |   1 +
+ packages/basstler/tests/hooks/__init__.py          |   1 +
+ packages/basstler/tests/plan/__init__.py           |   1 +
+ .../basstler/tests/plan/item_bootstrap/__init__.py |   1 +
+ packages/basstler/tests/setup/__init__.py          |   1 +
+ packages/basstler/tests/skills/__init__.py         |   1 +
+ .../tests/test_rule_fixes_on_shipped_files.py      |  23 -
+ packages/build/tests/__init__.py                   |   1 +
+ packages/core/tests/__init__.py                    |   1 +
+ packages/core/tests/playbook/__init__.py           |   1 +
+ packages/git/tests/__init__.py                     |   1 +
+ packages/git/tests/git/__init__.py                 |   1 +
+ packages/git/tests/git/test_remote_branch.py       |  40 +-
+ packages/github/tests/__init__.py                  |   1 +
+ packages/github/tests/github/__init__.py           |   1 +
+ packages/github/tests/github/test_post.py          |  16 +
+ packages/github/tests/github/test_repository.py    |   7 +
+ .../github/tests/github/test_sticky_comment.py     |  95 ++++
+ packages/github/tests/github/test_writes.py        |   2 +
+ packages/hub/tests/__init__.py                     |   1 +
+ packages/hub/tests/plan_site/__init__.py           |   1 +
+ .../hub/tests/plan_site/test_dispatch_check.py     |   4 +-
+ packages/hub/tests/plan_site/test_publication.py   |   4 +-
+ packages/notes/tests/__init__.py                   |   1 +
+ packages/notes/tests/personal_notes/__init__.py    |   1 +
+ packages/notes/tests/review_comments/__init__.py   |   1 +
+ packages/notes/tests/setup/__init__.py             |   1 +
+ packages/packaging/tests/__init__.py               |   1 +
+ packages/plan/tests/__init__.py                    |   1 +
+ packages/plan/tests/plan/__init__.py               |   1 +
+ .../plan/tests/plan/item_bootstrap/__init__.py     |   1 +
+ packages/recommender/tests/__init__.py             |   1 +
+ packages/recommender/tests/recommender/__init__.py |   1 +
+ packages/review-triage/tests/__init__.py           |   1 +
+ .../review-triage/tests/review_triage/__init__.py  |   1 +
+ packages/reviews/tests/__init__.py                 |   1 +
+ packages/reviews/tests/conftest.py                 |  25 +
+ .../reviews/tests/upstream_reviews/__init__.py     |   1 +
+ .../reviews/tests/upstream_reviews/test_action.py  | 425 +++++-----------
+ .../tests/upstream_reviews/test_command_line.py    | 190 ++++++-
+ .../reviews/tests/upstream_reviews/test_helper.py  | 549 ---------------------
+ .../reviews/tests/upstream_reviews/test_mirror.py  | 404 +++++++++++++++
+ .../test_open_pull_requests_action.py              |   7 +-
+ .../tests/upstream_reviews/test_text_patterns.py   |  37 +-
+ packages/rules/tests/__init__.py                   |   1 +
+ packages/rules/tests/code_rules/__init__.py        |   1 +
+ .../tests/code_rules/test_pattern_building.py      |   8 +-
+ .../rules/tests/code_rules/test_text_file_usage.py |  15 +-
+ packages/stack/tests/__init__.py                   |   1 +
+ packages/stack/tests/maintenance/__init__.py       |   1 +
+ .../stack/tests/maintenance/test_finish_summary.py |  17 +
+ .../maintenance/test_upstream_review_refreshes.py  | 250 ++++++++++
+ packages/stack/tests/stack/__init__.py             |   1 +
+ test_support/basstler_testing/__init__.py          |   1 +
+ .../basstler_testing/constants/__init__.py         |   1 +
+ test_support/basstler_testing/dataset/__init__.py  |   1 +
+ .../dataset/code_rules/__init__.py                 |   1 +
+ test_support/basstler_testing/dataset/stubs/gh.sh  |  35 +-
+ .../basstler_testing/dataset/stubs/gh_by_path.py   |  51 --
+ test_support/basstler_testing/fork_checkout.py     |  11 +
+ test_support/basstler_testing/github/__init__.py   |   1 +
+ test_support/basstler_testing/hooks/__init__.py    |   1 +
+ .../basstler_testing/maintenance/__init__.py       |   1 +
+ test_support/basstler_testing/plan/__init__.py     |   1 +
+ .../basstler_testing/plan_site/__init__.py         |   1 +
+ .../basstler_testing/upstream_reviews/__init__.py  |   1 +
+ .../basstler_testing/upstream_reviews/replay.py    |  41 +-
+ 67 files changed, 1263 insertions(+), 1037 deletions(-)

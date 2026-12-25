@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "Every value on the page (effective entries, refused keys, empty catalogue, link parsing, privacy refusal) was already in my answer or plain in the tests of the diff. The one extra line, that none of these tests ran for_access, is true but follows from the diff, where the new tests only touch review_criteria and the guard, and that function's change is a like-for-like extraction that can be checked by reading it."
+}

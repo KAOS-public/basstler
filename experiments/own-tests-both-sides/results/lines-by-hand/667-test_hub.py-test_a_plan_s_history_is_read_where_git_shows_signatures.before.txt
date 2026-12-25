@@ -1,0 +1,75 @@
+e7ba5a8c38e67095f78bf99ef2438320cd5f8c16
+packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures FAILED [100%]
+
+=================================== FAILURES ===================================
+___________ test_a_plan_s_history_is_read_where_git_shows_signatures ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-129/test_a_plan_s_history_is_read_0')
+signed_commits_shown = None
+
+    def test_a_plan_s_history_is_read_where_git_shows_signatures(
+        tmp_path: Path, signed_commits_shown: None
+    ):
+        """
+        Only the dates of the commits are read, not what git says about their signatures.
+        """
+        committed_at = "2026-10-01T09:00:00+00:00"
+        publish_notes(tmp_path, REGISTRY, {})
+        commit_plan_change(
+            tmp_path, REGISTRY, Path(SitePlan.FIRST) / PlanDocument.MANIFEST, committed_at
+        )
+    
+        notes = NotesBranch.fetch(
+            repository=REGISTRY,
+            branch=PersonalNotesSetting.BRANCH.default,
+            remote_root=str(tmp_path),
+            scratch=tmp_path / "scratch",
+        )
+    
+>       assert notes.history_of(plan_directory_name=SitePlan.FIRST) == PlanHistory(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            created_at=datetime.fromisoformat(committed_at),
+            modified_at=datetime.fromisoformat(committed_at),
+        )
+
+packages/hub/tests/plan_site/test_hub.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NotesBranch(repository=Repository(owner='owner', name='notes'), git=GitHubLoginLendingRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-129/test_a_plan_s_history_is_read_0/scratch'), network_timeout=None))
+plan_directory_name = <SitePlan.FIRST: 'first-plan'>
+
+    def history_of(self, *, plan_directory_name: str) -> PlanHistory | None:
+        """
+        :param plan_directory_name: A plan's directory under the plans directory.
+        :return: When the branch first and last changed it, ``None`` when it never did.
+        """
+        dates = self.git.run(
+            "log",
+            GitOption.COMMITTER_DATE_FORMAT,
+            self.tip,
+            GitOption.END_OF_OPTIONS,
+            (ProjectLocation.PLANS / plan_directory_name).as_posix(),
+        ).splitlines()
+        if not dates:
+            return None
+        return PlanHistory(
+            created_at=datetime.fromisoformat(dates[-1]),
+>           modified_at=datetime.fromisoformat(dates[0]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       ValueError: Invalid isoformat string: "gpg: Can't check signature: No public key"
+
+packages/hub/src/basstler/plan_site/hub.py:561: ValueError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures - ValueError: Invalid isoformat string: "gpg: Can't check signature: No public key"
+============================== 1 failed in 0.19s ===============================
+

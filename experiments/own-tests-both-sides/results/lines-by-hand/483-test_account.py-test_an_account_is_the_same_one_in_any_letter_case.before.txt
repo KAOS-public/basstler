@@ -1,0 +1,99 @@
+54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f
+packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[the-owner-True] FAILED [ 25%]
+packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[THE-OWNER-True] FAILED [ 50%]
+packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[The-Owner-True] FAILED [ 75%]
+packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[another-reviewer-False] FAILED [100%]
+
+=================================== FAILURES ===================================
+______ test_an_account_is_the_same_one_in_any_letter_case[the-owner-True] ______
+
+login = 'the-owner', is_same = True
+
+    @pytest.mark.parametrize(
+        ("login", "is_same"),
+        [
+            ("the-owner", True),
+            ("THE-OWNER", True),
+            ("The-Owner", True),
+            ("another-reviewer", False),
+        ],
+    )
+    def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
+>       assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+
+packages/github/tests/github/test_account.py:24: AttributeError
+______ test_an_account_is_the_same_one_in_any_letter_case[THE-OWNER-True] ______
+
+login = 'THE-OWNER', is_same = True
+
+    @pytest.mark.parametrize(
+        ("login", "is_same"),
+        [
+            ("the-owner", True),
+            ("THE-OWNER", True),
+            ("The-Owner", True),
+            ("another-reviewer", False),
+        ],
+    )
+    def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
+>       assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+
+packages/github/tests/github/test_account.py:24: AttributeError
+______ test_an_account_is_the_same_one_in_any_letter_case[The-Owner-True] ______
+
+login = 'The-Owner', is_same = True
+
+    @pytest.mark.parametrize(
+        ("login", "is_same"),
+        [
+            ("the-owner", True),
+            ("THE-OWNER", True),
+            ("The-Owner", True),
+            ("another-reviewer", False),
+        ],
+    )
+    def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
+>       assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+
+packages/github/tests/github/test_account.py:24: AttributeError
+__ test_an_account_is_the_same_one_in_any_letter_case[another-reviewer-False] __
+
+login = 'another-reviewer', is_same = False
+
+    @pytest.mark.parametrize(
+        ("login", "is_same"),
+        [
+            ("the-owner", True),
+            ("THE-OWNER", True),
+            ("The-Owner", True),
+            ("another-reviewer", False),
+        ],
+    )
+    def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
+>       assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+
+packages/github/tests/github/test_account.py:24: AttributeError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[the-owner-True] - AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+FAILED packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[THE-OWNER-True] - AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+FAILED packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[The-Owner-True] - AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+FAILED packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case[another-reviewer-False] - AttributeError: 'GitHubAccount' object has no attribute 'is_same_account'
+============================== 4 failed in 10.39s ==============================
+

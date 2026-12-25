@@ -1,0 +1,159 @@
+e5965cc4d6258f056656f05f7c559fb48855b345
+packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-work-some-plan] FAILED [ 50%]
+packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-None] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-work-some-plan] _
+
+notes_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r0/personal-notes.git'), work_remote_path=None)
+branch = 'claude/tracked-work', plan_identifier = 'some-plan'
+
+    @pytest.mark.usefixtures("session_in_another_project")
+    @pytest.mark.parametrize(
+        ("branch", "plan_identifier"),
+        [("claude/tracked-work", "some-plan"), ("claude/tracked", None)],
+    )
+    def test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes(
+        notes_repository: ScratchRepository, branch: str, plan_identifier: str | None
+    ):
+        """
+        A branch belongs to the plan the index lists it under, by its whole name, whichever
+        project the session runs in.
+        """
+        notes_repository.update_notes_branch_file(
+            relative_path=ProjectLocation.PLAN_BRANCH_INDEX,
+            content="claude/tracked-work\tsome-plan\n",
+        )
+        checkout = ProjectCheckout(project_root=notes_repository.project_root)
+    
+>       assert checkout.plan_tracking(branch=branch) == plan_identifier
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/plan/tests/plan/item_bootstrap/test_documents.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ProjectCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r0/project'))
+branch = 'claude/tracked-work'
+
+    def plan_tracking(self, *, branch: str) -> str | None:
+        """
+        The plan that tracks *branch*, per the branch index on the freshly fetched notes
+        branch.
+    
+        :param branch: The branch to look up.
+        :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
+        :return: The plan's id, or ``None`` when no plan claims the branch.
+        """
+>       self.fetch_notes_branch()
+
+packages/plan/src/basstler/plan/item_bootstrap/documents.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ProjectCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r0/project'))
+
+    def fetch_notes_branch(self) -> None:
+        """
+        Fetch the personal-notes branch into
+        :attr:`FetchedBranchReference.PERSONAL_NOTES`.
+    
+        Calls the shell configuration's own fetch function, so this and the hook scripts
+        never disagree about which branch a plan is on.
+    
+        :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
+        """
+        probe = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
+            project_root=self.project_root
+        )
+        if probe.returncode != 0:
+>           raise NotesBranchUnavailableError(
+                detail=probe.stderr.strip() or "no personal-notes branch found"
+            )
+E           basstler.plan.item_bootstrap.exceptions.NotesBranchUnavailableError: could not fetch the personal-notes branch: no personal-notes branch found
+E           Suggestion: Run $BASSTLER_PLUGIN_ROOT/hooks/create-personal-notes-branch.sh first.
+
+packages/plan/src/basstler/plan/item_bootstrap/documents.py:113: NotesBranchUnavailableError
+_ test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-None] _
+
+notes_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r1/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r1/personal-notes.git'), work_remote_path=None)
+branch = 'claude/tracked', plan_identifier = None
+
+    @pytest.mark.usefixtures("session_in_another_project")
+    @pytest.mark.parametrize(
+        ("branch", "plan_identifier"),
+        [("claude/tracked-work", "some-plan"), ("claude/tracked", None)],
+    )
+    def test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes(
+        notes_repository: ScratchRepository, branch: str, plan_identifier: str | None
+    ):
+        """
+        A branch belongs to the plan the index lists it under, by its whole name, whichever
+        project the session runs in.
+        """
+        notes_repository.update_notes_branch_file(
+            relative_path=ProjectLocation.PLAN_BRANCH_INDEX,
+            content="claude/tracked-work\tsome-plan\n",
+        )
+        checkout = ProjectCheckout(project_root=notes_repository.project_root)
+    
+>       assert checkout.plan_tracking(branch=branch) == plan_identifier
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/plan/tests/plan/item_bootstrap/test_documents.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ProjectCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r1/project'))
+branch = 'claude/tracked'
+
+    def plan_tracking(self, *, branch: str) -> str | None:
+        """
+        The plan that tracks *branch*, per the branch index on the freshly fetched notes
+        branch.
+    
+        :param branch: The branch to look up.
+        :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
+        :return: The plan's id, or ``None`` when no plan claims the branch.
+        """
+>       self.fetch_notes_branch()
+
+packages/plan/src/basstler/plan/item_bootstrap/documents.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ProjectCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-252/test_the_plan_of_a_branch_is_r1/project'))
+
+    def fetch_notes_branch(self) -> None:
+        """
+        Fetch the personal-notes branch into
+        :attr:`FetchedBranchReference.PERSONAL_NOTES`.
+    
+        Calls the shell configuration's own fetch function, so this and the hook scripts
+        never disagree about which branch a plan is on.
+    
+        :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
+        """
+        probe = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
+            project_root=self.project_root
+        )
+        if probe.returncode != 0:
+>           raise NotesBranchUnavailableError(
+                detail=probe.stderr.strip() or "no personal-notes branch found"
+            )
+E           basstler.plan.item_bootstrap.exceptions.NotesBranchUnavailableError: could not fetch the personal-notes branch: no personal-notes branch found
+E           Suggestion: Run $BASSTLER_PLUGIN_ROOT/hooks/create-personal-notes-branch.sh first.
+
+packages/plan/src/basstler/plan/item_bootstrap/documents.py:113: NotesBranchUnavailableError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-work-some-plan] - basstler.plan.item_bootstrap.exceptions.NotesBranchUnavailableError: could not fetch the personal-notes branch: no personal-notes branch found
+Suggestion: Run $BASSTLER_PLUGIN_ROOT/hooks/create-personal-notes-branch.sh first.
+FAILED packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-None] - basstler.plan.item_bootstrap.exceptions.NotesBranchUnavailableError: could not fetch the personal-notes branch: no personal-notes branch found
+Suggestion: Run $BASSTLER_PLUGIN_ROOT/hooks/create-personal-notes-branch.sh first.
+============================== 2 failed in 3.41s ===============================
+

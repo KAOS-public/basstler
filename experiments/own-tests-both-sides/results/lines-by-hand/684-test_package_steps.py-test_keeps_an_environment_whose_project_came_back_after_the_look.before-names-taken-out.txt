@@ -1,0 +1,36 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/notes/tests/setup/test_package_steps.py::test_keeps_an_environment_whose_project_came_back_after_the_look
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/setup/test_package_steps.py::test_keeps_an_environment_whose_project_came_back_after_the_look FAILED [100%]
+
+=================================== FAILURES ===================================
+_______ test_keeps_an_environment_whose_project_came_back_after_the_look _______
+
+environment = PackageEnvironment(home=BasstlerHome(directory=PosixPath('/tmp/pytest-of-root/pytest-74/test_keeps_an_environment_whos...directory=PosixPath('/tmp/pytest-of-root/pytest-74/test_keeps_an_environment_whos0/home/environments/other-project-1'))
+project = PosixPath('/tmp/pytest-of-root/pytest-74/test_keeps_an_environment_whos0/other-project')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-74/test_keeps_an_environment_whos0')
+
+    def test_keeps_an_environment_whose_project_came_back_after_the_look(
+        environment: PackageEnvironment, project: Path, tmp_path: Path
+    ):
+        """
+        Its install may be over already, so no lock tells of it.
+        """
+        project.rmdir()
+>       removal = AbandonedEnvironmentRemoval().prepare(project_root=tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not callable
+
+packages/notes/tests/setup/test_package_steps.py:468: TypeError
+=========================== short test summary info ============================
+FAILED packages/notes/tests/setup/test_package_steps.py::test_keeps_an_environment_whose_project_came_back_after_the_look - TypeError: 'NoneType' object is not callable
+============================== 1 failed in 0.27s ===============================
+

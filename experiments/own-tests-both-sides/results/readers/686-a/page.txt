@@ -1,0 +1,34 @@
+
+## Pull request #686: its own tests, before and after
+The 8 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 8 need something that is new.
+
+## New: cannot run on the code before
+What these 8 tests need and the code before does not have:
+▸ basstler.github.release_label_check.DescribedPullRequest 5 tests
+    - Each description is listed beside the part it declares, if any.
+    declaration and declaration.version_part
+    is <VersionPart.MINOR: 'minor'>
+    - The line is quoted whole, without the lines around it.
+    described.declaration
+    is ReleaseDeclaration(version_part=<VersionPart.MINOR: 'minor'>, line='**Release:** minor: a new command.')
+    - Only the label for the highest part declared outside code passes.
+    passing
+    is [<VersionPart.MINOR: 'minor'>]
+    - A description that declares no release is no mismatch.
+    This holds: described.mismatch is None
+    - A mismatch carries the label's part and the declaration, and its text names both.
+    This holds: body in str(mismatch)
+▸ basstler.github.release_label_check 2 tests
+    - The command exits with the mismatch's text, and sets no label.
+    client.writes
+    is []
+    - The command returns without a failure.
+    This holds: release_label_check.check(data['number'], repository=REPOSITORY) is None
+▸ the file release-label.yml 1 test
+    - A job a condition skips counts as passed, so the check has none.
+    job.condition
+    is ''
+
+## Changed functions none of these tests ran
+- packages/core/src/basstler/markdown_code_block.py: CodeBlockLanguage.fence
+Before is 3ffbf836b, after is 8ca1e6ce5. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

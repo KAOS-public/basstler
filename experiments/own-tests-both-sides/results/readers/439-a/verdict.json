@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "None of the added or edited tests run the code that wires reading other repositories into the real commands: NotesBranchPlansReader.plan_directory, PlanSave.validate, PlanSave.deferred_dependency_report, PlanSave.plans_reading_other_repositories and ItemBrief.read.",
+  "quote": "## Changed functions none of these tests ran ... packages/plan/src/basstler/plan/item_brief.py: ItemBrief.read ... NotesBranchPlansReader.plan_directory ... PlanSave.validate, PlanSave.deferred_dependency_report, PlanSave.plans_reading_other_repositories",
+  "why": "The diff agrees: the tests build NotesBranchPlansReader by hand with a default branch and a fake remote, so the configured notes branch, the checkout's own repository and the one-fetch-per-save claim have no new test, and a reviewer would read that code closely or ask for one. I had not noticed this gap; the rest of the page only repeats with values what I had already written."
+}

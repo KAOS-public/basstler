@@ -1,0 +1,48 @@
+6d9d496a29c8084fb3f35f956188c1a4ff1be509
+packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox FAILED [100%]
+
+=================================== FAILURES ===================================
+___________ test_an_index_hides_a_handed_over_plan_behind_a_checkbox ___________
+
+    def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
+        """
+        The plan's card is rendered hidden, and a checkbox shows it again.
+        """
+>       repository, _, handed_over = repository_with_a_handed_over_plan()
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/hub/tests/plan_site/test_hub_page.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def repository_with_a_handed_over_plan() -> tuple[
+        RepositorySummary, PlanSummary, PlanSummary
+    ]:
+        """
+        :return: A repository holding one plan its owner keeps and one handed over, then
+            those two plans.
+        """
+        kept = summary(done=1, total=4)
+        handed_over = dataclasses.replace(
+            summary(done=0, total=3),
+            id="plan-b",
+            title="Plan B",
+>           set_aside=HandoverRecord(receiver_login="receiver"),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       TypeError: 'NoneType' object is not callable
+
+packages/hub/tests/plan_site/test_hub_page.py:188: TypeError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox - TypeError: 'NoneType' object is not callable
+============================== 1 failed in 0.46s ===============================
+

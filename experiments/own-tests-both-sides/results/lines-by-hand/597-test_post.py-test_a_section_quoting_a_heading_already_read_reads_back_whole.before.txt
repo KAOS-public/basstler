@@ -1,0 +1,115 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole[summary] FAILED [ 50%]
+packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole[details] FAILED [100%]
+
+=================================== FAILURES ===================================
+___ test_a_section_quoting_a_heading_already_read_reads_back_whole[summary] ____
+
+repeated_section = 'summary'
+
+    @pytest.mark.parametrize("repeated_section", ["summary", "details"])
+    def test_a_section_quoting_a_heading_already_read_reads_back_whole(
+        repeated_section: str,
+    ):
+        """
+        Text quoted from elsewhere may hold a line that reads like a heading of the post.
+        """
+        heading = SummaryAndDetailsPost.sections[repeated_section].heading
+        post = SummaryAndDetailsPost(
+            summary="The tests failed.", details=f"- `unit`\n\n{heading}\n- `lint`"
+        )
+    
+>       assert SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post
+E       AssertionError: assert SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`') == SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`\n\n### Summary\n- `lint`')
+E         
+E         Matching attributes:
+E         ['summary']
+E         Differing attributes:
+E         ['details']
+E         
+E         Drill down into differing attribute details:
+E           details: '- `unit`' != '- `unit`\n\n### Summary\n- `lint`'
+E           - - `unit`
+E           ?         -
+E           + - `unit`
+E           - 
+E           - ### Summary
+E           - - `lint`
+
+packages/github/tests/github/test_post.py:91: AssertionError
+___ test_a_section_quoting_a_heading_already_read_reads_back_whole[details] ____
+
+repeated_section = 'details'
+
+    @pytest.mark.parametrize("repeated_section", ["summary", "details"])
+    def test_a_section_quoting_a_heading_already_read_reads_back_whole(
+        repeated_section: str,
+    ):
+        """
+        Text quoted from elsewhere may hold a line that reads like a heading of the post.
+        """
+        heading = SummaryAndDetailsPost.sections[repeated_section].heading
+        post = SummaryAndDetailsPost(
+            summary="The tests failed.", details=f"- `unit`\n\n{heading}\n- `lint`"
+        )
+    
+>       assert SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post
+E       AssertionError: assert SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`') == SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`\n\n### Details\n- `lint`')
+E         
+E         Matching attributes:
+E         ['summary']
+E         Differing attributes:
+E         ['details']
+E         
+E         Drill down into differing attribute details:
+E           details: '- `unit`' != '- `unit`\n\n### Details\n- `lint`'
+E           - - `unit`
+E           ?         -
+E           + - `unit`
+E           - 
+E           - ### Details
+E           - - `lint`
+
+packages/github/tests/github/test_post.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole[summary] - AssertionError: assert SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`') == SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`\n\n### Summary\n- `lint`')
+  
+  Matching attributes:
+  ['summary']
+  Differing attributes:
+  ['details']
+  
+  Drill down into differing attribute details:
+    details: '- `unit`' != '- `unit`\n\n### Summary\n- `lint`'
+    - - `unit`
+    ?         -
+    + - `unit`
+    - 
+    - ### Summary
+    - - `lint`
+FAILED packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole[details] - AssertionError: assert SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`') == SummaryAndDetailsPost(summary='The tests failed.', details='- `unit`\n\n### Details\n- `lint`')
+  
+  Matching attributes:
+  ['summary']
+  Differing attributes:
+  ['details']
+  
+  Drill down into differing attribute details:
+    details: '- `unit`' != '- `unit`\n\n### Details\n- `lint`'
+    - - `unit`
+    ?         -
+    + - `unit`
+    - 
+    - ### Details
+    - - `lint`
+============================== 2 failed in 0.19s ===============================
+

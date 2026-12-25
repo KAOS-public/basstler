@@ -1,0 +1,57 @@
+d8c9334c362686556ae18158c86102d2f567f476
+packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_the_directory_holding_the_tree_keeps_its_mode ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-121/test_the_directory_holding_the0')
+
+    def test_the_directory_holding_the_tree_keeps_its_mode(tmp_path: Path):
+        """
+        A tree that cannot be removed for the directory it is in is refused, not forced.
+        """
+        holder = tmp_path / "holder"
+        tree = holder / "tree"
+        tree.mkdir(parents=True)
+        holder.chmod(FileMode.READ_ONLY_DIRECTORY)
+        mode_when_removed: list[int] = []
+    
+        DirectoryTree(root=tree).handle_refusal(
+            removal=lambda path: mode_when_removed.append(mode_of(holder)),
+            path=str(tree),
+            refusal=PermissionError(),
+        )
+    
+>       assert mode_when_removed == [FileMode.READ_ONLY_DIRECTORY]
+E       assert [448] == [<FileMode.READ_ONLY_DIRECTORY: 365>]
+E         
+E         At index 0 diff: 448 != <FileMode.READ_ONLY_DIRECTORY: 365>
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         -     <FileMode.READ_ONLY_DIRECTORY: 365>,
+E         +     448,
+E           ]
+
+packages/core/tests/test_directory_tree.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode - assert [448] == [<FileMode.READ_ONLY_DIRECTORY: 365>]
+  
+  At index 0 diff: 448 != <FileMode.READ_ONLY_DIRECTORY: 365>
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  -     <FileMode.READ_ONLY_DIRECTORY: 365>,
+  +     448,
+    ]
+============================== 1 failed in 0.05s ===============================
+

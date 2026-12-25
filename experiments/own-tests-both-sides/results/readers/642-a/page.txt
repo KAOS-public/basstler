@@ -1,0 +1,89 @@
+
+## Pull request #642: its own tests, before and after
+The 48 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 5 need something that is new.
+
+## Comes out differently
+Only the final newline is left out, the one committing the text adds.
+Case an indented first line, one of 3 like this out of 3
+The value of git.file_at(commit=commit, path='notes.txt'):
+Before
+'an indented first line'
+After
+'  an indented first line'
+▸ Where
+    packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text
+    Its check: git.file_at(commit=commit, path='notes.txt') == text
+
+## New: cannot run on the code before
+What these 5 tests need and the code before does not have:
+▸ basstler.git.commands.GitFileMode 1 test
+    - Writing an executable file's text again leaves it one; a new file is none.
+    modes
+    is {'run it.sh': '100755', 'notes.txt': '100644', 'new.txt': '100644'}
+▸ ResponseHeader.REMAINING_CALLS 1 test
+    - GitHub tells it from a missing permission by its message alone, or by the status.
+    This holds: failure.retry_time is None
+▸ FailureLog.omitted_line_count 1 test
+    - Whichever part of the log is quoted, the excerpt counts what it leaves out of it.
+    excerpt.omitted_line_count
+    is 3
+▸ FailureLog.omission_note 1 test
+    - A full page of annotations may be followed by further ones, so their number is the least there are.
+    excerpt.omission_note
+    is None
+▸ the argument omitted_line_count of FailureLog.__init__() 1 test
+    - The note stands below the lines that are quoted.
+    This holds: f'FAILED\n```\n\n{failure.omission_note}\n' in rendered
+
+## The rest
+▸ 42 not known, with the reason
+    Two runs on the code after the change disagree.
+    - A plan is removed with its last item, whether that landed or was dropped.
+    - The copy is the edited file, byte for byte. (notes)
+    - Notes written by hand before the first session start are nowhere else.
+    - An editor may write another encoding, which macOS's text tools stop at.
+    - Each worktree has its own CLAUDE.local.md, so an edit in one says nothing about another.
+    - Claude Code runs the hook for a compaction too, in the middle of the work.
+    - Loading the notes again is worth less than the edits.
+    - The notes are loaded all the same.
+    - The edits are copied once, since the file is replaced.
+    - It holds no edits of the file, so nothing is copied.
+    - There is no old file at the first start, and the later ones find what the last wrote, also after the notes changed on their branch.
+    - An editor that ends every line another way changed no text.
+    - The next session start writes the saved edit into the file itself.
+    - A second start in a row finds the file the first one wrote.
+    - The copy just made is never the one dropped.
+    - The title is written to the item, not only when the item is new.
+    - A track given for an existing item is written, so a wrong one is not passed over.
+    - The last call the limit allows can be refused for another reason.
+    - The time is the one the answer's header gives.
+    - A limit that is not used up is not what refused the call, and a number too large gives no time. (limit not used up)
+    - Retry-After goes before the renewal of a limit that is not used up.
+    - A caller asking for git's output with its whitespace gets it.
+    - The limit says nothing about whether the repository can be read. (403)
+    - A token that is granted the repository is not asked for.
+    - The plan reads as before with that one item, whatever section follows its items, and keeps the comment beside them. (items: [])
+    - Fields the item has and one it may lack are set on it alone, and every comment stays. (quoted)
+    - The comment after the items stays after them.
+    - An id left empty names nothing, as an id that is not there does. (id:)
+    - A comment indented deeper than its field is neither lost nor read as part of the new value. (title)
+    - A line of a note that opens as a comment does is the note's text, so a new note replaces it.
+    - The item is there, so it is not reported as unknown. (False)
+    - The new item cannot stand among them, and would land in the section after them.
+    - Only the one item stands in braces, so another is added below it.
+    - The new item does not take the place of what stands there. (items:\n first-item: null)
+    - A notes: nested in a key the schema does not name is not where the item's own fields end, nor is a comment on the item's first line where they stand.
+    - It was not checked, which is not to say that it cannot be read.
+    - A plan that was never saved and holds no item is an error, not one whose items have all landed.
+    - YAML reads a bare items: as nothing.
+    - YAML reads a bare items: as nothing, which is a plan without items.
+    - The path is one a caller can open, not git's quoted form of it.
+    Two runs on the code before the change disagree.
+    - A name git would quote in a listing for people is read without the quoting, and one starting with a space keeps it.
+    Before the change: out of time.
+    - Two texts that only differ in bytes no UTF-8 text holds must not pass for one; the files beside them are read as ever.
+
+## Changed functions none of these tests ran
+- packages/github/src/basstler/github/exceptions.py: GitHubRequestFailed.describe_unread_repository
+- packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py: ManifestText.block_scalar_style
+Before is 14d07201b, after is 1fe7a39d6. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

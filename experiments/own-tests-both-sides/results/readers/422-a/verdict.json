@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "No test the pull request adds or edits runs the local site's `build` command or `GitHubPullRequestSource.from_environment`, so the wiring that reads the policy and turns on reading changed lines and review threads for the local ranking is not exercised by them.",
+  "quote": "Changed functions none of these tests ran - packages/github/src/basstler/github/pull_request_source.py: GitHubPullRequestSource.from_environment - packages/hub/src/basstler/plan_site/local_build.py: build",
+  "why": "The diff agrees: the local-site test calls `build_local_site` with the policy and a recorded source passed in by hand, bypassing `build`. A reviewer would read that wiring by hand, because without review threads read no pull request could rank as ready to merge on the local site; the rest of the page repeats what I had written or understood from the diff."
+}

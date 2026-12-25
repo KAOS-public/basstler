@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That none of the added or edited tests runs the changed function start_session, so the new --continues-earlier-run option of the session-start command would be untested.",
+  "quote": "packages/core/src/basstler/playbook/session_start.py: start_session",
+  "why": "Listed under 'Changed functions none of these tests ran', but start_session is the command itself: the added test_the_command_continues_the_run_whose_rows_it_reads runs 'python -m basstler.playbook.session_start --continues-earlier-run' in a subprocess and asserts on its output, a result the page itself shows, and the hook tests run it too. The page also told me something useful, that test_a_change_is_reported_though_the_run_after_an_install_fails fails after the change where it was run ('invalid decimal literal' instead of 'invalid syntax'), but the false statement decides the verdict."
+}

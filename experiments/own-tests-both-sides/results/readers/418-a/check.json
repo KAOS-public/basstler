@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Changed functions none of these tests ran - packages/plan/src/basstler/plan/manifest_tools.py: unmodelled_items",
+  "why": "The claim holds: UpdateCommand.run changed to `(ManifestKey.DIFFICULTY, arguments.difficulty)`, every edited command-line test calls `record_arguments(...)`, and the only tests that run `update` are unedited ones passing --notes and --sources, never --difficulty or --recommended-model (I marked the function in a copy: the edited tests do not reach it). The same visible list is wrong about `unmodelled_items`, though: the edited test_names_the_items_of_the_tracked_plan_without_a_recommended_model runs session-start.sh, which calls `plan.manifest_tools unmodelled-items` in a subprocess and asserts the names it prints; a marker in the function was hit when I ran that one test. A reviewer who believes the page thinks that changed command is not tested by this pull request, although the page's own folded list shows that test with its output 'items without one: queued'."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That 40 of the 48 added or edited tests give different results from run to run on the changed code, so that the new behaviour (plan editing, unsaved-edits copies, rate limit) is flaky or unsettled.",
+  "quote": "Two runs on the code after the change disagree.",
+  "why": "The list under that reason includes tests that the diff shows to be deterministic, such as 'YAML reads a bare items: as nothing, which is a plan without items.', which only validates an in-memory mapping; nothing in the diff could make its outcome vary, so the disagreement most likely comes from how the page was made (inferred from the diff, not checked by running). A reviewer who takes the sentence at its word would distrust sound tests. The page's one real before/after value, the lost indentation, was already in my answer."
+}

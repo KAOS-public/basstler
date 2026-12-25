@@ -1,0 +1,95 @@
+40e16e1b51b3999b18833afefd567c3d70b202c1
+packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches FAILED [100%]
+
+=================================== FAILURES ===================================
+_____ test_a_repository_named_in_another_letter_case_has_the_same_branches _____
+
+    def test_a_repository_named_in_another_letter_case_has_the_same_branches():
+        """
+        A repository named in another letter case has the same branches.
+        """
+>       assert (
+            BranchPullRequests.from_pull_requests(
+                pull_requests=PULL_REQUESTS,
+                repository=Repository.parse(text=REPOSITORY.full_name.upper()),
+            )
+            == branch_pull_requests()
+        )
+E       AssertionError: assert BranchPullRequests(open_branches=frozenset(), finished_branches=frozenset()) == BranchPullRequests(open_branches=frozenset({'open-work', 'reopened-work'}), finished_branches=frozenset({'merged-work'}))
+E         
+E         Differing attributes:
+E         ['open_branches', 'finished_branches']
+E         
+E         Drill down into differing attribute open_branches:
+E           open_branches: frozenset() != frozenset({'open-work', 'reopened-work'})
+E           Extra items in the right set:
+E           'open-work'
+E           'reopened-work'
+E           
+E           Full diff: (-: missing in left side, +: extra in left side)
+E           - frozenset({
+E           ?           ^
+E           + frozenset()
+E           ?           ^
+E           -     'open-work',
+E           -     'reopened-work',
+E           - })
+E         
+E         Drill down into differing attribute finished_branches:
+E           finished_branches: frozenset() != frozenset({'merged-work'})
+E           Extra items in the right set:
+E           'merged-work'
+E           
+E           Full diff: (-: missing in left side, +: extra in left side)
+E           - frozenset({
+E           ?           ^
+E           + frozenset()
+E           ?           ^
+E           -     'merged-work',
+E           - })
+
+packages/notes/tests/personal_notes/test_progress_notes.py:92: AssertionError
+=========================== short test summary info ============================
+FAILED packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches - AssertionError: assert BranchPullRequests(open_branches=frozenset(), finished_branches=frozenset()) == BranchPullRequests(open_branches=frozenset({'open-work', 'reopened-work'}), finished_branches=frozenset({'merged-work'}))
+  
+  Differing attributes:
+  ['open_branches', 'finished_branches']
+  
+  Drill down into differing attribute open_branches:
+    open_branches: frozenset() != frozenset({'open-work', 'reopened-work'})
+    Extra items in the right set:
+    'open-work'
+    'reopened-work'
+    
+    Full diff: (-: missing in left side, +: extra in left side)
+    - frozenset({
+    ?           ^
+    + frozenset()
+    ?           ^
+    -     'open-work',
+    -     'reopened-work',
+    - })
+  
+  Drill down into differing attribute finished_branches:
+    finished_branches: frozenset() != frozenset({'merged-work'})
+    Extra items in the right set:
+    'merged-work'
+    
+    Full diff: (-: missing in left side, +: extra in left side)
+    - frozenset({
+    ?           ^
+    + frozenset()
+    ?           ^
+    -     'merged-work',
+    - })
+============================== 1 failed in 0.31s ===============================
+

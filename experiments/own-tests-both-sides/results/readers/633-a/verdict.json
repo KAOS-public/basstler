@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "The shard-group test, including its new keyword case xdist_group(name=...), already passed on the code before, so the change to SuiteShard in suite_shard.py makes no difference.",
+  "quote": "3 with no difference seen: they pass on both sides ... What the group's tests share is then prepared on one runner only.",
+  "why": "The old code reads group.args[0], which raises IndexError for a mark naming its group by keyword, so by the diff the new keyword case must fail before; probably suite_shard.py, which lies under test_support, was taken from the new side for both runs (inferred, not run). The rest of the page only confirms with values what answer.md already says."
+}

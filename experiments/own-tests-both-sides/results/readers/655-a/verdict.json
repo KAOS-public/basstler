@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That before this change a pull request GitHub refused crashed with KeyError: 'number' instead of being reported as refused, so that reporting a refusal is new behaviour.",
+  "quote": "The failure carries the reason GitHub gave.\n    Before\n    An error in GitHubPullRequestOpener.open_pull_request in packages/plan/src/basstler/plan/item_bootstrap/opening.py\n    KeyError: 'number'\n    After\n    raises PullRequestRefusedError",
+  "why": "The removed code already caught urllib's HTTPError and raised PullRequestRefusedError with the status and GitHub's body, so a real 422 was reported as refused before too. The KeyError arises only because the test replaces OpenerDirector.open, which skips the urllib step that turns a 422 into an HTTPError; the page shows this artefact of the stub as the old behaviour."
+}

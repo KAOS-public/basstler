@@ -1,0 +1,41 @@
+fcd18eeaef41e3c3be5e51026d4c59bd17540a0e
+packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+___ ERROR collecting packages/hub/tests/plan_site/test_plan_page_actions.py ____
+ImportError while importing test module '<checkout>/packages/hub/tests/plan_site/test_plan_page_actions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv/lib/python3.13/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+packages/hub/tests/plan_site/test_plan_page_actions.py:15: in <module>
+    from basstler.plan.difficulty import ItemDifficulty
+E   ModuleNotFoundError: No module named 'basstler.plan.difficulty'
+=========================== short test summary info ============================
+ERROR packages/hub/tests/plan_site/test_plan_page_actions.py
+=============================== 1 error in 0.24s ===============================
+
+ERROR: found no collectors for <checkout>/packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty
+

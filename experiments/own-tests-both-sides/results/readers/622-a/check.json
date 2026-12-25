@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": true,
+  "misleading_words": "This change adds or edits no test function, so there is nothing to run. / Changed functions none of these tests ran",
+  "why": "The reviewer makes no claim, and their answer.md does already say only a fixture changed and no test was added. But 'there is nothing to run' is false: the change edits the `commit_range` fixture in packages/git/tests/git/test_commit_range.py (`base_commit=GitCommit(object_hash=base)`), which all 4 test functions (5 cases) there use; I ran that file and it gives 5 passed on the code after and 5 failed on the code before (`TypeError: expected str, bytes or os.PathLike object, not GitCommit`). Those tests call edited_lines, file_versions (and through it file_changes), base_tree and head_tree, the five CommitRange functions the page lists as run by none of 'these tests', a phrase that is only true because it counts zero tests; existing tests also reach context_of, PullRequestChangesReader.read and RenameDetection.decisions, so a reader who takes the list as untested code believes something false."
+}

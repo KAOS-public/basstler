@@ -1,0 +1,37 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 24 items
+
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>0] PASSED [  4%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>1] PASSED [  8%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>2] PASSED [ 12%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>3] PASSED [ 16%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>4] PASSED [ 20%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>5] PASSED [ 25%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>6] PASSED [ 29%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>7] PASSED [ 33%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>0] PASSED [ 37%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>1] PASSED [ 41%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>2] PASSED [ 45%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>3] PASSED [ 50%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>4] PASSED [ 54%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>5] PASSED [ 58%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>6] PASSED [ 62%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>7] PASSED [ 66%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>0] PASSED [ 70%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>1] PASSED [ 75%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>2] PASSED [ 79%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>3] PASSED [ 83%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>4] PASSED [ 87%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>5] PASSED [ 91%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>6] PASSED [ 95%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>7] PASSED [100%]
+
+============================== 24 passed in 0.10s ==============================
+

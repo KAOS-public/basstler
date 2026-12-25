@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "PullRequestBase.path (packages/github/src/basstler/github/pull_request.py, new here) is only read by a client that really sends; the restack tests use RecordedGitHubClient, whose attempt_send only appends the write and answers write.to_json(), and test_a_squash_merged_base_... compares run.client.writes with a PullRequestBase object. Running the 28 pull_request_stack tests on the code after the change with that property counted gave 28 passed and 0 reads of it; the answer describes the PATCH as working and says nothing about it being untested (the path itself is right: PATCH repos/<owner>/<name>/pulls/<number>). The visible lines of the page are literally true; the weakest is 'need something that is new', since RestPullRequestState already existed with the same values in basstler.github.rest_models and only moved to basstler.github.states, but the page names the full new path, so I do not count it as misleading."
+}

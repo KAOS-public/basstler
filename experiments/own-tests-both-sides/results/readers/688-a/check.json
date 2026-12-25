@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The reviewer makes no claim. Running `NestedMainWorkChecker()` on the two samples gives exactly the page's values: `[12, 23, 35, 46, 60, 72]` for `nested.py` (the six lines marked `# violation`) and `[]` for `left-alone.py`; `RuleModule(module=rules).checkers` starts as the page shows, with `NestedMainWorkChecker(fewest_statements=4)` second. `nested_main_work.py` and `MethodsRules.NO_MAIN_WORK_IN_A_CONDITION` do not exist in 36c551a61, so all 3 tests do need something new, and no line of the page is false."
+}

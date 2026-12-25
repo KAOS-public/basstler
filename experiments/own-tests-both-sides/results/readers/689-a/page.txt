@@ -1,0 +1,45 @@
+
+## Pull request #689: its own tests, before and after
+The 11 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 2 need something that is new.
+
+## Comes out differently
+None of these suites reads the repository through git or declares reading docs/index.md.
+Case packages/basstler/tests, one of 3 like this out of 3
+The value of choice.rule:
+Before
+<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>
+After
+None
+▸ Where
+    packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read
+    Its check: choice.rule is None
+
+## New: cannot run on the code before
+What these 2 tests need and the code before does not have:
+▸ SuiteSelection.fits_one_shard 1 test
+    - Each change beside whether one shard runs all its suites: not once it chooses the basstler suite, as the hooks, the readme, the lock and an unlisted change do.
+    selection.fits_one_shard
+    is True
+▸ basstler.affected_tests.print_whether_one_shard_fits 1 test
+    - A workflow compares what is printed with true.
+    capsys.readouterr().out.strip()
+    is 'true'
+
+## The rest
+▸ 5 with no difference seen: they pass on both sides
+    - Recording what a suite reads changes nothing about where it runs.
+    - A failed test still ran, so its suite's reads are whole; a run that stopped before its tests, or was killed, read only part of what they read.
+    - With a source's bytecode cached, Python only looks the source up, which would read as a tool's probe; so no suite leaves bytecode for the next one.
+    - Bytecode left by an earlier run sits beside its source; the suite looks for it in a directory of its own, which holds none.
+    - A pull request adding one runs :func:`test_no_module_sits_directly_in_the_source_tree`.
+▸ 3 not known, with the reason
+    Before the change it stops before its own check: KeyError: <WorkflowKey.EXCLUDE: 'exclude'>
+    - The matrix lists every shard, and excludes each but the first only when the caller asks for one; no shard is numbered -1. (linux-tests.yml)
+    Before the change it stops before its own check: KeyError: 'one-shard'
+    - A step that failed or did not run writes nothing, which runs every shard. (linux-tests.yml)
+    Before the change it stops before its own check: KeyError: 'one_shard'
+    - The step deciding on one shard is given the options every shard chooses its suites with, under the condition the shards are given them. (linux-tests.yml)
+
+## Changed functions none of these tests ran
+- packages/core/src/basstler/affected_tests.py: run_suites
+Before is a93e6cbf8, after is 3ffbf836b. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

@@ -1,0 +1,152 @@
+
+## Pull request #687: its own tests, before and after
+The 59 test functions this change adds or edits were run on the code before it and after it. 3 came out differently, 16 need something that is new.
+
+## Comes out differently
+The notes stay on the default remote.
+Case --an-option=a-value, one of 2 like this out of 2
+The value of resolved:
+Before
+'--an-option=a-value'
+After
+'origin'
+▸ Where
+    packages/core/tests/test_shell_configuration.py::test_a_recorded_text_that_names_no_repository_is_not_used
+    Its check: resolved == PersonalNotesSetting.REMOTE.default
+The notes stay on the default remote.
+Case {relative_path}, one of 4 like this out of 4
+The value of resolved:
+Before
+'a-directory/notes.git'
+After
+'origin'
+▸ Where
+    packages/core/tests/test_shell_configuration.py::test_a_recorded_address_on_this_computer_is_not_used
+    Its check: resolved == PersonalNotesSetting.REMOTE.default
+The branch is to be created in the named repository, the only one tried.
+Case origin, one of 2 like this out of 2
+The check with pytest.raises(NotesBranchMissingError) as raised::
+Before
+DID NOT RAISE NotesBranchMissingError
+After
+does not happen
+▸ Where
+    packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_has_no_notes_branch
+
+## New: cannot run on the code before
+What these 16 tests need and the code before does not have:
+▸ basstler.personal_notes.exceptions.NotesRepositoryNotReachedError 3 tests
+    - The message and its suggestion keep the address and leave the token out.
+    This holds: TOKEN not in str(error)
+    - The error names the repository.
+    upstream_holding_notes.notes_commit()
+    is 'fb656ca665b07d09a648f17a3a41d4ee65cdd04c\trefs/heads/claude/personal-notes\n'
+    - Only origin could say whether the notes are kept elsewhere.
+    fork_holding_notes.notes_commit()
+    is '59930fc4b321f954b3a6f3c88a8c1c546580bf73\trefs/heads/claude/personal-notes\n'
+▸ basstler.repository_address.RepositoryAddress 3 tests
+    - The clone has no remote of that name.
+    This holds: address.can_be_pointed_to(configured_url=None) is names_a_repository
+    - But never by a text git could take for something else.
+    This holds: address.can_be_pointed_to(configured_url=KEPT_NOTES_PATH.as_posix()) is can_be_followed
+    - By its host and its whole path there.
+    This holds: RepositoryAddress(text=text).names_the_same_repository_as(other=RepositoryAddress(text=AddressOfTheProject.URL)) is is_the_project
+▸ basstler.personal_notes.exceptions.PointerNotFollowedError 3 tests
+    - No session start followed the pointer yet.
+    raised.value.remote
+    is 'https://notes.example/a-person/notes.git'
+    - Nothing is saved to the fork either, whose notes branch holds no pointer.
+    fork_holding_notes.notes_commit()
+    is '8e72b4693ef3a019aff959dc1c0e7f6dcec05fb5\trefs/heads/claude/personal-notes\n'
+    - Whatever address the clone gives that remote.
+    raised.value.remote
+    is 'a-remote'
+▸ basstler.personal_notes.exceptions.PointerToNoOtherRepositoryError 3 tests
+    - Its key is mistyped, or it names the project's own repository on another host.
+    raised.value.remote
+    is 'origin'
+    - The write is refused, and the text reaches no git command.
+    - Though a repository with a notes branch is there.
+▸ basstler.personal_notes.branch.NotesToSave 2 tests
+    - The commit it was handed stays the one it edits.
+    worktree.commit_at(reference='HEAD')
+    is '2ea8ed3cbad4fd4399a216634dcf73c3f3038552'
+    - What names origin wins over the pointer, as it does for the hooks.
+    NotesToSave(branch=branch).fetch().remote
+    is 'origin'
+▸ basstler.personal_notes.branch.NOTES_TO_SAVE_REFERENCES 1 test
+    - The repository answered, so it is not what has to be made reachable.
+    raised.value.git_directory
+    is PosixPath('<temporary>/test_notes_the_clone_cannot_st0/project/.git')
+▸ 1 more
+    ▸ basstler.personal_notes.branch.NOTES_REPOSITORY_POINTER_KEY 1 test
+        - The package and the hooks read the same pointer.
+        NOTES_REPOSITORY_POINTER_KEY
+        is 'notes.repository'
+
+## The rest
+▸ 13 with no difference seen: they pass on both sides
+    - A clone whose session start followed origin's pointer reads its notes from the repository the pointer named, and says so.
+    - Nothing is named, so the notes are saved to the fork the branch follows.
+    - A pointer that moves the notes nowhere stops no save.
+    - What names origin wins over the pointer.
+    - It names no repository, so the notes are saved where they were read.
+    - So creating it again works once the repository can be reached.
+    - A clone no setting points anywhere reads the notes from the repository origin's pointer names, and says so.
+    - Every hook sourcing the shell configuration after session start resolves the remote session start followed, without reading the pointer again.
+    - One hop only: a notes repository whose own notes branch points back to origin is a cycle, reported rather than followed.
+    - Whatever address the clone gives that remote.
+    - Git config wins over the pointer, and a pointer naming its own repository is none.
+    - origin answers, so nothing names another repository.
+    - A pointer that moves the notes nowhere stops no write.
+▸ 27 not known, with the reason
+    Two runs on the code after the change disagree.
+    - The refusal names the repository, and what was to be saved stays where it is. (save-personal-notes.sh-name_in_git_config)
+    - Whatever remote the branch follows, and though that one has a notes branch. (save-personal-notes.sh-follow_a_fork)
+    - Also where no session start followed the pointer that names it. (name_in_git_config)
+    - The branch follows a fork that has a notes branch, and only origin could say whether the notes are kept elsewhere. (True)
+    - The save it stops leaves the clone as it was, so other branches are saved as before.
+    - The refusal names the pointer's file. (name_no_repository)
+    - The scripts and the package tell an address from other text alike. (https://notes.example/a-person/notes.git-True)
+    - Whatever address the clone gives that remote.
+    - The scripts and the package compare addresses alike. (https://notes.example/a-person/project-True)
+    - The refusal names the directory that cannot be written.
+    - The save is refused, whichever remote holds the pointer. (True---an-option=a-value)
+    - Though a repository with a notes branch is there, nothing is saved to it. (True-{relative_path})
+    - The notes stay on the default remote. (--an-option=a-value)
+    - The notes stay on the default remote. ({relative_path})
+    - The summary names the pointer's file, and nothing is recorded.
+    - The refusal names the hook that creates the branch there. (save-personal-notes.sh)
+    - The project's own repository holds the notes as they were before they moved.
+    - An edit of what the project's own repository served, saved to the notes repository once it can be reached, is never taken for one that is saved already.
+    - The clone calls the project's own repository by another name. (True)
+    - Nothing is saved beside the pointer, nor on a fork whose notes branch holds none. (True)
+    - Also where the project's own repository still serves an older notes branch. (name_in_git_config)
+    Two runs on the code before the change disagree.
+    - In a session that can attach it. (save-personal-notes.sh)
+    - Whichever fetch from origin it is, nothing is saved beside the pointer. (2)
+    - A file stands where the clone keeps what it records.
+    - A session of another worktree fetches the project's own notes branch after every fetch of the save, into the reference both share.
+    - The named repository, the only one saved to, cannot be reached.
+    A child process failed before the change: `bash create-personal-notes-branch.sh` ended with 1
+    - The project's own repository has a notes branch from before the notes moved.
+
+## Changed functions none of these tests ran
+- packages/git/src/basstler/git/commands.py: GitCommandRunner.fetch, GitCommandRunner.fetch_branch, GitCommandRunner.push
+- packages/git/src/basstler/git/personal_notes.py: PersonalNotesBranch.fetch_unless_absent, PersonalNotesBranch.fetch_attempt
+- packages/git/src/basstler/git/remote_branch.py: RemoteBranch.listing_attempt, RemoteBranch.fetch_attempt
+- packages/github/src/basstler/github/release_version.py: PublishedReleases.listing_attempt
+- packages/hub/src/basstler/plan_site/hub.py: NotesBranch.fetch, NotesBranch.prefetch
+- packages/hub/src/basstler/plan_site/publication.py: PlanSitePublication.default_branch_of
+▸ 10 more files
+    - packages/plan/src/basstler/plan/handover_continuation.py: UnderwayWork.copy_branch_to_receiver
+    - packages/plan/src/basstler/plan/handover_originals.py: SenderOriginalPullRequests.delete_continued_branches
+    - packages/plan/src/basstler/plan/handover_pull_request.py: HandoverOffer.push_and_open_pull_request, HandoverPullRequest.read_carried_handover
+    - packages/plan/src/basstler/plan/item_bootstrap/opening.py: WorkOpener.publish
+    - packages/plan/src/basstler/plan/other_repository_plans.py: NotesBranchPlansReader.read
+    - packages/reviews/src/basstler/upstream_reviews/action/branch.py: AbandonedRequests.identifiers
+    - packages/stack/src/basstler/maintenance/default_branch_sync.py: DefaultBranchSync.drop_stale_tracking_reference
+    - packages/stack/src/basstler/pull_request_stack/restack.py: StackRestack._fetch, StackRestack._publish
+    - packages/stack/src/basstler/stack/checkout.py: CurrentCheckout.published_branches
+    - packages/stack/src/basstler/stack/merge_probe.py: MergeProbe.fetch_branches
+Before is b5eca8151, after is f2e05ac9a. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

@@ -1,0 +1,97 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[with arguments] FAILED [ 33%]
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[bare variable] FAILED [ 66%]
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[another module] FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_the_entry_point_is_allowed[with arguments] ________________
+
+invocation = EntryPointInvocation(plugin_root=PluginRoot(directory=PosixPath('/tmp/pytest-of-root/pytest-105/test_the_entry_point_is_allowe0')))
+command = '"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" maintenance fast-forward --upstream-read restack'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f'"{ENTRY_POINT}" maintenance {MODULE_AND_ARGUMENTS}',
+            f"{ENTRY_POINT} maintenance {FastForwardCommand.invoked_as}",
+            f'"{ENTRY_POINT}" maintenance {RestackCommand.invoked_as}',
+        ],
+        ids=["with arguments", "bare variable", "another module"],
+    )
+    def test_the_entry_point_is_allowed(invocation: EntryPointInvocation, command: str):
+        """
+        The entry point is allowed however it names the plugin and whatever it runs.
+        """
+        answer = invocation.permit(call=shell(command))
+    
+>       assert answer.permission.decision is PermissionDecision.ALLOW
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AttachAnswer' object has no attribute 'permission'
+
+packages/hub/tests/plan_site/test_entry_point_approval.py:87: AttributeError
+________________ test_the_entry_point_is_allowed[bare variable] ________________
+
+invocation = EntryPointInvocation(plugin_root=PluginRoot(directory=PosixPath('/tmp/pytest-of-root/pytest-105/test_the_entry_point_is_allowe1')))
+command = '${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh maintenance fast-forward'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f'"{ENTRY_POINT}" maintenance {MODULE_AND_ARGUMENTS}',
+            f"{ENTRY_POINT} maintenance {FastForwardCommand.invoked_as}",
+            f'"{ENTRY_POINT}" maintenance {RestackCommand.invoked_as}',
+        ],
+        ids=["with arguments", "bare variable", "another module"],
+    )
+    def test_the_entry_point_is_allowed(invocation: EntryPointInvocation, command: str):
+        """
+        The entry point is allowed however it names the plugin and whatever it runs.
+        """
+        answer = invocation.permit(call=shell(command))
+    
+>       assert answer.permission.decision is PermissionDecision.ALLOW
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AttachAnswer' object has no attribute 'permission'
+
+packages/hub/tests/plan_site/test_entry_point_approval.py:87: AttributeError
+_______________ test_the_entry_point_is_allowed[another module] ________________
+
+invocation = EntryPointInvocation(plugin_root=PluginRoot(directory=PosixPath('/tmp/pytest-of-root/pytest-105/test_the_entry_point_is_allowe2')))
+command = '"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" maintenance restack'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f'"{ENTRY_POINT}" maintenance {MODULE_AND_ARGUMENTS}',
+            f"{ENTRY_POINT} maintenance {FastForwardCommand.invoked_as}",
+            f'"{ENTRY_POINT}" maintenance {RestackCommand.invoked_as}',
+        ],
+        ids=["with arguments", "bare variable", "another module"],
+    )
+    def test_the_entry_point_is_allowed(invocation: EntryPointInvocation, command: str):
+        """
+        The entry point is allowed however it names the plugin and whatever it runs.
+        """
+        answer = invocation.permit(call=shell(command))
+    
+>       assert answer.permission.decision is PermissionDecision.ALLOW
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AttachAnswer' object has no attribute 'permission'
+
+packages/hub/tests/plan_site/test_entry_point_approval.py:87: AttributeError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[with arguments] - AttributeError: 'AttachAnswer' object has no attribute 'permission'
+FAILED packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[bare variable] - AttributeError: 'AttachAnswer' object has no attribute 'permission'
+FAILED packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[another module] - AttributeError: 'AttachAnswer' object has no attribute 'permission'
+============================== 3 failed in 0.19s ===============================
+

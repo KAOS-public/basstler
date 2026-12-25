@@ -1,0 +1,14 @@
+302427b1661be7ed0a6a5ffed1a373695e667ae5
+packages/hub/tests/plan_site/test_plan_page_dependency_chips.py::test_a_card_depending_on_a_deferred_item_says_it_is_blocked_by_it
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_plan_page_dependency_chips.py::test_a_card_depending_on_a_deferred_item_says_it_is_blocked_by_it PASSED [100%]
+
+============================== 1 passed in 0.17s ===============================
+

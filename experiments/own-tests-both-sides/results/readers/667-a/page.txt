@@ -1,0 +1,156 @@
+
+## Pull request #667: its own tests, before and after
+The 19 test functions this change adds or edits were run on the code before it and after it. 11 came out differently, 3 need something that is new.
+
+## Comes out differently
+What a person keeps out of the project's commits still belongs on the notes branch.
+The value of outcome:
+Before
+<NotesWriteOutcome.UNCHANGED: 'unchanged'>
+After
+<NotesWriteOutcome.PUSHED: 'pushed'>
+▸ Where
+    packages/notes/tests/personal_notes/test_branch.py::test_writing_pushes_a_new_file_the_clone_ignores
+    Its check: outcome == NotesWriteOutcome.PUSHED
+A person's settings for the diffs they read do not hide a staged file from the check.
+Case diff.noprefix-true, one of 3 like this out of 3
+The value of StagedLines(git=git).files:
+Before
+[]
+After
+[PosixPath('<temporary>/test_the_staged_change_is_read0/module.py')]
+▸ Where
+    packages/rules/tests/code_rules/test_checker.py::test_the_staged_change_is_read_however_git_shows_a_diff
+    Its check: StagedLines(git=git).files == [path.resolve()]
+They are neither missed nor counted as lines of the file listed before it.
+The value of StagedLines(git=git).lines_by_file:
+Before
+{}
+After
+{PosixPath('<temporary>/test_the_lines_of_a_file_whose0/überblick.py'): {1, 2}}
+▸ Where
+    packages/rules/tests/code_rules/test_checker.py::test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own
+    Its check: StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
+A fix writing one of basstler's own classes is made only in a project that requires basstler; every other fix is made in each.
+Case without-basstler, one of 2 like this out of 3
+The value of source.read():
+Before
+from pathlib import Path
+from basstler.text_file import TextFile
+from basstler.directory_tree import DirectoryTree
+def load(folder: Path) -> str:
+    return TextFile(path=folder / "notes.txt").read()
+def clear(folder: Path) -> None:
+    DirectoryTree(root=folder).remove()
+After
+from pathlib import Path
+def load(folder: Path) -> str:
+    return (folder / "notes.txt").read_text(encoding="utf-8")
+def clear(folder: Path) -> None:
+    shutil.rmtree(folder)
+▸ Where
+    packages/rules/tests/code_rules/test_command_line.py::test_fixing_imports_basstler_only_where_the_project_requires_it
+    Its check: source.read() == TextFile(path=project / RuleFixExampleFile.AFTER).read()
+Once a project without basstler is fixed, what is still reported is not said to be fixed by the command.
+The value of reported.out + reported.err:
+Before
+… s text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+<temporary>/test_checking_promises_no_fix_0/after.py:11: function has no docstring; add one
+<temporary>/test_checking_promises_no_fix_0/after.py:15: function has no docstring; add one
+<temporary>/test_checking_promises_no_fix_0/after.py:16: removes a directory with shutil.rmtree, which stops at a read-on …
+After
+… s text through the path; use TextFile for encoding="utf-8"; the replacement needs basstler, and no [project] dependencies in a pyproject.toml of this project name it without a condition, so `basstler code-rules fix` leaves it
+<temporary>/test_checking_promises_no_fix_0/after.py:11: function has no docstring; add one
+<temporary>/test_checking_promises_no_fix_0/after.py:15: function has no docstring …
+▸ Where
+    packages/rules/tests/code_rules/test_command_line.py::test_checking_promises_no_fix_that_fixing_leaves
+    Its check: f'`{CodeRulesCommand.FIX.invocation}` leaves it' in reported.out + reported.err
+▸ 6 more
+    Nothing tells that basstler is installed where the file runs.
+    The value of source.read():
+    Before
+    from pathlib import Path
+    from basstler.text_file import TextFile
+    from basstler.directory_tree import DirectoryTree
+    def load(folder: Path) -> str:
+        return TextFile(path=folder / "notes.txt").read()
+    def clear(folder: Path) -> None:
+        DirectoryTree(root=folder).remove()
+    After
+    from pathlib import Path
+    def load(folder: Path) -> str:
+        return (folder / "notes.txt").read_text(encoding="utf-8")
+    def clear(folder: Path) -> None:
+        shutil.rmtree(folder)
+    ▸ Where
+        packages/rules/tests/code_rules/test_command_line.py::test_a_file_outside_every_project_gets_no_basstler_import
+        Its check: source.read() == TextFile(path=ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.AFTER).read()
+    Each commit gives its subject alone where git is set to show signatures too.
+    The value of context.commit_subjects:
+    Before
+    ("gpg: Can't check signature: No public key", 'write a-parent-file', "gpg: Can't check signature: No public key", 'write a-second-file')
+    After
+    ('write a-parent-file', 'write a-second-file')
+    ▸ Where
+        packages/stack/tests/maintenance/test_promotion_context.py::test_the_commits_are_listed_without_their_signatures
+        Its check: context.commit_subjects == tuple(subjects)
+    A person's setting for their own merges does not stop a restack.
+    The value of child.outcome:
+    Before
+    <RestackOutcome.INTEGRATION_FAILED: 'integration-failed'>
+    After
+    <RestackOutcome.PUSHED: 'pushed'>
+    ▸ Where
+        packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward
+        Its check: child.outcome is RestackOutcome.PUSHED
+    A merge is still known as a restack's own where git is set to write the subjects of the merged commits into its message.
+    The value of merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD):
+    Before
+    2
+    After
+    1
+    ▸ Where
+        packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits
+        Its check: merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+    What git says about a merge's signature is not read as part of its message.
+    The value of merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD):
+    Before
+    2
+    After
+    1
+    ▸ Where
+        packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_a_signed_merge_where_git_shows_signatures
+        Its check: merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+    Only the dates of the commits are read, not what git says about their signatures.
+    Before
+    An error in NotesBranch.history_of in packages/hub/src/basstler/plan_site/hub.py
+    ValueError: Invalid isoformat string: "gpg: Can't check signature: No public key"
+    After
+    notes.history_of(plan_directory_name=SitePlan.FIRST)
+    is PlanHistory(created_at=datetime.datetime(2026, 10, 1, 9, 0, tzinfo=datetime.timezone.utc), modified_at=datetime.datetime(2026, 10, 1, 9, 0, tzinfo=datetime.timezone.utc))
+    ▸ Where
+        packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures
+
+## New: cannot run on the code before
+What these 3 tests need and the code before does not have:
+▸ basstler.code_rules.source_project.SourceProject 3 tests
+    - Metadata that is incomplete or written wrongly tells nothing, and stops nothing.
+    This holds: SourceProject(directory=tmp_path).depends_on_basstler is depends
+    - A project within another is asked for itself, not for the one around it.
+    SourceProject.from_source_file(path=inner / 'module.py')
+    is SourceProject(directory=PosixPath('<temporary>/test_a_file_belongs_to_the_inn0/without-basstler'))
+    - No directory above the file holds a pyproject.toml.
+    This holds: SourceProject.from_source_file(path=tmp_path / 'module.py') is None
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - In a project requiring basstler, every place is said to be fixed by the command.
+▸ 4 not known, with the reason
+    A child process failed before the change: `bash save-personal-notes.sh` ended with 1
+    - A person who keeps .claude out of their commits still wants their notes saved. (save-personal-notes.sh)
+    - The notes branch carries none of the files such a hook works on. (save-personal-notes.sh)
+    A child process failed before the change: `bash plan-updates-since.sh test-plan --since 04e2e3db7dbd3de8b59e772e124645426e545969` ended with 1
+    - The baseline's date is read without what git says about its signature.
+    Two runs on the code before the change disagree.
+    - A post-checkout hook of the project that fails does not stop the write.
+Before is e7ba5a8c3, after is d8c9334c3. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

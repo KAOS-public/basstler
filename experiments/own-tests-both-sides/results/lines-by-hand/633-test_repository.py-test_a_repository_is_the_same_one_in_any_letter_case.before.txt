@@ -1,0 +1,110 @@
+40e16e1b51b3999b18833afefd567c3d70b202c1
+packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/A-REPOSITORY-True] FAILED [ 33%]
+packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/a-repository-True] FAILED [ 66%]
+packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case[an-owner/a-repository-of-another-name-False] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/A-REPOSITORY-True] _
+
+full_name = 'AN-OWNER/A-REPOSITORY', is_same = True
+
+    @pytest.mark.parametrize(
+        ("full_name", "is_same"),
+        [
+            (REPOSITORY.full_name.upper(), True),
+            (f"{REPOSITORY.owner.upper()}/{REPOSITORY.name}", True),
+            (f"{REPOSITORY.full_name}-of-another-name", False),
+        ],
+    )
+    def test_a_repository_is_the_same_one_in_any_letter_case(full_name: str, is_same: bool):
+        """
+        GitHub finds a repository in any letter case, so lists and lookups do too.
+        """
+        other = Repository.parse(text=full_name)
+    
+>       assert (other == REPOSITORY) is is_same
+E       AssertionError: assert (Repository(owner='AN-OWNER', name='A-REPOSITORY') == Repository(owner='an-owner', name='a-repository')
+E         
+E         Differing attributes:
+E         ['owner', 'name']
+E         
+E         Drill down into differing attribute owner:
+E           owner: 'AN-OWNER' != 'an-owner'
+E           - an-owner
+E           + AN-OWNER
+E         
+E         Drill down into differing attribute name:
+E           name: 'A-REPOSITORY' != 'a-repository'
+E           - a-repository
+E           + A-REPOSITORY) is True
+
+packages/github/tests/github/test_repository.py:74: AssertionError
+_ test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/a-repository-True] _
+
+full_name = 'AN-OWNER/a-repository', is_same = True
+
+    @pytest.mark.parametrize(
+        ("full_name", "is_same"),
+        [
+            (REPOSITORY.full_name.upper(), True),
+            (f"{REPOSITORY.owner.upper()}/{REPOSITORY.name}", True),
+            (f"{REPOSITORY.full_name}-of-another-name", False),
+        ],
+    )
+    def test_a_repository_is_the_same_one_in_any_letter_case(full_name: str, is_same: bool):
+        """
+        GitHub finds a repository in any letter case, so lists and lookups do too.
+        """
+        other = Repository.parse(text=full_name)
+    
+>       assert (other == REPOSITORY) is is_same
+E       AssertionError: assert (Repository(owner='AN-OWNER', name='a-repository') == Repository(owner='an-owner', name='a-repository')
+E         
+E         Matching attributes:
+E         ['name']
+E         Differing attributes:
+E         ['owner']
+E         
+E         Drill down into differing attribute owner:
+E           owner: 'AN-OWNER' != 'an-owner'
+E           - an-owner
+E           + AN-OWNER) is True
+
+packages/github/tests/github/test_repository.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/A-REPOSITORY-True] - AssertionError: assert (Repository(owner='AN-OWNER', name='A-REPOSITORY') == Repository(owner='an-owner', name='a-repository')
+  
+  Differing attributes:
+  ['owner', 'name']
+  
+  Drill down into differing attribute owner:
+    owner: 'AN-OWNER' != 'an-owner'
+    - an-owner
+    + AN-OWNER
+  
+  Drill down into differing attribute name:
+    name: 'A-REPOSITORY' != 'a-repository'
+    - a-repository
+    + A-REPOSITORY) is True
+FAILED packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case[AN-OWNER/a-repository-True] - AssertionError: assert (Repository(owner='AN-OWNER', name='a-repository') == Repository(owner='an-owner', name='a-repository')
+  
+  Matching attributes:
+  ['name']
+  Differing attributes:
+  ['owner']
+  
+  Drill down into differing attribute owner:
+    owner: 'AN-OWNER' != 'an-owner'
+    - an-owner
+    + AN-OWNER) is True
+========================= 2 failed, 1 passed in 0.15s ==========================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "None of the tests this pull request adds or edits runs `UpdateCommand.run`, so the new `--difficulty` and the kept `--recommended-model` on `item_bootstrap update` are changed without a test here; only `record` is tested.",
+  "quote": "packages/plan/src/basstler/plan/item_bootstrap/commands.py: UpdateCommand.run",
+  "why": "The description promises both flags on `record|update`, and `update` is the command /plan-recommend-models uses on saved items, so a reviewer would check that path or ask for a test. The diff agrees (its command-line tests only call `record`), and I had not noticed it; the rest of the page repeats what I had already written."
+}

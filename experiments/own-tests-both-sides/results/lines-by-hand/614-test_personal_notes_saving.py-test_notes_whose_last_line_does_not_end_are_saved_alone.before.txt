@@ -1,0 +1,90 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_whose_last_line_does_not_end_are_saved_alone
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_whose_last_line_does_not_end_are_saved_alone FAILED [100%]
+
+=================================== FAILURES ===================================
+___________ test_notes_whose_last_line_does_not_end_are_saved_alone ____________
+
+notes_saving_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/personal-notes.git'), work_remote_path=None)
+
+    def test_notes_whose_last_line_does_not_end_are_saved_alone(
+        notes_saving_repository: ScratchRepository,
+    ):
+        """
+        Notes edited without a final line break, as on GitHub, are saved back without the
+        sections that follow them.
+        """
+        notes_saving_repository.update_notes_branch_file(
+            relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- Last."
+        )
+        session_start = notes_saving_repository.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+        assert session_start.returncode == 0, session_start.stderr
+        local_instructions = TextFile(
+            path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+        )
+        local_instructions.write(
+            text=local_instructions.read().replace("- Last.", "- Added.\n- Last.")
+        )
+    
+        saving = notes_saving_repository.run_hook_script(
+            script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+        )
+    
+        assert saving.returncode == 0, saving.stderr
+>       assert (
+            notes_saving_repository.published_file(
+                path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+            )
+            == "- Added.\n- Last.\n"
+        )
+E       assert '- Added.\n- Last.<!-- END-PERSONAL-NOTES -->\n\n<!--\nPR progress for branch \'some-work-branch\', from \'claude/personal-notes\'\n(.claude/personal/pr-progress/some-work-branch.md) on \'/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/personal-notes.git\'. Holds only the plan, what is\ndone and what is next - history belongs in the commits and on the pull\nrequest; save-pr-progress.sh refuses notes over the limit in\nbasstler.plan.size_limits. Edit between the markers, then run\n  "${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"\n-->\n<!-- BEGIN-PR-PROGRESS -->\nNo progress recorded yet for this branch. Initialize it now as three short\nlists - Plan, Done, Next - and keep it current as you work.\n<!-- END-PR-PROGRESS -->\n' == '- Added.\n- Last.\n'
+E         
+E           - Added.
+E         - - Last.
+E         + - Last.<!-- END-PERSONAL-NOTES -->
+E         + 
+E         + <!--
+E         + PR progress for branch 'some-work-branch', from 'claude/personal-notes'
+E         + (.claude/personal/pr-progress/some-work-branch.md) on '/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/personal-notes.git'. Holds only the plan, what is
+E         + done and what is next - history belongs in the commits and on the pull
+E         + request; save-pr-progress.sh refuses notes over the limit in
+E         + basstler.plan.size_limits. Edit between the markers, then run
+E         +   "${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"
+E         + -->
+E         + <!-- BEGIN-PR-PROGRESS -->
+E         + No progress recorded yet for this branch. Initialize it now as three short
+E         + lists - Plan, Done, Next - and keep it current as you work.
+E         + <!-- END-PR-PROGRESS -->
+
+packages/basstler/tests/hooks/test_personal_notes_saving.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_whose_last_line_does_not_end_are_saved_alone - assert '- Added.\n- Last.<!-- END-PERSONAL-NOTES -->\n\n<!--\nPR progress for branch \'some-work-branch\', from \'claude/personal-notes\'\n(.claude/personal/pr-progress/some-work-branch.md) on \'/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/personal-notes.git\'. Holds only the plan, what is\ndone and what is next - history belongs in the commits and on the pull\nrequest; save-pr-progress.sh refuses notes over the limit in\nbasstler.plan.size_limits. Edit between the markers, then run\n  "${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"\n-->\n<!-- BEGIN-PR-PROGRESS -->\nNo progress recorded yet for this branch. Initialize it now as three short\nlists - Plan, Done, Next - and keep it current as you work.\n<!-- END-PR-PROGRESS -->\n' == '- Added.\n- Last.\n'
+  
+    - Added.
+  - - Last.
+  + - Last.<!-- END-PERSONAL-NOTES -->
+  + 
+  + <!--
+  + PR progress for branch 'some-work-branch', from 'claude/personal-notes'
+  + (.claude/personal/pr-progress/some-work-branch.md) on '/tmp/pytest-of-root/pytest-98/test_notes_whose_last_line_doe0/personal-notes.git'. Holds only the plan, what is
+  + done and what is next - history belongs in the commits and on the pull
+  + request; save-pr-progress.sh refuses notes over the limit in
+  + basstler.plan.size_limits. Edit between the markers, then run
+  +   "${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"
+  + -->
+  + <!-- BEGIN-PR-PROGRESS -->
+  + No progress recorded yet for this branch. Initialize it now as three short
+  + lists - Plan, Done, Next - and keep it current as you work.
+  + <!-- END-PR-PROGRESS -->
+============================== 1 failed in 4.60s ===============================
+

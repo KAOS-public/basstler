@@ -1,0 +1,40 @@
+
+## Pull request #437: its own tests, before and after
+The 9 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 9 need something that is new.
+
+## New: cannot run on the code before
+What these 9 tests need and the code before does not have:
+▸ basstler.plan.change.PlanChange 5 tests
+    - An unchanged plan has no part changes
+    PlanChange.between(read_version(), read_version()).parts
+    is ()
+    - An edited item names the fields that changed
+    change.parts
+    is (PartChange(part=ItemPart(item_identifier='an-existing-item'), kind=<PartChangeKind.CHANGED: 'changed'>, changed_fields=('status', 'notes')),)
+    - An added item is added without fields
+    change.parts
+    is (PartChange(part=ItemPart(item_identifier='a-merged-in-item'), kind=<PartChangeKind.ADDED: 'added'>, changed_fields=()),)
+    - A removed item is removed
+    change.parts
+    is (PartChange(part=ItemPart(item_identifier='an-existing-item'), kind=<PartChangeKind.REMOVED: 'removed'>, changed_fields=()),)
+    - A rewritten roadmap is changed
+    change.parts
+    is (PartChange(part=RoadmapPart(), kind=<PartChangeKind.CHANGED: 'changed'>, changed_fields=()),)
+▸ basstler.plan.change.PartChange 2 tests
+    - Each part change is one line naming its kind part and fields
+    part_change.markdown
+    is "- changed the item 'an-existing-item': `status`, `notes`"
+    - A plan change lists one line per part
+    PlanChange(parts=(removed, roadmap)).markdown
+    is "- removed the item 'an-existing-item'\n- changed the roadmap"
+▸ basstler.plan.tracking_issue.PlanChangePost 2 tests
+    - A post announcing a change to the plan renders to Markdown and parses back to the same post.
+    PlanChangePost.from_markdown(CHANGE_POST.markdown)
+    is PlanChangePost(changes="- changed the item 'an-existing-item': `status`", reason='The owner agreed to it in the review of #1.')
+    - The post's changes are the change's own list of the parts that differ.
+    CHANGE_POST.changes
+    is "- changed the item 'an-existing-item': `status`"
+
+## Changed functions none of these tests ran
+- packages/plan/src/basstler/plan/merge.py: PlanMerge.resolutions
+Before is a95f7e896, after is 324049421. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

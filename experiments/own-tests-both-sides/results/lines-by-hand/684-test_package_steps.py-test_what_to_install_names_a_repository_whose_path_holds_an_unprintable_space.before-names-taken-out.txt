@@ -1,0 +1,204 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\xa0] FAILED [ 50%]
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\u3000] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\xa0] _
+
+plugin = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r0/personal-notes.git'), work_remote_path=None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdb2d0cc3e0>
+unprintable_space = '\xa0'
+
+    @UNPRINTABLE_SPACES
+    def test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space(
+        plugin: ScratchRepository, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+    ):
+        """
+        A directory may be configured as the repository.
+        """
+        plugin.detach_plugin_from_checkout()
+        plugin.release_plugin_as(version=str(OTHER_RELEASE))
+        monkeypatch.setenv(
+            SetupBasstlerVariable.REPOSITORY_URL, f"/a{unprintable_space}fork"
+        )
+    
+>       assert release_row(plugin).endswith(
+               ^^^^^^^^^^^^^^^^^^^
+            f"install 'basstler @ git+/a fork@{OTHER_RELEASE.tag}'"
+        )
+
+packages/notes/tests/setup/test_package_steps.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plugin = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r0/personal-notes.git'), work_remote_path=None)
+
+    def release_row(plugin: ScratchRepository) -> str:
+        """
+        :param plugin: The repository whose plugin the session runs.
+        :return: The line of its release row.
+        """
+>       return ReleaseComparison().run(project_root=plugin.project_root).line
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/notes/tests/setup/test_package_steps.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ReleaseComparison()
+project_root = PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r0/project')
+
+    def run(self, *, project_root: Path) -> StepReport:
+        package_version = version(Distribution.META_PACKAGE)
+        plugin = PluginRoot.locate(environment=os.environ)
+        if plugin.source_checkout is not None:
+            return StepReport(
+                line="plugin and package both run from the checkout "
+                f"{plugin.source_checkout.as_posix()}"
+            )
+        plugin_version = PluginManifest.from_plugin(plugin=plugin).version
+        if not plugin_version:
+            return StepReport(
+                line=f"the plugin names no release, so nothing pins package "
+                f"{package_version} to it - reinstall the plugin from the marketplace"
+            )
+        plugin_tag = f"{ReleaseVersion.tag_prefix}{plugin_version}"
+        if plugin_version == package_version:
+            return StepReport(line=f"plugin and package both at {plugin_tag}")
+>       return StepReport(
+            line=f"the plugin is {plugin_tag} but the package is {package_version} - "
+            "its hooks may pass what this package does not accept; start a new session, "
+            f"or install '{self.requirement_at(tag=plugin_tag)}'"
+        )
+
+packages/notes/src/basstler/setup/package_steps.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = StepReport(line="the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\xa0fork@v1.1.0'", details=())
+line = "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\xa0fork@v1.1.0'"
+details = ()
+
+>   ???
+
+<string>:5: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = StepReport(line="the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\xa0fork@v1.1.0'", details=())
+
+    def __post_init__(self) -> None:
+        """
+        :raises ReportLineNotPrintable: If a line would break the summary's layout.
+        """
+        for line in (self.line, *self.details):
+            if not line.isprintable():
+>               raise ReportLineNotPrintable(line=line)
+E               basstler.playbook.exceptions.ReportLineNotPrintable: the step reported "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\xa0fork@v1.1.0'", which holds an unprintable character
+E               Suggestion: Report one line of text, without line breaks or control characters.
+
+packages/core/src/basstler/playbook/session_start.py:127: ReportLineNotPrintable
+_ test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\u3000] _
+
+plugin = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r1/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r1/personal-notes.git'), work_remote_path=None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdb2db34640>
+unprintable_space = '\u3000'
+
+    @UNPRINTABLE_SPACES
+    def test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space(
+        plugin: ScratchRepository, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+    ):
+        """
+        A directory may be configured as the repository.
+        """
+        plugin.detach_plugin_from_checkout()
+        plugin.release_plugin_as(version=str(OTHER_RELEASE))
+        monkeypatch.setenv(
+            SetupBasstlerVariable.REPOSITORY_URL, f"/a{unprintable_space}fork"
+        )
+    
+>       assert release_row(plugin).endswith(
+               ^^^^^^^^^^^^^^^^^^^
+            f"install 'basstler @ git+/a fork@{OTHER_RELEASE.tag}'"
+        )
+
+packages/notes/tests/setup/test_package_steps.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plugin = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r1/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r1/personal-notes.git'), work_remote_path=None)
+
+    def release_row(plugin: ScratchRepository) -> str:
+        """
+        :param plugin: The repository whose plugin the session runs.
+        :return: The line of its release row.
+        """
+>       return ReleaseComparison().run(project_root=plugin.project_root).line
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/notes/tests/setup/test_package_steps.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ReleaseComparison()
+project_root = PosixPath('/tmp/pytest-of-root/pytest-70/test_what_to_install_names_a_r1/project')
+
+    def run(self, *, project_root: Path) -> StepReport:
+        package_version = version(Distribution.META_PACKAGE)
+        plugin = PluginRoot.locate(environment=os.environ)
+        if plugin.source_checkout is not None:
+            return StepReport(
+                line="plugin and package both run from the checkout "
+                f"{plugin.source_checkout.as_posix()}"
+            )
+        plugin_version = PluginManifest.from_plugin(plugin=plugin).version
+        if not plugin_version:
+            return StepReport(
+                line=f"the plugin names no release, so nothing pins package "
+                f"{package_version} to it - reinstall the plugin from the marketplace"
+            )
+        plugin_tag = f"{ReleaseVersion.tag_prefix}{plugin_version}"
+        if plugin_version == package_version:
+            return StepReport(line=f"plugin and package both at {plugin_tag}")
+>       return StepReport(
+            line=f"the plugin is {plugin_tag} but the package is {package_version} - "
+            "its hooks may pass what this package does not accept; start a new session, "
+            f"or install '{self.requirement_at(tag=plugin_tag)}'"
+        )
+
+packages/notes/src/basstler/setup/package_steps.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = StepReport(line="the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\u3000fork@v1.1.0'", details=())
+line = "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\u3000fork@v1.1.0'"
+details = ()
+
+>   ???
+
+<string>:5: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = StepReport(line="the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\u3000fork@v1.1.0'", details=())
+
+    def __post_init__(self) -> None:
+        """
+        :raises ReportLineNotPrintable: If a line would break the summary's layout.
+        """
+        for line in (self.line, *self.details):
+            if not line.isprintable():
+>               raise ReportLineNotPrintable(line=line)
+E               basstler.playbook.exceptions.ReportLineNotPrintable: the step reported "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\u3000fork@v1.1.0'", which holds an unprintable character
+E               Suggestion: Report one line of text, without line breaks or control characters.
+
+packages/core/src/basstler/playbook/session_start.py:127: ReportLineNotPrintable
+=========================== short test summary info ============================
+FAILED packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\xa0] - basstler.playbook.exceptions.ReportLineNotPrintable: the step reported "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\xa0fork@v1.1.0'", which holds an unprintable character
+Suggestion: Report one line of text, without line breaks or control characters.
+FAILED packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\u3000] - basstler.playbook.exceptions.ReportLineNotPrintable: the step reported "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+/a\u3000fork@v1.1.0'", which holds an unprintable character
+Suggestion: Report one line of text, without line breaks or control characters.
+============================== 2 failed in 0.36s ===============================
+

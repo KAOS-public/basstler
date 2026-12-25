@@ -1,0 +1,23 @@
+c00a12876d049d660ee4b63b299ca8fa74288086
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 10 items
+
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[guarded-import-removed] PASSED [ 10%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[suppressed-import-moved-out] PASSED [ 20%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[unread-import-moved-out-of-condition] PASSED [ 30%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[unread-import-moved-out-of-handler] PASSED [ 40%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[unread-import-moved-out-of-else] PASSED [ 50%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[unread-import-moved-out-of-finally-try] PASSED [ 60%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[import-of-assigned-name-moved-out-of-condition] PASSED [ 70%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[import-moved-above-docstring] PASSED [ 80%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[import-moved-above-class-docstring] PASSED [ 90%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review[import-moved-above-future] PASSED [100%]
+
+============================== 10 passed in 0.11s ==============================
+

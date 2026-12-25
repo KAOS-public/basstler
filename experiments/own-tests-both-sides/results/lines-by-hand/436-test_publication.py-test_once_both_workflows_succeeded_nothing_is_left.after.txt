@@ -1,0 +1,14 @@
+8f08defa019d1d448b831ee1219b48290c250ef0
+packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left PASSED [100%]
+
+============================== 1 passed in 1.75s ===============================
+

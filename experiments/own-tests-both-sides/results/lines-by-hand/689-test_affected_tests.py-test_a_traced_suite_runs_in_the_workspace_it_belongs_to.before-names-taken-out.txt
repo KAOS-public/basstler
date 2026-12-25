@@ -1,0 +1,15 @@
+a93e6cbf8dad77849ae378fa85d6d168df01c47e
+packages/core/tests/test_affected_tests.py::test_a_traced_suite_runs_in_the_workspace_it_belongs_to
+missing names are None
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_affected_tests.py::test_a_traced_suite_runs_in_the_workspace_it_belongs_to PASSED [100%]
+
+============================== 1 passed in 0.41s ===============================
+

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The words 'Two runs on the code after the change disagree.' stand over 40 tests, and as a statement about those tests they are false: the 31 changed test functions outside packages/basstler passed in four runs out of four on the code after the change, and some cannot vary, such as test_validation_accepts_items_left_empty, which only validates an in-memory mapping. The sentence is inside the folded '42 not known, with the reason', so by the unfolded lines alone the page does not mislead: they say plainly that 42 are not known, the shown value is right (the old file_at strips '  an indented first line', the new one keeps it), and the two functions listed as not run, GitHubRequestFailed.describe_unread_repository and ManifestText.block_scalar_style, were indeed not executed under coverage. The 17 test functions in packages/basstler were run once only; 15 passed and 2 in test_record.py failed because the package's own environment was not installed here."
+}

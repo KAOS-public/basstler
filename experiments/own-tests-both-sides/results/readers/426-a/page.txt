@@ -1,0 +1,92 @@
+
+## Pull request #426: its own tests, before and after
+The 25 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 22 need something that is new.
+
+## New: cannot run on the code before
+What these 22 tests need and the code before does not have:
+▸ basstler.plan_site.logon_task.LogonTaskService 10 tests
+    - The task starts the headless console host, which runs the command's words quoted as Windows splits them.
+    action.findtext(f'{TASK_SCHEMA}Arguments')
+    is '--headless "C:\\an env\\python.exe" -m module a&b <tag>'
+    - The logon that starts the task, and the account it runs as, are the user's own.
+    [definition.findtext(f'{TASK_SCHEMA}{owner}/{TASK_SCHEMA}UserId') for owner in (f'Triggers/{TASK_SCHEMA}LogonTrigger', f'Principals/{TASK_SCHEMA}Principal')]
+    is ['WORKSTATION\\ada', 'WORKSTATION\\ada']
+    - The definition holds no character whose bytes depend on the file's encoding, and still names the account as it is spelled.
+    ElementTree.fromstring(definition).findtext(f'{TASK_SCHEMA}Principals/{TASK_SCHEMA}Principal/{TASK_SCHEMA}UserId')
+    is 'WORKSTATION\\Zoë'
+    - Installing writes the definition, registers it over an earlier one, ends the running task and runs it.
+    TextFile(schtasks_log).read().splitlines()
+    is ['/Create /TN basstler-plan-site /XML <temporary>/test_installing_registers_the_0/task/basstler-plan-site.xml /F', '/End /TN basstler-plan-site', '/Run /TN basstler-plan-site']
+    - A schtasks that fails stops the installation with its error.
+    - Without schtasks on the path, nothing is written and the installation says so.
+    This holds: not service.directory.exists()
+    - The installed task reads back with its command, word for word, and its release.
+    service.installed_command()
+    is ProgramCall(program='C:\\an env\\python.exe', arguments=('-m', 'module', 'a&b', '<tag>'))
+    - Before a task is installed, there is no installed service and it runs no command.
+    This holds: service.installed_command() is None
+    - A task whose last result says it still runs is active; one whose last run ended, or that the Task Scheduler does not know, is not.
+    service.is_active()
+    is True
+    - Without schtasks on the path, the task does not run.
+    This holds: not service.is_active()
+▸ basstler.program_call.ProgramCall 5 tests
+    - The program and then each argument are the call's words, which make the call again.
+    ProgramCall.from_words(call.words)
+    is ProgramCall(program='git', arguments=('status', '--short'))
+    - One word names the program and nothing it is started with.
+    ProgramCall.from_words(['git'])
+    is ProgramCall(program='git', arguments=())
+    - The program runs with its arguments, and its output is read as UTF-8, which the interpreter started here is told to write on every platform.
+    (answer.returncode, answer.stdout.strip())
+    is (3, 'café')
+    - The installed unit reads back with its command, its PATH and its release.
+    SystemdUserService.installed_for_current_user(environment)
+    is SystemdUserService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program='/an env/python', arguments=('-m', 'module', '100%', '$HOME')), unit_directory=PosixPath('<temporary>/test_the_installed_unit_reads_0/config/systemd/user'), search_path='/an env/bin:/usr/bin', unit_name='basstler-plan-site.service')
+    - A service serving an older or unrecorded release moves to release 4.8.0, and so does one whose interpreter is gone; an equal or newer one stays.
+    service.should_move_to(ReleaseVersion(4, 8, 0))
+    is True
+▸ basstler.github.account.GitHubAccount 2 tests
+    - The account is the recorded one.
+    source.account()
+    is GitHubAccount(login='the-owner')
+    - A draft with failed checks is at the checks first.
+    This holds: stage is stage_class
+▸ basstler.plan_site.desktop_launcher.StartMenuShortcut 2 tests
+    - Windows opens the shortcut's address in the user's browser.
+    shortcut.splitlines()
+    is ['[InternetShortcut]', 'URL=http://127.0.0.1:8765/']
+    - The shortcut is written to the user's own Start Menu programs, under APPDATA, in a file named as the Start Menu lists it.
+    TextFile(tmp_path / LauncherLocation.START_MENU_PROGRAMS / f'{StartMenuShortcut.listed_name}.url').read()
+    is '[InternetShortcut]\nURL=http://127.0.0.1:8765/\n'
+▸ basstler.plan_site.local_commands.Desktop 2 tests
+    - On Windows the service is a Task Scheduler task serving with the settings given, and the launcher a shortcut in the Start Menu.
+    TextFile(shortcut.entry_path).read()
+    is '[InternetShortcut]\nURL=http://127.0.0.1:48639/\n'
+    - On Windows too, the service is installed anew with this interpreter and release, serving as before.
+    LogonTaskService.installed_for_current_user()
+    is LogonTaskService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program='<project>/.venv/bin/python', arguments=('-m', 'basstler.plan_site.local_commands', 'serve', '--port', '9000', '--stale-after-minutes', '5', '--registry', 'owner/registry')), directory=PosixPath('<temporary>/test_a_logon_task_of_an_older_0/config/basstler …
+▸ basstler.plan_site.logon_task.WindowsAccount 1 test
+    - The account the environment names is written as Windows names it.
+    str(account)
+    is 'WORKSTATION\\ada'
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - Run as python -m, as basstler tells the user to, the installed service names the module itself, not __main__.
+▸ 2 not known, with the reason
+    Before the change it stops before its own check: AttributeError: 'tuple' object has no attribute 'words'
+    - The installed service's command parses back into the settings it was installed with.
+    Before the change it stops before its own check: TypeError: replace() should be called on dataclass instances
+    - The service is installed anew with this interpreter and release, serving as before with the PATH it had.
+
+## Changed functions none of these tests ran
+- packages/github/src/basstler/github/issue.py: AuthoredIssue.is_assigned_only_to_others
+- packages/github/src/basstler/github/pull_request_state.py: PullRequestRecord.from_api
+- packages/hub/src/basstler/plan_site/__main__.py: RepositorySite.work_for
+- packages/hub/src/basstler/plan_site/desktop_launcher.py: SiteLauncher.template, SiteLauncher.for_current_user, SiteLauncher.entry_path
+- packages/hub/src/basstler/plan_site/local_commands.py: ServeSettings.served_by
+- packages/hub/src/basstler/plan_site/user_service.py: UserService.controller, UserService.for_current_user, UserService.installed_for_current_user, UserService.installed_command, UserService.running_query, UserService.answers_running, UserService.write_definition, UserService.starting_steps, SystemdUserService.installed_command, SystemdUserService.running_query, SystemdUserService.answers_running
+▸ 1 more files
+    - packages/hub/src/basstler/plan_site/user_steps.py: LocalSiteRecommendation.text
+Before is 67348525d, after is 94d23677f. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

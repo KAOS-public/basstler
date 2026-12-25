@@ -1,0 +1,10 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared
+exit code 4
+
+ImportError while loading conftest '<checkout>/packages/notes/tests/conftest.py'.
+packages/notes/tests/conftest.py:11: in <module>
+    from basstler_testing.notes_fixtures import git_calls, notes_repository
+test_support/basstler_testing/notes_fixtures.py:13: in <module>
+    from basstler.shared_read import SharedRead
+E   ModuleNotFoundError: No module named 'basstler.shared_read'

@@ -1,0 +1,16 @@
+1fe7a39d649894b20e902cb76012130c923245a3
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[  an indented first line] PASSED [ 33%]
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[\na blank first line] PASSED [ 66%]
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[a blank last line\n] PASSED [100%]
+
+============================== 3 passed in 0.15s ===============================
+

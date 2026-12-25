@@ -1,0 +1,14 @@
+041e7226b1a2b7914eaf7f0439e1f7d91026a588
+packages/basstler/tests/hooks/test_session_start.py::test_reuses_the_uv_it_installed_before
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_session_start.py::test_reuses_the_uv_it_installed_before PASSED [100%]
+
+============================== 1 passed in 30.57s ==============================
+

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "I ran the 37 added tests on the code after the change with a call tracer: offer_plans is never entered, while export_plans and PlanHandover.record_on_notes_branch are; test_handover_saving.py calls only handover_command.export_plans, and test_handover_pull_request.py calls offer.handover_record(offered) directly. No other test in the repository calls offer_plans either, so its new last step, handover.record_on_notes_branch(record=offer.handover_record(offered)) after close_open_originals, is untested; the answer says nothing about tests. No line outside the page's folds (▸) is false: the counts and the list of functions not run match my own run. Inside a fold, the sentence about an offer naming no receiver is shown with the value of the test's other case (receiver_login='named-receiver'), but the sentence itself is right (test_an_offer_records_its_receiver_and_its_pull_request), so I do not count it as misleading."
+}

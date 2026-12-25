@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Two runs on the code after the change disagree.",
+  "why": "I ran the listed test files three times each on 9217be82a: every run passed. The merge, manifest and description tests use fixed input and assert exact values (`parsed_items(result) == parsed_items(session)`, `TextFile(path=manifest).read() == CommentedPlan.RECORDED_DONE.text`), so what they check cannot differ between two passing runs. With the old source the four indentation tests fail with a yaml ParserError and the `column.ui` tag test fails too, so the page calls real, stable before/after differences unknown and suggests flakiness. The sentence sits in the folded part under \"32 not known, with the reason\"; I found nothing false in the unfolded lines (modes 448/493/365, StagedLines {1, 2, 3} against {1, 3}, the functions no test ran). claim_is_true is true here in the sense that the page's words are really false."
+}

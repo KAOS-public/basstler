@@ -1,0 +1,100 @@
+a93e6cbf8dad77849ae378fa85d6d168df01c47e
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/basstler/tests] FAILED [ 33%]
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/core/tests] FAILED [ 66%]
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/plan/tests] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/basstler/tests] _
+
+suite_run = SuiteRun(workspace=Workspace(root=PosixPath('<checkout>')), resolution=<Resolution.LOW...('--resolution', 'lowest-direct')>, python_version='3.12', browser_system_dependencies=False, pytest_arguments=('-x',))
+suite = 'packages/basstler/tests'
+
+    @pytest.mark.parametrize(
+        "suite",
+        ["packages/basstler/tests", "packages/core/tests", "packages/plan/tests"],
+    )
+    def test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read(
+        suite_run: SuiteRun, suite: str
+    ):
+        """
+        None of these suites reads the repository through git or declares reading
+        ``docs/index.md``.
+        """
+        choice = SuiteSelection(
+            run=suite_run, changed_files=(PurePosixPath("docs/index.md"),)
+        ).choice_of(suite=suite_of(suite_run, suite))
+    
+>       assert choice.rule is None
+E       AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+E        +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/basstler/tests'), distribution=<Distribution.META_PACKAGE: 'basstler'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+
+packages/core/tests/test_affected_tests.py:1560: AssertionError
+_ test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/core/tests] _
+
+suite_run = SuiteRun(workspace=Workspace(root=PosixPath('<checkout>')), resolution=<Resolution.LOW...('--resolution', 'lowest-direct')>, python_version='3.12', browser_system_dependencies=False, pytest_arguments=('-x',))
+suite = 'packages/core/tests'
+
+    @pytest.mark.parametrize(
+        "suite",
+        ["packages/basstler/tests", "packages/core/tests", "packages/plan/tests"],
+    )
+    def test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read(
+        suite_run: SuiteRun, suite: str
+    ):
+        """
+        None of these suites reads the repository through git or declares reading
+        ``docs/index.md``.
+        """
+        choice = SuiteSelection(
+            run=suite_run, changed_files=(PurePosixPath("docs/index.md"),)
+        ).choice_of(suite=suite_of(suite_run, suite))
+    
+>       assert choice.rule is None
+E       AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+E        +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/core/tests'), distribution=<Distribution.CORE: 'basstler-core'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+
+packages/core/tests/test_affected_tests.py:1560: AssertionError
+_ test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/plan/tests] _
+
+suite_run = SuiteRun(workspace=Workspace(root=PosixPath('<checkout>')), resolution=<Resolution.LOW...('--resolution', 'lowest-direct')>, python_version='3.12', browser_system_dependencies=False, pytest_arguments=('-x',))
+suite = 'packages/plan/tests'
+
+    @pytest.mark.parametrize(
+        "suite",
+        ["packages/basstler/tests", "packages/core/tests", "packages/plan/tests"],
+    )
+    def test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read(
+        suite_run: SuiteRun, suite: str
+    ):
+        """
+        None of these suites reads the repository through git or declares reading
+        ``docs/index.md``.
+        """
+        choice = SuiteSelection(
+            run=suite_run, changed_files=(PurePosixPath("docs/index.md"),)
+        ).choice_of(suite=suite_of(suite_run, suite))
+    
+>       assert choice.rule is None
+E       AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+E        +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/plan/tests'), distribution=<Distribution.PLAN: 'basstler-plan'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+
+packages/core/tests/test_affected_tests.py:1560: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/basstler/tests] - AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+ +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/basstler/tests'), distribution=<Distribution.META_PACKAGE: 'basstler'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+FAILED packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/core/tests] - AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+ +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/core/tests'), distribution=<Distribution.CORE: 'basstler-core'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+FAILED packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/plan/tests] - AssertionError: assert <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> is None
+ +  where <ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'> = SuiteChoice(suite=PytestSuite(tests=PosixPath('<checkout>/packages/plan/tests'), distribution=<Distribution.PLAN: 'basstler-plan'>), rule=<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>, changed_file=None).rule
+============================== 3 failed in 0.54s ===============================
+

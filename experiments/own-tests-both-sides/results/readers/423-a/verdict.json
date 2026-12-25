@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The page shows with values what the answer and diff already said about whole-plan entries, readiness, deferral, labels and handover, and it reports the validation tests as not known. Its list of changed functions these tests did not run is mostly abstract declarations, renames and paths that only the unedited tests would reach, so it would not change what a reviewer looks at."
+}

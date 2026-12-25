@@ -1,0 +1,293 @@
+
+## Pull request #407: its own tests, before and after
+The 79 test functions this change adds or edits were run on the code before it and after it. 8 came out differently, 55 need something that is new.
+
+## Comes out differently
+The result answering the request is collected
+Before
+An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+KeyError: <ActionJSONKey.ERROR: 'error'>
+After
+result
+is OpenPullRequestsAnswer(request_identifier='0123456789abcdef', upstream_pull_requests=UpstreamPullRequests(fork=Repository(owner='example-fork-owner', name='example-repo'), pull_request_by_branch={}))
+▸ Where
+    packages/reviews/tests/upstream_reviews/test_action.py::test_the_result_answering_the_request_is_collected
+A cloud session's proxy refuses to delete a remote branch, so the session never tries; the run deletes the branch once it is abandoned.
+Before
+An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+KeyError: <ActionJSONKey.ERROR: 'error'>
+After
+This holds: read.request_branch.name in fork.branches()
+▸ Where
+    packages/reviews/tests/upstream_reviews/test_action.py::test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning
+Concurrent requests each collect their own result
+Before
+An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+KeyError: <ActionJSONKey.ERROR: 'error'>
+After
+collected
+is ['0123456789abcdef', 'fedcba9876543210']
+▸ Where
+    packages/reviews/tests/upstream_reviews/test_action.py::test_concurrent_requests_each_collect_their_own_result
+A result is collected even if its run failed afterwards
+Before
+An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+KeyError: <ActionJSONKey.ERROR: 'error'>
+After
+read.wait(timeout=60, commit=commit).request_identifier
+is '0123456789abcdef'
+▸ Where
+    packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_is_collected_even_if_its_run_failed_afterwards
+The call carries no flag beside the path: gh refuses one it does not know, such as --allow-escape-sequences, as an unknown flag.
+Before
+An error in GitHubCommandLineClient._run in packages/reviews/src/basstler/upstream_reviews/clients.py
+GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+After
+call_log.read_text(encoding='utf-8').strip()
+is 'api repos/example-upstream/example-repo/actions/jobs/105780443397/logs'
+▸ Where
+    packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_is_asked_for_by_the_job_s_own_endpoint
+▸ 3 more
+    A runner's own token is refused another repository's job logs.
+    Before
+    An error in GitHubCommandLineClient._run in packages/reviews/src/basstler/upstream_reviews/clients.py
+    GitHubCommandFailed: gh exited 64: stub gh: unexpected invocation: api --allow-escape-sequences repos/example-upstream/example-repo/actions/jobs/105780443397/logs
+    After
+    This holds: read is None
+    ▸ Where
+        packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_this_credential_may_not_read_is_none
+    The run commits its answer onto the request s branch
+    Before
+    An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+    KeyError: <ActionJSONKey.ERROR: 'error'>
+    After
+    read.collect()
+    is OpenPullRequestsAnswer(request_identifier='0123456789abcdef', upstream_pull_requests=UpstreamPullRequests(fork=Repository(owner='a-fork-owner', name='a-fork'), pull_request_by_branch={'a-parent': 140}))
+    ▸ Where
+        packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_commits_its_answer_onto_the_request_s_branch
+    The answer committed for the request is collected
+    Before
+    An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py
+    KeyError: <ActionJSONKey.ERROR: 'error'>
+    After
+    read.wait(timeout=0)
+    is OpenPullRequestsAnswer(request_identifier='0123456789abcdef', upstream_pull_requests=UpstreamPullRequests(fork=Repository(owner='a-fork-owner', name='a-fork'), pull_request_by_branch={'a-parent': 140}))
+    ▸ Where
+        packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_answer_committed_for_the_request_is_collected
+
+## New: cannot run on the code before
+What these 55 tests need and the code before does not have:
+▸ basstler.upstream_reviews.mirror.refresh.MirrorRefreshes 7 tests
+    - A refresh is pushed on its pull request s branch beside the workflows
+    pushed
+    is {PullRequestReference(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=42): '789f8422ec2e140c6007da87a18214d155f8b030'}
+    - A refresh leaves the action branch as installed
+    git(fork.remote, 'rev-parse', ActionBranch.NAME)
+    is 'af3c0230db5c79ce73bcceed3574794576edc116'
+    - The run of the earlier refresh may not have deleted its branch yet.
+    git(fork.remote, 'rev-parse', ActionBranch.for_refresh(FORK_PULL_REQUEST))
+    is '789f8422ec2e140c6007da87a18214d155f8b030'
+    - Each pull request is refreshed once on a branch of its own
+    This holds: {ActionBranch.for_refresh(FORK_PULL_REQUEST), ActionBranch.for_refresh(OTHER_FORK_PULL_REQUEST)} <= set(fork.branches())
+    - A fork without the action is sent no refresh
+    fork.branches()
+    is ['main']
+    - An action installed before the mirror is sent no refresh
+    This holds: ActionBranch.for_refresh(FORK_PULL_REQUEST) not in fork.branches()
+    - The run started for the refresh is found
+    started.web_url
+    is 'https://github.com/example-fork-owner/example-repo/actions/runs/7'
+▸ basstler.github.sticky_comment.StickyComment 4 tests
+    - The comment found is the one holding the post kind
+    found.identifier
+    is 41
+    - Without a comment of the kind none is found
+    This holds: STICKY.find(commented(OTHER_KIND)) is None
+    - The first publication posts a comment
+    client.writes
+    is [IssueComment(repository=Repository(owner='example-owner', name='example-repo'), number=12, body=SummaryAndDetailsPost(summary='The upstream checks passed.', details=None))]
+    - A later publication edits the comment in place
+    client.writes
+    is [IssueCommentEdit(repository=Repository(owner='example-owner', name='example-repo'), comment=41, body=SummaryAndDetailsPost(summary='The upstream checks passed.', details=None))]
+▸ basstler.upstream_reviews.clients.JobOutputReader 4 tests
+    - A check still running has no log read for it
+    [call.job_identifier for call in reader.failed_jobs.calls]
+    is [22]
+    - A job log is read from the upstream repository
+    [call.repository for call in reader.failed_jobs.calls]
+    is [Repository(owner=<Example.UPSTREAM_OWNER: 'example-upstream'>, name=<Example.UPSTREAM_NAME: 'example-repo'>)]
+    - A job whose log and annotations are refused says nothing was readable
+    excerpt.lines
+    is []
+    - A readable log is quoted without reading annotations
+    excerpt
+    is FailureLog(check_name='test (robokudo)', lines=['=========================== short test summary info ============================', 'FAILED test/robokudo_test/test_plane.py::test_a_seeded_annotator_finds_the_same_plane_every_time - AssertionError: assert False', ' +  where False = np.array_equal(array([-0.00339324, 0.00108526]), array([-4.58525936e-04, 4.50618702e-05]))', '============  …
+▸ RemoteBranch.fetch_if_reachable 3 tests
+    - A reachable branch is fetched to its tip
+    branch.fetch_if_reachable()
+    is '4ab6aa1cf727958198b92c6cd16b1e69fb47cead'
+    - A missing branch is not fetched without a warning
+    caplog.records
+    is []
+    - A fetch that fails is warned about where the branch is only wanted if reachable
+    This holds: branch.name in caplog.records[0].getMessage()
+▸ ListedRun.web_url 3 tests
+    - A failure after an earlier success links that success's page.
+    This holds: latest_success.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
+    - The latest failed run's page is linked.
+    This holds: latest.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
+    - The rendered step links the page of the run that made it necessary.
+    pending.render().splitlines()[1]
+    is '  Latest run, failure: https://github.com/an-owner/a-repository/actions/runs/4004'
+▸ ActionInstallation.mirror_workflow 3 tests
+    - The mirror runs the release it names on pushes of a refresh
+    This holds: f'branches: ["{ActionBranch.REFRESHES}/**"]' in workflow
+    - Each fork pull request has its own refresh branch, so grouping runs by the pushed branch cancels only an older refresh of the same pull request.
+    This holds: 'cancel-in-progress: true' in workflow
+    - The run deletes its own refresh branch, which is a push of that branch too.
+    This holds: 'if: ${{ !github.event.deleted }}' in workflow
+▸ 19 more
+    ▸ basstler.github.rest_models.CheckRunAnnotation 3 tests
+        - An annotation reads its file as a path and its level as a member
+        (annotation.path, annotation.annotation_level)
+        is (PosixPath('src/module.py'), <AnnotationLevel.FAILURE: 'failure'>)
+        - Annotations come back parsed
+        read
+        is [CheckRunAnnotation(path=PosixPath('src/module.py'), start_line=12, annotation_level=<AnnotationLevel.FAILURE: 'failure'>, message='AssertionError: 1 != 2')]
+        - A job whose log is refused is quoted from its annotations
+        excerpt.lines
+        is ['failure: src/module.py:12: AssertionError: 1 != 2']
+    ▸ basstler.upstream_reviews.mirror.publication.MirrorPublication 3 tests
+        - The first run posts the upstream report with its failure logs
+        github.writes
+        is [IssueComment(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=42, body=UpstreamReviewsPost(mirrored='By [run 7](https://github.com/example-fork-owner/example-repo/actions/runs/7), at `0123456789abcdef0123456789abcdef01234567` of `some-branch`.', report='# Upstream pull request: #513 [DevTools] Even more  …
+        - The comment names the run and the fork branch s commit
+        post.mirrored
+        is 'By [run 7](https://github.com/example-fork-owner/example-repo/actions/runs/7), at `0123456789abcdef0123456789abcdef01234567` of `some-branch`.'
+        - A branch never contributed has nothing mirrored
+        github.writes
+        is []
+    ▸ basstler.maintenance.upstream_review_refreshes.UpstreamReviewRefreshSelection 3 tests
+        - Only a pushed branch with an upstream pull request is picked
+        picked
+        is [BranchPullRequest(branch=<StackBranch.CHILD: 'a-child'>, pull_request_number=<StackPullRequestNumber.CHILD: 41>)]
+        - A restacked branch is picked only once pushed
+        selection.restacked([restacked])
+        is [BranchPullRequest(branch=<StackBranch.CHILD: 'a-child'>, pull_request_number=<StackPullRequestNumber.CHILD: 41>)]
+        - A branch is picked once its upstream pull request is found
+        UpstreamReviewRefreshSelection.contributed([change])
+        is [BranchPullRequest(branch=<StackBranch.CHILD: 'a-child'>, pull_request_number=<StackPullRequestNumber.CHILD: 41>)]
+    ▸ basstler.upstream_reviews.mirror.__main__ 2 tests
+        - The mirror s reusable workflow publishes through the mirror module
+        This holds: f'{UpstreamReviewsVariable.UPSTREAM_READ_TOKEN}: ${{{{ secrets.upstream_read_token }}}}' in reusable
+        - A request no run started for is given up on after twenty seconds
+        raised.value.waited
+        is 20
+    ▸ GitHubCommandLineClient.read_check_annotations 2 tests
+        - Annotations are asked for by the check run s own endpoint
+        call_log.read_text(encoding='utf-8').strip()
+        is 'api repos/example-upstream/example-repo/check-runs/105780443397/annotations?per_page=50'
+        - Annotations this credential may not read are none
+        This holds: read is None
+    ▸ basstler.upstream_reviews.mirror.post.UpstreamReviewsPost 2 tests
+        - The comment reads back as the post it was written from
+        UpstreamReviewsPost.from_markdown(post.markdown)
+        is UpstreamReviewsPost(mirrored='By run 7.', report='## Checks\n\nAll passed.')
+        - A later run edits the comment in place
+        github.writes
+        is [IssueCommentEdit(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), comment=2, body=UpstreamReviewsPost(mirrored='By [run 7](https://github.com/example-fork-owner/example-repo/actions/runs/7), at `0123456789abcdef0123456789abcdef01234567` of `some-branch`.', report='# Upstream pull request: #513 [DevTools] Even m …
+    ▸ basstler.upstream_reviews.mirror.target.ForkPullRequestTarget 2 tests
+        - A number given is the pull request
+        target.find(RecordedGitHubClient())
+        is PullRequestReference(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=42)
+        - A branch given without a number names its open pull request
+        target
+        is OpenPullRequestOfBranch(branch=Branch(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), name=<Example.BRANCH: 'some-branch'>))
+    ▸ basstler.upstream_reviews.exceptions.ForkPullRequestNotFound 2 tests
+        - A branch without an open pull request is refused by name
+        raised.value.branch
+        is Branch(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), name=<Example.BRANCH: 'some-branch'>)
+        - A target naming neither a number nor a branch is refused
+        This holds: raised.value.branch is None
+    ▸ ActionBranch.REFRESHES 2 tests
+        - Pushing a contributed branch refreshes its upstream review
+        refresh_branches(fork_checkout)
+        is ['basstler/upstream-reviews-refresh/41']
+        - Restacking a contributed branch refreshes its upstream review
+        refresh_branches(fork_checkout)
+        is ['basstler/upstream-reviews-refresh/41']
+    ▸ Repository.issue_comment_path 1 test
+        - A comment s edit path is below the repository s issue comments
+        REPOSITORY.issue_comment_path(7)
+        is 'repos/an-owner/a-repository/issues/comments/7'
+    ▸ basstler.upstream_reviews.environment.UpstreamReviewsVariable 1 test
+        - The mirror passes the optional upstream read token on
+        This holds: f'upstream_read_token: ${{{{ secrets.{UpstreamReviewsVariable.UPSTREAM_READ_TOKEN} }}}}' in workflow
+    ▸ ActionFile.MIRROR_WORKFLOW 1 test
+        - A branch installed before the mirror is stale and installing adds it
+        fork.files()
+        is {'.github/workflows/upstream-reviews-mirror.yml': '# Written by basstler\'s /setup-personal-notes (python -m basstler.setup.steps\n# install-upstream-reviews-action); re-run that to update it rather than editing it here.\n#\n# Runs only on pushes of the refresh branches basstler\'s mirror pushes in this fork, so\n# it carries no fork guard: a fork is the only place it is meant to r …
+    ▸ the argument token of GitHubCommandLineClient.__init__() 1 test
+        - A token given to the client is the one gh runs with
+        token_log.read_text(encoding='utf-8').strip()
+        is 'a-user-token'
+    ▸ the value this case is made from 1 test
+        - The report says where a failure not read from its log was read from
+        This holds: source.note in rendered
+    ▸ basstler.upstream_reviews.failure_logs.FailureLogSource 1 test
+        - The report names no source for a failure read from its log
+        This holds: all((source.note not in rendered for source in FailureLogSource if source is not FailureLogSource.JOB_LOG))
+    ▸ basstler.upstream_reviews.mirror.target.OpenPullRequestOfBranch 1 test
+        - A branch names its open pull request
+        target.find(github)
+        is PullRequestReference(repository=Repository(owner=<Example.FORK_OWNER: 'example-fork-owner'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=42)
+    ▸ basstler.upstream_reviews.mirror.refresh 1 test
+        - A refresh no run started for is given up on after twenty seconds
+        raised.value.waited
+        is 20
+    ▸ basstler.upstream_reviews.mirror.__main__.main 1 test
+        - Refreshing a fork without the mirror says how to install it
+        This holds: ActionBranch.install_command in capsys.readouterr().err
+    ▸ the argument upstream_review_refreshes of MaintenanceReport.__init__() 1 test
+        - Each upstream review refresh names its pull request
+        section
+        is ['- [#41](https://github.com/a-fork-owner/a-fork/pull/41) a-child - `a-child`']
+
+## The rest
+▸ 10 with no difference seen: they pass on both sides
+    - A fetch that fails is raised
+    - Installing writes only the workflows and readme on their own branch
+    - A request leaves the action branch as installed
+    - A request is pushed on its own branch beside the workflow
+    - A request to a fork without the action is refused
+    - Only requests older than the longest wait are deleted
+    - A result answering another request is not collected
+    - A result left on the action branch is not collected for a new request
+    - The run deletes abandoned requests after answering
+    - The module building every pattern is the rule's exemption, wherever its distribution is installed.
+▸ 6 not known, with the reason
+    Before the change it stops before its own check: AttributeError: 'AlreadyResolvedPass' object has no attribute 'refresh_upstream_reviews'
+    - The pass pushes one refresh per pull request
+    - A fork without the mirror is asked for no refresh
+    - A project without an upstream is asked for no refresh
+    - The refresh is a by-product of the pass, so a fetch that fails leaves the comment as it was rather than ending the pass.
+    Before the change it stops before its own check: AttributeError: type object 'SummaryAndDetailsPost' has no attribute 'opens_with_marker'
+    - A body is of a kind when it opens with the kind s marker (this kind)
+    Before the change it stops before its own check: ValidationError: 1 validation error for ListedRun
+    - The step left to the user carries the failed dispatch run that made it necessary.
+
+## Changed functions none of these tests ran
+- packages/github/src/basstler/github/issue.py: IssueCommentEdit.path
+- packages/github/src/basstler/github/repository_access.py: GitHubRepository.add_comment
+- packages/notes/src/basstler/review_comments/collection.py: ReviewCommentCollection.unread_since
+- packages/review-triage/src/basstler/review_triage/viewed_setup.py: MarkViewedSetup.report_open_proposal
+- packages/reviews/src/basstler/upstream_reviews/clients.py: GitHubCommandLineClient._run
+- packages/reviews/src/basstler/upstream_reviews/contribution.py: UpstreamReviewsSkill.description, UpstreamReviewsSkill.added_tools
+▸ 6 more files
+    - packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py: read, publish
+    - packages/reviews/src/basstler/upstream_reviews/mirror/target.py: ForkPullRequestTarget.find
+    - packages/reviews/src/basstler/upstream_reviews/readers.py: PullRequestSource.pull_requests_from_branch, PullRequestSource.resolve_pull_request_number, RestPullRequestReader.pull_requests_from_branch
+    - packages/reviews/src/basstler/upstream_reviews/request.py: UpstreamReadRequest.from_arguments
+    - packages/stack/src/basstler/maintenance/commands.py: MaintenancePass.upstream_pull_requests, PromoteCommand.run, RunReportCommand.perform
+    - packages/stack/src/basstler/maintenance/report.py: MaintenanceReport.of_pass
+Before is 3fb995024, after is 67348525d. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

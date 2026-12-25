@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "No claim to check: the verdict is 'nothing new'. The page's values are real: on an export of 8e762b27 the 13 new test functions pass, and rebuilding the cases gives the same effective_entries(), the same refusals ('too_short'/'evidence', 'string_too_short'/'name', 'unexpected_keyword_argument'/'refine') and the same empty catalogue. 'Changed functions none of these tests ran: ReviewCommentNotes.for_access' is true of those 13, which call only PrivateCommentGuard, ensure_evidence_may_be_kept and read_from; the page does not say that the existing, unchanged packages/notes/tests/review_comments/test_notes.py does call for_access (both accepted and refused cases, passing), but its words are limited to 'these tests', so I do not count it as misleading. The behaviours shown are in a/answer.md; the for_access line is not, as the reviewer says."
+}

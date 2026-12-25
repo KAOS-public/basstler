@@ -1,0 +1,10 @@
+
+## Pull request #622: its own tests, before and after
+This change adds or edits no test function, so there is nothing to run.
+
+## Changed functions none of these tests ran
+- packages/git/src/basstler/git/commit_range.py: CommitRange.base_tree, CommitRange.head_tree, CommitRange.file_changes, CommitRange.edited_lines, CommitRange.file_versions
+- packages/github/src/basstler/github/pull_request_changes.py: PullRequestChangesReader.read
+- packages/review-triage/src/basstler/review_triage/detection.py: RenameDetection.decisions
+- packages/stack/src/basstler/maintenance/promotion_context.py: PromotionContextReader.context_of
+Before is 47fd3dade, after is 40e16e1b5. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

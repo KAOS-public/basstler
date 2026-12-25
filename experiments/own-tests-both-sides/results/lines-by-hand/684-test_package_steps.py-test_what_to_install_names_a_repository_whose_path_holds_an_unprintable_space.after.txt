@@ -1,0 +1,15 @@
+78d9d2f9b264549cec47673b0d4dc8ad107b4287
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\xa0] PASSED [ 50%]
+packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space[\u3000] PASSED [100%]
+
+============================== 2 passed in 0.31s ===============================
+

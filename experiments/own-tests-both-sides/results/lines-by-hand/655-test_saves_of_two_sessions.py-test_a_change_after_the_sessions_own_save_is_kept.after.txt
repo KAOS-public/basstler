@@ -1,0 +1,44 @@
+e7ba5a8c38e67095f78bf99ef2438320cd5f8c16
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept[PERSONAL-NOTES] PASSED [ 50%]
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept[PR-PROGRESS] FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_a_change_after_the_sessions_own_save_is_kept[PR-PROGRESS] ________
+
+two_session_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/personal-notes.git'), work_remote_path=None)
+document = SavedSection(section=<ClaudeLocalSection.PULL_REQUEST_PROGRESS: 'PR-PROGRESS'>, saving_script='save-pr-progress.sh', saved_path=PosixPath('.claude/personal/pr-progress/some-work-branch.md'))
+
+    @either_section
+    def test_a_change_after_the_sessions_own_save_is_kept(
+        two_session_repository: ScratchRepository, document: SavedSection
+    ):
+        """
+        A second save of one session compares with its first, not with what the session
+        start read.
+        """
+        document.save_from_another_session(two_session_repository, "- Read.\n")
+        document.start_session(two_session_repository)
+        document.edit(two_session_repository, FIRST + MIDDLE + LAST)
+>       assert document.save(two_session_repository).returncode == 0
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout\n").returncode
+E        +    where CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout\n") = save(ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/project'), notes_remote_path=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/personal-notes.git'), work_remote_path=None))
+E        +      where save = SavedSection(section=<ClaudeLocalSection.PULL_REQUEST_PROGRESS: 'PR-PROGRESS'>, saving_script='save-pr-progress.sh', saved_path=PosixPath('.claude/personal/pr-progress/some-work-branch.md')).save
+
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py:232: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept[PR-PROGRESS] - assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout\n").returncode
+ +    where CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-home/environments/project-1171696585 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/basstler-checkout\n") = save(ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/project'), notes_remote_path=PosixPath('/tmp/pytest-of-root/pytest-147/test_a_change_after_the_sessio1/personal-notes.git'), work_remote_path=None))
+ +      where save = SavedSection(section=<ClaudeLocalSection.PULL_REQUEST_PROGRESS: 'PR-PROGRESS'>, saving_script='save-pr-progress.sh', saved_path=PosixPath('.claude/personal/pr-progress/some-work-branch.md')).save
+========================= 1 failed, 1 passed in 3.42s ==========================
+

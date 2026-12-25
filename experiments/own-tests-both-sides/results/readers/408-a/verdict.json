@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "No test this pull request adds or edits runs PullRequestBase.path, the address of the new PATCH that retargets a pull request on GitHub: the retargeting test only compares the recorded write object, so the real request is not checked.",
+  "quote": "packages/github/src/basstler/github/pull_request.py: PullRequestBase.path",
+  "why": "From the diff I took retargeting to be covered by the squash-merge test. Knowing that its request address never runs, a reviewer would read that property closely or ask for a test, since the write happens after the branches are already force-pushed; the rest of the page repeats with values what I had already written."
+}

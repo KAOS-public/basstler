@@ -1,0 +1,14 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared PASSED [100%]
+
+============================== 1 passed in 0.58s ===============================
+

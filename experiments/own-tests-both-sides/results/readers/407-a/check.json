@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": false,
+  "misleads": true,
+  "misleading_words": "The result answering the request is collected\nBefore\nAn error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py\nKeyError: <ActionJSONKey.ERROR: 'error'>\n(the same Before under \"A cloud session's proxy refuses to delete a remote branch, ...\", \"Concurrent requests each collect their own result\" and \"A result is collected even if its run failed afterwards\")",
+  "why": "Before the change, ActionRead had a field `answer_type: type[AnswerType] = ActionResult`, and its only caller sending an open-pull-requests request, MaintenancePass.upstream_pull_requests in maintenance/commands.py, passed `answer_type=OpenPullRequestsAnswer`, so collect() parsed that answer correctly; pull request reports were parsed by the matching default. The change removes the field and always returns `OpenPullRequestsAnswer.from_json(data)`; the edited tests therefore collect an OpenPullRequestsAnswer without `answer_type`, and on the old code that reaches `ActionResult.from_json`, whose `data[ActionJSONKey.ERROR]` is missing. So six of the eight 'Comes out differently' entries (four unfolded) show a crash no caller could hit, and the page never says it comes from the tests' changed call; the claim is counted as not useful because it is a false belief, not knowledge. (The reviewer's aside that the edited tests only drop the argument holds for test_open_pull_requests_action.py; those in test_action.py also switched from an ActionResult to an OpenPullRequestsAnswer.)"
+}

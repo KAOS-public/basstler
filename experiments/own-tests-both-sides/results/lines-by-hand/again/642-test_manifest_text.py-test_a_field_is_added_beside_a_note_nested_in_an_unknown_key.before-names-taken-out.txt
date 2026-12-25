@@ -1,0 +1,373 @@
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_a_field_is_added_beside_a_note_nested_in_an_unknown_key _________
+
+    def test_a_field_is_added_beside_a_note_nested_in_an_unknown_key():
+        """
+        A ``notes:`` nested in a key the schema does not name is not where the item's own
+        fields end, nor is a comment on the item's first line where they stand.
+        """
+        manifest_text = TextFile(path=DatasetLocation.PLAN_WITH_UNKNOWN_KEY).read()
+        (item,) = items_of(manifest_text=manifest_text)
+    
+        patched = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+            plan_identifier="plan-with-an-unknown-key",
+            item_identifier="extended-item",
+            values_by_key={ManifestKey.SESSION: "https://claude.ai/code/session"},
+        )
+    
+>       assert items_of(manifest_text=patched) == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            {**item, ManifestKey.SESSION.key: "https://claude.ai/code/session"}
+        ]
+
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+manifest_text = 'schema_version: 1\nid: plan-with-an-unknown-key\ntitle: "A plan whose item carries a key of its author\'s own"\ndefau...  notes: >\n        Reachable in the mornings.\n    depends_on: []\n    status: not started\n    difficulty: routine\n'
+
+    def items_of(*, manifest_text: str) -> list[dict[str, Any]]:
+        """:return: The content of every item of the manifest, in order."""
+>       return yaml.safe_load(manifest_text)[ManifestKey.ITEMS.key]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stream = 'schema_version: 1\nid: plan-with-an-unknown-key\ntitle: "A plan whose item carries a key of its author\'s own"\ndefau...  notes: >\n        Reachable in the mornings.\n    depends_on: []\n    status: not started\n    difficulty: routine\n'
+
+    def safe_load(stream):
+        """
+        Parse the first YAML document in a stream
+        and produce the corresponding Python object.
+    
+        Resolve only basic YAML tags. This is known
+        to be safe for untrusted input.
+        """
+>       return load(stream, SafeLoader)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/__init__.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stream = 'schema_version: 1\nid: plan-with-an-unknown-key\ntitle: "A plan whose item carries a key of its author\'s own"\ndefau...  notes: >\n        Reachable in the mornings.\n    depends_on: []\n    status: not started\n    difficulty: routine\n'
+Loader = <class 'yaml.loader.SafeLoader'>
+
+    def load(stream, Loader):
+        """
+        Parse the first YAML document in a stream
+        and produce the corresponding Python object.
+        """
+        loader = Loader(stream)
+        try:
+>           return loader.get_single_data()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/__init__.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+
+    def get_single_data(self):
+        # Ensure that the stream contains a single document and construct it.
+>       node = self.get_single_node()
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/constructor.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+
+    def get_single_node(self):
+        # Drop the STREAM-START event.
+        self.get_event()
+    
+        # Compose a document if the stream is not empty.
+        document = None
+        if not self.check_event(StreamEndEvent):
+>           document = self.compose_document()
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+
+    def compose_document(self):
+        # Drop the DOCUMENT-START event.
+        self.get_event()
+    
+        # Compose the root node.
+>       node = self.compose_node(None, None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>, parent = None
+index = None
+
+    def compose_node(self, parent, index):
+        if self.check_event(AliasEvent):
+            event = self.get_event()
+            anchor = event.anchor
+            if anchor not in self.anchors:
+                raise ComposerError(None, None, "found undefined alias %r"
+                        % anchor, event.start_mark)
+            return self.anchors[anchor]
+        event = self.peek_event()
+        anchor = event.anchor
+        if anchor is not None:
+            if anchor in self.anchors:
+                raise ComposerError("found duplicate anchor %r; first occurrence"
+                        % anchor, self.anchors[anchor].start_mark,
+                        "second occurrence", event.start_mark)
+        self.descend_resolver(parent, index)
+        if self.check_event(ScalarEvent):
+            node = self.compose_scalar_node(anchor)
+        elif self.check_event(SequenceStartEvent):
+            node = self.compose_sequence_node(anchor)
+        elif self.check_event(MappingStartEvent):
+>           node = self.compose_mapping_node(anchor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>, anchor = None
+
+    def compose_mapping_node(self, anchor):
+        start_event = self.get_event()
+        tag = start_event.tag
+        if tag is None or tag == '!':
+            tag = self.resolve(MappingNode, None, start_event.implicit)
+        node = MappingNode(tag, [],
+                start_event.start_mark, None,
+                flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
+        while not self.check_event(MappingEndEvent):
+            #key_event = self.peek_event()
+            item_key = self.compose_node(node, None)
+            #if item_key in node.value:
+            #    raise ComposerError("while composing a mapping", start_event.start_mark,
+            #            "found duplicate key", key_event.start_mark)
+>           item_value = self.compose_node(node, item_key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+parent = MappingNode(tag='tag:yaml.org,2002:map', value=[(ScalarNode(tag='tag:yaml.org,2002:str', value='schema_version'), Scal...')), (ScalarNode(tag='tag:yaml.org,2002:str', value='wave'), ScalarNode(tag='tag:yaml.org,2002:int', value='1'))])]))])
+index = ScalarNode(tag='tag:yaml.org,2002:str', value='items')
+
+    def compose_node(self, parent, index):
+        if self.check_event(AliasEvent):
+            event = self.get_event()
+            anchor = event.anchor
+            if anchor not in self.anchors:
+                raise ComposerError(None, None, "found undefined alias %r"
+                        % anchor, event.start_mark)
+            return self.anchors[anchor]
+        event = self.peek_event()
+        anchor = event.anchor
+        if anchor is not None:
+            if anchor in self.anchors:
+                raise ComposerError("found duplicate anchor %r; first occurrence"
+                        % anchor, self.anchors[anchor].start_mark,
+                        "second occurrence", event.start_mark)
+        self.descend_resolver(parent, index)
+        if self.check_event(ScalarEvent):
+            node = self.compose_scalar_node(anchor)
+        elif self.check_event(SequenceStartEvent):
+>           node = self.compose_sequence_node(anchor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>, anchor = None
+
+    def compose_sequence_node(self, anchor):
+        start_event = self.get_event()
+        tag = start_event.tag
+        if tag is None or tag == '!':
+            tag = self.resolve(SequenceNode, None, start_event.implicit)
+        node = SequenceNode(tag, [],
+                start_event.start_mark, None,
+                flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
+        index = 0
+        while not self.check_event(SequenceEndEvent):
+>           node.value.append(self.compose_node(node, index))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+parent = SequenceNode(tag='tag:yaml.org,2002:seq', value=[]), index = 0
+
+    def compose_node(self, parent, index):
+        if self.check_event(AliasEvent):
+            event = self.get_event()
+            anchor = event.anchor
+            if anchor not in self.anchors:
+                raise ComposerError(None, None, "found undefined alias %r"
+                        % anchor, event.start_mark)
+            return self.anchors[anchor]
+        event = self.peek_event()
+        anchor = event.anchor
+        if anchor is not None:
+            if anchor in self.anchors:
+                raise ComposerError("found duplicate anchor %r; first occurrence"
+                        % anchor, self.anchors[anchor].start_mark,
+                        "second occurrence", event.start_mark)
+        self.descend_resolver(parent, index)
+        if self.check_event(ScalarEvent):
+            node = self.compose_scalar_node(anchor)
+        elif self.check_event(SequenceStartEvent):
+            node = self.compose_sequence_node(anchor)
+        elif self.check_event(MappingStartEvent):
+>           node = self.compose_mapping_node(anchor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>, anchor = None
+
+    def compose_mapping_node(self, anchor):
+        start_event = self.get_event()
+        tag = start_event.tag
+        if tag is None or tag == '!':
+            tag = self.resolve(MappingNode, None, start_event.implicit)
+        node = MappingNode(tag, [],
+                start_event.start_mark, None,
+                flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
+        while not self.check_event(MappingEndEvent):
+            #key_event = self.peek_event()
+            item_key = self.compose_node(node, None)
+            #if item_key in node.value:
+            #    raise ComposerError("while composing a mapping", start_event.start_mark,
+            #            "found duplicate key", key_event.start_mark)
+>           item_value = self.compose_node(node, item_key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+parent = MappingNode(tag='tag:yaml.org,2002:map', value=[(ScalarNode(tag='tag:yaml.org,2002:str', value='id'), ScalarNode(tag='...), (ScalarNode(tag='tag:yaml.org,2002:str', value='track'), ScalarNode(tag='tag:yaml.org,2002:str', value='a-track'))])
+index = ScalarNode(tag='tag:yaml.org,2002:str', value='contact')
+
+    def compose_node(self, parent, index):
+        if self.check_event(AliasEvent):
+            event = self.get_event()
+            anchor = event.anchor
+            if anchor not in self.anchors:
+                raise ComposerError(None, None, "found undefined alias %r"
+                        % anchor, event.start_mark)
+            return self.anchors[anchor]
+        event = self.peek_event()
+        anchor = event.anchor
+        if anchor is not None:
+            if anchor in self.anchors:
+                raise ComposerError("found duplicate anchor %r; first occurrence"
+                        % anchor, self.anchors[anchor].start_mark,
+                        "second occurrence", event.start_mark)
+        self.descend_resolver(parent, index)
+        if self.check_event(ScalarEvent):
+            node = self.compose_scalar_node(anchor)
+        elif self.check_event(SequenceStartEvent):
+            node = self.compose_sequence_node(anchor)
+        elif self.check_event(MappingStartEvent):
+>           node = self.compose_mapping_node(anchor)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>, anchor = None
+
+    def compose_mapping_node(self, anchor):
+        start_event = self.get_event()
+        tag = start_event.tag
+        if tag is None or tag == '!':
+            tag = self.resolve(MappingNode, None, start_event.implicit)
+        node = MappingNode(tag, [],
+                start_event.start_mark, None,
+                flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
+>       while not self.check_event(MappingEndEvent):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/composer.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+choices = (<class 'yaml.events.MappingEndEvent'>,)
+
+    def check_event(self, *choices):
+        # Check the type of the next event.
+        if self.current_event is None:
+            if self.state:
+>               self.current_event = self.state()
+                                     ^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/parser.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.loader.SafeLoader object at 0x7f4a9ccce0d0>
+
+    def parse_block_mapping_key(self):
+        if self.check_token(KeyToken):
+            token = self.get_token()
+            if not self.check_token(KeyToken, ValueToken, BlockEndToken):
+                self.states.append(self.parse_block_mapping_value)
+                return self.parse_block_node_or_indentless_sequence()
+            else:
+                self.state = self.parse_block_mapping_value
+                return self.process_empty_scalar(token.end_mark)
+        if not self.check_token(BlockEndToken):
+            token = self.peek_token()
+>           raise ParserError("while parsing a block mapping", self.marks[-1],
+                    "expected <block end>, but found %r" % token.id, token.start_mark)
+E           yaml.parser.ParserError: while parsing a block mapping
+E             in "<unicode string>", line 19, column 7:
+E                     name: "Its author"
+E                     ^
+E           expected <block end>, but found '<block mapping start>'
+E             in "<unicode string>", line 20, column 9:
+E                       session: https://claude.ai/code/ ... 
+E                       ^
+
+.venv/lib/python3.13/site-packages/yaml/parser.py:438: ParserError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key - yaml.parser.ParserError: while parsing a block mapping
+  in "<unicode string>", line 19, column 7:
+          name: "Its author"
+          ^
+expected <block end>, but found '<block mapping start>'
+  in "<unicode string>", line 20, column 9:
+            session: https://claude.ai/code/ ... 
+            ^
+============================== 1 failed in 0.14s ===============================
+

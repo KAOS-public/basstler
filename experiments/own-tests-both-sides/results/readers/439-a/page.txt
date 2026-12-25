@@ -1,0 +1,107 @@
+
+## Pull request #439: its own tests, before and after
+The 36 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 36 need something that is new.
+
+## New: cannot run on the code before
+What these 36 tests need and the code before does not have:
+▸ DependencyReference.repository_separator 13 tests
+    - <owner>/<name>:<plan-id>/<item-id> names one item of another repository's notes.
+    This holds: reference.names_another_repository is True
+    - <owner>/<name>:<plan-id> names every item of a plan there.
+    DependencyReference.from_text(reference.text)
+    is PlanReference(plan_id='experiment-plan', notes_repository=Repository(owner='another-owner', name='other-notes'))
+    - A whole plan of another repository is written by its id alone.
+    reference.text
+    is 'another-owner/other-notes:experiment-plan'
+    - A missing plan or item, or a repository that is no owner/name, is malformed.
+    This holds: DependencyReference.from_text(text).is_well_formed is False
+    - A plan of the same id in another repository is never written as a bare id.
+    reference.written_in(FixturePlanId.OTHER)
+    is ItemReference(plan_id=<FixturePlanId.OTHER: 'other-plan'>, notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier=<ForeignItemId.READY: 'foreign-ready'>)
+    - An item of another repository's notes is read live off its notes branch.
+    resolved.plan.id
+    is 'other-plan'
+    - Each item of the plan depended on is named with its plan and its repository.
+    resolved.onward_references
+    is [ItemReference(plan_id='experiment-plan', notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier='trial-done'), ItemReference(plan_id='experiment-plan', notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier='trial-not-started')]
+    - Foreign-depending-back's bare test-plan/a names a plan of the notes it is written in, which are the other repository's.
+    resolved.onward_references
+    is [ItemReference(plan_id='test-plan', notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier='a')]
+    - Notes the fetch cannot read leave the dependency unverified, and never ready.
+    This holds: resolved.live_state is LiveState.REPOSITORY_UNREADABLE
+    - Plans that read no other repository leave every reference into one unverified.
+    PlanDirectory(DatasetLocation.PLANS).resolve(reference)
+    is UnverifiedDependency(reference=ItemReference(plan_id=<FixturePlanId.OTHER: 'other-plan'>, notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier=<ForeignItemId.DONE: 'foreign-done'>))
+    - An item that readable notes do not hold resolves to nothing.
+    directory.resolve(reference)
+    is UnresolvedDependency(reference=ItemReference(plan_id=<FixturePlanId.OTHER: 'other-plan'>, notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier=<ForeignItemId.ABSENT: 'ghost-item'>))
+    - A reference naming the directory's own repository is resolved without a fetch.
+    directory.plans_by_repository
+    is {}
+    - GitHub names a repository regardless of case, so neither does a reference.
+    directory.plans_by_repository
+    is {}
+▸ basstler.plan.other_repository_plans.NotesBranchPlansReader 11 tests
+    - An unverified dependency is reported unreadable and not ready.
+    [entry.to_json() for entry in readiness]
+    is [{'identifier': 'another-owner/unreadable-notes:other-plan/foreign-done', 'title': None, 'live_state': 'repository_unreadable', 'is_ready': False}]
+    - A done item of another repository's notes is ready to build on.
+    [entry.to_json() for entry in readiness]
+    is [{'identifier': 'another-owner/other-notes:other-plan/foreign-done', 'title': 'A foreign item that has landed', 'live_state': 'none', 'is_ready': True}]
+    - The deferred item and what it depends on are named in the other repository's notes, where its manifest writes them.
+    report.deferred_dependencies
+    is [DeferredDependency(dependent=ItemReference(plan_id='test-plan', notes_repository=None, item_identifier='a'), deferred=ItemReference(plan_id='deferring-plan', notes_repository=Repository(owner='another-owner', name='other-notes'), item_identifier='parked'), deferred_dependencies=(ItemReference(plan_id='deferring-plan', notes_repository=Repository(owner='another-owne …
+    - An item that another repository's notes hold is a valid dependency.
+    - A plan that another repository's notes hold is a valid dependency.
+    - A save never fails because another repository's notes cannot be fetched.
+    - An item that readable notes lack is refused, as one of a local plan is.
+    error.value.problems
+    is [UnknownDependency(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='a', dependency_identifier='another-owner/other-notes:other-plan/ghost-item')]
+    - A plan that readable notes lack is refused, as a local one is.
+    error.value.problems
+    is [UnknownDependencyPlan(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='a', dependency_identifier='another-owner/other-notes:ghost-plan')]
+    - This plan's own item named through its repository is still a self reference.
+    error.value.problems
+    is [SelfPlanReference(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='b', dependency_identifier='this-owner/this-notes:test-plan/a')]
+    - The other repository's foreign-depending-back is changed to depend back on this repository's test-plan/a, closing a loop no single repository's notes hold.
+    error.value.problems
+    is [DependencyCycle(print_stack_trace=True, raised_from=None, raised_while_handling=None, cycle_identifiers=['a', 'another-owner/other-notes:other-plan/foreign-depending-back', 'a'])]
+    - The other repository's foreign-depending-back names test-plan/a of its own notes, which is not this repository's test-plan, so no loop closes.
+▸ basstler.plan_site.listed_repository_plans.ListedRepositoryPlans 5 tests
+    - A listed repository s plans are read from the listing
+    This holds: listed.read(NotesRepository.OTHER.repository) is plans
+    - GitHub names a repository regardless of case.
+    This holds: listed.read(Repository.parse(other.full_name.upper())) is plans
+    - A repository not listed cannot be read
+    This holds: listed.read(NotesRepository.UNREADABLE.repository) is None
+    - The chip links the item's card on the other repository's plan page and names that repository beside the item and its plan.
+    This holds: NotesRepository.OTHER.repository.full_name in chip.tooltip.split(DependencyChip.tooltip_separator)
+    - A whole plan of another repository's notes links that plan's page there.
+    chip.card_url
+    is 'https://plans.example/another-owner/other-notes/experiment-plan/'
+▸ basstler.plan_site.published_plan_pages.PublishedPlanPages 5 tests
+    - A foreign dependency's chip links to its card on its own plan's page.
+    This holds: chip.dependency.is_in_another_plan is True
+    - A foreign dependency's chip opens its plan's page in a new tab.
+    This holds: f'href="{chip.card_url}" target="_blank"' in output
+    - Chip for a whole plan reads its reference and links to its page
+    chip.card_url
+    is 'https://plans.example/owner/repo/experiment-plan/'
+    - A plan of the linking page s notes is published under its repository
+    SITE_PLAN_PAGES.plan_page_url('a-plan')
+    is 'https://plans.example/owner/repo/a-plan/'
+    - A plan of another repository s notes is published under that repository
+    SITE_PLAN_PAGES.plan_page_url('a-plan', other)
+    is 'https://plans.example/another-owner/other-notes/a-plan/'
+▸ the argument notes_repository of ItemReference.__init__() 2 tests
+    - The dependent repository is listed first, and its page still links the item's card on the other repository's plan page.
+    This holds: link_to(f'{card_url}#{dependency_item.anchor}') in page
+    - A dependency in another repository's notes, which the site does not read, gets the chip of an entry nothing resolves.
+    This holds: chip.card_url is None
+
+## Changed functions none of these tests ran
+- packages/plan/src/basstler/plan/dependencies.py: DependencyReference.text_within_notes, RepositoryPlansReader.read
+- packages/plan/src/basstler/plan/item_brief.py: ItemBrief.read
+- packages/plan/src/basstler/plan/other_repository_plans.py: NotesBranchPlansReader.plan_directory
+- packages/plan/src/basstler/plan/save_staging.py: PlanSave.validate, PlanSave.deferred_dependency_report, PlanSave.plans_reading_other_repositories
+Before is 4cf5d6cac, after is a0df2b512. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

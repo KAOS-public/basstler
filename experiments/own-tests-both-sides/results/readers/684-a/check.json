@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Changed functions none of these tests ran - packages/core/src/basstler/playbook/session_start.py: start_session",
+  "why": "start_session is the @app.default command of basstler.playbook.session_start, and the added test_the_command_continues_the_run_whose_rows_it_reads runs `python -m basstler.playbook.session_start --continues-earlier-run` in a subprocess and asserts on returncode and the first printed row, so the page's flat 'none of these tests ran' is false. plugin/hooks/session-start.sh (run_session_start_steps, also with --continues-earlier-run) starts the same command in the edited hook tests, and the page itself shows that test's result under 'Unknown option: --continues-earlier-run'. A reader who believes the line would take the new option for untested; the answer said nothing about what the tests run."
+}

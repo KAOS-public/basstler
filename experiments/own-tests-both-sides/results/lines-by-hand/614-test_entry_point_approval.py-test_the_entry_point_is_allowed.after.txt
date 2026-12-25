@@ -1,0 +1,16 @@
+47fd3dade4924d6e9c3833fd480cd69026947b50
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[with arguments] PASSED [ 33%]
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[bare variable] PASSED [ 66%]
+packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed[another module] PASSED [100%]
+
+============================== 3 passed in 0.18s ===============================
+

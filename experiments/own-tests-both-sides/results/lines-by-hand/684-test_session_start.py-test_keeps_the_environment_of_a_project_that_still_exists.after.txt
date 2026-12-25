@@ -1,0 +1,14 @@
+78d9d2f9b264549cec47673b0d4dc8ad107b4287
+packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists PASSED [100%]
+
+============================== 1 passed in 3.88s ===============================
+

@@ -1,0 +1,49 @@
+e5965cc4d6258f056656f05f7c559fb48855b345
+packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at FAILED [100%]
+
+=================================== FAILURES ===================================
+______ test_a_playbook_that_cannot_be_read_is_what_every_check_points_at _______
+
+check_setup_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-477/test_a_playbook_that_cannot_be0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-477/test_a_playbook_that_cannot_be0/personal-notes.git'), work_remote_path=None)
+
+    def test_a_playbook_that_cannot_be_read_is_what_every_check_points_at(
+        check_setup_repository: ScratchRepository,
+    ):
+        """
+        Nothing is wrong with the package, which the dependencies' row says.
+        """
+        shutil.copytree(
+            PlaybookSnippet.UNDECLARED,
+            check_setup_repository.project_root,
+            dirs_exist_ok=True,
+        )
+    
+        report = run_check_setup(check_setup_repository)
+    
+        dependencies_result = report.results.pop(SetupCheckName.PACKAGE_DEPENDENCIES)
+        assert dependencies_result.status is CheckStatus.OK
+>       assert all(
+            result.detail.endswith(
+                f" - see the project's {ProjectLocation.PLAYBOOK.as_posix()}"
+            )
+            for result in report.results.values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_a_playbook_that_cannot_be_read_is_what_every_check_points_at.<locals>.<genexpr> at 0x7fca0dd8c740>)
+
+packages/basstler/tests/hooks/test_check_setup.py:1578: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at - assert False
+ +  where False = all(<generator object test_a_playbook_that_cannot_be_read_is_what_every_check_points_at.<locals>.<genexpr> at 0x7fca0dd8c740>)
+============================== 1 failed in 3.96s ===============================
+

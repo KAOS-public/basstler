@@ -1,0 +1,17 @@
+c00a12876d049d660ee4b63b299ca8fa74288086
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-past-assignment] PASSED [ 25%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-assignments] PASSED [ 50%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-local-names] PASSED [ 75%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[star-import-moved-past-definition] PASSED [100%]
+
+============================== 4 passed in 0.07s ===============================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "None of the added or edited tests runs offer_plans, so the restructured offer command (record the handover last, after opening the pull request and closing the originals) is not exercised by them; only the helpers it calls are.",
+  "quote": "packages/plan/src/basstler/plan/handover_command.py: offer_plans",
+  "why": "I described the offer command's new last step and its order as fact without noticing that the tests only call HandoverOffer.handover_record and record_on_notes_branch directly. A reviewer would read that rewritten control flow by hand or ask for a test, since it is the main way a plan gets marked; the diff agrees with the page. The rest of the page only repeats what I had already written."
+}

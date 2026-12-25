@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "Creating the notes branch in an unreachable repository already failed without leaving a local branch behind before this change: the new test for it passes on the old code too, so it is no fix.",
+  "quote": "13 with no difference seen: they pass on both sides ... So creating it again works once the repository can be reached.",
+  "why": "From the diff and the test's name I had concluded, and wrote in answer.md, that the old script could leave a local branch that blocked a retry; the page shows that the added test does not separate old from new. A reviewer would then treat the script's new reachability check as a clearer early refusal rather than a repair, and not count that test as proof of a fix."
+}

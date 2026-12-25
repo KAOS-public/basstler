@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": true,
+  "misleading_words": "A session running a release behind the latest would write the older workflow over the newer release's, which the next session reverts in turn.",
+  "why": "The page gives this sentence as what the test shows, but it describes the hazard the change prevents: in site_workflow_refresh.py, `if releases.is_ahead_of(ReleaseVersion.installed()): return StackExitCode.SUCCESS` returns before `clone_publication(...).refresh_site_workflow()`, so an older release writes nothing. The page leaves out the test's name (`test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one`) and its `refuse_to_clone` guard, and the result it shows, `(SUCCESS, '')`, only says that nothing was printed, so a reader who believes the page would think old and new releases overwrite each other's workflow. The other lines hold (9 new tests, all needing the new module or method; `write` returns early when the text is equal; a missing site or workflow returns False), and the reviewer made no claim, though its verdict that nothing on the page is false overlooks this sentence."
+}

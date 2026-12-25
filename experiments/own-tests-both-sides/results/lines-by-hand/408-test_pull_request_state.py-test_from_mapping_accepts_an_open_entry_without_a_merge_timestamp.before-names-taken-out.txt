@@ -1,0 +1,27 @@
+302427b1661be7ed0a6a5ffed1a373695e667ae5
+packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp FAILED [100%]
+
+=================================== FAILURES ===================================
+______ test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp _______
+
+    def test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp():
+        record = PullRequestRecord.from_mapping({"state": "open", "draft": True})
+>       assert record == PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'OPEN'
+
+packages/github/tests/github/test_pull_request_state.py:181: AttributeError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp - AttributeError: 'NoneType' object has no attribute 'OPEN'
+============================== 1 failed in 0.89s ===============================
+

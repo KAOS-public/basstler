@@ -1,0 +1,46 @@
+
+## Pull request #484: its own tests, before and after
+The 13 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 13 need something that is new.
+
+## New: cannot run on the code before
+What these 13 tests need and the code before does not have:
+▸ basstler.review_criteria.catalogue.Criterion 5 tests
+    - A refinement that does not retire its parent adds to it.
+    CriterionCatalogue((parent, sharper)).effective_entries()
+    is (Criterion(name='parent', evidence=(CommentLink(web_url='https://github.com/example-upstream/example-repo/pull/1#discussion_r1', repository=Repository(owner='example-upstream', name='example-repo')),), confirmed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), parent_name=None, retires_parent=False, question='Does it …
+    - A criterion is changed only by a refinement that retires it.
+    CriterionCatalogue((retired, replacement, untouched)).effective_entries()
+    is (Criterion(name='replacement', evidence=(CommentLink(web_url='https://github.com/example-upstream/example-repo/pull/1#discussion_r1', repository=Repository(owner='example-upstream', name='example-repo')),), confirmed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), parent_name='retired', retires_paren …
+    - Every criterion cites at least one comment.
+    refusals(raised)
+    is {('too_short', 'evidence')}
+    - Every entry has a name to be refined by.
+    refusals(raised)
+    is {('string_too_short', 'name')}
+    - A misspelled refinement never reads as an entry of its own.
+    refusals(raised)
+    is {('unexpected_keyword_argument', 'refine')}
+▸ basstler.review_criteria.catalogue.CriterionCatalogue 2 tests
+    - Every refinement names one entry of the catalogue, none leads back to itself, and no entry is retired twice; a cycle is named before any other contradiction of its entry.
+    - A repository none of whose criteria the owner confirmed has none.
+    CriterionCatalogue.read_from(branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM])))
+    is CriterionCatalogue(entries=())
+▸ basstler.review_comments.notes.PrivateCommentGuard 2 tests
+    - Evidence reaches notes no less private than the comment.
+    This holds: CriterionCatalogue((criterion('private'),)).ensure_evidence_may_be_kept(guard) is None
+    - A criterion citing a private repository's comment is refused in public notes.
+▸ basstler.review_criteria.locations.ReviewCriterionLocation 2 tests
+    - The criteria file on the notes branch reads as its entries, in their order.
+    [entry.name for entry in catalogue.entries]
+    is ['a-question', 'a-sharper-question']
+    - Criteria the clone has not fetched are never read as none.
+▸ basstler.review_criteria.evidence.CommentLink 1 test
+    - A link to a comment on a pull request or an issue reads as that repository's.
+    CommentLink.from_url(url)
+    is CommentLink(web_url='https://github.com/example-upstream/example-repo/pull/1#discussion_r10', repository=Repository(owner='example-upstream', name='example-repo'))
+▸ basstler.review_criteria.exceptions.MalformedCommentLinkError 1 test
+    - Only a link to a comment on an issue or pull request counts as evidence.
+
+## Changed functions none of these tests ran
+- packages/notes/src/basstler/review_comments/notes.py: ReviewCommentNotes.for_access
+Before is 135602a6c, after is 8e762b27d. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

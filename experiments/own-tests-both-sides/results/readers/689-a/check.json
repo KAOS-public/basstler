@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The verdict is 'nothing new', so there is no claim to check. The page's shown lines hold: choosing for docs/index.md on both versions gives READS_THROUGH_GIT before and no rule after for packages/basstler, core and plan, because `git = true` left their pyproject.toml and none declares docs/index.md; `SuiteSelection.fits_one_shard` and `print_whether_one_shard_fits` exist only after. The count of 11 test functions matches the diff (leaving out the one moved unchanged), and none of those 11 calls `run_suites`, whose only change is building the selection through `SuiteSelection.since`; the page says 'none of these tests', not that it is untested (older tests in test_affected_tests.py do call it)."
+}

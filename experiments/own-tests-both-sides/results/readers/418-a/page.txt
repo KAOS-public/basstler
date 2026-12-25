@@ -1,0 +1,135 @@
+
+## Pull request #418: its own tests, before and after
+The 45 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 42 need something that is new.
+
+## New: cannot run on the code before
+What these 42 tests need and the code before does not have:
+▸ basstler.plan.difficulty.ItemDifficulty 13 tests
+    - --difficulty reaches the item's manifest entry.
+    published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.DIFFICULTY.key]
+    is 'intricate'
+    - --recommended-model still works for a caller written before items had a difficulty.
+    published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.DIFFICULTY.key]
+    is 'design'
+    - The two flags set the same key, so giving both is a usage error.
+    result.returncode
+    is 2
+    - A new item's block is added after the last item, in the schema's field order.
+    This holds: manifest.endswith(ManifestKey.IDENTIFIER.render(NEW_ITEM, opening_the_item=True) + manifest_line(ManifestKey.TITLE, 'A brand new item') + manifest_line(ManifestKey.BRANCH, None) + manifest_line(ManifestKey.TRACK, 'a-track') + manifest_line(ManifestKey.DEPENDS_ON, ()) + manifest_line(ManifestKey.STATUS, ItemStatus.NOT_STARTED.value) + manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty …
+    - The difficulty a new item is recorded with is the one its entry holds.
+    This holds: manifest.endswith(manifest_line(ManifestKey.STATUS, ItemStatus.NOT_STARTED.value) + manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.DESIGN.value) + manifest_line(ManifestKey.KIND, WorkKind.FEATURE.value))
+    - Recording an item the plan holds replaces the difficulty it had.
+    This holds: manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.MECHANICAL.value) in published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
+    - A new item cannot be recorded before its difficulty is judged.
+    refusal.value.missing_keys
+    is (<ManifestKey.DIFFICULTY: key='difficulty', style=<ValueStyle.PLAIN: 'plain'>>,)
+    - A new item cannot be recorded without a title.
+    refusal.value.missing_keys
+    is (<ManifestKey.TITLE: key='title', style=<ValueStyle.DOUBLE_QUOTED: 'double_quoted'>>,)
+    - A new item rendered at a fixed indentation lands inside the previous item instead of beside it whenever the manifest's own items sit flush with items:, and the result stops parsing as YAML at all.
+    items[1][ManifestKey.TRACK.key]
+    is 'a-track'
+    - An item holding only a recorded model counts as judged.
+    [item.identifier for item in manifest.items_without_difficulty]
+    is ['unjudged']
+    - An item saved before items had a difficulty still has one.
+    This holds: item.difficulty is ItemDifficulty.from_recommended_model(ModelAlias.SONNET)
+    - A judged difficulty replaces the reading of the model the item still holds.
+    This holds: item_instance.difficulty is ItemDifficulty.INTRICATE
+    - Nothing fills in a default for an item that was never judged.
+    This holds: Item.from_mapping(manifest_item('a', difficulty=None)).difficulty is None
+▸ ManifestKey.DIFFICULTY 9 tests
+    - An item whose difficulty was never judged has no recommended model to show.
+    summary_value(result.stdout, SummaryLine.RECOMMENDED_MODELS)
+    is "'limits-plan' items without one: queued - run /plan-recommend-models limits-plan"
+    - Reading a plan fills in no difficulty for an item that was never judged.
+    source.manifest
+    is {'schema_version': 1, 'id': 'second-plan', 'title': 'Second Plan', 'description': 'A plan with no pull requests of its own, whose one item depends on an item of the first plan.', 'default_repository': 'owner/repo', 'waves': [{'id': 'wave-1', 'name': 'Wave 1'}], 'tracks': [{'id': 'track-1', 'name': 'Track 1', 'wave': 'wave-1'}], 'items': [{'id': 'unstarted-item', 'title': 'Unstar …
+    - A difficulty outside the five levels is a problem on any item, new or saved.
+    validator.problems
+    is [UnknownManifestValue(print_stack_trace=True, raised_from=None, raised_while_handling=None, key=<ManifestKey.DIFFICULTY: key='difficulty', style=<ValueStyle.PLAIN: 'plain'>>, value='hard', item_identifier='a')]
+    - Without the saved plan to compare with, no item is known to be new.
+    - Only the item the saved plan lacks is refused; the one it holds may stay unjudged.
+    validator.problems
+    is [MissingDifficulty(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='new')]
+    - Every item of a plan saved for the first time is new.
+    validator.problems
+    is [MissingDifficulty(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='a'), MissingDifficulty(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='b')]
+    - A plan written before items had a difficulty, such as a handed-over one, still saves.
+    - Each of the five levels satisfies the check on a new item.
+    - Every model an old item may hold is still a valid value.
+▸ the value this case is made from 9 tests
+    - The picker offers one option per scale, each with that scale's model and effort.
+    This holds: f'{scale.label}: <span class="model-picker-choice">{choice.label}</span>' in output
+    - Only the owner's scale is selected, and its choice is what the picker holds.
+    output.count(' class="model-picker-option-selected"')
+    is 1
+    - Each of the three models items used to record maps to the level it was picked for.
+    This holds: ItemDifficulty.from_recommended_model(recommended_model) is difficulty
+    - No alias an old item may hold is left without a difficulty.
+    This holds: ItemDifficulty.from_recommended_model(recommended_model) in list(ItemDifficulty)
+    - A scale leaves no difficulty without a model, in the order of the levels.
+    list(scale.choices)
+    is [<ItemDifficulty.MECHANICAL: 'mechanical'>, <ItemDifficulty.ROUTINE: 'routine'>, <ItemDifficulty.INTRICATE: 'intricate'>, <ItemDifficulty.DESIGN: 'design'>, <ItemDifficulty.OPEN_ENDED: 'open-ended'>]
+    - What basstler model-scale show prints for a scale.
+    scale.describe().splitlines()
+    is ['standard:', '  mechanical: Haiku · medium', '  routine: Sonnet · medium', '  intricate: Sonnet · high', '  design: Opus · medium', '  open-ended: Opus · high']
+    - The file a setting writes is one it reads.
+    ModelScaleSetting.from_yaml(setting.render())
+    is ModelScaleSetting(scale=<ModelScale.STANDARD: 'standard'>)
+    - Each of the five levels is read as itself.
+    This holds: item_instance.difficulty is difficulty
+    - An item saved before items had a difficulty reads as the level its model stood for.
+    This holds: item_instance.difficulty is ItemDifficulty.from_recommended_model(alias)
+▸ basstler.plan.model_scale.ModelScaleSetting 4 tests
+    - Without a difficulty no scale has a choice to offer, so only the button is shown.
+    This holds: 'class="action-button"' in output
+    - A person who picked no scale is on the standard one.
+    ModelScaleSetting.from_yaml('')
+    is ModelScaleSetting(scale=<ModelScale.STANDARD: 'standard'>)
+    - A scale basstler does not ship is an error, not a fallback to the default.
+    - The plan site builds for an owner who never picked a scale.
+    ModelScaleSetting.from_file(tmp_path / 'absent.yaml')
+    is ModelScaleSetting(scale=<ModelScale.STANDARD: 'standard'>)
+▸ ProjectLocation.MODEL_SCALE 4 tests
+    - set writes the scale to the notes remote, whichever scale it is.
+    (status, published_setting(notes_repository))
+    is (<ModelScaleExitCode.SUCCESS: 0>, ModelScaleSetting(scale=<ModelScale.STANDARD: 'standard'>))
+    - The setting is one file of the notes branch; the others are untouched.
+    notes_repository.published_file(RULES_FILE)
+    is 'rules:\n- id: reliable\n  text: A failure is reported where the user sees it, never silent.\n- id: deterministic\n  text: The same inputs give the same result.\n'
+    - show works on a notes branch that holds no setting file.
+    capsys.readouterr().out.strip()
+    is 'standard:\n  mechanical: Haiku · medium\n  routine: Sonnet · medium\n  intricate: Sonnet · high\n  design: Opus · medium\n  open-ended: Opus · high'
+    - show reads back what set pushed.
+    capsys.readouterr().out.strip()
+    is 'max:\n  mechanical: Opus · medium\n  routine: Opus · high\n  intricate: Opus · xhigh\n  design: Fable · medium\n  open-ended: Fable · high'
+▸ Item.difficulty 1 test
+    - The item's pull request is already open while plan.yaml still records the item as not started.
+    (task.action_label, task.command)
+    is ('Resolve', '/plan-item-resolve first-plan open-item')
+▸ 2 more
+    ▸ basstler.plan.model_scale.ModelScale 1 test
+        - The scale for a Claude Max subscription, level by level.
+        (choices[ItemDifficulty.MECHANICAL], choices[ItemDifficulty.ROUTINE], choices[ItemDifficulty.INTRICATE], choices[ItemDifficulty.DESIGN], choices[ItemDifficulty.OPEN_ENDED])
+        is (ModelChoice(model=<ModelAlias.OPUS: 'opus'>, effort=<EffortLevel.MEDIUM: 'medium'>), ModelChoice(model=<ModelAlias.OPUS: 'opus'>, effort=<EffortLevel.HIGH: 'high'>), ModelChoice(model=<ModelAlias.OPUS: 'opus'>, effort=<Effo …
+    ▸ basstler.plan.model_scale.ModelChoice 1 test
+        - The label a picker shows names both halves of the choice.
+        choice.label
+        is 'Opus · xhigh'
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - A difficulty outside the five levels is a usage error, not a value to write.
+▸ 2 not known, with the reason
+    It fails after the change here too: Error: BrowserType.launch: Executable doesn't exist at <home>/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    - The site is built with the scale its notes' owner picked, not the default one.
+    - A reader on another subscription picks their scale's choice before copying. (standard)
+
+## Changed functions none of these tests ran
+- packages/plan/src/basstler/plan/handover.py: PlanHandover.save_to_notes_branch
+- packages/plan/src/basstler/plan/item_bootstrap/commands.py: UpdateCommand.run
+- packages/plan/src/basstler/plan/manifest_tools.py: unmodelled_items
+- packages/plan/src/basstler/plan/notes_document.py: NotesDocumentStore.document_path
+- packages/rules/src/basstler/code_rules/rules/code_quality.py: MutabilityRules.parent
+Before is fcd18eeae, after is 69d7e74e5. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

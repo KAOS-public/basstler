@@ -1,0 +1,178 @@
+
+## Pull request #633: its own tests, before and after
+The 31 test functions this change adds or edits were run on the code before it and after it. 12 came out differently, 9 need something that is new.
+
+## Comes out differently
+Asking again cannot help, so the mistake reaches the caller as what it is.
+The check with pytest.raises(InvalidURL)::
+Before
+DID NOT RAISE InvalidURL
+After
+does not happen
+▸ Where
+    packages/github/tests/github/test_client.py::test_a_path_no_request_can_carry_is_no_network_problem
+GitHub finds a repository in any letter case, so lists and lookups do too.
+Case AN-OWNER/A-REPOSITORY-True, one of 2 like this out of 3
+The value of other == REPOSITORY:
+Before
+False
+After
+True
+▸ Where
+    packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case
+    Its check: (other == REPOSITORY) is is_same
+A repository listed in another letter case is not listed again.
+The check not hub.register(repository=str(REGISTRY).upper()):
+Before
+not True
++  where True = <bound method PlanHub.register of PlanHub(registry='owner/notes', repositories=['owner/notes', 'OWNER/NOTES'], site_url=None, notes_branch='claude/personal-notes')>(repository='OWNER/NOTES')
++    where <bound method PlanHub.register of PlanHub(registry='owner/notes', repositories=['owner/notes', 'OWNER/NOTES'], site_url=None, notes_branch='claude/personal-notes')> = PlanHu …
+After
+not False
++  where False = <bound method PlanHub.register of PlanHub(registry='owner/notes', repositories=['owner/notes'], site_url=None, notes_branch='claude/personal-notes')>(repository='OWNER/NOTES')
++    where <bound method PlanHub.register of PlanHub(registry='owner/notes', repositories=['owner/notes'], site_url=None, notes_branch='claude/personal-notes')> = PlanHub(registry='owner/notes', re …
+▸ Where
+    packages/hub/tests/plan_site/test_hub.py::test_register_finds_a_repository_listed_in_another_letter_case
+Two spellings of one repository are one entry, as spelled first, and the reader is told both.
+The value of PlanHub.from_yaml(text=text).repositories:
+Before
+['owner/notes', 'OWNER/NOTES']
+After
+['owner/notes']
+▸ Where
+    packages/hub/tests/plan_site/test_hub.py::test_a_repository_listed_in_two_spellings_is_read_once_and_both_are_named
+    Its check: PlanHub.from_yaml(text=text).repositories == [str(REGISTRY)]
+A repository named in another letter case gets the address of its published page.
+The value of capsys.readouterr().out.strip():
+Before
+'https://owner.github.io/site/owner/notes/'
+After
+'https://owner.github.io/site/OWNER/NOTES/'
+▸ Where
+    packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_address_the_hub_file_spells
+    Its check: capsys.readouterr().out.strip() == SITE.repository_url(repository=str(REGISTRY).upper())
+▸ 7 more
+    The site publishes the pages under the spelling the hub file lists, whichever the clone's remote uses.
+    The value of report:
+    Before
+    StepReport(line='https://owner.github.io/site/ - this session: https://owner.github.io/site/a-fork-owner/a-fork/', details=())
+    After
+    StepReport(line='https://owner.github.io/site/ - this session: https://owner.github.io/site/A-FORK-OWNER/A-FORK/', details=())
+    ▸ Where
+        packages/hub/tests/plan_site/test_session_page.py::test_the_row_spells_the_repository_as_the_hub_file_lists_it
+        Its check: report == StepReport(line=SessionPageLine.REGISTERED.format(site=SITE.site_url, position=SITE.repository_url(repository=listed)))
+    A repository named in another letter case has the same branches.
+    The value of BranchPullRequests.from_pull_requests(pull_requests=PULL_REQUESTS, repository=Repository.parse(text=REPOSITORY.full_name.upper())):
+    Before
+    BranchPullRequests(open_branches=frozenset(), finished_branches=frozenset())
+    After
+    BranchPullRequests(open_branches=frozenset({'reopened-work', 'open-work'}), finished_branches=frozenset({'merged-work'}))
+    ▸ Where
+        packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches
+        Its check: BranchPullRequests.from_pull_requests(pull_requests=PULL_REQUESTS, repository=Repository.parse(text=REPOSITORY.full_name.upper())) == branch_pull_requests()
+    The remote has only the longer name, so the item's branch is still to be published.
+    The value of {branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN) for branch in (published, 'topic')}:
+    Before
+    {'someone/topic': True, 'topic': True}
+    After
+    {'someone/topic': True, 'topic': False}
+    ▸ Where
+        packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_branch_whose_name_ends_in_the_item_s_is_another
+        Its check: {branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN) for branch in (published, 'topic')} == {published: True, 'topic': False}
+    The answer for a fork named in another letter case holds its pull requests, and finds them for a head GitHub names in its own spelling.
+    The value of answer.upstream_pull_requests.pull_request_for(head=head):
+    Before
+    None
+    After
+    140
+    ▸ Where
+        packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_a_fork_named_in_another_letter_case_finds_its_pull_requests
+        Its check: answer.upstream_pull_requests.pull_request_for(head=head) == StackPullRequestNumber.UPSTREAM
+    It is opened for bytes by default, and its encoding is the fourth argument.
+    The value of snippet.reported_lines(checker=LocaleEncodingChecker()):
+    Before
+    [21]
+    After
+    [14, 15, 16, 17, 18]
+    ▸ Where
+        packages/rules/tests/code_rules/test_locale_encoding.py::test_a_compressed_file_is_text_only_where_its_mode_says_so
+        Its check: snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    A branch whose head is on the fork is not skipped, in whatever letter case the fork is named.
+    Case A-FORK-OWNER/A-FORK, one of 1 like this out of 2
+    The value of stack.branches[0].skipped_pull_request:
+    Before
+    SkippedPullRequest(pull_request=PullRequest(number=2, head=<StackBranch.CHILD: 'a-child'>, base=<StackBranch.LANDED_ELSEWHERE: 'landed-elsewhere'>, draft=False, head_repository='A-FORK-OWNER/A-FORK', labels=[], check_state=<CombinedCheckState.NOT_REPORTED: 'not reported'>, upstream_pull_request=None, session=None, title=None, description=None, upstream_link=None), reason=<SkipReason.HEAD_ON_ANOTHE …
+    After
+    None
+    ▸ Where
+        packages/stack/tests/stack/test_landed_and_skipped.py::test_a_branch_whose_head_is_on_the_fork_is_not_skipped
+        Its check: stack.branches[0].skipped_pull_request is None
+    GitHub names an account regardless of letter case, so the fork's owner may be given in another one than the account was created in.
+    Before
+    An error in PullRequestSource.resolve_pull_request_number in packages/reviews/src/basstler/upstream_reviews/readers.py
+    UpstreamPullRequestNotFound: no pull request on example-upstream/example-repo has head 'EXAMPLE-FORK-OWNER:some-branch'
+    After
+    number
+    is 513
+    ▸ Where
+        packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_branch_is_claimed_in_any_letter_case_of_the_fork_owner
+
+## New: cannot run on the code before
+What these 9 tests need and the code before does not have:
+▸ basstler.affected_tests.BackgroundInstaller 6 tests
+    - Tests that never ran must never read as passed.
+    calls.made
+    is [(<UvWord.PROGRAM: 'uv'>, <UvWord.SYNC: 'sync'>, '--resolution', 'lowest-direct', <UvWord.PACKAGE: '--package'>, <Distribution.HUB: 'basstler-hub'>, <UvWord.PYTHON: '--python'>, '3.12')]
+    - The page tests cannot run without their browser.
+    calls.made
+    is [(<UvWord.PROGRAM: 'uv'>, <UvWord.SYNC: 'sync'>, '--resolution', 'lowest-direct', <UvWord.PACKAGE: '--package'>, <Distribution.HUB: 'basstler-hub'>, <UvWord.PYTHON: '--python'>, '3.12'), ('<project>/.venv/suites/basstler-hub/bin/python', <PythonWord.MODULE: '-m'>, <PlaywrightWord.MODULE: 'playwright'>, <PlaywrightWord.INSTALL: 'install'>, <PlaywrightWord.BROWSER: 'chromium'>)]
+    - A shard then waits for the install of the first suite's environment alone.
+    suite_run.failed_suites(suites=suite_run.suites)
+    is FailedSuites(suite_directories=())
+    - Installing into an environment whose tests are running could change them.
+    [words for words in calls.made if PytestWord.MODULE not in words]
+    is [(<UvWord.PROGRAM: 'uv'>, <UvWord.SYNC: 'sync'>, '--resolution', 'lowest-direct', <UvWord.PACKAGE: '--package'>, <Distribution.META_PACKAGE: 'basstler'>, <UvWord.PYTHON: '--python'>, '3.12')]
+    - A Windows console may encode none of a progress bar's characters.
+    installation_by(SuiteInstallProgram.DRAWING_PROGRESS_BAR)
+    is SuiteInstallation(succeeded=True, output='? 100%\n')
+    - A suite must not run in an environment that is only partly installed.
+    installation_by(SuiteInstallProgram.FAILING)
+    is SuiteInstallation(succeeded=False, output='no such package\n')
+▸ the argument distribution of SuiteRun.sync_call() 1 test
+    - The oldest Python runs at the lowest versions allowed, so a lower bound is tested.
+    suite_run.sync_call(distribution=suite.distribution).words
+    is (<UvWord.PROGRAM: 'uv'>, <UvWord.SYNC: 'sync'>, '--resolution', 'lowest-direct', <UvWord.PACKAGE: '--package'>, <Distribution.HUB: 'basstler-hub'>, <UvWord.PYTHON: '--python'>, '3.12')
+▸ PlanHub.site_address 1 test
+    - A listed repository named in another letter case has the address of the page the site publishes, and one the hub file does not list keeps its spelling.
+    site.repository_url(repository=unlisted)
+    is 'https://owner.github.io/site/owner/notes-OF-ANOTHER-NAME/'
+▸ GitVariable.GLOBAL_CONFIGURATION 1 test
+    - A user who signs every commit, or has git maintain every repository, turned both on for the whole machine.
+    effective
+    is 'false'
+
+## The rest
+▸ 3 with no difference seen: they pass on both sides
+    - A letter outside ASCII that is one of a word's letters in another case spells it too.
+    - Comparing names regardless of letter case leaves the name shown as written.
+    - What the group's tests share is then prepared on one runner only.
+▸ 7 not known, with the reason
+    Before the change it stops before its own check: AttributeError: 'InterruptedRun' object has no attribute 'failed_suites'
+    - The second install never writes that it ended, and no third one starts.
+    - The second install was still running when the run was interrupted, and was named.
+    Before the change it stops before its own check: AttributeError: 'JournaledRun' object has no attribute 'failed_suites'
+    - One install at a time leaves the other processors to the tests running meanwhile.
+    - A failed install is explained only by what its programs printed on either stream.
+    Two runs on the code before the change disagree.
+    - A name holding many words, each of which may name a credential, is read once.
+    - The dependent repository is listed first, and its page still links the item's card on the other repository's plan page. (remotes1)
+    It fails after the change here too: Error: BrowserType.launch: Executable doesn't exist at <home>/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    - The key repeats while it is held, on the button the focus has moved back to. (Enter)
+
+## Changed functions none of these tests ran
+- packages/core/src/basstler/affected_tests.py: run_suites
+- packages/github/src/basstler/github/client.py: GitHubHttpClient._is_timeout
+- packages/github/src/basstler/github/pull_request_source.py: GitHubPullRequestSource.upstream_pull_requests_of
+- packages/hub/src/basstler/plan_site/attach_approval.py: PlanRepositories.permit
+- packages/hub/src/basstler/plan_site/local_repositories.py: RepositorySelection.hub
+Before is 40e16e1b5, after is 14d07201b. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

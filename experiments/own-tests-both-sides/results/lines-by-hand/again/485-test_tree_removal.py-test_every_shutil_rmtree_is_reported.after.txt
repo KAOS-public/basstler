@@ -1,0 +1,14 @@
+041e7226b1a2b7914eaf7f0439e1f7d91026a588
+packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported PASSED [100%]
+
+============================== 1 passed in 0.96s ===============================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "0 came out differently, 22 need something that is new.",
+  "why": "Every outcome listed (removal proposed from basstler/plan-site-merge, nothing on a fork or without the file, no second pull request, setup complete without the merge step, removed_paths) was already in answer.md or plain from the diff's tests. The page only confirms them with values, and I found no statement in it that would make a reviewer believe something false about the change."
+}

@@ -1,0 +1,86 @@
+302427b1661be7ed0a6a5ffed1a373695e667ae5
+packages/stack/tests/pull_request_stack/test_reader.py::test_the_root_is_the_base_the_bottom_pull_request_builds_on
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/pull_request_stack/test_reader.py::test_the_root_is_the_base_the_bottom_pull_request_builds_on FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_the_root_is_the_base_the_bottom_pull_request_builds_on __________
+
+    def test_the_root_is_the_base_the_bottom_pull_request_builds_on():
+        """
+        The root is a branch no open pull request is opened from.
+        """
+        listed = ListedPullRequests()
+>       listed.open(StackBranch.ENGINE, StackBranch.BASE)
+
+packages/stack/tests/pull_request_stack/test_reader.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ListedPullRequests(pull_requests=[], numbers=count(2), branch_tips={})
+head = <StackBranch.ENGINE: 'engine'>, base = <StackBranch.BASE: 'main'>
+head_commit = '0000000000000000000000000000000000000000'
+head_repository = Repository(owner='a-fork-owner', name='a-fork')
+
+    def open(
+        self,
+        head: str,
+        base: str,
+        head_commit: str = "0" * 40,
+        head_repository: Repository = STACK_REPOSITORY,
+    ) -> RestPullRequestSummary:
+        """
+        :param head: The branch it is opened from.
+        :param base: The branch it merges into.
+        :param head_commit: The commit its head points at.
+        :param head_repository: The repository its head branch lives in.
+        :return: The new open pull request.
+        """
+>       return self._added(head, base, head_commit, head_repository, merged=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/stack/tests/pull_request_stack/listed_pull_requests.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ListedPullRequests(pull_requests=[], numbers=count(2), branch_tips={})
+head = <StackBranch.ENGINE: 'engine'>, base = <StackBranch.BASE: 'main'>
+head_commit = '0000000000000000000000000000000000000000'
+head_repository = Repository(owner='a-fork-owner', name='a-fork')
+merged = False
+
+    def _added(
+        self,
+        head: str,
+        base: str,
+        head_commit: str,
+        head_repository: Repository,
+        merged: bool,
+    ) -> RestPullRequestSummary:
+        """
+        :return: A new pull request, added to :attr:`pull_requests`.
+        """
+        number = next(self.numbers)
+        pull_request = RestPullRequestSummary(
+            number=number,
+            web_url=STACK_REPOSITORY.pull_request_url(number),
+            head=PullRequestEnd(head_repository, head, head_commit),
+            base=PullRequestEnd(STACK_REPOSITORY, base, "0" * 40),
+            title=f"Work on {head}",
+>           state=RestPullRequestState.CLOSED if merged else RestPullRequestState.OPEN,
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+            merged_at=MERGE_TIME if merged else None,
+        )
+E       AttributeError: 'NoneType' object has no attribute 'OPEN'
+
+packages/stack/tests/pull_request_stack/listed_pull_requests.py:119: AttributeError
+=========================== short test summary info ============================
+FAILED packages/stack/tests/pull_request_stack/test_reader.py::test_the_root_is_the_base_the_bottom_pull_request_builds_on - AttributeError: 'NoneType' object has no attribute 'OPEN'
+============================== 1 failed in 0.37s ===============================
+

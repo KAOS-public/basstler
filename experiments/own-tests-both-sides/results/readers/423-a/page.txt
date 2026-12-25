@@ -1,0 +1,180 @@
+
+## Pull request #423: its own tests, before and after
+The 66 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 51 need something that is new.
+
+## New: cannot run on the code before
+What these 51 tests need and the code before does not have:
+▸ basstler.plan.dependencies.ItemReference 14 tests
+    - The plan staying on the notes branch would name an item that no longer exists, so the removal is refused, naming its item, and nothing is removed.
+    sorted((path.parent.name for path in (checkout / ProjectLocation.PLANS).glob(f'*/{PlanDocument.MANIFEST.value}')))
+    is ['downstream-work', 'upstream-work']
+    - A plan whose items are not all deferred still lands, so depending on it waits on nothing deferred.
+    DeferredDependencyReport(waiting, directory).dependents_in_plan
+    is []
+    - Of the other plans' items, only those naming a deferred item of the plan wait on it.
+    [pair.dependent for pair in report.dependents_in_other_plans]
+    is [ItemReference(plan_id='waiting-plan', item_identifier='waiting-there')]
+    - Depending on a plan whose every item is deferred is depending on each of them.
+    DeferredDependencyReport(waiting, directory).dependents_in_plan
+    is [DeferredDependency(dependent=ItemReference(plan_id='waiting-plan', item_identifier='waiting-on-the-whole-plan'), deferred=ItemReference(plan_id='deferring-plan', item_identifier='groundwork'), deferred_dependencies=()), DeferredDependency(dependent=ItemReference(plan_id='waiting-plan', item_identifier='waiting-on-the-whole-plan'), …
+    - Another plan's item depending on every item of a deferred plan depends on each of them.
+    [(pair.dependent, pair.deferred) for pair in report.dependents_in_other_plans if pair.dependent == WAITING.reference(WHOLE_PLAN_DEPENDENT)]
+    is [(ItemReference(plan_id='waiting-plan', item_identifier='waiting-on-the-whole-plan'), ItemReference(plan_id='deferring-plan', item_identifier='groundwork')), (ItemReference(plan_id='waiting-plan', item_identifier='waiting-on-the-whole-plan'), ItemReference( …
+    - A manifest names an item of its own plan by its bare id.
+    reference.written_in(DEFERRING)
+    is ItemReference(plan_id=None, item_identifier=<DeferringPlanItem.PARKED: 'parked'>)
+    - A bare entry names an item of the plan whose manifest wrote it.
+    reference.qualified_in(DEFERRING)
+    is ItemReference(plan_id=<DeferredDependencyPlan.DEFERRING: 'deferring-plan'>, item_identifier=<DeferringPlanItem.PARKED: 'parked'>)
+    - Dependency reference reads a bare item id
+    This holds: reference.names_another_plan is False
+    - Dependency reference reads a plan qualified id
+    This holds: reference.names_another_plan is True
+    - Dependency reference text round trips
+    DependencyReference.from_text(reference.text)
+    is ItemReference(plan_id=None, item_identifier='a')
+    - Plan directory resolves an item by reference
+    resolved.repository
+    is Repository(owner='other', name='owner-repo')
+    - An entry naming no item names no deferred item either.
+    This holds: UnresolvedDependency(reference=ItemReference(item_identifier=ForeignItemId.ABSENT)).is_deferred is False
+    - No plan of a cycle can be saved before the plan it names, so the handover is refused.
+    - A save refuses removing an item another plan depends on
+    save_problems(tmp_path)
+    is [RemovedItemStillNamed(print_stack_trace=True, raised_from=None, raised_while_handling=None, reference_text='test-plan/removed', named_by=['dependent-plan/dependent'])]
+▸ basstler.plan.dependencies.PlanReference 11 tests
+    - The experiment plan holds an item nobody has begun, so a verdict on it waits.
+    This holds: page.cards_by_identifier['a'].action is None
+    - Chip for a whole plan reads its reference and links to its page
+    chip.card_url
+    is 'https://plans.example/owner/repo/experiment-plan/'
+    - Chip tooltip of a whole plan carries its title
+    chip.tooltip
+    is 'The Experiment Plan'
+    - Dependency reference reads every item of another plan
+    This holds: reference.names_another_plan is True
+    - Plan directory resolves every item of a plan by reference
+    resolved
+    is PlanDependency(reference=PlanReference(plan_id=<FixturePlanId.EXPERIMENT: 'experiment-plan'>), plan=Plan(title='The Experiment Plan', experiment_questions=['Does stacking a verdict on a whole plan read better than on its items?'], id='experiment-plan', description='A plan marked as an experiment, so a verdict has a whole plan to depend on.', default_repository='other/owner-repo', waves …
+    - Plan directory does not resolve every item of an unknown plan
+    directory.resolve(reference)
+    is UnresolvedDependency(reference=PlanReference(plan_id=<FixturePlanId.ABSENT: 'ghost-plan'>))
+    - Each item of the plan depended on is named with that plan, in manifest order.
+    resolved.onward_references
+    is [ItemReference(plan_id='experiment-plan', item_identifier='trial-done'), ItemReference(plan_id='experiment-plan', item_identifier='trial-not-started')]
+    - A whole-plan entry names each of that plan's items' pull requests, on its plan's repository.
+    resolver.pull_request_references
+    is [PullRequestReference(repository=Repository(owner='other', name='owner-repo'), number=91), PullRequestReference(repository=Repository(owner='other', name='owner-repo'), number=92)]
+    - A dependency on every item of a left-out plan becomes one external dependency per item that plan holds.
+    (first.dependencies, first.external_dependencies)
+    is ([], [ExternalDependency(reference='upstream-work/base-layer', title='Land the base layer', status=<ItemStatus.IN_PROGRESS: 'in progress'>, plan_description='The layers other work builds on.', branch='layer/base', pull_request_url='https://github.com/owner/repo/pull/11', notes='Stands on main alone.'), ExternalDependency(reference='upstream-work …
+    - A dependency on every item of another plan links that plans section
+    downstream.dependency_anchor(reference_text=PlanReference(plan_id=upstream.identifier).text)
+    is 'plan-upstream-work'
+    - The plan under test's item depends on the whole of the fixture's experiment plan.
+    dependents.count_committed_items_waiting_on(experiment_plan.plan, depended_on)
+    is 1
+▸ basstler.plan_site.cards.ExperimentLabel 5 tests
+    - Render labels an item marked as an experiment
+    This holds: f'>{ExperimentLabel.EXPERIMENT}</span>' in output
+    - Render shows an experiment item questions on its label
+    This holds: f'title="{question}">{ExperimentLabel.EXPERIMENT}</span>' in output
+    - Render labels an item marked as a verdict
+    This holds: f'>{ExperimentLabel.VERDICT}</span>' in output
+    - Render labels no item that is neither
+    This holds: all((f'>{label}</span>' not in output for label in ExperimentLabel))
+    - Render labels a plan marked as an experiment
+    This holds: f'<p class="eyebrow">Plan · <span title="{question}">{ExperimentLabel.EXPERIMENT}</span></p>' in output
+▸ Plan.is_ready_to_unblock_dependents 4 tests
+    - A plan unblocks its dependents once every item does
+    This holds: plan.is_ready_to_unblock_dependents()
+    - A plan does not unblock its dependents while one item does not
+    This holds: not plan.is_ready_to_unblock_dependents()
+    - A plan whose every item landed unblocks its dependents
+    This holds: plan_holding([], landed_item_count=2).is_ready_to_unblock_dependents()
+    - A plan that never held an item does not unblock its dependents
+    This holds: not plan_holding([]).is_ready_to_unblock_dependents()
+▸ Plan.is_deferred 4 tests
+    - A plan whose every item is deferred is deferred
+    (plan.is_deferred, plan.is_ready_to_unblock_dependents())
+    is (True, False)
+    - A plan whose every item not deferred is done unblocks its dependents
+    (plan.is_deferred, plan.is_ready_to_unblock_dependents())
+    is (False, True)
+    - A plan waits on its items that are not deferred
+    (plan.is_deferred, plan.is_ready_to_unblock_dependents())
+    is (False, False)
+    - A plan holding no deferred item is not deferred
+    This holds: not plan.is_deferred
+▸ ManifestKey.EXPERIMENT 3 tests
+    - Only the keys whose values run over lines are block styled
+    ManifestKey.block_styled()
+    is frozenset({<ManifestKey.BLOCKERS: key='blockers', style=<ValueStyle.SEQUENCE: 'sequence'>>, <ManifestKey.DEPENDS_ON: key='depends_on', style=<ValueStyle.SEQUENCE: 'sequence'>>, <ManifestKey.SOURCES: key='sources', style=<ValueStyle.SEQUENCE: 'sequence'>>, <ManifestKey.NOTES: key='notes', style=<ValueStyle.BLOCK: 'block'>>, <ManifestKey.EXTERNAL_DEPENDENCIES: key='exte …
+    - Plan from mapping reads the questions the plan is an experiment on
+    (plan.experiment_questions, plan.is_experiment)
+    is (['Does stacking a verdict on a whole plan read better than on its items?'], True)
+    - Item from mapping reads the questions the item is an experiment on
+    (item.experiment_questions, item.is_experiment)
+    is (['Does stacking a verdict on a whole plan read better than on its items?'], True)
+▸ 6 more
+    ▸ Plan.is_ready_for_dependent_review 3 tests
+        - A plan is ready for dependent review once every item is
+        This holds: plan.is_ready_for_dependent_review()
+        - A plan is not ready for dependent review while one item has no pull request
+        This holds: not plan.is_ready_for_dependent_review()
+        - A deferred item does not keep a plan from dependent review
+        This holds: plan.is_ready_for_dependent_review()
+    ▸ the value this case is made from 2 tests
+        - Dependency reference is malformed with an empty half
+        This holds: DependencyReference.from_text(text).is_well_formed is False
+        - A dependency names an experiment only when its target is marked one
+        This holds: resolved.names_experiment is names_experiment
+    ▸ Plan.repository_of 2 tests
+        - An item without its own repository lives in the plan default
+        plan.repository_of(plan.items[0])
+        is Repository(owner='owner', name='repo')
+        - An item naming its own repository lives there
+        plan.repository_of(own_item)
+        is Repository(owner='elsewhere', name='repo')
+    ▸ Plan.experiment_questions 1 test
+        - Plan from mapping is no experiment unless the manifest marks it
+        (plan.experiment_questions, plan.is_experiment)
+        is ([], False)
+    ▸ Item.is_experiment 1 test
+        - Item from mapping is neither experiment nor verdict unless marked
+        (plain_item.is_experiment, plain_item.is_verdict)
+        is (False, False)
+    ▸ Item.is_deferred 1 test
+        - An item is deferred when its status says so
+        This holds: deferred_item.is_deferred
+
+## The rest
+▸ 15 not known, with the reason
+    Its file does not load on the code before the change: StopIteration
+    - Validation accepts a reference to every item of another plan
+    - Validation rejects every item of an unknown plan
+    - Validation rejects an item depending on its own plan
+    - Validation rejects a whole plan reference with no plans directory
+    - Other-plan's foreign-depending-back depends on test-plan/a, so depending on all of other-plan closes a loop through that one item.
+    - Validation accepts a verdict on an experiment item of its own plan
+    - Validation accepts a verdict on an experiment in another plan (experiment-plan/*)
+    - Validation rejects a verdict depending on no experiment (no dependency)
+    - Validation rejects a verdict depending on a plan that is no experiment
+    - Validation rejects an item verdict mark that is no boolean
+    - Validation names what is wrong with an item experiment (a boolean)
+    - Validation names what is wrong with a plan experiment (a boolean)
+    - An experiment listing its questions has no problem
+    - A validation error suggests how to fix each of its problems
+    Before the change it stops before its own check: StopIteration
+    - Item from mapping reads whether the item is a verdict
+
+## Changed functions none of these tests ran
+- packages/hub/src/basstler/plan_site/cards.py: DependencyChip.of_dependency
+- packages/hub/src/basstler/plan_site/item_classifier.py: ItemClassifier._readiness_of
+- packages/plan/src/basstler/plan/dependencies.py: DependencyReference.text, DependencyReference.written_in, DependencyReference.named_parts, DependencyReference.qualified_in, DependencyReference.resolve_in, DependencyReference.named_items, ItemReference.named_items, Dependency.target, Dependency.title, Dependency.onward_references, Dependency.item_dependencies, Dependency.pull_request_references, Dependency.is_ready_for_dependent_review, ItemDependency.item_dependencies, ItemDependency.draft_pull_request, UnresolvedDependency.item_dependencies, UnresolvedDependency.pull_request_references
+- packages/plan/src/basstler/plan/exceptions.py: MalformedExperiment.fault
+- packages/plan/src/basstler/plan/handover_originals.py: OriginalPullRequest.read_every_unmerged
+- packages/plan/src/basstler/plan/size_limits.py: PlanFiles.release_dependents
+▸ 1 more files
+    - packages/plan/src/basstler/plan/structure.py: PlannedWork.is_deferred, PlannedWork.is_ready_to_unblock_dependents, PlannedWork.is_ready_for_dependent_review
+Before is 091c39d83, after is fcd18eeae. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

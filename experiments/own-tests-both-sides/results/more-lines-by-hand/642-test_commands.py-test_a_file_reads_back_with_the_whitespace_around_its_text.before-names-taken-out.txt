@@ -1,0 +1,125 @@
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[  an indented first line] FAILED [ 33%]
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[\na blank first line] FAILED [ 66%]
+packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[a blank last line\n] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_file_reads_back_with_the_whitespace_around_its_text[  an indented first line] _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-376/test_a_file_reads_back_with_th0')
+text = '  an indented first line'
+
+    @pytest.mark.parametrize(
+        "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+    )
+    def test_a_file_reads_back_with_the_whitespace_around_its_text(
+        tmp_path: Path, text: str
+    ) -> None:
+        """
+        Only the final newline is left out, the one committing the text adds.
+        """
+        git = GitCommandRunner(working_directory=tmp_path)
+        git.run("init", "--quiet")
+        git.run("config", "user.name", "Test Author")
+        git.run("config", "user.email", "author@example.com")
+    
+        commit = git.commit_files(
+            parent=None, files={"notes.txt": text}, message="Add notes"
+        )
+    
+>       assert git.file_at(commit=commit, path="notes.txt") == text
+E       AssertionError: assert 'an indented first line' == '  an indented first line'
+E         
+E         -   an indented first line
+E         ? --
+E         + an indented first line
+
+packages/git/tests/git/test_commands.py:64: AssertionError
+_ test_a_file_reads_back_with_the_whitespace_around_its_text[\na blank first line] _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-376/test_a_file_reads_back_with_th1')
+text = '\na blank first line'
+
+    @pytest.mark.parametrize(
+        "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+    )
+    def test_a_file_reads_back_with_the_whitespace_around_its_text(
+        tmp_path: Path, text: str
+    ) -> None:
+        """
+        Only the final newline is left out, the one committing the text adds.
+        """
+        git = GitCommandRunner(working_directory=tmp_path)
+        git.run("init", "--quiet")
+        git.run("config", "user.name", "Test Author")
+        git.run("config", "user.email", "author@example.com")
+    
+        commit = git.commit_files(
+            parent=None, files={"notes.txt": text}, message="Add notes"
+        )
+    
+>       assert git.file_at(commit=commit, path="notes.txt") == text
+E       AssertionError: assert 'a blank first line' == '\na blank first line'
+E         
+E         - 
+E           a blank first line
+
+packages/git/tests/git/test_commands.py:64: AssertionError
+_ test_a_file_reads_back_with_the_whitespace_around_its_text[a blank last line\n] _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-376/test_a_file_reads_back_with_th2')
+text = 'a blank last line\n'
+
+    @pytest.mark.parametrize(
+        "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+    )
+    def test_a_file_reads_back_with_the_whitespace_around_its_text(
+        tmp_path: Path, text: str
+    ) -> None:
+        """
+        Only the final newline is left out, the one committing the text adds.
+        """
+        git = GitCommandRunner(working_directory=tmp_path)
+        git.run("init", "--quiet")
+        git.run("config", "user.name", "Test Author")
+        git.run("config", "user.email", "author@example.com")
+    
+        commit = git.commit_files(
+            parent=None, files={"notes.txt": text}, message="Add notes"
+        )
+    
+>       assert git.file_at(commit=commit, path="notes.txt") == text
+E       AssertionError: assert 'a blank last line' == 'a blank last line\n'
+E         
+E         - a blank last line
+E         ?                  -
+E         + a blank last line
+
+packages/git/tests/git/test_commands.py:64: AssertionError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[  an indented first line] - AssertionError: assert 'an indented first line' == '  an indented first line'
+  
+  -   an indented first line
+  ? --
+  + an indented first line
+FAILED packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[\na blank first line] - AssertionError: assert 'a blank first line' == '\na blank first line'
+  
+  - 
+    a blank first line
+FAILED packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text[a blank last line\n] - AssertionError: assert 'a blank last line' == 'a blank last line\n'
+  
+  - a blank last line
+  ?                  -
+  + a blank last line
+============================== 3 failed in 0.18s ===============================
+

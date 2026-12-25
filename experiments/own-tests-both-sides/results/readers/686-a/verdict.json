@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The page says the check is entirely new and shows single values from its tests, all of which the diff shows and my answer already covers. Its one extra note, that no added test ran CodeBlockLanguage.fence, would not change a review: the diff shows that function still returns three backticks."
+}

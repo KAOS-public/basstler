@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That no added or edited test runs stage_plan_save, the function that prints the report on a save. In fact test_a_save_names_the_items_depending_on_a_deferred_item runs a real save and finds the report in its stdout, and stage_plan_save is the only place that prints it.",
+  "quote": "## Changed functions none of these tests ran\n- packages/plan/src/basstler/plan/dependencies.py: Dependency.is_deferred\n- packages/plan/src/basstler/plan/save_staging.py: stage_plan_save",
+  "why": "A reviewer would believe that the wiring of the report into the save is untested and ask for a test that exists; the page itself lists that test ('This holds: report.text in result.stdout'), which most likely ran the function in a separate process the page did not observe. The rest of the page only shows with values what I had already written."
+}

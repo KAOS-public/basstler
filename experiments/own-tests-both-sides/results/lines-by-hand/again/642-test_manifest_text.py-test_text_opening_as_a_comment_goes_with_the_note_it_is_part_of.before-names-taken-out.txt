@@ -1,0 +1,15 @@
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of
+missing names are None
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of PASSED [100%]
+
+============================== 1 passed in 0.04s ===============================
+

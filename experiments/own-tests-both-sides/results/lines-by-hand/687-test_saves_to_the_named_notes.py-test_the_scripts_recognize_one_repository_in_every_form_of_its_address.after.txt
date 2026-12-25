@@ -1,0 +1,20 @@
+f2e05ac9ac6fabc13a76c2389b0fa67c7bf06d7e
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 7 items
+
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project-True] PASSED [ 14%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-person/project.git-True] PASSED [ 28%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[git@notes.example:a-person/project.git-True] PASSED [ 42%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[ssh://git@notes.example:2222/A-Person/Project/-True] PASSED [ 57%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://another.example/a-person/project-False] PASSED [ 71%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[https://notes.example/a-group/a-person/project-False] PASSED [ 85%]
+packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address[/srv/notes.example/a-person/project-False] PASSED [100%]
+
+============================== 7 passed in 1.66s ===============================
+

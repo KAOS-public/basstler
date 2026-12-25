@@ -1,0 +1,53 @@
+
+## Pull request #483: its own tests, before and after
+The 15 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 15 need something that is new.
+
+## New: cannot run on the code before
+What these 15 tests need and the code before does not have:
+▸ basstler.review_comments.owner_words.OwnerWordsReader 13 tests
+    - A review body the owner wrote is read with where and when
+    words
+    is [PullRequestWords(pull_request=PullRequestReference(repository=Repository(owner=<Example.UPSTREAM_OWNER: 'example-upstream'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=513), source=<PullRequestWordsSource.REVIEW_BODY: 'review body'>, author=GitHubAccount(login='the-owner'), text='why does None go to Max?', written_at=datetime.datetime(2026, 8, 6, 9, 15, tzinfo=datetime.timezon …
+    - A comment the owner wrote is read with where and when
+    words
+    is [PullRequestWords(pull_request=PullRequestReference(repository=Repository(owner=<Example.UPSTREAM_OWNER: 'example-upstream'>, name=<Example.UPSTREAM_NAME: 'example-repo'>), number=513), source=<PullRequestWordsSource.PULL_REQUEST_COMMENT: 'pull request comment'>, author=GitHubAccount(login='the-owner'), text='opus medium', written_at=datetime.datetime(2026, 8, 6, 9, 15, tzinfo=datetime.ti …
+    - Another reviewers words are left out
+    owner_texts([review(OTHER_REVIEWER, 'nit')], [comment(OTHER_REVIEWER, 'nit')])
+    is []
+    - A review with no body is left out
+    owner_texts([review(OWNER, '')], [])
+    is []
+    - A pending review is left out
+    owner_texts([pending], [])
+    is []
+    - A login differing only in letter case is the owner
+    texts
+    is ['kept', 'also kept']
+    - The owner words keep their order reviews then comments
+    owner_texts([review(OWNER, 'first')], [comment(OWNER, 'second')])
+    is ['first', 'second']
+    - A session comment under the owners login is left out
+    owner_texts([], [comment(OWNER, body)])
+    is []
+    - A session review body under the owners login is left out
+    owner_texts([review(OWNER, f'Fit.{SESSION_FOOTER}')], [])
+    is []
+    - A body with a link into claude code is a sessions not the owners
+    owner_texts([], [comment(OWNER, body)])
+    is []
+    - A post marker after blank space still marks a session post
+    owner_texts([], [comment(OWNER, body)])
+    is []
+    - The comments of every page are read
+    [word.text for word in words]
+    is ['first', 'second']
+    - The reviews of every page are read
+    [word.text for word in words]
+    is ['first', 'second']
+▸ GitHubAccount.is_same_account 1 test
+    - An account is the same one in any letter case
+    This holds: GitHubAccount('the-owner').is_same_account(GitHubAccount(login)) is is_same
+▸ GitHubPost.is_marked 1 test
+    - A body is a post of some kind when it opens with a basstler marker
+    This holds: GitHubPost.is_marked(body) is is_post
+Before is 54fd7fdda, after is 71eb25d45. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

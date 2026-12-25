@@ -1,0 +1,45 @@
+6d9d496a29c8084fb3f35f956188c1a4ff1be509
+packages/plan/tests/plan/test_handover.py::test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_handover.py::test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else _
+
+dataset_handover = PlanHandover(plans=(HandoverPlan(manifest=PlanManifest(content={'schema_version': 1, 'id': 'downstream-work', 'title':...r sees it, never silent.'), RepositoryRule(identifier='deterministic', text='The same inputs give the same result.')]))
+
+    def test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else(
+        dataset_handover: PlanHandover,
+    ):
+        """
+        The record marks the sender's copy alone, so the receiver's copy stays theirs to
+        rank.
+        """
+        upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
+        recorded = HandoverPlan(
+            manifest=PlanManifest(
+                {
+                    **upstream.manifest.content,
+>                   ManifestKey.HANDED_OVER.key: HandoverRecord(
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+                        receiver_login="receiver"
+                    ).manifest_entry,
+                }
+            ),
+            roadmap_text=upstream.roadmap_text,
+        )
+E       AttributeError: type object 'ManifestKey' has no attribute 'HANDED_OVER'
+
+packages/plan/tests/plan/test_handover.py:296: AttributeError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/test_handover.py::test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else - AttributeError: type object 'ManifestKey' has no attribute 'HANDED_OVER'
+============================== 1 failed in 0.62s ===============================
+

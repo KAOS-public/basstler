@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "There is no claim. The page's facts hold: the diff adds 13 tests in test_owner_words.py plus one each in test_account.py and test_post.py, and OwnerWordsReader, is_same_account and is_marked do not exist at 71eb25d^1, so all 15 need something new. The shown results follow from the filter in OwnerWordsReader.read (same account, says_something, not is_written_by_session); the link test shows only [] although its parametrized case 'https://example.com/not-claude' returns [body], but the test's title limits the line to links into Claude Code, for which [] is right. Checked by reading the code; the tests were not run."
+}

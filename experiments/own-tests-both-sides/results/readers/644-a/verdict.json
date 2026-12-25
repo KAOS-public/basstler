@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "All five differences (order of same-name imports, imports against the file's own definitions, added or removed imports of defined names, imports still read, imports whose block or place matters) are already in answer.md with the same or equivalent examples. The page adds only the concrete verdict objects, which confirm that and would not change what a reviewer does; I found nothing false in it."
+}

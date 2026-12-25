@@ -1,0 +1,84 @@
+4293c195f6d0bdf0fcaa87bfba2773cd636973ee
+packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left ERROR [100%]
+
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_once_both_workflows_succeeded_nothing_is_left _____
+
+publishing = Publishing(checkout=ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe...0/an-upstream-owner/a-project.git')), root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe0'))
+
+    @pytest.fixture
+    def published(publishing: Publishing) -> Publishing:
+        """:return: A notes repository published once on an empty site repository."""
+        publishing.create(publishing.site.repository)
+>       publishing.publication(publishing.runs_none()).publish()
+                               ^^^^^^^^^^^^^^^^^^^^^^
+
+packages/hub/tests/plan_site/test_publication.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Publishing(checkout=ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe...0/an-upstream-owner/a-project.git')), root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe0'))
+
+    def runs_none(self) -> PullRequestOpeningClient:
+        """:return: A client answering both run listings with no runs."""
+>       return self.runs(
+            DatasetLocation.WORKFLOW_RUNS_NONE, DatasetLocation.WORKFLOW_RUNS_NONE
+        )
+
+packages/hub/tests/plan_site/test_publication.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Publishing(checkout=ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe...0/an-upstream-owner/a-project.git')), root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe0'))
+site_listing = <DatasetLocation.WORKFLOW_RUNS_NONE: PosixPath('<checkout>/test_support/basstler_testing/dataset/workflow-runs-none.json')>
+notes_listing = <DatasetLocation.WORKFLOW_RUNS_NONE: PosixPath('<checkout>/test_support/basstler_testing/dataset/workflow-runs-none.json')>
+site_branch = 'main'
+notes_details = <DatasetLocation.REPOSITORY_NOT_FORK: PosixPath('<checkout>/test_support/basstler_testing/dataset/repository-not-fork.json')>
+open_pull_requests = (), notes_default_branch = 'main'
+
+    def runs(
+        self,
+        site_listing: DatasetLocation,
+        notes_listing: DatasetLocation,
+        site_branch: str = PlanSitePublication.initial_branch,
+        notes_details: DatasetLocation = DatasetLocation.REPOSITORY_NOT_FORK,
+        open_pull_requests: tuple[DatasetLocation, ...] = (),
+        notes_default_branch: str = UPSTREAM_BASE,
+    ) -> PullRequestOpeningClient:
+        """:return: A client answering both run listings, the details of every
+        repository under :attr:`root`, the notes repository's open pull requests
+        removing the merge workflow from recordings, a missing site repository as GitHub refuses it, and
+        opening :attr:`DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST`."""
+>       removal = self.merge_workflow_removal_into(notes_default_branch)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/hub/tests/plan_site/test_publication.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Publishing(checkout=ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe...0/an-upstream-owner/a-project.git')), root=PosixPath('/tmp/pytest-of-root/pytest-323/test_once_both_workflows_succe0'))
+base = 'main'
+
+    def merge_workflow_removal_into(self, base: str) -> MergeWorkflowRemoval:
+        """
+        :param base: The notes repository's default branch.
+        :return: The merge workflow's removal as proposed into *base*.
+        """
+>       return MergeWorkflowRemoval(
+            Branch(self.notes_repository, base),
+            Branch(self.notes_repository, PlanSitePublication.merge_workflow_branch),
+        )
+E       TypeError: 'NoneType' object is not callable
+
+packages/hub/tests/plan_site/test_publication.py:362: TypeError
+=========================== short test summary info ============================
+ERROR packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left - TypeError: 'NoneType' object is not callable
+=============================== 1 error in 1.17s ===============================
+

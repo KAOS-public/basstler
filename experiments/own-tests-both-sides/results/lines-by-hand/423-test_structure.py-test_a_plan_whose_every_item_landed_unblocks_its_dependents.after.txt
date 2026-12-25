@@ -1,0 +1,14 @@
+fcd18eeaef41e3c3be5e51026d4c59bd17540a0e
+packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents PASSED [100%]
+
+============================== 1 passed in 0.42s ===============================
+

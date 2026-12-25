@@ -1,0 +1,437 @@
+091c39d83c815d29b22bd8fed2241533fe7c8e99
+packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_names_an_item_depending_on_a_deferred_plan
+missing names are __import__('unittest.mock').mock.MagicMock()
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_names_an_item_depending_on_a_deferred_plan FAILED [100%]
+
+=================================== FAILURES ===================================
+___________ test_a_report_names_an_item_depending_on_a_deferred_plan ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-312/test_a_report_names_an_item_de0')
+
+    def test_a_report_names_an_item_depending_on_a_deferred_plan(tmp_path):
+        """
+        Depending on a plan whose every item is deferred is depending on each of them.
+        """
+>       directory = plan_directory_with_a_whole_plan_dependent(tmp_path, True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/plan/tests/plan/test_deferred_dependencies.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('/tmp/pytest-of-root/pytest-312/test_a_report_names_an_item_de0')
+defer_every_item = True
+
+    def plan_directory_with_a_whole_plan_dependent(
+        directory: Path, defer_every_item: bool
+    ) -> PlanDirectory:
+        """
+        Copy both plans into *directory*, adding :data:`WHOLE_PLAN_DEPENDENT` to the waiting
+        plan.
+    
+        :param directory: Where the copies go.
+        :param defer_every_item: Whether every item of the deferring plan is deferred.
+        :return: The copied plans.
+        """
+        for plan_id in DeferredDependencyPlan:
+            manifest = PlanManifest.from_file(plan_id.manifest)
+            items = manifest.content[ManifestKey.ITEMS.key]
+            if plan_id is WAITING:
+                items.append(
+                    manifest_item(
+                        WHOLE_PLAN_DEPENDENT,
+                        depends_on=[PlanReference(plan_id=DEFERRING).text],
+                    )
+                )
+            if plan_id is DEFERRING and defer_every_item:
+                for item in items:
+                    item[ManifestKey.STATUS.key] = ItemStatus.DEFERRED.value
+            (directory / plan_id).mkdir()
+>           manifest.write(directory / plan_id / PlanDocument.MANIFEST)
+
+packages/plan/tests/plan/test_deferred_dependencies.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PlanManifest(content={'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan w...ecommended_model': 'sonnet', 'kind': 'feature', 'depends_on': [<MagicMock name='mock().text' id='139978680132208'>]}]})
+path = PosixPath('/tmp/pytest-of-root/pytest-312/test_a_report_names_an_item_de0/waiting-plan/plan.yaml')
+
+    def write(self, path: Path) -> None:
+        """
+        Write the manifest as :attr:`text`.
+    
+        :param path: Where to write it.
+        """
+>       TextFile(path).write(self.text)
+                             ^^^^^^^^^
+
+packages/plan/src/basstler/plan/model.py:1031: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PlanManifest(content={'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan w...ecommended_model': 'sonnet', 'kind': 'feature', 'depends_on': [<MagicMock name='mock().text' id='139978680132208'>]}]})
+
+    @property
+    def text(self) -> str:
+        """
+        The manifest as YAML in block style, its keys in their order.
+        """
+>       return yaml.safe_dump(
+            self.content, sort_keys=False, allow_unicode=True, width=88
+        )
+
+packages/plan/src/basstler/plan/model.py:1021: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.", ...}
+stream = None, kwds = {'sort_keys': False, 'allow_unicode': True, 'width': 88}
+
+    def safe_dump(data, stream=None, **kwds):
+        """
+        Serialize a Python object into a YAML stream.
+        Produce only basic YAML tags.
+        If stream is None, return the produced string instead.
+        """
+>       return dump_all([data], stream, Dumper=SafeDumper, **kwds)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/__init__.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+documents = [{'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.", ...}]
+stream = <_io.StringIO object at 0x7f4f538801c0>
+Dumper = <class 'yaml.dumper.SafeDumper'>, default_style = None
+default_flow_style = False, canonical = None, indent = None, width = 88
+allow_unicode = True, line_break = None, encoding = None, explicit_start = None
+explicit_end = None, version = None, tags = None, sort_keys = False
+
+    def dump_all(documents, stream=None, Dumper=Dumper,
+            default_style=None, default_flow_style=False,
+            canonical=None, indent=None, width=None,
+            allow_unicode=None, line_break=None,
+            encoding=None, explicit_start=None, explicit_end=None,
+            version=None, tags=None, sort_keys=True):
+        """
+        Serialize a sequence of Python objects into a YAML stream.
+        If stream is None, return the produced string instead.
+        """
+        getvalue = None
+        if stream is None:
+            if encoding is None:
+                stream = io.StringIO()
+            else:
+                stream = io.BytesIO()
+            getvalue = stream.getvalue
+        dumper = Dumper(stream, default_style=default_style,
+                default_flow_style=default_flow_style,
+                canonical=canonical, indent=indent, width=width,
+                allow_unicode=allow_unicode, line_break=line_break,
+                encoding=encoding, version=version, tags=tags,
+                explicit_start=explicit_start, explicit_end=explicit_end, sort_keys=sort_keys)
+        try:
+            dumper.open()
+            for data in documents:
+>               dumper.represent(data)
+
+.venv/lib/python3.13/site-packages/yaml/__init__.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = {'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.", ...}
+
+    def represent(self, data):
+>       node = self.represent_data(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = {'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.", ...}
+
+    def represent_data(self, data):
+        if self.ignore_aliases(data):
+            self.alias_key = None
+        else:
+            self.alias_key = id(data)
+        if self.alias_key is not None:
+            if self.alias_key in self.represented_objects:
+                node = self.represented_objects[self.alias_key]
+                #if node is None:
+                #    raise RepresenterError("recursive objects are not allowed: %r" % data)
+                return node
+            #self.represented_objects[alias_key] = None
+            self.object_keeper.append(data)
+        data_types = type(data).__mro__
+        if data_types[0] in self.yaml_representers:
+>           node = self.yaml_representers[data_types[0]](self, data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = {'schema_version': 1, 'id': 'waiting-plan', 'title': 'The Waiting Plan', 'description': "A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.", ...}
+
+    def represent_dict(self, data):
+>       return self.represent_mapping('tag:yaml.org,2002:map', data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+tag = 'tag:yaml.org,2002:map'
+mapping = [('schema_version', 1), ('id', 'waiting-plan'), ('title', 'The Waiting Plan'), ('description', "A plan with an item wa...erred item of its own."), ('default_repository', 'owner/repo'), ('waves', [{'id': 'wave-1', 'name': 'Wave One'}]), ...]
+flow_style = None
+
+    def represent_mapping(self, tag, mapping, flow_style=None):
+        value = []
+        node = MappingNode(tag, value, flow_style=flow_style)
+        if self.alias_key is not None:
+            self.represented_objects[self.alias_key] = node
+        best_style = True
+        if hasattr(mapping, 'items'):
+            mapping = list(mapping.items())
+            if self.sort_keys:
+                try:
+                    mapping = sorted(mapping)
+                except TypeError:
+                    pass
+        for item_key, item_value in mapping:
+            node_key = self.represent_data(item_key)
+>           node_value = self.represent_data(item_value)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = [{'id': 'shared-base', 'title': 'Work both plans build on', 'track': 'track-1', 'status': 'in progress', ...}, {'id': ...the-whole-plan', 'title': 'WAITING-ON-THE-WHOLE-PLAN', 'branch': 'waiting-on-the-whole-plan', 'track': 'track-1', ...}]
+
+    def represent_data(self, data):
+        if self.ignore_aliases(data):
+            self.alias_key = None
+        else:
+            self.alias_key = id(data)
+        if self.alias_key is not None:
+            if self.alias_key in self.represented_objects:
+                node = self.represented_objects[self.alias_key]
+                #if node is None:
+                #    raise RepresenterError("recursive objects are not allowed: %r" % data)
+                return node
+            #self.represented_objects[alias_key] = None
+            self.object_keeper.append(data)
+        data_types = type(data).__mro__
+        if data_types[0] in self.yaml_representers:
+>           node = self.yaml_representers[data_types[0]](self, data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = [{'id': 'shared-base', 'title': 'Work both plans build on', 'track': 'track-1', 'status': 'in progress', ...}, {'id': ...the-whole-plan', 'title': 'WAITING-ON-THE-WHOLE-PLAN', 'branch': 'waiting-on-the-whole-plan', 'track': 'track-1', ...}]
+
+    def represent_list(self, data):
+        #pairs = (len(data) > 0 and isinstance(data, list))
+        #if pairs:
+        #    for item in data:
+        #        if not isinstance(item, tuple) or len(item) != 2:
+        #            pairs = False
+        #            break
+        #if not pairs:
+>           return self.represent_sequence('tag:yaml.org,2002:seq', data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+tag = 'tag:yaml.org,2002:seq'
+sequence = [{'id': 'shared-base', 'title': 'Work both plans build on', 'track': 'track-1', 'status': 'in progress', ...}, {'id': ...the-whole-plan', 'title': 'WAITING-ON-THE-WHOLE-PLAN', 'branch': 'waiting-on-the-whole-plan', 'track': 'track-1', ...}]
+flow_style = None
+
+    def represent_sequence(self, tag, sequence, flow_style=None):
+        value = []
+        node = SequenceNode(tag, value, flow_style=flow_style)
+        if self.alias_key is not None:
+            self.represented_objects[self.alias_key] = node
+        best_style = True
+        for item in sequence:
+>           node_item = self.represent_data(item)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = {'id': 'waiting-on-the-whole-plan', 'title': 'WAITING-ON-THE-WHOLE-PLAN', 'branch': 'waiting-on-the-whole-plan', 'track': 'track-1', ...}
+
+    def represent_data(self, data):
+        if self.ignore_aliases(data):
+            self.alias_key = None
+        else:
+            self.alias_key = id(data)
+        if self.alias_key is not None:
+            if self.alias_key in self.represented_objects:
+                node = self.represented_objects[self.alias_key]
+                #if node is None:
+                #    raise RepresenterError("recursive objects are not allowed: %r" % data)
+                return node
+            #self.represented_objects[alias_key] = None
+            self.object_keeper.append(data)
+        data_types = type(data).__mro__
+        if data_types[0] in self.yaml_representers:
+>           node = self.yaml_representers[data_types[0]](self, data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = {'id': 'waiting-on-the-whole-plan', 'title': 'WAITING-ON-THE-WHOLE-PLAN', 'branch': 'waiting-on-the-whole-plan', 'track': 'track-1', ...}
+
+    def represent_dict(self, data):
+>       return self.represent_mapping('tag:yaml.org,2002:map', data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+tag = 'tag:yaml.org,2002:map'
+mapping = [('id', 'waiting-on-the-whole-plan'), ('title', 'WAITING-ON-THE-WHOLE-PLAN'), ('branch', 'waiting-on-the-whole-plan'), ('track', 'track-1'), ('status', 'not started'), ('recommended_model', 'sonnet'), ...]
+flow_style = None
+
+    def represent_mapping(self, tag, mapping, flow_style=None):
+        value = []
+        node = MappingNode(tag, value, flow_style=flow_style)
+        if self.alias_key is not None:
+            self.represented_objects[self.alias_key] = node
+        best_style = True
+        if hasattr(mapping, 'items'):
+            mapping = list(mapping.items())
+            if self.sort_keys:
+                try:
+                    mapping = sorted(mapping)
+                except TypeError:
+                    pass
+        for item_key, item_value in mapping:
+            node_key = self.represent_data(item_key)
+>           node_value = self.represent_data(item_value)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = [<MagicMock name='mock().text' id='139978680132208'>]
+
+    def represent_data(self, data):
+        if self.ignore_aliases(data):
+            self.alias_key = None
+        else:
+            self.alias_key = id(data)
+        if self.alias_key is not None:
+            if self.alias_key in self.represented_objects:
+                node = self.represented_objects[self.alias_key]
+                #if node is None:
+                #    raise RepresenterError("recursive objects are not allowed: %r" % data)
+                return node
+            #self.represented_objects[alias_key] = None
+            self.object_keeper.append(data)
+        data_types = type(data).__mro__
+        if data_types[0] in self.yaml_representers:
+>           node = self.yaml_representers[data_types[0]](self, data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = [<MagicMock name='mock().text' id='139978680132208'>]
+
+    def represent_list(self, data):
+        #pairs = (len(data) > 0 and isinstance(data, list))
+        #if pairs:
+        #    for item in data:
+        #        if not isinstance(item, tuple) or len(item) != 2:
+        #            pairs = False
+        #            break
+        #if not pairs:
+>           return self.represent_sequence('tag:yaml.org,2002:seq', data)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+tag = 'tag:yaml.org,2002:seq'
+sequence = [<MagicMock name='mock().text' id='139978680132208'>]
+flow_style = None
+
+    def represent_sequence(self, tag, sequence, flow_style=None):
+        value = []
+        node = SequenceNode(tag, value, flow_style=flow_style)
+        if self.alias_key is not None:
+            self.represented_objects[self.alias_key] = node
+        best_style = True
+        for item in sequence:
+>           node_item = self.represent_data(item)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = <MagicMock name='mock().text' id='139978680132208'>
+
+    def represent_data(self, data):
+        if self.ignore_aliases(data):
+            self.alias_key = None
+        else:
+            self.alias_key = id(data)
+        if self.alias_key is not None:
+            if self.alias_key in self.represented_objects:
+                node = self.represented_objects[self.alias_key]
+                #if node is None:
+                #    raise RepresenterError("recursive objects are not allowed: %r" % data)
+                return node
+            #self.represented_objects[alias_key] = None
+            self.object_keeper.append(data)
+        data_types = type(data).__mro__
+        if data_types[0] in self.yaml_representers:
+            node = self.yaml_representers[data_types[0]](self, data)
+        else:
+            for data_type in data_types:
+                if data_type in self.yaml_multi_representers:
+                    node = self.yaml_multi_representers[data_type](self, data)
+                    break
+            else:
+                if None in self.yaml_multi_representers:
+                    node = self.yaml_multi_representers[None](self, data)
+                elif None in self.yaml_representers:
+>                   node = self.yaml_representers[None](self, data)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <yaml.dumper.SafeDumper object at 0x7f4f5382d090>
+data = <MagicMock name='mock().text' id='139978680132208'>
+
+    def represent_undefined(self, data):
+>       raise RepresenterError("cannot represent an object", data)
+E       yaml.representer.RepresenterError: ('cannot represent an object', <MagicMock name='mock().text' id='139978680132208'>)
+
+.venv/lib/python3.13/site-packages/yaml/representer.py:231: RepresenterError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_names_an_item_depending_on_a_deferred_plan - yaml.representer.RepresenterError: ('cannot represent an object', <MagicMock name='mock().text' id='139978680132208'>)
+============================== 1 failed in 1.69s ===============================
+

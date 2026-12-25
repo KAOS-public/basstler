@@ -1,0 +1,14 @@
+93d10b2aca84d820069d72ff2e2f5c47e20f2623
+packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox PASSED [100%]
+
+============================== 1 passed in 3.65s ===============================
+

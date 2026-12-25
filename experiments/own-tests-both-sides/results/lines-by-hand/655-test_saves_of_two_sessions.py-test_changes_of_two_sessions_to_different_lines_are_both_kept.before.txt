@@ -1,0 +1,94 @@
+1fe7a39d649894b20e902cb76012130c923245a3
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept[PERSONAL-NOTES] FAILED [ 50%]
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept[PR-PROGRESS] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_changes_of_two_sessions_to_different_lines_are_both_kept[PERSONAL-NOTES] _
+
+two_session_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t0/personal-notes.git'), work_remote_path=None)
+document = SavedSection(section=<ClaudeLocalSection.PERSONAL_NOTES: 'PERSONAL-NOTES'>, saving_script='save-personal-notes.sh', saved_path=<ProjectLocation.PERSONAL_NOTES_DOCUMENT: PosixPath('.claude/personal/notes.md')>)
+
+    @either_section
+    def test_changes_of_two_sessions_to_different_lines_are_both_kept(
+        two_session_repository: ScratchRepository, document: SavedSection
+    ):
+        """
+        A save keeps what another session saved since this one read the section, on the
+        branch and in the local instructions.
+        """
+        document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+        document.start_session(two_session_repository)
+        document.save_from_another_session(
+            two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+        )
+        document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    
+        saving = document.save(two_session_repository)
+    
+        both = "- Theirs.\n" + MIDDLE + "- Ours.\n"
+        assert saving.returncode == 0, saving.stderr
+>       assert document.saved(two_session_repository) == both
+E       AssertionError: assert '- First.\n- Second.\n- Third.\n- Ours.\n' == '- Theirs.\n- Second.\n- Third.\n- Ours.\n'
+E         
+E         - - Theirs.
+E         + - First.
+E           - Second.
+E           - Third.
+E           - Ours.
+
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py:217: AssertionError
+__ test_changes_of_two_sessions_to_different_lines_are_both_kept[PR-PROGRESS] __
+
+two_session_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/personal-notes.git'), work_remote_path=None)
+document = SavedSection(section=<ClaudeLocalSection.PULL_REQUEST_PROGRESS: 'PR-PROGRESS'>, saving_script='save-pr-progress.sh', saved_path=PosixPath('.claude/personal/pr-progress/some-work-branch.md'))
+
+    @either_section
+    def test_changes_of_two_sessions_to_different_lines_are_both_kept(
+        two_session_repository: ScratchRepository, document: SavedSection
+    ):
+        """
+        A save keeps what another session saved since this one read the section, on the
+        branch and in the local instructions.
+        """
+        document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+        document.start_session(two_session_repository)
+        document.save_from_another_session(
+            two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+        )
+        document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    
+        saving = document.save(two_session_repository)
+    
+        both = "- Theirs.\n" + MIDDLE + "- Ours.\n"
+>       assert saving.returncode == 0, saving.stderr
+E       AssertionError: The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration
+E         Start a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout\n").returncode
+
+packages/basstler/tests/hooks/test_saves_of_two_sessions.py:216: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept[PERSONAL-NOTES] - AssertionError: assert '- First.\n- Second.\n- Third.\n- Ours.\n' == '- Theirs.\n- Second.\n- Third.\n- Ours.\n'
+  
+  - - Theirs.
+  + - First.
+    - Second.
+    - Third.
+    - Ours.
+FAILED packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept[PR-PROGRESS] - AssertionError: The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration
+  Start a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/bash', '/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout/plugin/hooks/save-pr-progress.sh'], returncode=1, stdout='', stderr="The basstler package's requirements are not installed for /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15 basstler-git basstler-rules libcst>=1.8 basstler-github pyyaml>=6.0.1 basstler-reviews basstler-review-triage basstler-stack krrood-serialization>=26.11 basstler-plan basstler-notes basstler-hub basstler-recommender basstler-orchestration\nStart a new session, or run: env UV_PROJECT_ENVIRONMENT=/tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-home/environments/project-3969036709 /root/.local/bin/uv sync --frozen --package basstler --no-dev --project /tmp/pytest-of-root/pytest-140/test_changes_of_two_sessions_t1/basstler-checkout\n").returncode
+============================== 2 failed in 3.15s ===============================
+

@@ -1,0 +1,14 @@
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e
+packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches PASSED [100%]
+
+============================== 1 passed in 0.32s ===============================
+

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Changed functions none of these tests ran - packages/plan/src/basstler/plan/save_staging.py: stage_plan_save",
+  "why": "The page's words are false for stage_plan_save: test_a_save_names_the_items_depending_on_a_deferred_item runs the real save-plan.sh in a subprocess, which calls `\"${BASSTLER_PYTHON}\" -m \"${PLAN_SAVE_STAGING_MODULE}\"` on a copy of the real package, and that module's only command is stage_plan_save. The test asserts `report.text in result.stdout`, and the only code that prints the text is `logger.info(report.text)` in stage_plan_save, so a reader would wrongly think the printing on save is untested. The other entry, the abstract Dependency.is_deferred, is literally right (only its two overrides run), and I found nothing false in the other unfolded lines."
+}

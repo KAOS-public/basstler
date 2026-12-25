@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": true,
+  "misleading_words": "An import needs review, whatever name it binds, when it leaves the block of statements it stood in",
+  "why": "The page illustrates this sentence with guarded-import-removed, an import that is deleted, so 'leaves the block' reads as covering removal from any block. Run on the code after the change, deleting an unread import from an `if`, a function, an `except` handler or a `try`/`finally` is still MechanicalFile(imports): agrees_with compares blocks only when `imports and other_imports` (or other code binds the name), and the example needs review only because nodes_whose_place_matters keeps imports in the body of a `try` with handlers or a `with`. The reviewer makes no claim; the page's before/after values all reproduce when run, and answer.md already covers the five differences."
+}

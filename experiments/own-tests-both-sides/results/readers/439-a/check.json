@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "True, and answer.md says nothing about which code the tests run. NotesBranchPlansReader.plan_directory is called only from ItemBrief.read and PlanSave.plans_reading_other_repositories (used by validate and deferred_dependency_report), while the new tests' helper plans_reading_other_repositories in test_support/basstler_testing/plan/other_repository_notes.py builds PlanDirectory(..., other_repositories=NotesBranchPlansReader(scratch, PersonalNotesSetting.BRANCH.default, str(remote_root))) by hand; tracing 35 of the 36 added and edited tests showed NotesBranchPlansReader.read running but none of the named functions (the 36th, the site build test, could not run here for a missing module; from the code it reads through ListedRepositoryPlans instead). Unedited tests (test_save_staging.py, test_item_brief.py) do run them, but none has an entry naming another repository, so how the real commands choose the notes repository and branch and share one fetch is untested for the new case and worth a closer look. The page limits its words to 'these tests', so it is not false; its 'New' section also holds three edited tests of chip links that existed before, but it says only that they need the new PublishedPlanPages class, which is true."
+}

@@ -1,0 +1,14 @@
+d8c9334c362686556ae18158c86102d2f567f476
+packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures PASSED [100%]
+
+============================== 1 passed in 0.14s ===============================
+

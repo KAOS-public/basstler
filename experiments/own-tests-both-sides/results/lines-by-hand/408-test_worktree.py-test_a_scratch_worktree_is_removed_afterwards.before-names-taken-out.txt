@@ -1,0 +1,31 @@
+302427b1661be7ed0a6a5ffed1a373695e667ae5
+packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_is_removed_afterwards
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_is_removed_afterwards FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_a_scratch_worktree_is_removed_afterwards _________________
+
+fork_checkout = ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-187/test_a_scratch_worktree_is_rem0/project'), fork_pa...tream_path=PosixPath('/tmp/pytest-of-root/pytest-187/test_a_scratch_worktree_is_rem0/an-upstream-owner/a-project.git'))
+
+    def test_a_scratch_worktree_is_removed_afterwards(fork_checkout: ForkCheckout):
+        """
+        Leaving the worktree removes its directory and its registration in the checkout.
+        """
+>       with ScratchWorktree.added_to(fork_checkout.git) as worktree:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'added_to'
+
+packages/git/tests/git/test_worktree.py:130: AttributeError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_is_removed_afterwards - AttributeError: 'NoneType' object has no attribute 'added_to'
+============================== 1 failed in 0.49s ===============================
+

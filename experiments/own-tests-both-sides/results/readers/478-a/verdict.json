@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That CheckerSuite is something new which the code before lacked, so the nine behaviours listed under it are new and have no counterpart before the change.",
+  "quote": "What these 9 tests need and the code before does not have:\n▸ basstler.code_rules.checker.CheckerSuite 9 tests",
+  "why": "CheckerSuite is only the existing class CodeRulesCheck renamed, and the nine tests existed before with the same expectations; the page puts them under \"New\" and never mentions a rename. Its one real before/after result (check() going from SUCCESS to CHANGES_NEEDED) is true but was already in my answer."
+}

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The reviewer makes no claim, so there is none to check. I ran the 66 added or edited tests with coverage on fcd18eeae: the counts and the names said to be missing before (ItemReference, PlanReference, ExperimentLabel, Plan.is_deferred, ManifestKey.EXPERIMENT ...) are right, and every function listed as not run really is not run. Two small imprecisions, neither a false belief about the change: the not-run list leaves out the new PlanDependency.live_state, which only returns None, and ItemReference is the old concrete DependencyReference renamed, so some tests under 'New' check unchanged behaviour."
+}

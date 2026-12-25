@@ -1,0 +1,41 @@
+e5965cc4d6258f056656f05f7c559fb48855b345
+packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+______ ERROR collecting packages/basstler/tests/hooks/test_check_setup.py ______
+ImportError while importing test module '<checkout>/packages/basstler/tests/hooks/test_check_setup.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv/lib/python3.13/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+packages/basstler/tests/hooks/test_check_setup.py:27: in <module>
+    from basstler.exit_codes import INTERRUPTED_EXIT_STATUS, SetupCheckExitCode
+E   ImportError: cannot import name 'INTERRUPTED_EXIT_STATUS' from 'basstler.exit_codes' (<checkout>/packages/core/src/basstler/exit_codes.py)
+=========================== short test summary info ============================
+ERROR packages/basstler/tests/hooks/test_check_setup.py
+=============================== 1 error in 0.24s ===============================
+
+ERROR: found no collectors for <checkout>/packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at
+

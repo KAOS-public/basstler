@@ -1,0 +1,96 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/rules/tests/code_rules/test_locale_encoding.py::test_an_encoding_passed_by_position_is_not_reported
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/rules/tests/code_rules/test_locale_encoding.py::test_an_encoding_passed_by_position_is_not_reported FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_an_encoding_passed_by_position_is_not_reported ______________
+
+    def test_an_encoding_passed_by_position_is_not_reported():
+        """
+        A call passing its encoding by position names one, so it is not given another.
+        """
+>       assert (
+            list(
+                LocaleEncodingChecker().violations(
+                    path=LocaleEncodingSnippet.POSITIONAL_ENCODING
+                )
+            )
+            == []
+        )
+E       assert [CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=11, last_line=11, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it'), CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=12, last_line=12, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it'), CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=13, last_line=13, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it')] == []
+E         
+E         Left contains 3 more items, first extra item: CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<directory>/checko...e encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it')
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     CodeRuleViolation(
+E         +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+E         +         first_line=11,
+E         +         last_line=11,
+E         +         description='reads or writes text in the locale encoding, which on '
+E         +                     'Windows cannot encode most of Unicode; pass '
+E         +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+E         +     ),
+E         +     CodeRuleViolation(
+E         +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+E         +         first_line=12,
+E         +         last_line=12,
+E         +         description='reads or writes text in the locale encoding, which on '
+E         +                     'Windows cannot encode most of Unicode; pass '
+E         +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+E         +     ),
+E         +     CodeRuleViolation(
+E         +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+E         +         first_line=13,
+E         +         last_line=13,
+E         +         description='reads or writes text in the locale encoding, which on '
+E         +                     'Windows cannot encode most of Unicode; pass '
+E         +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+E         +     ),
+E         + ]
+
+packages/rules/tests/code_rules/test_locale_encoding.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED packages/rules/tests/code_rules/test_locale_encoding.py::test_an_encoding_passed_by_position_is_not_reported - assert [CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=11, last_line=11, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it'), CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=12, last_line=12, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it'), CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>, first_line=13, last_line=13, description='reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it')] == []
+  
+  Left contains 3 more items, first extra item: CodeRuleViolation(path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<directory>/checko...e encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it')
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     CodeRuleViolation(
+  +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+  +         first_line=11,
+  +         last_line=11,
+  +         description='reads or writes text in the locale encoding, which on '
+  +                     'Windows cannot encode most of Unicode; pass '
+  +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+  +     ),
+  +     CodeRuleViolation(
+  +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+  +         first_line=12,
+  +         last_line=12,
+  +         description='reads or writes text in the locale encoding, which on '
+  +                     'Windows cannot encode most of Unicode; pass '
+  +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+  +     ),
+  +     CodeRuleViolation(
+  +         path=<LocaleEncodingSnippet.POSITIONAL_ENCODING: PosixPath('<checkout>/test_support/basstler_testing/dataset/locale-encoding/positional-encoding.py')>,
+  +         first_line=13,
+  +         last_line=13,
+  +         description='reads or writes text in the locale encoding, which on '
+  +                     'Windows cannot encode most of Unicode; pass '
+  +                     'encoding="utf-8"; `basstler code-rules fix` fixes it',
+  +     ),
+  + ]
+============================== 1 failed in 0.48s ===============================
+

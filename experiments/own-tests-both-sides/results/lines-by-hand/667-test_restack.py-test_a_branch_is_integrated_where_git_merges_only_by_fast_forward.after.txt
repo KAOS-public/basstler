@@ -1,0 +1,14 @@
+d8c9334c362686556ae18158c86102d2f567f476
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward PASSED [100%]
+
+============================== 1 passed in 1.23s ===============================
+

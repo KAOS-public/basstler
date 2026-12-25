@@ -1,0 +1,46 @@
+
+## Pull request #478: its own tests, before and after
+The 10 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 9 need something that is new.
+
+## Comes out differently
+A staged module holding a pattern written as text fails the check run with no paths.
+The value of check():
+Before
+<CodeRulesExitCode.SUCCESS: 0>
+After
+<CodeRulesExitCode.CHANGES_NEEDED: 1>
+▸ Where
+    packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files
+    Its check: check() == CodeRulesExitCode.CHANGES_NEEDED
+
+## New: cannot run on the code before
+What these 9 tests need and the code before does not have:
+▸ basstler.code_rules.checker.CheckerSuite 9 tests
+    - Every bash the package, its scripts and its suite start is the one :class:`basstler.bash.Bash` locates, so the suite passes on Windows too.
+    [violation.render() for violation in violations]
+    is []
+    - The committed overlong module docstring is left alone; the overlong attribute docstring the staged change appends is reported.
+    [violation.first_line > committed_lines for violation in violations]
+    is [True]
+    - Moving the module keeps its committed overlong docstring out of the check.
+    violations
+    is []
+    - A Python file goes to the checker reading Python sources, a pyproject.toml to the one reading distribution metadata.
+    given
+    is {EveryFileReportingChecker(): [PosixPath('<project>/test_support/basstler_testing/dataset/prose-length/overlong-module-docstring.py')], EveryMetadataReportingChecker(): [PosixPath('<project>/test_support/basstler_testing/dataset/downstream-requirements/packages/pinned/pyproject.toml')]}
+    - No basstler distribution requires a distribution that requires basstler.
+    [violation.render() for violation in violations]
+    is []
+    - Every issue and comment the package posts is a write built from a post.
+    [violation.render() for violation in violations]
+    is []
+    - Every test that moves the home directory patches :meth:`pathlib.Path.home`, so it moves on Windows too.
+    [violation.render() for violation in violations]
+    is []
+    - Every text the package, its scripts and its suite read or write is UTF-8, so the suite passes on Windows too.
+    [violation.render() for violation in violations]
+    is []
+    - Every directory the package, its scripts and its suite remove goes through :class:`basstler.directory_tree.DirectoryTree`, so the suite passes on Windows too.
+    [violation.render() for violation in violations]
+    is []
+Before is cce2503a9, after is aaf0562c1. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

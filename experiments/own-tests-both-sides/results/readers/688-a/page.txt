@@ -1,0 +1,18 @@
+
+## Pull request #688: its own tests, before and after
+The 3 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 3 need something that is new.
+
+## New: cannot run on the code before
+What these 3 tests need and the code before does not have:
+▸ basstler.code_rules.nested_main_work.NestedMainWorkChecker 2 tests
+    - In a function, an asynchronous one and a loop, and before an else that raises, in a class body too.
+    snippet.reported_lines(checker=NestedMainWorkChecker())
+    is [12, 23, 35, 46, 60, 72]
+    - Each function of the snippet says why its condition stays.
+    snippet.reported_code(checker=NestedMainWorkChecker())
+    is []
+▸ MethodsRules.NO_MAIN_WORK_IN_A_CONDITION 1 test
+    - The checkers the repository's rules declare, in the order the rules are listed.
+    RuleModule(module=rules).checkers
+    is (HandBuiltAddressChecker(package_directory=<PackageLocation.DIRECTORY: PosixPath('<project>/packages/core/src/basstler')>), NestedMainWorkChecker(fewest_statements=4), HandWrittenPatternChecker(exempt_modules=(<ShippedPath.REGULAR_EXPRESSION_MODULE: PosixPath('regular_expression.py')>,)), MissingDocstringChecker(), ProseLengthChecker(docstring_lines=4, comment_ …
+Before is 36c551a61, after is 91e7c74b5. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

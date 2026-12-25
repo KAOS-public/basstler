@@ -1,0 +1,70 @@
+
+## Pull request #411: its own tests, before and after
+The 15 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 14 need something that is new.
+
+## Comes out differently
+The card shows which deferred item blocks it.
+The value of page.html:
+Before
+        </div>
+After
+        </div>
+        <div class="deferred-dependency">⏸ blocked by deferred a</div>
+▸ Where
+    packages/hub/tests/plan_site/test_plan_page_dependency_chips.py::test_a_card_depending_on_a_deferred_item_says_it_is_blocked_by_it
+    Its check: '⏸ blocked by deferred a</div>' in page.html
+
+## New: cannot run on the code before
+What these 14 tests need and the code before does not have:
+▸ basstler.plan.deferred_dependencies.DeferredDependencyReport 5 tests
+    - A save names the plan's own items and other plans' items that depend on a deferred item, as the plans stand on the notes branch once saved.
+    This holds: report.text in result.stdout
+    - The plan's own dependents come first, then other plans' dependents of its deferred items.
+    report.deferred_dependencies
+    is [DeferredDependency(dependent=DependencyReference(item_identifier='waiting-here', plan_id='deferring-plan'), deferred=DependencyReference(item_identifier='parked', plan_id='deferring-plan'), deferred_dependencies=(DependencyReference(item_identifier='groundwork', plan_id='deferring-plan'), DependencyReference(item_identifier='shared-base', plan_id='waiting-plan'))), …
+    - Without the other plans, neither a deferred item of theirs nor their items are known.
+    report.deferred_dependencies
+    is [DeferredDependency(dependent=DependencyReference(item_identifier='waiting-here', plan_id='deferring-plan'), deferred=DependencyReference(item_identifier='parked', plan_id='deferring-plan'), deferred_dependencies=(DependencyReference(item_identifier='groundwork', plan_id='deferring-plan'), DependencyReference(item_identifier='shared-base', plan_id='waiting-plan')))]
+    - An item depending only on items that are not deferred is no pair.
+    DeferredDependencyReport(plan).deferred_dependencies
+    is []
+    - The report reads the saved plan and the other plans as the checkout holds them.
+    save.deferred_dependency_report.deferred_dependencies
+    is [DeferredDependency(dependent=DependencyReference(item_identifier='waiting-here', plan_id='deferring-plan'), deferred=DependencyReference(item_identifier='parked', plan_id='deferring-plan'), deferred_dependencies=(DependencyReference(item_identifier='groundwork', plan_id='deferring-plan'), DependencyReference(item_identifier='shared-base', p …
+▸ ItemCard.deferred_dependency_chips 2 tests
+    - Of a card's dependencies, only the deferred ones block it for good.
+    card.deferred_dependency_chips
+    is [DependencyChip(dependency=ResolvedDependency(reference=DependencyReference(item_identifier='a', plan_id=None), item=Item(title='a', branch='a', track='track-1', status=<ItemStatus.DEFERRED: 'deferred'>, id='a', pull_request_number=None, repository=None, session=None, recommended_model=None, kind=None, focus=[], size_estimate=None, notes=None, depends_on=[], exter …
+    - A done item waits on nothing, deferred or not.
+    page.cards_by_identifier['b'].deferred_dependency_chips
+    is []
+▸ basstler.plan.deferred_dependencies.DeferredDependency 2 tests
+    - Within the dependent's own plan an item is its bare id; in another plan it is <plan-id>/<item-id>.
+    pair.text
+    is 'waiting-plan/waiting-there depends on deferring-plan/parked, which is deferred and depends on deferring-plan/groundwork, shared-base'
+    - A deferred item with no dependencies of its own leaves nothing to depend on instead.
+    pair.text
+    is 'deferring-plan/waiting-here depends on parked, which is deferred and depends on nothing'
+▸ DependencyReference.written_in 2 tests
+    - A manifest names an item of its own plan by its bare id.
+    reference.written_in(DEFERRING)
+    is DependencyReference(item_identifier=<DeferringPlanItem.PARKED: 'parked'>, plan_id=None)
+    - A manifest names an item of another plan as <plan-id>/<item-id>.
+    reference.written_in(WAITING)
+    is DependencyReference(item_identifier=<DeferringPlanItem.PARKED: 'parked'>, plan_id='deferring-plan')
+▸ DependencyReference.qualified_in 1 test
+    - A bare entry names an item of the plan whose manifest wrote it.
+    reference.qualified_in(DEFERRING)
+    is DependencyReference(item_identifier=<DeferringPlanItem.PARKED: 'parked'>, plan_id=<DeferredDependencyPlan.DEFERRING: 'deferring-plan'>)
+▸ ResolvedDependency.is_deferred 1 test
+    - A dependency is deferred exactly when the item it resolves to is.
+    This holds: resolver.resolve(item_identifier).is_deferred is is_deferred
+▸ 1 more
+    ▸ UnresolvedDependency.is_deferred 1 test
+        - An entry naming no item names no deferred item either.
+        This holds: UnresolvedDependency(DependencyReference(ForeignItemId.ABSENT)).is_deferred is False
+
+## Changed functions none of these tests ran
+- packages/plan/src/basstler/plan/dependencies.py: Dependency.is_deferred
+- packages/plan/src/basstler/plan/save_staging.py: stage_plan_save
+Before is 94d23677f, after is 302427b16. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

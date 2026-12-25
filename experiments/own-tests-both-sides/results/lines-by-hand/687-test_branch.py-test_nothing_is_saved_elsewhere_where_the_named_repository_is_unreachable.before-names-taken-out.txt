@@ -1,0 +1,114 @@
+b5eca81516fd3d8cdaff2c8bec73d30f015c1c72
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[origin] FAILED [ 50%]
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[fork] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[origin] _
+
+notes_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_is_saved_elsewher0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_is_saved_elsewher0/personal-notes.git'), work_remote_path=None)
+upstream_holding_notes = UpstreamHoldingNotes(repository=ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_.../pytest-of-root/pytest-149/test_nothing_is_saved_elsewher0/personal-notes.git'), work_remote_path=None), name='origin')
+
+    def test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable(
+        notes_repository, upstream_holding_notes: UpstreamHoldingNotes
+    ):
+        """
+        The error names the repository.
+        """
+        named = notes_repository.notes_remote_path
+        named.rename(named.with_name("unreachable.git"))
+        commit_before = upstream_holding_notes.notes_commit()
+    
+>       with pytest.raises(NotesRepositoryNotReachedError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/notes/tests/personal_notes/test_branch.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'RaisesExc' object has no attribute 'expected_exceptions'") raised in repr()] RaisesExc object at 0x7fe5e579fe00>
+expected_exception = None, match = None, check = None
+
+    def __init__(
+        self,
+        expected_exception: (
+            type[BaseExcT_co_default] | tuple[type[BaseExcT_co_default], ...] | None
+        ) = None,
+        /,
+        *,
+        match: str | Pattern[str] | None = None,
+        check: Callable[[BaseExcT_co_default], bool] | None = None,
+    ):
+        super().__init__(match=match, check=check)
+        if isinstance(expected_exception, tuple):
+            expected_exceptions = expected_exception
+        elif expected_exception is None:
+            expected_exceptions = ()
+        else:
+            expected_exceptions = (expected_exception,)
+    
+        if (expected_exceptions == ()) and match is None and check is None:
+>           raise ValueError("You must specify at least one parameter to match on.")
+E           ValueError: You must specify at least one parameter to match on.
+
+.venv/lib/python3.13/site-packages/_pytest/raises.py:622: ValueError
+_ test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[fork] _
+
+notes_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_is_saved_elsewher1/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_is_saved_elsewher1/personal-notes.git'), work_remote_path=None)
+upstream_holding_notes = UpstreamHoldingNotes(repository=ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-149/test_nothing_...mp/pytest-of-root/pytest-149/test_nothing_is_saved_elsewher1/personal-notes.git'), work_remote_path=None), name='fork')
+
+    def test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable(
+        notes_repository, upstream_holding_notes: UpstreamHoldingNotes
+    ):
+        """
+        The error names the repository.
+        """
+        named = notes_repository.notes_remote_path
+        named.rename(named.with_name("unreachable.git"))
+        commit_before = upstream_holding_notes.notes_commit()
+    
+>       with pytest.raises(NotesRepositoryNotReachedError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/notes/tests/personal_notes/test_branch.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'RaisesExc' object has no attribute 'expected_exceptions'") raised in repr()] RaisesExc object at 0x7fe5e5793ed0>
+expected_exception = None, match = None, check = None
+
+    def __init__(
+        self,
+        expected_exception: (
+            type[BaseExcT_co_default] | tuple[type[BaseExcT_co_default], ...] | None
+        ) = None,
+        /,
+        *,
+        match: str | Pattern[str] | None = None,
+        check: Callable[[BaseExcT_co_default], bool] | None = None,
+    ):
+        super().__init__(match=match, check=check)
+        if isinstance(expected_exception, tuple):
+            expected_exceptions = expected_exception
+        elif expected_exception is None:
+            expected_exceptions = ()
+        else:
+            expected_exceptions = (expected_exception,)
+    
+        if (expected_exceptions == ()) and match is None and check is None:
+>           raise ValueError("You must specify at least one parameter to match on.")
+E           ValueError: You must specify at least one parameter to match on.
+
+.venv/lib/python3.13/site-packages/_pytest/raises.py:622: ValueError
+=========================== short test summary info ============================
+FAILED packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[origin] - ValueError: You must specify at least one parameter to match on.
+FAILED packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[fork] - ValueError: You must specify at least one parameter to match on.
+============================== 2 failed in 0.83s ===============================
+

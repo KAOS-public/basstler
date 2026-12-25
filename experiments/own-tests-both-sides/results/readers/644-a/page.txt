@@ -1,0 +1,62 @@
+
+## Pull request #644: its own tests, before and after
+The 8 test functions this change adds or edits were run on the code before it and after it. 5 came out differently, 0 need something that is new.
+
+## Comes out differently
+A change of imports needs review when another import than before may be the last to bind a name.
+Case star-imports-swapped, one of 10 like this out of 10
+The value of FileTriager(renames=RenameMap()).triage(change=change):
+Before
+MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\nfrom marshal import *\n\nprint(loads)\n', head_text='from marshal import *\nfrom json import *\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.IMPORTS: 'imports'>}))
+After
+FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\nfrom marshal import *\n\nprint(loads)\n', head_text='from marshal import *\nfrom json import *\n\nprint(loads)\n'))
+▸ Where
+    packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_change_that_may_rebind_a_name_needs_review
+    Its check: FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)
+An import moved past an assignment or a definition of a name it may bind needs review.
+Case import-moved-past-assignment, one of 4 like this out of 4
+The value of FileTriager(renames=RenameMap()).triage(change=change):
+Before
+MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>}))
+After
+FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+▸ Where
+    packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review
+    Its check: FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)
+An import added or removed needs review when the file's other code binds its name, although nothing in the file reads it.
+Case import-hiding-definition-added, one of 3 like this out of 3
+The value of FileTriager(renames=RenameMap()).triage(change=change):
+Before
+MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def load():\n    return 1\n', head_text='def load():\n    return 1\n\n\nfrom json import load\n'), kinds=frozenset({<MechanicalChange.IMPORTS: 'imports'>}))
+After
+FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def load():\n    return 1\n', head_text='def load():\n    return 1\n\n\nfrom json import load\n'))
+▸ Where
+    packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_one_version_has_of_a_name_the_code_binds_needs_review
+    Its check: FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)
+A change of imports needs review when a place in the file that reads a name finds other imports of it than before.
+Case used-import-removed, one of 7 like this out of 7
+The value of FileTriager(renames=RenameMap()).triage(change=change):
+Before
+MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='import os\nprint(os.sep)\n', head_text='print(os.sep)\n'), kinds=frozenset({<MechanicalChange.IMPORTS: 'imports'>}))
+After
+FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='import os\nprint(os.sep)\n', head_text='print(os.sep)\n'))
+▸ Where
+    packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_change_the_code_reading_its_name_sees_needs_review
+    Its check: FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)
+An import needs review, whatever name it binds, when it leaves the block of statements it stood in or stands above what has to come first.
+Case guarded-import-removed, one of 10 like this out of 10
+The value of FileTriager(renames=RenameMap()).triage(change=change):
+Before
+MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='try:\n    import tomllib\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n', head_text='try:\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n'), kinds=frozenset({<MechanicalChange.IMPORTS: 'imports'>}))
+After
+FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='try:\n    import tomllib\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n', head_text='try:\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n'))
+▸ Where
+    packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review
+    Its check: FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)
+
+## The rest
+▸ 3 with no difference seen: they pass on both sides
+    - Each sample whose change cannot alter what the file does or says is mechanical, with the kinds of change it consists of.
+    - Imports of one package's modules bind the same package in any order, and imports on the same side of a star import as before keep their names.
+    - An import moved past code that binds none of its names changes the layout only.
+Before is f2e05ac9a, after is c00a12876. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "Changed functions none of these tests ran - packages/core/src/basstler/interruption.py: InterruptibleThreads.interrupt_once - packages/core/src/basstler/playbook/session_start.py: ChangingStep.answer_by, start_session; also: 0 came out differently, 0 need something that is new",
+  "why": "The page's words are false: the added test_an_interrupted_command_finishes_the_change_it_makes runs `python -m basstler.playbook.session_start` (start_session) with a CheckoutChange(ChangingStep) step, whose change is submitted in ChangingStep.answer_by, and sends SIGINT once or twice. It asserts status 130, which comes from InterruptibleThreads(time_to_end=...).__exit__ after the installed handler interrupt_once raised KeyboardInterrupt, so all three run, only in a child process; a reviewer would wrongly take the Ctrl-C handling for untested. '0 need something that is new' is also false: test_interruption.py imports basstler.interruption, a module this change adds, and the 0s only mean that all 127 results are unknown. Established by reading the code, not by running the test."
+}

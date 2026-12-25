@@ -1,0 +1,16 @@
+3ffbf836b2a2c034a20e1197b8cbea6cc5ab8592
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/basstler/tests] PASSED [ 33%]
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/core/tests] PASSED [ 66%]
+packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read[packages/plan/tests] PASSED [100%]
+
+============================== 3 passed in 0.64s ===============================
+

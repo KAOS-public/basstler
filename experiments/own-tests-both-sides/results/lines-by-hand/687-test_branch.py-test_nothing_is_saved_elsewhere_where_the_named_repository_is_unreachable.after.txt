@@ -1,0 +1,15 @@
+f2e05ac9ac6fabc13a76c2389b0fa67c7bf06d7e
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[origin] PASSED [ 50%]
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable[fork] PASSED [100%]
+
+============================== 2 passed in 0.77s ===============================
+

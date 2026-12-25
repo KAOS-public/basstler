@@ -1,0 +1,14 @@
+d8c9334c362686556ae18158c86102d2f567f476
+packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits PASSED [100%]
+
+============================== 1 passed in 0.84s ===============================
+

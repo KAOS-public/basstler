@@ -1,0 +1,68 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared
+missing names are __import__('unittest.mock').mock.MagicMock()
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_a_colleague_s_own_identity_is_the_one_compared ______________
+
+recorded_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-80/test_a_colleague_s_own_identit0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-80/test_a_colleague_s_own_identit0/personal-notes.git'), work_remote_path=None)
+
+    def test_a_colleague_s_own_identity_is_the_one_compared(
+        recorded_repository: ScratchRepository,
+    ):
+        """
+        Whoever shares the owner's notes commits as themselves.
+        """
+        record = GitIdentityRecord(notes_repository=SEPARATE_NOTES, login=COLLEAGUE)
+        recorded_repository.update_notes_branch_file(
+            relative_path=record.path, content=COLLEAGUE_IDENTITY.to_git_config_file()
+        )
+        recorded_repository.run_git("config", "user.name", COLLEAGUE_IDENTITY.name)
+        recorded_repository.run_git("config", "user.email", COLLEAGUE_IDENTITY.email)
+        recorded_repository.resolve_notes_remote_to()
+        recorded_repository.run_git(
+            "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        )
+        recorded_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
+        client = PathAnsweringClient(
+            answers={str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN: COLLEAGUE}}
+        )
+    
+>       result = GitIdentityCheck(client=client).result(clone=clone_of(recorded_repository))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/notes/tests/setup/test_session_checks.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-80/test_a_colleague_s_own_identit0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-80/test_a_colleague_s_own_identit0/personal-notes.git'), work_remote_path=None)
+has_fetched_notes = False
+
+    def clone_of(
+        repository: ScratchRepository, *, has_fetched_notes: bool = False
+    ) -> InspectedClone:
+        """
+        :param repository: The repository to check.
+        :param has_fetched_notes: Whether it fetched its notes just before.
+        :return: The repository as the checks take it.
+        """
+>       return InspectedClone(
+            project_root=repository.project_root,
+            plugin_root=PluginRoot(directory=repository.plugin_root),
+            has_fetched_notes=has_fetched_notes,
+        )
+E       TypeError: InspectedClone.__init__() got an unexpected keyword argument 'has_fetched_notes'
+
+test_support/basstler_testing/inspected_clone.py:21: TypeError
+=========================== short test summary info ============================
+FAILED packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared - TypeError: InspectedClone.__init__() got an unexpected keyword argument 'has_fetched_notes'
+============================== 1 failed in 0.41s ===============================
+

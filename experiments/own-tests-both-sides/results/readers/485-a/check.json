@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "0 came out differently, 7 need something that is new. / 29 not known, with the reason: Two runs on the code after the change disagree.",
+  "why": "The listed tests are not unstable: I ran the tests of packages/core/tests/test_directory_tree.py 30 times on the code after the change and every one passed every time (e.g. handle_refusal(removals.append, \"entry\", OSError(\"busy\")) with a prepared error), and test_the_keyword_the_fix_passes_is_a_field_of_the_tree only compares an enum member with the dataclass's fields. On the code before, the four new DirectoryTree tests fail every time (TypeError: unexpected keyword argument 'ignore_non_permission_errors'; no attribute 'handle_refusal'). The unfolded headline '7 need something that is new' is false too: at least 17 more do, namely those four, all 8 listed from test_tree_removal.py (it imports DirectoryTreeRemovalChecker and DirectoryTreeKeyword, absent before), and the remaining ones of test_file_uri.py, test_posix_path_text.py and test_pattern_examples.py, whose checker modules do not exist before. The claim is useful only in the sense that believing it would make a reviewer wrongly distrust these tests."
+}

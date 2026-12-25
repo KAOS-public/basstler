@@ -1,0 +1,31 @@
+
+## Pull request #434: its own tests, before and after
+The 9 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 9 need something that is new.
+
+## New: cannot run on the code before
+What these 9 tests need and the code before does not have:
+▸ basstler.plan_site.site_workflow_refresh 4 tests
+    - A site workflow calling basstler's build where it no longer lives fails every build, so the session rewrites it and says so.
+    This holds: DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT.read_text(encoding='utf-8').rstrip('\n') in result.stdout
+    - Says nothing of the site workflow when it is current
+    This holds: 'site workflow' not in result.stdout
+    - Says how to check the site workflow by hand when the check fails
+    This holds: failure in result.stdout
+    - A session running a release behind the latest would write the older workflow over the newer release's, which the next session reverts in turn.
+    (exit_code, capsys.readouterr().out)
+    is (<StackExitCode.SUCCESS: 0>, '')
+▸ PlanSitePublication.refresh_site_workflow 4 tests
+    - A reusable workflow is not found at an address its repository moved from, so every build would fail; the branch or tag it runs and its registry stay.
+    (written, former_address_site_workflow.file(former_address_site_workflow.site.repository, PlanSitePublication.initial_branch, SiteWorkflow.location.as_posix()))
+    is (True, "# Written by basstler's /setup-personal-notes (python -m basstler.plan_site.publication);\n# re-run that to update it rather than editing it here.\nname: Plan site\n\n# Started by each registered repository's notes branch on eve …
+    - A current site workflow needs no refresh
+    This holds: written is False
+    - A site repository without the workflow is left to publication
+    This holds: written is False
+    - A missing site repository is left to publication
+    This holds: written is False
+▸ basstler.plan_site.site_workflow_refresh.refresh_site_workflow 1 test
+    - Without a recorded site there is no site workflow to bring up to date.
+    (exit_code, capsys.readouterr().out)
+    is (<StackExitCode.SUCCESS: 0>, '')
+Before is bee4d89d2, after is 4293c195f. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

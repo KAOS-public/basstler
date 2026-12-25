@@ -1,0 +1,15 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_handed_back_for_a_conflict_is_told_that_its_base_is_gone
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_handed_back_for_a_conflict_is_told_that_its_base_is_gone[clean] PASSED [ 50%]
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_handed_back_for_a_conflict_is_told_that_its_base_is_gone[unknown] PASSED [100%]
+
+============================== 2 passed in 0.77s ===============================
+

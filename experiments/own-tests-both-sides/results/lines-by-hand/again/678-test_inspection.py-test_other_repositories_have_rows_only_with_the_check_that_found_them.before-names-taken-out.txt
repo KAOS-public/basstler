@@ -1,0 +1,122 @@
+e5965cc4d6258f056656f05f7c559fb48855b345
+packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them
+missing names are type('Missing', (), {'__class_getitem__': classmethod(lambda one, two: one)})
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+________ ERROR collecting packages/notes/tests/setup/test_inspection.py ________
+
+    """
+    Tests for :mod:`basstler.setup.inspection`: running a clone's setup checks side by side.
+    """
+    
+    from __future__ import annotations
+    
+    import dataclasses
+    import os
+    import shutil
+    from concurrent.futures import Future, wait
+    from dataclasses import dataclass
+    from pathlib import Path
+    
+    import pytest
+    
+    import basstler.setup.inspection
+    from basstler.class_property import classproperty
+    from basstler.exit_codes import SetupCheckExitCode
+    from basstler.git.commands import GitCommandRunner
+    from basstler.locations import ClaudeCodeVariable
+    from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
+    from basstler.plugin_root import PluginRoot
+    from basstler.setup.checks import SetupCheck
+    from basstler.setup.inspection import SetupFinding, SetupInspection, check
+    print_report = type('Missing', (), {'__class_getitem__': classmethod(lambda one, two: one)})
+    from basstler.setup.report import (
+        CheckResult,
+        CheckStatus,
+        InspectedClone,
+        RepositoryCheck,
+        SetupCheckName,
+    )
+    
+    from basstler_testing.constants.paths import PlaybookSnippet
+    from basstler_testing.setup_checks import HangingCheck, RepositoriesCheck
+    
+    # %% checks to inspect with
+    
+    
+    @dataclass(frozen=True, kw_only=True)
+    class PassingCheck(SetupCheck):
+        """
+        A check that passes.
+        """
+    
+        @classproperty
+        def check_name(cls) -> SetupCheckName:
+            return SetupCheckName.CLAUDE_LOCAL_MD
+    
+        def result(self, *, clone: InspectedClone) -> CheckResult:
+            return CheckResult(status=CheckStatus.OK, detail="passed")
+    
+    
+    @dataclass(frozen=True, kw_only=True)
+    class RaisingCheck(SetupCheck):
+        """
+        A check that cannot read what it checks.
+        """
+    
+        @classproperty
+        def check_name(cls) -> SetupCheckName:
+            return SetupCheckName.TOOLING_FILES
+    
+        def result(self, *, clone: InspectedClone) -> CheckResult:
+            raise LookupError("nothing\nto read")
+    
+    
+    @dataclass(frozen=True, kw_only=True)
+    class RaisingOptionalCheck(RaisingCheck):
+        """
+        :class:`RaisingCheck`, of something no clone needs.
+        """
+    
+        @classproperty
+        def status_when_unreadable(cls) -> CheckStatus:
+            return CheckStatus.INFORMATIONAL
+    
+    
+    @dataclass(frozen=True, kw_only=True)
+    class MarkingCheck(PassingCheck):
+        """
+        A check that leaves a file where it ran.
+        """
+    
+        @classproperty
+        def check_name(cls) -> SetupCheckName:
+            return SetupCheckName.GIT_IDENTITY
+    
+        def result(self, *, clone: InspectedClone) -> CheckResult:
+            (clone.project_root / self.check_name).touch()
+            return super().result(clone=clone)
+    
+    
+    def inspection_with(
+        *checks: SetupCheck,
+        directory: Path,
+>       time_limit_seconds: float | None = SetupInspection.time_limit_seconds,
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) -> SetupInspection:
+E   AttributeError: type object 'SetupInspection' has no attribute 'time_limit_seconds'
+
+packages/notes/tests/setup/test_inspection.py:97: AttributeError
+=========================== short test summary info ============================
+ERROR packages/notes/tests/setup/test_inspection.py - AttributeError: type object 'SetupInspection' has no attribute 'time_limit_seconds'
+=============================== 1 error in 0.14s ===============================
+
+ERROR: found no collectors for <checkout>/packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them
+

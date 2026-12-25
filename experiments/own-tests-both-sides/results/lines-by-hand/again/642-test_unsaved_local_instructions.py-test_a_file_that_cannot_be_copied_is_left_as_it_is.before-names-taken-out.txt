@@ -1,0 +1,39 @@
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e
+packages/basstler/tests/hooks/test_unsaved_local_instructions.py::test_a_file_that_cannot_be_copied_is_left_as_it_is
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_unsaved_local_instructions.py::test_a_file_that_cannot_be_copied_is_left_as_it_is FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_a_file_that_cannot_be_copied_is_left_as_it_is ______________
+
+session_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-457/test_a_file_that_cannot_be_cop0/project'), no...=PosixPath('/tmp/pytest-of-root/pytest-457/test_a_file_that_cannot_be_cop0/personal-notes.git'), work_remote_path=None)
+
+    def test_a_file_that_cannot_be_copied_is_left_as_it_is(
+        session_repository: ScratchRepository,
+    ):
+        """
+        Loading the notes again is worth less than the edits.
+        """
+        start_session(session_repository)
+        path = local_instructions(session_repository)
+        edited = EDIT + TextFile(path=path).read()
+        TextFile(path=path).write(text=edited)
+        in_the_way = state_path(
+>           session_repository, WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       AttributeError: 'NoneType' object has no attribute 'UNSAVED_LOCAL_INSTRUCTIONS'
+
+packages/basstler/tests/hooks/test_unsaved_local_instructions.py:270: AttributeError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_unsaved_local_instructions.py::test_a_file_that_cannot_be_copied_is_left_as_it_is - AttributeError: 'NoneType' object has no attribute 'UNSAVED_LOCAL_INSTRUCTIONS'
+============================== 1 failed in 8.39s ===============================
+

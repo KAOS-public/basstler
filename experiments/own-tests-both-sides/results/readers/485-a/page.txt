@@ -1,0 +1,96 @@
+
+## Pull request #485: its own tests, before and after
+The 51 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 7 need something that is new.
+
+## New: cannot run on the code before
+What these 7 tests need and the code before does not have:
+▸ basstler.code_modification.symbolic_expression.SymbolicExpression 3 tests
+    - An expression that binds looser than an attribute is put in parentheses, once.
+    expression.parent.source
+    is 'path.parent'
+    - What is written reads as the code it gives.
+    path.as_posix().source
+    is 'Path(os.environ).as_posix()'
+    - Only what is called changes: the arguments, their commas and their lines stay.
+    SymbolicExpression.naming(Path).called_as_in(call).source
+    is 'Path(\n    tree,\n    quietly=True,\n)'
+▸ basstler.code_rules.file_uri.FileUriChecker 2 tests
+    - Each formatted string that is file:// followed by one path is reported.
+    snippet.reported_code(FileUriChecker())
+    is ['url = f"file://{repository}"', 'nested_url = str(f"file://{repository.parent}")']
+    - URLs that are anything but file:// and one unconverted path are left alone.
+    list(FileUriChecker().violations(FileUriSnippet.OTHER_URLS))
+    is []
+▸ basstler.code_modification.subclass_names.SubclassNameFinder 1 test
+    - Reading the source finds the classes importing the module gives.
+    SubclassNameFinder(PathEnumeration).names_in(module)
+    is frozenset({'ActionsWorkflowFile', 'BasstlerRepositoryFile', 'BasstlerRepositoryLocation', 'ClaudeCodeStateLocation', 'InstructionsTemplate', 'InstructionsTemplateFile', 'PackageFile', 'PackageLocation', 'PluginFile', 'PluginLocation', 'PluginSkillLocation', 'ProjectFile', 'ProjectLocation', 'RepositoryStateFile', 'RepositoryStateLocation', 'S …
+▸ basstler.code_rules.posix_path_text.PosixPathTextChecker 1 test
+    - The example imports ProjectLocation as Location.
+    SubclassNameFinder(PathEnumeration).names_in(module)
+    is frozenset({'Location'})
+
+## The rest
+▸ 15 with no difference seen: they pass on both sides
+    - The local instructions carry the plugin's session rules unchanged, so every skill a session runs is bound by them.
+    - The session rules do not depend on the user having written any notes.
+    - Notes outlive the release they were written against, so a session is told up front which of their commands would fail, and what replaced each.
+    - A tracked branch loads the plan s standing rules
+    - Every plan on the notes branch is recorded, not only the one tracking this branch.
+    - A setup check run during the install reads the marker to say "wait" rather than "missing", so it is there while the installer runs and gone once it returns.
+    - uv installs where there is one, since it runs no code of its own inside the environment's interpreter, however new that interpreter is.
+    - A declaration that cannot be read is reported as such rather than as an environment with nothing missing - which is what an empty answer means, and would install nothing while saying everything was already there.
+    - A plugin update names a new source for the package; the environment, installed from the old one, is installed into again so the hooks and the package stay one release.
+    - The reported case: an older plugin copy ran against the latest release's package, which no longer accepted an option its hooks pass. A hook readies the package at its own plugin's release instead.
+    - A clone with no environment gets one from uv, asked for an interpreter the package supports, with the package installed into it by uv too.
+    - A directory whose name extends the plugin root's is another directory.
+    - Anything but the entry point alone gets no answer, so the user is asked as before.
+    - The path is reported even when the file is absent, so a session can tell the user where to put one without deriving the path itself.
+    - A runner on a project that never named its upstream gets told where to name it.
+▸ 29 not known, with the reason
+    Two runs on the code after the change disagree.
+    - A machine with no uv and only an interpreter too old for the package still gets an environment: uv is installed with the pip there is, and fetches one.
+    - Without uv, the newest supported interpreter on the path installs it, so a machine with only a supported Python and its pip still gets an environment.
+    - The uv a session start installed is used again rather than installed again.
+    - The merge workflow an earlier release installed fails to start on every pull request, so the session says what to merge to remove it.
+    - A site workflow calling basstler's build where it no longer lives fails every build, so the session rewrites it and says so.
+    - Keeps the environment a live install holds
+    - What a step prints, or writes to standard output's descriptor itself or through a child process, stays out of the rows, and the command ends at the deadline though a check is still running.
+    - The empty line says every step before the checks is done, even where there is none.
+    - The refusal is handed over rather than provoked, because root is refused nothing. (False)
+    - Without :attr:`DirectoryTree.ignore_non_permission_errors`, a refusal making a tree writable does not cure is raised.
+    - With :attr:`DirectoryTree.ignore_non_permission_errors`, the entry that refuses is left in place.
+    - Ignoring errors still makes read-only entries writable, which is why the tree is removed rather than left.
+    - The branch holds the merge commit's plugin directory at its root, every file as merged but the manifest.
+    - A class is imported from the module that exports it, never from the private module it is defined in.
+    - Where no name says which environment bash runs in, the command is reported and the fix changes nothing, rather than guess one. (unnamed-environment)
+    - Every file URL the package, its scripts and its suite build comes from :meth:`pathlib.PurePath.as_uri`, which Windows paths need.
+    - The checkers the repository's rules declare, in the order the rules are listed.
+    - A pattern showing an example is not, and neither is a class that is no pattern.
+    - No pattern of the package, its scripts or its suite leaves its shape to be worked out from its matcher.
+    - Text of no path, of a path whose type the module does not show, and POSIX text are left alone.
+    - Every path the package, its scripts and its suite turn into text is POSIX text, which reads the same on Windows.
+    - Each call is reported, whether or not it ignores errors.
+    - The module is resolved through its imports, not matched by its spelling.
+    - A function or method sharing the name is not :func:`shutil.rmtree`.
+    - The one module allowed to call :func:`shutil.rmtree` is left out.
+    - A call passing what :class:`DirectoryTree` cannot take over is reported, and the report does not promise the fix.
+    - Fixing changes nothing in a module whose only removal has a handler.
+    - The keyword the fix turns ignore_errors into is one the tree takes.
+    - Every directory the package, its scripts and its suite remove goes through :class:`basstler.directory_tree.DirectoryTree`, so the suite passes on Windows too.
+
+## Changed functions none of these tests ran
+- packages/core/src/basstler/exceptions.py: PluginRootUnsetError.suggest_correction, PluginRootNotADirectoryError.suggest_correction
+- packages/core/src/basstler/package_map.py: Workspace.package_directories
+- packages/core/src/basstler/suite_reads.py: ReadTracer.run
+- packages/notes/src/basstler/setup/steps.py: main
+- packages/plan/src/basstler/plan/item_mode.py: MalformedModeSettingsError.suggest_correction, SettingsWriteRefusedError.error_message, SettingsWriteReport.to_json, render_settings
+- packages/rules/src/basstler/code_modification/patterns.py: CodePattern.sources_in
+▸ 6 more files
+    - packages/rules/src/basstler/code_rules/bash_by_name.py: StartedCommandLine.of_run, LocatedBashFix.required_imports, LocatedBashFix.replacement
+    - packages/rules/src/basstler/code_rules/file_uri.py: AsUriFix.replacement
+    - packages/rules/src/basstler/code_rules/fixes.py: CodeFix.required_imports
+    - packages/rules/src/basstler/code_rules/posix_path_text.py: PathExpression.applies, PathText.found_in, PathText.required_imports, PathText.posix_text, ConvertedPath.posix_text, InterpolatedPath.posix_text, RelativePathText.required_imports, RelativePathText.posix_text, AsPosixFix.required_imports, AsPosixFix.replacement
+    - packages/rules/src/basstler/code_rules/text_file_usage.py: TextFileFix.required_imports, TextFileFix.replacement
+    - packages/rules/src/basstler/code_rules/tree_removal.py: DirectoryTreeFix.required_imports, DirectoryTreeFix.replacement
+Before is de82ea252, after is 041e7226b. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

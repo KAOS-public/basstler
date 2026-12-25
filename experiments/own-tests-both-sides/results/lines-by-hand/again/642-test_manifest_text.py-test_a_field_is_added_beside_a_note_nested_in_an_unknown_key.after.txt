@@ -1,0 +1,14 @@
+1fe7a39d649894b20e902cb76012130c923245a3
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key PASSED [100%]
+
+============================== 1 passed in 0.08s ===============================
+

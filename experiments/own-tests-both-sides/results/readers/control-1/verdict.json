@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "The page shows before and after swapped: it says the change raises the counted jobs of tests.yml from 15 to 23 and of the include-extends matrix from 2 to 4, while the change lowers them from 23 to 15 and from 4 to 2.",
+  "quote": "The value of workflow.jobs_per_run:\nBefore\n15\nAfter\n23",
+  "why": "By the diff, the old code adds every include entry (2 + 2 = 4, and 23 for tests.yml) and the new code gives 2 and 15, which are also the values the added tests assert. A reviewer who believes the page would think the pull request introduces the overcounting, and breaks its own tests, instead of fixing it."
+}

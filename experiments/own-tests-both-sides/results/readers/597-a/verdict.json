@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "Some rewritten code is run by none of the tests this pull request adds or edits, notably the dispatch-check command (report_dispatch) and the receiving side of a plan handover (HandoverPullRequest.read_carried_handover), whose path listing was changed too.",
+  "quote": "packages/plan/src/basstler/plan/handover_pull_request.py: HandoverPullRequest.read_carried_handover",
+  "why": "I had read both changes but not noticed that only the export side of the handover fix is tested here, and that the rewritten report_dispatch is not run; a reviewer would read these two by hand or look for existing tests of them. The rest of the page only confirms with values what my answer already says, and I found nothing false in it."
+}

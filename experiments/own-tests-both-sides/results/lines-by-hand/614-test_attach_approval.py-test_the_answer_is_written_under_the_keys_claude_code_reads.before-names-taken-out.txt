@@ -1,0 +1,33 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/hub/tests/plan_site/test_attach_approval.py::test_the_answer_is_written_under_the_keys_claude_code_reads
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_attach_approval.py::test_the_answer_is_written_under_the_keys_claude_code_reads FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_the_answer_is_written_under_the_keys_claude_code_reads __________
+
+    def test_the_answer_is_written_under_the_keys_claude_code_reads():
+        """
+        The decision is written under ``hookSpecificOutput``, with the event and decision
+        spelled as Claude Code reads them.
+        """
+        answer = PLANS.permit(call=attach(SITE))
+    
+        written = answer.to_json()["hookSpecificOutput"]
+>       assert written["hookEventName"] == answer.permission.event
+                                           ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AttachAnswer' object has no attribute 'permission'
+
+packages/hub/tests/plan_site/test_attach_approval.py:77: AttributeError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_attach_approval.py::test_the_answer_is_written_under_the_keys_claude_code_reads - AttributeError: 'AttachAnswer' object has no attribute 'permission'
+============================== 1 failed in 0.24s ===============================
+

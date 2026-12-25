@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": false,
+  "misleads": true,
+  "misleading_words": "An error in GitHubPullRequestOpener.open_pull_request in packages/plan/src/basstler/plan/item_bootstrap/opening.py\n    KeyError: 'number'\n    After\n    raises PullRequestRefusedError",
+  "why": "The code before the change (opening.py, open_pull_request) already had `except urllib.error.HTTPError as error: raise PullRequestRefusedError(detail=f\"{error.code} ...\")`; that same try/except run against a local server answering 422 took the refusal branch, not a KeyError. The KeyError comes only from the test's stub: AnswersEveryRequest.open replaces OpenerDirector.open and returns the 422 as a plain response, skipping the urllib step that raises HTTPError. The words stand under the fold '5 more'; I found nothing false in the lines that are not folded. 'useful' is false because what the page says here is untrue."
+}

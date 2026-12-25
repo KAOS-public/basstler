@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The values it shows (the schtasks calls, the headless command line, the account, the shortcut's text, the kept settings) repeat what answer.md and the diff already say, and I found nothing false in it. The closest to news is that none of these tests ran ServeSettings.served_by, but it stands among mostly abstract methods and does not say whether the existing tests cover it, so it would not change what a reviewer does."
+}

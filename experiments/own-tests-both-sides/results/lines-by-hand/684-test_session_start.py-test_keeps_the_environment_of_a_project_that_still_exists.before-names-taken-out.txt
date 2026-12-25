@@ -1,0 +1,42 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_keeps_the_environment_of_a_project_that_still_exists ___________
+
+session_start_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-75/test_keeps_the_environment_of_0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-75/test_keeps_the_environment_of_0/personal-notes.git'), work_remote_path=None)
+
+    def test_keeps_the_environment_of_a_project_that_still_exists(
+        session_start_repository: ScratchRepository,
+    ):
+        """Keeps the environment of a project that still exists."""
+        kept = environment_of(
+            session_start_repository, other_project(session_start_repository)
+        )
+    
+        result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
+    
+        assert result.returncode == 0, result.stderr
+        assert kept.is_dir()
+        assert Path(environment_directory(session_start_repository)).is_dir()
+        assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == (
+>           AbandonedEnvironmentRemoval.row_of(removed=()).line
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       AttributeError: 'NoneType' object has no attribute 'row_of'
+
+packages/basstler/tests/hooks/test_session_start.py:3687: AttributeError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists - AttributeError: 'NoneType' object has no attribute 'row_of'
+============================== 1 failed in 3.84s ===============================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That no test added or edited by this pull request runs the new Ctrl-C handler (InterruptibleThreads.interrupt_once) or the changed session start (ChangingStep.answer_by, start_session).",
+  "quote": "## Changed functions none of these tests ran\n- packages/core/src/basstler/interruption.py: InterruptibleThreads.interrupt_once\n- packages/core/src/basstler/playbook/session_start.py: ChangingStep.answer_by, start_session",
+  "why": "The added test_an_interrupted_command_finishes_the_change_it_makes starts the session-start command as a separate process, interrupts it once or twice and asserts status 130 and the finished change, so it goes through all three functions; a reviewer would wrongly take them for untested. The page otherwise gives no before/after result for any of the 127 tests, and its '0 need something that is new' does not fit tests that import modules this change adds."
+}

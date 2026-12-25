@@ -1,0 +1,37 @@
+cce2503a90b74c23d2a0404fd7886c48eeb14b75
+packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_checking_without_paths_checks_the_staged_files ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-360/test_checking_without_paths_ch0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff987159810>
+
+    def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
+        """
+        A staged module holding a pattern written as text fails the check run with no paths.
+        """
+        NewRepositoryFile(PatternSnippet.HAND_WRITTEN).stage_into(tmp_path)
+        monkeypatch.chdir(tmp_path)
+    
+>       assert check() == CodeRulesExitCode.CHANGES_NEEDED
+E       assert <CodeRulesExitCode.SUCCESS: 0> == <CodeRulesExitCode.CHANGES_NEEDED: 1>
+E        +  where <CodeRulesExitCode.SUCCESS: 0> = check()
+E        +  and   <CodeRulesExitCode.CHANGES_NEEDED: 1> = CodeRulesExitCode.CHANGES_NEEDED
+
+<checkout>/packages/rules/tests/code_rules/test_command_line.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files - assert <CodeRulesExitCode.SUCCESS: 0> == <CodeRulesExitCode.CHANGES_NEEDED: 1>
+ +  where <CodeRulesExitCode.SUCCESS: 0> = check()
+ +  and   <CodeRulesExitCode.CHANGES_NEEDED: 1> = CodeRulesExitCode.CHANGES_NEEDED
+============================== 1 failed in 2.22s ===============================
+

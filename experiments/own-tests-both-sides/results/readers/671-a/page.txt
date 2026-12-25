@@ -1,0 +1,229 @@
+
+## Pull request #671: its own tests, before and after
+The 81 test functions this change adds or edits were run on the code before it and after it. 8 came out differently, 41 need something that is new.
+
+## Comes out differently
+An environment's interpreter is such a link, to a program other projects run.
+The value of mode_of(interpreter):
+Before
+448
+After
+493
+▸ Where
+    packages/core/tests/test_directory_tree.py::test_a_link_out_of_the_tree_is_removed_without_touching_what_it_names
+    Its check: mode_of(interpreter) == FileMode.EXECUTABLE
+An installer may link an environment's files to those in its cache.
+The value of mode_of(cached):
+Before
+448
+After
+493
+▸ Where
+    packages/core/tests/test_directory_tree.py::test_a_file_that_has_another_name_outside_the_tree_keeps_its_mode
+    Its check: mode_of(cached) == FileMode.EXECUTABLE
+A tree that cannot be removed for the directory it is in is refused, not forced.
+The value of mode_when_removed:
+Before
+[448]
+After
+[365]
+▸ Where
+    packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode
+    Its check: mode_when_removed == [FileMode.READ_ONLY_DIRECTORY]
+Lines between two changes are not counted as changed, and lines are counted in the file itself, not in the text a person has git show for it.
+Case diff.interHunkContext-5, one of 2 like this out of 2
+The value of StagedLines(git=git).lines_by_file:
+Before
+{PosixPath('<temporary>/test_only_the_changed_lines_ar0/counted.py'): {1, 2, 3}}
+After
+{PosixPath('<temporary>/test_only_the_changed_lines_ar0/counted.py'): {1, 3}}
+▸ Where
+    packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff
+    Its check: StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
+Something else may remove the same tree at the same time.
+Before
+An error in DirectoryTree.handle_refusal in packages/core/src/basstler/directory_tree.py
+FileNotFoundError
+After
+removals
+is []
+▸ Where
+    packages/core/tests/test_directory_tree.py::test_an_entry_already_gone_is_no_error
+▸ 3 more
+    A fetch another session of the clone overtakes still brings the latest notes.
+    Before
+    An error in PersonalNotesBranch.fetch in packages/notes/src/basstler/personal_notes/branch.py
+    NotesBranchMissingError: branch 'claude/personal-notes' doesn't exist yet (tried: notes)
+    After
+    branch.git.read_file_at(commit=FetchedBranchReference.PERSONAL_NOTES, path=str(NOTES_FILE))
+    is 'second'
+    ▸ Where
+        packages/notes/tests/personal_notes/test_branch.py::test_notes_are_fetched_while_another_session_fetches_them
+    A pull request whose fork was deleted is not taken for it.
+    Before
+    An error in ValidatedJSONModel.from_json in packages/core/src/basstler/json_model.py
+    ValidationError: 1 validation error for RestPullRequestSummary
+    After
+    len(sent_of(client, NewPullRequest))
+    is 1
+    ▸ Where
+        packages/review-triage/tests/review_triage/test_viewed_setup.py::test_a_pull_request_whose_fork_was_deleted_is_not_taken_for_it
+    GitHub names no repository for the head of a pull request whose fork was deleted.
+    Before
+    An error in ValidatedJSONModel.from_json in packages/core/src/basstler/json_model.py
+    ValidationError: 1 validation error for RestPullRequestSummary
+    After
+    ([pull_request.head.name for pull_request in stack.pull_requests], list(stack.other_repository_pull_requests))
+    is (['engine'], [])
+    ▸ Where
+        packages/stack/tests/pull_request_stack/test_reader.py::test_a_pull_request_whose_repository_was_deleted_is_left_out
+
+## New: cannot run on the code before
+What these 41 tests need and the code before does not have:
+▸ ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST 23 tests
+    - The session waits for a hook; what a user runs may download for as long as it takes.
+    result.stdout.splitlines()
+    is ['  git network limit: 0:00:10']
+    - An entry point the clone declares since the install is installed without a session start, once, and the hook after that has nothing to say.
+    pulled_clone.install_count
+    is 1
+    - Neither hook waits for the install the other one asks for.
+    pulled_clone.install_count
+    is 1
+    - The process holding the lock never ends, so a hook that waited would give up.
+    pulled_clone.install_count
+    is 0
+    - A file where the locks are kept refuses the lock as a read-only directory does, for whichever user runs the test.
+    pulled_clone.install_count
+    is 0
+    - Each hook runs the package as it is installed; the one after the failure says why.
+    pulled_clone.install_count
+    is 1
+    - A directory where the failure is recorded refuses the record as a read-only environment does; each hook would otherwise start the same install.
+    pulled_clone.install_count
+    is 0
+    - An install that broke halfway leaves a clone's own source importable, but not what it imports; the uv stub then puts the module right.
+    pulled_clone.install_count
+    is 2
+    - Another pull may have repaired what the install failed for.
+    This holds: time.monotonic() < deadline
+    - A process writes a file as it ends, and the uv stub copies what the file holds while it installs: nothing, had it not waited.
+    TextFile(path=seen_during_the_install).read()
+    is 'ended'
+    - A failure is left to the next session start, not kept for good.
+    pulled_clone.run_hook().stderr
+    is ''
+    - A project whose notes cannot be reached installs nothing at session start, so its hooks alone recover once the network is back.
+    This holds: not pulled_clone.failure_record.exists()
+    - Running the command the failure names installs the package without the hooks' help.
+    pulled_clone.install_count
+    is 1
+    - The uv stub changes the clone's declarations while it installs, as a pull does.
+    This holds: pulled_clone.environment_directory in result.stderr
+    - A plugin older than the record installs an older commit's declarations, and the clone then returns to the commit the record names.
+    This holds: time.monotonic() < deadline
+    - Outside a clone only another plugin declares something else, which the plugin's own digest shows, so no record of the declarations is asked for.
+    This holds: not call_log.exists()
+    - A new one is being taken just now; an old one is what a full disk leaves.
+    len(TextFile(path=call_log).read().splitlines())
+    is 0
+    - The number of the process that took it may be another program's by now.
+    This holds: time.monotonic() < deadline
+    - A full disk still makes the lock's directory, but writes no process number.
+    This holds: not install_lock(entry_point_repository).exists()
+    - Each start-up costs every hook a few tenths of a second, so a new one fails here rather than slowing them unnoticed.
+    len(runs)
+    is 2
+    - The uv stub ends its error with a hint, as uv does.
+    This holds: f'error: stub uv refused to install {source} Caused by: stub uv was told to fail - run: ' in result.stderr
+    - A file where the locks are kept refuses the lock as a read-only directory does.
+    This holds: lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+    - So one slow download does not cost the other steps their rows.
+    This holds: SummaryRow(summary_label=check.summary_label, line=str(NETWORK_TIMEOUT)).rendered in result.stdout.splitlines()
+▸ basstler.setup.package_environment.PackageEnvironment 16 tests
+    - Its record is all that ties it to the project.
+    This holds: environment.is_abandoned()
+    - A git older than 2.31 echoes the option asking it for an absolute path, so such a record says nothing about whether the project is gone.
+    This holds: not environment.is_abandoned()
+    - The record holds the bytes of the path.
+    This holds: environment.is_abandoned()
+    - One created before environments recorded their project may still be used.
+    This holds: not environment.is_abandoned()
+    - Its record cannot be read, so it says nothing of its project.
+    This holds: not is_abandoned
+    - Whether it is still there cannot be seen.
+    This holds: not is_abandoned
+    - A session exported an environment whose project has since gone; it still runs it.
+    This holds: not environment.is_abandoned()
+    - Whatever the session names as its own, the one this code runs in is in use.
+    This holds: not environment.is_abandoned()
+    - The home directory may be reached through a link.
+    This holds: not environment.is_abandoned()
+    - Nothing of it is left behind.
+    This holds: not environment.install_lock.directory.exists()
+    - Its project may have come back since it was looked at.
+    This holds: not environment.install_lock.directory.exists()
+    - The process is the one bash knows, whose ids are its own on Windows.
+    This holds: environment.install_lock.holder_record.is_file()
+    - The lock goes with the environment.
+    This holds: not environment.install_lock.directory.exists()
+    - A second attempt to take the lock is refused until the environment is gone.
+    taken_meanwhile
+    is [False]
+    - A file in the lock's place stands in for a directory that cannot be written to.
+    This holds: environment.directory.is_dir()
+    - What it names was never one of basstler's environments.
+    This holds: outside.is_dir()
+▸ the argument leave_refused_entries of DirectoryTree.__init__() 1 test
+    - With :attr:`DirectoryTree.leave_refused_entries`, a permission error stands for a file a program has open, which making it writable would not cure.
+    entry.stat().st_mode
+    is 33133
+▸ GitVariable.TRACE_PACKETS 1 test
+    - The variables the traffic is watched through win over the caller's own.
+    This holds: result.succeeded
+
+## The rest
+▸ 32 not known, with the reason
+    Two runs on the code after the change disagree.
+    - The fetch takes longer than the timeout, and its output is git's own. (ssh)
+    - Whether it never answered or stopped in the middle of its answer. (100000-ssh)
+    - A list of references is no pack, so only the packets show that it is coming.
+    - However much the remote sends until then.
+    - Elsewhere only a silent remote stops it. (True-total_limit0)
+    - What git notes holds the repository's contents, and git itself finishes the fetch.
+    - An untouched file is silence, however long ago the command started.
+    - A young one may still be in use, and another program's directory is not ours.
+    - Each wait is made, not only reported.
+    - The upstream link is read from a description edited in the browser.
+    - The prose of a description edited in the browser leaves out the sections.
+    - A repository that can be read answers each of these for a number it has no issue at. (never opened)
+    - Git then prints several tags on one line, also into a pipe.
+    - Recording items done changes their statuses and nothing else in the file.
+    - Another plan loses the entries naming what landed, each with the comments directly above it, and nothing else. (before.yaml-dependencies-released.yaml)
+    - A save takes the landed items out, each with the comments directly above it and those indented under it, and counts them above the items.
+    - A plan that lost items before has its count changed in place.
+    - A plan without a count gets it above the items and the comments directly above them, however their key is written. (items-first)
+    - A session start that finds items merged takes them out and changes nothing else.
+    - Items merged in two plans at once, one waiting for the other, leave the waiting plan without its merged items and without the dependencies that landed.
+    - Editing a list two items share would change both or neither, so the plan is written anew, and the reader is told which plan lost its comments.
+    - A landed item in a list in brackets has no lines of its own to remove, and a plan whose keys open no line has none above its items to count them on. (items-in-brackets.yaml)
+    - Each way of writing a value that an edit in place would break has the plan written anew, and the reader is told which plan lost its comments. (status-over-several-lines.yaml)
+    - A flush item is added to an indented plan.
+    - A flush edit of an item joins an indented plan.
+    - An indented save follows a flush one.
+    - An indented item is added to a flush plan.
+    The code before the change makes a call that does not fit what the test hands it: TypeError: open() missing required argument 'flags' (pos 2)
+    - It is refused while it is opened, before anything in it was removed.
+    - What refuses it is not its mode, so trying again would never end.
+    A child process failed before the change: `bash save-personal-notes.sh` ended with 1
+    - A save whose fetch another session of the clone overtakes still finds the branch.
+    Two runs on the code before the change disagree.
+    - A person's settings for the diffs they read neither hide a plan's change nor colour it. (diff.external-true)
+    Before the change it stops before its own check: GitHubRequestFailed: GET /repos/an-upstream-owner/a-project/pulls?state=open&per_page=100 failed with 403 using the token the client was given:
+    - A fork is read also with a token that is not granted its upstream, which is reported. (403)
+
+## Changed functions none of these tests ran
+- packages/git/src/basstler/git/remote_traffic.py: RemoteTraffic.watched, RemoteTraffic.destination, RemoteTraffic.inherited_descriptors, FiledRemoteTraffic.destination
+- packages/hub/src/basstler/plan_site/build_start.py: recorded_site
+- packages/notes/src/basstler/setup/package_environment.py: PackageEnvironment.all_in
+Before is d8c9334c3, after is 9217be82a. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

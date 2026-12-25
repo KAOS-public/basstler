@@ -1,0 +1,14 @@
+091c39d83c815d29b22bd8fed2241533fe7c8e99
+packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp PASSED [100%]
+
+============================== 1 passed in 5.71s ===============================
+

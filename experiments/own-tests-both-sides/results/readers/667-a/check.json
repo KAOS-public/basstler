@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The verdict makes no claim. I ran the new tests against the code before and after: the unfolded values reproduce (NotesWriteOutcome.UNCHANGED/PUSHED, [] and {} from StagedLines, the TextFile/DirectoryTree imports in a project without basstler, `fixes it` against `leaves it`), and the diff adds 19 test functions as the page says. The shown value of source.read() silently leaves out `import shutil` and keep_copy, but that is an excerpt and makes nothing false about the change. One detail was newer than the reviewer says: the answer has the ignored file 'refused or silently left out', not that write() returned `NotesWriteOutcome.UNCHANGED`."
+}

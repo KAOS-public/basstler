@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That 29 of the 51 added or edited tests, including those for DirectoryTree's new option, the bash and rmtree fixes and the new checks, give unstable results on the new code, so their outcome is not known.",
+  "quote": "Two runs on the code after the change disagree.",
+  "why": "Many of the listed tests are deterministic in the diff, e.g. the one asserting that the keyword the fix passes is a field of DirectoryTree, or those calling handle_refusal with a prepared error, so nothing there can pass once and fail the next time; the page does not say what disagreed. A reviewer would distrust or look for flakiness in tests that the description reports as passing, and would not learn that several of them need code that is new."
+}

@@ -1,0 +1,48 @@
+e7ba5a8c38e67095f78bf99ef2438320cd5f8c16
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward FAILED [100%]
+
+=================================== FAILURES ===================================
+______ test_a_branch_is_integrated_where_git_merges_only_by_fast_forward _______
+
+fork_checkout = ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-127/test_a_branch_is_integrated_wh0/project'), fork_pa...tream_path=PosixPath('/tmp/pytest-of-root/pytest-127/test_a_branch_is_integrated_wh0/an-upstream-owner/a-project.git'))
+
+    def test_a_branch_is_integrated_where_git_merges_only_by_fast_forward(
+        fork_checkout: ForkCheckout,
+    ):
+        """
+        A person's setting for their own merges does not stop a restack.
+        """
+        a_parent_and_child(fork_checkout)
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=fork_checkout.own_file(branch=StackBranch.PARENT),
+            content="the parent moved\n",
+        )
+        fork_checkout.git.run("config", "merge.ff", "only")
+    
+        outcomes = restack(
+            a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+        )
+    
+        child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+>       assert child.outcome is RestackOutcome.PUSHED
+E       assert <RestackOutcome.INTEGRATION_FAILED: 'integration-failed'> is <RestackOutcome.PUSHED: 'pushed'>
+E        +  where <RestackOutcome.INTEGRATION_FAILED: 'integration-failed'> = BranchOutcome(branch=<StackBranch.CHILD: 'a-child'>, parent=<StackBranch.PARENT: 'a-parent'>, strategy=<IntegrationStrategy.MERGE: 'merge'>, outcome=<RestackOutcome.INTEGRATION_FAILED: 'integration-failed'>, conflicting_paths=(), refusals=(), pushed_commit=None, explanation='hint: Diverging branches can\'t be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit rebase\nhint: \nhint: Disable this message with "git config advice.diverging false"\nfatal: Not possible to fast-forward, aborting.', reported_at=None, blocking_ancestor=None).outcome
+E        +  and   <RestackOutcome.PUSHED: 'pushed'> = RestackOutcome.PUSHED
+
+packages/stack/tests/maintenance/test_restack.py:268: AssertionError
+=========================== short test summary info ============================
+FAILED packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward - assert <RestackOutcome.INTEGRATION_FAILED: 'integration-failed'> is <RestackOutcome.PUSHED: 'pushed'>
+ +  where <RestackOutcome.INTEGRATION_FAILED: 'integration-failed'> = BranchOutcome(branch=<StackBranch.CHILD: 'a-child'>, parent=<StackBranch.PARENT: 'a-parent'>, strategy=<IntegrationStrategy.MERGE: 'merge'>, outcome=<RestackOutcome.INTEGRATION_FAILED: 'integration-failed'>, conflicting_paths=(), refusals=(), pushed_commit=None, explanation='hint: Diverging branches can\'t be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit rebase\nhint: \nhint: Disable this message with "git config advice.diverging false"\nfatal: Not possible to fast-forward, aborting.', reported_at=None, blocking_ancestor=None).outcome
+ +  and   <RestackOutcome.PUSHED: 'pushed'> = RestackOutcome.PUSHED
+============================== 1 failed in 1.16s ===============================
+

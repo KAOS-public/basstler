@@ -1,0 +1,79 @@
+8f08defa019d1d448b831ee1219b48290c250ef0
+packages/hub/tests/plan_site/test_hub.py::test_a_notes_branch_is_read_with_the_viewers_github_login
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_hub.py::test_a_notes_branch_is_read_with_the_viewers_github_login FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_a_notes_branch_is_read_with_the_viewers_github_login ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-362/test_a_notes_branch_is_read_wi0')
+
+    def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
+        """
+        Git asks ``gh`` for a GitHub credential while it fetches and reads the notes, so a
+        private repository's notes are read as the viewer without any git configuration.
+        """
+        publish_notes(tmp_path, REGISTRY, {})
+    
+        notes = NotesBranch.fetch(
+            REGISTRY,
+            PersonalNotesSetting.BRANCH.default,
+            str(tmp_path),
+            tmp_path / "scratch",
+        )
+>       helpers = notes.git.run(
+            "config", "--get-urlmatch", "credential.helper", f"{GitHubAddress.WEB}/o/n.git"
+        )
+
+packages/hub/tests/plan_site/test_hub.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-362/test_a_notes_branch_is_read_wi0/scratch'))
+environment = None
+arguments = ('config', '--get-urlmatch', 'credential.helper', 'https://github.com/o/n.git')
+
+    def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
+        """
+        Run a command this module depends on the result of.
+    
+        :param arguments: The git subcommand and its arguments.
+        :param environment: Variables to set for this command on top of the process's
+            own.
+        :return: Git's stripped stdout.
+        :raises GitCommandFailed: If git exits non-zero.
+        """
+        return (
+>           self.attempt(*arguments, environment=environment).raise_if_failed().output
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+packages/git/src/basstler/git/commands.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GitCommandResult(arguments=('config', '--get-urlmatch', 'credential.helper', 'https://github.com/o/n.git'), exit_status=1, output='', error_output='')
+
+    def raise_if_failed(self) -> GitCommandResult:
+        """:return: This result, when the command succeeded.
+        :raises GitCommandFailed: When it did not."""
+        if not self.succeeded:
+>           raise GitCommandFailed(
+                status=self.exit_status,
+                detail=self.error_output,
+                arguments=self.arguments,
+            )
+E           basstler.git.commands.GitCommandFailed: git config --get-urlmatch credential.helper https://github.com/o/n.git failed with 1: 
+E           Suggestion: run `git config --get-urlmatch credential.helper https://github.com/o/n.git` in the checkout to see why git refused it
+
+packages/git/src/basstler/git/commands.py:116: GitCommandFailed
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_hub.py::test_a_notes_branch_is_read_with_the_viewers_github_login - basstler.git.commands.GitCommandFailed: git config --get-urlmatch credential.helper https://github.com/o/n.git failed with 1: 
+Suggestion: run `git config --get-urlmatch credential.helper https://github.com/o/n.git` in the checkout to see why git refused it
+============================== 1 failed in 0.15s ===============================
+

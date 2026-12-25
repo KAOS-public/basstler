@@ -1,0 +1,47 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/stack/tests/maintenance/test_default_branch_sync.py::test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_default_branch_sync.py::test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone ____
+
+forked = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-97/test_a_base...ath=PosixPath('/tmp/pytest-of-root/pytest-97/test_a_base_with_uncommitted_c0/github/an-upstream-owner/a-project.git')))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-97/test_a_base_with_uncommitted_c0')
+
+    def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
+        forked: ForkedScratchRepository, tmp_path: Path
+    ):
+        """
+        The uncommitted changes and the base both stay as they were.
+        """
+        forked.advance_upstream(commit_count=1)
+        starting_point = forked.local_default_branch_tip()
+        other_worktree = tmp_path / "other worktree"
+        forked.repository.run_git(
+            "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        )
+        edited = TextFile(path=other_worktree / SHARED_FILE)
+        edited.write(text="an uncommitted edit\n")
+    
+        report = sync(forked)
+    
+>       assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+E       AssertionError: assert <BaseOutcome.FAST_FORWARDED: 'fast-forwarded'> is <BaseOutcome.LOCAL_UPDATE_REFUSED: 'local-update-refused'>
+E        +  where <BaseOutcome.FAST_FORWARDED: 'fast-forwarded'> = DefaultBranchReport(outcome=<BaseOutcome.FAST_FORWARDED: 'fast-forwarded'>, base_branch='main', upstream='an-upstream-owner/a-project', reason='', commits_behind=1, fork_remote='origin', fork_fast_forward=<FastForwardOutcome.PUSHED: 'pushed'>, checked_out_branch='some-work-branch', checked_out_branch_fast_forwarded=0, checked_out_branch_behind=1, dropped_tracking_reference='').outcome
+E        +  and   <BaseOutcome.LOCAL_UPDATE_REFUSED: 'local-update-refused'> = BaseOutcome.LOCAL_UPDATE_REFUSED
+
+<checkout>/packages/stack/tests/maintenance/test_default_branch_sync.py:351: AssertionError
+=========================== short test summary info ============================
+FAILED packages/stack/tests/maintenance/test_default_branch_sync.py::test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone - AssertionError: assert <BaseOutcome.FAST_FORWARDED: 'fast-forwarded'> is <BaseOutcome.LOCAL_UPDATE_REFUSED: 'local-update-refused'>
+ +  where <BaseOutcome.FAST_FORWARDED: 'fast-forwarded'> = DefaultBranchReport(outcome=<BaseOutcome.FAST_FORWARDED: 'fast-forwarded'>, base_branch='main', upstream='an-upstream-owner/a-project', reason='', commits_behind=1, fork_remote='origin', fork_fast_forward=<FastForwardOutcome.PUSHED: 'pushed'>, checked_out_branch='some-work-branch', checked_out_branch_fast_forwarded=0, checked_out_branch_behind=1, dropped_tracking_reference='').outcome
+ +  and   <BaseOutcome.LOCAL_UPDATE_REFUSED: 'local-update-refused'> = BaseOutcome.LOCAL_UPDATE_REFUSED
+============================== 1 failed in 0.63s ===============================
+

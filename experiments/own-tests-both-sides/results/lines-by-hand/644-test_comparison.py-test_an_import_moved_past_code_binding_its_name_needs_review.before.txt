@@ -1,0 +1,163 @@
+f2e05ac9ac6fabc13a76c2389b0fa67c7bf06d7e
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-past-assignment] FAILED [ 25%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-assignments] FAILED [ 50%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-local-names] FAILED [ 75%]
+packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[star-import-moved-past-definition] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-past-assignment] _
+
+sample = <FileSample.IMPORT_MOVED_PAST_ASSIGNMENT: 'import-moved-past-assignment'>
+
+    @pytest.mark.parametrize(
+        "sample",
+        [
+            FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+            FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+            FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
+            FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+        ],
+    )
+    def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+        """
+        An import moved past an assignment or a definition of a name it may bind needs
+        review.
+        """
+        change = sample.change()
+>       assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+            change=change
+        )
+E       AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+E        +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+E        +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+E        +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+E        +        where RenameMap(renames=()) = RenameMap()
+E        +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+
+packages/review-triage/tests/review_triage/test_comparison.py:155: AssertionError
+_ test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-assignments] _
+
+sample = <FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS: 'import-moved-between-assignments'>
+
+    @pytest.mark.parametrize(
+        "sample",
+        [
+            FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+            FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+            FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
+            FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+        ],
+    )
+    def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+        """
+        An import moved past an assignment or a definition of a name it may bind needs
+        review.
+        """
+        change = sample.change()
+>       assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+            change=change
+        )
+E       AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+E        +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+E        +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+E        +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+E        +        where RenameMap(renames=()) = RenameMap()
+E        +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+
+packages/review-triage/tests/review_triage/test_comparison.py:155: AssertionError
+_ test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-local-names] _
+
+sample = <FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES: 'import-moved-between-local-names'>
+
+    @pytest.mark.parametrize(
+        "sample",
+        [
+            FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+            FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+            FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
+            FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+        ],
+    )
+    def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+        """
+        An import moved past an assignment or a definition of a name it may bind needs
+        review.
+        """
+        change = sample.change()
+>       assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+            change=change
+        )
+E       assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+E        +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+E        +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+E        +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+E        +        where RenameMap(renames=()) = RenameMap()
+E        +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+
+packages/review-triage/tests/review_triage/test_comparison.py:155: AssertionError
+_ test_an_import_moved_past_code_binding_its_name_needs_review[star-import-moved-past-definition] _
+
+sample = <FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION: 'star-import-moved-past-definition'>
+
+    @pytest.mark.parametrize(
+        "sample",
+        [
+            FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+            FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+            FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
+            FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+        ],
+    )
+    def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+        """
+        An import moved past an assignment or a definition of a name it may bind needs
+        review.
+        """
+        change = sample.change()
+>       assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+            change=change
+        )
+E       AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+E        +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+E        +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+E        +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+E        +        where RenameMap(renames=()) = RenameMap()
+E        +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+
+packages/review-triage/tests/review_triage/test_comparison.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-past-assignment] - AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+ +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+ +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+ +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+ +        where RenameMap(renames=()) = RenameMap()
+ +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import loads\nloads = 1\n\nprint(loads)\n', head_text='loads = 1\nfrom json import loads\n\nprint(loads)\n'))
+FAILED packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-assignments] - AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+ +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+ +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+ +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+ +        where RenameMap(renames=()) = RenameMap()
+ +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='pi = 1\nfrom math import pi\npi = 2\n\nprint(pi)\npi = 3\n', head_text='pi = 1\npi = 2\nfrom math import pi\n\nprint(pi)\npi = 3\n'))
+FAILED packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[import-moved-between-local-names] - assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+ +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+ +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+ +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+ +        where RenameMap(renames=()) = RenameMap()
+ +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='def first():\n    load = 1\n\n\nfrom math import floor as load\n\n\ndef load(value):\n    return "own"\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n', head_text='def first():\n    load = 1\n\n\ndef load(value):\n    return "own"\n\n\nfrom math import floor as load\n\n\ndef last():\n    load = 2\n\n\nprint(load(1.5))\n'))
+FAILED packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review[star-import-moved-past-definition] - AssertionError: assert MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) == FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+ +  where MechanicalFile(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'), kinds=frozenset({<MechanicalChange.FORMATTING: 'formatting'>})) = triage(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+ +    where triage = FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)).triage
+ +      where FileTriager(renames=RenameMap(renames=()), judgments=(PythonComparison(prose=<basstler.review_triage.comparison.ProseComparison object at 0x7f38b7b1b770>), <basstler.review_triage.comparison.ProseComparison object at 0x7f38b79a4690>)) = FileTriager(renames=RenameMap(renames=()))
+ +        where RenameMap(renames=()) = RenameMap()
+ +  and   FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n')) = FileNeedingReview(change=FileVersions(path=PurePosixPath('sample.py'), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text='from json import *\n\n\ndef loads():\n    return 1\n\n\nprint(loads)\n', head_text='def loads():\n    return 1\n\n\nfrom json import *\n\nprint(loads)\n'))
+============================== 4 failed in 0.09s ===============================
+

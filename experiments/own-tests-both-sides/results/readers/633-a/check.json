@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "3 with no difference seen: they pass on both sides ... What the group's tests share is then prepared on one runner only.",
+  "why": "The page's words are false. SuiteShard.holds_item before the change reads `item.nodeid if group is None else group.args[0]`, and the changed test's new case uses `@pytest.mark.xdist_group(name=\"one group\")`; I ran the changed test and its data against the old suite_shard.py and both keyword cases fail (IndexError: tuple index out of range, `assert 0 == 8`), while all four cases pass after `(group_name,) = (*group.args, *group.kwargs.values())`. So one of the \"3\" on the unfolded line does not pass on both sides, which hides a real fix and the test that proves it; the closing caveat that passing on both sides does not mean nothing changed does not correct it. answer.md says the opposite of the page and is right: the keyword form \"would have failed; now both forms work\"."
+}

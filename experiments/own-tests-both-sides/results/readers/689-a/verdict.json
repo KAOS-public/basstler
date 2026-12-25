@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The one shown difference (basstler, core and plan no longer chosen through git for docs/index.md) and the new fits_one_shard property and command are already in my answer. The note that these tests do not run run_suites is true, but the diff shows that change is only an extraction into SuiteSelection.since, so it would not change what a reviewer does."
+}

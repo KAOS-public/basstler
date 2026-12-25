@@ -1,0 +1,40 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/git/tests/git/test_commands.py::test_the_worktree_holding_a_branch_is_found_from_any_other
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_commands.py::test_the_worktree_holding_a_branch_is_found_from_any_other FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_the_worktree_holding_a_branch_is_found_from_any_other __________
+
+checkout = GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-102/test_the_worktree_holding_a_br0/checkout'), network_timeout=None)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-102/test_the_worktree_holding_a_br0')
+
+    def test_the_worktree_holding_a_branch_is_found_from_any_other(
+        checkout: GitCommandRunner, tmp_path: Path
+    ) -> None:
+        """
+        A branch no worktree has checked out, and one that is not there, are held by none.
+        """
+        checkout.run("branch", "idle")
+        other = tmp_path / "a wörktree"
+        checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+        in_other = GitCommandRunner(working_directory=other)
+    
+        assert (
+>           in_other.worktree_holding(branch="main") == checkout.working_directory.resolve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       AttributeError: 'GitCommandRunner' object has no attribute 'worktree_holding'
+
+packages/git/tests/git/test_commands.py:157: AttributeError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_commands.py::test_the_worktree_holding_a_branch_is_found_from_any_other - AttributeError: 'GitCommandRunner' object has no attribute 'worktree_holding'
+============================== 1 failed in 0.11s ===============================
+

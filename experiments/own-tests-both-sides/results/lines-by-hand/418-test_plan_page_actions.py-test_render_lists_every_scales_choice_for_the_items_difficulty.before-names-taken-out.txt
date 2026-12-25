@@ -1,0 +1,15 @@
+fcd18eeaef41e3c3be5e51026d4c59bd17540a0e
+packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty
+missing names are __import__('unittest.mock').mock.MagicMock()
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[NOTSET] SKIPPED [100%]
+
+============================== 1 skipped in 0.18s ==============================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "This change adds or edits no test function, so there is nothing to run.",
+  "why": "My answer already said that only a fixture changed and no test was added, and the listed functions are simply the ones the diff touches. The list is literally true but empty of evidence, since no tests were run; it does not single out the one that matters, the new commit_at lookup in PromotionContextReader.context_of."
+}

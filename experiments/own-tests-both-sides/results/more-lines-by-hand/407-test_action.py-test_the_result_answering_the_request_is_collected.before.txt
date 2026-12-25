@@ -1,0 +1,12 @@
+3fb9950240c098f801a6d9fffd406acbee8f838a
+packages/reviews/tests/upstream_reviews/test_action.py::test_the_result_answering_the_request_is_collected
+exit code 4
+
+ImportError while loading conftest '<checkout>/packages/reviews/tests/conftest.py'.
+packages/reviews/tests/conftest.py:13: in <module>
+    from basstler_testing.review_fixtures import (
+test_support/basstler_testing/review_fixtures.py:9: in <module>
+    from .upstream_reviews.replay import RecordedResponse, ReplayingClient
+test_support/basstler_testing/upstream_reviews/replay.py:22: in <module>
+    from basstler.github.rest_models import CheckRunAnnotation
+E   ImportError: cannot import name 'CheckRunAnnotation' from 'basstler.github.rest_models' (<checkout>/packages/github/src/basstler/github/rest_models.py)

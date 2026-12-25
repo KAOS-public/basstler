@@ -1,0 +1,125 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_progress_is_saved_while_another_save_is_pushing _____________
+
+progress_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/personal-notes.git'), work_remote_path=None)
+
+    def test_progress_is_saved_while_another_save_is_pushing(
+        progress_repository: ScratchRepository,
+    ):
+        """
+        A save that has not finished, or was cut off before it could clean up, does not stop
+        the next one.
+        """
+        progress = "- Next: write the tests.\n"
+        progress_repository.write(
+            relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+            content=ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=progress),
+        )
+    
+        progress_repository.run_save_twice_at_once(
+            script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS
+        )
+    
+>       assert saved_progress(progress_repository) == progress
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/basstler/tests/hooks/test_save_pr_progress.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/personal-notes.git'), work_remote_path=None)
+branch = <ScratchBranch.WORK: 'some-work-branch'>
+
+    def saved_progress(
+        repository: ScratchRepository, branch: str = ScratchBranch.WORK
+    ) -> str:
+        """
+        :param repository: A fixture-built scratch repository.
+        :param branch: The branch whose progress notes to read.
+        :return: That branch's progress notes as the notes branch now holds them.
+        """
+        checkout = repository.clone_notes_branch(
+            destination=repository.project_root.parent / "verify"
+        )
+        return TextFile(
+            path=checkout
+            / PersonalNotesPath.PULL_REQUEST_PROGRESS
+            / f"{branch}{FileSuffix.MARKDOWN}"
+>       ).read()
+          ^^^^^^
+
+packages/basstler/tests/hooks/test_save_pr_progress.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TextFile(path=PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md'))
+
+    def read(self) -> str:
+        """
+        :return: The file's text, every line ended by ``\\n`` however it is stored.
+        """
+>       return self.path.read_text(encoding=UTF_8)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/core/src/basstler/text_file.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md')
+encoding = 'utf-8', errors = None, newline = None
+
+    def read_text(self, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, read it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+>       return PathBase.read_text(self, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.13/pathlib/_local.py:546: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md')
+encoding = 'utf-8', errors = None, newline = None
+
+    def read_text(self, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, read it, and close the file.
+        """
+>       with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.13/pathlib/_abc.py:632: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-77/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md'
+============================== 1 failed in 2.44s ===============================
+

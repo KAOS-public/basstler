@@ -1,0 +1,49 @@
+e7ba5a8c38e67095f78bf99ef2438320cd5f8c16
+packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits __
+
+fork_checkout = ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/project'), fork_pa...tream_path=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/an-upstream-owner/a-project.git'))
+
+    def test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits(
+        fork_checkout: ForkCheckout,
+    ):
+        """
+        A merge is still known as a restack's own where git is set to write the subjects of
+        the merged commits into its message.
+        """
+        a_parent_and_child(fork_checkout)
+        fork_checkout.git.run("config", "merge.log", "true")
+        for content in ("the parent moved\n", "moved again\n"):
+            fork_checkout.commit_on(
+                branch=StackBranch.PARENT,
+                name=fork_checkout.own_file(branch=StackBranch.PARENT),
+                content=content,
+            )
+            child = restack_once(fork_checkout)[StackBranch.CHILD]
+            assert child.outcome is RestackOutcome.PUSHED
+    
+>       assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = merges_between(ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/project'), fork_path=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/a-fork-owner/a-fork.git'), upstream_path=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/an-upstream-owner/a-project.git')), <StackBranch.PARENT: 'a-parent'>, <StackBranch.CHILD: 'a-child'>)
+E        +    where <StackBranch.PARENT: 'a-parent'> = StackBranch.PARENT
+E        +    and   <StackBranch.CHILD: 'a-child'> = StackBranch.CHILD
+
+packages/stack/tests/maintenance/test_superseded_merges.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits - AssertionError: assert 2 == 1
+ +  where 2 = merges_between(ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/project'), fork_path=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/a-fork-owner/a-fork.git'), upstream_path=PosixPath('/tmp/pytest-of-root/pytest-128/test_a_second_restack_replaces0/an-upstream-owner/a-project.git')), <StackBranch.PARENT: 'a-parent'>, <StackBranch.CHILD: 'a-child'>)
+ +    where <StackBranch.PARENT: 'a-parent'> = StackBranch.PARENT
+ +    and   <StackBranch.CHILD: 'a-child'> = StackBranch.CHILD
+============================== 1 failed in 1.02s ===============================
+

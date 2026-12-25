@@ -1,0 +1,30 @@
+de82ea2520fa565358caae6a2cad2eac87efc9c7
+packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_every_shutil_rmtree_is_reported _____________________
+
+    def test_every_shutil_rmtree_is_reported():
+        """
+        Each call is reported, whether or not it ignores errors.
+        """
+        snippet = MarkedSnippet(TreeRemovalSnippet.SHUTIL_RMTREE)
+>       assert snippet.reported_lines(DirectoryTreeRemovalChecker()) == snippet.marked_lines
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not callable
+
+packages/rules/tests/code_rules/test_tree_removal.py:33: TypeError
+=========================== short test summary info ============================
+FAILED packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported - TypeError: 'NoneType' object is not callable
+============================== 1 failed in 0.56s ===============================
+

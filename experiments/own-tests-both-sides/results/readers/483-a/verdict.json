@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "0 came out differently, 15 need something that is new.",
+  "why": "The page says all 15 tests need the new OwnerWordsReader, is_same_account or is_marked, and lists results already visible in the diff's tests and covered in my answer. Its test counts and values match the diff, so it neither misleads nor changes what a reviewer would check."
+}

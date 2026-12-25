@@ -1,0 +1,63 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/stack/tests/maintenance/test_branch_owner.py::test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/stack/tests/maintenance/test_branch_owner.py::test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld ____
+
+fork_checkout = ForkCheckout(project_root=PosixPath('/tmp/pytest-of-root/pytest-91/test_a_branch_whose_conflicts_0/project'), fork_pat...stream_path=PosixPath('/tmp/pytest-of-root/pytest-91/test_a_branch_whose_conflicts_0/an-upstream-owner/a-project.git'))
+
+    def test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld(
+        fork_checkout: ForkCheckout,
+    ):
+        """
+        GitHub answers ``unknown`` until it has compared a branch with its moved base, which
+        says nothing about whether the owner resolved the conflict.
+        """
+        a_parent_and_child(fork_checkout)
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=FixtureFile.CONTESTED,
+            content="the parent's version\n",
+        )
+        fork_checkout.commit_on(
+            branch=StackBranch.CHILD,
+            name=FixtureFile.CONTESTED,
+            content="the child's version\n",
+        )
+        fork = RecordingPullRequests(
+            states={StackPullRequestNumber.CHILD: MergeableState.UNKNOWN}
+        )
+    
+        outcomes = restack(
+            a_stack(
+                fork_checkout,
+                the_board(labels=[make_configuration().needs_resolution_label]),
+            ),
+            fork_checkout.git,
+            fork,
+        )
+    
+        child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+>       assert child.outcome == RestackOutcome.WITHHELD
+E       AssertionError: assert <RestackOutcome.CONFLICT: 'conflict'> == <RestackOutcome.WITHHELD: 'withheld'>
+E         
+E         - withheld
+E         + conflict
+
+packages/stack/tests/maintenance/test_branch_owner.py:268: AssertionError
+=========================== short test summary info ============================
+FAILED packages/stack/tests/maintenance/test_branch_owner.py::test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld - AssertionError: assert <RestackOutcome.CONFLICT: 'conflict'> == <RestackOutcome.WITHHELD: 'withheld'>
+  
+  - withheld
+  + conflict
+============================== 1 failed in 1.06s ===============================
+

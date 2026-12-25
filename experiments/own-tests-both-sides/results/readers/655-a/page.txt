@@ -1,0 +1,232 @@
+
+## Pull request #655: its own tests, before and after
+The 59 test functions this change adds or edits were run on the code before it and after it. 10 came out differently, 27 need something that is new.
+
+## Comes out differently
+A save keeps what another session saved since this one read the section, on the branch and in the local instructions.
+Case PERSONAL-NOTES, one of 1 like this out of 2
+The value of document.saved(two_session_repository):
+Before
+- First.
+- Second.
+- Third.
+- Ours.
+After
+- Theirs.
+- Second.
+- Third.
+- Ours.
+▸ Where
+    packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept
+    Its check: document.saved(two_session_repository) == both
+A second save of one session compares with its first, not with what the session start read.
+Case PERSONAL-NOTES, one of 1 like this out of 2
+The value of document.saved(two_session_repository):
+Before
+- First.
+- Second.
+- Third.
+- Ours.
+After
+- Theirs.
+- Second.
+- Third.
+- Ours.
+▸ Where
+    packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept
+    Its check: document.saved(two_session_repository) == '- Theirs.\n' + MIDDLE + '- Ours.\n'
+Where both sessions changed a line, nothing is saved and the section holds both versions, until the session has joined them.
+Case PERSONAL-NOTES, one of 1 like this out of 2
+The value of (stopped.returncode, stopped_again.returncode):
+Before
+(0, 0)
+After
+(1, 1)
+▸ Where
+    packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_to_the_same_line_are_saved_only_once_joined
+    Its check: (stopped.returncode, stopped_again.returncode) == (1, 1)
+A setting that also shows the text both started from would add a line the check for unjoined versions does not know.
+The value of NOTES.save(two_session_repository).returncode:
+Before
+0
+After
+1
+▸ Where
+    packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_the_two_versions_are_shown_alike_whatever_conflicts_git_is_set_to_show
+    Its check: NOTES.save(two_session_repository).returncode == 1
+An editor may write another encoding, which macOS's text tools stop at.
+The value of saved_blob.stdout:
+Before
+990b8ed79b917ccc840ad30330f605a09193e20e
+After
+88de98b59922ec0e0ab54d8893be843ab68b6584
+▸ Where
+    packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_notes_that_are_no_utf_8_are_saved_and_merged
+    Its check: saved_blob.stdout == expected_blob.stdout
+▸ 5 more
+    Another line ending makes no other text, so the file is saved and left as it is.
+    Case false-no last line break, one of 2 like this out of 4
+    The value of PROGRESS.saved(two_session_repository):
+    Before
+    '- Done.'
+    After
+    - Done.
+    ▸ Where
+        packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_second_save_from_a_file_is_no_change_of_another_session
+        Its check: PROGRESS.saved(two_session_repository) == '- Done.\n'
+    The first save from a file stops at progress another clone saved, and leaves both versions in the file.
+    The value of stopped.returncode:
+    Before
+    0
+    After
+    1
+    ▸ Where
+        packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_progress_from_a_file_never_replaces_progress_this_clone_has_not_read
+        Its check: stopped.returncode == 1
+    A request that sets no timeout of its own waits for ever.
+    The value of github.allowed_waits:
+    Before
+    [<object object at 0x…>]
+    After
+    [10.0]
+    ▸ Where
+        packages/basstler/tests/plan/item_bootstrap/test_open.py::test_creating_a_pull_request_waits_no_longer_than_the_network_timeout
+        Its check: github.allowed_waits == [NETWORK_TIMEOUT.total_seconds()]
+    An item that leaves its id out goes by its branch.
+    Before
+    An error in BranchReport.from_branch.<locals>.<genexpr> in packages/plan/src/basstler/plan/item_bootstrap/blockers.py
+    KeyError: 'id'
+    After
+    resolution.item.item_identifier
+    is 'some/other-branch'
+    ▸ Where
+        packages/basstler/tests/plan/item_bootstrap/test_branch_items.py::test_resolving_the_branch_of_an_item_without_an_id_names_the_item_by_it
+    The failure carries the reason GitHub gave.
+    Before
+    An error in GitHubPullRequestOpener.open_pull_request in packages/plan/src/basstler/plan/item_bootstrap/opening.py
+    KeyError: 'number'
+    After
+    raises PullRequestRefusedError
+    ▸ Where
+        packages/basstler/tests/plan/item_bootstrap/test_open.py::test_a_pull_request_github_refuses_is_reported_as_refused
+
+## New: cannot run on the code before
+What these 27 tests need and the code before does not have:
+▸ BranchRestackOutcome.CHECKED_OUT_ELSEWHERE 12 tests
+    - Git moves no branch that another worktree has checked out, so rebasing the branches above it would put them on a copy of its commits that no branch holds.
+    {branch for branch, commit in published.items() if fork_checkout.commit_on_the_fork(branch=branch) != commit}
+    is set()
+    - Git detaches the worktree meanwhile, and still moves its branch for no other.
+    {branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in published}
+    is {<StackBranch.ENGINE: 'engine'>: '9f5c524f526195976df55ba129ee64c52e39166c', <StackBranch.ENGINE_UI: 'engine-ui'>: '084d0494ffd8669a597440dc0f5a2158f757f75c'}
+    - A branch that already holds what it builds on is not to be moved.
+    (set(run.outcomes.values()), run.report.needs_attention)
+    is ({<BranchRestackOutcome.ALREADY_CURRENT: 'already-current'>}, False)
+    - Those above it are carried onto where it is published, also when the other worktree's copy is behind that.
+    (run.outcomes[StackBranch.ENGINE], run.outcomes[StackBranch.ENGINE_DOCS], run.report.needs_attention, holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI), holds(fork_checkout, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS), fork_checkout.git.commit_at(reference=StackBranch.ENGINE))
+    is (<BranchRestackOutcome.ALREADY_CURRENT: 'already-current'>, <BranchRestackOutcome.RESTACKED: 'restack …
+    - Only what the restack itself moved is put back.
+    other.commit_at(reference='HEAD~1')
+    is 'd9237fe74c6c10cbcaa312f247dbb4605c2c8ead'
+    - The restack did not find it, so it has nowhere to put it back to.
+    fork_checkout.git.commit_at(reference='meanwhile')
+    is 'c835bdf71798aecfdb1864cbdec89624c904861b'
+    - It is not the stack's, so where it is matters to nobody but its owner.
+    fork_checkout.git.commit_at(reference='outside')
+    is '02d72d86ec012301d6ac45315b5af391211b210d'
+    - Put back under that worktree, it would leave changes there nobody made.
+    other.run('status', GitOption.PORCELAIN)
+    is ''
+    - Moved under that worktree, it would leave changes there nobody made.
+    other.run('status', GitOption.PORCELAIN)
+    is ''
+    - What somebody put there may be nowhere else.
+    fork_checkout.git.local_commit(branch=StackBranch.ENGINE)
+    is '45ae0b3c248aef2af07a8c28cba8816bc4bb4bee'
+    - With rebase.updateRefs git moves every branch on the commits it rebases.
+    fork_checkout.git.commit_at(reference='outside')
+    is '1c5f97c075d4724a6d4bcd83dc931fa412805231'
+    - The push is atomic, so the fork never holds half a restack.
+    (run.outcomes, {branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in local}, {branch: fork_checkout.git.local_commit(branch=branch) for branch in local})
+    is ({'engine': <BranchRestackOutcome.ALREADY_CURRENT: 'already-current'>, 'engine-ui': <BranchRestackOutcome.PUSH_REFUSED: 'push-refused'>, 'engine-docs': <BranchRestackOutcome.PUSH_REFUSED: 'push-refused'>}, {<StackBranch.ENGINE …
+▸ basstler.setup.package_steps 6 tests
+    - A released plugin is compared by the version its manifest names.
+    release_row(plugin)
+    is 'plugin and package both at v1.2.0'
+    - An install that failed leaves another release's package in place, which the hooks may fail on.
+    release_row(plugin)
+    is "the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install 'basstler @ git+https://github.com/KAOS-public/basstler@v1.1.0'"
+    - The row is printed into the session, where a credential must not stand.
+    This holds: release_row(plugin).endswith(f"install 'basstler @ git+https://***@example.com/fork@{OTHER_RELEASE.tag}'")
+    - A plugin copied from the source tree has a manifest without a version.
+    release_row(plugin)
+    is 'the plugin names no release, so nothing pins package 1.2.0 to it - reinstall the plugin from the marketplace'
+    - Whatever the package's version is, both are the checkout's source.
+    release_row(plugin)
+    is 'plugin and package both run from the checkout <temporary>/test_a_plugin_in_a_checkout_ru0/basstler-checkout'
+    - Nothing is said to match that was not read.
+    rows
+    is (SummaryRow(summary_label='release', line='not checked - No package metadata was found for basstler', details=()),)
+▸ basstler.setup.package_steps.ReleaseComparison 3 tests
+    - When the install fails, the package left in place is another release than the plugin's, and the summary says so rather than leaving the hooks to fail on it.
+    This holds: row.endswith(f"install '{package_source}'")
+    - The plugin and the package being one release is said too, naming that release.
+    This holds: row.endswith(f' {ReleaseVersion.tag_prefix}{installed_version}')
+    - Every session start without a playbook of its own prints its row.
+    This holds: ReleaseComparison() in NotesContribution.playbook_components
+▸ /usr/bin/bash: line 2: session_start_step_line_not_checked: command not found 2 tests
+    - The package an install that failed left in place may be of a release before the step, which must not go unsaid.
+    summary_value(result.stdout, SummaryLine.RELEASE)
+    is 'not checked - no session-start step reported it'
+    - A playbook the runner cannot read fails it; the summary says so on one row, and its other lines are still there.
+    summary_value(result.stdout, SummaryLine.SETUP)
+    is 'not checked - run: "${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"'
+▸ basstler.plan.item_bootstrap.exceptions.PullRequestUnconfirmedError 2 tests
+    - The branch is published and the pull request may exist, so the failure is not reported as a refusal.
+    - Each refusal carries its own exit code.
+    {error: error.exit_code for error in codes}
+    is {<class 'basstler.plan.item_bootstrap.exceptions.UnknownPlanError'>: <PlanItemBootstrapExitCode.UNKNOWN_PLAN: 3>, <class 'basstler.plan.item_bootstrap.exceptions.UnknownItemError'>: <PlanItemBootstrapExitCode.UNKNOWN_ITEM: 4>, <class 'basstler.plan.item_bootstrap.exceptions.IncompleteNewItemError'>: <PlanItemBootstrapExitCode.INCOMPLETE_NEW_ITEM: 5>,  …
+▸ GitCommandRunner.move_branch 1 test
+    - A refused move leaves the branch where it was.
+    checkout.commit_at(reference=branch)
+    is '3ce019d5cfe0bd431cc6834078ee8ef969edbee4'
+▸ 1 more
+    ▸ the argument source_directories of SubclassNameFinder.__init__() 1 test
+        - A module's classes are read where its sources are, whether or not Python can import it.
+        finder.names_in(module=module)
+        is frozenset({'NotesLocation'})
+
+## The rest
+▸ 8 with no difference seen: they pass on both sides
+    - The marker ending the section stands on a line of its own, where a save looks for it.
+    - What session start has read is not reported again for a plan checked before it.
+    - Only a line that is nothing but the marker stands for versions not joined yet.
+    - That the session start read the notes says nothing about a file without them.
+    - An editor may write another encoding, which macOS's text tools stop at.
+    - With no token the request is still sent, for a proxy to authenticate.
+    - Its first commit is unreleased too, and has no parent.
+    - The plan site's locations are read by name as they are by path, though the rules do not require the plan site.
+▸ 14 not known, with the reason
+    Two runs on the code after the change disagree.
+    - Recording a second promotion link leaves one promotion section, not two.
+    - A thread that was not read may be unresolved, so a count of zero would be a guess. (every thread read is resolved)
+    - Without the answer to it, a hundred resolved threads would look like all of them.
+    - A batch merges several pull requests' branches and lands them with one merge. GitHub marks each merged, and answers for every commit of the batch with the batch alone.
+    - A plan validation accepts takes a session's roadmap edit when it is saved.
+    - Put back on the new files, stashed changes would leave conflict markers.
+    - Put back on the new files, stashed changes would leave conflict markers.
+    - The caller has to move that branch themselves.
+    - A branch beside the feature that was never pushed is unknown, whatever the feature's own verdict is. (conflicting)
+    - The verdict is unknown, and says which reference to look for.
+    Two runs on the code before the change disagree.
+    - Another plan is still compared with the baseline the first check started from, whether that was recorded or given. (recorded)
+    Before the change it stops before its own check: FileNotFoundError: [Errno 2] No such file or directory: '<temporary>/test_both_versions_of_a_line_o0/project/.git/basstler/unsaved-local-instructions'
+    - This session's version is on no branch yet, so a copy of the file that holds it is kept when the session start writes the file anew.
+    A child process failed before the change: `bash save-personal-notes.sh` ended with 1
+    - An editor may end every line with a carriage return too, which changes no text. (PERSONAL-NOTES)
+    It fails after the change here too: AssertionError: The basstler package's requirements are not installed for <temporary>/test_the_note_that_no_progress0/basstler-home/environments/project-2798082757/bin/python: basstler cyclopts>=5.3 basstler-core jinja2>=3 krrood-core>=26.11 markdown>=3.4.1 nh3>=0.2.3 pydantic>=2.12 rustworkx>=0.15
+    - A session that found no progress and wrote none takes over the progress another session saved.
+
+## Changed functions none of these tests ran
+- packages/stack/src/basstler/stack/checkout.py: CurrentCheckout.resolved_on_fork
+Before is 1fe7a39d6, after is e7ba5a8c3. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

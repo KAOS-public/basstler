@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The reviewer makes no claim about something new. Running the change's tests on both versions confirms the page: on the old code the missing-key test fails with 'DID NOT RAISE ValidationError', two tests fail with \"'RestReview' object has no attribute 'commit'\", the writing test stops at KeyError: 'commit_id' and the pending-review test passes; on the new code all five pass, because `commit: Annotated[GitCommit | None, Field(alias=\"commit_id\"), CommitObjectHash()]` has no default. 'After / does not happen' is awkward and could be taken for the ValidationError, but it stands for the failure 'DID NOT RAISE', which indeed no longer happens, and the line above it, 'A review without the commit key cannot be read.', gives the right reading."
+}

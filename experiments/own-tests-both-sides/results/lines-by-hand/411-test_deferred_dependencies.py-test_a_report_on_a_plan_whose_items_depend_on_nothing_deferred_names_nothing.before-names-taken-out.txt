@@ -1,0 +1,37 @@
+94d23677f859a116e5157abda0c58d585de7929d
+packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing _
+
+    def test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing():
+        """
+        An item depending only on items that are not deferred is no pair.
+        """
+        plan = DEFERRING.plan
+        plan.items = [
+            item
+            for item in plan.items
+            if item.identifier
+            in (DeferringPlanItem.GROUNDWORK, DeferringPlanItem.UNAFFECTED)
+        ]
+    
+>       assert DeferredDependencyReport(plan).deferred_dependencies == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not callable
+
+packages/plan/tests/plan/test_deferred_dependencies.py:96: TypeError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing - TypeError: 'NoneType' object is not callable
+============================== 1 failed in 0.08s ===============================
+

@@ -1,0 +1,295 @@
+
+## Pull request #408: its own tests, before and after
+The 104 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 101 need something that is new.
+
+## New: cannot run on the code before
+What these 101 tests need and the code before does not have:
+▸ basstler.github.states.RestPullRequestState 87 tests
+    - Github source reads the checks of an open pull request
+    This holds: source.pull_request(OPEN_PULL_REQUEST).check_state is CombinedCheckState.FAILURE
+    - Github source leaves the checks of a closed pull request unread
+    This holds: source.pull_request(OPEN_PULL_REQUEST).check_state is None
+    - Github source reading no check states leaves an open pull requests unread
+    This holds: source.pull_request(OPEN_PULL_REQUEST).check_state is None
+    - Github source leaves the mergeable state of a closed or draft pull request unread
+    This holds: source.pull_request(OPEN_PULL_REQUEST).mergeable_state is None
+    - A closed pull request is not compared
+    This holds: source.pull_request(OPEN_PULL_REQUEST).landed_upstream is None
+    - A pull request on a repository that is no fork has no upstream to be compared with.
+    This holds: source.pull_request(OPEN_PULL_REQUEST).landed_upstream is None
+    - Classified live state is closed unmerged for a closed unlabeled pull request
+    This holds: LiveState.classify(1, 'owner/repo', LivePullRequests(pull_requests_by_repository)) is LiveState.CLOSED_UNMERGED
+    - Was merged true when github recorded a merge
+    This holds: record.was_merged
+    - Was merged true for an out of band merge marked by label
+    This holds: record.was_merged
+    - Was merged false for a plain closed pull request
+    This holds: not record.was_merged
+    - Was merged false for an open pull request
+    This holds: not record.was_merged
+    - The label decides only while GitHub's verdict is missing or not computed yet.
+    This holds: record.conflicts_with_base(StackLabel.NEEDS_RESOLUTION.value) is conflicts
+    - From mapping reads the upstream pull request its description links
+    record.upstream_link
+    is 'https://github.com/an-upstream-owner/a-project/pull/7'
+    - From mapping links no upstream pull request without a description
+    This holds: PullRequestRecord.from_mapping({PullRequestField.STATE.key: RestPullRequestState.OPEN}).upstream_link is None
+    - From mapping accepts a closed entry whose merge timestamp is null
+    record
+    is PullRequestRecord(state=<RestPullRequestState.CLOSED: 'closed'>, draft=False, merged_at=None, labels=['bug'], upstream_link=None, head_commit=None, assignees=[], base=None, title=None, check_state=None, landed_upstream=None, mergeable_state=None, changed_line_count=None, unresolved_review_thread_count=None, requested_reviewers=None, review_count=None)
+    - From mapping accepts an open entry without a merge timestamp
+    record
+    is PullRequestRecord(state=<RestPullRequestState.OPEN: 'open'>, draft=True, merged_at=None, labels=[], upstream_link=None, head_commit=None, assignees=[], base=None, title=None, check_state=None, landed_upstream=None, mergeable_state=None, changed_line_count=None, unresolved_review_thread_count=None, requested_reviewers=None, review_count=None)
+    - An open pull request whose commits are in the upstream was merged
+    This holds: record.was_merged
+    - An open pull request not shown to have landed was not merged
+    This holds: not record.was_merged
+    - Identified labels recognizes known labels
+    record.identified_labels
+    is frozenset({<GitHubLabel.IN_REVIEW: 'in-review'>, <GitHubLabel.MERGED: 'merged'>})
+    - Identified labels silently excludes an unrecognized label
+    record.identified_labels
+    is frozenset()
+    - Identified labels empty when no labels
+    record.identified_labels
+    is frozenset()
+    - Pull request data parsing parses every repository and number
+    pull_requests_by_repository['owner/repo']['1']
+    is PullRequestRecord(state=<RestPullRequestState.OPEN: 'open'>, draft=True, merged_at=None, labels=[], upstream_link=None, head_commit=None, assignees=[], base=None, title=None, check_state=None, landed_upstream=None, mergeable_state=None, changed_line_count=None, unresolved_review_thread_count=None, requested_reviewers=None, review_count=None)
+    - From api reads a merge
+    record.merged_at.isoformat()
+    is '2026-10-01T12:00:00+00:00'
+    - A plan card counts a pull request out of draft as reviewed
+    out_of_draft.reviewed
+    is 2
+    - A plan page shows the ci and assignees of an open pull request
+    This holds: f'@{SiteSampleText.ASSIGNEE}' in page
+    - A chip on a dependency ready for review names no pull request
+    This holds: f'{DraftRecheckAttribute.PULL_REQUEST}="' not in page_of(tmp_path, SitePlan.SECOND)
+    - A dependency whose pull request is ready for review lets its dependent start.
+    This holds: page.cards_by_identifier['b'].action is not None
+    - A dependency whose pull request is a draft holds its dependent's button back.
+    This holds: page.cards_by_identifier['b'].action is None
+    - Item is ready to review once a foreign dependency has a pull request
+    summary.ready_to_review
+    is ['a']
+    - Item is not ready to review while a foreign dependency has no pull request
+    summary.ready_to_review
+    is []
+    - Render links the upstream pull request on the item card
+    This holds: f'href="{link.url}"' in output
+    - Render leaves an item without an upstream pull request unlinked
+    This holds: 'class="upstream-link"' not in output
+    - Render shows pull request link when item has one
+    This holds: '#5' in output
+    - Render shows ready to review section last in the sidebar
+    This holds: output.index('Ready to review') > output.index('Ready to start')
+    - Render links a drift sidebar entry to its item card
+    This holds: 'data-item-identifier="a"' in output
+    - Merged pull request shows a not started item as done without drift
+    summary.drift_items
+    is []
+    - Merged item counts as done
+    summary.status_counts[ItemStatus.IN_PROGRESS]
+    is 0
+    - Closed pull request with merged label is merged not closed unmerged
+    summary.drift_items
+    is []
+    - Open pull request marks done item as drifted
+    summary.drift_items
+    is ['a']
+    - Closed unmerged pull request marks done item as drifted
+    summary.drift_items
+    is ['a']
+    - Closed unmerged pull request marks in progress or blocked item as drifted
+    summary.drift_items
+    is ['a']
+    - Matching status and live state is not drifted
+    summary.drift_items
+    is []
+    - Item becomes ready to start once dependency is open and ready for review
+    summary.ready_to_start
+    is ['b']
+    - Item not ready to start while dependency is still a draft
+    summary.ready_to_start
+    is []
+    - Needs review true for an open draft pull request
+    This holds: renderer.plan.items[0].needs_review
+    - Needs review false once marked ready for review
+    This holds: not renderer.plan.items[0].needs_review
+    - Needs review false for a deferred item with an open draft pull request
+    This holds: not renderer.plan.items[0].needs_review
+    - Item with no dependency and draft pull request is ready to review
+    summary.ready_to_review
+    is ['a']
+    - Blocked item with draft pull request is not ready to review
+    summary.ready_to_review
+    is []
+    - Deferred item with draft pull request is not ready to review
+    summary.ready_to_review
+    is []
+    - Item not ready to review while dependency has no pull request
+    summary.ready_to_review
+    is []
+    - Item ready to review once dependency has an open pull request
+    summary.ready_to_review
+    is ['a', 'b']
+    - Item ready to review once its dependency has merged
+    summary.ready_to_review
+    is ['b']
+    - Item ready to review when its dependency is done without a pull request
+    summary.ready_to_review
+    is ['b']
+    - Item not ready to review while its dependency is closed unmerged
+    summary.ready_to_review
+    is []
+    - A pull request stacked on a merged item is promotable
+    promotion_of_first_item(page).blockers
+    is []
+    - Open ready dependency is ready
+    [readiness.to_json() for readiness in results]
+    is [{'identifier': 'a', 'title': 'a', 'live_state': 'open_ready', 'is_ready': True}]
+    - Open draft dependency is not ready
+    [readiness.to_json() for readiness in results]
+    is [{'identifier': 'a', 'title': 'a', 'live_state': 'open_draft', 'is_ready': False}]
+    - Foreign dependency is read against its own plans repository
+    [readiness.to_json() for readiness in results]
+    is [{'identifier': 'other-plan/foreign-ready', 'title': 'A foreign item whose pull request is out of draft', 'live_state': 'open_ready', 'is_ready': True}]
+    - A merged pull request is not read for conflicts.
+    readings[LiveStateKey.CONFLICTS]
+    is UncheckedSection(reason='pull request: Merged')
+    - Without a base branch there is nothing to merge into.
+    readings[LiveStateKey.CONFLICTS]
+    is UncheckedSection(reason=<UncheckedReason.BRANCHES_UNKNOWN: "the pull request's base or the item's branch is not known">)
+    - Each list filter names the pull request states it covers
+    list_state.states
+    is (<RestPullRequestState.OPEN: 'open'>,)
+    - The overview is printed as JSON.
+    json.loads(capsys.readouterr().out)
+    is {'__json_type__': 'basstler.pull_request_stack.model.PullRequestStack', 'repository': {'__json_type__': 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, 'root': {'__json_type__': 'basstler.git.branch.Branch', 'repository': {'__json_type__': 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, …
+    - A pull request number names the stack as its branch does.
+    json.loads(capsys.readouterr().out)
+    is {'__json_type__': 'basstler.pull_request_stack.model.PullRequestStack', 'repository': {'__json_type__': 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, 'root': {'__json_type__': 'basstler.git.branch.Branch', 'repository': {'__json_type__': 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, …
+    - A conflict is the caller's to resolve, so the exit status says so.
+    This holds: exit_code is StackExitCode.BRANCH_NEEDS_ATTENTION
+    - A restack leaving nothing behind exits successfully.
+    This holds: exit_code is StackExitCode.SUCCESS
+    - A stack named by any of its branches holds every branch below and above it.
+    branches_and_parents(listed, StackBranch.ENGINE_UI)
+    is [('engine', 'main'), ('engine-ui', 'engine'), ('engine-docs', 'engine-ui')]
+    - The root is a branch no open pull request is opened from.
+    stack.root.name
+    is 'main'
+    - A sibling of the named branch is in the stack, since restacking their parent moves it too.
+    branches_and_parents(listed, StackBranch.ENGINE_DOCS)
+    is [('engine', 'main'), ('engine-ui', 'engine'), ('engine-docs', 'engine')]
+    - Pull requests sharing only the root are separate stacks.
+    branches_and_parents(listed, StackBranch.ENGINE)
+    is [('engine', 'main')]
+    - A squash-merged base's head is where its child's own work starts.
+    (stack.root.name, stack.pull_requests[0].parent.name, stack.pull_requests[0].work_start)
+    is ('main', 'main', GitCommit(object_hash='1111111111111111111111111111111111111111'))
+    - A child is found through a base that merged into the branch it is read from.
+    [(pull_request.head.name, pull_request.parent.name, pull_request.work_start) for pull_request in stack.pull_requests]
+    is [('engine', 'main', None), ('engine-docs', 'engine', GitCommit(object_hash='2222222222222222222222222222222222222222'))]
+    - The stack cannot push to another repository's branch, so it is not part of it.
+    ([pull_request.head.name for pull_request in stack.pull_requests], [pull_request.number for pull_request in stack.other_repository_pull_requests])
+    is (['engine'], [2])
+    - A pull request names the stack its head branch belongs to.
+    to_json(reader.read_from_pull_request(PullRequestReference(STACK_REPOSITORY, child.number)))
+    is {<JSONField.TYPE: '__json_type__'>: 'basstler.pull_request_stack.model.PullRequestStack', 'repository': {<JSONField.TYPE: '__json_type__'>: 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, 'root': {<JSONField.TYPE: '__json_type__'>: 'basstler.git.branch.Branch', 'repo …
+    - A branch outside every stack is refused rather than read as an empty stack.
+    - Bases forming a cycle are refused rather than followed forever.
+    - main merged into a release branch once is still the root of the stacks on it, not a base that landed in the release branch.
+    (stack.root.name, stack.pull_requests[0].landed_bases)
+    is ('main', ())
+    - A branch not deleted after its pull request merged has landed while it has not moved since.
+    stack.pull_requests[0].landed_bases
+    is (RestPullRequestSummary(web_url='https://github.com/a-fork-owner/a-fork/pull/1', number=1, head=PullRequestEnd(repository=Repository(owner='a-fork-owner', name='a-fork'), name='engine', commit='1111111111111111111111111111111111111111'), title='Work on engine', state=<RestPullRequestState.CLOSED: 'closed'>, merged_at='2026-12-01T12:00:00Z', base=PullRequestEn …
+    - main merged into a stack branch to update it does not bring the stacks on main into this one.
+    branches_and_parents(listed, StackBranch.ENGINE)
+    is [('engine', 'main')]
+    - Every branch above a moved branch is rebased, the one below left as it is.
+    (run.outcomes, holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI), holds(fork_checkout, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS))
+    is ({'engine': <BranchRestackOutcome.ALREADY_CURRENT: 'already-current'>, 'engine-ui': <BranchRestackOutcome.RESTACKED: 'restacked'>, 'engine-docs': <BranchRestackOutcome.RESTACKED: 'restacked'>}, True, True)
+    - Both children of one parent are rebased onto its rebased commit.
+    (set(run.outcomes.values()), holds(fork_checkout, StackBranch.BASE, StackBranch.ENGINE_UI), holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI), holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_DOCS))
+    is ({<BranchRestackOutcome.RESTACKED: 'restacked'>}, True, True, True)
+    - The conflict is not resolved: the branches at and above it stay as published.
+    (run.outcomes, conflict.conflicting_paths, {branch: fork_checkout.commit_on_the_fork(branch) for branch in published_above}, holds(fork_checkout, StackBranch.BASE, StackBranch.ENGINE))
+    is ({'engine': <BranchRestackOutcome.RESTACKED: 'restacked'>, 'engine-ui': <BranchRestackOutcome.CONFLICTS: 'conflicts'>, 'engine-docs': <BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW: 'blocked-by-branch-below'>}, (P …
+    - A blocked branch names the conflict it waits on, however far below.
+    [branch.blocking_branch for branch in run.report.branches]
+    is [None, Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='engine'), Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='engine')]
+    - Only the child's own commits are replayed, and its pull request is retargeted.
+    (run.outcomes, fork_checkout.run_git('diff', '--name-only', f'{RemoteName.ORIGIN}/{StackBranch.BASE}', f'{RemoteName.ORIGIN}/{StackBranch.ENGINE_UI}'), run.client.writes)
+    is ({'engine-ui': <BranchRestackOutcome.RESTACKED: 'restacked'>}, 'engine-ui-file', [PullRequestBase(repository=Repository(owner='a-fork-owner', name='a-fork'), number=2, base=Branch(repository=Repository(owner='a-fork-owner', na …
+    - A local copy ahead of the fork is never overwritten.
+    (run.outcomes, {branch: fork_checkout.commit_on_the_fork(branch) for branch in published}, fork_checkout.git.local_commit(StackBranch.ENGINE))
+    is ({'engine': <BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED: 'local-commits-unpublished'>, 'engine-ui': <BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW: 'blocked-by-branch-below'>, 'engine-docs': <BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW: 'blocked-by-b …
+    - The push is atomic, so the fork never holds half a restack.
+    (run.outcomes, {branch: fork_checkout.commit_on_the_fork(branch) for branch in local}, {branch: fork_checkout.git.local_commit(branch) for branch in local})
+    is ({'engine': <BranchRestackOutcome.ALREADY_CURRENT: 'already-current'>, 'engine-ui': <BranchRestackOutcome.PUSH_REFUSED: 'push-refused'>, 'engine-docs': <BranchRestackOutcome.PUSH_REFUSED: 'push-refused'>}, {<StackBranch.ENGINE_UI: 'engine-u …
+    - The caller picks up the restack of their own branch.
+    (fork_checkout.git.checked_out_branch(), fork_checkout.git.commit_at('HEAD'))
+    is ('engine-ui', 'c42c8c5e70bc1fbec765425e3f6ed2128915d31b')
+▸ basstler.git.worktree.DetachedCheckout 5 tests
+    - A checkout on a branch is detached from that branch of its own repository.
+    detachment.branch
+    is Branch(repository=LocalRepository(git=GitCommandRunner(working_directory=PosixPath('<temporary>/test_a_detachment_names_the_br0/project'))), name='main')
+    - A checkout already detached has no branch to put it back on.
+    This holds: DetachedCheckout.detaching(fork_checkout.git).branch is None
+    - The checkout is off its branch inside the detachment and on it again afterwards.
+    (inside, fork_checkout.git.checked_out_branch())
+    is ('', 'main')
+    - A checkout that cannot be put back on its branch is an error, not a checkout left detached without a word.
+    - While the work inside the detachment fails, a failing switch back leaves that failure to be raised.
+▸ PullRequestListState.state_parameter_value 3 tests
+    - A listing on a repository filters only on the state
+    (ListingParameter.HEAD in query, query[ListingParameter.STATE])
+    is (False, ['open'])
+    - A page's read of a repository's pull requests passes on only which state, how many and which page; any other parameter is dropped.
+    github.paths
+    is ['repos/owner/private/pulls?state=all&per_page=100&page=2']
+    - A single state list filter asks for that state
+    list_state.state_parameter_value
+    is 'open'
+▸ basstler.git.worktree.ScratchWorktree 2 tests
+    - The worktree's runner works in a directory of its own, at the checkout's commit.
+    (place != fork_checkout.project_root, commit)
+    is (True, '29b9c60563802acf8439ac0617c3a18c7cdf6ac8')
+    - Leaving the worktree removes its directory and its registration in the checkout.
+    (place.exists(), str(place) in listed)
+    is (False, False)
+▸ basstler.pull_request_stack.command_line 2 tests
+    - The printed stack is read back into a stack written exactly as printed.
+    to_json(from_json(printed))
+    is {<JSONField.TYPE: '__json_type__'>: 'basstler.pull_request_stack.model.PullRequestStack', 'repository': {<JSONField.TYPE: '__json_type__'>: 'basstler.github.repository.Repository', 'owner': 'a-fork-owner', 'name': 'a-fork'}, 'root': {<JSONField.TYPE: '__json_type__'>: 'basstler.git.branch.Branch', 'repository': {<JSONField.TYPE: '__json_type__'>: 'basstler.github.rep …
+    - Naming the stack twice, or not at all, is a usage error.
+▸ PullRequestListState.path_from 1 test
+    - A listing from one branch names it by its owner:branch label and no base.
+    (address.path, query[ListingParameter.HEAD], query[ListingParameter.STATE], ListingParameter.BASE in query)
+    is ('repos/a-forker/a-project/pulls', ['a-forker:topic'], ['closed'], False)
+▸ 1 more
+    ▸ PullRequestListState.path_onto 1 test
+        - A listing onto one branch names it by its name and no head.
+        (address.path, query[ListingParameter.BASE], ListingParameter.HEAD in query)
+        is ('repos/an-owner/a-project/pulls', ['main'], False)
+
+## The rest
+▸ 3 not known, with the reason
+    It fails after the change here too: Error: BrowserType.launch: Executable doesn't exist at <home>/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    - A dependency no longer draft makes its dependent startable (ready-for-review)
+    - A pull request closed unmerged shows closed
+    - A pull request turned back into a draft disables its button
+
+## Changed functions none of these tests ran
+- packages/git/src/basstler/git/local_repository.py: LocalRepository.url
+- packages/git/src/basstler/git/worktree.py: CheckoutChange.undoing_command
+- packages/github/src/basstler/github/pull_request.py: PullRequestBase.path
+- packages/github/src/basstler/github/pull_request_state.py: PullRequestRecord.is_open
+- packages/notes/src/basstler/personal_notes/progress_notes.py: BranchPullRequests.from_pull_requests
+- packages/stack/src/basstler/maintenance/restack_procedure.py: restack
+▸ 1 more files
+    - packages/stack/src/basstler/pull_request_stack/restack.py: RestackResult.needs_attention
+Before is 302427b16, after is 091c39d83. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

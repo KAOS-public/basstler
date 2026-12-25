@@ -1,0 +1,10 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/hub/tests/plan_site/test_setup_checks.py::test_a_site_only_another_remote_s_notes_record_is_not_the_one_saved_to
+exit code 4
+
+ImportError while loading conftest '<checkout>/packages/hub/tests/conftest.py'.
+packages/hub/tests/conftest.py:15: in <module>
+    from basstler_testing.notes_fixtures import git_calls, notes_repository
+test_support/basstler_testing/notes_fixtures.py:13: in <module>
+    from basstler.shared_read import SharedRead
+E   ModuleNotFoundError: No module named 'basstler.shared_read'

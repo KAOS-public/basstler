@@ -1,0 +1,30 @@
+2c6159cc4eaf61c9d8ecb806d5ee22869266cc5c
+packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_a_review_without_the_commit_key_cannot_be_read ______________
+
+    def test_a_review_without_the_commit_key_cannot_be_read():
+        """
+        A review without the commit key cannot be read.
+        """
+        payload = {key: value for key, value in REVIEW.items() if key != "commit_id"}
+    
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+packages/github/tests/github/test_wire_form.py:219: Failed
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read - Failed: DID NOT RAISE ValidationError
+============================== 1 failed in 0.83s ===============================
+

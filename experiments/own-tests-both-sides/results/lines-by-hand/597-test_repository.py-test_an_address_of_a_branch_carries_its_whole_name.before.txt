@@ -1,0 +1,927 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 24 items
+
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>0] FAILED [  4%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>1] FAILED [  8%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>2] FAILED [ 12%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>3] FAILED [ 16%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>4] FAILED [ 20%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>5] FAILED [ 25%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>6] FAILED [ 29%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>7] FAILED [ 33%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>0] FAILED [ 37%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>1] FAILED [ 41%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>2] FAILED [ 45%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>3] FAILED [ 50%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>4] FAILED [ 54%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>5] FAILED [ 58%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>6] FAILED [ 62%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>7] FAILED [ 66%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>0] FAILED [ 70%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>1] FAILED [ 75%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>2] FAILED [ 79%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>3] FAILED [ 83%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>4] FAILED [ 87%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>5] FAILED [ 91%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>6] FAILED [ 95%]
+packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>7] FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>0] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffba0>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2/a.md' == ''
+E         
+E         + 2/a.md
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>1] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffc40>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2...main' == ''
+E         
+E         + 2...main
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>2] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffce0>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>3] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffd80>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>4] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffe20>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>5] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffec0>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>6] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abfff60>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>7] ___
+
+address_of_branch = <function <lambda> at 0x7fd95ac18040>
+branch_name = 'fix/issue#2'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+>       assert address.fragment == ""
+E       AssertionError: assert '2' == ''
+E         
+E         + 2
+
+packages/github/tests/github/test_repository.py:313: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>0] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffba0>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in '/an-owner/a-repository/blob/50%-done/a.md?'
+E        +  where '/an-owner/a-repository/blob/50%-done/a.md?' = unquote('/an-owner/a-repository/blob/50%25-done/a.md?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>1] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffc40>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in '/an-owner/a-repository/compare/50%-done...main?'
+E        +  where '/an-owner/a-repository/compare/50%-done...main?' = unquote('/an-owner/a-repository/compare/50%25-done...main?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>2] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffce0>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in '/an-owner/a-repository/compare/main...50%-done?'
+E        +  where '/an-owner/a-repository/compare/main...50%-done?' = unquote('/an-owner/a-repository/compare/main...50%25-done?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>3] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffd80>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/compare/50%-done?'
+E        +  where 'repos/an-owner/a-repository/compare/50%-done?' = unquote('repos/an-owner/a-repository/compare/50%25-done?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>4] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffe20>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/ref/heads/50%-done?'
+E        +  where 'repos/an-owner/a-repository/git/ref/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/ref/heads/50%25-done?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>5] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffec0>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/matching-refs/heads/50%-done?'
+E        +  where 'repos/an-owner/a-repository/git/matching-refs/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/matching-refs/heads/50%25-done?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>6] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abfff60>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/refs/heads/50%-done?'
+E        +  where 'repos/an-owner/a-repository/git/refs/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/refs/heads/50%25-done?')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+___ test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>7] ___
+
+address_of_branch = <function <lambda> at 0x7fd95ac18040>
+branch_name = '50%25-done'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+        assert f"{address.path}{address.query}".isascii()
+>       assert branch_name in unquote(f"{address.path}?{address.query}")
+E       AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/contents/a.md?ref=50%-done'
+E        +  where 'repos/an-owner/a-repository/contents/a.md?ref=50%-done' = unquote('repos/an-owner/a-repository/contents/a.md?ref=50%25-done')
+
+packages/github/tests/github/test_repository.py:315: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>0] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffba0>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac4ec10>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac4ec10> = '/an-owner/a-repository/blob/gr\xf6\xdfe/a.md'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>1] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffc40>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac401f0>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac401f0> = '/an-owner/a-repository/compare/gr\xf6\xdfe...main'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>2] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffce0>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac43c90>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac43c90> = '/an-owner/a-repository/compare/main...gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>3] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffd80>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac40b20>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac40b20> = 'repos/an-owner/a-repository/compare/gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>4] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffe20>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac43bb0>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac43bb0> = 'repos/an-owner/a-repository/git/ref/heads/gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>5] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abffec0>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95aa34db0>()
+E        +    where <built-in method isascii of str object at 0x7fd95aa34db0> = 'repos/an-owner/a-repository/git/matching-refs/heads/gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>6] ___
+
+address_of_branch = <function <lambda> at 0x7fd95abfff60>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95ac42f00>()
+E        +    where <built-in method isascii of str object at 0x7fd95ac42f00> = 'repos/an-owner/a-repository/git/refs/heads/gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+__ test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>7] ___
+
+address_of_branch = <function <lambda> at 0x7fd95ac18040>, branch_name = 'größe'
+
+    @pytest.mark.parametrize(
+        "address_of_branch",
+        [
+            lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+            lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+            lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+            lambda branch: REPOSITORY.compare_path(base=branch.name),
+            lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+            lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+            lambda branch: REPOSITORY.branch_update_path(branch=branch),
+            lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+        ],
+    )
+    @pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+    def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+        """
+        The name is encoded, so no character of it ends the path or the query early and it
+        decodes to the branch it names.
+        """
+        address = urlsplit(
+            address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+        )
+    
+        assert address.fragment == ""
+>       assert f"{address.path}{address.query}".isascii()
+E       AssertionError: assert False
+E        +  where False = <built-in method isascii of str object at 0x7fd95abb4500>()
+E        +    where <built-in method isascii of str object at 0x7fd95abb4500> = 'repos/an-owner/a-repository/contents/a.mdref=gr\xf6\xdfe'.isascii
+
+packages/github/tests/github/test_repository.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>0] - AssertionError: assert '2/a.md' == ''
+  
+  + 2/a.md
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>1] - AssertionError: assert '2...main' == ''
+  
+  + 2...main
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>2] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>3] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>4] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>5] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>6] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[fix/issue#2-<lambda>7] - AssertionError: assert '2' == ''
+  
+  + 2
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>0] - AssertionError: assert '50%25-done' in '/an-owner/a-repository/blob/50%-done/a.md?'
+ +  where '/an-owner/a-repository/blob/50%-done/a.md?' = unquote('/an-owner/a-repository/blob/50%25-done/a.md?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>1] - AssertionError: assert '50%25-done' in '/an-owner/a-repository/compare/50%-done...main?'
+ +  where '/an-owner/a-repository/compare/50%-done...main?' = unquote('/an-owner/a-repository/compare/50%25-done...main?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>2] - AssertionError: assert '50%25-done' in '/an-owner/a-repository/compare/main...50%-done?'
+ +  where '/an-owner/a-repository/compare/main...50%-done?' = unquote('/an-owner/a-repository/compare/main...50%25-done?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>3] - AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/compare/50%-done?'
+ +  where 'repos/an-owner/a-repository/compare/50%-done?' = unquote('repos/an-owner/a-repository/compare/50%25-done?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>4] - AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/ref/heads/50%-done?'
+ +  where 'repos/an-owner/a-repository/git/ref/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/ref/heads/50%25-done?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>5] - AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/matching-refs/heads/50%-done?'
+ +  where 'repos/an-owner/a-repository/git/matching-refs/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/matching-refs/heads/50%25-done?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>6] - AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/git/refs/heads/50%-done?'
+ +  where 'repos/an-owner/a-repository/git/refs/heads/50%-done?' = unquote('repos/an-owner/a-repository/git/refs/heads/50%25-done?')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[50%25-done-<lambda>7] - AssertionError: assert '50%25-done' in 'repos/an-owner/a-repository/contents/a.md?ref=50%-done'
+ +  where 'repos/an-owner/a-repository/contents/a.md?ref=50%-done' = unquote('repos/an-owner/a-repository/contents/a.md?ref=50%25-done')
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>0] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac4ec10>()
+ +    where <built-in method isascii of str object at 0x7fd95ac4ec10> = '/an-owner/a-repository/blob/gr\xf6\xdfe/a.md'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>1] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac401f0>()
+ +    where <built-in method isascii of str object at 0x7fd95ac401f0> = '/an-owner/a-repository/compare/gr\xf6\xdfe...main'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>2] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac43c90>()
+ +    where <built-in method isascii of str object at 0x7fd95ac43c90> = '/an-owner/a-repository/compare/main...gr\xf6\xdfe'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>3] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac40b20>()
+ +    where <built-in method isascii of str object at 0x7fd95ac40b20> = 'repos/an-owner/a-repository/compare/gr\xf6\xdfe'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>4] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac43bb0>()
+ +    where <built-in method isascii of str object at 0x7fd95ac43bb0> = 'repos/an-owner/a-repository/git/ref/heads/gr\xf6\xdfe'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>5] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95aa34db0>()
+ +    where <built-in method isascii of str object at 0x7fd95aa34db0> = 'repos/an-owner/a-repository/git/matching-refs/heads/gr\xf6\xdfe'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>6] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95ac42f00>()
+ +    where <built-in method isascii of str object at 0x7fd95ac42f00> = 'repos/an-owner/a-repository/git/refs/heads/gr\xf6\xdfe'.isascii
+FAILED packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name[gr\xf6\xdfe-<lambda>7] - AssertionError: assert False
+ +  where False = <built-in method isascii of str object at 0x7fd95abb4500>()
+ +    where <built-in method isascii of str object at 0x7fd95abb4500> = 'repos/an-owner/a-repository/contents/a.mdref=gr\xf6\xdfe'.isascii
+============================== 24 failed in 0.18s ==============================
+

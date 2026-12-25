@@ -1,0 +1,26 @@
+091c39d83c815d29b22bd8fed2241533fe7c8e99
+packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_a_plan_whose_every_item_landed_unblocks_its_dependents __________
+
+    def test_a_plan_whose_every_item_landed_unblocks_its_dependents():
+>       assert plan_holding([], landed_item_count=2).is_ready_to_unblock_dependents()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Plan' object has no attribute 'is_ready_to_unblock_dependents'
+
+packages/plan/tests/plan/test_structure.py:398: AttributeError
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents - AttributeError: 'Plan' object has no attribute 'is_ready_to_unblock_dependents'
+============================== 1 failed in 53.39s ==============================
+

@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The one difference it shows (a review without commit_id was read before and is refused with a ValidationError now), the new commit field, its None case and the missing commit_id key in the old JSON output are all in my answer already. The wording \"After: does not happen\" is unclear about what does not happen, but the sentence above it, \"A review without the commit key cannot be read\", gives the right reading, so it does not mislead."
+}

@@ -1,0 +1,14 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing PASSED [100%]
+
+============================== 1 passed in 3.24s ===============================
+

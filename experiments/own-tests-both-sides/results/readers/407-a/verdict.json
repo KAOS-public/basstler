@@ -1,0 +1,6 @@
+{
+  "verdict": "misleads",
+  "claim": "That before this change, collecting the fork Action's answer to an open-pull-requests request crashed with a KeyError, and that this change fixes it.",
+  "quote": "The answer committed for the request is collected\n    Before\n    An error in ActionResult.from_json in packages/reviews/src/basstler/upstream_reviews/action/recording.py\n    KeyError: <ActionJSONKey.ERROR: 'error'>",
+  "why": "The old code collected these answers correctly, because its caller and its own tests passed answer_type=OpenPullRequestsAnswer; the edited tests only drop that removed argument, so on the old code they hit the old default ActionResult. Six of the eight entries under 'Comes out differently' are this artefact and read as a repaired crash, although the page also usefully lists that the mirror's read and publish commands and the promote and whole-pass commands were run by none of these tests."
+}

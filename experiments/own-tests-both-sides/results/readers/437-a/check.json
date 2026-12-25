@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "There is no claim to check. Running the nine tests' expressions on the code after the change gave exactly the values the page prints, such as \"- changed the item 'an-existing-item': `status`\" and a post equal to itself after PlanChangePost.from_markdown. The line that none of these tests ran PlanMerge.resolutions is also true (instrumented: test_change.py and test_tracking_issue.py never call it, the untouched test_merge.py does); answer.md does not say it, but it already covers the refactoring, where PlanPart.every_part_of(self.latest, self.session, self.read) keeps the old loop and order."
+}

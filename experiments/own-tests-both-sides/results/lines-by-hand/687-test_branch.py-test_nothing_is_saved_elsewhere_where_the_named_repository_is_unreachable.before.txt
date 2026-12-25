@@ -1,0 +1,41 @@
+b5eca81516fd3d8cdaff2c8bec73d30f015c1c72
+packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_____ ERROR collecting packages/notes/tests/personal_notes/test_branch.py ______
+ImportError while importing test module '<checkout>/packages/notes/tests/personal_notes/test_branch.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv/lib/python3.13/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+packages/notes/tests/personal_notes/test_branch.py:12: in <module>
+    from basstler.personal_notes.exceptions import (
+E   ImportError: cannot import name 'NotesNotStoredError' from 'basstler.personal_notes.exceptions' (<checkout>/packages/notes/src/basstler/personal_notes/exceptions.py)
+=========================== short test summary info ============================
+ERROR packages/notes/tests/personal_notes/test_branch.py
+=============================== 1 error in 0.12s ===============================
+
+ERROR: found no collectors for <checkout>/packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable
+

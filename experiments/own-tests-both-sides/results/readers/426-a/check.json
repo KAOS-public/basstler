@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The reviewer makes no claim. I ran the 25 added or edited tests on an export of the code after the change with a call tracer: the listed functions (ServeSettings.served_by, SystemdUserService.installed_command/running_query/answers_running, PullRequestRecord.from_api and so on) are indeed not reached, and the counts 25 = 22 + 1 + 2 match the diff. The list includes abstract methods of UserService and SiteLauncher, and served_by is reached by three older unedited systemd tests, but the heading says only 'none of these tests ran', so its words are true."
+}

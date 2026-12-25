@@ -1,0 +1,22 @@
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 9 items
+
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[0-native] PASSED [ 11%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[0-forward_slashes] PASSED [ 22%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[0-shell] PASSED [ 33%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[1-native] PASSED [ 44%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[1-forward_slashes] PASSED [ 55%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[1-shell] PASSED [ 66%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[2-native] PASSED [ 77%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[2-forward_slashes] PASSED [ 88%]
+packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written[2-shell] PASSED [100%]
+
+============================== 9 passed in 0.40s ===============================
+

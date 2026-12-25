@@ -1,0 +1,14 @@
+7002ce5acfe9700862c33eeb29f772155fd7669f
+packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it PASSED [100%]
+
+============================== 1 passed in 0.07s ===============================
+

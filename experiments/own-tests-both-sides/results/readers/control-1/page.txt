@@ -1,0 +1,37 @@
+
+## Pull request #509: its own tests, before and after
+The 2 test functions this change adds or edits were run on the code before it and after it. 2 came out differently, 0 need something that is new.
+
+## Comes out differently
+An entry that only adds keys to a combination of the axes starts no job of its own; one that matches none, or a matrix without axes, starts one each.
+Case matrix-include-extends.yml-2, one of 1 like this out of 4
+The value of job.instances:
+Before
+2
+After
+4
+▸ Where
+    packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination
+    Its check: job.instances == combinations
+Actions usage, ruff, two Pythons of four Linux shards, the pass check and four Windows shards: the fifteen jobs a recent push to main started.
+The value of workflow.jobs_per_run:
+Before
+15
+After
+23
+▸ Where
+    packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts
+    Its check: workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 4
+
+## The same call gives back something else
+Job.matrix_combinations
+Called with matrix={'python-version': ['3.12', '3.13'], 'include': [{'python-version': '3.12', 'resolution': 'lowest-direct'}, {'python-version': '3.13', 'resolution': 'locked'}]}
+Before
+2
+After
+4
+3 of 53 calls made alike on both sides, in packages/github/src/basstler/github/workflows.py
+
+## Changed functions none of these tests ran
+- .github/actions_budget.py: actions_budget
+Before is 509742a08, after is eb242a7ef. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

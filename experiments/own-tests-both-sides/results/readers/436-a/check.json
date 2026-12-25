@@ -1,0 +1,9 @@
+{
+  "claim_is_true": null,
+  "is_on_the_page": null,
+  "was_already_in_answer": null,
+  "useful": null,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The verdict makes no claim. The page's lines hold in the code: remove_merge_workflow returns None without the file or on a fork, rebuilds basstler/plan-site-merge on default_tip with removed_paths=(location,), and publish() appends the step only when removal is not None. MergeWorkflowRemoval and create(removed_paths=...) do not exist in the parent commit, and the test helper Publishing.runs builds a MergeWorkflowRemoval, so '22 need something that is new' is right. '0 came out differently' hides that a first publish used to leave ADD_MERGE_WORKFLOW pending, but the page says in the same sentence that those tests were not comparable, so it states nothing false."
+}

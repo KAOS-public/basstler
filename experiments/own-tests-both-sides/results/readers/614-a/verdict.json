@@ -1,0 +1,6 @@
+{
+  "verdict": "tells something true and useful that I had not seen",
+  "claim": "For an ordinary address with a simple password and a revision containing a dot and a slash (project@release-1.0/part), the code before already produced a correct command without the secret; the change turns that working command into an unusable one, so this case is a loss and not a fix.",
+  "quote": "Before\n'git fetch https://host.example/owner/project@release-1.0/part main'\nAfter\n'git fetch https://*** main'",
+  "why": "My answer said that ambiguous addresses are now replaced whole, but not that one of them came out right and free of the secret before, which I had not realised from the diff. A reviewer would weigh whether the host pattern should take a revision such as release-1.0 for a host."
+}

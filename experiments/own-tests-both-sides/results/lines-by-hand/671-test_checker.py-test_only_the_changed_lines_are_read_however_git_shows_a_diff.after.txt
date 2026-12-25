@@ -1,0 +1,15 @@
+9217be82a5fbc1784f568f179ddd32fa4e1780be
+packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff[diff.interHunkContext-5] PASSED [ 50%]
+packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff[diff.shortened.textconv-head -n 1] PASSED [100%]
+
+============================== 2 passed in 0.50s ===============================
+

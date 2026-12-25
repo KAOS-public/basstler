@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "Every behaviour the page lists (rewrite keeping tag and registry, silence when current, missing or older release, the failure line) is already in my answer and readable from the diff's tests. That all 9 tests need new code is evident because the module and method are new, and nothing on the page is false about the change."
+}

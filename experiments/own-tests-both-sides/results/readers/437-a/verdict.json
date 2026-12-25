@@ -1,0 +1,6 @@
+{
+  "verdict": "nothing new",
+  "claim": "",
+  "quote": "",
+  "why": "The page shows with values the kinds, changed fields, Markdown lines and round trip that my answer already described. Its one extra line, that none of these tests ran PlanMerge.resolutions, is not in my answer, but it is plain from the diff's tests and would change little for a reviewer, because the code was moved verbatim and the description reports the whole plan package's tests passing."
+}

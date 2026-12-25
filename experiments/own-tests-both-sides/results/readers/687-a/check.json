@@ -1,0 +1,9 @@
+{
+  "claim_is_true": false,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": false,
+  "misleads": true,
+  "misleading_words": "13 with no difference seen: they pass on both sides ... So creating it again works once the repository can be reached. (also the headline: \"3 came out differently\")",
+  "why": "The old create-personal-notes-branch.sh hides the failed `git ls-remote \"${NOTES_REMOTE}\"`, runs `add_notes_worktree --orphan -b \"${NOTES_BRANCH}\"`, commits, and only then fails in push_notes_branch; its EXIT trap removes the worktree but not the branch. Run with an unreachable named repository and an upstream without a notes branch, it left a local claude/personal-notes, and the retry stopped with \"already exists locally\"; the new script left none and the retry worked. The new test passes on the old code only because its fixture gives origin a notes branch, so the old script stops earlier at the upstream check: the test is weak, but the repair is real, as a/answer.md had said. The headline count is wrong too: run on the old code, 26 functions of test_saves_to_the_named_notes.py fail as well, among them the central one (the old save exits 0 after pushing to origin), which the page has only under \"not known\"."
+}

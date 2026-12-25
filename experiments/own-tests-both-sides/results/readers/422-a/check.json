@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": false,
+  "misleading_words": "",
+  "why": "The added local-site test calls `build_local_site(selection, ..., RecordedPullRequestSource(), output, priority_policy=selection.priority_policy())`, so `local_build.build` with `ranks = priority_policy is not None` and `from_environment(reads_changed_line_counts=ranks, reads_review_threads=ranks)` is bypassed; running the edited test files with a call recorder hit neither function. The two flags matter because `ReadyToMerge` needs `unresolved_review_thread_count == 0`, so wrong wiring would silently leave the local ranking without merge tasks, and answer.md says nothing about tests. The unfolded lines hold: the one before/after result is the test's own `git config --get-urlmatch` probe, shown as such, and `NotesBranch.fetch` did move from `GitCommandRunner` to `GitHubLoginLendingRunner`."
+}

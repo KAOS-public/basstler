@@ -1,0 +1,14 @@
+e5965cc4d6258f056656f05f7c559fb48855b345
+packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read PASSED [100%]
+
+============================== 1 passed in 0.25s ===============================
+

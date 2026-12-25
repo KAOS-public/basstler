@@ -1,0 +1,10 @@
+67348525dbb3807c27f10f0a19373b77b25208e2
+packages/hub/tests/plan_site/test_user_service.py::test_the_installed_unit_reads_back_as_the_service_that_installed_it
+exit code 4
+
+ImportError while loading conftest '<checkout>/packages/hub/tests/plan_site/conftest.py'.
+packages/hub/tests/plan_site/conftest.py:22: in <module>
+    from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
+test_support/basstler_testing/recorded_pull_requests.py:12: in <module>
+    from basstler.github.account import GitHubAccount
+E   ImportError: cannot import name 'GitHubAccount' from 'basstler.github.account' (<checkout>/packages/github/src/basstler/github/account.py)

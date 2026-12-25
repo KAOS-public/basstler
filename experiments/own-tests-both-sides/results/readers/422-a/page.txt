@@ -1,0 +1,177 @@
+
+## Pull request #422: its own tests, before and after
+The 64 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 35 need something that is new.
+
+## Comes out differently
+Git asks gh for a GitHub credential while it fetches and reads the notes, so a private repository's notes are read as the viewer without any git configuration.
+Before
+An error in GitCommandResult.raise_if_failed in packages/git/src/basstler/git/commands.py
+GitCommandFailed: git config --get-urlmatch credential.helper https://github.com/o/n.git failed with 1:
+After
+helpers.splitlines()[-1]
+is '!gh auth git-credential'
+▸ Where
+    packages/hub/tests/plan_site/test_hub.py::test_a_notes_branch_is_read_with_the_viewers_github_login
+
+## New: cannot run on the code before
+What these 35 tests need and the code before does not have:
+▸ RankedWork.diverse_day 7 tests
+    - The policy gives the startable items one slot, which the first ranked takes.
+    ranked.diverse_day.tasks
+    is [RankedTask(role_taker=JudgedTask(role_taker=StartableItemTask(repository=Repository(owner='owner', name='repo'), leverage=0, plan=Plan(title='Test Plan', experiment_questions=[], id='test-plan', description='A plan.', default_repository='owner/repo', waves=[Wave(id='wave-1', name='Wave 1', description=None)], tracks=[Track(id='track-1', name='Track 1', wave='wave-1', d …
+    - The policy lists the pull request stages' slots before the startable items', though the bug to start ranks first.
+    ranked.diverse_day.tasks
+    is [RankedTask(role_taker=JudgedTask(role_taker=PullRequestStageTask(repository=Repository(owner='owner', name='repo'), leverage=0, plan=Plan(title='Test Plan', experiment_questions=[], id='test-plan', description='A plan.', default_repository='owner/repo', waves=[Wave(id='wave-1', name='Wave 1', description=None)], tracks=[Track(id='track-1', name='Track 1', wave='wave-1' …
+    - The budget is 5 points and the first large bug takes 4, so the second is passed over for the small feature ranked after it.
+    queue.day_points
+    is 5
+    - The policy gives reading a slot, which the ranking has no source for.
+    ranked.diverse_day.slots_without_source
+    is ('reading',)
+    - The large bug ranks first and counts one point more than the day's budget.
+    [entry.item.identifier for entry in queue.tasks]
+    is ['large-bug']
+    - Phd's four bugs rank first, but phd takes half of the week and the other two areas share the rest, so the day's four tasks are two of phd's and one of each other's.
+    identifiers_in(ranked.diverse_day)
+    is ['phd-1', 'tooling-1', 'startup-1', 'phd-2']
+    - Tasks that all serve no area are one area, taken first ranked first.
+    ranked.diverse_day.tasks
+    is [RankedTask(role_taker=JudgedTask(role_taker=StartableItemTask(repository=Repository(owner='owner', name='repo'), leverage=0, plan=Plan(title='Test Plan', experiment_questions=[], id='test-plan', description='A plan.', default_repository='owner/repo', waves=[Wave(id='wave-1', name='Wave 1', description=None)], tracks=[Track(id='track-1', name='Track 1', wave='wave-1', d …
+▸ the argument merges_into_default_branch of PullRequestRecord.__init__() 4 tests
+    - A draft with failed checks is at the checks first.
+    This holds: stage is stage_class
+    - Merging it would land it on the pull request it is stacked on, not on the default branch, so it waits for that one to merge.
+    stage_source().waiting_work_in(work)
+    is [WaitingWork(repository=Repository(owner='owner', name='repo'), title='A', page_url='https://github.com/owner/repo/pull/12', reason=<WaitingReason.STACKED: 'waits for the pull request it is stacked on to merge'>)]
+    - A review someone else is asked for is what it waits on first.
+    This holds: waiting.reason is WaitingReason.REVIEW
+    - An experiment is never merged, so it needs nothing of its owner however far its pull request is.
+    stage_source().waiting_work_in(work)
+    is [WaitingWork(repository=Repository(owner='owner', name='repo'), title='A', page_url='https://github.com/owner/repo/pull/12', reason=<WaitingReason.EXPERIMENT: 'an experiment, kept open until its verdict'>)]
+▸ RepositorySelection.priority_policy 3 tests
+    - The policy is the one the registry's notes hold.
+    selection.priority_policy()
+    is PriorityPolicy(kind_order=(<WorkKind.BUG: 'bug'>, <WorkKind.MAINTENANCE: 'maintenance'>, <WorkKind.FEATURE: 'feature'>), daily_queue=DailyQueue(maximum_point_budget_for_the_day=5, slots=(TaskSourceSlotsOfTheDay(task_source_name='pull-request-stage', slot_count=2), TaskSourceSlotsOfTheDay(task_source_name='startable-item', slot_count=1), TaskSourceSlotsOfTheDay(task_s …
+    - Without a registry there are no notes to read a policy from.
+    This holds: RepositorySelection().priority_policy() is None
+    - The local build reads the registry's policy and ranks the private plan's item.
+    This holds: PRIVATE_ITEM_TITLE in titles
+▸ RecommendedTask.pull_request_url 2 tests
+    - The item's card is the task's page; its open pull request is linked beside it.
+    recommendations.tasks[1].pull_request_url
+    is 'https://github.com/owner/repo/pull/2'
+    - An issue's task has no pull request.
+    This holds: recommendations.tasks[0].pull_request_url is None
+▸ basstler.recommender.work_ranker.DiverseDay 2 tests
+    - The day is offered diverse then by each focus area then by each kind
+    [queue.choice for queue in ranked.day_queues]
+    is [DiverseDay(weekly_targets=(WeeklyTarget(focus_area_name='phd', least_point_share_of_the_week=0.5),)), DayOfOneFocusArea(focus_area_name='phd'), DayOfOneFocusArea(focus_area_name='tooling'), DayOfOneFocusArea(focus_area_name='startup'), DayOfOneKind(kind=<WorkKind.BUG: 'bug'>), DayOfOneKind(kind=<WorkKind.MAINTENANCE: 'maintenance'>), DayOfOneKind(k …
+    - The diverse day is found by what it picks its tasks by, wherever it is listed.
+    ranked.diverse_day
+    is QueueOfTheDay(choice=DiverseDay(weekly_targets=(WeeklyTarget(focus_area_name='phd', least_point_share_of_the_week=0.5),)), maximum_point_budget_for_the_day=20, slots_without_source=(), tasks=[RankedTask(role_taker=JudgedTask(role_taker=StartableItemTask(repository=Repository(owner='owner', name='repo'), leverage=0, plan=Plan(title='Test Plan', experiment_questions=[], id='phd …
+▸ PullRequestHeadKey.DEFAULT_BRANCH 1 test
+    - A base whose repository is not described leaves it unknown.
+    This holds: record.merges_into_default_branch is merges_into_default_branch
+▸ 16 more
+    ▸ SiteFile.as_posix 1 test
+        - The step deciding whether the site changed reads the digest file the build writes.
+        This holds: SiteFile.DIGEST.as_posix() in compare.command
+    ▸ Recommendations.diverse_day 1 test
+        - The policy lists the pull request stages' slots before the issues'.
+        recommendations.diverse_day.tasks
+        is (RecommendedTask(repository=Repository(owner='owner', name='notes'), title='Open Item', page_url='https://owner.github.io/site/owner/notes/first-plan/#item-open-item', rank=2, task_source_name='pull-request-stage', kind=None, actionable_because='pull request #2 needs you to review it yourself and mark it ready', starts_new_work=False, was_reviewed=False, levera …
+    ▸ WorkRanker.day_choices 1 test
+        - The published days are the ranker's choices, the diverse day first.
+        [(day.basis, day.label) for day in recommendations.day_queues]
+        is [(<DayQueueBasis.DIVERSE: 'diverse'>, 'Diverse'), (<DayQueueBasis.FOCUS_AREA: 'focus area'>, 'declared'), (<DayQueueBasis.KIND: 'kind'>, 'bug'), (<DayQueueBasis.KIND: 'kind'>, 'maintenance'), (<DayQueueBasis.KIND: 'kind'>, 'feature')]
+    ▸ Recommendations.day_queues 1 test
+        - The hub's choice of day opens on the diverse day.
+        recommendations.day_queues[0]
+        is DayQueue(basis=<DayQueueBasis.DIVERSE: 'diverse'>, label='Diverse', tasks=(RecommendedTask(repository=Repository(owner='owner', name='notes'), title='Open Item', page_url='https://owner.github.io/site/owner/notes/first-plan/#item-open-item', rank=2, task_source_name='pull-request-stage', kind=None, actionable_because='pull request #2 needs you to review it yourself …
+    ▸ Recommendations.built_at 1 test
+        - The pages read the ranking's age from its file.
+        recommendations.built_at
+        is datetime.datetime(2026, 12, 25, 3, 48, 44, 668817, tzinfo=TzInfo(0))
+    ▸ Recommendations.awaiting_review_limit 1 test
+        - The limit is read from the policy the build ranked by.
+        recommendations.awaiting_review_limit
+        is 3
+    ▸ RecommendedTask.rank 1 test
+        - The first ranked task is the first.
+        [task.rank for task in recommendations.tasks]
+        is [1, 2]
+    ▸ RecommendedTask.starts_new_work 1 test
+        - The issue starts new work; moving the open item's pull request on does not.
+        [task.starts_new_work for task in recommendations.tasks]
+        is [True, False]
+    ▸ Recommendations.awaiting_review_count 1 test
+        - Of two pull requests waiting for review, one whose checks run and an assigned issue, the two count.
+        ranking.awaiting_review_count
+        is 2
+    ▸ Recommendations.is_over_awaiting_review_limit 1 test
+        - Two pull requests wait for review.
+        This holds: ranking.is_over_awaiting_review_limit is is_exceeded
+    ▸ Recommendations.tasks_by_kind 1 test
+        - A bug, a task of no kind, another bug and a feature: each kind is listed where its first task ranks, holding its tasks in rank order.
+        list(ranking.tasks_by_kind.items())
+        is [(<WorkKind.BUG: 'bug'>, (RecommendedTask(repository=Repository(owner='owner', name='notes'), title='A crash someone else reported', page_url='https://github.com/owner/notes/issues/31', rank=1, task_source_name='issue', kind=<WorkKind.BUG: 'bug'>, actionable_because='issue #31, opened by a-reporter, is assigned to nobody', starts_new_work=True, was_reviewed=F …
+    ▸ basstler.plan_site.recommendations.RankingPanel 1 test
+        - Both what is wrong and its correction are on the hub.
+        This holds: finding.correction in page
+    ▸ StartableItemTask.rank 1 test
+        - Nothing tells the two items apart, so they keep their plan's order.
+        [task.rank for task in ranked.tasks]
+        is [1, 2]
+    ▸ basstler.recommender.exceptions.ItemServesNoFocusArea 1 test
+        - Neither the item nor its plan names a focus, though the policy declares areas.
+        ranked.tasks[0].findings
+        is (ItemServesNoFocusArea(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier='a', focus_area_names=('declared',)),)
+    ▸ basstler.recommender.work_ranker.DayOfOneFocusArea 1 test
+        - A day of one focus area holds only the tasks serving it
+        identifiers_in(day_queue_of(ranked, DayOfOneFocusArea(tooling)))
+        is ['tooling-1', 'tooling-2']
+    ▸ basstler.recommender.work_ranker.DayOfOneKind 1 test
+        - A day of one kind holds only the tasks of that kind
+        identifiers_in(day_queue_of(ranked, DayOfOneKind(WorkKind.FEATURE)))
+        is ['tooling-1', 'tooling-2', 'startup-1', 'startup-2']
+
+## The rest
+▸ 9 with no difference seen: they pass on both sides
+    - The page's script fetches the file the build wrote beside it.
+    - Only the build time differs, so a deploy is skipped.
+    - The file is not written, and the hub shows no ranking.
+    - The private repository is not published, so its item's title is nowhere in the ranking.
+    - The policy has no XXL bucket, so the item is not sized.
+    - The item is sized, so its missing kind is its only finding.
+    - The item has a kind, so its missing size is its only finding.
+    - The issue assigned to someone else waits; the unassigned one is the only task.
+    - The ranked task is a role of the task as the policy judges it, with its size bucket and findings.
+▸ 19 not known, with the reason
+    It fails after the change here too: Error: BrowserType.launch: Executable doesn't exist at <home>/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    - The day's first task is the card under "Do this now".
+    - Choosing another day shows its queue at once
+    - The reason naming the pull request opens it.
+    - The chosen day is kept when the hub is opened again
+    - The open item's pull request stage leads the day's queue; its action copies its command.
+    - One pull request waits for review where the limit allows none: the issue, which starts new work, cannot be taken up; the open item's pull request still can.
+    - Choosing the tab shows a heading per kind, in the order the kinds first rank.
+    - However many tasks carry a finding, the list of them starts folded, naming how many.
+    - The repositories are hidden behind it.
+    - The file names a later build than the page, so the page links its newer self.
+    - The file holds the ranking the page was built with.
+    - The file holds the same ranking for three reads, then a newer one.
+    - The file keeps the ranking the page shows past the longest wait.
+    - The hub carries the build status the local server puts on every page.
+    - The day's tasks stack above the tabs, and the page is no wider than the screen.
+    - The hub shows only its repositories.
+    `PullRequestRecord.__init__` takes other arguments by position before the change, so the test hands it something else than it means.
+    - Each task's title, why the owner can act on it and its command are on the hub.
+    - The assigned issue is linked beside its reason.
+    - The hub holds the ranking; only its file is written beside the hub.
+
+## Changed functions none of these tests ran
+- packages/github/src/basstler/github/pull_request_source.py: GitHubPullRequestSource.from_environment
+- packages/hub/src/basstler/plan_site/local_build.py: build
+- packages/hub/src/basstler/plan_site/local_server.py: LocalSiteRequestHandler.send_page
+- packages/recommender/src/basstler/recommender/work_ranker.py: DayQueueChoice.basis, DayQueueChoice.label
+Before is 8f08defa0, after is a95f7e896. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

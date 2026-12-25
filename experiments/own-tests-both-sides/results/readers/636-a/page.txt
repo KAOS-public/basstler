@@ -1,0 +1,30 @@
+
+## Pull request #636: its own tests, before and after
+The 5 test functions this change adds or edits were run on the code before it and after it. 1 came out differently, 2 need something that is new.
+
+## Comes out differently
+A review without the commit key cannot be read.
+The check with pytest.raises(ValidationError)::
+Before
+DID NOT RAISE ValidationError
+After
+does not happen
+▸ Where
+    packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read
+
+## New: cannot run on the code before
+What these 2 tests need and the code before does not have:
+▸ RestReview.commit 2 tests
+    - A commit named by its object hash is read as that commit.
+    review.commit
+    is GitCommit(object_hash='0123456789abcdef0123456789abcdef01234567')
+    - A review whose commit github no longer knows has no commit.
+    This holds: review.commit is None
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - A pending review is left out.
+▸ 1 not known, with the reason
+    Before the change it stops before its own check: KeyError: 'commit_id'
+    - A commit named by its object hash is written as its object hash.
+Before is 2c6159cc4, after is e5965cc4d. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.

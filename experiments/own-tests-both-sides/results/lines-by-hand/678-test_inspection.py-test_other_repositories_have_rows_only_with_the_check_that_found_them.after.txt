@@ -1,0 +1,15 @@
+bb37a18871c9ef30b1c16ebe77e223d89d26e378
+packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 2 items
+
+packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them[plan_site-2] PASSED [ 50%]
+packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them[notes_file-0] PASSED [100%]
+
+============================== 2 passed in 3.41s ===============================
+

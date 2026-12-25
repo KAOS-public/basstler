@@ -1,0 +1,38 @@
+f5622eafe2d728d18bdaadb458cf2bca61564c58
+packages/notes/tests/setup/test_notes_checks.py::test_a_remote_that_hangs_is_waited_for_once
+missing names are None
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/notes/tests/setup/test_notes_checks.py::test_a_remote_that_hangs_is_waited_for_once ERROR [100%]
+
+==================================== ERRORS ====================================
+________ ERROR at setup of test_a_remote_that_hangs_is_waited_for_once _________
+
+scratch_repository = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-90/test_a_remote_that_hangs_is_wa0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-90/test_a_remote_that_hangs_is_wa0/personal-notes.git'), work_remote_path=None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc56ac45f30>
+
+    @pytest.fixture
+    def notes_repository(
+        scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+    ) -> ScratchRepository:
+        """
+        :return: A scratch repository whose configured notes remote has the notes branch,
+            in an environment naming none of the notes' settings and a process that read
+            nothing yet.
+        """
+        for setting in PersonalNotesSetting:
+            monkeypatch.delenv(setting.environment_variable, raising=False)
+>       monkeypatch.setattr(SharedRead, "answers", {})
+E       AttributeError: None has no attribute 'answers'
+
+test_support/basstler_testing/notes_fixtures.py:30: AttributeError
+=========================== short test summary info ============================
+ERROR packages/notes/tests/setup/test_notes_checks.py::test_a_remote_that_hangs_is_waited_for_once - AttributeError: None has no attribute 'answers'
+=============================== 1 error in 0.28s ===============================
+

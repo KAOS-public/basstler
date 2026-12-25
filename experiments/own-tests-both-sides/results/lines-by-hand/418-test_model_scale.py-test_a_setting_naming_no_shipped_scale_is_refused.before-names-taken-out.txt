@@ -1,0 +1,31 @@
+fcd18eeaef41e3c3be5e51026d4c59bd17540a0e
+packages/plan/tests/plan/test_model_scale.py::test_a_setting_naming_no_shipped_scale_is_refused
+missing names are __import__('unittest.mock').mock.MagicMock()
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/plan/tests/plan/test_model_scale.py::test_a_setting_naming_no_shipped_scale_is_refused FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_a_setting_naming_no_shipped_scale_is_refused _______________
+
+    def test_a_setting_naming_no_shipped_scale_is_refused():
+        """
+        A scale basstler does not ship is an error, not a fallback to the default.
+        """
+        rendered = ModelScaleSetting(ModelScale.MAX).render()
+    
+>       with pytest.raises(pydantic.ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+packages/plan/tests/plan/test_model_scale.py:103: Failed
+=========================== short test summary info ============================
+FAILED packages/plan/tests/plan/test_model_scale.py::test_a_setting_naming_no_shipped_scale_is_refused - Failed: DID NOT RAISE ValidationError
+============================== 1 failed in 0.32s ===============================
+

@@ -1,0 +1,9 @@
+{
+  "claim_is_true": true,
+  "is_on_the_page": true,
+  "was_already_in_answer": false,
+  "useful": true,
+  "misleads": true,
+  "misleading_words": "A name is told by one of its words, however the words are joined. / What gives access is replaced and the rest of the address stays.",
+  "why": "Run on both versions, redacted_command gives 'git fetch https://host.example/owner/project@release-1.0/part main' before and 'git fetch https://*** main' after, because ADDRESS_WITH_UNCLEAR_HOST takes release-1.0/ for a host (HOST_WITH_DOT); it is deliberate and tested, but for this address a working, secret-free command is lost. The page shows both values without calling it a loss; the answer only says the address is now replaced whole, not that it came out right before. Misleads: The page's own two sentences are wider than the code: CredentialParameterWholeWord.KEY sits behind negative_lookbehind(LETTER), so running the code after the change leaves ?privateKey=SECRET and ?sshKey=SECRET unredacted, although their words are only joined another way; and redacted() turns https://user:SECRET@host.example/owner/project@release-1.0/part into https://***@release-1.0/part, so the rest of that address does not stay (before it did). The before/after values, counts and the list of functions not run that I checked are right."
+}

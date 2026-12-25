@@ -1,0 +1,77 @@
+
+## Pull request #436: its own tests, before and after
+The 23 test functions this change adds or edits were run on the code before it and after it. 0 came out differently, 22 need something that is new.
+
+## New: cannot run on the code before
+What these 22 tests need and the code before does not have:
+▸ basstler.plan_site.user_steps.MergeWorkflowRemoval 18 tests
+    - Plan pages read every pull request's state live, and every push to the notes branch rebuilds the site, so no workflow starts the build on a pull request.
+    [published.file(published.notes_repository, branch, location) for branch in (UPSTREAM_BASE, PlanSitePublication.merge_workflow_branch)]
+    is [None, None]
+    - An installed merge workflow is proposed for removal in a pull request
+    This holds: installed_merge_workflow.file(installed_merge_workflow.notes_repository, publication.merge_workflow_branch, SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()) is None
+    - GitHub opens no pull request between branches with no history in common.
+    installed_merge_workflow.parents_on_notes(PlanSitePublication.merge_workflow_branch)
+    is ('f9640d43901c47384844f448c92a191ed6419f78',)
+    - An earlier release wrote the merge workflow's branch with no parent.
+    installed_merge_workflow.parents_on_notes(publication.merge_workflow_branch)
+    is ('af179c6cad0010c642e102257abe153bd1b65d32',)
+    - Removing the merge workflow leaves merging its pull request to the user
+    step
+    is PendingStep(step=<UserStep.REMOVE_MERGE_WORKFLOW: 'merge the pull request removing the workflow that starts the build on every merge'>, line='gh pr merge https://github.com/a-fork-owner/a-fork/pull/7 --merge', browser_steps=('Open https://github.com/a-fork-owner/a-fork/pull/7.', 'Click Merge pull request.'), latest_run=None, failure=None, warning=None)
+    - An open removal pull request is not opened again
+    client.writes
+    is []
+    - The removal follows the notes repository s default branch
+    client.writes
+    is [NewPullRequest(base=Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='trunk'), head=Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='basstler/plan-site-merge'), title='Stop starting the plan site build on every merge', body="Plan pages read every pull request's state live, and every push to the notes branch rebuilds the plan site, so …
+    - A default branch without the merge workflow needs no removal
+    (step, client.writes)
+    is (None, [])
+    - Once the removal is merged nothing about it is left
+    (step, client.writes)
+    is (None, [])
+    - A fork s merge workflow is left as its upstream has it
+    (step, client.writes)
+    is (None, [])
+    - Publishing proposes removing an installed merge workflow
+    [pending.step for pending in report.pending]
+    is [<UserStep.TURN_ON_PAGES: 'turn on GitHub Pages for the site repository'>, <UserStep.CREATE_TOKEN: 'create, or regenerate, the token that starts the build'>, <UserStep.STORE_TOKEN: 'store the token as a secret in every notes repository'>, <UserStep.REMOVE_MERGE_WORKFLOW: 'merge the pull request removing the workflow that starts the build on every mer …
+    - The removal never goes onto the default branch directly, so it passes the repository's checks like any other change.
+    client.writes
+    is [NewPullRequest(base=Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='main'), head=Branch(repository=Repository(owner='a-fork-owner', name='a-fork'), name='basstler/plan-site-merge'), title='Stop starting the plan site build on every merge', body="Plan pages read every pull request's state live, and every push to the notes branch rebuilds the plan site, so  …
+    - An unopened pull request leaves opening it to the user with the reason
+    pending.browser_steps[0]
+    is 'Open https://github.com/a-fork-owner/a-fork/compare/main...basstler/plan-site-merge?expand=1.'
+    - An unopened pull request s reason is printed with its step
+    [line for line in str(failed_opening.failure).splitlines() if line not in rendered]
+    is []
+    - Without successful runs pages and the token are left to the user
+    [pending.step for pending in report.pending]
+    is [<UserStep.TURN_ON_PAGES: 'turn on GitHub Pages for the site repository'>, <UserStep.CREATE_TOKEN: 'create, or regenerate, the token that starts the build'>, <UserStep.STORE_TOKEN: 'store the token as a secret in every notes repository'>]
+    - Once both workflows succeeded nothing is left
+    This holds: published.publication(runs).publish().complete
+    - A failed latest dispatch leaves the token to the user
+    [pending.step for pending in report.pending]
+    is [<UserStep.CREATE_TOKEN: 'create, or regenerate, the token that starts the build'>, <UserStep.STORE_TOKEN: 'store the token as a secret in every notes repository'>]
+    - A command with nothing left ends successfully
+    published.publication(runs).run()
+    is 0
+▸ basstler.plan_site.merge_workflow_removal 2 tests
+    - The merge workflow an earlier release installed fails to start on every pull request, so the session says what to merge to remove it.
+    This holds: DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT.read_text(encoding='utf-8').rstrip('\n') in result.stdout
+    - Says how to remove the merge workflow by hand when the check fails
+    This holds: failure in result.stdout
+▸ the argument removed_paths of RemoteBranch.create() 1 test
+    - A branch created on a commit leaves out the files it removes
+    branch.repository.git.file_at(tip, 'kept.txt')
+    is 'kept'
+▸ basstler.plan_site.merge_workflow_removal.remove_merge_workflow 1 test
+    - Without a recorded site no merge workflow was installed for it, and the repository's own workflows are none of the command's business.
+    (exit_code, capsys.readouterr().out)
+    is (<StackExitCode.SUCCESS: 0>, '')
+
+## The rest
+▸ 1 with no difference seen: they pass on both sides
+    - The dispatch workflow keeps to the actions budget
+Before is 4293c195f, after is 8f08defa0. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.
