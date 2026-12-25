@@ -15,6 +15,7 @@ from basstler.code_modification.command_line import (
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.renames import SymbolRename
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import CodeModificationSnippet
 
@@ -138,6 +139,46 @@ def test_a_module_without_the_symbol_is_left_as_it_is(rename):
 
     assert applied.result.code == module.code
     assert applied.inverse == NodeReplacements()
+
+
+# %% text that names the symbol
+
+
+def test_a_string_in_the_exported_names_is_renamed_with_the_symbol():
+    """
+    A string in ``__all__`` exports the symbol, so it is renamed without asking for
+    mentions; another string that equals the name is not.
+    """
+    module = libcst.parse_module(
+        TextFile(path=CodeModificationSnippet.EXPORTED_SYMBOL_BEFORE).read()
+    )
+
+    applied = SymbolRename(old_name=OLD_NAME, new_name=NEW_NAME).apply(target=module)
+
+    assert (
+        applied.result.code
+        == TextFile(path=CodeModificationSnippet.EXPORTED_SYMBOL_AFTER).read()
+    )
+    assert applied.inverse.apply(target=applied.result).result.code == module.code
+
+
+def test_the_text_of_a_formatted_string_is_renamed_with_the_mentions():
+    """
+    The text around the fields of a formatted string mentions the name as any other
+    string does.
+    """
+    module = libcst.parse_module(
+        TextFile(path=CodeModificationSnippet.FORMATTED_MENTIONS_BEFORE).read()
+    )
+    rename = SymbolRename(old_name=OLD_NAME, new_name=NEW_NAME, include_mentions=True)
+
+    applied = rename.apply(target=module)
+
+    assert (
+        applied.result.code
+        == TextFile(path=CodeModificationSnippet.FORMATTED_MENTIONS_AFTER).read()
+    )
+    assert applied.inverse.apply(target=applied.result).result.code == module.code
 
 
 # %% the command

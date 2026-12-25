@@ -18,7 +18,13 @@ from basstler.code_modification.actions import (
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
+from basstler.code_modification.syntax import ExpressionSyntax
 from basstler.regular_expression import RegularExpression
+
+EXPORTED_NAMES = "__all__"
+"""
+The variable listing the names a module exports, each as a string.
+"""
 
 # %% the places
 
@@ -39,12 +45,13 @@ class NameOccurrence(Specification):
 @dataclass(frozen=True, kw_only=True)
 class MentionOccurrence(Specification):
     """
-    One comment or string that mentions the symbol being renamed as a whole word.
+    One piece of text that mentions the symbol being renamed as a whole word.
     """
 
-    node: libcst.Comment | libcst.SimpleString
+    node: libcst.Comment | libcst.SimpleString | libcst.FormattedStringText
     """
-    The comment, or the string literal such as a docstring, holding the mention.
+    The comment, the string literal such as a docstring, or the text between the fields
+    of a formatted string, holding the mention.
     """
 
 
@@ -56,8 +63,12 @@ class SymbolRename(Action[libcst.Module]):
     """
     Renames a symbol wherever a module names it.
 
-    Text that only mentions the old name, such as a docstring, a comment or a string, is
-    left as it is.
+    A string in ``__all__`` names it too; other text that only mentions the old name,
+    such as a docstring, is left as it is.
+
+    .. warning::
+        Every name spelled :attr:`old_name` is renamed, whatever it refers to: a local
+        variable, a keyword argument or another class's method of that name too.
     """
 
     old_name: str
@@ -78,28 +89,23 @@ class SymbolRename(Action[libcst.Module]):
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
         module = PositionedModule(module=target)
-        replacements = [
-            NodeReplacement(
-                location=occurrence.location,
-                original=occurrence.node,
-                replacement=occurrence.node.with_changes(value=self.new_name),
-            )
-            for occurrence in self.occurrences(module=module)
-        ]
-        if self.include_mentions:
-            replacements += [
+        texts = (
+            self.mentions(module=module)
+            if self.include_mentions
+            else self.exports(module=module)
+        )
+        return NodeReplacements(
+            replacements=tuple(
                 NodeReplacement(
-                    location=mention.location,
-                    original=mention.node,
-                    replacement=mention.node.with_changes(
-                        value=self.mention_pattern.sub(
-                            self.new_name, mention.node.value
-                        )
+                    location=place.location,
+                    original=place.node,
+                    replacement=place.node.with_changes(
+                        value=self.mention_pattern.sub(self.new_name, place.node.value)
                     ),
                 )
-                for mention in self.mentions(module=module)
-            ]
-        return NodeReplacements(replacements=tuple(replacements)).apply(target=target)
+                for place in (*self.occurrences(module=module), *texts)
+            )
+        ).apply(target=target)
 
     def occurrences(self, *, module: PositionedModule) -> list[NameOccurrence]:
         """
@@ -113,10 +119,36 @@ class SymbolRename(Action[libcst.Module]):
             )
         ]
 
+    def exports(self, *, module: PositionedModule) -> list[MentionOccurrence]:
+        """
+        :param module: The module to search.
+        :return: Every string assigned or added to ``__all__`` in *module* that exports
+            :attr:`old_name`.
+        """
+        exported_names = matchers.Name(value=EXPORTED_NAMES)
+        assignment = (
+            matchers.Assign(
+                targets=[
+                    matchers.ZeroOrMore(),
+                    matchers.AssignTarget(target=exported_names),
+                    matchers.ZeroOrMore(),
+                ]
+            )
+            | matchers.AnnAssign(target=exported_names)
+            | matchers.AugAssign(target=exported_names)
+        )
+        return [
+            MentionOccurrence(location=module.positions[string], node=string)
+            for statement in matchers.findall(module.module, assignment)
+            for string in matchers.findall(statement, matchers.SimpleString())
+            if ExpressionSyntax(expression=string).literal_text == self.old_name
+        ]
+
     def mentions(self, *, module: PositionedModule) -> list[MentionOccurrence]:
         """
         :param module: The module to search.
-        :return: Every comment and string of *module* that mentions :attr:`old_name`.
+        :return: Every comment and string of *module* that mentions :attr:`old_name`,
+            those in ``__all__`` included.
         """
         text = matchers.MatchIfTrue(
             lambda value: self.mention_pattern.search(value) is not None
@@ -125,7 +157,9 @@ class SymbolRename(Action[libcst.Module]):
             MentionOccurrence(location=module.positions[node], node=node)
             for node in matchers.findall(
                 module.module,
-                matchers.Comment(value=text) | matchers.SimpleString(value=text),
+                matchers.Comment(value=text)
+                | matchers.SimpleString(value=text)
+                | matchers.FormattedStringText(value=text),
             )
         ]
 

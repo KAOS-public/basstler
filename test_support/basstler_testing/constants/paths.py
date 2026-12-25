@@ -1450,6 +1450,31 @@ class CodeModificationSnippet(PathEnumeration):
     :attr:`RENAMED_SYMBOL_BEFORE` once the class and the text mentioning it are renamed.
     """
 
+    EXPORTED_SYMBOL_BEFORE = DIRECTORY / "exported-symbol-before.py"
+    """
+    A class exported by name in ``__all__``, beside another string that equals its name.
+    """
+
+    EXPORTED_SYMBOL_AFTER = DIRECTORY / "exported-symbol-after.py"
+    """
+    :attr:`EXPORTED_SYMBOL_BEFORE` once the class is renamed.
+    """
+
+    FORMATTED_MENTIONS_BEFORE = DIRECTORY / "formatted-mentions-before.py"
+    """
+    A formatted string that mentions a name in its text and names it in a field.
+    """
+
+    FORMATTED_MENTIONS_AFTER = DIRECTORY / "formatted-mentions-after.py"
+    """
+    :attr:`FORMATTED_MENTIONS_BEFORE` once the name and its mentions are renamed.
+    """
+
+    IMPORT_OF_SEVERAL_NAMES = DIRECTORY / "import-of-several-names.py"
+    """
+    An import of the name that moves beside another name of the same module.
+    """
+
     RELOCATED_IMPORT_BEFORE = DIRECTORY / "relocated-import-before.py"
     """
     Imports of a name from the module it moves out of, beside imports of other names.
