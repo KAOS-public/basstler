@@ -7,8 +7,12 @@ from __future__ import annotations
 import os
 import subprocess
 
-from basstler.git.commands import TransientGitSetting
+import pytest
 
+from basstler.git.commands import TransientGitSetting
+from basstler.git.exceptions import SettingKeyWithEqualsSign
+
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% settings git sees
@@ -42,6 +46,33 @@ def test_a_setting_added_on_top_of_another_leaves_both_in_force(
     ]
 
     assert values == [setting.value for setting in settings]
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_setting_is_in_force_with_an_old_git(scratch_repository: ScratchRepository):
+    """
+    Git before 2.31 does not read ``GIT_CONFIG_COUNT``.
+    """
+    setting = TransientGitSetting(key="basstler.first", value="it's one")
+
+    value = subprocess.run(
+        ["git", "config", "--get", setting.key],
+        cwd=scratch_repository.project_root,
+        env={**os.environ, **setting.variables(environment=os.environ)},
+        capture_output=True,
+        encoding="utf-8",
+    ).stdout.strip()
+
+    assert value == setting.value
+
+
+def test_a_key_git_would_cut_short_is_refused():
+    """
+    Git would put another setting in force, or refuse every command.
+    """
+    with pytest.raises(SettingKeyWithEqualsSign):
+        TransientGitSetting(key="url.https://host/?a=b.insteadof", value="value")
 
 
 def test_a_setting_is_written_to_no_config_file(

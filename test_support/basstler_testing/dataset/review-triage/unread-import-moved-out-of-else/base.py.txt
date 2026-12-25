@@ -1,0 +1,8 @@
+try:
+    AVAILABLE = True
+except OSError:
+    AVAILABLE = False
+else:
+    import winreg
+
+    CHECKED = True

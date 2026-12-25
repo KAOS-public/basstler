@@ -17,7 +17,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.hub import PlanHub, SiteAddress

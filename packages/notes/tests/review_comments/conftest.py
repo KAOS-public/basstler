@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.review_comments.notes import ReviewCommentNotes
 
 from basstler_testing.scratch_repository import ScratchRepository

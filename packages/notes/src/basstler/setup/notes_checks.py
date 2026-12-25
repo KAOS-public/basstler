@@ -128,13 +128,21 @@ class StackUpstreamCheck(SetupCheck):
                 detail=f"named in {personal_file.as_posix()} on "
                 f"'{notes.branch.location.branch}'",
             )
+        configure_command = (
+            f"{Path(sys.executable).as_posix()} -m {steps.__name__} "
+            f"{SetupCommand.CONFIGURE_UPSTREAM} {SetupCommandOption.REPOSITORY} "
+            "<owner>/<name>"
+        )
+        if clone.requires_upstream:
+            return CheckResult(
+                status=CheckStatus.NEEDS_SETUP,
+                detail="no upstream named, which /upstream-reviews needs - run: "
+                f"{configure_command}",
+            )
         return CheckResult(
             status=CheckStatus.INFORMATIONAL,
             detail="no upstream named - the stack pass follows the clone's own remote; "
-            "only /upstream-reviews needs one, set with: "
-            f"{Path(sys.executable).as_posix()} -m {steps.__name__} "
-            f"{SetupCommand.CONFIGURE_UPSTREAM} {SetupCommandOption.REPOSITORY} "
-            "<owner>/<name>",
+            f"only /upstream-reviews needs one, set with: {configure_command}",
         )
 
     @staticmethod

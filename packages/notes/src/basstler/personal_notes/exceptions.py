@@ -1,44 +1,137 @@
 """
-The failures of reading and writing the personal-notes branch.
+The failures of writing the personal-notes branch.
 """
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from krrood.exceptions import DataclassException
 
 from basstler.credential_redaction import CredentialRedaction
-from basstler.locations import PluginLocation
+from basstler.locations import PluginLocation, ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 
 # %% the personal-notes branch
 
 
 @dataclass(kw_only=True)
-class NotesBranchMissingError(DataclassException, RuntimeError):
+class NotesRepositoryNotSavedToError(DataclassException, RuntimeError, ABC):
     """
-    Raised when no remote tried holds the personal-notes branch.
-    """
-
-    branch: str
-    """
-    The personal-notes branch that was looked for.
+    Raised when the notes are kept in a repository a save did not reach, so nothing was
+    saved.
     """
 
-    attempted_remotes: tuple[str, ...]
+    remote: str
     """
-    Every remote it was fetched from, in order.
+    The remote or URL naming the notes repository, which a message shows only through
+    :class:`~basstler.credential_redaction.CredentialRedaction`.
+    """
+
+    def suggest_correction(self) -> str:
+        return (
+            f"run {PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
+            f"reads the notes from there or says how to reach it, then save again"
+        )
+
+
+@dataclass(kw_only=True)
+class NotesRepositoryNotReachedError(NotesRepositoryNotSavedToError):
+    """
+    Raised when git cannot read the repository named for the notes.
     """
 
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
-            text=f"branch '{self.branch}' doesn't exist yet (tried: "
-            f"{', '.join(self.attempted_remotes)})"
+            text=(
+                f"nothing was saved: the notes repository '{self.remote}' cannot be "
+                f"reached, and notes are saved nowhere else"
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class NotesNotStoredError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the notes repository answers, but the clone does not store the notes it
+    fetches from there.
+    """
+
+    git_directory: Path
+    """
+    The clone's git directory, where they would be stored.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"nothing was saved: '{self.remote}' has the notes branch, but this "
+                f"clone could not store it in '{self.git_directory.as_posix()}'"
+            )
         )
 
     def suggest_correction(self) -> str:
-        return f"run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first"
+        """
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a git
+        directory that does not take what is fetched.
+        """
+        return "make that directory writable, with space left, then save again"
+
+
+@dataclass(kw_only=True)
+class PointerNotFollowedError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the project's own notes branch points to the notes repository, and no
+    session start followed the pointer yet.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"nothing was saved: the notes are kept in '{self.remote}', which the "
+                f"pointer on this repository's notes branch names and this clone does not "
+                f"follow yet"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a clone
+        that does not follow the pointer yet.
+        """
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"run 'git config {PersonalNotesSetting.REMOTE.git_config_key} "
+                f"{self.remote}', then save again"
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the notes branch of :attr:`remote` holds a pointer that names no other
+    repository, so where the notes are kept is not known.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"nothing was saved: the pointer "
+                f"'{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}' on "
+                f"'{self.remote}' names no repository under the key this package "
+                f"reads, or that same repository at another address"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a pointer
+        no session start can follow.
+        """
+        return "correct the pointer or remove it, then save again"
 
 
 @dataclass(kw_only=True)

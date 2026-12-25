@@ -31,6 +31,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     UnknownPlanError,
 )
 from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
+from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.model import (
     ManifestKey,
@@ -39,7 +40,7 @@ from basstler.plan.model import (
     PlanManifest,
 )
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -62,6 +63,16 @@ class ProjectCheckout:
     """
     The repository to run within.
     """
+
+    @property
+    def notes_branch(self) -> PersonalNotesBranch:
+        """
+        The personal-notes branch the checkout's settings name.
+        """
+        return PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=self.project_root),
+            environment=os.environ,
+        )
 
     def attempt_git(self, *arguments: str) -> GitCommandResult:
         """
@@ -101,18 +112,10 @@ class ProjectCheckout:
         Fetch the personal-notes branch into
         :attr:`FetchedBranchReference.PERSONAL_NOTES`.
 
-        Calls the shell configuration's own fetch function, so this and the hook scripts
-        never disagree about which branch a plan is on.
-
         :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
         """
-        probe = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=self.project_root
-        )
-        if probe.returncode != 0:
-            raise NotesBranchUnavailableError(
-                detail=probe.stderr.strip() or "no personal-notes branch found"
-            )
+        if self.notes_branch.fetch_if_present() is None:
+            raise NotesBranchUnavailableError(detail="no personal-notes branch found")
 
     def branch_is_published(self, *, branch: str, remote: str) -> bool:
         """
@@ -204,14 +207,14 @@ class ProjectCheckout:
         branch.
 
         :param branch: The branch to look up.
+        :raises MalformedBranchIndexError: If a line of the index is not a branch and a
+            plan.
         :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
         :return: The plan's id, or ``None`` when no plan claims the branch.
         """
         self.fetch_notes_branch()
-        lookup = ShellConfigurationFunction.PLAN_ID_FOR_BRANCH.run(
-            branch, project_root=self.project_root
-        )
-        return lookup.stdout.strip() or None
+        index = self.notes_branch.text_of(path=ProjectLocation.PLAN_BRANCH_INDEX)
+        return BranchIndex.plan_identifiers_by_branch(text=index or "").get(branch)
 
 
 @dataclass(frozen=True, kw_only=True)
