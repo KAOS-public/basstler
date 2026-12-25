@@ -149,8 +149,8 @@ def test_a_scratch_worktree_keeps_the_network_timeout_of_its_checkout(
     unlimited = GitCommandRunner(working_directory=fork_checkout.project_root)
 
     with ScratchWorktree.added_to(git=limited) as limited_worktree:
-        limited_timeout = limited_worktree.network_timeout
+        limited_timeout = limited_worktree.silence_limit
     with ScratchWorktree.added_to(git=unlimited) as unlimited_worktree:
-        unlimited_timeout = unlimited_worktree.network_timeout
+        unlimited_timeout = unlimited_worktree.silence_limit
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)
