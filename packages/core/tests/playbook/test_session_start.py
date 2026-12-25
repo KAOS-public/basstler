@@ -929,6 +929,21 @@ def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
     assert command.written_copy.read() == command.local_instructions.read()
 
 
+def test_a_closing_section_that_is_no_utf_8_is_passed_on_as_it_is(tmp_path: Path):
+    """
+    A pull request's progress is loaded in whatever encoding it was saved.
+    """
+    command = LocalInstructionsCommand(
+        project_root=tmp_path, playbook=PlaybookSnippet.EMPTY
+    )
+    closing = tmp_path / "closing.md"
+    closing.write_bytes("un café\n".encode("latin-1"))
+
+    command.run("--closing-instructions", closing.as_posix())
+
+    assert command.local_instructions.path.read_bytes() == closing.read_bytes()
+
+
 def test_the_command_leaves_local_instructions_without_a_section_as_they_are(
     tmp_path: Path,
 ):

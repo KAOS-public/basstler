@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from basstler.text_file import UTF_8, TextFile
 
 from basstler_testing.constants.paths import TextFileSnippet
@@ -67,3 +69,37 @@ def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
     TextFile(path=written).write(text=CRLF_TEXT)
 
     assert written.read_bytes() == CRLF_TEXT.encode(UTF_8)
+
+
+# %% bytes that are no UTF-8
+
+LATIN_1_BYTES = "un café\n".encode("latin-1")
+"""
+What an editor set to another encoding saves.
+"""
+
+
+def test_undecodable_bytes_are_written_back_as_they_were(tmp_path: Path):
+    """
+    A text that is only passed on is never refused for its encoding.
+    """
+    read, written = (
+        TextFile(path=tmp_path / name, keeps_undecodable_bytes=True)
+        for name in ("read.txt", "written.txt")
+    )
+    read.path.write_bytes(LATIN_1_BYTES)
+
+    written.write(text=read.read())
+
+    assert written.path.read_bytes() == LATIN_1_BYTES
+
+
+def test_undecodable_bytes_are_refused_unless_they_are_to_be_kept(tmp_path: Path):
+    """
+    A text that is worked with is never half read.
+    """
+    stored = tmp_path / "stored.txt"
+    stored.write_bytes(LATIN_1_BYTES)
+
+    with pytest.raises(UnicodeDecodeError):
+        TextFile(path=stored).read()
