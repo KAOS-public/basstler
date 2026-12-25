@@ -200,6 +200,17 @@ class TemporaryDirectoryVariable(EnvironmentVariable):
     """
 
 
+class ColourVariable(EnvironmentVariable):
+    """
+    The variables that make a program colour what it prints.
+    """
+
+    FORCE_COLOUR = "FORCE_COLOR"
+    """
+    Colours it even where no terminal reads it.
+    """
+
+
 class SearchPathVariable(EnvironmentVariable):
     """
     The search-path variables a test sets or reads for a subprocess.
@@ -305,6 +316,34 @@ class FailingFetchStubVariable(StrEnum):
     FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
     """
     The file the stub keeps the number of those fetches in.
+    """
+
+
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote: how many seconds git
+    lets a web server send nothing, or ``without a limit``.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
+class LingeringRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-lingering.sh`` reads.
+    """
+
+    PROCESS_ENDED = "LINGERING_PROCESS_ENDED"
+    """
+    The file the process the stub leaves behind creates when it ends.
     """
 
 

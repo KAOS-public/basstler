@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ from basstler.code_rules.package_boundaries import (
     PackageBoundaryChecker,
     PackageCrossings,
 )
+from basstler.git.commands import GitCommandFailed
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -319,6 +321,27 @@ def test_the_package_at_a_commit_is_removed_on_exit(moved_package, scratch_repos
         pass
 
     assert not package_at_commit.directory.exists()
+
+
+def test_a_package_at_a_commit_git_refuses_leaves_no_directory_behind(
+    scratch_repository, tmp_path, monkeypatch
+):
+    """
+    A worktree that is never entered is never exited, so entering it cleans up itself.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
+    package_at_commit = PackageAtCommit(
+        git=scratch_repository.git,
+        commit="no-such-commit",
+        workspace_root=scratch_repository.project_root,
+    )
+
+    with pytest.raises(GitCommandFailed), package_at_commit:
+        pass
+
+    assert list(temporary_directory.iterdir()) == []
 
 
 def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):

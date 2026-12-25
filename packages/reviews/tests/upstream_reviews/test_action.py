@@ -985,7 +985,7 @@ def test_the_run_on_the_actions_runner_has_no_network_limit(monkeypatch, tmp_pat
     """
     runner = runner_each_command_uses(monkeypatch, tmp_path, ActionCommand.RUN)
 
-    assert runner.network_timeout is None
+    assert runner.silence_limit is None
 
 
 def test_the_status_a_hook_prints_has_the_network_limit(monkeypatch, tmp_path):
@@ -996,4 +996,4 @@ def test_the_status_a_hook_prints_has_the_network_limit(monkeypatch, tmp_path):
         monkeypatch, tmp_path, ActionCommand.STATUS, "--branch-or-tag", "v10.0.0"
     )
 
-    assert runner.network_timeout == NETWORK_TIMEOUT
+    assert runner.silence_limit == NETWORK_TIMEOUT

@@ -43,12 +43,13 @@ class NamedAsGitHub(StrEnum):
     @classmethod
     def from_github_name(cls, *, spelling: str) -> Self:
         """
-        :param spelling: A value as GitHub spells it, or a member already.
+        :param spelling: A value as GitHub spells it, or a member's own value, which is
+            how a saved model holds it.
         :return: The member it names.
         :raises KeyError: If no member has that name.
         """
-        if isinstance(spelling, cls):
-            return spelling
+        if spelling in cls:
+            return cls(spelling)
         return cls[spelling.upper()]
 
     @classmethod
@@ -232,6 +233,13 @@ A check's outcome, read from the conclusion GitHub gives a check run or workflow
 """
 
 
+EARLIER_NOT_REPORTED_VALUE = "not reported"
+"""
+What a board written by an earlier release holds for
+:attr:`CombinedCheckState.NOT_REPORTED`.
+"""
+
+
 class CombinedCheckState(NamedAsGitHub):
     """
     The verdict GitHub itself computes over all of a pull request's checks, or that
@@ -263,10 +271,19 @@ class CombinedCheckState(NamedAsGitHub):
     At least one required commit status has not been reported yet.
     """
 
-    NOT_REPORTED = "not reported"
+    NOT_REPORTED = "untested"
     """
-    No check run or commit status has been reported at all.
+    No check run or commit status says how the commit does: none was reported, or every
+    one was skipped or neutral.
     """
+
+    @classmethod
+    def _missing_(cls, value: object) -> CombinedCheckState | None:
+        """
+        :param value: A value no member has.
+        :return: :attr:`NOT_REPORTED` for the word earlier releases wrote for it.
+        """
+        return cls.NOT_REPORTED if value == EARLIER_NOT_REPORTED_VALUE else None
 
     @property
     def failed(self) -> bool:

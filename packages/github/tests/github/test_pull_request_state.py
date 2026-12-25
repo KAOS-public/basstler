@@ -60,13 +60,14 @@ def test_classified_live_state_is_closed_unmerged_for_a_closed_unlabeled_pull_re
     """
     Classified live state is closed unmerged for a closed unlabeled pull request.
     """
+    repository = Repository(owner="owner", name="repo")
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=RestPullRequestState.CLOSED)}
+        repository: {"1": PullRequestRecord(state=RestPullRequestState.CLOSED)}
     }
     assert (
         LiveState.classify(
             pull_request_number=1,
-            repository="owner/repo",
+            repository=repository,
             live_pull_requests=LivePullRequests(
                 pull_requests_by_repository=pull_requests_by_repository
             ),
@@ -86,7 +87,7 @@ def test_classified_live_state_is_repository_unreadable_on_a_repository_not_read
     assert (
         LiveState.classify(
             pull_request_number=1,
-            repository=str(repository),
+            repository=repository,
             live_pull_requests=live_pull_requests,
         )
         is LiveState.REPOSITORY_UNREADABLE
@@ -162,6 +163,37 @@ def test_a_conflict_is_githubs_verdict_and_the_label_while_that_is_unread(
         )
         is conflicts
     )
+
+
+# %% whether a pull request is under review upstream
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "is_under_review"),
+    [
+        ({}, False),
+        ({"upstream_link": "https://example.org/pull/1"}, True),
+        ({"is_listed_upstream": True}, True),
+        ({"is_listed_upstream": None}, None),
+        (
+            {
+                "is_listed_upstream": None,
+                "upstream_link": "https://example.org/pull/1",
+            },
+            True,
+        ),
+    ],
+)
+def test_a_pull_request_is_under_review_upstream_once_linked_or_listed(
+    record_fields, is_under_review
+):
+    """
+    Either is enough: a pull request is listed before a maintenance pass links it, and
+    linked where the upstream could not be read; without a link that one is unknown.
+    """
+    record = PullRequestRecord(state=RestPullRequestState.OPEN, **record_fields)
+
+    assert record.is_under_review_upstream is is_under_review
 
 
 # %% PullRequestRecord.from_mapping - the linked upstream pull request
@@ -304,9 +336,27 @@ def test_pull_request_data_parsing_parses_every_repository_and_number():
     pull_requests_by_repository = PullRequestRecord.parse_by_repository(
         raw_pull_request_data={"owner/repo": {"1": {"state": "open", "draft": True}}}
     )
-    assert pull_requests_by_repository["owner/repo"]["1"] == PullRequestRecord(
-        state=RestPullRequestState.OPEN, draft=True
+    assert pull_requests_by_repository[Repository(owner="owner", name="repo")][
+        "1"
+    ] == PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+
+
+def test_pull_request_data_parsing_joins_the_records_of_one_repository_in_two_spellings():
+    """
+    Pull requests listed under two letter cases of one repository are all kept.
+    """
+    pull_requests_by_repository = PullRequestRecord.parse_by_repository(
+        raw_pull_request_data={
+            "owner/repo": {"1": {"state": "open"}},
+            "Owner/Repo": {"2": {"state": "open", "draft": True}},
+        }
     )
+    assert pull_requests_by_repository == {
+        Repository(owner="owner", name="repo"): {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN),
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
+        }
+    }
 
 
 def test_pull_request_data_parsing_reports_repository_and_number_for_a_missing_state():
@@ -449,6 +499,32 @@ def test_from_api_reads_a_merge():
     )
     assert record.was_merged
     assert record.merged_at.isoformat() == merged_at
+
+
+@pytest.mark.parametrize(
+    ("head", "head_repository"),
+    [
+        (
+            {
+                PullRequestHeadKey.HEAD_REPOSITORY: {
+                    PullRequestHeadKey.FULL_NAME: OPEN_PULL_REQUEST.repository.full_name
+                }
+            },
+            OPEN_PULL_REQUEST.repository,
+        ),
+        ({PullRequestHeadKey.HEAD_REPOSITORY: None}, None),
+        ("a-branch", None),
+    ],
+    ids=["named", "deleted", "not described"],
+)
+def test_from_api_reads_the_repository_of_the_head(head, head_repository):
+    """
+    A deleted repository, or one the record does not describe, is unknown.
+    """
+    record = PullRequestRecord.from_api(
+        api_record=api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.HEAD: head})
+    )
+    assert record.head_repository == head_repository
 
 
 def test_from_api_reads_the_head_commit():

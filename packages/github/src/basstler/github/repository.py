@@ -18,6 +18,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
+from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
@@ -147,6 +148,15 @@ class Repository(GitRepository):
         """
         return hash(self.full_name.casefold())
 
+    def has_same_owner(self, *, other: Repository) -> bool:
+        """
+        :param other: Another repository.
+        :return: Whether both belong to one account.
+        """
+        return GitHubAccount(login=self.owner).is_same_account(
+            other=GitHubAccount(login=other.owner)
+        )
+
     @classmethod
     def parse(cls, *, text: str) -> Repository:
         """
@@ -207,7 +217,7 @@ class Repository(GitRepository):
         :param url: The remote URL to split.
         :return: The path segments, which name a repository when there are two or more.
         """
-        reference = url.removesuffix(".git").rstrip("/")
+        reference = url.rstrip("/").removesuffix(".git")
         if "://" in reference:
             _, _, host_and_path = reference.partition("://")
             _, _, path = host_and_path.partition("/")
