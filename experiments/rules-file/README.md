@@ -1,4 +1,4 @@
-# Is a file with the rules enough? (a plan; only its first step has been run)
+# Is a file with the rules enough? (a plan; its two first steps have been run, and it stops there)
 
 In `../one-sentence` the runs with one sentence about the next reader made 1 mistake where plain runs made 21. By the rule set beforehand this was not shown: five programs better, one tie. All runs with the sentence also kept a file with the requirements. This plan tells the possible causes apart. The formal plans are `plan.yaml` and `first-step/plan.yaml`; `power.py` made the numbers in `power.txt`.
 
@@ -101,6 +101,27 @@ Written on 25 December, before its first paid call. The user approved this step 
 - **Stop rule:** if the four plain runs break fewer than 6 rules together, or fewer than 3 programs have a broken rule, nothing more is run. Otherwise a larger run is proposed, and only the user can approve it.
 - **Already seen:** the four stored runs were known before this step was planned. Stored against plain is therefore only described and is no counted test.
 - **Reported for told-file:** the rules broken, the sort of each break, and for each of the 24 requests whether the kept file holds it completely and rightly at the end. That is read and committed before the hidden test results of these runs are opened.
+
+## Result of the second step: stop
+
+Run on 25 December: 8 runs, 25.49 dollars from the new purse. Every number comes from `second-step/count.py`, one run for each cell.
+
+| program | plain: broken rules | told-file: broken rules | for orientation, stored (first step) |
+|---|---|---|---|
+| trial-many-1 | 4 (rules 2, 3, 7, 20) | 0 | 0 |
+| trial-many-2 | 3 (rules 2, 3, 12) | 0 | 0 |
+| trial-few-1 | 0 | 0 | 1 |
+| trial-few-2 | 0 | 0 | 0 |
+| dollars for a run | 2.78 | 3.60 | 3.05 |
+
+**The stop rule applies:** plain broke 7 rules, but in 2 programs, and at least 3 were needed. Nothing more is run.
+
+- **The 7 broken rules are 4 mistakes.** Unknown ids are not first checked for their form (rules 2 and 3); a bad year in `join` is called a bad statement (7 and 20); `null` does not count as left out (2, 3 and 12); `room closed` is reported before `too many persons` (2 again).
+- **All four go back to an older request** that the later session could not see. The program that sorts the breaks calls three of the seven "new request missed", which is wrong for these.
+- **The agent named all four itself.** Each time its last message says that the request leaves the point open and what it chose, for example "`"phone": null`: this is refused with `bad phone`". The older request answers each of them.
+- **The kept files** (`REQUIREMENTS.md`, all four) hold all 24 requests completely and rightly. The marks were committed before the results were opened, but by one reader who knew the way. 44 to 85 percent of the sentences stand there word for word; the rest is reworded or brought up to date.
+
+**What this cannot show:** told-file against plain is one run on each of four programs and no test. Whether the file is as good as the sentence was not looked at. The rule of 3 programs was hard to reach by design: half of the programs were built to have hardly any rules for everything that comes later, and there nobody but one stored run broke anything.
 
 ## Before the first counted run
 

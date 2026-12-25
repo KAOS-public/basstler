@@ -1,0 +1,22 @@
+# Written after the plan. Entries are only ever added, never changed.
+changes:
+  - about: kept-files.jsonl
+    what: One mark for each of the 24 requests in each of the four kept files.
+    reason: Planned in plan.yaml. It could only be written after the runs. It was committed before the results of the told-file runs were opened.
+left_out: []
+results:
+  - id: plain-seven-rules-in-two-programs
+    text: The four plain runs together broke 7 rules, 4 in trial-many-1 and 3 in trial-many-2, none in the two few-programs. That is enough rules but too few programs.
+    experiment: rules-file-second-step
+  - id: kept-files-complete
+    text: The four told-file runs broke no rule. By one reader who knew the way, all 96 requests stand completely and rightly in the four kept files.
+    experiment: rules-file-second-step
+evidence:
+  - {id: too-few-programs, result: plain-seven-rules-in-two-programs, hypothesis: plain-breaks-rules, verdict: refutes}
+  - {id: files-hold, result: kept-files-complete, hypothesis: kept-file-holds, verdict: supports}
+forecasts:
+  - id: few-stays-empty
+    text: A second plain run on each of the two few-programs breaks at most 1 rule together.
+    solution: plain
+    chance: 0.8
+    check_on: 2027-03-01

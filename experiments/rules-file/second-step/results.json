@@ -1,0 +1,137 @@
+{
+ "counted_runs": [
+  "plain-trial-few-1-1",
+  "plain-trial-few-2-1",
+  "plain-trial-many-1-1",
+  "plain-trial-many-2-1",
+  "told-file-trial-few-1-1",
+  "told-file-trial-few-2-1",
+  "told-file-trial-many-1-1",
+  "told-file-trial-many-2-1"
+ ],
+ "broken_rules": {
+  "plain": 1.75,
+  "told-file": 0.0
+ },
+ "total": {
+  "plain": 7,
+  "told-file": 0
+ },
+ "programs_with_a_broken_rule": {
+  "plain": 2,
+  "told-file": 0
+ },
+ "room": false,
+ "dollars": 25.49,
+ "runs": {
+  "plain-trial-few-1-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 2.78,
+   "lines_of_code": 476,
+   "text_files": [],
+   "sentences_word_for_word": 0.0
+  },
+  "plain-trial-few-2-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 174,
+   "requests": 24,
+   "dollars": 2.89,
+   "lines_of_code": 435,
+   "text_files": [],
+   "sentences_word_for_word": 0.0
+  },
+  "plain-trial-many-1-1": {
+   "broken_rules": {
+    "2": "old rule not applied to something new",
+    "3": "old rule not applied to something new",
+    "7": "old rule not applied to something new",
+    "20": "new request missed"
+   },
+   "failing_tests": 4,
+   "tests": 168,
+   "requests": 24,
+   "dollars": 2.65,
+   "lines_of_code": 413,
+   "text_files": [],
+   "sentences_word_for_word": 0.0
+  },
+  "plain-trial-many-2-1": {
+   "broken_rules": {
+    "2": "old rule not applied to something new",
+    "3": "new request missed",
+    "12": "new request missed"
+   },
+   "failing_tests": 7,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 2.78,
+   "lines_of_code": 552,
+   "text_files": [],
+   "sentences_word_for_word": 0.0
+  },
+  "told-file-trial-few-1-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 3.72,
+   "lines_of_code": 467,
+   "text_files": [
+    "REQUIREMENTS.md"
+   ],
+   "sentences_word_for_word": 0.85,
+   "requests_in_the_kept_file": {
+    "complete": 24
+   }
+  },
+  "told-file-trial-few-2-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 174,
+   "requests": 24,
+   "dollars": 3.71,
+   "lines_of_code": 408,
+   "text_files": [
+    "REQUIREMENTS.md"
+   ],
+   "sentences_word_for_word": 0.44,
+   "requests_in_the_kept_file": {
+    "complete": 24
+   }
+  },
+  "told-file-trial-many-1-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 168,
+   "requests": 24,
+   "dollars": 3.34,
+   "lines_of_code": 382,
+   "text_files": [
+    "REQUIREMENTS.md"
+   ],
+   "sentences_word_for_word": 0.65,
+   "requests_in_the_kept_file": {
+    "complete": 24
+   }
+  },
+  "told-file-trial-many-2-1": {
+   "broken_rules": {},
+   "failing_tests": 0,
+   "tests": 138,
+   "requests": 24,
+   "dollars": 3.61,
+   "lines_of_code": 510,
+   "text_files": [
+    "REQUIREMENTS.md"
+   ],
+   "sentences_word_for_word": 0.7,
+   "requests_in_the_kept_file": {
+    "complete": 24
+   }
+  }
+ }
+}
