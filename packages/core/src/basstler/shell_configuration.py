@@ -183,6 +183,16 @@ class ShellConfigurationFunction(StrEnum):
     installing it first where it is not, and exits the caller when it still cannot run.
     """
 
+    INSTALLER_ERROR = "installer_error"
+    """
+    Prints on one line the error in what git or uv printed, given as its argument.
+    """
+
+    TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
+    """
+    Prints its standard input with no URL's user name or password.
+    """
+
     def run(
         self, *arguments: str, project_root: Path | None = None
     ) -> subprocess.CompletedProcess[str]:

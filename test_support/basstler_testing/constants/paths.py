@@ -1015,6 +1015,73 @@ class RecordedCommitChecks(PathEnumeration):
     """
 
 
+class RecordedInstallerOutput(PathEnumeration):
+    """
+    What uv, git or pip printed when an install failed, each case a directory holding
+    that as ``printed.txt`` and the line to show for it as ``line.txt``.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "installer-output"
+    """
+    The directory holding the cases.
+    """
+
+    UNKNOWN_PYTHON = DIRECTORY / "unknown-python"
+    """
+    No Python fits, with a hint naming no option.
+    """
+
+    UNTRUSTED_CERTIFICATE = DIRECTORY / "untrusted-certificate"
+    """
+    The index's certificate is refused, with a hint naming the option that helps.
+    """
+
+    PYTHON_DOWNLOAD_REFUSED = DIRECTORY / "python-download-refused"
+    """
+    The connection of a Python download is refused, five causes deep.
+    """
+
+    INDEX_REFUSED_WITH_QUERY = DIRECTORY / "index-refused-with-query"
+    """
+    An index whose address has a query refuses the connection.
+    """
+
+    NO_SOLUTION = DIRECTORY / "no-solution"
+    """
+    No set of releases fits, explained over wrapped lines.
+    """
+
+    DIRECT_URL_REFUSED = DIRECTORY / "direct-url-refused"
+    """
+    The connection for a package named by its address is refused.
+    """
+
+    GIT_DEPENDENCY_REFUSED = DIRECTORY / "git-dependency-refused"
+    """
+    git cannot connect while uv fetches a dependency.
+    """
+
+    BUILD_FAILURE = DIRECTORY / "build-failure"
+    """
+    A package fails to build, the reason at the end of a traceback.
+    """
+
+    GIT_CLONE_REFUSED = DIRECTORY / "git-clone-refused"
+    """
+    git cannot connect to clone.
+    """
+
+    HINT_BEFORE_ERROR = DIRECTORY / "hint-before-error"
+    """
+    git gives a hint on the line before its error; put together, not recorded.
+    """
+
+    PIP_NO_DISTRIBUTION = DIRECTORY / "pip-no-distribution"
+    """
+    pip finds no release, marking no line as uv and git do.
+    """
+
+
 class RecordedRankedWorkAnswer(PathEnumeration):
     """
     What GitHub answers the reads the ranking of what to work on next needs, as recorded.
