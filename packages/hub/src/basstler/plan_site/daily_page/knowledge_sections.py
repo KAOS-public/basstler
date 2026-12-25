@@ -152,6 +152,7 @@ class WeeklyFindingsSection(PageSection):
                     basis=finding.basis,
                     confidence=finding.confidence,
                     try_this=finding.try_this,
+                    links=finding.links,
                 ),
             )
             return

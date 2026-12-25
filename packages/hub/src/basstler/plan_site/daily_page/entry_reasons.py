@@ -234,7 +234,7 @@ class EntryReasons:
         reviewed = self.facts.knowledge.reviewed_works.by_work_name.get(
             WorkReferenceText().caseless_name_of(reference=self.entry.work)
         )
-        if reviewed is None or reviewed.names_problem:
+        if reviewed is None or not reviewed.is_noted_idea:
             return
         is_sure = reviewed.certainty is ReviewLinkCertainty.SURE
         yield ShownReason(

@@ -104,6 +104,22 @@ def test_the_newest_finding_says_how_sure_it_is(daily_page: TrialPage):
     )
 
 
+def test_a_finding_links_the_work_to_try_it_on(daily_page: TrialPage):
+    """
+    The links stand in the finding itself.
+    """
+    stored = daily_page.database.documents(collection=Collection.FINDINGS)
+    url = "https://github.com/owner/kitchen/pull/3"
+    stored["finding-new"]["links"] = [
+        {"kind": "pull_request", "title": "Soak the pans", "url": url}
+    ]
+    open_you(daily_page)
+
+    expect(
+        finding(daily_page).get_by_role("link", name="Soak the pans")
+    ).to_have_attribute("href", url)
+
+
 @pytest.mark.parametrize(
     ("name", "answer"),
     [

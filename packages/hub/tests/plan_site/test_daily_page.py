@@ -1488,6 +1488,28 @@ def noticed(*identifiers: str) -> WorkFindings:
     )
 
 
+def test_a_finding_links_the_work_to_try_it_on(making: PageMaking):
+    """
+    As the look that noticed it wrote the links.
+    """
+    link = PageLink(
+        kind=LinkKind.PULL_REQUEST,
+        title="Fold the menu",
+        url="https://github.com/owner/repo/pull/41",
+        state="open, marked ready",
+    )
+    [finding] = noticed("mornings").findings
+    WorkFindings(findings=(replace(finding, links=(link,)),)).write_to(
+        folder=making.private
+    )
+    making.make()
+    [shown] = making.documents(
+        collection=PageCollection.FINDINGS, kind=WeeklyFindingDocument
+    ).values()
+
+    assert shown.links == (link,)
+
+
 def test_one_new_finding_is_shown_a_week(making: PageMaking):
     """
     The best that was not shown yet; the earlier ones stay.
@@ -1648,12 +1670,17 @@ def test_a_problem_counted_in_reviews_says_how_many_were_read(making: PageMaking
 
 
 def entry_reviewed(
-    making: PageMaking, *, content: ReviewCommentContent, certainty: ReviewLinkCertainty
+    making: PageMaking,
+    *,
+    content: ReviewCommentContent,
+    certainty: ReviewLinkCertainty,
+    comment_urls: tuple[str, ...],
 ) -> RecommendationDocument:
     """
     :param making: The morning.
-    :param content: What the owner wrote in three comments on two pull requests.
+    :param content: What the owner wrote in the comments.
     :param certainty: Whether the first plan item of the list came from them.
+    :param comment_urls: Their pages.
     :return: Its entry.
     """
     ReviewedWorks(
@@ -1663,7 +1690,7 @@ def entry_reviewed(
                 problem="Nobody finds the key.",
                 content=content,
                 certainty=certainty,
-                comment_urls=REVIEW_COMMENTS,
+                comment_urls=comment_urls,
                 day_count=2,
             ),
         )
@@ -1690,7 +1717,10 @@ def test_an_entry_says_in_which_reviews_its_problem_was_named(
     One link for each pull request, marked where the link itself is a guess.
     """
     entry = entry_reviewed(
-        making, content=ReviewCommentContent.SOLUTION, certainty=certainty
+        making,
+        content=ReviewCommentContent.SOLUTION,
+        certainty=certainty,
+        comment_urls=REVIEW_COMMENTS,
     )
 
     assert entry.came_from == tuple(
@@ -1705,11 +1735,34 @@ def test_an_idea_written_in_a_review_is_not_called_a_problem(making: PageMaking)
     The entry says that it is one, with a link to the comment.
     """
     entry = entry_reviewed(
-        making, content=ReviewCommentContent.IDEA, certainty=ReviewLinkCertainty.SURE
+        making,
+        content=ReviewCommentContent.IDEA,
+        certainty=ReviewLinkCertainty.SURE,
+        comment_urls=REVIEW_COMMENTS,
     )
 
     assert (entry.came_from, entry.problem, entry.days) == ((), None, None)
     assert REVIEW_COMMENTS[0] in [reason.url for reason in entry.reasons]
+
+
+@pytest.mark.parametrize("content", ReviewCommentContent)
+def test_work_only_like_what_reviews_named_claims_no_review(
+    making: PageMaking, content: ReviewCommentContent
+):
+    """
+    Without a comment of its own nothing is said of any.
+    """
+    without_reviews = seen_entry(making)
+
+    assert (
+        entry_reviewed(
+            making,
+            content=content,
+            certainty=ReviewLinkCertainty.LIKELY,
+            comment_urls=(),
+        )
+        == without_reviews
+    )
 
 
 # %% links

@@ -69,12 +69,13 @@ class ReviewedWork(
     Whether the work is known to come from them.
     """
 
-    comment_urls: Annotated[tuple[str, ...], Field(alias="comments", min_length=1)]
+    comment_urls: Annotated[tuple[str, ...], Field(alias="comments")]
     """
-    The page of each comment.
+    The page of each comment about this very work, none when only comments like it were
+    found, which is no fact about it.
     """
 
-    day_count: Annotated[pydantic.PositiveInt, Field(alias="days")]
+    day_count: Annotated[pydantic.NonNegativeInt, Field(alias="days")]
     """
     On how many days they were written.
     """
@@ -86,9 +87,16 @@ class ReviewedWork(
     @property
     def names_problem(self) -> bool:
         """
-        Whether the comments are about a problem, rather than only an idea.
+        Whether a comment is about its problem, rather than only an idea.
         """
-        return self.content is not ReviewCommentContent.IDEA
+        return bool(self.comment_urls) and self.content is not ReviewCommentContent.IDEA
+
+    @property
+    def is_noted_idea(self) -> bool:
+        """
+        Whether the owner wrote it down as an idea.
+        """
+        return bool(self.comment_urls) and self.content is ReviewCommentContent.IDEA
 
     @property
     def review_urls(self) -> tuple[str, ...]:

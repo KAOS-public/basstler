@@ -2859,12 +2859,12 @@ class Finding {
     this.element = build("div", {}, this.facts, this.title, this.content, this.answers.element, this.fold);
   }
 
-  show({ week, title, text, evidence, basis, confidence, tryThis }) {
+  show({ week, title, text, evidence, basis, confidence, tryThis, links }) {
     const sure = wordOf(CONFIDENCES, confidence) || textOf(confidence) || "not known how sure";
     showText(this.facts, [textOf(week) && `Week of ${shortDay(week)}`, wordOf(FINDING_BASES, basis), sure].filter(Boolean).join(" · "));
     showText(this.title, textOf(title) || "A finding without a title");
-    fill(this.content, [text, tryThis], () => [
-      build("p", {}, textOf(text)), textOf(tryThis) ? build("p", {}, build("b", {}, "You could try: "), textOf(tryThis)) : "",
+    fill(this.content, [text, tryThis, links], () => [
+      build("p", {}, textOf(text)), textOf(tryThis) ? build("p", {}, build("b", {}, "You could try: "), textOf(tryThis)) : "", ...linkList(links),
     ]);
     this.fold.hidden = !textOf(evidence);
     showText(this.evidence, textOf(evidence));

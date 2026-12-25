@@ -1376,6 +1376,11 @@ class WeeklyFindingDocument(PageDocument):
     What to try.
     """
 
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    The work to try it on.
+    """
+
 
 class NeedCountDocument(PageDocument):
     """
