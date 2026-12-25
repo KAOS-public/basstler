@@ -189,7 +189,7 @@ def test_a_private_repository_without_the_workflow_is_pointed_at_the_local_site(
 
     assert result == CheckResult(
         status=CheckStatus.INFORMATIONAL,
-        detail=LocalSiteRecommendation.for_private(NOTES_REPOSITORY),
+        detail=LocalSiteRecommendation.advise_on_private(NOTES_REPOSITORY),
     )
 
 

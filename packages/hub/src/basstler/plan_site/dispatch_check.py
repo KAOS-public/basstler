@@ -635,7 +635,9 @@ class DispatchCheck:
             or ClaudeCodeVariable.REMOTE.is_true()
         ):
             return None
-        return LocalSiteRecommendation.for_private(*self.private_other_repositories)
+        return LocalSiteRecommendation.advise_on_private(
+            *self.private_other_repositories
+        )
 
     @property
     def publication_command(self) -> str:
@@ -660,7 +662,7 @@ class DispatchCheck:
         if self.own_repository_visibility is RepositoryVisibility.PRIVATE:
             return CheckResult(
                 status=CheckStatus.INFORMATIONAL,
-                detail=LocalSiteRecommendation.for_private(
+                detail=LocalSiteRecommendation.advise_on_private(
                     self.own_repository_dispatch_reading.repository
                 ),
             )

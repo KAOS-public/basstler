@@ -83,7 +83,7 @@ class PlanSiteCheck(SetupCheck):
             ).visibility
             is RepositoryVisibility.PRIVATE
         ):
-            return LocalSiteRecommendation.for_private(repository)
+            return LocalSiteRecommendation.advise_on_private(repository)
         branch_name = location.branch
         command = f"{Path(sys.executable).as_posix()} -m {publication.__name__}"
         hub = record.hub()

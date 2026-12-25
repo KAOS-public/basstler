@@ -338,7 +338,7 @@ class LocalSiteRecommendation:
         )
 
     @classmethod
-    def for_private(cls, *repositories: Repository) -> str:
+    def advise_on_private(cls, *repositories: Repository) -> str:
         """
         :param repositories: The private repositories, at least one.
         :return: The advice, saying which repositories it is for.
