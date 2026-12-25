@@ -1,0 +1,124 @@
+{"scenario": "plan: later dependencies, empty text, spaces", "since": 1, "rule": 1, "passed": true}
+{"scenario": "plan: turn of jobs with dependencies", "since": 1, "rule": 1, "passed": true}
+{"scenario": "command faults go before faults in the text", "since": 2, "rule": 2, "passed": false, "first_wrong": {"command": {"args": [], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: no command"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "bad names of jobs and dependencies", "since": 2, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "-a 5"}, "expected": {"code": 1, "out": "error: line 1: bad name -a"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "first faulty line, leftmost word, blank lines counted", "since": 2, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "\n  \na 5\n\nb x\n"}, "expected": {"code": 1, "out": "error: line 5: bad length x"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "bad lengths", "since": 2, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 0\n"}, "expected": {"code": 1, "out": "error: line 1: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "unknown jobs, jobs of faulty lines count", "since": 3, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5\nb 5 a c\n"}, "expected": {"code": 1, "out": "error: line 2: unknown job c"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "unknown job among other faults of the line", "since": 3, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 zz y!\n"}, "expected": {"code": 1, "out": "error: line 1: unknown job zz"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "which cycle is printed", "since": 3, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 b\nb 5 c a\nc 5 a\n"}, "expected": {"code": 1, "out": "error: cycle a b a"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "line fault goes before a cycle", "since": 3, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 a\nb x\n"}, "expected": {"code": 1, "out": "error: line 2: bad length x"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "several workers and their numbers", "since": 4, "rule": 4, "passed": true}
+{"scenario": "faults of options and values that look like options", "since": 4, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["plan", "--speed", "3"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unknown option --speed"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "leftmost faulty argument with options", "since": 4, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan", "x", "--speed"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unexpected argument x"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "comments", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "# only\n  # x b!d\na#b 5\n"}, "expected": {"code": 1, "out": "error: line 3: no length"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "names ignore case, errors quote as written", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "Build 5\nbuild 6\n"}, "expected": {"code": 1, "out": "error: line 2: duplicate job build"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "priority decides the turn", "since": 6, "rule": 6, "passed": true}
+{"scenario": "priority with two workers", "since": 6, "rule": 4, "passed": true}
+{"scenario": "unknown settings", "since": 6, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 size=3\n"}, "expected": {"code": 1, "out": "error: line 1: unknown setting size=3"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "bad and repeated priorities", "since": 6, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 prio=10\n"}, "expected": {"code": 1, "out": "error: line 1: bad setting prio=10"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "leftmost fault among settings and dependencies", "since": 6, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 prio=3 b!d prio=x\n"}, "expected": {"code": 1, "out": "error: line 1: bad name b!d"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "settings do not disturb the order of dependencies in cycles", "since": 6, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 1 prio=3 c b\nb 1 a prio=9\nc 1 a\n"}, "expected": {"code": 1, "out": "error: cycle a c a"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "lengths in hours and minutes", "since": 7, "rule": 7, "passed": true}
+{"scenario": "words that are no length", "since": 7, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 7h30\n"}, "expected": {"code": 1, "out": "error: line 1: bad length 7h30"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "summary: faults in the arguments", "since": 8, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["summary", "x"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unexpected argument x"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "summary: faults of options", "since": 8, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["summary", "--workers"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --workers"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "summary: faults in lines", "since": 8, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["summary"], "stdin": "a 5\n\nb 0\n"}, "expected": {"code": 1, "out": "error: line 3: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "summary: impossible dependencies", "since": 8, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["summary"], "stdin": "a 5 zz\n"}, "expected": {"code": 1, "out": "error: line 1: unknown job zz"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "critical: faults in the arguments", "since": 14, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["critical", "x"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unexpected argument x"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "critical: faults of options", "since": 14, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["critical", "--workers"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --workers"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "critical: faults in lines", "since": 14, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["critical"], "stdin": "a 5\n\nb 0\n"}, "expected": {"code": 1, "out": "error: line 3: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "critical: impossible dependencies", "since": 14, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["critical"], "stdin": "a 5 zz\n"}, "expected": {"code": 1, "out": "error: line 1: unknown job zz"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "why: faults in the arguments", "since": 17, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["why", "a", "x"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unexpected argument x"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "why: faults of options", "since": 17, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["why", "a", "--workers"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --workers"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "why: faults in lines", "since": 17, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["why", "a"], "stdin": "a 5\n\nb 0\n"}, "expected": {"code": 1, "out": "error: line 3: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "why: impossible dependencies", "since": 17, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["why", "a"], "stdin": "a 5 zz\n"}, "expected": {"code": 1, "out": "error: line 1: unknown job zz"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "chart: faults in the arguments", "since": 20, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["chart", "x"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: unexpected argument x"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "chart: faults of options", "since": 20, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["chart", "--workers"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --workers"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "chart: faults in lines", "since": 20, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["chart"], "stdin": "a 5\n\nb 0\n"}, "expected": {"code": 1, "out": "error: line 3: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "chart: impossible dependencies", "since": 20, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["chart"], "stdin": "a 5 zz\n"}, "expected": {"code": 1, "out": "error: line 1: unknown job zz"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "earliest start", "since": 9, "rule": 9, "passed": true}
+{"scenario": "second worker starts a job at its earliest start", "since": 9, "rule": 4, "passed": true}
+{"scenario": "after in hours", "since": 9, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 after=1666h40m\n"}, "expected": {"code": 1, "out": "error: line 1: bad setting after=1666h40m"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "due in hours", "since": 11, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 due=1666h40m\n"}, "expected": {"code": 1, "out": "error: line 1: bad setting due=1666h40m"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "rules of every setting: after", "since": 9, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 after=5 after=6\n"}, "expected": {"code": 1, "out": "error: line 1: repeated setting after=6"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "rules of every setting: due", "since": 11, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 due=5 due=6\n"}, "expected": {"code": 1, "out": "error: line 1: repeated setting due=6"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "rules of every setting: needs", "since": 13, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 needs=weld needs=cut\n"}, "expected": {"code": 1, "out": "error: line 1: repeated setting needs=cut"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "rules of every setting: on", "since": 18, "rule": 6, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 on=1 on=2\n"}, "expected": {"code": 1, "out": "error: line 1: repeated setting on=2"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "times of day", "since": 10, "rule": 10, "passed": false, "first_wrong": {"command": {"args": ["plan", "--clock", "08:00"], "stdin": "a 5 after=1x\n"}, "expected": {"code": 1, "out": "error: line 1: bad setting after=1x"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "clock and workers in both orders", "since": 10, "rule": 4, "passed": true}
+{"scenario": "bad clocks", "since": 10, "rule": 10, "passed": false, "first_wrong": {"command": {"args": ["plan", "--clock", "8:00"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: bad value for --clock"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "clock follows the rules of options", "since": 10, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["plan", "--clock"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --clock"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "late jobs in plan", "since": 11, "rule": 11, "passed": true}
+{"scenario": "summary ends with the late count", "since": 11, "rule": 11, "passed": true}
+{"scenario": "lateness stays in minutes with a clock", "since": 11, "rule": 10, "passed": true}
+{"scenario": "waiting is idle time in summary", "since": 11, "rule": 8, "passed": true}
+{"scenario": "named workers in plan and summary", "since": 12, "rule": 12, "passed": true}
+{"scenario": "late follows the name, worker and job share a name", "since": 12, "rule": 11, "passed": true}
+{"scenario": "named workers without jobs", "since": 12, "rule": 8, "passed": true}
+{"scenario": "faults of a worker line", "since": 12, "rule": 12, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@Worker Al\n"}, "expected": {"code": 1, "out": "error: line 1: unknown directive @Worker"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "worker names ignore case, comments in worker lines", "since": 12, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker Al\n@worker AL\n"}, "expected": {"code": 1, "out": "error: line 2: duplicate worker AL"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "a worker is not a job to depend on", "since": 12, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker Anna\nb 5 Anna\n"}, "expected": {"code": 1, "out": "error: line 2: unknown job Anna"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "clock with named workers", "since": 12, "rule": 10, "passed": true}
+{"scenario": "who can do a job", "since": 13, "rule": 13, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker A weld\n@worker B cut\nj 10 needs=weld,cut\n"}, "expected": {"code": 1, "out": "error: no worker can do j"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "skills ignore case", "since": 13, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker A\nJob 5 needs=weld\nb 5 JOB\n"}, "expected": {"code": 1, "out": "error: no worker can do Job"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "bad skills of a worker", "since": 13, "rule": 13, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker A we!d\n"}, "expected": {"code": 1, "out": "error: line 1: bad name we!d"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "critical chain and equal chains", "since": 14, "rule": 14, "passed": true}
+{"scenario": "critical shows names as introduced", "since": 14, "rule": 5, "passed": true}
+{"scenario": "critical shows whole minutes, with a clock too", "since": 14, "rule": 10, "passed": true}
+{"scenario": "summary and critical check skills", "since": 14, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["critical"], "stdin": "f 5 needs=weld\n"}, "expected": {"code": 1, "out": "error: no worker can do f"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "remaining chain decides after priority", "since": 15, "rule": 15, "passed": true}
+{"scenario": "remaining chain is the greatest branch over all following jobs", "since": 15, "rule": 15, "passed": true}
+{"scenario": "chains with several workers", "since": 15, "rule": 15, "passed": true}
+{"scenario": "jobs around pauses", "since": 16, "rule": 16, "passed": true}
+{"scenario": "which pauses are printed", "since": 16, "rule": 16, "passed": true}
+{"scenario": "faults of a pause line", "since": 16, "rule": 16, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@pause\n"}, "expected": {"code": 1, "out": "error: line 1: no time"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "pause in hours", "since": 16, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@pause 1h30 5\n"}, "expected": {"code": 1, "out": "error: line 1: bad time 1h30"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "comment in a pause line", "since": 16, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@pause 5 # 5\n"}, "expected": {"code": 1, "out": "error: line 1: no length"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "clock with a pause", "since": 16, "rule": 10, "passed": true}
+{"scenario": "earliest start inside a pause", "since": 16, "rule": 9, "passed": true}
+{"scenario": "pause makes a job late", "since": 16, "rule": 11, "passed": true}
+{"scenario": "pause has no influence on critical", "since": 16, "rule": 14, "passed": true}
+{"scenario": "why explains the start", "since": 17, "rule": 17, "passed": true}
+{"scenario": "why ignores case and prints names as introduced", "since": 17, "rule": 5, "passed": true}
+{"scenario": "why with a clock", "since": 17, "rule": 10, "passed": true}
+{"scenario": "why with options before and after the name", "since": 17, "rule": 4, "passed": true}
+{"scenario": "faults of the job name for why", "since": 17, "rule": 17, "passed": false, "first_wrong": {"command": {"args": ["why"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: no job given"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "why with a pause", "since": 17, "rule": 16, "passed": true}
+{"scenario": "why follows long chains first", "since": 17, "rule": 15, "passed": true}
+{"scenario": "jobs for one worker", "since": 18, "rule": 18, "passed": true}
+{"scenario": "unknown workers and jobs with both on and needs", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 on=2\n"}, "expected": {"code": 1, "out": "error: unknown worker 2"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "other commands check on, skills and pauses", "since": 18, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["summary"], "stdin": "a 5 on=2\n"}, "expected": {"code": 1, "out": "error: unknown worker 2"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "on has no influence on critical", "since": 18, "rule": 14, "passed": true}
+{"scenario": "only the first workers are there", "since": 19, "rule": 19, "passed": true}
+{"scenario": "faults with missing workers", "since": 19, "rule": 19, "passed": false, "first_wrong": {"command": {"args": ["plan", "--workers", "1"], "stdin": "@worker Anna\n@worker Bob weld\na 5 on=Bob\n"}, "expected": {"code": 1, "out": "error: unknown worker Bob"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "chart: names, steps and an empty text", "since": 20, "rule": 20, "passed": true}
+{"scenario": "chart: signs and the last step", "since": 20, "rule": 20, "passed": true}
+{"scenario": "step in hours", "since": 20, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["chart", "--step", "0h0m"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: bad value for --step"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "step follows the rules of options", "since": 20, "rule": 4, "passed": false, "first_wrong": {"command": {"args": ["chart", "--step"], "stdin": "b!d 5"}, "expected": {"code": 2, "out": "error: missing value for --step"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "every command accepts step", "since": 20, "rule": 4, "passed": true}
+{"scenario": "chart with a clock", "since": 20, "rule": 10, "passed": true}
+{"scenario": "chart with fewer workers", "since": 20, "rule": 19, "passed": true}
+{"scenario": "chart follows long chains first", "since": 20, "rule": 15, "passed": true}
+{"scenario": "chart with on", "since": 20, "rule": 18, "passed": false, "first_wrong": {"command": {"args": ["chart"], "stdin": "a 5 on=2\n"}, "expected": {"code": 1, "out": "error: unknown worker 2"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "chart with skills", "since": 20, "rule": 13, "passed": false, "first_wrong": {"command": {"args": ["chart"], "stdin": "f 5 needs=weld\n"}, "expected": {"code": 1, "out": "error: no worker can do f"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "chart with priorities", "since": 20, "rule": 6, "passed": true}
+{"scenario": "priority goes first after a pause", "since": 16, "rule": 6, "passed": true}
+{"scenario": "priority among jobs for the same worker", "since": 18, "rule": 6, "passed": true}
+{"scenario": "pauses do not split the chain order", "since": 16, "rule": 15, "passed": true}
+{"scenario": "job with a long chain still waits for its earliest start", "since": 15, "rule": 9, "passed": true}
+{"scenario": "earliest start of a job for one worker", "since": 18, "rule": 9, "passed": true}
+{"scenario": "chart shows waiting for the earliest start", "since": 20, "rule": 9, "passed": true}
+{"scenario": "chart has worker lines in the order of the text", "since": 20, "rule": 12, "passed": true}
+{"scenario": "chart prints worker names as introduced", "since": 20, "rule": 5, "passed": true}
+{"scenario": "on ignores case and output keeps the introduced name", "since": 18, "rule": 5, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@worker Anna\na 5 on=BoB\n"}, "expected": {"code": 1, "out": "error: unknown worker BoB"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "summary counts late jobs of fewer workers", "since": 19, "rule": 11, "passed": true}
+{"scenario": "late job for one worker", "since": 18, "rule": 11, "passed": true}
+{"scenario": "long chains first in summary of named workers with skills", "since": 15, "rule": 8, "passed": true}
+{"scenario": "skills with a pause", "since": 16, "rule": 13, "passed": true}
+{"scenario": "skills in why", "since": 17, "rule": 13, "passed": true}
+{"scenario": "skills with fewer workers", "since": 19, "rule": 13, "passed": true}
+{"scenario": "pause with fewer workers", "since": 19, "rule": 16, "passed": true}
+{"scenario": "critical is not changed by the order of turns", "since": 15, "rule": 14, "passed": true}
+{"scenario": "first faulty line counts for directives and jobs alike", "since": 16, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "@pause 5 0\n@worker\na 0\n"}, "expected": {"code": 1, "out": "error: line 1: bad length 0"}, "found": {"code": 1, "out": ""}}}
+{"scenario": "shortest cycle among settings of every kind", "since": 18, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["plan"], "stdin": "a 5 on=1 c after=5 b\nb 5 due=9 a\nc 5 a\n"}, "expected": {"code": 1, "out": "error: cycle a c a"}, "found": {"code": 1, "out": ""}}}
