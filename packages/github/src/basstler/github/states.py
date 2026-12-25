@@ -265,7 +265,8 @@ class CombinedCheckState(NamedAsGitHub):
 
     NOT_REPORTED = "not reported"
     """
-    No check run or commit status has been reported at all.
+    No check run or commit status says how the commit does: none was reported, or every
+    one was skipped or neutral.
     """
 
     @property
