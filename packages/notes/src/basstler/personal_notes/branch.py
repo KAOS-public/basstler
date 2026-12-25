@@ -372,11 +372,10 @@ class NotesBranchWriter:
 
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
-        Apply *edit* to the latest notes branch in one commit, and push it to the remote
-        it was fetched from; a rejected push is retried from a fresh fetch. The
-        project's commit hooks do not run, since the branch carries none of the files
-        they check, and files the clone ignores are written too. The clone then holds
-        what was pushed.
+        Apply *edit* to the latest notes branch in one commit, push it to the remote it
+        was fetched from, and leave the clone holding it; a rejected push is retried
+        from a fresh fetch. The project's commit hooks do not run, since the branch has
+        none of the files they check, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.

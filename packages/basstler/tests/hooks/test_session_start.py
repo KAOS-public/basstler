@@ -1321,10 +1321,10 @@ def test_recording_merged_items_fetches_the_notes_no_second_time(
         tracked_plan.manifest,
         tmp_path,
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
+            PullRequestStubVariable.RECORDING: (
+                DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
             ),
-            GitVariable.TRACE_PROGRAMS: str(trace),
+            GitVariable.TRACE_PROGRAMS: trace.as_posix(),
         },
     )
 
