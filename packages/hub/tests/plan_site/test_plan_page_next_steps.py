@@ -4,7 +4,10 @@ Tests for :mod:`basstler.plan_site.plan_page`: which items the page lists as nex
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
+
+import pytest
 
 from basstler.github.pull_request_state import (
     LiveState,
@@ -131,6 +134,55 @@ def test_dependency_free_not_started_item_is_ready_to_start():
     renderer = make_renderer(items)
     summary = renderer.render().overview
     assert summary.ready_to_start == ["a"]
+
+
+def test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start():
+    """
+    What it waits for is no plan item, so only its blocker says that it waits.
+    """
+    waiting = replace(
+        item("a", ItemStatus.NOT_STARTED),
+        blockers=["A release of a library that carries the fix."],
+    )
+    assert make_renderer([waiting]).render().overview.ready_to_start == []
+
+
+@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.BLOCKED])
+def test_item_only_its_blocker_holds_is_listed_with_that_blocker(status: ItemStatus):
+    """
+    Nothing suggests that its blocker cleared, so it is not listed as if something did.
+    """
+    blocker = "A release of a library that carries the fix."
+    held = replace(item("a", status), blockers=[blocker])
+
+    page = make_renderer([held]).render()
+
+    assert page.overview.held_by_blocker == ["a"]
+    assert page.overview.blocker_maybe_cleared == []
+    assert f'<span class="next-reason">{blocker}</span>' in page.html
+
+
+def test_a_blocked_item_without_a_recorded_blocker_is_listed_as_saying_none():
+    """
+    Its status alone holds it, and the list says that nothing records why.
+    """
+    page = make_renderer([item("a", ItemStatus.BLOCKED)]).render()
+    assert page.overview.held_by_blocker == ["a"]
+    assert '<span class="next-reason">no blocker is recorded</span>' in page.html
+
+
+@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.BLOCKED])
+def test_item_whose_blocker_may_be_cleared_is_not_listed_as_held(status: ItemStatus):
+    """
+    The hint that its blocker may be cleared is the news about it.
+    """
+    hinted = replace(
+        item("b", status, depends_on=["a"]),
+        blockers=["A release of a library that carries the fix."],
+    )
+    overview = make_renderer([item("a", ItemStatus.DONE), hinted]).render().overview
+    assert overview.blocker_maybe_cleared == ["b"]
+    assert overview.held_by_blocker == []
 
 
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():

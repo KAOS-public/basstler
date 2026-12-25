@@ -329,6 +329,16 @@ class Item(PlannedWork):
         )
 
     @property
+    def is_blocked(self) -> bool:
+        """
+        Whether this item waits on something its dependencies do not name: its status
+        says so, or it is not started and records a blocker.
+        """
+        return self.status is ItemStatus.BLOCKED or (
+            self.status is ItemStatus.NOT_STARTED and bool(self.blockers)
+        )
+
+    @property
     def is_reviewed(self) -> bool:
         """
         Whether this item's pull request is past its author's review: out of draft, or
@@ -429,7 +439,11 @@ class Item(PlannedWork):
                 for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
             ],
             blockers=[
-                *(data.get(ManifestKey.BLOCKERS.key) or []),
+                *(
+                    blocker
+                    for blocker in data.get(ManifestKey.BLOCKERS.key) or []
+                    if str(blocker or "").strip()
+                ),
                 *(
                     []
                     if experiment_problem is None

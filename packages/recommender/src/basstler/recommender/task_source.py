@@ -98,14 +98,15 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         """
         :param work: One repository's work.
-        :return: What this source finds there that waits on someone else.
+        :return: What this source finds there that waits on someone else or is held by a
+            blocker.
         """
 
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
-    The items not started yet and not set aside, without an open pull request, whose
-    dependencies are ready to build on; waiting, those whose dependency was handed over.
+    The items ready to start and not set aside, without an open pull request; waiting,
+    those not started whose dependency was handed over and those only a blocker holds.
     """
 
     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
@@ -120,9 +121,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.status is ItemStatus.NOT_STARTED
-            and not item.has_open_pull_request
-            and resolver.dependencies_are_ready(item=item)
+            if not item.has_open_pull_request and resolver.is_ready_to_start(item=item)
         ]
 
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
@@ -138,6 +137,18 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             if item.status is ItemStatus.NOT_STARTED
             and not item.has_open_pull_request
             and (handover := resolver.handover_waited_on(item=item)) is not None
+        ] + [
+            WaitingWork(
+                work.repository,
+                item.title,
+                work.repository.url,
+                WaitingReason.BLOCKER,
+                tuple(item.blockers),
+            )
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
+            if not item.has_open_pull_request
+            and resolver.is_held_only_by_blockers(item=item)
         ]
 
 

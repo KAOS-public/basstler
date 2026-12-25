@@ -639,6 +639,28 @@ def test_the_hub_lists_the_waiting_work_with_what_it_waits_on(built_site: Path):
     assert WaitingReason.ASSIGNEE.value in page
 
 
+def test_the_hub_lists_an_item_held_by_a_blocker_apart_from_what_waits_on_others(
+    built: SiteSummary, recommendations: Recommendations
+):
+    """
+    The blocker can be the owner's own decision, so it waits on no one else.
+    """
+    on_someone, held = waiting_for(WaitingReason.ASSIGNEE, WaitingReason.BLOCKER)
+    held = dataclasses.replace(held, blockers=("Which of the two layouts to keep.",))
+    ranking = dataclasses.replace(recommendations, waiting=(on_someone, held))
+
+    page = HubPage(
+        site=built,
+        stylesheet_url=STYLESHEET_URL,
+        ranking_panel=RankingPanel(recommendations=ranking, file_url=RANKING_FILE_URL),
+    ).render()
+
+    assert ranking.held_by_blocker == (held,)
+    assert ranking.waiting_on_others == (on_someone,)
+    held_section = page.partition("<h2>Held by a blocker</h2>")[2]
+    assert held.blockers[0] in held_section.partition("</section>")[0]
+
+
 def test_the_hub_shows_a_finding_with_how_to_fix_it(
     built: SiteSummary, recommendations: Recommendations
 ):
