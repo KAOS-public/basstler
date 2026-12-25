@@ -503,13 +503,12 @@ class CaseComparison:
         if not error.frames:
             return self.unknown(self.stopped_early(error=error))
         frame = error.frames[-1]
-        source = CheckSource.at(path=self.root / frame.path, line=frame.line)
-        if error.phase == "call" and frame.is_test:
-            if error.type in ("AssertionError", "Failed"):
-                return self.check_verdict(run=run, error=error, source=source)
-        if frame.is_test:
-            return self.unknown(self.stopped_early(error=error))
-        return self.raised_verdict(error=error)
+        if not frame.is_test:
+            return self.raised_verdict(error=error)
+        if error.phase == "call" and error.type in ("AssertionError", "Failed"):
+            source = CheckSource.at(path=self.root / frame.path, line=frame.line)
+            return self.check_verdict(run=run, error=error, source=source)
+        return self.unknown(self.stopped_early(error=error))
 
     def moved_parameters(self, *, run: CaseRecord) -> str:
         """

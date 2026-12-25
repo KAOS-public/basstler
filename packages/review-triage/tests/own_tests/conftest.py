@@ -42,6 +42,7 @@ def compare_sample(tmp_path) -> Callable[..., ComparisonResult]:
         git.run("init", "--quiet")
         commits = []
         for version in ("before", "after"):
+            git.run("rm", "-r", "--quiet", "--ignore-unmatch", ".")
             shutil.copytree(
                 SAMPLES / name / version,
                 project,
