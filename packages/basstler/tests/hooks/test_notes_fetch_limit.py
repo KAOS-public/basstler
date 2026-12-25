@@ -381,6 +381,7 @@ def test_a_session_start_says_origin_was_silent_where_a_fork_served_the_notes(
     Origin's notes could be newer, and its pointer was not read.
     """
     either_fetch.track_notes_on_fork()
+    either_fetch.install_package_environment()
     with silent_server_counting_connections() as server:
         ask_silent_origin_first(either_fetch, server=server)
 
