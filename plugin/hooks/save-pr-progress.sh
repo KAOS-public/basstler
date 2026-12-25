@@ -63,8 +63,6 @@ done
 
 require_basstler_python
 
-SESSION_START_BEFORE_SAVE="$(last_session_start)"
-[ -z "${SOURCE_FILE}" ] || SAVES_LOCAL_INSTRUCTIONS=0
 PROGRESS_PATH="$(pr_progress_path "${BRANCH}" || true)"
 if [ -z "${PROGRESS_PATH}" ]; then
   echo "Not a PR branch (the default branch, a detached HEAD, or the personal-notes branch itself) - nothing to save." >&2
@@ -91,23 +89,19 @@ fi
 
 fetch_notes_to_save || exit 1
 
-SAVED_TEXTS="$(mktemp -d)"
-CONTENT_FILE="${SAVED_TEXTS}/to-save"
+CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  rm -rf "${SAVED_TEXTS}"
+  rm -f "${CONTENT_FILE}"
 }
 trap cleanup EXIT
 
-# Prints the progress from where the session edits it.
-edited_progress() {
-  if [ -n "${SOURCE_FILE}" ]; then
-    notes_lines < "${SOURCE_FILE}"
-  else
-    local_instructions_section PR-PROGRESS
-  fi
-}
+if [ -n "${SOURCE_FILE}" ]; then
+  notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
+else
+  local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
+fi
 
 # Puts the progress in the file $1 where the session edits it.
 show_merged_progress() {
@@ -117,38 +111,32 @@ show_merged_progress() {
     replace_local_instructions_section PR-PROGRESS "$1"
   fi
 }
+merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
 
-take_session_text "${PROGRESS_PATH}" edited_progress
-STARTED_FROM="${NOTES_COMMIT}"
-while :; do
-  merge_saved_notes "${PROGRESS_PATH}" edited_progress show_merged_progress
+"${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
-  "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
+add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
-  restart_notes_worktree "${SCRATCH_DIR}"
+mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
+cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
 
-  mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
-  cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
+# Progress notes no session will read again - those of a branch whose pull
+# requests have all merged or closed - are deleted in the same commit. Never fatal: the save goes ahead unpruned if this fails.
+"${BASSTLER_PYTHON}" -m "${PROGRESS_NOTES_MODULE}" prune \
+  --directory "${SCRATCH_DIR}/${PR_PROGRESS_DIRECTORY}" \
+  --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
+  --keep "${BRANCH}" \
+  || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
+git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
 
-  # Progress notes no session will read again - those of a branch whose pull
-  # requests have all merged or closed - are deleted in the same commit. Never fatal: the save goes ahead unpruned if this fails.
-  "${BASSTLER_PYTHON}" -m "${PROGRESS_NOTES_MODULE}" prune \
-    --directory "${SCRATCH_DIR}/${PR_PROGRESS_DIRECTORY}" \
-    --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
-    --keep "${BRANCH}" \
-    || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
-  git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
+if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
+  record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+  echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+  exit 0
+fi
 
-  if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
-    record_saved_notes "${PROGRESS_PATH}"
-    echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
-    exit 0
-  fi
-
-  commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
-  push_save "${SCRATCH_DIR}" && break
-done
-record_saved_notes "${PROGRESS_PATH}"
-say_what_was_put_back "${STARTED_FROM}" "${PROGRESS_PATH}"
+commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
+push_edited_text "${SCRATCH_DIR}"
+record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

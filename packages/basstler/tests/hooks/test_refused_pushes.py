@@ -16,7 +16,10 @@ import pytest
 import basstler.github
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
-from basstler_testing.constants.environment import ConfigurationVariable
+from basstler_testing.constants.environment import (
+    ConfigurationVariable,
+    MeanwhileHookVariable,
+)
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
@@ -24,13 +27,13 @@ from basstler_testing.constants.paths import (
     RepositoryLocation,
 )
 from basstler_testing.fixture_plans import dataset_plan_repository
-from basstler_testing.scratch_repository import ScratchRepository
-
-from .test_save_plan import (
-    ConcurrentWriterVariable,
-    DatasetPlan,
-    prepare_concurrent_writer,
+from basstler_testing.scratch_repository import (
+    GitHook,
+    ScratchRepository,
+    write_scratch_git_settings,
 )
+
+from .test_save_plan import DatasetPlan
 from basstler.text_file import TextFile
 
 TOKEN = "a-token-of-no-known-shape"
@@ -171,27 +174,35 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
 # %% pushes another writer got ahead of
 
 
-def commit_of_another_writer(
-    repository: ScratchRepository, *, saved_path: PurePosixPath, content: str | None
-) -> Path:
+def run_while(
+    repository: ScratchRepository,
+    *arguments: str,
+    script_name: str,
+    worktree: Path,
+    command: str,
+) -> subprocess.CompletedProcess[str]:
     """
-    Install the pre-push hook of another writer, which has a save to push.
+    Run a saving script while git runs a command between its fetch and its first push.
+    The saves after it run without that command.
 
-    :param repository: The repository whose notes branch the other writer saves to.
-    :param saved_path: The file of the notes branch it changes.
-    :param content: What it writes there, nothing where it removes the file.
-    :return: The other writer's clone, with its save committed and not yet pushed.
+    :param repository: The repository the script saves from.
+    :param arguments: The script's arguments.
+    :param script_name: The script's file name.
+    :param worktree: Where git runs the command.
+    :param command: The git command.
+    :return: The finished script.
     """
-    writer = Path(prepare_concurrent_writer(repository, writes=1))
-    file = writer / saved_path
-    if content is None:
-        file.unlink()
-    else:
-        file.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=file).write(text=content)
-    repository.run_git("add", "--all", "--force", cwd=writer)
-    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
-    return writer
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    return repository.run_hook_script(
+        *arguments,
+        script_name=script_name,
+        **{
+            MeanwhileHookVariable.WORKTREE: worktree.as_posix(),
+            MeanwhileHookVariable.COMMAND: command,
+        },
+    )
 
 
 def run_while_another_writer_saves(
@@ -211,13 +222,24 @@ def run_while_another_writer_saves(
     :param content: What it writes there, nothing where it removes the file.
     :return: The finished script.
     """
-    writer = commit_of_another_writer(
-        repository, saved_path=saved_path, content=content
+    writer = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "writer"
     )
-    return repository.run_hook_script(
+    write_scratch_git_settings(writer)
+    file = writer / saved_path
+    if content is None:
+        file.unlink()
+    else:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=file).write(text=content)
+    repository.run_git("add", "--all", "--force", cwd=writer)
+    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
+    return run_while(
+        repository,
         *arguments,
         script_name=script_name,
-        **{ConcurrentWriterVariable.CHECKOUT: writer.as_posix()},
+        worktree=writer,
+        command="push --quiet origin HEAD",
     )
 
 
@@ -243,7 +265,19 @@ def saving_repository(pushing_repository: ScratchRepository) -> ScratchRepositor
     return pushing_repository
 
 
-@SAVING_SCRIPTS
+@pytest.mark.parametrize(
+    "script",
+    [
+        script
+        for script in PUSHING_SCRIPTS
+        if script.location
+        in (
+            PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
+            PlanPluginLocation.PLAN_SAVING_SCRIPT,
+        )
+    ],
+    ids=lambda script: script.script_name,
+)
 def test_a_save_goes_onto_what_another_writer_pushed_meanwhile(
     saving_repository: ScratchRepository, script: PushingScript
 ):
