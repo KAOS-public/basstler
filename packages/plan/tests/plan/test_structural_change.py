@@ -13,9 +13,11 @@ from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.exceptions import (
     ProposalIsNotAsRendered,
+    ProposalTooLong,
     ReasonIsNotPlainProse,
 )
 from basstler.plan.structural_change import (
+    MAXIMUM_BODY_LENGTH,
     AnyPlanEdit,
     DependenciesRewired,
     ItemAdded,
@@ -265,7 +267,64 @@ def test_a_reason_in_prose_reads_back(reason):
     )
 
 
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: StructuralChangeProposalPost(reason=" \n", edits=PROPOSAL.edits),
+        lambda: StructuralChangeProposalPost(reason="No edit.", edits=()),
+        lambda: ItemRemoved(item=" "),
+        lambda: DependenciesRewired(item="a", depends_on=("",)),
+    ],
+    ids=["reason", "edits", "item", "dependency"],
+)
+def test_a_proposal_leaving_something_blank_is_refused(build):
+    """
+    A proposal without a reason or an edit, or naming an item by nothing, is refused.
+    """
+    with pytest.raises(ValidationError):
+        build()
+
+
+def test_an_added_item_without_its_kind_is_refused():
+    """
+    An added item says what it does to the code, which a save requires by default.
+    """
+    with pytest.raises(ValidationError):
+        ItemAdded(
+            item="a",
+            title="A new item",
+            track="templates",
+            difficulty=ItemDifficulty.ROUTINE,
+            depends_on=(),
+        )
+
+
+def test_a_proposal_longer_than_github_takes_is_refused():
+    """
+    A proposal is built up to the longest body GitHub takes, and refused above it.
+    """
+    room = MAXIMUM_BODY_LENGTH - len(PROPOSAL.markdown) + len(PROPOSAL.reason)
+    longest = StructuralChangeProposalPost(reason="a" * room, edits=PROPOSAL.edits)
+
+    assert len(longest.markdown) == MAXIMUM_BODY_LENGTH
+    with pytest.raises(ProposalTooLong):
+        StructuralChangeProposalPost(reason="a" * (room + 1), edits=PROPOSAL.edits)
+
+
 # %% rendering
+
+
+def test_a_long_title_is_posted_on_one_line():
+    """
+    A text longer than a line of YAML usually is stays on its line, so it can be copied
+    whole.
+    """
+    title = "every word of a long title " * 10 + "stays"
+    proposal = StructuralChangeProposalPost(
+        reason="One edit.", edits=(ItemRescoped(item="a", title=title),)
+    )
+
+    assert f"  title: {title}" in proposal.markdown.splitlines()
 
 
 def test_a_proposal_renders_its_edits_as_a_yaml_code_block():

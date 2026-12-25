@@ -1431,3 +1431,29 @@ class ProposalIsNotAsRendered(DataclassException):
             "check that rendering for what the comment says beyond it, and post the"
             " complete proposal again from its template"
         )
+
+
+@dataclass(kw_only=True)
+class ProposalTooLong(DataclassException):
+    """
+    Raised when a proposed structural change is longer than a body GitHub takes.
+    """
+
+    length: int
+    """
+    The characters it renders as.
+    """
+
+    maximum_length: int
+    """
+    The most characters GitHub takes.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the proposal is {self.length} characters long; GitHub takes at most"
+            f" {self.maximum_length}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "shorten its reason and notes, or split it into several proposals"

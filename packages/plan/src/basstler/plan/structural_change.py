@@ -14,6 +14,7 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializerFunctionWrapHandler,
+    StringConstraints,
     model_serializer,
     model_validator,
 )
@@ -25,6 +26,7 @@ from basstler.markdown_code_block import CodeFenceMark
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.exceptions import (
     ProposalIsNotAsRendered,
+    ProposalTooLong,
     ReasonIsNotPlainProse,
 )
 from basstler.plan.work_classification import WorkKind
@@ -33,6 +35,18 @@ from basstler.regular_expression import (
     CharacterSet,
     RegularExpression,
 )
+
+# %% limits
+
+MAXIMUM_BODY_LENGTH = 65_536
+"""
+The most characters GitHub takes as the body of a comment.
+"""
+
+type FilledText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+"""
+A text holding more than blank space.
+"""
 
 # %% edits
 
@@ -44,7 +58,7 @@ class PlanEdit(ValidatedJSONModel, ABC, config=ConfigDict(extra="forbid")):
     edit does not read is refused.
     """
 
-    item: str
+    item: FilledText
     """
     The identifier of the item the edit changes.
     """
@@ -70,7 +84,7 @@ class HasTitle(PlanEdit, ABC):
     An edit setting the item's title.
     """
 
-    title: str
+    title: FilledText
     """
     What the item does once the edit is applied.
     """
@@ -81,7 +95,7 @@ class HasTrack(PlanEdit, ABC):
     An edit setting the item's track.
     """
 
-    track: str
+    track: FilledText
     """
     The identifier of the track the item is on once the edit is applied.
     """
@@ -92,7 +106,7 @@ class HasDependencies(PlanEdit, ABC):
     An edit setting every item the item depends on.
     """
 
-    depends_on: tuple[str, ...]
+    depends_on: tuple[FilledText, ...]
     """
     Every item it depends on once the edit is applied, written as
     :attr:`.ManifestKey.DEPENDS_ON` writes them.
@@ -112,9 +126,9 @@ class ItemAdded(HasDependencies, HasTrack, HasTitle):
     How hard the item is to carry out.
     """
 
-    kind: WorkKind | None = None
+    kind: WorkKind
     """
-    What the item does to the code; ``None`` when the edit says nothing about it.
+    What the item does to the code.
     """
 
     change: Literal["added"] = "added"
@@ -198,6 +212,7 @@ class StructuralChangeProposalPost(GitHubPost):
         str,
         PostSection(label="What changes and why"),
         AfterValidator(lambda text: "\n".join(text.splitlines()).strip()),
+        Field(min_length=1),
     ]
     """
     What the change does to the plan and why, in prose.
@@ -205,6 +220,7 @@ class StructuralChangeProposalPost(GitHubPost):
 
     edits: Annotated[
         tuple[AnyPlanEdit, ...],
+        Field(min_length=1),
         PostSection(label="Plan edits"),
         YAMLCodeBlock(),
     ]
@@ -240,6 +256,7 @@ class StructuralChangeProposalPost(GitHubPost):
         """
         :return: The proposal, unchanged.
         :raises ReasonIsNotPlainProse: If its reason does more than show its text.
+        :raises ProposalTooLong: If GitHub would refuse its length.
         """
         headings = {section.heading for section in self.sections.values()}
         found = [
@@ -248,6 +265,9 @@ class StructuralChangeProposalPost(GitHubPost):
         ]
         if found:
             raise ReasonIsNotPlainProse(found=found[0])
+        length = len(self.markdown)
+        if length > MAXIMUM_BODY_LENGTH:
+            raise ProposalTooLong(length=length, maximum_length=MAXIMUM_BODY_LENGTH)
         return self
 
     @classmethod
