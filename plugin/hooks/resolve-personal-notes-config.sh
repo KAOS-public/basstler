@@ -652,15 +652,19 @@ push_save() {
   local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
-    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
-      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
-      say_nothing_was_saved
-      exit 1
-    fi
     fetch_notes_to_save || exit 1
     if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
       say_nothing_was_saved
       echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
+      exit 1
+    fi
+    if git merge-base --is-ancestor "$(git -C "$1" rev-parse HEAD)" "${NOTES_COMMIT}"; then
+      echo "The push went through all the same: '${NOTES_BRANCH}' holds what it pushed." >&2
+      return 0
+    fi
+    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
+      say_nothing_was_saved
       exit 1
     fi
     SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))

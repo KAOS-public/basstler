@@ -299,6 +299,30 @@ def test_a_save_goes_onto_what_another_writer_pushed_meanwhile(
     assert before | {str(their_file)} < published_paths(saving_repository)
 
 
+@SAVING_SCRIPTS
+def test_a_push_that_went_through_without_an_answer_is_a_save(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The push fails for git, though the notes branch holds what it pushed.
+    """
+    before = published_paths(saving_repository)
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=Path(),
+        command="push --quiet --no-verify "
+        f"{saving_repository.notes_remote_path.as_posix()} "
+        f"HEAD:{ScratchBranch.PERSONAL_NOTES}",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "No changes" not in result.stdout
+    assert before < published_paths(saving_repository)
+
+
 # %% pushes refused although nobody got ahead
 
 
