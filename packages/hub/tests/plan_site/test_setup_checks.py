@@ -32,6 +32,7 @@ from basstler.plan_site.session_start_steps import SiteAccessCheck
 from basstler.plan_site.setup_checks import PlanSiteAccessCheck, PlanSiteCheck
 from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.workflows import DispatchWorkflow
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.shell_configuration import FetchedBranchReference
@@ -164,6 +165,51 @@ def test_notes_without_a_site_say_how_to_publish(notes_repository: ScratchReposi
         f"publish this repository's plans, run: {Path(sys.executable).as_posix()} -m "
         f"{publication.__name__}",
     )
+
+
+@pytest.mark.parametrize("is_listed", [False, True], ids=["no site", "listed"])
+def test_a_private_repository_without_the_workflow_is_pointed_at_the_local_site(
+    is_listed: bool, notes_repository: ScratchRepository
+):
+    """
+    The published site leaves its plans out, so publishing them is not proposed.
+    """
+    if is_listed:
+        list_site(notes_repository)
+    notes_repository.serve_notes_remote_as(clone_url=NOTES_REPOSITORY.clone_url)
+    client = PathAnsweringClient(
+        answers={
+            NOTES_REPOSITORY.api_path: json.loads(
+                TextFile(path=DatasetLocation.REPOSITORY_PRIVATE).read()
+            )
+        }
+    )
+
+    result = PlanSiteCheck(client=client).result(clone=clone_of(notes_repository))
+
+    assert result == CheckResult(
+        status=CheckStatus.INFORMATIONAL,
+        detail=LocalSiteRecommendation.for_private(NOTES_REPOSITORY),
+    )
+
+
+@pytest.mark.parametrize("has_credential", [True, False], ids=["refused", "no token"])
+def test_a_repository_not_known_to_be_private_is_told_how_to_publish(
+    has_credential: bool,
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Without a token GitHub is not asked, and the row stays informational.
+    """
+    notes_repository.serve_notes_remote_as(clone_url=NOTES_REPOSITORY.clone_url)
+    monkeypatch.setattr(GitHubRestClient, "found_credential", None)
+    client = PathAnsweringClient() if has_credential else GitHubRestClient()
+
+    result = PlanSiteCheck(client=client).result(clone=clone_of(notes_repository))
+
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert publication.__name__ in result.detail
 
 
 def test_a_listed_repository_without_the_workflow_is_told_which_site_it_misses(
