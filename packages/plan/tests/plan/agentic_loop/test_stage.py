@@ -86,7 +86,11 @@ def test_a_finished_stage_starts_its_successor(
     [
         (False, None, LoopEnd.TURNED_OFF),
         (True, False, LoopEnd.TURNED_OFF),
-        (False, True, session_on_pull_request(LoopStage.REVIEW, 1)),
+        (
+            False,
+            True,
+            session_on_pull_request(LoopStage.REVIEW, 1, loop_requested=True),
+        ),
     ],
     ids=[
         "the setting off starts nothing",
@@ -132,11 +136,20 @@ def test_a_step_holds_either_the_session_or_why_there_is_none():
 )
 def test_the_prompt_invokes_the_stage_s_skill_on_the_pull_request(stage, skill):
     """
-    The prompt names the stage's skill, the pull request, its round and the loop.
+    The prompt names the stage's skill, the pull request and its round, and leaves
+    whether the loop is on to the user's setting when that session finishes.
     """
     session = session_on_pull_request(stage, 2)
+    assert session.prompt == f"/{skill.skill_name} {LOOP_PULL_REQUEST.number} round=2"
+
+
+def test_a_loop_the_run_asked_for_is_asked_for_in_the_next_session():
+    """
+    ``loop=on`` reaches the sessions after the run that said it.
+    """
+    session = session_on_pull_request(LoopStage.RESOLVE, 2, loop_requested=True)
     assert session.prompt == (
-        f"/{skill.skill_name} {LOOP_PULL_REQUEST.number} round=2 loop=on"
+        f"/{PlanItemResolveSkill.skill_name} {LOOP_PULL_REQUEST.number} round=2 loop=on"
     )
 
 

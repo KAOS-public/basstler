@@ -38,9 +38,9 @@ stalled.
 
 ## At step 2: a session the loop started
 
-An invocation with `loop=on` runs in `auto` mode, unattended as
-[`agentic-loop.md`](../plan-item-loop/agentic-loop.md) says, and the review threads it
-resolves are those the review of round `<n>` posted, for `round=<n>`.
+An invocation with `round=<n>` runs in `auto` mode, unattended as
+[`agentic-loop.md`](../plan-item-loop/agentic-loop.md) says, and resolves the review
+threads the review of round `<n>` posted.
 
 ## At step 4: handing over to the loop
 

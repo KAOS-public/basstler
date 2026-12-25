@@ -12,8 +12,8 @@ Run commands as [`running-commands.md`](../running-commands.md) says, with
 Reviews one pull request and posts every finding on it as an inline review comment, where
 `/plan-item-resolve` reads and addresses it. It changes no code. Invoked as
 `/plan-item-review <pull-request-number> [round=<n>] [loop=on|off]`; `round` is 1 unless
-given. When the [agentic loop](../plan-item-loop/agentic-loop.md) started this session,
-work unattended, as that document says.
+given. With `round=<n>` the [agentic loop](../plan-item-loop/agentic-loop.md) started this
+session: work unattended, as that document says.
 
 ## 1. Check out the pull request
 

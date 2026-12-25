@@ -164,7 +164,7 @@ def test_a_review_asked_to_loop_records_its_resolve(
         loop=True,
     )
     assert pending_session(entered_checkout) == session_on_pull_request(
-        LoopStage.RESOLVE, 1
+        LoopStage.RESOLVE, 1, loop_requested=True
     )
 
 

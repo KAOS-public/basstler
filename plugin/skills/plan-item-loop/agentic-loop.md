@@ -14,11 +14,13 @@ setting's `maximum_review_rounds` allows is pushed.
 ## Whether it is on
 
 The user's setting decides (`/plan-item-loop on|off`, off unless set), and an
-invocation's `loop=on` or `loop=off` overrides it for that run. A session the loop
-started carries `loop=on` and its `round=<n>` in its first message, so the whole loop
-keeps going once started.
+invocation's `loop=on` or `loop=off` overrides it for that run. Every stage reads it again
+as it finishes, so turning the loop off ends a running one after the stage at work. Only
+a loop asked for with `loop=on` carries that into each next session and goes on to its
+end whatever the setting.
 
-A session the loop started is unattended: run it in `auto` mode, and never stop for a
+A session whose first message carries `round=<n>` was started by the loop and is
+unattended: run it in `auto` mode, and never stop for a
 question a person would have to answer. Record what would have needed one in the pull
 request instead, for the user to read.
 

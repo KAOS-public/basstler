@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -128,6 +128,12 @@ class NextSession(ValidatedJSONModel):
     The review the session runs, or resolves, counting from 1.
     """
 
+    loop_requested: bool = False
+    """
+    Whether the finished run asked for the loop itself, so the session asks for it too
+    instead of reading the user's setting.
+    """
+
     @property
     def title(self) -> str:
         """
@@ -179,10 +185,11 @@ class StageInvocation(SkillInvocation):
 
     @property
     def arguments(self) -> tuple[str, ...]:
+        loop = (f"{StageArgument.LOOP}=on",) if self.session.loop_requested else ()
         return (
             str(self.session.pull_request_number),
             f"{StageArgument.ROUND}={self.session.review_round}",
-            f"{StageArgument.LOOP}=on",
+            *loop,
         )
 
 
@@ -321,9 +328,12 @@ class AgenticLoop:
         """
         if not self.enabled:
             return LoopEnd.TURNED_OFF
-        return completion.successor(
+        successor = completion.successor(
             maximum_review_rounds=self.settings.maximum_review_rounds
         )
+        if isinstance(successor, LoopEnd):
+            return successor
+        return replace(successor, loop_requested=bool(self.requested))
 
 
 # %% the session waiting for the turn's end

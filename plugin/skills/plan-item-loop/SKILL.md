@@ -31,3 +31,5 @@ Both push the setting to the personal-notes branch, then print it as JSON read b
 there. Report `enabled` and `maximum_review_rounds` from that output. Tell the user that
 the setting follows them into every clone and session, and that one invocation of
 `/plan-item-kickoff` or `/plan-item-resolve` can still say `loop=on` or `loop=off`.
+Turning it off also ends a loop already running, after the stage at work, unless that
+loop was asked for with `loop=on`.
