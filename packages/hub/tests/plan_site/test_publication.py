@@ -2519,6 +2519,33 @@ def test_the_token_is_not_read_while_no_run_with_a_result_could_have_used_it(
     assert token_path not in runs.calls
 
 
+@pytest.mark.parametrize(
+    ("status", "steps"),
+    [
+        (HTTPStatus.NOT_FOUND, [UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN]),
+        (HTTPStatus.FORBIDDEN, []),
+    ],
+    ids=["not stored", "not known"],
+)
+def test_a_token_no_longer_stored_is_left_to_the_user_after_a_success(
+    published, status, steps
+):
+    """
+    The run that succeeded used a token the repository holds no more, so the queued one
+    has none.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+    )
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    runs.refusals[token_path] = refusal_of(token_path, status)
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == steps
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(

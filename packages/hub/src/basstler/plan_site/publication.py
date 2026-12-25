@@ -13,7 +13,7 @@ import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -26,7 +26,7 @@ from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.login_lending import GitHubLoginLendingRunner
-from basstler.github.actions_settings import ActionsSecretRead
+from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.client import (
@@ -36,6 +36,7 @@ from basstler.github.client import (
 )
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
+from basstler.github.repository_resources import ResourceReading
 from basstler.github.run_listing import RunListing
 from basstler.locations import (
     ClaudeCodeVariable,
@@ -456,23 +457,43 @@ class PlanSitePublication:
             )
         else:
             report.pending.extend(
-                user_steps.pending_until_success(
-                    steps=[UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN],
-                    runs=notes_runs,
-                    workflow=DispatchWorkflow.location,
-                    repository=notes_repository,
-                    not_before=self.token_updated_at(runs=notes_runs),
-                )
+                self.pending_token_steps(user_steps=user_steps, runs=notes_runs)
             )
         if removal is not None:
             report.pending.append(removal)
         return report
 
-    def token_updated_at(self, *, runs: RunListing) -> datetime | None:
+    def pending_token_steps(
+        self, *, user_steps: UserSteps, runs: RunListing
+    ) -> list[PendingStep]:
+        """
+        :param user_steps: The steps left to the user.
+        :param runs: The notes branch's runs.
+        :return: The steps creating and storing the token that starts the build, or
+            waiting for the run that tells whether it works, and none once it does.
+        """
+        token = self.token_reading(runs=runs)
+        steps = [UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN]
+        pending = user_steps.pending_until_success(
+            steps=steps,
+            runs=runs,
+            workflow=DispatchWorkflow.location,
+            repository=self.dispatch_workflow.notes_repository,
+            not_before=None
+            if token is None or token.resource is None
+            else token.resource.updated_at,
+        )
+        if pending or token is None or not token.response.is_not_found:
+            return pending
+        return [user_steps.pending(step=step) for step in steps]
+
+    def token_reading(
+        self, *, runs: RunListing
+    ) -> ResourceReading[StoredSecretMetadata[PlanSiteSecret]] | None:
         """
         :param runs: The notes branch's runs.
-        :return: When the token that starts the build was last stored; ``None`` when the
-            latest run or no run decides whatever token it used, or GitHub does not say.
+        :return: GitHub's answer on the stored token that starts the build, ``None``
+            when the latest run or no run decides whatever token it used.
         """
         workflow = DispatchWorkflow.location
         if runs.deciding_run(workflow=workflow) in (
@@ -480,11 +501,10 @@ class PlanSitePublication:
             runs.latest(workflow=workflow),
         ):
             return None
-        stored = ActionsSecretRead(
+        return ActionsSecretRead(
             repository=self.dispatch_workflow.notes_repository,
             secret=PlanSiteSecret.TOKEN,
         ).attempt(client=self.github)
-        return None if stored.resource is None else stored.resource.updated_at
 
     def set_up_mark_viewed(
         self,
