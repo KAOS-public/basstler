@@ -1,10 +1,9 @@
 """
 Start the plan site's build with this session's own GitHub credential, after a push to
-the notes branch, and print whether it started; or check, before any push, that it can.
+the notes branch, and print whether it started.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.build_start
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.build_start check-access
 """
 
 from __future__ import annotations
@@ -58,12 +57,6 @@ class BuildStartExitCode(ExitCode):
     SUCCESS = 0
     """
     The command printed its answer, or had nothing to say.
-    """
-
-    PLAN_SITE_UNRESOLVED = 14
-    """
-    No repository the plan site is built in was found; the output says where. No error
-    of the command ends with this status.
     """
 
 
@@ -329,28 +322,6 @@ def start_build() -> BuildStartExitCode:
         logger.info("No plan site lists this repository, so no build was started.")
         return BuildStartExitCode.SUCCESS
     logger.info(outcome)
-    return BuildStartExitCode.SUCCESS
-
-
-@app.command(name="check-access")
-def check_access() -> BuildStartExitCode:
-    """
-    Print how this session gets access to the site repository, and nothing when it
-    already has it.
-
-    :return: :attr:`BuildStartExitCode.SUCCESS`, also when the access is missing: the line
-        printed is the answer; :attr:`BuildStartExitCode.PLAN_SITE_UNRESOLVED` when there is
-        no site repository to reach.
-    """
-    site = recorded_site()
-    if site is None:
-        logger.info(NO_SITE_REPOSITORY)
-        return BuildStartExitCode.PLAN_SITE_UNRESOLVED
-    missing = SiteAccess(site=site).missing_access(
-        client=GitHubRestClient(), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
-    )
-    if missing is not None:
-        logger.info(missing)
     return BuildStartExitCode.SUCCESS
 
 

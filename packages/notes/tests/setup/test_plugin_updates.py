@@ -27,7 +27,6 @@ from basstler.setup.plugin_updates import (
     PluginInstallation,
     PluginSource,
     SessionPluginRecord,
-    print_update_status,
 )
 from basstler.setup.report import CheckStatus
 from basstler.text_file import TextFile
@@ -384,17 +383,19 @@ def test_basstler_home_is_in_the_user_data_directory_where_no_variable_names_it(
     )
 
 
-def test_printing_the_status_with_record_keeps_the_plugin_for_the_site(
+def test_recording_an_installation_keeps_the_plugin_for_the_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """
-    The session start's call records the running plugin's release and source.
+    The running plugin's release and source are recorded.
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
     plugin_root = tmp_path / "elsewhere" / "plugin"
 
-    print_update_status(plugin_root=plugin_root, record=True)
+    PluginInstallation.from_session(
+        plugin_root=plugin_root, project_root=tmp_path
+    ).record(running=ReleaseVersion.installed(distribution=Distribution.NOTES))
 
     assert SessionPluginRecord.read(
         path=SessionPluginRecord.path_for_current_user()

@@ -887,10 +887,6 @@ RECOMMENDER_COMMAND_MODULE="basstler.plan_site.recommender_command"
 # file (see docs/recommender.md). Mirrors RecommenderProjectLocation.PRIORITY_POLICY
 # in basstler.recommender.locations.
 PRIORITY_POLICY_PATH="${PLANS_DIR}/_priorities.yaml"
-# PLAN_SITE_DISPATCH_WORKFLOW_PATH: the notes branch's workflow that starts the plan
-# site's build on every push (see basstler.plan_site.publication). Mirrors
-# SiteWorkflowLocation.PLAN_SITE_DISPATCH in basstler.plan_site.locations.
-PLAN_SITE_DISPATCH_WORKFLOW_PATH=".github/workflows/plan-site-dispatch.yml"
 
 # *_MODULE: every Python entry point in this system - defined once, here, so
 # every SKILL.md and every workflow source this file and
@@ -988,10 +984,6 @@ UPSTREAM_REVIEWS_MODULE="basstler.upstream_reviews"
 # basstler.upstream_reviews.mirror: asks the fork's Action to mirror a fork pull
 # request's upstream review onto it, and reads that comment - run by /upstream-reviews.
 UPSTREAM_REVIEWS_MIRROR_MODULE="basstler.upstream_reviews.mirror"
-# basstler.upstream_reviews.action: installs UPSTREAM_REVIEWS_ACTION_BRANCH, which
-# holds the caller workflows and nothing of the project's.
-UPSTREAM_REVIEWS_ACTION_MODULE="basstler.upstream_reviews.action"
-UPSTREAM_REVIEWS_ACTION_BRANCH="basstler/upstream-reviews"
 # basstler.playbook.session_start: runs the playbook's session-start steps and prints
 # their rows of session-start.sh's summary.
 SESSION_START_MODULE="basstler.playbook.session_start"

@@ -58,7 +58,6 @@ from basstler.upstream_reviews.exceptions import (
     ActionRunNotStarted,
 )
 
-from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.plugin_manifest import PluginSource
 from basstler_testing.release_workflow import plugin_release_branch, release_branch
 from .test_command_line import (
@@ -866,17 +865,6 @@ def test_status_fails_where_the_fork_cannot_be_read(fork):
     )
 
     assert status == ActionExitCode.GIT_COMMAND_FAILED
-
-
-def test_the_shell_configuration_names_the_same_branch():
-    """
-    The shell configuration names the same branch.
-    """
-    configuration = (
-        RepositoryLocation.HOOKS / "resolve-personal-notes-config.sh"
-    ).read_text(encoding="utf-8")
-
-    assert f'UPSTREAM_REVIEWS_ACTION_BRANCH="{ActionBranch.NAME}"' in configuration
 
 
 # %% where the plugin is released from
