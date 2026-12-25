@@ -1,0 +1,1240 @@
+{"case":1,"verdict":"wish","reason":"The report was built correctly; the lines were restructured to share the client and upstream with the new failure-logs option."}
+{"case":2,"verdict":"wish","reason":"The exit code was correct and went away with the removed version check."}
+{"case":3,"verdict":"wish","reason":"The message was accurate for the old bump workflow and is removed together with it."}
+{"case":4,"verdict":"wish","reason":"The exit code was correct and went away with the error class the new design does not need."}
+{"case":5,"verdict":"wish","reason":"The error message was correct and is removed because versions are no longer written in files."}
+{"case":6,"verdict":"wish","reason":"The same message moved from __str__ to error_message to fit the DataclassException convention."}
+{"case":7,"verdict":"wish","reason":"The manifest reference was correct while the manifest held a version, which the new design drops."}
+{"case":8,"verdict":"wish","reason":"It listed the version references correctly and is removed because no file holds a version now."}
+{"case":9,"verdict":"wish","reason":"The method read the written versions as intended and was removed with version references in files."}
+{"case":10,"verdict":"wish","reason":"The rewriting worked as intended and was removed because releases no longer rewrite files."}
+{"case":11,"verdict":"wish","reason":"The replacement helper was correct and was removed along with version rewriting."}
+{"case":12,"verdict":"wish","reason":"The bumped output was correct and was dropped because the new workflow never commits a bump."}
+{"case":13,"verdict":"wish","reason":"It correctly read the manifest's version and goes away only because no file names a version any more."}
+{"case":14,"verdict":"wish","reason":"The tag parsing is only moved into a shared helper, with the same result."}
+{"case":15,"verdict":"wish","reason":"It served the old rule for versions named in a pull request, which the tag-only design drops."}
+{"case":16,"verdict":"wish","reason":"The check enforced the old version rule as intended and was removed because pull requests no longer name versions."}
+{"case":17,"verdict":"wish","reason":"Bump did its job; the release design changed so that no version is written in any file."}
+{"case":18,"verdict":"wish","reason":"Bump wrote the version to the files as intended; it was removed because no file names a version any more."}
+{"case":19,"verdict":"wish","reason":"It planned and wrote the bump as designed; the sync lag came from the release design of committing after the merge, which is replaced."}
+{"case":20,"verdict":"wish","reason":"The check and bump subcommands were dropped and new ones added for the tag-only release design."}
+{"case":21,"verdict":"wish","reason":"The dispatch of check, bump and release worked as designed; it changes because those subcommands were removed and labels now choose the version."}
+{"case":22,"verdict":"wish","reason":"The method was removed from this file as the module was split up, with no fault in its behaviour described."}
+{"case":23,"verdict":"wish","reason":"The direct read worked; it was restructured around a shared request and selectable read sources for the new feature."}
+{"case":24,"verdict":"wish","reason":"It read an existing item's field indent correctly and is only generalised to cover the item marker as well."}
+{"case":25,"verdict":"wish","reason":"Patching fields already used the item's own indent; only the helper and parameter type changed."}
+{"case":26,"verdict":"wrong","reason":"It rendered new items at a fixed indent, which produced invalid YAML in manifests indented differently."}
+{"case":27,"verdict":"wish","reason":"The call only passes through the new indentation parameter needed by the repair of render_new_item."}
+{"case":28,"verdict":"wish","reason":"The whole-board restack worked as meant; the call changes to pass the new --stacked-on option."}
+{"case":29,"verdict":"wish","reason":"Only a docstring reference is updated because build_stack moved to Stack.build."}
+{"case":30,"verdict":"wish","reason":"Configuration loading moved to another module and class as part of the split, with no defect described."}
+{"case":31,"verdict":"wish","reason":"The marked lines are accurate docstring text, and the function moves onto Stack as part of the module split and the new subtree option."}
+{"case":32,"verdict":"wish","reason":"The function moved into the Stack class in a module split; the marked docstring line was not faulty."}
+{"case":33,"verdict":"wish","reason":"The logic already handled foreign and deleted heads; only the key names moved to a shared vocabulary."}
+{"case":34,"verdict":"wrong","reason":"It fetched every head from the fork remote, so one foreign head made git refuse the whole fetch and no branch was refreshed."}
+{"case":35,"verdict":"wrong","reason":"It included branches whose head is not on the fork, so maintenance acted on refs that do not exist there."}
+{"case":36,"verdict":"wrong","reason":"It planned restacks for heads that are not on the fork, which made the pass crash on a missing origin ref."}
+{"case":37,"verdict":"wrong","reason":"It covered every ordered branch, so pull requests whose head is not on the fork could be reported as landed."}
+{"case":38,"verdict":"wrong","reason":"It fetched only pull request heads and missed their bases, which made later git reads fail with an unknown revision."}
+{"case":39,"verdict":"wrong","reason":"The fetch call covered only the heads, so a base that was no open pull request's head was missing and git failed."}
+{"case":40,"verdict":"wish","reason":"Validation worked; it changes to the new PlanValidator, which needs the plans directory for cross-plan references."}
+{"case":41,"verdict":"wish","reason":"Rendering was right for same-plan dependencies; the argument changes to support the new cross-plan references."}
+{"case":42,"verdict":"wish","reason":"It correctly looked up the plan's own items; it is widened for the new cross-plan dependencies."}
+{"case":43,"verdict":"wish","reason":"Only the call changes, because validate_plan became the PlanValidator class."}
+{"case":44,"verdict":"wish","reason":"The signature only gains an optional plans directory, needed once cross-plan references were introduced."}
+{"case":45,"verdict":"wish","reason":"Validating the content alone appears to have been sufficient until #17 added cross-plan references that need a plans directory."}
+{"case":46,"verdict":"wish","reason":"The call appears to have been right until #17 added cross-plan references, and it now passes the new --plans-dir option through."}
+{"case":47,"verdict":"wish","reason":"The query worked; it was only generalised into a shared pagination loop with enum keys so labels could use it."}
+{"case":48,"verdict":"wrong","reason":"A bare 'bash' starts WSL's launcher on Windows, so the setup check could not run there."}
+{"case":49,"verdict":"wrong","reason":"A bare 'bash' starts WSL's launcher on Windows, so the hook scripts failed there."}
+{"case":50,"verdict":"wrong","reason":"A bare 'bash' starts WSL's launcher on Windows, so the personal notes writer failed there."}
+{"case":51,"verdict":"wish","reason":"The marked docstring describes working indentation reading that is only moved in the package split."}
+{"case":52,"verdict":"wrong","reason":"The function replaced only the key's own line, so patching a multi-line value left its remaining lines behind and corrupted the manifest."}
+{"case":53,"verdict":"wrong","reason":"The rendered value was written over the key's line only, so multi-line values left stale lines and corrupted the manifest."}
+{"case":54,"verdict":"wish","reason":"The function is only moved to the new opening module, and this pull request describes no repair of the branch lookup."}
+{"case":55,"verdict":"wish","reason":"The published-branch check did what it was meant to do and moves with the restructuring into a package."}
+{"case":56,"verdict":"wish","reason":"The record subcommand's registration worked and is replaced by the shared Command structure."}
+{"case":57,"verdict":"wish","reason":"The roadmap-entry argument worked and only moves into the new per-command structure."}
+{"case":58,"verdict":"wish","reason":"The dispatch worked for both subcommands and is replaced to host more commands through a shared Command class."}
+{"case":59,"verdict":"wish","reason":"The suggestion named the right script and is respelled because plugin locations became relative paths."}
+{"case":60,"verdict":"wish","reason":"The constructor call only passes the newly required plugin_root argument."}
+{"case":61,"verdict":"wish","reason":"The starter notes path was resolved correctly and only switches to the new PluginRoot method."}
+{"case":62,"verdict":"wish","reason":"The call only moves from the plugin_file helper to PluginRoot.path_of."}
+{"case":63,"verdict":"wish","reason":"The call only moves from the plugin_file helper to PluginRoot.path_of."}
+{"case":64,"verdict":"wish","reason":"The helper mapped plugin files to the root correctly and is removed because PluginRoot.path_of replaces it."}
+{"case":65,"verdict":"wish","reason":"It ran the right script through the location constant and only adapts to locations becoming relative to the plugin root."}
+{"case":66,"verdict":"wish","reason":"The function sourced the configured script correctly; the faulty fallback was in PluginLocation.ROOT, and this only adapts to the new root lookup."}
+{"case":67,"verdict":"wish","reason":"The comparison with one reference was correct; it is generalised to several for the new superseded check."}
+{"case":68,"verdict":"wish","reason":"The marked line is only a docstring line, reworded because the function now takes several references."}
+{"case":69,"verdict":"wish","reason":"It returned the deepest commit as documented; it now returns a list because the caller's fallback needs shallower candidates."}
+{"case":70,"verdict":"wrong","reason":"It treated hand-made merges as superseded and missed superseded merges after a branch was reparented."}
+{"case":71,"verdict":"wrong","reason":"It tried only the deepest replacement and then fell back to the published tip, missing clean shallower merges and letting restack merges pile up."}
+{"case":72,"verdict":"wish","reason":"The merge worked as intended; it now passes a message carrying the newly introduced trailers."}
+{"case":73,"verdict":"wrong","reason":"It loaded the stack from the package-relative default board, so check-move in another worktree could not see the exported board."}
+{"case":74,"verdict":"wrong","reason":"The default path lay beside the imported package, so the board read depended on where the command ran."}
+{"case":75,"verdict":"wrong","reason":"The default board path lay in the package directory, so a board written from another worktree was not found."}
+{"case":76,"verdict":"wish","reason":"It already chose the remote name or the URL correctly; that decision is only moved to Configuration.upstream_location."}
+{"case":77,"verdict":"wrong","reason":"It told sessions to run a git remote add command that the auto-mode classifier refuses, which blocked the whole pass."}
+{"case":78,"verdict":"wish","reason":"Only a docstring mention of the removed upstream_setup_command setting is dropped."}
+{"case":79,"verdict":"wrong","reason":"It restacked each branch without regard to an unpublished parent, so branches above a collision were falsely reported up to date."}
+{"case":80,"verdict":"wrong","reason":"The suggestion told sessions to run a bare `python`, which need not be the interpreter that has basstler installed."}
+{"case":81,"verdict":"wrong","reason":"The install command shown to the reader named a bare `python`, which need not be the interpreter that has basstler installed."}
+{"case":82,"verdict":"wish","reason":"It fetched the branch into FETCH_HEAD as documented; the destination changes because the repair moves all readers to a named ref."}
+{"case":83,"verdict":"wish","reason":"The worktree was created from FETCH_HEAD just after the notes fetch had set it, and it only follows the switch to a named ref."}
+{"case":84,"verdict":"wish","reason":"It read FETCH_HEAD right after its own notes fetch, which was correct; the reported failure was in the setup check, and this follows the move to a named ref."}
+{"case":85,"verdict":"wish","reason":"It read FETCH_HEAD immediately after fetching the notes branch, which worked, and only follows the change of ref."}
+{"case":86,"verdict":"wrong","reason":"It parsed the result before checking whose request it answered, so a stale result without a request identifier crashed with a KeyError."}
+{"case":87,"verdict":"wish","reason":"It only passed the parsed link through; the faulty parsing was in PullRequestDescription.promotion_link."}
+{"case":88,"verdict":"wrong","reason":"The property promised the recorded create-link but returned whatever word came first after the heading, so it could return a non-link."}
+{"case":89,"verdict":"wrong","reason":"It took the first word after the heading as the link, which could be backticks, 'The' or a code fence."}
+{"case":90,"verdict":"wrong","reason":"A plain substring partition mistook '## Promoted upstream' for the '## Promote' heading."}
+{"case":91,"verdict":"wish","reason":"The link was already correct; it is only rebuilt through the new MarkdownLink type."}
+{"case":92,"verdict":"wrong","reason":"For links sent by an earlier pass it printed an unchecked word from the description, or a rebuilt link that differs from the recorded one, giving broken or wrong links."}
+{"case":93,"verdict":"wish","reason":"The comment link was already correct; it only moves to the new MarkdownLink type."}
+{"case":94,"verdict":"wish","reason":"It only passed a field through, and changes because that field was removed and a description field added."}
+{"case":95,"verdict":"wish","reason":"The same parent logic is extracted into integration_parent for reuse."}
+{"case":96,"verdict":"wish","reason":"Preparing the whole stack was the intended behaviour; scoping to one branch is a new option."}
+{"case":97,"verdict":"wish","reason":"The docstring is only extended to mention the newly added --stacked-on option."}
+{"case":98,"verdict":"wish","reason":"Passing over the whole board was the design; the optional stacked_on scope is a new capability."}
+{"case":99,"verdict":"wish","reason":"Only the docstring of an abstract method is reworded to match the new contract."}
+{"case":100,"verdict":"wrong","reason":"It counted violations in every item, including ones the save left unchanged, which caused the unrelated saves to be refused."}
+{"case":101,"verdict":"wrong","reason":"It checked the plan without regard to the stored copy, so an unchanged over-limit item blocked saving edits to any other item."}
+{"case":102,"verdict":"wrong","reason":"Indexing the optional `branch` key raised `KeyError` for every item with no branch yet."}
+{"case":103,"verdict":"wish","reason":"Only a missing return annotation is added to satisfy the linter."}
+{"case":104,"verdict":"wish","reason":"The zip gave the same pairs; itertools.pairwise is a style change with no change in behaviour."}
+{"case":105,"verdict":"wish","reason":"Pairing the list with its own tail was correct; itertools.pairwise is a lint-driven equivalent."}
+{"case":106,"verdict":"wish","reason":"Adding strict=True to zip follows a lint rule, and the pull request states no behaviour change."}
+{"case":107,"verdict":"wish","reason":"The formatter only joined two string pieces; the message is unchanged."}
+{"case":108,"verdict":"wish","reason":"The formatter only joined two implicitly concatenated strings; the result is identical."}
+{"case":109,"verdict":"wish","reason":"The formatter only joined two string pieces; the rendered line is unchanged."}
+{"case":110,"verdict":"wish","reason":"The function's signature was fine and it was only relocated in the restructuring."}
+{"case":111,"verdict":"wish","reason":"The conflict comment text was correct and only moved so that hand-back reports can share code."}
+{"case":112,"verdict":"wish","reason":"Labelling and commenting worked and were only extracted into a shared hand_back helper."}
+{"case":113,"verdict":"wish","reason":"Only the docstring summary changed, because a second injected predicate was added."}
+{"case":114,"verdict":"wish","reason":"The landed check gave the right answer and is only made redundant by the earlier effective_parent check."}
+{"case":115,"verdict":"wrong","reason":"It returned the closed parent itself when that parent had merged into another branch or reached nothing, so children were built on a dead branch."}
+{"case":116,"verdict":"wrong","reason":"It only recognised parents landed upstream, so a child whose parent had merged into another open branch was never retargeted."}
+{"case":117,"verdict":"wish","reason":"The error class was removed with the refresh JSON plumbing."}
+{"case":118,"verdict":"wish","reason":"The exception is removed with the refresh JSON plumbing it served."}
+{"case":119,"verdict":"wish","reason":"The percentage was correct and its card code was moved and reshaped for layered shares."}
+{"case":120,"verdict":"wish","reason":"The label worked as designed and is replaced by the new started and reviewed shares."}
+{"case":121,"verdict":"wish","reason":"The template name was removed along with the retired index page."}
+{"case":122,"verdict":"wish","reason":"The index page is removed along with the retired Artifact dashboard."}
+{"case":123,"verdict":"wish","reason":"The index page command is removed because the plan site replaces the dashboard, not because it misbehaved."}
+{"case":124,"verdict":"wish","reason":"The open pull request count worked and was replaced by the new started and reviewed shares."}
+{"case":125,"verdict":"wish","reason":"The marked docstring line went away with a count the new progress shares replace."}
+{"case":126,"verdict":"wish","reason":"It counted open ready pull requests as intended and was replaced by a newly defined reviewed share."}
+{"case":127,"verdict":"wish","reason":"The indent levels are removed as an unused display feature; the marked line is only docstring."}
+{"case":128,"verdict":"wish","reason":"The self-contained dashboard template is retired."}
+{"case":129,"verdict":"wish","reason":"The self-contained dashboard template is retired, and the property correctly named it."}
+{"case":130,"verdict":"wish","reason":"An empty extension hook that disappears when the two page classes are merged."}
+{"case":131,"verdict":"wish","reason":"The dashboard rendering is merged into PlanPage and its summary replaced by PlanOverview."}
+{"case":132,"verdict":"wish","reason":"The marked line is docstring wording, and the renderer was merged into PlanPage."}
+{"case":133,"verdict":"wish","reason":"Rendering is restructured into PlanPage and the Artifact output is dropped, with no defect in the old output."}
+{"case":134,"verdict":"wish","reason":"The page_context hook is no longer needed once the two renderer classes are merged."}
+{"case":135,"verdict":"wish","reason":"Only docstring lines are marked, and they go with the move to ItemClassifier."}
+{"case":136,"verdict":"wish","reason":"Docstring lines vanish as classification moves to ItemClassifier."}
+{"case":137,"verdict":"wish","reason":"The assignment worked and was moved to ItemClassifier in the module split."}
+{"case":138,"verdict":"wish","reason":"The method built the URL correctly and goes away as the renderer is split into other modules."}
+{"case":139,"verdict":"wish","reason":"The marked lines are docstring wording, and the function was moved into ItemClassifier."}
+{"case":140,"verdict":"wish","reason":"The readiness check is deduplicated into DependencyResolver without a behaviour fault."}
+{"case":141,"verdict":"wish","reason":"The chip building moves into the item classifier; the marked lines are only docstring."}
+{"case":142,"verdict":"wish","reason":"The marked line is a docstring, and the classification was moved into ItemClassifier."}
+{"case":143,"verdict":"wish","reason":"Correct delegation to LiveState.classify that moves with the split into ItemClassifier."}
+{"case":144,"verdict":"wish","reason":"The lookup worked and was moved out of the renderer in the module split."}
+{"case":145,"verdict":"wish","reason":"The link helper was correct and was restructured in the module split."}
+{"case":146,"verdict":"wish","reason":"The bug-fix flag is removed because the site does not display it."}
+{"case":147,"verdict":"wish","reason":"The method moves to the classifier, and merged items no longer drift because of a new policy; the marked line is only docstring."}
+{"case":148,"verdict":"wish","reason":"Flagging merged but in-progress items was intended drift reporting; the new policy shows merged items as done instead."}
+{"case":149,"verdict":"wish","reason":"The marked lines are docstring text, and the logic was restructured into NextSteps."}
+{"case":150,"verdict":"wish","reason":"Only docstring lines are marked, and the logic moves to NextSteps."}
+{"case":151,"verdict":"wish","reason":"The counting helper was correct and was moved in the module split."}
+{"case":152,"verdict":"wish","reason":"The grouping moves to the new page code and the unused stacking is dropped; no fault is shown."}
+{"case":153,"verdict":"wish","reason":"The marked docstring goes away with the indent levels, which the site does not display."}
+{"case":154,"verdict":"wish","reason":"The marked lines are nested docstrings, and the stack code was dropped because the site did not display indent levels."}
+{"case":155,"verdict":"wish","reason":"The page-rendering command was removed with the retired dashboard, not for a fault."}
+{"case":156,"verdict":"wish","reason":"The page-rendering command and its Artifact output are retired, with no fault shown."}
+{"case":157,"verdict":"wish","reason":"The page-rendering command is removed with the dashboard; its hub and index URL options worked as meant."}
+{"case":158,"verdict":"wish","reason":"The digest worked and is removed with the retired Artifact publication."}
+{"case":159,"verdict":"wish","reason":"Writing Artifact files is removed because the Artifact is retired."}
+{"case":160,"verdict":"wish","reason":"The build summary parser was removed with the retired dashboard publishing."}
+{"case":161,"verdict":"wish","reason":"The serializer was removed with the retired Artifact publication check."}
+{"case":162,"verdict":"wish","reason":"The digest section name was removed with the retired URL cache."}
+{"case":163,"verdict":"wish","reason":"The URL cache worked and is removed because the Artifact dashboard is retired."}
+{"case":164,"verdict":"wish","reason":"The publication check is removed with the URL cache it served."}
+{"case":165,"verdict":"wish","reason":"The digest writing was removed because the URL cache was retired."}
+{"case":166,"verdict":"wish","reason":"The URL recording command is removed because the Artifact dashboard is retired."}
+{"case":167,"verdict":"wish","reason":"The counter was removed with the dashboard refresh plumbing."}
+{"case":168,"verdict":"wish","reason":"Summary merging is deleted with the refresh plumbing; its collision check worked as intended."}
+{"case":169,"verdict":"wish","reason":"The refresh plumbing is removed with the dashboard, with no malfunction described."}
+{"case":170,"verdict":"wish","reason":"The template mapping was removed with the Artifact files it served."}
+{"case":171,"verdict":"wish","reason":"Only the docstring wording changes from dashboard to page."}
+{"case":172,"verdict":"wish","reason":"The dashboard command is dropped from the report because /plan-dashboard is retired."}
+{"case":173,"verdict":"wish","reason":"The helper named a valid command that is now retired."}
+{"case":174,"verdict":"wish","reason":"The republish command was removed because the dashboard was retired."}
+{"case":175,"verdict":"wish","reason":"The dashboard command field is dropped because the command is retired."}
+{"case":176,"verdict":"wish","reason":"Only the docstring wording changes from dashboard to plan page."}
+{"case":177,"verdict":"wish","reason":"Only the help text was reworded from dashboard to plan page."}
+{"case":178,"verdict":"wish","reason":"Finding merged but not done items worked and is no longer needed once the site shows them as done."}
+{"case":179,"verdict":"wish","reason":"The status sync is removed because the site now shows merged items as done by itself."}
+{"case":180,"verdict":"wish","reason":"The property was removed with the retired manifest status sync."}
+{"case":181,"verdict":"wish","reason":"The status correction worked and was removed because the site now shows merged items as done."}
+{"case":182,"verdict":"wish","reason":"The manifest text parser was removed with the retired sync tool."}
+{"case":183,"verdict":"wish","reason":"The parser is deleted with the retired sync command; its pairing of block boundaries was correct."}
+{"case":184,"verdict":"wish","reason":"The manifest sync module is retired as a whole; joining the lines back into text was correct."}
+{"case":185,"verdict":"wish","reason":"The method was removed with the retired manifest status sync, not for a fault."}
+{"case":186,"verdict":"wish","reason":"The sync command is removed because the site now shows merged items as done by itself."}
+{"case":187,"verdict":"wish","reason":"The same address is now read through SiteAddress."}
+{"case":188,"verdict":"wish","reason":"The index address was correct and moved into SiteAddress."}
+{"case":189,"verdict":"wish","reason":"The address is now built in the shared SiteAddress; the old URL was not wrong."}
+{"case":190,"verdict":"wish","reason":"Only the attribute name changes from dashboard to page."}
+{"case":191,"verdict":"wish","reason":"The addresses now come from SiteAddress, with no fault in the old ones shown."}
+{"case":192,"verdict":"wish","reason":"The marked lines were adapted to the renamed page types, SiteAddress and the new progress counts."}
+{"case":193,"verdict":"wish","reason":"The marked line only changes because SitePlanPage was merged into PlanPage."}
+{"case":194,"verdict":"wish","reason":"The site URL argument is replaced by the shared SiteAddress object."}
+{"case":195,"verdict":"wish","reason":"The raw site URL argument is replaced by the new SiteAddress object, a refactoring."}
+{"case":196,"verdict":"wish","reason":"The command is restructured to make room for the new page-url subcommand."}
+{"case":197,"verdict":"wish","reason":"Only the docstring changed, because the card no longer counts pull requests."}
+{"case":198,"verdict":"wish","reason":"Only the docstring changes, because the summary no longer counts pull requests."}
+{"case":199,"verdict":"wish","reason":"The marked line is docstring wording renamed from dashboard to page."}
+{"case":200,"verdict":"wish","reason":"The same anchor is now built by a shared static method, with an unchanged result."}
+{"case":201,"verdict":"wish","reason":"The context hook is folded into the merged PlanPage class, a structural change."}
+{"case":202,"verdict":"wish","reason":"Only the docstring wording changes from dashboard to plan site."}
+{"case":203,"verdict":"wish","reason":"Only the docstring wording changes from dashboard UI to plan site."}
+{"case":204,"verdict":"wish","reason":"Only docstring wording changed from dashboard to plan site."}
+{"case":205,"verdict":"wrong","reason":"Removing a plan's last item left a bare `items:` that reads as null, so save-plan crashed in validation."}
+{"case":206,"verdict":"wish","reason":"The success check was correct; the latest-run lookup is extracted so that the run can also be shown to the user."}
+{"case":207,"verdict":"wish","reason":"The step was rendered as intended; it is reworked to fit the new step structure and to show the latest run."}
+{"case":208,"verdict":"wrong","reason":"The marked token line mixed prose with a command that set the secret in only one repository, leaving the other registered repositories without it."}
+{"case":209,"verdict":"wrong","reason":"The token step told the user to store the secret only in the notes repository, though every registered repository needs its own copy, and it gave prose rather than a runnable command."}
+{"case":210,"verdict":"wish","reason":"The failure text was already passed on correctly; the line changes only with the restructuring of the pending steps."}
+{"case":211,"verdict":"wrong","reason":"It read the run listings only after writing workflows, so a refused read left a half-published state, and its token step did not cover every repository."}
+{"case":212,"verdict":"wrong","reason":"A refused read or missing credential escaped main as a raw traceback instead of a message and exit status."}
+{"case":213,"verdict":"wish","reason":"It returned the right token; it now also records the token's origin for better error messages."}
+{"case":214,"verdict":"wish","reason":"The header was correct and changes only because the credential became an object holding a token."}
+{"case":215,"verdict":"wish","reason":"The failure was built correctly; the new factory adds the credential's origin and a dedicated 401 error."}
+{"case":216,"verdict":"wish","reason":"It already classified the secret as unreadable correctly; the refusal is now kept to give a more detailed report."}
+{"case":217,"verdict":"wrong","reason":"It rated a token stored after a failed run as informational, so the check could exit 0 before any run had succeeded."}
+{"case":218,"verdict":"wrong","reason":"A refused run listing raised out of the read instead of being reported as an unreadable repository, so the check could not give a proper result."}
+{"case":219,"verdict":"wish","reason":"The marked line only has its enum member renamed."}
+{"case":220,"verdict":"wish","reason":"The sentences were accurate; they are extended with run history, token details and a renamed state."}
+{"case":221,"verdict":"wish","reason":"It aggregated the existing statuses as intended; it changes for the new unverified status and the filled-in command, while the misleading status came from DispatchState.status."}
+{"case":222,"verdict":"wrong","reason":"Without an option it defaulted to the owner's plans repository even when the notes branch recorded a different site."}
+{"case":223,"verdict":"wish","reason":"The page size of 20 worked as intended and is raised to give a longer run history."}
+{"case":224,"verdict":"wish","reason":"The parsing is only split out into from_json, with the same behaviour."}
+{"case":225,"verdict":"wish","reason":"The host suffix is only extracted into a shared constant, with the same result."}
+{"case":226,"verdict":"wish","reason":"The argparse parser worked and is replaced by cyclopts command definitions."}
+{"case":227,"verdict":"wish","reason":"The argparse parser did its job and is dropped only because each command becomes a cyclopts function."}
+{"case":228,"verdict":"wish","reason":"The argparse dispatch worked and is removed for the move to cyclopts."}
+{"case":229,"verdict":"wish","reason":"The dispatch and its error handling worked; it is replaced by the move to cyclopts."}
+{"case":230,"verdict":"wish","reason":"The board-free dispatch worked; it is removed because the command line moves from argparse to cyclopts."}
+{"case":231,"verdict":"wish","reason":"The command dispatch worked and is replaced by one cyclopts function per command."}
+{"case":232,"verdict":"wrong","reason":"A single transient 5xx on a read was returned as final, which crashed the whole site build; the read is now retried."}
+{"case":233,"verdict":"wrong","reason":"A single transient 5xx on any page failed the whole listing and the build; each page read is now retried."}
+{"case":234,"verdict":"wish","reason":"The same URL is built through a new shared path helper."}
+{"case":235,"verdict":"wish","reason":"The same path is returned through a new shared helper."}
+{"case":236,"verdict":"wish","reason":"The method delegated validation as intended and only gains a parameter to pass through for the new repository check."}
+{"case":237,"verdict":"wish","reason":"Only a docstring sentence is extended to describe the newly added check."}
+{"case":238,"verdict":"wish","reason":"The subcommand validated as designed and only passes on the repository from the new --notes-remote-url option."}
+{"case":239,"verdict":"wish","reason":"The comparison with \"true\" worked and is only replaced by the is_true helper."}
+{"case":240,"verdict":"wrong","reason":"It told users to give the token access to the notes repositories, which nothing used."}
+{"case":241,"verdict":"wrong","reason":"It told users to grant a Contents read permission that nothing ever used."}
+{"case":242,"verdict":"wish","reason":"The literal comparison worked and is only replaced by the is_true helper."}
+{"case":243,"verdict":"wish","reason":"The URL was correct; it now uses the new shared pull_requests_path property."}
+{"case":244,"verdict":"wish","reason":"The helper worked as documented; it is inlined into write because only one caller was left."}
+{"case":245,"verdict":"wish","reason":"The method behaved as documented; its body changes only because attempt_write is inlined into it."}
+{"case":246,"verdict":"wish","reason":"The wrapper correctly raised on a refused push; it is merged with attempt_write as a restructuring."}
+{"case":247,"verdict":"wish","reason":"Pushing to the default branch first was the documented design and worked as meant; the policy changed to always go through a pull request."}
+{"case":248,"verdict":"wish","reason":"The path was correct; it now uses the shared pull_requests_path property."}
+{"case":249,"verdict":"wish","reason":"The path was correct and stays the same; it is only built from the new shared property."}
+{"case":250,"verdict":"wish","reason":"The search path was correct; it now uses the shared pull_requests_path property."}
+{"case":251,"verdict":"wish","reason":"The class moved to a shared module, with no fault in its parsing."}
+{"case":252,"verdict":"wish","reason":"The conclusion was parsed correctly; the line went away because the class moved to a shared module."}
+{"case":253,"verdict":"wish","reason":"The parsing was correct; only the key enum was replaced by a literal under a new style rule."}
+{"case":254,"verdict":"wish","reason":"It read the exported board file as designed; it is removed because commands now derive the stack from an in-memory export."}
+{"case":255,"verdict":"wish","reason":"It already exported a fresh board before reading it; the change only keeps the board in memory."}
+{"case":256,"verdict":"wish","reason":"The read and dispatch were correct; the read moves into SiteAccess to be shared with check-access."}
+{"case":257,"verdict":"wrong","reason":"It told the session to run this command again, which starts no build when run after save-plan.sh with no changes."}
+{"case":258,"verdict":"wish","reason":"The behaviour is unchanged; the site lookup is extracted for the new check-access command and the exit code is named."}
+{"case":259,"verdict":"wish","reason":"Loading from a board file still works the same; the body is split out so a stack can be built from in-memory pull requests."}
+{"case":260,"verdict":"wish","reason":"Only the docstring is replaced; a configuration always had an upstream when this was written, so the guard follows from the new case."}
+{"case":261,"verdict":"wish","reason":"It correctly built the source for a named upstream; it is renamed and merged with own_remote_of to unify the two paths."}
+{"case":262,"verdict":"wish","reason":"The method already resolved the clone's own remote correctly and is merged with upstream_of into one constructor."}
+{"case":263,"verdict":"wish","reason":"The catch-up already handled a missing upstream through its fallback; the line is simplified because the configuration now does this."}
+{"case":264,"verdict":"wish","reason":"Only a docstring line is replaced, and the new guard is needed because a configuration can now lack an upstream."}
+{"case":265,"verdict":"wish","reason":"Only the docstring is replaced, and the guard is needed only now that a configuration may have no upstream."}
+{"case":266,"verdict":"wrong","reason":"Loading raised MissingUpstreamRepositoryError for any project naming no upstream, the stated root cause that stopped the stack pass there."}
+{"case":267,"verdict":"wrong","reason":"The call to upstream_repository_in raised when no upstream was named, so board and restack exited in a non-fork repository."}
+{"case":268,"verdict":"wrong","reason":"The marked argument belongs to the lookup that raised when no upstream was named, the root cause of the bug."}
+{"case":269,"verdict":"wrong","reason":"It treated 3xx answers as success, so a redirect body was parsed as the resource and crashed callers."}
+{"case":270,"verdict":"wish","reason":"It classified the failures it was given correctly; a new exception type for redirects is added, while the fault was in the caller's status check."}
+{"case":271,"verdict":"wish","reason":"The message correctly described the check as it then was; it is reworded only because the validator's comparison changed."}
+{"case":272,"verdict":"wish","reason":"The advice to save from a checkout of the plan's repository was right and stays; only the trailing rationale is dropped."}
+{"case":273,"verdict":"wish","reason":"The message truthfully reported an unparsable notes remote; it changes only because origin is now the checked remote."}
+{"case":274,"verdict":"wrong","reason":"The advice to point the notes remote at the plan's repository was false for anyone whose notes live in a separate repository."}
+{"case":275,"verdict":"wish","reason":"It only passes the repository through to the validator, and the parameter is renamed."}
+{"case":276,"verdict":"wrong","reason":"The option defined the check against the notes remote instead of the checkout's origin, so plans with a separate notes repository were always refused."}
+{"case":277,"verdict":"wish","reason":"The helper correctly turned a URL into a repository or a refusal; it is only renamed for the origin URL."}
+{"case":278,"verdict":"wish","reason":"Only the wiring of a renamed argument and helper changes here."}
+{"case":279,"verdict":"wrong","reason":"It compared default_repository with the notes remote's repository, so every plan with separate-repository notes was refused."}
+{"case":280,"verdict":"wish","reason":"The instruction text was correct and moves to a shared RepositoryAttachment class for reuse."}
+{"case":281,"verdict":"wish","reason":"The same wording is extracted into a shared class so the notes repository can use it too."}
+{"case":282,"verdict":"wish","reason":"The same parsing was extracted into from_yaml so that text can be parsed too."}
+{"case":283,"verdict":"wish","reason":"The path was right; its construction only moved into the shared PlanSiteSecret.path_on."}
+{"case":284,"verdict":"wish","reason":"The suggestion was accurate and is only extended with the correction for the new token."}
+{"case":285,"verdict":"wish","reason":"The raise was correct; it only passes the new correction field through to the exception."}
+{"case":286,"verdict":"wish","reason":"The warning was true and the return correct; the message only gains advice about the new read token."}
+{"case":287,"verdict":"wish","reason":"The marked call only gains a parameter for the already-read notes details; the missing access check is added in other lines."}
+{"case":288,"verdict":"wish","reason":"The fork check was correct; the details are now passed in because the new private-repository check also needs them."}
+{"case":289,"verdict":"wish","reason":"The same URL is now built from the new settings_url property."}
+{"case":290,"verdict":"wish","reason":"The URL is unchanged; it is only rebuilt from the new settings_url property."}
+{"case":291,"verdict":"wish","reason":"The same URL expression is extracted into a new url property with no change in behaviour."}
+{"case":292,"verdict":"wish","reason":"The staticmethod decorator is dropped only because the method now calls self.write_file."}
+{"case":293,"verdict":"wish","reason":"The docstring was accurate and is updated only for the new, more specific exception type."}
+{"case":294,"verdict":"wish","reason":"The write worked and reported refusals as documented; it is rerouted so the error can name a fix."}
+{"case":295,"verdict":"wish","reason":"The write worked and raised git's error on refusal; it is rerouted through write_file to add a suggested fix to that error."}
+{"case":296,"verdict":"wish","reason":"The marked line correctly read the recorded site; it changes only because the RemoteBranch is now built earlier for reuse."}
+{"case":297,"verdict":"wish","reason":"An abstract method whose parameter type changes to the new LivePullRequests object."}
+{"case":298,"verdict":"wish","reason":"It only passes the new LivePullRequests type through to LiveState.classify."}
+{"case":299,"verdict":"wish","reason":"Only a redundant docstring line is removed."}
+{"case":300,"verdict":"wish","reason":"Only the parameter type changed; the method still does nothing, as intended."}
+{"case":301,"verdict":"wish","reason":"It only passes the new LivePullRequests type through to each dependency."}
+{"case":302,"verdict":"wish","reason":"Only the called method's name changes, from pull_requests_of to live_pull_requests_of."}
+{"case":303,"verdict":"wish","reason":"The marked line only passed the source's result to the page; it changes for the new type, while the failure arose in the source."}
+{"case":304,"verdict":"wish","reason":"Only the argument passed on changes, to the new LivePullRequests object."}
+{"case":305,"verdict":"wish","reason":"The same lookup now goes through the new LivePullRequests object, with no change in behaviour."}
+{"case":306,"verdict":"wish","reason":"Only passes the new LivePullRequests object through in place of the bare mapping."}
+{"case":307,"verdict":"wrong","reason":"The method returned only pull requests and could not report or skip an unreadable repository, so one refusal failed the whole collection."}
+{"case":308,"verdict":"wrong","reason":"It had no handling for a repository that cannot be read, so one refusal aborted the collection for every plan; the new version records the refusal and skips it."}
+{"case":309,"verdict":"wrong","reason":"Collecting a plan's pull requests had no handling for an unreadable repository, so one refusal aborted the whole result and the site build."}
+{"case":310,"verdict":"wish","reason":"Only a docstring line is replaced, to describe the new unreadable-repository answer."}
+{"case":311,"verdict":"wish","reason":"The marked single-number read worked; it changes because read_if_present now takes a REST path."}
+{"case":312,"verdict":"wish","reason":"It already answered None for an absent issue; the call is rewritten for the new read_if_present signature."}
+{"case":313,"verdict":"wish","reason":"Its handling of a 404 is unchanged; the try-except is replaced by attempt_get to follow the project's style rules."}
+{"case":314,"verdict":"wish","reason":"Only the parameter type is widened to accept JSON content."}
+{"case":315,"verdict":"wish","reason":"The commit call is routed through a helper so that JSON values can also be written."}
+{"case":316,"verdict":"wish","reason":"Only the signature's type is widened to accept JSON content."}
+{"case":317,"verdict":"wish","reason":"The result option worked and is dropped because the run now commits its answer to the request branch itself."}
+{"case":318,"verdict":"wish","reason":"The call follows the renamed method and new constructor parameters of ActionRun."}
+{"case":319,"verdict":"wish","reason":"The branch construction is only reformatted after the git runner was extracted."}
+{"case":320,"verdict":"wish","reason":"The branch construction is only reformatted after the git runner was extracted."}
+{"case":321,"verdict":"wish","reason":"The git runner is moved into a variable shared with the run command."}
+{"case":322,"verdict":"wish","reason":"The rendering only passes different placeholders because the template's trigger changed."}
+{"case":323,"verdict":"wish","reason":"The abstract method moved to the new JSONSerializable interface."}
+{"case":324,"verdict":"wrong","reason":"It pushed every request onto the one shared branch, so concurrent requests had their pending runs cancelled."}
+{"case":325,"verdict":"wrong","reason":"Every read wrote the same request file on one shared branch, so simultaneous requests collided and their runs were cancelled."}
+{"case":326,"verdict":"wish","reason":"Only the docstring changes, to mention the new deletion of the request branch."}
+{"case":327,"verdict":"wrong","reason":"Returning None for another request's result on the shared branch left a read waiting for its own answer after it was overwritten."}
+{"case":328,"verdict":"wrong","reason":"It read the result from the one branch all reads shared, so a concurrent run could overwrite a session's result before it was collected."}
+{"case":329,"verdict":"wrong","reason":"It read the result from a shared file that another run could overwrite between polls, so a result could be missed."}
+{"case":330,"verdict":"wish","reason":"Converting the parsed data to an answer was correct and is only inlined after the identifier check was removed."}
+{"case":331,"verdict":"wish","reason":"The run lookup was right for the shared branch and only follows the move to request branches."}
+{"case":332,"verdict":"wish","reason":"Writing the answer to a local file worked as meant; publishing moved here from the workflow's shell loop."}
+{"case":333,"verdict":"wrong","reason":"It returned early on a missing site repository before the private-repository check, so users were not warned about exposure and the needed token until after creating the site."}
+{"case":334,"verdict":"wish","reason":"The retry returned the right answer; it now also records the waits for the new fix message."}
+{"case":335,"verdict":"wish","reason":"The fixed command was right for the build start; it becomes a field so that publication can reuse the remedy."}
+{"case":336,"verdict":"wish","reason":"The hardcoded command and benefit were right for the only caller and are now parameters for a second one."}
+{"case":337,"verdict":"wrong","reason":"The contract returned None for any unreachable remote, hiding git's failure and leading to a false 'create the site repository' step."}
+{"case":338,"verdict":"wrong","reason":"Every ls-remote failure was swallowed into None, so an unreachable repository was reported as missing."}
+{"case":339,"verdict":"wrong","reason":"publish took its site branch from a lookup that cannot tell unreachable from missing, so it told users to create a repository that may exist."}
+{"case":340,"verdict":"wish","reason":"The default client worked as meant; a longer retry policy for publication is a new wish."}
+{"case":341,"verdict":"wish","reason":"Create correctly committed on a parent and raised on refusal; it is split so callers can get a non-raising variant."}
+{"case":342,"verdict":"wish","reason":"The push line was correct and only moves into the new attempt_create method."}
+{"case":343,"verdict":"wish","reason":"The refusal check worked and is extracted into a helper shared with the new rebuild method."}
+{"case":344,"verdict":"wrong","reason":"The function wrote a missing merge branch as a parentless commit, so GitHub refused the pull request for lack of shared history."}
+{"case":345,"verdict":"wrong","reason":"publish checked every repository the site's build reads and returned without writing anything, even when the registration itself added no private repository."}
+{"case":346,"verdict":"wish","reason":"It correctly listed every repository the build reads; it is only restructured to take the registered ones separately."}
+{"case":347,"verdict":"wrong","reason":"The property held back publication for any private repository on the whole site, so unrelated public registrations were blocked."}
+{"case":348,"verdict":"wrong","reason":"It crashed with a bare ValueError on malformed rows, did not detect missing rows, and discarded the script's stderr when check-setup.sh failed."}
+{"case":349,"verdict":"wish","reason":"The hand-built variables worked; the logic moved into the shared TransientGitSetting class."}
+{"case":350,"verdict":"wrong","reason":"The first check ran only after the remote was written to git config, so a failed check left a half-applied setup."}
+{"case":351,"verdict":"wish","reason":"It ran the check correctly; it only gains an optional transient setting that the reordered run needs."}
+{"case":352,"verdict":"wish","reason":"Only the renamed enum is passed through; the function's logic is unchanged."}
+{"case":353,"verdict":"wish","reason":"Only the enum's name changes here; the separator fault was in the enum's definition."}
+{"case":354,"verdict":"wish","reason":"The line only takes the enum's new name; the backslash came from the enum's Path values, which are repaired elsewhere."}
+{"case":355,"verdict":"wish","reason":"Only the type annotation follows the enum's rename."}
+{"case":356,"verdict":"wish","reason":"Only the enum's name changes here; the separator defect was in the enum's definition, not in this function."}
+{"case":357,"verdict":"wish","reason":"It already used as_posix() and produced / separators; the change only aligns the conversion and accepted type."}
+{"case":358,"verdict":"wrong","reason":"The ls-tree path was built with str() on an OS path, so on Windows it is backslashed and does not name the git tree path."}
+{"case":359,"verdict":"wrong","reason":"The git pathspec was written from an OS path's text, which gives backslashes on Windows, the same root cause the pull request repairs."}
+{"case":360,"verdict":"wrong","reason":"The checkout pathspec was built with str() on an OS path, giving a backslashed git tree path on Windows."}
+{"case":361,"verdict":"wrong","reason":"Formatting an OS path straight into the object name gave backslashes on Windows, so git never found the files."}
+{"case":362,"verdict":"wrong","reason":"A blocked button was built without its link, so it stayed disabled with a stale draft reason after the page showed the pull request as ready."}
+{"case":363,"verdict":"wrong","reason":"It accepted any `result.json` on the branch, so a stale result of another request was collected and crashed the parsing."}
+{"case":364,"verdict":"wish","reason":"Only docstring wording is made more precise; the function's behaviour was not wrong and does not change."}
+{"case":365,"verdict":"wrong","reason":"All branches were fetched in one command with the exit status ignored, so one missing branch silently left every ref stale."}
+{"case":366,"verdict":"wish","reason":"The marked refspec lines were correct and are only replaced by the fetch_branch helper; the fault lay in the ignored status and the joint fetch."}
+{"case":367,"verdict":"wrong","reason":"A failed git query was read as empty output, so it falsely meant that no branch had landed."}
+{"case":368,"verdict":"wish","reason":"The call only changes to keep and pass on the new ForkRefresh result; the defect was in fetch itself."}
+{"case":369,"verdict":"wish","reason":"The construction was extracted into a shared clone_publication helper, and publish behaves as before."}
+{"case":370,"verdict":"wish","reason":"The path is the same, reached through the new base branch type that supports cross-repository pull requests."}
+{"case":371,"verdict":"wish","reason":"The property gave the correct lineage and is only removed or moved in a restructuring."}
+{"case":372,"verdict":"wish","reason":"The same path is now built from a new shared helper."}
+{"case":373,"verdict":"wish","reason":"Only an attribute is renamed from workflow to workflow_path."}
+{"case":374,"verdict":"wish","reason":"The same endpoint is now read from the pull request's own path property."}
+{"case":375,"verdict":"wish","reason":"The repository is reached through the new base field after the type changed."}
+{"case":376,"verdict":"wish","reason":"The .name access follows default_branch changing type to a branch object."}
+{"case":377,"verdict":"wish","reason":"The call adapts to PromotionTarget's new RepositoryBranch-based fields."}
+{"case":378,"verdict":"wish","reason":"Completeness now also counts the steps of the new mark-viewed setup, which did not exist before."}
+{"case":379,"verdict":"wish","reason":"The UserSteps call gains an argument for the new mark-viewed token feature."}
+{"case":380,"verdict":"wish","reason":"The condition is extended so the new shared token feature can skip the plan site's token steps."}
+{"case":381,"verdict":"wish","reason":"The arguments are wrapped in the new RepositoryBranch type."}
+{"case":382,"verdict":"wish","reason":"The signature gains a parameter for the new mark-viewed option."}
+{"case":383,"verdict":"wish","reason":"The new mark_viewed_on option is passed through."}
+{"case":384,"verdict":"wish","reason":"The token page URL moves to the shared NewTokenPage."}
+{"case":385,"verdict":"wish","reason":"The classic token page URL moves to the shared NewTokenPage."}
+{"case":386,"verdict":"wish","reason":"Only the source of the token page URL changes to the shared NewTokenPage."}
+{"case":387,"verdict":"wish","reason":"The same token pages are referenced from their new location."}
+{"case":388,"verdict":"wish","reason":"The constructor call follows NewPullRequest's new fields and adds a body."}
+{"case":389,"verdict":"wish","reason":"The listing query moves to a shared path_between helper."}
+{"case":390,"verdict":"wish","reason":"The same listing path is now built by a shared helper."}
+{"case":391,"verdict":"wish","reason":"The same command and link are built from the new RepositoryBranch fields."}
+{"case":392,"verdict":"wish","reason":"The secret path helper moves to Repository.actions_secret_path with the same result."}
+{"case":393,"verdict":"wish","reason":"The method is split into outcome and publish, and repository resolution moves to a shared helper."}
+{"case":394,"verdict":"wish","reason":"Direct marking worked as meant; the Actions fallback is a new feature."}
+{"case":395,"verdict":"wish","reason":"The marking and its raised errors worked; the loop is restructured so that refusals can be returned to the new routes."}
+{"case":396,"verdict":"wish","reason":"The link building moves into a shared PullRequestForm, with no fault described in the old code."}
+{"case":397,"verdict":"wish","reason":"The link-building and shortening logic is moved into a shared PullRequestForm with the same behaviour."}
+{"case":398,"verdict":"wish","reason":"Only the docstring's layout changes."}
+{"case":399,"verdict":"wish","reason":"Only the attribute is renamed from sha to object_hash."}
+{"case":400,"verdict":"wish","reason":"The marked docstring, request and refusal-return lines behaved as meant and are only reworded or moved into the attempt helper."}
+{"case":401,"verdict":"wrong","reason":"The loop marked every locally triaged file without checking that GitHub lists it, so marking stopped halfway with an error."}
+{"case":402,"verdict":"wish","reason":"The marked send call worked and is only moved into the new attempt helper."}
+{"case":403,"verdict":"wish","reason":"The signature only gains a new switch passed through to the source, with its default behaviour unchanged."}
+{"case":404,"verdict":"wrong","reason":"The command built a source that needlessly listed the upstream's pull requests, crashing with a 403 in cloud sessions."}
+{"case":405,"verdict":"wrong","reason":"UTF-8 Python source was read back in the locale encoding, garbling or failing on non-ASCII text on Windows."}
+{"case":406,"verdict":"wrong","reason":"Python source was read in the locale encoding, garbling or failing on UTF-8 text on Windows."}
+{"case":407,"verdict":"wrong","reason":"rmtree with ignore_errors silently left the directory behind when it held read-only entries."}
+{"case":408,"verdict":"wrong","reason":"Source files were read in the locale encoding, garbling or failing on UTF-8 text on Windows."}
+{"case":409,"verdict":"wrong","reason":"A platform Path rendered with backslashes on Windows, so the generated AGENTS.md never matched the committed file."}
+{"case":410,"verdict":"wrong","reason":"Documents were read in the locale encoding, which garbles or fails on UTF-8 prose on Windows."}
+{"case":411,"verdict":"wrong","reason":"Text to commit was written in the locale encoding, so non-ASCII content crashed or was committed as non-UTF-8 on Windows."}
+{"case":412,"verdict":"wrong","reason":"The GitHub summary and output files were opened in the locale encoding although GitHub expects UTF-8."}
+{"case":413,"verdict":"wrong","reason":"Pull request JSON was read in the locale encoding, misreading non-ASCII titles or bodies on Windows."}
+{"case":414,"verdict":"wrong","reason":"The UTF-8 workflow file was read in the locale encoding, which can garble or fail on Windows."}
+{"case":415,"verdict":"wrong","reason":"The report was written in the locale encoding, which can fail or write non-UTF-8 JSON on Windows."}
+{"case":416,"verdict":"wrong","reason":"The summaries JSON was read in the locale encoding, misreading non-ASCII prose on Windows."}
+{"case":417,"verdict":"wrong","reason":"rmtree with ignore_errors silently left the worktree directory behind when it held read-only entries."}
+{"case":418,"verdict":"wrong","reason":"Notes were written in the locale encoding, failing or garbling non-ASCII text on Windows, and rmtree fails on read-only entries."}
+{"case":419,"verdict":"wrong","reason":"str() of a relative path gave backslashes on Windows, so the branch names returned were wrong."}
+{"case":420,"verdict":"wrong","reason":"The manifest was read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":421,"verdict":"wrong","reason":"Pull request JSON was read in the locale encoding, misreading non-ASCII titles on Windows."}
+{"case":422,"verdict":"wrong","reason":"Handover files were read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":423,"verdict":"wrong","reason":"Handover files were written in the locale encoding, which cannot encode characters such as arrows on Windows."}
+{"case":424,"verdict":"wrong","reason":"Notes to append were read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":425,"verdict":"wrong","reason":"The manifest was written in the locale encoding, which cannot encode characters such as arrows on Windows."}
+{"case":426,"verdict":"wrong","reason":"The manifest was opened in the locale encoding, so non-ASCII text was misread or crashed on Windows."}
+{"case":427,"verdict":"wrong","reason":"The branch index was written in the locale encoding, which cannot encode all characters on Windows."}
+{"case":428,"verdict":"wrong","reason":"Plan documents were read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":429,"verdict":"wrong","reason":"Merged plan documents were written in the locale encoding, which cannot encode some characters on Windows."}
+{"case":430,"verdict":"wrong","reason":"The branch index was written in the locale encoding, which fails or writes non-UTF-8 for some text on Windows."}
+{"case":431,"verdict":"wrong","reason":"The UTF-8 manifest was read in the locale encoding, garbling or failing on non-ASCII text on Windows."}
+{"case":432,"verdict":"wrong","reason":"The manifest was written in the locale encoding, which cannot encode characters such as arrows on Windows."}
+{"case":433,"verdict":"wrong","reason":"The rules file was read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":434,"verdict":"wrong","reason":"Progress notes were read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":435,"verdict":"wrong","reason":"rmtree with ignore_errors silently left the directory behind when an entry was read-only, yet the save was reported as removed."}
+{"case":436,"verdict":"wrong","reason":"The roadmap was read in the locale encoding, which misreads UTF-8 text on Windows."}
+{"case":437,"verdict":"wish","reason":"A digest is plain ASCII, so the written bytes were already right and the encoding only satisfies the new rule."}
+{"case":438,"verdict":"wrong","reason":"The manifest and roadmap were read in the locale encoding, misreading UTF-8 text on Windows."}
+{"case":439,"verdict":"wrong","reason":"HTML pages were written in the locale encoding, which cannot encode some characters on Windows."}
+{"case":440,"verdict":"wrong","reason":"The stylesheet was written in the locale encoding, which can fail or write non-UTF-8 output on Windows."}
+{"case":441,"verdict":"wish","reason":"The marked line is only docstring text, reworded to match the changed pattern."}
+{"case":442,"verdict":"wrong","reason":"The pattern only accepted roots starting with a slash, so a plugin root on a Windows drive was never allowed."}
+{"case":443,"verdict":"wish","reason":"Only the docstring's line wrapping changed."}
+{"case":444,"verdict":"wrong","reason":"The hub file was read in the locale encoding, misreading non-ASCII text on Windows."}
+{"case":445,"verdict":"wrong","reason":"The hub file was written in the locale encoding rather than UTF-8, so its bytes depended on the platform."}
+{"case":446,"verdict":"wrong","reason":"text=True used the locale encoding, so gh's UTF-8 output or a non-ASCII value could be garbled or crash on Windows."}
+{"case":447,"verdict":"wrong","reason":"The shipped UTF-8 GraphQL document was read in the locale encoding, making the result platform-dependent."}
+{"case":448,"verdict":"wrong","reason":"The shipped UTF-8 GraphQL document was read in the locale encoding, making the result platform-dependent."}
+{"case":449,"verdict":"wrong","reason":"text=True decoded the script's UTF-8 output in the locale encoding, garbling or failing on Windows."}
+{"case":450,"verdict":"wrong","reason":"The personal configuration was written in the locale encoding, so non-ASCII content becomes invalid UTF-8 TOML or crashes on Windows."}
+{"case":451,"verdict":"wrong","reason":"text=True decoded git's UTF-8 output in the locale encoding, garbling or failing on Windows."}
+{"case":452,"verdict":"wrong","reason":"The board export was read in the locale encoding, misreading non-ASCII text on Windows."}
+{"case":453,"verdict":"wrong","reason":"The pushed request JSON was read in the locale encoding, misreading non-ASCII text where that is not UTF-8."}
+{"case":454,"verdict":"wrong","reason":"The module's UTF-8 source was read in the locale encoding, which can garble it or fail on Windows."}
+{"case":455,"verdict":"wrong","reason":"text=True decoded gh's UTF-8 output in the locale encoding, which garbles or crashes on Windows."}
+{"case":456,"verdict":"wrong","reason":"Chunks were written in the locale encoding, which can fail or garble non-ASCII text on Windows."}
+{"case":457,"verdict":"wrong","reason":"UTF-8 transcripts were decoded in the locale encoding with errors replaced, silently garbling text on Windows."}
+{"case":458,"verdict":"wrong","reason":"The recorded request was read in the locale encoding, misreading any non-ASCII text on Windows."}
+{"case":459,"verdict":"wrong","reason":"The instruction left out that the clone and registration should be skipped, so sessions followed the attach answer into a needless clone and a denied call."}
+{"case":460,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":461,"verdict":"wish","reason":"The detection is re-expressed as a CodePattern, with no fault in the old check described."}
+{"case":462,"verdict":"wish","reason":"The method is removed because detection moves to declarative code patterns, with no fault shown."}
+{"case":463,"verdict":"wish","reason":"The check worked as documented and is replaced by a declarative code pattern."}
+{"case":464,"verdict":"wish","reason":"Parsing with ast worked; it is replaced by a shared libcst module passed in."}
+{"case":465,"verdict":"wish","reason":"The module docstring check is ported from ast to libcst with the same behaviour."}
+{"case":466,"verdict":"wish","reason":"The call only gains the parsed module as a parameter in the port to libcst."}
+{"case":467,"verdict":"wish","reason":"The ast traversal worked; it is rewritten for libcst nodes and positions."}
+{"case":468,"verdict":"wish","reason":"The traversal is ported from ast to libcst while keeping the same checks."}
+{"case":469,"verdict":"wish","reason":"The parent class test was correct for ast and changes only because libcst nests bodies differently."}
+{"case":470,"verdict":"wish","reason":"The helper gave the right line and is dropped because positions now come from libcst."}
+{"case":471,"verdict":"wish","reason":"The ast-based line helper was correct and is no longer needed with libcst positions."}
+{"case":472,"verdict":"wish","reason":"The field check is ported from ast to libcst with the same logic."}
+{"case":473,"verdict":"wish","reason":"The comparison already read UTF-8 text correctly; only the reading helper changes."}
+{"case":474,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":475,"verdict":"wish","reason":"The checker is restructured into a fixable checker built on specifications; its reporting was not faulty."}
+{"case":476,"verdict":"wish","reason":"The detection logic is rewritten as declarative patterns so that fixes can share it, with no fault stated."}
+{"case":477,"verdict":"wish","reason":"The helper is dropped because matcher patterns replace it, and no repair of its result is described."}
+{"case":478,"verdict":"wish","reason":"The heuristic is re-expressed as the FileOpen pattern, and no repair of a wrong result is described."}
+{"case":479,"verdict":"wish","reason":"The binary mode check is re-expressed as the BinaryOpen pattern with the same documented rules."}
+{"case":480,"verdict":"wish","reason":"The line numbers were right; they are now read from a code range because the import type changed."}
+{"case":481,"verdict":"wish","reason":"The ast-based import detection worked; it is ported to libcst and PositionedModule."}
+{"case":482,"verdict":"wish","reason":"The import scan is ported from ast to libcst and now carries a code range instead of a statement."}
+{"case":483,"verdict":"wish","reason":"The ast walk worked; it is ported to libcst and split into a helper."}
+{"case":484,"verdict":"wish","reason":"The string check was correct for ast and is replaced by a libcst equivalent in BodySyntax."}
+{"case":485,"verdict":"wish","reason":"The docstring measuring worked; it is adapted to libcst nodes and locations."}
+{"case":486,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":487,"verdict":"wish","reason":"The metadata declaration was correct and goes away with the collector it served."}
+{"case":488,"verdict":"wish","reason":"Name collection worked and is replaced by the ReferenceTo matcher design."}
+{"case":489,"verdict":"wish","reason":"The collector worked and is removed because the new CodePattern machinery replaces it."}
+{"case":490,"verdict":"wish","reason":"The collector worked and is removed along with SourceModule in the redesign."}
+{"case":491,"verdict":"wish","reason":"Reading the bytes worked; the property is removed with SourceModule's replacement."}
+{"case":492,"verdict":"wish","reason":"The wrapper worked and is superseded by PositionedModule."}
+{"case":493,"verdict":"wish","reason":"The positions were correct and now live on PositionedModule."}
+{"case":494,"verdict":"wish","reason":"Name resolution moves to PositionedModule metadata and ReferenceTo as part of the redesign."}
+{"case":495,"verdict":"wish","reason":"The cached node collection is removed because pattern searching replaces it."}
+{"case":496,"verdict":"wish","reason":"The accessor is removed because pattern searching replaces SourceModule."}
+{"case":497,"verdict":"wish","reason":"The accessor worked and is removed because patterns replace SourceModule."}
+{"case":498,"verdict":"wish","reason":"The reference check is superseded by the ReferenceTo matcher, with no fault shown."}
+{"case":499,"verdict":"wish","reason":"The accessor was correct and is removed as PositionedModule takes over its role."}
+{"case":500,"verdict":"wish","reason":"The accessor was correct and is removed as PositionedModule takes over its role."}
+{"case":501,"verdict":"wish","reason":"Detection of rmtree calls moves to a TreeRemovalCall pattern with the same report."}
+{"case":502,"verdict":"wish","reason":"The document was read correctly; only the reading helper changes."}
+{"case":503,"verdict":"wish","reason":"The blob file was already written as UTF-8; the write only moves to TextFile."}
+{"case":504,"verdict":"wish","reason":"The budget file was written correctly; the write only moves to TextFile."}
+{"case":505,"verdict":"wish","reason":"The explicit UTF-8 argument was right and is dropped because TextFile implies it."}
+{"case":506,"verdict":"wish","reason":"The query document was read correctly; it only adopts TextFile."}
+{"case":507,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":508,"verdict":"wish","reason":"Both TOML reads were already UTF-8 and correct; they only adopt TextFile."}
+{"case":509,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":510,"verdict":"wish","reason":"The export was written correctly; the write only moves to TextFile."}
+{"case":511,"verdict":"wish","reason":"The report was already written as UTF-8; the write only moves to TextFile."}
+{"case":512,"verdict":"wish","reason":"The UTF-8 read worked; it is only routed through TextFile."}
+{"case":513,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":514,"verdict":"wish","reason":"The content was already written as UTF-8; the write only moves to TextFile."}
+{"case":515,"verdict":"wish","reason":"The manifest was read correctly as UTF-8; only the helper changes."}
+{"case":516,"verdict":"wish","reason":"The code already read the files as UTF-8; it is changed only to follow the new TextFile convention."}
+{"case":517,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile under the new rule."}
+{"case":518,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":519,"verdict":"wish","reason":"The notes and blockers were read correctly as UTF-8; only the helper changes."}
+{"case":520,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":521,"verdict":"wish","reason":"The manifest was already written as UTF-8; the write only moves to TextFile."}
+{"case":522,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":523,"verdict":"wish","reason":"The settings were read correctly as UTF-8; only the helper changes."}
+{"case":524,"verdict":"wish","reason":"The scratch settings file was written correctly; the write only moves to TextFile."}
+{"case":525,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":526,"verdict":"wish","reason":"The index was written correctly; the write only moves to TextFile."}
+{"case":527,"verdict":"wish","reason":"The plan documents were read correctly; only the reading helper changes."}
+{"case":528,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":529,"verdict":"wish","reason":"The index was already written as UTF-8; the write only moves to TextFile."}
+{"case":530,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":531,"verdict":"wish","reason":"The roadmap copy already used UTF-8 on both sides; it only adopts TextFile."}
+{"case":532,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":533,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":534,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":535,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":536,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":537,"verdict":"wish","reason":"The digest was written as intended; the write only moves to TextFile."}
+{"case":538,"verdict":"wish","reason":"The reads were already UTF-8; they only move to TextFile."}
+{"case":539,"verdict":"wish","reason":"The page was already written as UTF-8; the write only moves to TextFile."}
+{"case":540,"verdict":"wish","reason":"The stylesheet write was already UTF-8; it only moves to TextFile."}
+{"case":541,"verdict":"wish","reason":"The hub was read correctly; only the reading helper changes."}
+{"case":542,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":543,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":544,"verdict":"wish","reason":"The write was already UTF-8; it only moves to the new TextFile class."}
+{"case":545,"verdict":"wish","reason":"The UTF-8 read of the board worked; it only adopts TextFile."}
+{"case":546,"verdict":"wish","reason":"The summary was already written as UTF-8; the write only moves to TextFile."}
+{"case":547,"verdict":"wish","reason":"The read was already UTF-8; it only moves to TextFile."}
+{"case":548,"verdict":"wish","reason":"The source was read correctly; it moves to TextFile and a named package location."}
+{"case":549,"verdict":"wish","reason":"The write was already UTF-8; it only moves to TextFile."}
+{"case":550,"verdict":"wish","reason":"The read was already UTF-8 and correct; it only moves to the new TextFile helper."}
+{"case":551,"verdict":"wish","reason":"The function already flattened pages correctly; only its return type is made more precise."}
+{"case":552,"verdict":"wish","reason":"The flattening was correct and is moved into the shared get_entries method."}
+{"case":553,"verdict":"wish","reason":"The page iteration was correct and is replaced by the shared get_entries helper."}
+{"case":554,"verdict":"wrong","reason":"It mapped from_json over get_pages, which yields lists of entries per page, so it crashed with a TypeError."}
+{"case":555,"verdict":"wrong","reason":"It proposed the workflow with no check for a newer release, so a session on an older release reverted newer text."}
+{"case":556,"verdict":"wish","reason":"The signature only gains a parameter so tests can supply their own retirements."}
+{"case":557,"verdict":"wish","reason":"The lookup worked correctly and was only generalised to read retirements from an argument."}
+{"case":558,"verdict":"wish","reason":"The advice was correct until dependencies moved from PACKAGE_MAP to the pyproject files."}
+{"case":559,"verdict":"wish","reason":"The advice was correct while PACKAGE_MAP was declared in code; the map is now read from folders."}
+{"case":560,"verdict":"wish","reason":"Listing modules from one package directory was right until the package was split across several distributions."}
+{"case":561,"verdict":"wish","reason":"Loading a declared map from another commit worked and is dropped because the map is no longer declared in a module."}
+{"case":562,"verdict":"wish","reason":"Only the docstring reference changes, because templates moved to their distributions."}
+{"case":563,"verdict":"wish","reason":"Only the docstring reference to the templates' location changes."}
+{"case":564,"verdict":"wish","reason":"The metadata lookup names another distribution because the package was split into distributions."}
+{"case":565,"verdict":"wish","reason":"Only the parameter's type changes from str to Distribution."}
+{"case":566,"verdict":"wish","reason":"The parsing is extracted into a helper that returns the whole document, with the same behaviour."}
+{"case":567,"verdict":"wish","reason":"The abstract signature and docstring are generalized from modules to any target."}
+{"case":568,"verdict":"wish","reason":"Variables and types are renamed for the generic action interface, with unchanged logic."}
+{"case":569,"verdict":"wish","reason":"The action plan is only generalized to any target type, with the same behaviour."}
+{"case":570,"verdict":"wish","reason":"It only follows the rename of AppliedAction.module to result."}
+{"case":571,"verdict":"wish","reason":"The base was correctly read under its declared package map; it changes because the map now comes from workspace metadata."}
+{"case":572,"verdict":"wish","reason":"Only the return annotation changes because Action became generic."}
+{"case":573,"verdict":"wish","reason":"Only the return annotation changes to the generic type."}
+{"case":574,"verdict":"wish","reason":"Only the return annotation changes to the generic type."}
+{"case":575,"verdict":"wish","reason":"The unclaimed-module check and message fitted the declared map and became obsolete when folders define membership."}
+{"case":576,"verdict":"wish","reason":"The map lookup is only routed through the new workspace object."}
+{"case":577,"verdict":"wish","reason":"Walking one package directory and skipping unclaimed modules was right for the old layout."}
+{"case":578,"verdict":"wish","reason":"The diffed directory changes only because modules moved under packages/."}
+{"case":579,"verdict":"wish","reason":"Resolving names against one package directory was right until the package spanned several distributions."}
+{"case":580,"verdict":"wish","reason":"The package map is merely reached through the new workspace object."}
+{"case":581,"verdict":"wish","reason":"The single-directory lookup was right before the package became a namespace spread over several directories."}
+{"case":582,"verdict":"wish","reason":"Reading the commit's package map file worked for the old layout and is replaced by reading a workspace."}
+{"case":583,"verdict":"wish","reason":"Only a docstring word changes from package to workspace."}
+{"case":584,"verdict":"wish","reason":"The remote parameter became a class property so the new prefetch can use the same name; the fetch itself worked as intended."}
+{"case":585,"verdict":"wish","reason":"The FETCH_HEAD literal is only replaced by a named property with the same value."}
+{"case":586,"verdict":"wish","reason":"The FETCH_HEAD literal is only replaced by a named property with the same value."}
+{"case":587,"verdict":"wrong","reason":"The checkout ran through attempt and its failure was discarded, so repositories were silently published with 0 plans."}
+{"case":588,"verdict":"wish","reason":"Only the type annotation follows the rename of Module to PythonModule."}
+{"case":589,"verdict":"wish","reason":"Only the class rename from Module to PythonModule touches these lines."}
+{"case":590,"verdict":"wish","reason":"Only the type annotation follows the rename of Module to PythonModule."}
+{"case":591,"verdict":"wish","reason":"Only the parameter's type name changes."}
+{"case":592,"verdict":"wish","reason":"Only follows the split of SessionTool into subclasses per kind."}
+{"case":593,"verdict":"wish","reason":"Only follows the split of SessionTool into subclasses per kind."}
+{"case":594,"verdict":"wish","reason":"Only follows the split of SessionTool into subclasses per kind."}
+{"case":595,"verdict":"wish","reason":"Only follows the split of SessionTool into subclasses per kind."}
+{"case":596,"verdict":"wish","reason":"The checklist is now built from the new playbook's setup steps, with the old logic stated to be unchanged."}
+{"case":597,"verdict":"wish","reason":"The invocation property built the right command line and is only moved to a shared BasstlerCommand base."}
+{"case":598,"verdict":"wish","reason":"The invocation property worked and is only moved to the shared command base."}
+{"case":599,"verdict":"wish","reason":"The checkers came correctly from the rules module; the new playbook feature now supplies them."}
+{"case":600,"verdict":"wish","reason":"Rules now come from the new project playbook, and the source-file class was renamed."}
+{"case":601,"verdict":"wish","reason":"The property moves to a shared BasstlerCommand base, with the group name no longer an enum member."}
+{"case":602,"verdict":"wish","reason":"Only follows the source-file class split into EditablePythonSourceFile."}
+{"case":603,"verdict":"wish","reason":"Only the parameter type follows the rename to EditablePythonSourceFile."}
+{"case":604,"verdict":"wish","reason":"Listing the fixed rules module was the intended behaviour until the new playbook feature supplied the rulesets."}
+{"case":605,"verdict":"wish","reason":"Only the type names in the signature change."}
+{"case":606,"verdict":"wish","reason":"Only the type annotation follows the rename of Module to PythonModule."}
+{"case":607,"verdict":"wish","reason":"Only follows the rename of Module to PythonModule."}
+{"case":608,"verdict":"wish","reason":"Follows the PythonModule rename and the move of the module logic into module_below."}
+{"case":609,"verdict":"wish","reason":"The path-to-module logic, including its __init__ handling, moves into the shared module_below method."}
+{"case":610,"verdict":"wish","reason":"Only follows the source-file class split into EditablePythonSourceFile."}
+{"case":611,"verdict":"wish","reason":"Only follows the rename of Module to PythonModule."}
+{"case":612,"verdict":"wish","reason":"Only the type rename to PythonModule changes these lines."}
+{"case":613,"verdict":"wish","reason":"Only follows the source-file class split into EditablePythonSourceFile."}
+{"case":614,"verdict":"wrong","reason":"The generated hook command ran like a skill call, so outside a git work tree every hook failed with a noisy error instead of doing nothing."}
+{"case":615,"verdict":"wish","reason":"It correctly assembled the pull request it was given; the missing paging was in the query and reader, and this only takes the gathered reviews as a new parameter."}
+{"case":616,"verdict":"wrong","reason":"The loop paged only on threads and never gathered reviews across pages, so a pull request with more than 100 reviews silently lost some."}
+{"case":617,"verdict":"wish","reason":"The command only passes the new visibility reader to `fast_forward`."}
+{"case":618,"verdict":"wish","reason":"The signature only gains the GitHub reader that the visibility guard elsewhere needs."}
+{"case":619,"verdict":"wish","reason":"It only passes the new GitHub reader through; the faults were in the fork selection and the push."}
+{"case":620,"verdict":"wish","reason":"The entry point only supplies the new reader argument to the changed method."}
+{"case":621,"verdict":"wrong","reason":"It fetched and rendered every listed repository without checking visibility, so private plans were published on a public site."}
+{"case":622,"verdict":"wish","reason":"The method is renamed and its wording widened to also cover repositories the build may not publish."}
+{"case":623,"verdict":"wish","reason":"The constructor and its field are renamed to cover a wider meaning; it was not faulty."}
+{"case":624,"verdict":"wish","reason":"Only the field error is renamed to left_out_reason; the behaviour is the same."}
+{"case":625,"verdict":"wish","reason":"Only the call follows the renamed classmethod."}
+{"case":626,"verdict":"wish","reason":"The method worked as meant; it is only renamed and moved to the basstler-github package."}
+{"case":627,"verdict":"wish","reason":"The refusal logic is unchanged; it only calls the visibility read at its new place."}
+{"case":628,"verdict":"wish","reason":"The visibility read was correct and is moved to RepositoryVisibility.read_from for reuse."}
+{"case":629,"verdict":"wish","reason":"It converted a single-value option as documented; repeated options are a new need of the serve command."}
+{"case":630,"verdict":"wish","reason":"The index page is only passed the new api_root parameter."}
+{"case":631,"verdict":"wish","reason":"The hub page is only passed a new api_root parameter for the local site."}
+{"case":632,"verdict":"wish","reason":"Only the docstring is extended, for the new informational result that points at the new local site."}
+{"case":633,"verdict":"wish","reason":"The vocabulary gains a configurable API root for the new local server; the fixed default was right before."}
+{"case":634,"verdict":"wish","reason":"The vocabulary now receives a configurable API root, which only the new local server needs."}
+{"case":635,"verdict":"wish","reason":"The access call is split so the visibility can also drive the new local-site recommendation."}
+{"case":636,"verdict":"wish","reason":"The method is split in two so the visibility can be reused; the access logic stays the same."}
+{"case":637,"verdict":"wish","reason":"The attempt helper moved to a shared class, with the same behaviour at this call."}
+{"case":638,"verdict":"wish","reason":"The paging loop and head-commit check worked and are refactored onto the shared listing helper."}
+{"case":639,"verdict":"wish","reason":"Reading the query document worked; it moves into a shared GraphQL listing helper."}
+{"case":640,"verdict":"wish","reason":"The request helper handled failures and errors correctly and is moved into the shared AttemptedGraphQLRequest."}
+{"case":641,"verdict":"wish","reason":"The hand-written paging loop is replaced by the shared GraphQLListing, and no fault in it is described."}
+{"case":642,"verdict":"wish","reason":"The cursor bookkeeping is replaced by the shared GraphQLListing as a refactor, and no fault in it is described."}
+{"case":643,"verdict":"wish","reason":"The page request and parse are kept in substance and only move into the shared listing helper."}
+{"case":644,"verdict":"wish","reason":"The repository context argument is kept and only moves into the shared listing's parser."}
+{"case":645,"verdict":"wish","reason":"Only the docstring wording changed, as naming is now shared with built-in skills."}
+{"case":646,"verdict":"wish","reason":"Only the docstring changed; the returned directory is the same."}
+{"case":647,"verdict":"wish","reason":"The registration is swapped for the new turn-end step that replaces the separate Stop hook."}
+{"case":648,"verdict":"wish","reason":"The standalone hook worked and was turned into an ordered turn-end step for the new kickoff review feature."}
+{"case":649,"verdict":"wish","reason":"The code put the status at the end of the body as designed; it moved because the box's look and placement were redesigned."}
+{"case":650,"verdict":"wish","reason":"The bug was in how the hook module was run; this logic changed to support the new handed-out stage."}
+{"case":651,"verdict":"wish","reason":"The call only gains the new validation configuration argument."}
+{"case":652,"verdict":"wish","reason":"The written fields are extended with the new kind value."}
+{"case":653,"verdict":"wish","reason":"The validator call gains a configuration argument for the new kind and focus checks, and the docstring is rewrapped."}
+{"case":654,"verdict":"wish","reason":"The plan's focus is passed to each item for the new focus feature."}
+{"case":655,"verdict":"wish","reason":"Only a docstring line changes to describe the new check structure."}
+{"case":656,"verdict":"wish","reason":"The track and dependency checks worked and moved into separate check classes."}
+{"case":657,"verdict":"wish","reason":"The recommended model checks worked and moved into separate ItemCheck classes."}
+{"case":658,"verdict":"wish","reason":"The external dependency checks worked and moved into separate check classes."}
+{"case":659,"verdict":"wrong","reason":"It treated any branch missing from the remote as finished, so it deleted live notes of branches not yet pushed."}
+{"case":660,"verdict":"wish","reason":"The message was accurate for its guard and is removed only because the branch list is gone."}
+{"case":661,"verdict":"wish","reason":"It is removed with its error class, which has nothing left to guard once the branch list is gone."}
+{"case":662,"verdict":"wish","reason":"The message matched the check at the time and is reworded because branches are no longer listed."}
+{"case":663,"verdict":"wish","reason":"The advice was valid for the old check and is trimmed because the remote's branches are no longer read."}
+{"case":664,"verdict":"wish","reason":"It correctly listed the remote's branches for remove_finished, and the listing goes only because that function's faulty rule was removed."}
+{"case":665,"verdict":"wish","reason":"The issue gains a title field that the new tracking-issue feature needs; the old construction was correct."}
+{"case":666,"verdict":"wish","reason":"The same path is now built by a shared Repository.issue_listing_path method."}
+{"case":667,"verdict":"wish","reason":"The fetch call moved into a shared NotesBranch helper so the recommender can reuse it; no defect is described."}
+{"case":668,"verdict":"wish","reason":"The fetch arguments moved with the code into the shared helper, a pure refactoring."}
+{"case":669,"verdict":"wish","reason":"Reading the hub file moved into the shared read_registry_file helper without repairing any fault."}
+{"case":670,"verdict":"wish","reason":"The fetch-and-read logic was extracted onto NotesBranch for sharing, with the same behaviour."}
+{"case":671,"verdict":"wish","reason":"The call only passes an empty value for the new conditional_headers parameter."}
+{"case":672,"verdict":"wish","reason":"The read and its retries worked as intended; conditional requests against a response store are a new capability to save rate limit."}
+{"case":673,"verdict":"wish","reason":"The unconditional read returned correct answers; conditional headers are added to reduce rate limit use."}
+{"case":674,"verdict":"wish","reason":"The signature only gains a parameter for the new conditional reads."}
+{"case":675,"verdict":"wish","reason":"The return value was correct; it only gains an entity tag for the new conditional-read feature."}
+{"case":676,"verdict":"wish","reason":"The source was built as intended; it is replaced to pass in the new response store that saves requests."}
+{"case":677,"verdict":"wish","reason":"The abstract declaration becomes a computed property because skills can now extend others."}
+{"case":678,"verdict":"wish","reason":"The render call gains arguments for the new base-skill and part links; the old rendering was right for its time."}
+{"case":679,"verdict":"wish","reason":"The title stripping worked; it changes only to also skip the newly generated extension and part lines."}
+{"case":680,"verdict":"wish","reason":"The existing reports are kept but restructured into one list so new extension checks can be added."}
+{"case":681,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":682,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":683,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":684,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":685,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":686,"verdict":"wish","reason":"Renamed, and its tool list trimmed because the resolve skill is split into a base skill and parts."}
+{"case":687,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":688,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":689,"verdict":"wish","reason":"The tool list was right; it is renamed to added_tools because skills can now inherit tools."}
+{"case":690,"verdict":"wish","reason":"Pure rename of allowed_tools to added_tools for the new skill-extension model."}
+{"case":691,"verdict":"wish","reason":"The parser worked; Issue was turned into a pydantic model, so the hand-written constructor went away."}
+{"case":692,"verdict":"wish","reason":"The construction from JSON was correct and was replaced by a pydantic model."}
+{"case":693,"verdict":"wish","reason":"The read was moved into a shared cached helper so the changed line count can use it too; the result was right."}
+{"case":694,"verdict":"wish","reason":"The published plan carries extra fields that the new ranking needs."}
+{"case":695,"verdict":"wish","reason":"Only the docstring changed, to mention the new ranking step."}
+{"case":696,"verdict":"wish","reason":"The hub page call gains a recommendations link for the new feature; the old call was correct."}
+{"case":697,"verdict":"wish","reason":"The return was split so the built site can be remembered for the new ranking feature."}
+{"case":698,"verdict":"wish","reason":"The conflict logic appears to be moved into a shared record method, with no fault in it described."}
+{"case":699,"verdict":"wish","reason":"The return type was renamed and the label literal became an enum member, with the same behaviour."}
+{"case":700,"verdict":"wish","reason":"Reading and parsing the policy is moved into a shared HubSite.read_priority_policy with the same behaviour."}
+{"case":701,"verdict":"wish","reason":"The reporting was extracted into a shared function for the new check-plan-focus command."}
+{"case":702,"verdict":"wish","reason":"Only the rename of the argument's type from ItemKind to WorkKind."}
+{"case":703,"verdict":"wish","reason":"Only the rename of the argument's type from ItemKind to WorkKind."}
+{"case":704,"verdict":"wish","reason":"Only the rename of ItemKind to WorkKind; the check is unchanged."}
+{"case":705,"verdict":"wish","reason":"Only the rename of ItemKind to WorkKind touches the line."}
+{"case":706,"verdict":"wish","reason":"Only the rename of ItemKind to WorkKind in the message's source."}
+{"case":707,"verdict":"wish","reason":"Only the rename of ItemKind to WorkKind; the check is unchanged."}
+{"case":708,"verdict":"wish","reason":"Restructured so a single item's undeclared focus can be asked for, with the same results for a plan."}
+{"case":709,"verdict":"wish","reason":"The type is renamed and the docstring narrowed because a plan chip was added."}
+{"case":710,"verdict":"wish","reason":"A private repository helper is swapped for the shared Plan.repository_of with the same result."}
+{"case":711,"verdict":"wish","reason":"The duplicate repository lookup is replaced by the shared Plan.repository_of with the same result."}
+{"case":712,"verdict":"wish","reason":"The local repository lookup is replaced by the shared Plan.repository_of."}
+{"case":713,"verdict":"wish","reason":"It only switches to the shared Plan.repository_of, which now returns a Repository."}
+{"case":714,"verdict":"wish","reason":"The duplicate helper was correct and is replaced by Plan.repository_of."}
+{"case":715,"verdict":"wish","reason":"The local repository lookup is swapped for the shared one with the same result."}
+{"case":716,"verdict":"wish","reason":"It only follows the rename to ItemReference with keyword arguments."}
+{"case":717,"verdict":"wish","reason":"It reported deferred item dependencies correctly and is extended for whole-plan entries."}
+{"case":718,"verdict":"wish","reason":"It reported item dependents correctly and is extended for the new whole-plan entries."}
+{"case":719,"verdict":"wish","reason":"Only the docstring is broadened for the new whole-plan entry."}
+{"case":720,"verdict":"wish","reason":"Parsing was right for the entries that existed and is extended for the new plan entry."}
+{"case":721,"verdict":"wish","reason":"The method was correct for item references and is moved into the new reference subclasses."}
+{"case":722,"verdict":"wish","reason":"The logic was correct for items and becomes abstract for the two reference kinds."}
+{"case":723,"verdict":"wish","reason":"The well-formedness check is generalised over named parts for two reference kinds; the old logic was correct."}
+{"case":724,"verdict":"wish","reason":"Docstring is generalised because an entry can now name a plan."}
+{"case":725,"verdict":"wish","reason":"Only the docstring is reworded to cover entries that name a whole plan."}
+{"case":726,"verdict":"wish","reason":"The abstract is_deferred member moves elsewhere in the redesign; the marked line is only docstring."}
+{"case":727,"verdict":"wish","reason":"Docstring is extended as the logic moves into the base class."}
+{"case":728,"verdict":"wish","reason":"The abstract method's docstring is extended as the logic moves into the base class."}
+{"case":729,"verdict":"wish","reason":"Docstring is generalised because a dependency can now name several items."}
+{"case":730,"verdict":"wish","reason":"The property was correct and is replaced by one returning a Repository type."}
+{"case":731,"verdict":"wish","reason":"The repository lookup was correct and moves to Plan.repository_of."}
+{"case":732,"verdict":"wish","reason":"The title property was correct and is moved to the base class."}
+{"case":733,"verdict":"wish","reason":"The title property worked and only moved to the base class in the redesign."}
+{"case":734,"verdict":"wish","reason":"Only the return annotation is narrowed; the returned value is the same."}
+{"case":735,"verdict":"wish","reason":"Only a redundant docstring is removed and the return type narrowed."}
+{"case":736,"verdict":"wish","reason":"Parsing is dropped only because repository now returns a Repository."}
+{"case":737,"verdict":"wish","reason":"The deferred check moves to the shared PlannedWork base; the old answer was correct for an item."}
+{"case":738,"verdict":"wish","reason":"Readiness now comes from the shared target abstraction; delegating to the item was correct."}
+{"case":739,"verdict":"wish","reason":"The delegation to the item was correct and is moved to the base class."}
+{"case":740,"verdict":"wish","reason":"Classification is generalised to several items so that whole-plan dependencies work."}
+{"case":741,"verdict":"wish","reason":"The title property is replaced by the new target abstraction; returning None was correct."}
+{"case":742,"verdict":"wish","reason":"Only the return type is narrowed and the docstring dropped; it still returns None."}
+{"case":743,"verdict":"wish","reason":"Readiness moves to the shared base in the redesign; returning False for an unresolved entry was correct."}
+{"case":744,"verdict":"wish","reason":"Returning False was right and the base class now covers it."}
+{"case":745,"verdict":"wish","reason":"Only the class and type names change to ItemReference."}
+{"case":746,"verdict":"wish","reason":"It only follows the rename of the concrete reference class to ItemReference and its keyword arguments."}
+{"case":747,"verdict":"wish","reason":"Docstring is reworded because references can now also name a whole plan."}
+{"case":748,"verdict":"wish","reason":"Resolution was correct for items and is now delegated so plans can resolve too."}
+{"case":749,"verdict":"wish","reason":"Only the renamed classes are swapped in."}
+{"case":750,"verdict":"wish","reason":"Only the docstring wording changes, since an entry may now name a plan."}
+{"case":751,"verdict":"wish","reason":"The property is replaced by the per-dependency item list that the new plan dependencies need."}
+{"case":752,"verdict":"wish","reason":"The helper worked and is replaced by per-dependency item listings for the new feature."}
+{"case":753,"verdict":"wish","reason":"The list was correct for item dependencies and is generalised to whole-plan entries."}
+{"case":754,"verdict":"wish","reason":"It worked for item dependencies and is restructured to cover whole-plan entries."}
+{"case":755,"verdict":"wish","reason":"Docstring is reworded alongside a graph walk restructured for whole-plan entries."}
+{"case":756,"verdict":"wish","reason":"The call built the graph correctly and is replaced by the restructured walk."}
+{"case":757,"verdict":"wish","reason":"The node walk worked for item references and is restructured for whole-plan entries."}
+{"case":758,"verdict":"wish","reason":"Docstring changes as the method is split to support whole-plan entries."}
+{"case":759,"verdict":"wish","reason":"The key computation was correct and is replaced by qualified_in and written_in."}
+{"case":760,"verdict":"wish","reason":"Docstring of a working helper is removed with the helper in the restructuring."}
+{"case":761,"verdict":"wish","reason":"The cross-plan walk worked for items and is replaced by walk_onward to support plan entries."}
+{"case":762,"verdict":"wish","reason":"The graph walk is replaced to follow the new whole-plan references; it handled item references properly."}
+{"case":763,"verdict":"wish","reason":"The helper worked and is made unnecessary by qualified references."}
+{"case":764,"verdict":"wish","reason":"The helper worked and is dropped because the graph walk was restructured."}
+{"case":765,"verdict":"wish","reason":"Printing each problem's suggested fix is presented as an added capability; the empty string was a deliberate default."}
+{"case":766,"verdict":"wish","reason":"It handled item entries correctly and is extended to record each item of a whole plan."}
+{"case":767,"verdict":"wish","reason":"Only the class rename and keyword arguments change."}
+{"case":768,"verdict":"wish","reason":"Only the class rename to ItemReference is applied."}
+{"case":769,"verdict":"wish","reason":"One entry mapped to one item before, and now maps to several because of whole-plan entries."}
+{"case":770,"verdict":"wish","reason":"Only the class rename to ItemReference is applied."}
+{"case":771,"verdict":"wish","reason":"Only the class rename and keyword arguments change."}
+{"case":772,"verdict":"wish","reason":"The checks are adapted to the new reference and dependency types; they were right for item entries."}
+{"case":773,"verdict":"wish","reason":"Edges were right for item dependencies and are extended to every item of a plan."}
+{"case":774,"verdict":"wish","reason":"It only follows the rename to ItemReference with keyword arguments."}
+{"case":775,"verdict":"wish","reason":"Only the docstring line is replaced, because the method now also loads the model scale."}
+{"case":776,"verdict":"wish","reason":"It only passes difficulty in place of the recommended model."}
+{"case":777,"verdict":"wish","reason":"It only passes difficulty in place of the recommended model."}
+{"case":778,"verdict":"wish","reason":"Listing the model aliases served the old picker; the new picker needs model scales."}
+{"case":779,"verdict":"wish","reason":"The recommended model is replaced by the new difficulty feature."}
+{"case":780,"verdict":"wish","reason":"The description matched the skill as it was; it changes because items now record difficulty instead of a model."}
+{"case":781,"verdict":"wish","reason":"The message was true while recommended_model was the required field; only the field changed."}
+{"case":782,"verdict":"wish","reason":"The advice was right for the old field and is reworded for the new difficulty field."}
+{"case":783,"verdict":"wish","reason":"The line only follows the rename of rules_path to document_path."}
+{"case":784,"verdict":"wish","reason":"The --recommended-model option worked; it moves into a shared helper that adds --difficulty."}
+{"case":785,"verdict":"wish","reason":"It only passes the new difficulty argument in place of the model."}
+{"case":786,"verdict":"wish","reason":"The --recommended-model option worked; it moves into a shared helper that adds --difficulty."}
+{"case":787,"verdict":"wish","reason":"It recorded the model as intended; the recorded field is now difficulty."}
+{"case":788,"verdict":"wish","reason":"The property did what it was meant to do and is renamed and adapted to record difficulty instead of a model."}
+{"case":789,"verdict":"wish","reason":"Requiring and writing the model was the intended design; difficulty replaces it."}
+{"case":790,"verdict":"wish","reason":"The recorded value changes from the recommended model to the new difficulty."}
+{"case":791,"verdict":"wish","reason":"Requiring a model on new items was intended; that requirement now belongs to difficulty."}
+{"case":792,"verdict":"wish","reason":"It follows the renamed property and the new difficulty concept."}
+{"case":793,"verdict":"wish","reason":"It correctly listed items without a model; it is renamed and redefined for difficulty."}
+{"case":794,"verdict":"wish","reason":"The working method moves into the shared NotesDocument base."}
+{"case":795,"verdict":"wish","reason":"The method worked and moves to the shared NotesDocument base."}
+{"case":796,"verdict":"wish","reason":"The working rendering moves into the shared NotesDocument base."}
+{"case":797,"verdict":"wish","reason":"The property is only renamed to document_path to fit the shared base."}
+{"case":798,"verdict":"wish","reason":"The working constructor moves to the generic store base."}
+{"case":799,"verdict":"wish","reason":"The working method moves to the generic store base."}
+{"case":800,"verdict":"wish","reason":"The working method moves to the generic NotesDocumentStore base."}
+{"case":801,"verdict":"wish","reason":"The working method moves to the generic store base."}
+{"case":802,"verdict":"wish","reason":"The working write method moves into the shared NotesDocumentStore base."}
+{"case":803,"verdict":"wish","reason":"It parsed the model correctly; the item now carries a difficulty instead."}
+{"case":804,"verdict":"wrong","reason":"The function pointed at the local site only when the own repository was private, missing private repositories elsewhere on the site."}
+{"case":805,"verdict":"wrong","reason":"It looked only at the clone's own repository, so a public clone got a plain OK although other private repositories were left off the site."}
+{"case":806,"verdict":"wrong","reason":"The OK result was returned without mentioning private repositories elsewhere on the site, whose plans then showed nowhere."}
+{"case":807,"verdict":"wish","reason":"The marked comprehension was only pulled out into a variable so the list can be reused for the new visibility argument."}
+{"case":808,"verdict":"wish","reason":"The `ss` hint was valid where it applies; the repair only adds the Windows command to the advice."}
+{"case":809,"verdict":"wrong","reason":"The task ran through `conhost --headless`, which always exits with 0, so a failed command was reported as a success."}
+{"case":810,"verdict":"wrong","reason":"`schtasks /End` killed only conhost, so the old server survived and kept the port from the new task."}
+{"case":811,"verdict":"wish","reason":"The docstring described the validation correctly and is extended for the new rule that publishes plans with item blockers."}
+{"case":812,"verdict":"wish","reason":"The site path expression is only pulled into a variable so the new log line can reuse it."}
+{"case":813,"verdict":"wish","reason":"Only an explanatory docstring is removed as the constant moves elsewhere."}
+{"case":814,"verdict":"wish","reason":"The separator keeps its value and only moves to DependencyReferenceSyntax to avoid an import cycle."}
+{"case":815,"verdict":"wish","reason":"The value stays the same and only moves to DependencyReferenceSyntax."}
+{"case":816,"verdict":"wish","reason":"The message text stays the same and only its source changes to remove an import."}
+{"case":817,"verdict":"wish","reason":"The marked line is only a docstring stating the precondition, extended to mention the new blocker behaviour."}
+{"case":818,"verdict":"wish","reason":"The blockers line read the manifest's blockers correctly and is only extended to carry the new experiment blocker."}
+{"case":819,"verdict":"wrong","reason":"Calling list() on the former `experiment: true` raised a TypeError that failed the whole site build."}
+{"case":820,"verdict":"wrong","reason":"Calling list() on a plan's own malformed `experiment: true` raises a TypeError when the plan is read unchecked."}
+{"case":821,"verdict":"wrong","reason":"The retry loop stopped on any non-server-error, so a read that got no answer from a dropped connection failed at once instead of being retried."}
+{"case":822,"verdict":"wish","reason":"The path comparison is equivalent; only the type of the SiteFile member changed."}
+{"case":823,"verdict":"wish","reason":"The ranking file only now carries a build time, so the digest newly has to leave it out."}
+{"case":824,"verdict":"wish","reason":"The hub page now takes a ranking panel instead of a link, for the new feature."}
+{"case":825,"verdict":"wish","reason":"The address now points to the JSON file because the standalone page is removed."}
+{"case":826,"verdict":"wish","reason":"It returns the ranking for the new panel and stops writing the page that was dropped."}
+{"case":827,"verdict":"wrong","reason":"It fetched with plain git over HTTPS, so private repositories failed unless git itself held a GitHub credential."}
+{"case":828,"verdict":"wish","reason":"The template argument changes from a link to the new ranking panel."}
+{"case":829,"verdict":"wish","reason":"The local build gains ranking by the registry's policy, a newly requested feature."}
+{"case":830,"verdict":"wish","reason":"The marked line is docstring wording, and the added fields serve the new panel."}
+{"case":831,"verdict":"wish","reason":"The published ranking is extended with day queues, build time and review limit for the new panel."}
+{"case":832,"verdict":"wish","reason":"The template property goes away with the standalone page that the hub tab replaces."}
+{"case":833,"verdict":"wish","reason":"The standalone recommendations page is replaced by the hub's Recommended tab."}
+{"case":834,"verdict":"wish","reason":"The standalone page's render is removed because the hub's Recommended tab replaces it."}
+{"case":835,"verdict":"wish","reason":"The standalone page's render is removed because the hub panel replaces it."}
+{"case":836,"verdict":"wish","reason":"The waiting reason is now taken from the item to support the newly added experiment case."}
+{"case":837,"verdict":"wish","reason":"Leaving out experiments is a new rule that follows the experiment model introduced on main."}
+{"case":838,"verdict":"wish","reason":"The same judging logic now returns a JudgedTask because the rank is split into its own class."}
+{"case":839,"verdict":"wish","reason":"Filling by rank worked as designed; it is rewritten so that a choice of day can pick the next task."}
+{"case":840,"verdict":"wish","reason":"The ranking is restructured to carry explicit ranks and several day queues; the sorting is unchanged."}
+{"case":841,"verdict":"wish","reason":"The single queue becomes one queue per choice of day, a feature the owner asked for later."}
+{"case":842,"verdict":"wish","reason":"Only the parameter's name and type change; the criteria stay the same."}
+{"case":843,"verdict":"wish","reason":"A new finding for items that serve no focus area is added; the existing findings were as intended."}
+{"case":844,"verdict":"wrong","reason":"The wrapper ran the command once and ended when its console stopped it, leaving the site down because the task's restart rule never covers an exit."}
+{"case":845,"verdict":"wrong","reason":"It searched only file contents, so a module name still present as a file path counted as gone and gave a false rename."}
+{"case":846,"verdict":"wish","reason":"The hand-built ls-tree call is replaced by the shared paths_at helper, with no fault described."}
+{"case":847,"verdict":"wish","reason":"The hand-built ls-tree call and its line parsing are replaced by the shared paths_at helper, with no fault described."}
+{"case":848,"verdict":"wish","reason":"The listing moves to the shared paths_at helper while keeping the same result and error behaviour."}
+{"case":849,"verdict":"wish","reason":"The marked docstring matched the intended behaviour, and the handed-over exception only became needed with the later handover feature."}
+{"case":850,"verdict":"wish","reason":"Listing all blocked items was right until plan handover was added by #438, after which this list still offered work."}
+{"case":851,"verdict":"wish","reason":"Only the name of the callback changed, following the new ignore option."}
+{"case":852,"verdict":"wish","reason":"Raising non-permission errors was intended; the method changes to support the new ignore option."}
+{"case":853,"verdict":"wrong","reason":"On Windows the message told the user to source a backslash path, which bash misreads when it is typed as shown."}
+{"case":854,"verdict":"wish","reason":"The message named the right directory; only the separator shown on Windows is normalised."}
+{"case":855,"verdict":"wish","reason":"pathlib's glob accepts native separators on Windows, so the pattern worked; the change follows the new check."}
+{"case":856,"verdict":"wish","reason":"The path is a Linux-only /proc-style path for strace, so str() gave the right text; it changed only to satisfy the new path check."}
+{"case":857,"verdict":"wish","reason":"A native path in the index file variable works for git; the change only satisfies the new path-text check."}
+{"case":858,"verdict":"wrong","reason":"On Windows str() of the path can give git subtree a backslash prefix, which does not match git's forward-slash tree paths."}
+{"case":859,"verdict":"wish","reason":"The message named the right files; only the separator shown on Windows is normalised."}
+{"case":860,"verdict":"wish","reason":"The log message named the right file; as_posix only normalises the separator shown on Windows."}
+{"case":861,"verdict":"wish","reason":"The message named the right file; only the separator shown on Windows is normalised."}
+{"case":862,"verdict":"wish","reason":"The message named the right file; only the separator shown on Windows is normalised."}
+{"case":863,"verdict":"wrong","reason":"The JSON report gave a repository path with backslashes on Windows, a platform-dependent value for its consumers."}
+{"case":864,"verdict":"wrong","reason":"The JSON report gave a repository path with backslashes on Windows, a platform-dependent value for its consumers."}
+{"case":865,"verdict":"wish","reason":"The header comment named the right file; only the separator shown on Windows is normalised."}
+{"case":866,"verdict":"wish","reason":"The saved-name helper worked as meant and goes away because the fix is restructured around new pattern classes."}
+{"case":867,"verdict":"wish","reason":"The matcher did its job for a report-only check; it is replaced by new patterns and an automatic fix."}
+{"case":868,"verdict":"wish","reason":"The check reported bash started by name as intended; it is restructured so that places can also be fixed automatically."}
+{"case":869,"verdict":"wish","reason":"The message text was right and moves into violation_description during the restructuring for fixes."}
+{"case":870,"verdict":"wish","reason":"The single-import property worked; the interface is widened to several imports, including modules, for the new fixes."}
+{"case":871,"verdict":"wish","reason":"It collected the single import correctly; it follows the new required_imports interface."}
+{"case":872,"verdict":"wish","reason":"It returned the right import; the interface changed to allow several imports per place."}
+{"case":873,"verdict":"wish","reason":"The replacement it built was right; it is rewritten through SymbolicExpression for style."}
+{"case":874,"verdict":"wish","reason":"The check reported rmtree calls as intended; it is restructured to offer an automatic fix."}
+{"case":875,"verdict":"wrong","reason":"Splitting ls-tree output by lines without NUL termination returned non-ASCII names quoted instead of as they are."}
+{"case":876,"verdict":"wrong","reason":"ls-remote with a bare name also matches longer branch names ending in that name, so the listing could be of another branch."}
+{"case":877,"verdict":"wish","reason":"Only the parameter type was widened because the caller now also catches HTTPException."}
+{"case":878,"verdict":"wrong","reason":"An answer cut short raises an HTTPException such as IncompleteRead, which the OSError handler did not catch, so it crashed."}
+{"case":879,"verdict":"wish","reason":"The call only passes the new cursors parameter through to the repaired next_cursors."}
+{"case":880,"verdict":"wrong","reason":"Without the previous cursors the function returned a null cursor for a finished connection, which made it be read again from the start."}
+{"case":881,"verdict":"wrong","reason":"A finished connection's empty page has a null end cursor, so passing it on restarted that connection and read its entries again."}
+{"case":882,"verdict":"wrong","reason":"Any line equal to a known heading ended a section, so a post whose text held one of its headings was read back cut short."}
+{"case":883,"verdict":"wish","reason":"The listing command is only extracted into its own method, with the same result and the same failure."}
+{"case":884,"verdict":"wish","reason":"The same ls-remote call was only moved into a listing_attempt helper."}
+{"case":885,"verdict":"wrong","reason":"Branch and file path were put into the page URL unquoted, so names with special characters gave broken links."}
+{"case":886,"verdict":"wrong","reason":"Branch names were put into the compare URL unquoted, so names with special characters led to the wrong page."}
+{"case":887,"verdict":"wrong","reason":"The base branch was put into the compare path unquoted, so names with special characters were cut short or misaddressed."}
+{"case":888,"verdict":"wrong","reason":"File path and revision were put into the URL unquoted, so special characters cut off or changed the address."}
+{"case":889,"verdict":"wrong","reason":"The branch name went into the REST path unquoted, so names with characters such as '#' or '%' addressed the wrong reference."}
+{"case":890,"verdict":"wrong","reason":"The branch name was put into the REST path unquoted, so names with characters such as '#' or '%' addressed the wrong reference."}
+{"case":891,"verdict":"wrong","reason":"The branch reference was put into the update path unquoted, so names with special characters addressed the wrong reference."}
+{"case":892,"verdict":"wish","reason":"The message is only moved into a shared constant."}
+{"case":893,"verdict":"wish","reason":"Resolving the notes and their branch inline is replaced by the shared NotesFetch, a refactor to use one fetch."}
+{"case":894,"verdict":"wish","reason":"The reading of the notes was restructured to answer the setup rows from one fetch, with no fault shown in the old code."}
+{"case":895,"verdict":"wish","reason":"The inline list of other repositories is replaced by the shared record in a refactor, with no fault shown."}
+{"case":896,"verdict":"wish","reason":"The filter moved into other_published_repositories as part of answering the setup rows from one fetch."}
+{"case":897,"verdict":"wish","reason":"The dispatch check is restructured to read from a shared notes record, and the old call worked as meant."}
+{"case":898,"verdict":"wish","reason":"The comment and return line are replaced by a restructuring that gives the same list of repositories."}
+{"case":899,"verdict":"wish","reason":"The registry lookup is split into a reusable method that skips a needless fetch, and the old listing was correct."}
+{"case":900,"verdict":"wish","reason":"The fallback to the own copy is kept and only moved into the extracted method."}
+{"case":901,"verdict":"wish","reason":"It now answers from the notes already fetched instead of reading the remote again, which saves work rather than repairing a wrong result."}
+{"case":902,"verdict":"wish","reason":"Only the class used for the access check changed, from SiteAccess to SharedSiteAccess."}
+{"case":903,"verdict":"wish","reason":"The body is generalised to take any file reader, with the same behaviour for a notes branch."}
+{"case":904,"verdict":"wish","reason":"The logic was moved unchanged into recorded_in so that notes read another way can use it."}
+{"case":905,"verdict":"wish","reason":"It only swaps in a shared variant of PublishedReleases, to save repeated reads."}
+{"case":906,"verdict":"wish","reason":"The fetch was moved into a shared helper for the new fetch_unless_absent, and this function's behaviour stays the same."}
+{"case":907,"verdict":"wish","reason":"The success check was moved into a shared fetch helper, and this function's behaviour stays the same."}
+{"case":908,"verdict":"wish","reason":"The return type widens to a tuple so that a check can also report on other repositories, a new need."}
+{"case":909,"verdict":"wish","reason":"The signature only gains an optional parameter for notes that were already fetched."}
+{"case":910,"verdict":"wish","reason":"It adapts to from_answer returning several findings and extracts the ordering, with no earlier fault shown."}
+{"case":911,"verdict":"wish","reason":"The construction of PublishedReleases is only moved to a shared method on the installation."}
+{"case":912,"verdict":"wish","reason":"Building the published releases moved into PluginInstallation, with no wrong behaviour shown."}
+{"case":913,"verdict":"wish","reason":"It only passes a new parameter saying the notes were already fetched, to save another fetch."}
+{"case":914,"verdict":"wrong","reason":"The diff left out the old paths of renamed files and gave non-ASCII names in git's quoted form, so overlaps were missed."}
+{"case":915,"verdict":"wish","reason":"Reading the manifest was moved into a shared helper, and the plan is still built from the same content."}
+{"case":916,"verdict":"wrong","reason":"Paths read from ls-tree lines came quoted for non-ASCII names, so reading those handover files failed."}
+{"case":917,"verdict":"wrong","reason":"The ls-tree listing lacked NUL termination, so non-ASCII handover file names came back quoted and could not be read."}
+{"case":918,"verdict":"wrong","reason":"The ls-tree call without raw names gave quoted, escaped paths for files with names beyond ASCII."}
+{"case":919,"verdict":"wrong","reason":"Splitting plain ls-tree output by lines returned git's quoted, escaped names for files with names beyond ASCII."}
+{"case":920,"verdict":"wrong","reason":"Splitting ls-tree output by lines without NUL termination returned non-ASCII file names in git's quoted form."}
+{"case":921,"verdict":"wrong","reason":"It took the first line in the item block matching the key, which could be a nested key rather than the item's own field."}
+{"case":922,"verdict":"wrong","reason":"It reported an already saved verdict as lacking an experiment once that experiment had landed, a false problem."}
+{"case":923,"verdict":"wrong","reason":"It released only dependencies on landed items and missed those on the whole plan, which stayed unresolved once the plan was finished."}
+{"case":924,"verdict":"wrong","reason":"It went through every unsuccessful check, so skipped or neutral checks were quoted as failures."}
+{"case":925,"verdict":"wrong","reason":"The function left out only pending checks and those without a job, so it quoted a failure for skipped or neutral checks."}
+{"case":926,"verdict":"wish","reason":"Building the fork's branch is only extracted into a helper method."}
+{"case":927,"verdict":"wrong","reason":"It only cleaned up addresses of the `://` form, so other address forms were missed and left with a redaction marker or an unclear host."}
+{"case":928,"verdict":"wrong","reason":"It only handled credentials in `://` addresses, so other address forms and ones with an unclear host were missed or left with a placeholder user."}
+{"case":929,"verdict":"wish","reason":"Only the docstring's line wrapping changes."}
+{"case":930,"verdict":"wish","reason":"The same allowing answer is built through a renamed, shared class."}
+{"case":931,"verdict":"wish","reason":"The same allowing answer is now built through a shared, renamed class."}
+{"case":932,"verdict":"wish","reason":"The same allowing answer is built through a renamed, shared class."}
+{"case":933,"verdict":"wish","reason":"The requirements were computed correctly, and the declarations are only extracted for reuse by the new missing() method."}
+{"case":934,"verdict":"wish","reason":"The argument only changes because the declarations were extracted into their own method."}
+{"case":935,"verdict":"wrong","reason":"It falsely reported calls that already passed their encoding by position."}
+{"case":936,"verdict":"wish","reason":"The calls now pass shared parsed imports for speed, with the same violations reported."}
+{"case":937,"verdict":"wish","reason":"The path mapping gave correct results and was replaced only to parse each module once."}
+{"case":938,"verdict":"wish","reason":"The crossings were computed correctly; the change only parses each module once for speed."}
+{"case":939,"verdict":"wish","reason":"Only the parameter changed from a path to shared imports, for speed."}
+{"case":940,"verdict":"wish","reason":"Only the parameter and its documentation changed, for the parse-once speed-up."}
+{"case":941,"verdict":"wish","reason":"The parameter changes from a path to parsed imports to avoid repeated parsing, with the same result."}
+{"case":942,"verdict":"wish","reason":"Only the parameter and its documentation changed, for the parse-once speed-up."}
+{"case":943,"verdict":"wish","reason":"Only the parameter changed, so that already parsed imports are reused for speed."}
+{"case":944,"verdict":"wish","reason":"Only the parameter documentation changed along with the parse-once refactoring."}
+{"case":945,"verdict":"wish","reason":"The signature changes to take already parsed imports so each module is parsed once, which is a speed-up."}
+{"case":946,"verdict":"wish","reason":"The parsing worked and was moved to FileImports so each module is parsed once."}
+{"case":947,"verdict":"wish","reason":"The method is moved to FileImports so that each module is parsed once, which is a speed-up."}
+{"case":948,"verdict":"wish","reason":"The function was correct and moved elsewhere as part of the parse-once speed-up."}
+{"case":949,"verdict":"wrong","reason":"It matched only the keyword form, so a valid UTF-8 encoding passed by position was not recognised."}
+{"case":950,"verdict":"wrong","reason":"The ref update also ran when another worktree had the base checked out, leaving that worktree's files behind."}
+{"case":951,"verdict":"wrong","reason":"It only checked the current worktree, so a base checked out in another worktree had its ref moved without its files."}
+{"case":952,"verdict":"wrong","reason":"The function reported a gone parent to the branch owner again on every pass instead of only once."}
+{"case":953,"verdict":"wish","reason":"The signature changes to take a distribution so environments can be installed in the background, for speed."}
+{"case":954,"verdict":"wish","reason":"The install call was correct and only takes a distribution now instead of a suite."}
+{"case":955,"verdict":"wish","reason":"The browser call was correct and only takes a distribution now for background installation."}
+{"case":956,"verdict":"wish","reason":"Only the docstring and parameter change so that installs are made per distribution."}
+{"case":957,"verdict":"wish","reason":"Installing and then testing each suite worked; it is split so that installs run in parallel with the tests for speed."}
+{"case":958,"verdict":"wish","reason":"Installing and then testing in sequence worked; it is split up so installs overlap with test runs for speed."}
+{"case":959,"verdict":"wish","reason":"The suites were run and failures collected correctly; the loop moved so that environments install in the background for speed."}
+{"case":960,"verdict":"wish","reason":"The sequential loop was correct and moves into failed_suites to allow parallel installation."}
+{"case":961,"verdict":"wish","reason":"The bounded repeat was correct and gains an optional possessive mode for faster matching."}
+{"case":962,"verdict":"wish","reason":"Only the type annotation of the parameter is narrowed; the timeout check itself is unchanged."}
+{"case":963,"verdict":"wrong","reason":"Catching every HTTPException reported a bad request path as an unreachable GitHub, a false message."}
+{"case":964,"verdict":"wish","reason":"The marked line is only the signature, whose parameter type changes to follow the repair of the comparison elsewhere in the body."}
+{"case":965,"verdict":"wrong","reason":"The case-sensitive comparison missed pull requests whose head repository was spelled in another letter case."}
+{"case":966,"verdict":"wish","reason":"Only the argument type passed to numbers_by_branch changes; the faulty comparison was in that function."}
+{"case":967,"verdict":"wish","reason":"It only passes the listed repositories through to the address, which the repair of repository_url needs."}
+{"case":968,"verdict":"wish","reason":"The old comparison already ignored letter case; it is only simplified now that repositories compare that way themselves."}
+{"case":969,"verdict":"wrong","reason":"It put the caller's spelling into a case-sensitive site address, giving a wrong page address when the letter case differed."}
+{"case":970,"verdict":"wrong","reason":"The names were loaded without removing duplicates, so one repository spelled in two letter cases counted as two."}
+{"case":971,"verdict":"wrong","reason":"The exact string comparison let the same repository be listed twice when it was spelled in another letter case."}
+{"case":972,"verdict":"wish","reason":"The missing-site check worked and only switches to the new site_address property."}
+{"case":973,"verdict":"wrong","reason":"The address was built from the repository as typed, so a name in another letter case gave a URL that does not match the published page."}
+{"case":974,"verdict":"wish","reason":"The key was already casefolded; it is replaced by the repository itself as a simplification."}
+{"case":975,"verdict":"wish","reason":"The lookup already ignored letter case and is only simplified to use Repository keys."}
+{"case":976,"verdict":"wrong","reason":"Deduplicating by plain string listed the same repository twice when it was spelled in different letter cases."}
+{"case":977,"verdict":"wish","reason":"The position was computed as intended and only switches to the hub's new site_address property."}
+{"case":978,"verdict":"wrong","reason":"The case-sensitive repository comparison missed a branch's pull requests when the repository was spelled in another letter case."}
+{"case":979,"verdict":"wish","reason":"The old comparison already ignored letter case and is only simplified by the new Repository equality."}
+{"case":980,"verdict":"wrong","reason":"ls-remote matches a bare branch name against the end of longer names, so another branch such as x/branch was reported as this one being published."}
+{"case":981,"verdict":"wish","reason":"The old comparison already ignored letter case and is only simplified by the new Repository equality."}
+{"case":982,"verdict":"wish","reason":"The parsed repository is only reused from a local variable; the reported problem is the same."}
+{"case":983,"verdict":"wrong","reason":"The case-sensitive name comparison missed the fork's own pull requests when its name was spelled in another letter case."}
+{"case":984,"verdict":"wish","reason":"It only passes the repository object instead of its name because the called function's parameter type changed."}
+{"case":985,"verdict":"wish","reason":"A constant is replaced by an enum member with the same meaning."}
+{"case":986,"verdict":"wrong","reason":"Compressed file openers were judged by the rules for plain open, although their default mode and arguments differ, giving wrong findings."}
+{"case":987,"verdict":"wrong","reason":"The case-sensitive comparison skipped the fork's own pull requests as being on another fork when the letter case differed."}
+{"case":988,"verdict":"wish","reason":"The signature only gains a new optional strip_output parameter."}
+{"case":989,"verdict":"wrong","reason":"Strict UTF-8 decoding crashed on git output holding non-UTF-8 bytes."}
+{"case":990,"verdict":"wish","reason":"Stripping command output was intended and stays the default; only an opt-out was added for the file readers."}
+{"case":991,"verdict":"wrong","reason":"It read the file through a call that strips all surrounding whitespace, losing the file's blank lines."}
+{"case":992,"verdict":"wrong","reason":"It returned fully stripped output, losing a file's leading and trailing blank lines although only the final newline should go."}
+{"case":993,"verdict":"wrong","reason":"It returned the output of a run that strips whitespace, losing the file's leading and trailing blank lines."}
+{"case":994,"verdict":"wish","reason":"The marked line is a docstring sentence that was true and is only extended to mention executable files."}
+{"case":995,"verdict":"wrong","reason":"The hard-coded mode 100644 dropped the executable bit of executable files when they were rewritten."}
+{"case":996,"verdict":"wrong","reason":"Without NUL termination git quotes unusual file names, so the returned conflicted paths were wrong for them."}
+{"case":997,"verdict":"wrong","reason":"It treated every file not flagged binary as readable text, missing files that are not UTF-8."}
+{"case":998,"verdict":"wrong","reason":"It read the base text without handling files that are not UTF-8 though not flagged binary."}
+{"case":999,"verdict":"wrong","reason":"It read every file not flagged binary as UTF-8 text, missing non-UTF-8 files, on which the read crashed."}
+{"case":1000,"verdict":"wish","reason":"The marked lines are only docstring text, extended to describe the new rate limit exception."}
+{"case":1001,"verdict":"wish","reason":"The signature only gains the new strip_output parameter added to the base method."}
+{"case":1002,"verdict":"wish","reason":"The override only passes through the new strip_output parameter of the base method."}
+{"case":1003,"verdict":"wish","reason":"Only the docstring is extended to mention the rate limit; the code is unchanged."}
+{"case":1004,"verdict":"wrong","reason":"It did not tell a reached rate limit from a refused access, so it misreported the repository as unreadable or raised."}
+{"case":1005,"verdict":"wrong","reason":"It classified every read failure as an unreadable repository, including a mere rate limit."}
+{"case":1006,"verdict":"wish","reason":"The case is only extended to the newly introduced NOT_CHECKED state."}
+{"case":1007,"verdict":"wish","reason":"The condition is only widened to cover the newly introduced NOT_CHECKED state."}
+{"case":1008,"verdict":"wrong","reason":"It blamed missing token access and advised granting it even when the rate limit was the cause."}
+{"case":1009,"verdict":"wrong","reason":"Its line-pattern scan missed or misjudged items written in other valid YAML forms."}
+{"case":1010,"verdict":"wrong","reason":"It found items only by a fixed opening-line pattern, so validly written items could be missed."}
+{"case":1011,"verdict":"wrong","reason":"It found items by line patterns and indentation, missing or misjudging items validly written in other YAML forms."}
+{"case":1012,"verdict":"wrong","reason":"It compared the raw text after `- id:`, so items with a quoted id, a trailing comment or another first key were not found."}
+{"case":1013,"verdict":"wrong","reason":"It took the field indentation from the first non-blank line, even a comment, and assumed a fixed `- ` marker, giving wrong indentation for other valid layouts."}
+{"case":1014,"verdict":"wish","reason":"The marked lookup call is only moved up and adapted to the repaired helper that returns bounds."}
+{"case":1015,"verdict":"wrong","reason":"It searched from the line after the item's opening and by exact indentation, so it missed a field written on the opening line."}
+{"case":1016,"verdict":"wrong","reason":"It measured values by indentation and key style, so values validly written another way, such as over several lines, got a wrong end."}
+{"case":1017,"verdict":"wrong","reason":"Its indentation-based line scan mismeasured values written in other valid YAML forms, such as multi-line values of keys not block styled."}
+{"case":1018,"verdict":"wish","reason":"It only adapts to the lookup helper now returning bounds instead of a line."}
+{"case":1019,"verdict":"wish","reason":"The None check only follows the renamed variable from the changed lookup helper."}
+{"case":1020,"verdict":"wrong","reason":"It said the repository cannot be read even when only the rate limit had stopped the check, a misleading message."}
+{"case":1021,"verdict":"wish","reason":"The check was right for the existing states and is only extended for the NOT_CHECKED state."}
+{"case":1022,"verdict":"wrong","reason":"An `items:` key with no value loads as None, so the default was not used and iterating crashed."}
+{"case":1023,"verdict":"wrong","reason":"For an `items:` key with no value it returned None instead of the promised list."}
+{"case":1024,"verdict":"wrong","reason":"It silently cut the excerpt at the line limit, so a truncated log looked complete."}
+{"case":1025,"verdict":"wish","reason":"The marked lines are only parameter documentation, reworded to say the annotations are the first page."}
+{"case":1026,"verdict":"wrong","reason":"It cut the annotations at the line limit without saying that lines were left out."}
+{"case":1027,"verdict":"wrong","reason":"Without NUL termination git quotes unusual file names, so splitting by lines reported wrong conflicting paths."}
+{"case":1028,"verdict":"wrong","reason":"Allowing only spaces or tabs before the line end missed headings followed by other whitespace, such as the carriage return of CRLF text."}
+{"case":1029,"verdict":"wish","reason":"The property counted unresolved threads correctly and was simply removed."}
+{"case":1030,"verdict":"wish","reason":"The same count is read from its new place on thread_page."}
+{"case":1031,"verdict":"wish","reason":"The same identifier is read through a new property instead of the raw key."}
+{"case":1032,"verdict":"wrong","reason":"The hand-built request handled only HTTPError, so connection failures crashed instead of being reported."}
+{"case":1033,"verdict":"wrong","reason":"Only HTTPError was caught, so an unreachable or timed-out GitHub crashed instead of being reported as an unconfirmed pull request."}
+{"case":1034,"verdict":"wrong","reason":"Only HTTPError was handled, so an unreachable or unanswering GitHub escaped as an unhandled error."}
+{"case":1035,"verdict":"wrong","reason":"The function did not handle a creation request GitHub never answered, which the replacement reports as unconfirmed."}
+{"case":1036,"verdict":"wish","reason":"Only the docstring changes, to mention the new unconfirmed outcome raised by the opener."}
+{"case":1037,"verdict":"wish","reason":"The same mapping by id is built through the PlanManifest item type instead of raw keys."}
+{"case":1038,"verdict":"wrong","reason":"The function looked only at installed packages and so missed the workspace's own sources when a package was not installed."}
+{"case":1039,"verdict":"wrong","reason":"It returned None for workspace packages that are not installed, so the path rule silently missed their classes."}
+{"case":1040,"verdict":"wish","reason":"Only the docstring wording and a passed-through source_directories parameter change; the gap was in from_module."}
+{"case":1041,"verdict":"wish","reason":"The call only gains the new source_directories parameter needed by the repair of from_module."}
+{"case":1042,"verdict":"wrong","reason":"With merge.autoStash set, the fast-forward stashed and reapplied the user's uncommitted changes instead of leaving them alone."}
+{"case":1043,"verdict":"wrong","reason":"The run moved local branches to their published state and back even while another worktree had them checked out."}
+{"case":1044,"verdict":"wish","reason":"The loop only follows the restructuring from chains to single-branch restacks."}
+{"case":1045,"verdict":"wish","reason":"Only the docstring's line wrapping changed."}
+{"case":1046,"verdict":"wrong","reason":"It moved the checkout's branches up front even when another worktree had them checked out."}
+{"case":1047,"verdict":"wrong","reason":"It moved local branches to the published commit without regard to another worktree having them checked out."}
+{"case":1048,"verdict":"wish","reason":"The chain computation was correct and is replaced by a per-branch rebase description."}
+{"case":1049,"verdict":"wish","reason":"The chain building worked as meant and is dropped because the restack now rebases one branch at a time."}
+{"case":1050,"verdict":"wish","reason":"The chain loop worked as designed and is replaced by restructuring to single-branch rebases."}
+{"case":1051,"verdict":"wish","reason":"The chain and conflict handling did its job and is replaced by the per-branch restack design."}
+{"case":1052,"verdict":"wrong","reason":"The rebase moved real local branches and then forced them back, disturbing branches in use in other worktrees."}
+{"case":1053,"verdict":"wrong","reason":"Rebasing the named branch with --update-refs moved local branches, which fails or disturbs work when another worktree has them checked out."}
+{"case":1054,"verdict":"wrong","reason":"Rebasing branches by name with --update-refs touched or failed on branches checked out in another worktree."}
+{"case":1055,"verdict":"wish","reason":"The helper listed branch heads correctly and goes away only because its caller no longer moves branches."}
+{"case":1056,"verdict":"wish","reason":"The helper listed branch heads correctly and was removed because the rebase no longer moves branches."}
+{"case":1057,"verdict":"wrong","reason":"It reset every local branch that changed during the rebase, so it could undo another session's commits or crash on a newly created branch."}
+{"case":1058,"verdict":"wrong","reason":"The function forced back any branch that changed during the rebase, including ones moved by somebody else."}
+{"case":1059,"verdict":"wish","reason":"It recorded the rebased tip and outcome correctly and is removed because the rebase no longer moves branches."}
+{"case":1060,"verdict":"wish","reason":"The choice between restacked and already current was right and moves into _restack."}
+{"case":1061,"verdict":"wish","reason":"The push source changed only because the restack now keeps rebased tips apart instead of moving local branches."}
+{"case":1062,"verdict":"wrong","reason":"It forced local branches back to their old commit even when somebody had moved them or checked them out in another worktree meanwhile."}
+{"case":1063,"verdict":"wrong","reason":"It restored branches unconditionally, overwriting moves made by others since the restack began."}
+{"case":1064,"verdict":"wrong","reason":"The merge left fast-forward and log behaviour to the person's git configuration, so settings such as merge.ff=only could break the restack."}
+{"case":1065,"verdict":"wish","reason":"Only accurate docstring text is reworded to also mention ignored files."}
+{"case":1066,"verdict":"wrong","reason":"Adding without force silently skipped notes and plan files that the clone's ignore rules match, so they were not saved."}
+{"case":1067,"verdict":"wish","reason":"The inline hooks setting already disabled commit hooks correctly and is only replaced by a shared constant."}
+{"case":1068,"verdict":"wrong","reason":"The message promised that the fix command fixes every place, even where the replacement needs a basstler import the project cannot resolve."}
+{"case":1069,"verdict":"wrong","reason":"This is the rest of the unconditional 'fixes it' message, which is false for projects that cannot import basstler."}
+{"case":1070,"verdict":"wrong","reason":"It listed every reported place as fixable, so the fixer added basstler imports to projects that do not depend on basstler."}
+{"case":1071,"verdict":"wrong","reason":"It changed the mode of the root's parent directory and followed links, altering permissions outside the removed tree."}
+{"case":1072,"verdict":"wish","reason":"The marked docstring lines correctly described which refusals are raised again and are only reworded for the new behaviour."}
+{"case":1073,"verdict":"wrong","reason":"The marked docstring states the faulty behaviour itself: stopping a network command at a fixed time even while its remote was still sending."}
+{"case":1074,"verdict":"wrong","reason":"The runner stopped network commands at a fixed total time, killing slow transfers whose remote was still answering."}
+{"case":1075,"verdict":"wrong","reason":"It killed a network command after a fixed total time and reported no answer even when the remote was still sending."}
+{"case":1076,"verdict":"wish","reason":"The marked line merged the environment correctly and only moved into the new _start helper."}
+{"case":1077,"verdict":"wrong","reason":"Parsing every listed entry with from_json failed when a pull request's fork had been deleted."}
+{"case":1078,"verdict":"wrong","reason":"Reading the upstream's pull requests failed the fork's plan page when the token may not read the upstream."}
+{"case":1079,"verdict":"wrong","reason":"Only 404 counted as absent, so a deleted issue, which GitHub answers with another status, raised a failure instead of returning None."}
+{"case":1080,"verdict":"wrong","reason":"It promised None for a resource that does not exist but recognised only 404, so a deleted tracking issue raised an error."}
+{"case":1081,"verdict":"wrong","reason":"A person's git column setting could put several tags on one line, so the released versions were misread."}
+{"case":1082,"verdict":"wrong","reason":"The tag listing depended on a person's git column setting, so release tags could be misread."}
+{"case":1083,"verdict":"wish","reason":"The same null-repository check is only extracted into a named helper so that the listing can use it too."}
+{"case":1084,"verdict":"wish","reason":"Only the parameter's description changes, following the timeout's new meaning in the git runner."}
+{"case":1085,"verdict":"wish","reason":"The runner was built correctly with the given timeout; it changes only to pick up the new session time limit."}
+{"case":1086,"verdict":"wish","reason":"The inline compose and lookup is only moved into a shared top_level_node helper; the result is the same."}
+{"case":1087,"verdict":"unclear","reason":"Only a docstring line is marked; max() would fail with nothing written above, but nothing shows whether that case could occur before this change."}
+{"case":1088,"verdict":"wrong","reason":"The marked branch added the session's item block with its own indentation, which breaks a manifest whose list is indented differently."}
+{"case":1089,"verdict":"wrong","reason":"Item lines were copied with their own indentation, breaking the merged manifest when the saved plan indented its lists differently."}
+{"case":1090,"verdict":"wrong","reason":"Manifests computed up front were written later, overwriting dependencies released by saving an earlier plan and dropping comments."}
+{"case":1091,"verdict":"wrong","reason":"Writing the recorded manifest lost the plan's comments and could undo changes made by saving an earlier plan."}
+{"case":1092,"verdict":"wrong","reason":"Writing the re-serialised manifest lost the plan's comments when items were recorded done."}
+{"case":1093,"verdict":"wrong","reason":"Writing the pruned manifest from the parsed model lost the plan's comments when landed items were removed."}
+{"case":1094,"verdict":"wrong","reason":"Writing the released dependent manifest from the parsed model lost that plan's comments."}
+{"case":1095,"verdict":"wrong","reason":"The listing was built from every entry and failed when a pull request's head repository had been deleted."}
+{"case":1096,"verdict":"wrong","reason":"Parsing every entry with from_json failed on a listing holding a pull request whose fork was deleted."}
+{"case":1097,"verdict":"wrong","reason":"The program ran in the caller's current directory instead of the checkout it was meant to work on."}
+{"case":1098,"verdict":"wrong","reason":"The installer was created without the checkout's directory, so environments could be installed from the current directory's code instead."}
+{"case":1099,"verdict":"wrong","reason":"Pytest ran in the caller's current directory instead of the checkout's root, so it could test the wrong code."}
+{"case":1100,"verdict":"wrong","reason":"Suites ran in the current directory instead of the workspace root, so they could test another checkout's code."}
+{"case":1101,"verdict":"wish","reason":"The same file test is only extracted into the is_present property."}
+{"case":1102,"verdict":"unclear","reason":"The change concerns Ctrl-C handling, but nothing shown says whether the old submission already misbehaved or only the surrounding threads changed."}
+{"case":1103,"verdict":"wrong","reason":"The --path-format option does not exist before git 2.31, so the lookup failed on older versions."}
+{"case":1104,"verdict":"wish","reason":"Only the docstring line is replaced, to describe the newly added interruption reason."}
+{"case":1105,"verdict":"wrong","reason":"The kill ran only after a timeout, so an exception or interrupt while waiting left the git process running in its own session."}
+{"case":1106,"verdict":"unclear","reason":"The final communicate call is replaced by context managers, and neither the description nor the lines say whether it hung or was only restructured."}
+{"case":1107,"verdict":"wish","reason":"Nothing shows a fault in killing the process tree; the helper is only removed from this place."}
+{"case":1108,"verdict":"wish","reason":"The helper stopped the process tree as intended and is only replaced by a context manager, StoppedProcessTree."}
+{"case":1109,"verdict":"wrong","reason":"It asked git for an absolute path in a way git before 2.31 does not support, giving a wrong path or a failure."}
+{"case":1110,"verdict":"wrong","reason":"It asked rev-parse for absolute paths, which git before 2.31 does not support, so the directory came out wrong there."}
+{"case":1111,"verdict":"wrong","reason":"Without the no-track option, creating a branch from a remote-tracking reference could set an unwanted upstream."}
+{"case":1112,"verdict":"wish","reason":"Only the docstring is made more precise about older git; the code is unchanged."}
+{"case":1113,"verdict":"wish","reason":"It returned the first worktree holding the branch as documented; a new method returning all of them was needed."}
+{"case":1114,"verdict":"wrong","reason":"It relied on a git option for absolute paths that git before 2.31 lacks, so the check failed there."}
+{"case":1115,"verdict":"wrong","reason":"It passed git's absolute path format option, which git before 2.31 does not support, so the check failed there."}
+{"case":1116,"verdict":"wrong","reason":"It passed the absolute-paths option, which git before 2.31 does not know, so the worktree check failed or misjudged there."}
+{"case":1117,"verdict":"wrong","reason":"It used GIT_CONFIG_COUNT, which git before 2.31 ignores, so the setting was silently lost there."}
+{"case":1118,"verdict":"wrong","reason":"Git before 2.31 ignores GIT_CONFIG_COUNT, so the setting silently had no effect there."}
+{"case":1119,"verdict":"wrong","reason":"It appears to have counted threads of reviews not submitted yet as unresolved, which the pull request repairs."}
+{"case":1120,"verdict":"wish","reason":"The missing timestamp is passed on as None instead of an empty string so that the reader, repaired elsewhere, can filter on it."}
+{"case":1121,"verdict":"wish","reason":"Copying all fields was right until the new review_identifier field was added, which the thread comment does not have."}
+{"case":1122,"verdict":"wish","reason":"The branch is built through a new constructor and takes a new optional remote; the old lookup did what it was meant to."}
+{"case":1123,"verdict":"wish","reason":"The None result deliberately deferred to check-setup.sh and goes away because the Python checks now cover everything."}
+{"case":1124,"verdict":"wish","reason":"Returning None deliberately left the answer to the script; the method now gives it itself because the script became a call of the package."}
+{"case":1125,"verdict":"wish","reason":"The constructor reported failures as intended and is reshaped for the new handling of unanswered checks."}
+{"case":1126,"verdict":"wish","reason":"The signature and None handling change for the new time limit and because no check defers to check-setup.sh any more."}
+{"case":1127,"verdict":"wish","reason":"The marked lines handled failures and the deliberate None as meant and are replaced by a new helper and the removal of the None case."}
+{"case":1128,"verdict":"wish","reason":"Only the docstring changes, because the script no longer prints the rows itself."}
+{"case":1129,"verdict":"wish","reason":"The signature only grows new parameters for the new setup check command."}
+{"case":1130,"verdict":"wish","reason":"The script object is replaced by the clone and new parameters because the checks now run in Python."}
+{"case":1131,"verdict":"wish","reason":"The script-related lines go because check-setup.sh's checks moved into Python, not because they misbehaved."}
+{"case":1132,"verdict":"wish","reason":"The lines are removed because the script fallback was replaced by Python checks run on their own threads."}
+{"case":1133,"verdict":"wish","reason":"Sorting the findings worked; it is replaced because the checks now run in Python and are collected in order."}
+{"case":1134,"verdict":"wish","reason":"The sorting worked and is replaced by a new way of running the checks with a time limit and requested checks."}
+{"case":1135,"verdict":"wish","reason":"The command gains options and a time limit so that check-setup.sh can become a call of it."}
+{"case":1136,"verdict":"wish","reason":"The command text is pulled into a variable so that a new needs-setup result can share it."}
+{"case":1137,"verdict":"wish","reason":"The report is wrapped to complete its notes rows because reading the notes moved into Python."}
+{"case":1138,"verdict":"wish","reason":"It only passes through a new notes remote parameter."}
+{"case":1139,"verdict":"wish","reason":"Only the docstring's reason changes, because the checks now run with their own time limit instead of in check-setup.sh."}
+{"case":1140,"verdict":"wish","reason":"It only passes through the new time limit parameter."}
+{"case":1141,"verdict":"wish","reason":"Fetching and reading the notes moved from shell and git calls to a Python class, with the same behaviour."}
+{"case":1142,"verdict":"wish","reason":"Fetching and reading the notes through shell and subprocess is only moved to the Python notes branch class."}
+{"case":1143,"verdict":"wish","reason":"The reference lookup worked and was replaced when reading the notes moved to Python."}
+{"case":1144,"verdict":"wish","reason":"Reading the file through git show worked and was replaced by the shared Python notes branch class."}
+{"case":1145,"verdict":"wish","reason":"The shell fetch worked and was replaced by the Python notes branch class."}
+{"case":1146,"verdict":"wish","reason":"The shell function's lookup worked as meant and is only replaced by a Python reading of the index."}
+{"case":1147,"verdict":"wish","reason":"The shell lookup of the plan is only replaced by reading the branch index in Python."}
+{"case":1148,"verdict":"wrong","reason":"With no check reported it returned an empty list, so an untested pull request looked as if nothing was holding it back."}
+{"case":1149,"verdict":"wrong","reason":"With no check reported it returned no findings, so an untested pull request looked as if nothing held it back."}
+{"case":1150,"verdict":"wish","reason":"The direct git show call worked and is replaced by the shared Python reader of the notes branch."}
+{"case":1151,"verdict":"wish","reason":"The same settings file is read through the new notes branch class, with no fault shown in the old lines."}
+{"case":1152,"verdict":"wish","reason":"The git show subprocess call is only replaced by the shared notes branch reader."}
+{"case":1153,"verdict":"wish","reason":"The shell-based fetch worked and is removed because fetching the notes moved to Python."}
+{"case":1154,"verdict":"wish","reason":"The argument was passed correctly; the function is removed because fetching moved to the git package."}
+{"case":1155,"verdict":"wrong","reason":"It passed on threads and reviews that were not submitted yet as part of the pull request's state."}
+{"case":1156,"verdict":"wish","reason":"The route itself is unchanged; only its docstring is corrected to mention unsubmitted reviews."}
+{"case":1157,"verdict":"wrong","reason":"Reviews not submitted yet, and their threads, were included in the snapshot as if they had been submitted."}
+{"case":1158,"verdict":"wrong","reason":"It promised only submitted reviews but returned pending ones too, with nothing to tell them apart."}
+{"case":1159,"verdict":"wrong","reason":"The docstring promised only submitted reviews, but the function also returned reviews that were still pending."}
+{"case":1160,"verdict":"wrong","reason":"Comments of reviews not yet submitted were included in the threads."}
+{"case":1161,"verdict":"wrong","reason":"It included comments of reviews not submitted yet among the review threads."}
+{"case":1162,"verdict":"wish","reason":"The marked docstring and exit code returns were right and are only reshaped for the loop over projects."}
+{"case":1163,"verdict":"wrong","reason":"One suite built from the working directory's project checked files of other projects against the wrong rules."}
+{"case":1164,"verdict":"wrong","reason":"It applied the rules of the working directory's project to every file, even files belonging to another project."}
+{"case":1165,"verdict":"wrong","reason":"It checked every path against the current directory's project rules instead of those of the project holding each file."}
+{"case":1166,"verdict":"wrong","reason":"It applied the rules of the current directory's project to every file, even files belonging to another project."}
+{"case":1167,"verdict":"wrong","reason":"The fixer took its rules from the working directory's project, so files of other projects were rewritten by the wrong rules."}
+{"case":1168,"verdict":"wish","reason":"The marked returns gave the right exit code and are only restructured for the loop over projects."}
+{"case":1169,"verdict":"wrong","reason":"It looked only at formatted strings and so missed other ways of building a file URI that the rule names."}
+{"case":1170,"verdict":"wrong","reason":"It yielded only formatted strings with a recognised path and silently skipped other places that break the rule."}
+{"case":1171,"verdict":"wrong","reason":"It accepted only an f-string of exactly two parts, so other ways of putting a path after the file scheme were missed."}
+{"case":1172,"verdict":"wrong","reason":"Rejecting everything but a plain interpolation left out file URIs built from a path in other forms."}
+{"case":1173,"verdict":"wish","reason":"All violations were already reported; the change only sorts them by line."}
+{"case":1174,"verdict":"wish","reason":"All violations were already reported; the change only collects and sorts them by line."}
+{"case":1175,"verdict":"wish","reason":"The function still raises as before; its loop was split out so callers can get a partial fix."}
+{"case":1176,"verdict":"wrong","reason":"It only looked at lists and tuples, so posting command lines written as strings were missed."}
+{"case":1177,"verdict":"wrong","reason":"The check only read literal words in lists and tuples, so it missed posts written as other command-line expressions."}
+{"case":1178,"verdict":"wrong","reason":"It handled only the elements of a sequence, so posting commands written as one string were missed by the check."}
+{"case":1179,"verdict":"wish","reason":"The helper matched consecutive words correctly; it is replaced because the checker now also reads strings through a new class."}
+{"case":1180,"verdict":"wrong","reason":"The matcher only caught setenv with a literal and missed other ways of setting HOME that the rule covers."}
+{"case":1181,"verdict":"wish","reason":"Only the wording of the explanation is shortened, with the same meaning."}
+{"case":1182,"verdict":"wrong","reason":"It matched only text=True and missed the equivalent universal_newlines=True, so those calls went unreported."}
+{"case":1183,"verdict":"wish","reason":"The binary-mode matcher worked and its logic only moves to a shared matcher on ModeLetter."}
+{"case":1184,"verdict":"wrong","reason":"It took any argument whose text holds a 'b' as a binary mode, such as errors=\"backslashreplace\", so text opens were missed."}
+{"case":1185,"verdict":"wrong","reason":"Looking for a 'b' in any literal argument, whatever its keyword, mistakes non-mode arguments for a binary mode."}
+{"case":1186,"verdict":"wrong","reason":"The loose reference matcher also matched things that are not the compressed-file function itself, so it was replaced by an exact one."}
+{"case":1187,"verdict":"wish","reason":"The inline text-mode matcher is only replaced by the equivalent shared ModeLetter matcher."}
+{"case":1188,"verdict":"wish","reason":"The inline text-mode matcher is only moved to a shared matcher on ModeLetter."}
+{"case":1189,"verdict":"wrong","reason":"It treated any attribute named open as a method and matched non-mode arguments, so calls like io.open with a 'b' in the path were misjudged."}
+{"case":1190,"verdict":"wrong","reason":"Accepting any keyword but encoding on any open method matched calls that are not text file opens, so the rule judged the wrong calls."}
+{"case":1191,"verdict":"wish","reason":"The inline open matchers are replaced by shared ones for the same positions, which reads as a restructuring."}
+{"case":1192,"verdict":"wish","reason":"The message fitted what the check reported and is reworded because the check now also covers other encodings."}
+{"case":1193,"verdict":"wish","reason":"The line only changes from self to cls because the loop moved into a class method."}
+{"case":1194,"verdict":"wrong","reason":"Only the subprocess text switch was captured as superseded, so a call with another existing encoding argument was a missed case."}
+{"case":1195,"verdict":"wrong","reason":"For compressed file openers it missed text opens that name an encoding other than UTF-8, a case the pull request says the check missed."}
+{"case":1196,"verdict":"wrong","reason":"It missed text file calls that pass encoding=None explicitly."}
+{"case":1197,"verdict":"wrong","reason":"Detaching the user's checkout for the whole restack took it off its branch, a harmful side effect that the pull request removes."}
+{"case":1198,"verdict":"wish","reason":"The lines only adapt to _refusal_to_move returning an object with an outcome and message instead of a string."}
+{"case":1199,"verdict":"wish","reason":"It reported git's refusal as intended and is reshaped because the restack now leaves the checkout on its branch."}
+{"case":1200,"verdict":"wish","reason":"The lease option was built correctly inline and is only moved into a shared CommitLease class."}
+{"case":1201,"verdict":"wrong","reason":"A local branch that could not follow its published copy was skipped silently, leaving it stale without any report."}
+{"case":1202,"verdict":"wrong","reason":"In a shallow clone lacking a shared commit it merged without the needed history and could give no proper verdict for an older branch."}
+{"case":1203,"verdict":"wrong","reason":"Any other merge-tree failure, such as in a shallow clone, was falsely reported as a missing reference while git's real error was dropped."}
+{"case":1204,"verdict":"wish","reason":"The job limit rises only because the Windows tests are now split over eight shards."}
+{"case":1205,"verdict":"wish","reason":"The comment and limit matched four shards and change only because there are now eight."}
+{"case":1206,"verdict":"wish","reason":"Collecting components from contributions worked; it is extended for hook steps registered by name."}
+{"case":1207,"verdict":"wish","reason":"The expression is moved unchanged into a separate method."}
+{"case":1208,"verdict":"wish","reason":"The reason text is extracted into its own method with unchanged behaviour."}
+{"case":1209,"verdict":"wish","reason":"The indentations become shared constants so rows can be parsed back; the output is the same."}
+{"case":1210,"verdict":"wish","reason":"The signature gains a parameter for the new feature of continuing an earlier run."}
+{"case":1211,"verdict":"wish","reason":"The signature gains an option for the new feature of continuing an earlier run."}
+{"case":1212,"verdict":"wish","reason":"The call only passes through the new earlier_rows parameter."}
+{"case":1213,"verdict":"wish","reason":"Sorting all steps by phase was correct; lazy reading by group is for speed."}
+{"case":1214,"verdict":"wish","reason":"Ordering by phase was correct and is replaced by lazy loading per group."}
+{"case":1215,"verdict":"wish","reason":"Reading the whole playbook worked; only the hook steps are now loaded for speed."}
+{"case":1216,"verdict":"unclear","reason":"The path is now made printable, but nothing shows whether the raw path was a defect or only became a concern with the new row handling."}
+{"case":1217,"verdict":"unclear","reason":"The requirement is now made printable, but the description does not say whether the earlier output was faulty."}
+{"case":1218,"verdict":"wish","reason":"The step moves to registration by name; listing it here worked as intended."}
+{"case":1219,"verdict":"wish","reason":"The step moves to registration by name; listing it here worked as intended."}
+{"case":1220,"verdict":"wrong","reason":"time.sleep takes no keyword argument, so waiting for the Action crashed with a TypeError."}
+{"case":1221,"verdict":"wrong","reason":"time.sleep takes no keyword argument, so waiting for the run crashed with a TypeError."}
+{"case":1222,"verdict":"wrong","reason":"Only the last page's pull request was used and checks were never paged, so failed checks beyond the first 100 were missed."}
+{"case":1223,"verdict":"wrong","reason":"The snapshot was assembled with only one page's checks, so failed checks beyond the first 100 were left out."}
+{"case":1224,"verdict":"wrong","reason":"This matcher judged paths by form alone, so the fix changed addresses it could not prove complete."}
+{"case":1225,"verdict":"wrong","reason":"The matcher took nearly any name or attribute for a path, so strings or relative paths were rewritten without proof."}
+{"case":1226,"verdict":"wrong","reason":"The matcher guessed from its form that a division was a path, so unproven addresses were rewritten."}
+{"case":1227,"verdict":"wrong","reason":"It accepted any plain interpolated expression as a path, so the fix changed addresses it could not prove complete."}
+{"case":1228,"verdict":"wish","reason":"The explanation text is reworded to follow the narrower fix and was not false when written."}
+{"case":1229,"verdict":"wish","reason":"The explanation described the old fix's caveats correctly and is shortened because the fix now covers only proven paths."}
+{"case":1230,"verdict":"wrong","reason":"Any interpolated plain expression counted as absolute without proof, so the checker offered an unsafe change."}
+{"case":1231,"verdict":"wish","reason":"Sorting is needed only because the new ast.walk does not yield statements in written order."}
+{"case":1232,"verdict":"wish","reason":"The import reading gave the same results and is swapped to Python's own parser for speed and simplicity."}
+{"case":1233,"verdict":"wish","reason":"The loop over libcst nodes is replaced by an ast walk with the same meaning."}
+{"case":1234,"verdict":"wish","reason":"The statement building is rewritten for Python's own parser, with no wrong result shown."}
+{"case":1235,"verdict":"wish","reason":"The libcst reading is replaced by Python's own parser, with no wrong result shown."}
+{"case":1236,"verdict":"wish","reason":"The helper is replaced because imports are now read with ast instead of libcst."}
+{"case":1237,"verdict":"wish","reason":"The docstring goes away with the libcst helper it described."}
+{"case":1238,"verdict":"wish","reason":"The libcst name helper is dropped because the parser changed, not because it was wrong."}
+{"case":1239,"verdict":"wish","reason":"The line numbers are read from new fields because ImportStatement changed its type."}
+{"case":1240,"verdict":"wish","reason":"Only the source file type is swapped because imports are now read with Python's own parser; the module lookup itself was right."}

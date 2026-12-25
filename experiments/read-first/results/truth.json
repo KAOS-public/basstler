@@ -1,0 +1,16 @@
+{
+ "answers of both readers": {
+  "wish / wish": 892,
+  "wrong / wish": 19,
+  "wrong / wrong": 296,
+  "unclear / wish": 3,
+  "wish / wrong": 24,
+  "unclear / wrong": 1,
+  "wish / unclear": 1,
+  "wrong / unclear": 1,
+  "unclear / unclear": 3
+ },
+ "repaired functions": 279,
+ "pull requests that wrote them": 104,
+ "pull requests that repaired them": 63
+}

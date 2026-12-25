@@ -122,3 +122,5 @@ below that of (b).
   about 1,100 lines.
 - Before any repair was looked at: a `ruff.toml` in this folder gives its test file the exemption from
   `S101` (no `assert`) that the project gives its other tests, which the project's own file grants by folder.
+- While the readers answered: 4 answers could not be parsed or lacked a case; a fresh reader answered the
+  same prompt again. The cases were read in 84 parts, 42 for each reader, each part by a model of its own.
