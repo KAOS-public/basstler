@@ -14,6 +14,7 @@ from pathlib import Path
 import jinja2
 
 from basstler.own_tests.comparison import ComparisonResult
+from basstler.own_tests.returned_values import FunctionValues, ValuesOutcome
 from basstler.own_tests.verdict import Label, TestVerdict
 from basstler.text_file import TextFile
 
@@ -21,7 +22,6 @@ PAGE_TEMPLATE = Path(__file__).with_name("page.html.jinja")
 """
 The page.
 """
-
 
 # %% two texts and where they differ
 
@@ -165,13 +165,14 @@ class ShownTest:
         :return: The test as shown.
         """
         verdict = shown.verdict
+        words = " ".join(shown.test.summary.split()).replace("``", "")
         name = shown.test.qualified_name.rpartition(".")[2]
-        words = name.removeprefix("test_").replace("_", " ").strip()
+        spoken = name.removeprefix("test_").replace("_", " ").strip()
         difference = ShownDifference.between(before=verdict.before, after=verdict.after)
         return cls(
             label=verdict.label,
             test=shown.test.test_identifier,
-            words=" ".join(shown.test.summary.split()) or words[:1].upper() + words[1:],
+            words=words or spoken[:1].upper() + spoken[1:],
             case=shown.shown_case.partition("[")[2].removesuffix("]"),
             cases=len(shown.verdicts),
             cases_alike=shown.cases_alike,
@@ -213,6 +214,72 @@ class TestGroup:
         return tuple(sorted(groups, key=lambda group: -len(group.tests)))
 
 
+# %% one function's values
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShownValue:
+    """
+    A changed function whose same call gives back something else.
+    """
+
+    path: str
+    """
+    The function's file.
+    """
+
+    function: str
+    """
+    Its qualified name.
+    """
+
+    arguments: str
+    """
+    What the call shown is made with.
+    """
+
+    before: str
+    """
+    What it gave back before the change.
+    """
+
+    after: str
+    """
+    What it gives back after the change.
+    """
+
+    calls_alike: int
+    """
+    How many calls give back something else.
+    """
+
+    calls: int
+    """
+    How many calls were compared.
+    """
+
+    @classmethod
+    def of(cls, *, values: FunctionValues) -> ShownValue:
+        """
+        :return: The shortest of the function's differences as shown.
+        """
+        shown = min(
+            values.differences, key=lambda one: len(one.before) + len(one.after)
+        )
+        difference = ShownDifference.between(before=shown.before, after=shown.after)
+        return cls(
+            path=values.path,
+            function=values.function,
+            arguments=ShownDifference.cut(
+                text=shown.call.arguments, start=0, longest=300
+            ),
+            before=difference.before,
+            after=difference.after,
+            calls_alike=len(values.differences),
+            calls=values.calls_compared,
+        )
+
+
 # %% the whole page
 
 
@@ -245,6 +312,26 @@ class OwnTestsPage:
         :return: The tests with one of *labels*.
         """
         return tuple(test for test in self.tests if test.label in labels)
+
+    @cached_property
+    def values(self) -> tuple[ShownValue, ...]:
+        """
+        The changed functions that give back something else.
+        """
+        return tuple(
+            ShownValue.of(values=one) for one in self.result.values if one.differences
+        )
+
+    @cached_property
+    def values_not_known(self) -> dict[str, str]:
+        """
+        Why nothing is known of what a function gives back, by its name.
+        """
+        return {
+            one.function: one.reason_unknown
+            for one in self.result.values
+            if one.outcome is ValuesOutcome.NOT_KNOWN
+        }
 
     @cached_property
     def functions_not_called(self) -> dict[str, list[str]]:
@@ -281,6 +368,8 @@ class OwnTestsPage:
             "install_seconds": result.install_seconds,
             "run_seconds": result.run_seconds,
             "tests": [vars(test) for test in self.tests],
+            "values": [vars(value) for value in self.values],
+            "values_not_known": self.values_not_known,
             "changed_functions": len(result.functions),
             "functions_not_called": self.functions_not_called,
         }

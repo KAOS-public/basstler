@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.text_file import TextFile
 from basstler.own_tests.comparison import ComparisonResult, OwnTestComparison
 
 SAMPLES = Path(__file__).with_name("samples")
@@ -61,10 +62,10 @@ def compare_sample(tmp_path) -> Callable[..., ComparisonResult]:
 
 
 @pytest.fixture
-def allowed_labels() -> Callable[[str], dict[str, list[str]]]:
+def allowed_labels() -> Callable[..., dict[str, list[str]]]:
     """
     Reads the labels each test of a sample may get.
     """
-    return lambda name: json.loads(
-        (SAMPLES / name / "expected.json").read_text(encoding="utf-8")
+    return lambda name, file_name="expected.json": json.loads(
+        TextFile(path=SAMPLES / name / file_name).read()
     )

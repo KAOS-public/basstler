@@ -15,13 +15,14 @@ import tempfile
 import time
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from enum import StrEnum
 from functools import cache, cached_property
 from pathlib import Path, PurePosixPath
 
+from pydantic import Field
+
 from basstler.git.commands import GitCommandRunner
 from basstler.json_model import ValidatedJSONModel
-from basstler.own_tests import probe
+from basstler.own_tests import probe, value_recorder
 from basstler.own_tests.change import TestDirectory
 from basstler.own_tests.probe import SETTINGS_FILE, ProbeVariable
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
@@ -158,9 +159,14 @@ class ProbeEvent(ValidatedJSONModel):
     command: tuple[str, ...] = ()
     status: int = 0
     names: tuple[str, ...] = ()
+    parameters: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     line: int = 0
     check: str = ""
     values: str = ""
+    compared: tuple[str, ...] = ()
+    arguments: str = ""
+    changed_arguments: str = ""
+    left_out: str = ""
     outcome: str = ""
     seconds: float = 0
     error: TestError | None = None
@@ -185,6 +191,11 @@ class CaseRecord:
     needs: tuple[str, ...] = ()
     """
     What it needs that this side lacks.
+    """
+
+    parameters: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    """
+    What the functions of the code it names take by position.
     """
 
     held: list[ProbeEvent] = field(default_factory=list)
@@ -229,6 +240,11 @@ class RunRecord:
     The path and name of every changed function that ran.
     """
 
+    returned: list[ProbeEvent] = field(default_factory=list)
+    """
+    What the calls of the recorded functions gave back, in order.
+    """
+
     unfinished: dict[str, str] = field(default_factory=dict)
     """
     Why pytest did not come to its end, by the directory of tests it ran.
@@ -240,6 +256,8 @@ class RunRecord:
         """
         if event.kind == "called":
             self.called.add((event.path, event.function))
+        elif event.kind == "gave back":
+            self.returned.append(event)
         elif event.kind == "not loaded":
             self.not_loaded[event.path] = event.error
         if not event.case:
@@ -247,6 +265,7 @@ class RunRecord:
         case = self.cases.setdefault(event.case, CaseRecord())
         if event.kind == "needs":
             case.needs = event.names
+            case.parameters = event.parameters
         elif event.kind == "held":
             case.held.append(event)
         elif event.kind == "said":
@@ -282,6 +301,11 @@ class RunSettings:
     The names of the files only the code after the change has.
     """
 
+    recorded_functions: tuple[tuple[str, str], ...]
+    """
+    The path and name of each function whose calls are written down with their values.
+    """
+
     seconds_per_test: int
     """
     After how many seconds one case is stopped.
@@ -313,7 +337,12 @@ class Side:
         """
         root = directory / "project"
         GitCommandRunner(working_directory=source).run(
-            "clone", "--quiet", "--shared", "--no-checkout", source.as_posix(), str(root)
+            "clone",
+            "--quiet",
+            "--shared",
+            "--no-checkout",
+            source.as_posix(),
+            str(root),
         )
         git = GitCommandRunner(working_directory=root)
         git.run("checkout", "--quiet", "--detach", commit)
@@ -351,9 +380,9 @@ class Side:
         """
         if not self.is_installable:
             return
-        groups = "[dependency-groups]" in TextFile(
-            path=self.root / "pyproject.toml"
-        ).read()
+        groups = (
+            "[dependency-groups]" in TextFile(path=self.root / "pyproject.toml").read()
+        )
         subprocess.run(
             [
                 "uv",
@@ -450,9 +479,13 @@ class Side:
         modules.mkdir()
         (workspace / "scratch").mkdir()
         name = "basstler_own_tests_probe"
-        TextFile(path=modules / f"{name}.py").write(
-            text=TextFile(path=Path(probe.__file__)).read()
-        )
+        for module, copied in (
+            (probe, name),
+            (value_recorder, "basstler_own_tests_values"),
+        ):
+            TextFile(path=modules / f"{copied}.py").write(
+                text=TextFile(path=Path(module.__file__)).read()
+            )
         TextFile(path=modules / "sitecustomize.py").write(
             text=f"import {name}\n\n{name}.PROBE.start()\n"
         )
@@ -464,6 +497,7 @@ class Side:
                     "watched_files": [
                         path.as_posix() for path in settings.watched_files
                     ],
+                    "recorded_functions": settings.recorded_functions,
                     "added_files": sorted(settings.added_files),
                     "seconds_per_test": settings.seconds_per_test,
                     "test_directories": list(TestDirectory),

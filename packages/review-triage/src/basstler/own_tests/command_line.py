@@ -92,6 +92,7 @@ def show_own_tests(
         str, Parameter(help="A pull request's number, or a base and a head commit.")
     ],
     output: Path = Path("own-tests"),
+    values: bool = False,
     seconds: float = 240,
     remote: str = "origin",
 ) -> None:
@@ -103,6 +104,7 @@ def show_own_tests(
 
     :param change: A pull request's number, or a base and a head commit.
     :param output: Where to write, without the suffix.
+    :param values: Whether to compare what the changed functions give back too.
     :param seconds: How long the tests may run, installing aside.
     :param remote: The remote a pull request is on.
     """
@@ -123,6 +125,7 @@ def show_own_tests(
                 title=ends.title,
                 base=ends.base,
                 head=ends.head,
+                records_values=values,
                 seconds=seconds,
                 report=logger.info,
             ).result(directory=Path(directory))

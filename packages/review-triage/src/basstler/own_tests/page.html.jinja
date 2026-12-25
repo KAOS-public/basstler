@@ -14,15 +14,29 @@
 <details><summary>Where</summary><p class="small">{{ code(test.test) }}{% if test.subject %}<br>Its check: {{ code(test.check) }}{% endif %}</p></details>
 </article>
 {% endmacro %}
-{% macro group_list(tests, sentence) %}
+{% macro group_list(tests) %}
 {% for group in TestGroup.grouped(tests=tests) %}
 <section class="group">
-<h3>{{ sentence }}{{ group.reason }}</h3>
+<h3>{{ group.reason }}</h3>
 <ul>{% for test in group.tests %}<li>{{ test.words }}{% if test.case %} <span class="small">({{ test.case }})</span>{% endif %}</li>{% endfor %}</ul>
-{% set shown = group.tests | selectattr("after") | list %}
-{% if shown %}<p class="small">After the change, from the first of them:</p><pre>{{ shown[0].after }}</pre>{% endif %}
 </section>
 {% endfor %}
+{% endmacro %}
+{% macro new_group(group) %}
+<details class="new"><summary>{{ code(group.reason) }} <span class="small">{{ group.tests | length }} test{{ "s" if group.tests | length > 1 }}</span></summary>
+<ul>{% for test in group.tests %}<li>{{ test.words }}{% if test.after %}<pre>{{ test.after }}</pre>{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endmacro %}
+{% macro value_card(value) %}
+<article>
+<h3>{{ code(value.function) }}</h3>
+<p class="small">Called with {{ code(value.arguments) }}</p>
+<dl>
+<dt>Before</dt><dd class="before"><pre>{{ value.before }}</pre></dd>
+<dt>After</dt><dd class="after"><pre>{{ value.after }}</pre></dd>
+</dl>
+<p class="small">{{ value.calls_alike }} of {{ value.calls }} calls made alike on both sides, in {{ value.path }}</p>
+</article>
 {% endmacro %}
 {% set differing = page.labelled(Label.DIFFERENT, Label.RAISED_BEFORE) %}
 {% set new = page.labelled(Label.NEW) %}
@@ -63,18 +77,29 @@ summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem
 {% for test in differing[:5] %}{{ card(test) }}{% endfor %}
 {% if differing | length > 5 %}<details><summary>{{ differing | length - 5 }} more</summary>{% for test in differing[5:] %}{{ card(test) }}{% endfor %}</details>{% endif %}
 {% endif %}
+{% if page.values %}
+<h2>The same call gives back something else</h2>
+{% for value in page.values[:5] %}{{ value_card(value) }}{% endfor %}
+{% if page.values | length > 5 %}<details><summary>{{ page.values | length - 5 }} more</summary>{% for value in page.values[5:] %}{{ value_card(value) }}{% endfor %}</details>{% endif %}
+{% endif %}
 {% if new %}
+{% set groups = TestGroup.grouped(tests=new) %}
 <h2>New: cannot run on the code before</h2>
-{% if differing %}<details><summary>{{ new | length }} tests, by what is missing</summary>{{ group_list(new, "Missing before: ") }}</details>{% else %}{{ group_list(new, "Missing before: ") }}{% endif %}
+<p class="small">What these {{ new | length }} tests need and the code before does not have:</p>
+{% for group in groups[:6] %}{{ new_group(group) }}{% endfor %}
+{% if groups | length > 6 %}<details><summary>{{ groups | length - 6 }} more</summary>{% for group in groups[6:] %}{{ new_group(group) }}{% endfor %}</details>{% endif %}
 {% endif %}
 {% if unseen or unknown %}
 <h2>The rest</h2>
 {% if unseen %}<details><summary>{{ unseen | length }} with no difference seen: they pass on both sides</summary><ul>{% for test in unseen %}<li>{{ test.words }}</li>{% endfor %}</ul></details>{% endif %}
-{% if unknown %}<details><summary>{{ unknown | length }} not known, with the reason</summary>{{ group_list(unknown, "") }}</details>{% endif %}
+{% if unknown %}<details><summary>{{ unknown | length }} not known, with the reason</summary>{{ group_list(unknown) }}</details>{% endif %}
+{% endif %}
+{% if page.values_not_known %}
+<details><summary>{{ page.values_not_known | length }} changed functions ran, but what they give back is not compared</summary><ul>{% for name, reason in page.values_not_known.items() %}<li>{{ code(name) }}: {{ reason }}</li>{% endfor %}</ul></details>
 {% endif %}
 {% if page.functions_not_called %}
 <h2>Changed functions none of these tests ran</h2>
-<ul>{% for path, names in page.functions_not_called.items() %}<li>{{ path }}: {% for one in names %}{{ code(one) }}{{ ", " if not loop.last }}{% endfor %}</li>{% endfor %}</ul>
+<ul>{% for path, names in page.functions_not_called.items() %}{% if loop.index == 7 %}</ul><details><summary>{{ loop.length - 6 }} more files</summary><ul>{% endif %}<li>{{ path }}: {% for one in names %}{{ code(one) }}{{ ", " if not loop.last }}{% endfor %}</li>{% if loop.last and loop.length > 6 %}</ul></details><ul>{% endif %}{% endfor %}</ul>
 {% endif %}
 <p class="small">Before is {{ code(result.base[:9]) }}, after is {{ code(result.head[:9]) }}. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
 </body>

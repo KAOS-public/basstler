@@ -32,3 +32,7 @@ def remember():
 
 def stamp():
     return "made at 2026-01-02 03:04:05.123456"
+
+
+def put_one(items):
+    items.append(1)

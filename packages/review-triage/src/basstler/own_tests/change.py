@@ -68,7 +68,8 @@ class FunctionSource:
         """
         body = self.node.body[1:] if ast.get_docstring(self.node) else self.node.body
         return "\n".join(
-            ast.dump(part) for part in (*self.node.decorator_list, self.node.args, *body)
+            ast.dump(part)
+            for part in (*self.node.decorator_list, self.node.args, *body)
         )
 
     @property

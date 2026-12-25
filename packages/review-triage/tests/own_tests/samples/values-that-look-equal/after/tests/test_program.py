@@ -30,3 +30,9 @@ def test_remember():
 
 def test_stamp():
     assert " at " in program.stamp()
+
+
+def test_put_one():
+    items = []
+    program.put_one(items)
+    assert len(items) == 1

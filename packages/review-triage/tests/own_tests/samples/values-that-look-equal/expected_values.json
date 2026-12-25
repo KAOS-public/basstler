@@ -1,0 +1,26 @@
+{
+  "number": [
+    "differs"
+  ],
+  "truth": [
+    "differs"
+  ],
+  "numbers": [
+    "not known"
+  ],
+  "adder": [
+    "not known"
+  ],
+  "nested": [
+    "not known"
+  ],
+  "stamp": [
+    "differs"
+  ],
+  "remember": [
+    "no difference seen"
+  ],
+  "put_one": [
+    "differs"
+  ]
+}

@@ -201,9 +201,7 @@ class CheckSource:
         """
         if self.statement is None:
             return ""
-        shown = (
-            self.statement.test if self.is_assertion else self.statement
-        )
+        shown = self.statement.test if self.is_assertion else self.statement
         return ast.unparse(shown)
 
     @property
@@ -215,20 +213,6 @@ class CheckSource:
             return None
         test = self.statement.test
         return test if isinstance(test, ast.Compare) and len(test.ops) == 1 else None
-
-    @property
-    def operator(self) -> str:
-        """
-        The operator of its comparison as code, empty without one.
-        """
-        if self.comparison is None:
-            return ""
-        bare = ast.Compare(
-            left=ast.Name(id="_"),
-            ops=self.comparison.ops,
-            comparators=[ast.Name(id="_")],
-        )
-        return ast.unparse(bare).strip("_ ")
 
     @property
     def side_texts(self) -> tuple[str, ...]:
@@ -264,49 +248,26 @@ class CheckValues:
 
     text: str
     """
-    All of it, as pytest explains it.
+    All of it as text.
     """
 
-    sides: tuple[str, ...] = ()
+    sides: tuple[str, ...]
     """
     The values left and right of the comparison, empty for another assertion.
     """
 
     @classmethod
-    def of_failure(cls, *, error: TestError) -> CheckValues:
+    def seen(cls, *, text: str, compared: tuple[str, ...]) -> CheckValues:
         """
-        :return: What a check that failed saw.
+        :param text: Pytest's explanation of the check.
+        :param compared: The operator and both values, when it compares two.
+        :return: What the check saw.
         """
-        text = cls.explained(text=error.message.removeprefix("assert "))
-        if not error.compared:
-            return cls(text=text)
-        operator, *sides = error.compared
-        return cls(text=f" {operator} ".join(sides), sides=tuple(sides))
-
-    @classmethod
-    def of_success(cls, *, held: ProbeEvent, operator: str) -> CheckValues:
-        """
-        :param operator: The operator of the comparison, empty for another assertion.
-        :return: What a check that held saw.
-        """
-        text = cls.explained(text=held.values)
-        parts = text.partition("\n")[0].split(f" {operator} ") if operator else ()
-        if len(parts) < 2:
-            return cls(text=text)
-        splits = [
-            (f" {operator} ".join(parts[:count]), f" {operator} ".join(parts[count:]))
-            for count in range(1, len(parts))
-        ]
-        alike = [split for split in splits if split[0] == split[1]]
-        return cls(text=text, sides=(alike or splits)[0])
-
-    @staticmethod
-    def explained(*, text: str) -> str:
-        """
-        :return: Pytest's explanation without its comparison of the two values.
-        """
-        return "\n".join(
-            line.strip() for line in text.partition("\n  \n")[0].splitlines()
+        operator, *sides = compared or ("",)
+        return cls(
+            text=f" {operator} ".join(sides)
+            or "\n".join(line.strip() for line in text.splitlines()),
+            sides=tuple(sides),
         )
 
 
@@ -392,9 +353,7 @@ class CaseComparison:
             )
         needs = failures[0].needs
         if needs:
-            return Verdict(
-                label=Label.NEW, reason=", ".join(needs), after=self.holds_after()
-            )
+            return Verdict(label=Label.NEW, reason=needs[0], after=self.holds_after())
         if len({self.ending_of(run=run) for run in self.before}) > 1:
             return self.unknown("Two runs on the code before the change disagree.")
         return self.failure_verdict(run=failures[0], error=failures[0].error)
@@ -422,13 +381,19 @@ class CaseComparison:
     @staticmethod
     def ending_of(*, run: CaseRecord) -> tuple[str, str, str]:
         """
-        :return: What two runs of one side have to agree on.
+        :return: What two runs of one side have to agree on: the outcome, the place and
+            the words of the error, in any order, as a set has none.
         """
         error = run.error
         if error is None:
             return run.outcome, "", ""
-        place = f"{error.frames[-1].path}:{error.frames[-1].line}" if error.frames else ""
-        return run.outcome, place, error.message
+        place = (
+            f"{error.frames[-1].path}:{error.frames[-1].line}" if error.frames else ""
+        )
+        words = " ".join(error.compared) or error.message
+        for mark in "[](){},'\"":
+            words = words.replace(mark, " ")
+        return run.outcome, place, " ".join(sorted(words.split()))
 
     @staticmethod
     def error_text(*, error: TestError) -> str:
@@ -494,7 +459,9 @@ class CaseComparison:
         """
         said_after = "\n".join(text for one in self.after if one for text in one.said)
         for text in (*run.said, run.error.message if run.error else ""):
-            line = AbsencePhrase.missing_in(text=text, phrases=AbsencePhrase.in_output())
+            line = AbsencePhrase.missing_in(
+                text=text, phrases=AbsencePhrase.in_output()
+            )
             if line and line not in said_after:
                 return line
         return ""
@@ -515,6 +482,12 @@ class CaseComparison:
         child = self.failed_program(run=run)
         if child:
             return self.unknown(f"A child process failed before the change: {child}")
+        moved = self.moved_parameters(run=run)
+        if moved:
+            return self.unknown(
+                f"`{moved}` takes other arguments by position before the change, so the "
+                "test hands it something else than it means."
+            )
         if not error.frames:
             return self.unknown(self.stopped_early(error=error))
         frame = error.frames[-1]
@@ -525,6 +498,24 @@ class CaseComparison:
         if frame.is_test:
             return self.unknown(self.stopped_early(error=error))
         return self.raised_verdict(error=error)
+
+    def moved_parameters(self, *, run: CaseRecord) -> str:
+        """
+        :return: A function the test names whose parameters are not at the places they
+            have after the change, if any.
+        """
+        after = self.after[0].parameters
+        return next(
+            (
+                name
+                for name, taken in run.parameters.items()
+                if name in after
+                and any(
+                    old != new for old, new in zip(taken, after[name], strict=False)
+                )
+            ),
+            "",
+        )
 
     @classmethod
     def stopped_early(cls, *, error: TestError) -> str:
@@ -635,10 +626,11 @@ class CaseComparison:
                 reason=f"the file {named[0].as_posix()}",
                 after=self.holds_after(),
             )
-        old = CheckValues.of_failure(error=error)
-        new = CheckValues.of_success(
-            held=held[min(passed_before, len(held) - 1)], operator=source.operator
+        same = held[min(passed_before, len(held) - 1)]
+        old = CheckValues.seen(
+            text=error.message.removeprefix("assert "), compared=error.compared
         )
+        new = CheckValues.seen(text=same.values, compared=same.compared)
         changed = [
             (text, *values)
             for text, *values in zip(
@@ -666,9 +658,9 @@ class CaseComparison:
             return ""
         parsed = ast.parse(f"assert ({held[-1].check})").body[0]
         source = CheckSource(statement=parsed, expected_error="")
-        values = CheckValues.of_success(held=held[-1], operator=source.operator)
-        if source.operator == "==" and values.sides:
-            return f"{source.side_texts[0]}\nis {values.sides[0]}"
+        operator, *sides = held[-1].compared or ("",)
+        if operator == "==" and source.side_texts:
+            return f"{source.side_texts[0]}\nis {sides[0]}"
         return f"This holds: {source.text}"
 
 
@@ -715,9 +707,7 @@ class TestVerdict:
         """
         How many cases have the shown label.
         """
-        return sum(
-            one.label is self.verdict.label for one in self.verdicts.values()
-        )
+        return sum(one.label is self.verdict.label for one in self.verdicts.values())
 
 
 @dataclass(frozen=True, kw_only=True)

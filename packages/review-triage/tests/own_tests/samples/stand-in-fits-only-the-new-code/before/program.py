@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 def address(client):
     return client.old_address
 

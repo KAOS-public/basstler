@@ -9,12 +9,13 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cached_property
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.own_tests.change import FunctionSource, OwnTestChange
+from basstler.own_tests.returned_values import FunctionValues, ReturnedValues
 from basstler.own_tests.side import RunRecord, RunSettings, Side
 from basstler.own_tests.verdict import Label, SideRuns, TestVerdict
 
@@ -53,6 +54,11 @@ class ComparisonResult:
     called: frozenset[tuple[str, str]]
     """
     The path and name of the changed functions the tests ran.
+    """
+
+    values: tuple[FunctionValues, ...]
+    """
+    What the calls of the changed functions gave back, when that was asked for.
     """
 
     install_seconds: float
@@ -101,6 +107,11 @@ class OwnTestComparison:
     head: str
     """
     The commit after it.
+    """
+
+    records_values: bool = False
+    """
+    Whether what the changed functions give back is compared too.
     """
 
     seconds_per_test: int = 60
@@ -156,10 +167,13 @@ class OwnTestComparison:
             tests=verdicts,
             functions=self.change.functions,
             called=frozenset().union(*(run.called for run in runs.after)),
+            values=tuple(
+                ReturnedValues(before=runs.before, after=runs.after).functions()
+            )
+            if self.records_values
+            else (),
             install_seconds=round(installed - installing, 1),
-            run_seconds=round(
-                time.monotonic() - installed + installing - started, 1
-            ),
+            run_seconds=round(time.monotonic() - installed + installing - started, 1),
         )
 
     def side_at(self, commit: str, directory: Path) -> Side:
@@ -180,6 +194,12 @@ class OwnTestComparison:
             watched_files=tuple(
                 dict.fromkeys(function.path for function in self.change.functions)
             ),
+            recorded_functions=tuple(
+                (function.path.as_posix(), function.qualified_name)
+                for function in self.change.functions
+            )
+            if self.records_values
+            else (),
             added_files=frozenset(path.name for path in self.change.added_files),
             seconds_per_test=self.seconds_per_test,
         )

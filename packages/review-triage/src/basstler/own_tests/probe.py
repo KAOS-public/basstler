@@ -9,6 +9,7 @@ checks compared, and what the code under test lacks.
 from __future__ import annotations
 
 import builtins
+import importlib
 import importlib.util
 import json
 import os
@@ -154,6 +155,11 @@ class NeedsSearch:
     The identities of the values looked at.
     """
 
+    parameters: dict[str, list[str]] = field(default_factory=dict)
+    """
+    What the functions of the code under test that the tests name take by position.
+    """
+
     def visit(self, value: Any, depth: int = 0) -> None:
         """
         Look at *value* and at everything of the tests it leads to.
@@ -208,6 +214,25 @@ class NeedsSearch:
             return []
         return [*vars(value).values(), type(value)][:200]
 
+    def note_parameters(self, value: Any, names: tuple[str, ...]) -> None:
+        """
+        Note what *value* takes by position when it is a function or class of the code
+        under test, and what those of its methods take that *names* holds.
+        """
+        functions = [value]
+        if isinstance(value, type):
+            functions = [vars(value).get(name) for name in ("__init__", *names)]
+        for function in functions:
+            if isinstance(function, staticmethod | classmethod):
+                function = function.__func__
+            if not isinstance(function, FunctionType):
+                continue
+            if PROBE.is_code_under_test(PROBE.file_of_module(function.__module__)):
+                code = function.__code__
+                self.parameters[function.__qualname__] = list(
+                    code.co_varnames[: code.co_argcount]
+                )
+
     def parts_of_function(self, function: FunctionType) -> list[Any]:
         """
         :return: What a function of the tests names, takes by default and encloses.
@@ -231,6 +256,8 @@ class NeedsSearch:
                 if name in function.__globals__
             ]
             parts += named
+            for value in named:
+                self.note_parameters(value, code.co_names)
             for module in named:
                 if isinstance(module, ModuleType) and PROBE.is_test(
                     PROBE.file_of_module(module.__name__)
@@ -279,7 +306,7 @@ class Probe:
 
     compared: list[str] = field(default_factory=list)
     """
-    The operator and both sides of the last comparison that did not hold.
+    The operator and both sides of the comparison the check running now makes.
     """
 
     failures: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -304,6 +331,8 @@ class Probe:
         self.case = os.environ.get(ProbeVariable.CASE, "")
         self.watch_child_processes()
         self.watch_calls()
+        if self.settings["recorded_functions"]:
+            importlib.import_module("basstler_own_tests_values").start_recording(self)
 
     @cached_property
     def events(self) -> Any:
@@ -471,6 +500,12 @@ class Probe:
         """
         return path.startswith(self.root) and "site-packages" not in path
 
+    def is_code_under_test(self, path: str) -> bool:
+        """
+        :return: Whether the file belongs to the checkout, but not to its tests.
+        """
+        return self.is_own(path) and not self.is_test(path)
+
     def is_test(self, path: str) -> bool:
         """
         :return: Whether the file belongs to the checkout's tests.
@@ -518,7 +553,7 @@ class Probe:
             ],
             "missing": missing,
             "is_missing_in_tests": self.is_test(lacking),
-            "is_missing_in_code": self.is_own(lacking) and not self.is_test(lacking),
+            "is_missing_in_code": self.is_code_under_test(lacking),
             "compared": self.compared if isinstance(error, AssertionError) else [],
         }
 
@@ -581,8 +616,11 @@ class Probe:
         search.visit(item.cls)
         if hasattr(item, "callspec"):
             search.visit(item.callspec.params)
-        if search.found:
-            self.write("needs", names=list(dict.fromkeys(search.found)))
+        self.write(
+            "needs",
+            names=list(dict.fromkeys(search.found)),
+            parameters=search.parameters,
+        )
         signal.signal(signal.SIGALRM, self.stop_test)
         signal.alarm(self.settings["seconds_per_test"])
 
@@ -603,7 +641,7 @@ class Probe:
 
     def pytest_assertrepr_compare(self, op: str, left: object, right: object) -> None:
         """
-        Keep both sides of a comparison that does not hold.
+        Keep both sides of the comparison a check makes.
         """
         self.compared = [op, self.shown(left), self.shown(right)]
 
@@ -613,15 +651,25 @@ class Probe:
         """
         Write down a check that holds, with its values.
         """
-        self.write("held", line=lineno, check=orig, values=expl[:LONGEST_TEXT])
+        self.write(
+            "held",
+            line=lineno,
+            check=orig,
+            values=expl[:LONGEST_TEXT],
+            compared=self.compared,
+        )
+        self.compared = []
 
     @staticmethod
     def shown(value: object) -> str:
         """
-        :return: *value* as text, whatever its class does when asked for it.
+        :return: *value* as text in full, its sets in order, whatever its class does
+            when asked for it.
         """
-        text = sys.modules["_pytest._io.saferepr"].saferepr(value, maxsize=None)
-        return text[:LONGEST_TEXT]
+        writer = sys.modules["_pytest._io.saferepr"].SafeRepr(maxsize=None)
+        for limit in ("list", "tuple", "set", "frozenset", "dict", "deque", "array"):
+            vars(writer)[f"max{limit}"] = LONGEST_TEXT
+        return writer.repr(value).replace("\n", "\\n")[:LONGEST_TEXT]
 
     def pytest_runtest_makereport(self, item: Any, call: Any) -> None:
         """
@@ -686,5 +734,6 @@ def pytest_configure(config: Any) -> None:
     """
     Hand pytest the probe as a plugin.
     """
+    sys.modules["_pytest.assertion.rewrite"]._saferepr = PROBE.shown
     keep_captured_text(sys.modules["_pytest.capture"].CaptureFixture)
     config.pluginmanager.register(PROBE, "basstler-own-tests")
