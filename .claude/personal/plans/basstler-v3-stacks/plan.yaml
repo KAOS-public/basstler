@@ -22,7 +22,7 @@ tracks:
 items:
 - id: upstream-promotion
   size: L
-  title: Contribute a branch from the fork to the upstream with a written summary
+  title: Contributing withholds conflicted branches without a label, and closes the item's issue
   branch: null
   pull_request_number: null
   track: stacks
@@ -31,11 +31,10 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: The one stack operation unique to basstler. Claude writes only the summary; the command
-    opens the upstream pull request link and records it on the fork pull request. Withholds
-    a branch GitHub reports conflicted, not yet computed or failing checks; no needs-resolution
-    label (from stack-maintenance/withhold-on-github-state). The upstream pull request body
-    closes the item's issue.
+  notes: The stack and maintenance commands withhold a branch GitHub reports conflicted, as
+    the plan page does, or not yet computed; no needs-resolution label (from
+    stack-maintenance/withhold-on-github-state). The upstream pull request body closes the
+    item's issue. Shared with experiments/experiment-upstream.
 - id: maintenance-action
   size: L
   title: Whole-fork maintenance runs in an Action on every push to the default branch
