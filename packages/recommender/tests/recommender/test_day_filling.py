@@ -13,7 +13,12 @@ import pytest
 
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
-from basstler.recommender.commitments import Verdict, Verdicts
+from basstler.recommender.commitments import (
+    Commitment,
+    Commitments,
+    Verdict,
+    Verdicts,
+)
 from basstler.recommender.day_plan import (
     DayPlan,
     DayPlanner,
@@ -26,7 +31,8 @@ from basstler.recommender.exceptions import (
     IdeasFillDay,
     LeastShareNotServed,
 )
-from basstler.recommender.goals import Goal, Goals, GoalState
+from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkBenefit
+from basstler.recommender.goals import Goal, Goals, GoalState, WorkResult
 from basstler.recommender.new_ideas import IdeaAdmission, NewIdeaAllowance
 from basstler.recommender.observations import (
     DateMeaning,
@@ -40,16 +46,19 @@ from basstler.recommender.open_work import OpenWork
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.private_inputs import (
+    Beneficiary,
     BenefitJudgements,
     BenefitSize,
     Correction,
     Corrections,
+    EvidenceBasis,
     SetAsideReason,
     WorkDone,
     WorkLog,
 )
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
+from basstler.recommender.work_task import WorkActivity
 
 from basstler_testing.manifest_builders import manifest_item
 
@@ -141,6 +150,49 @@ def ended(
     )
 
 
+def due_soon(identifier: str) -> Corrections:
+    """
+    :param identifier: An item.
+    :return: It due in two days.
+    """
+    return Corrections(
+        corrections=(
+            Correction(
+                work=item_reference(identifier), deadline=MONDAY + timedelta(days=2)
+            ),
+        )
+    )
+
+
+def wanted(identifier: str, *, day: date) -> Commitments:
+    """
+    :param identifier: An item.
+    :param day: A day.
+    :return: That the owner wants a demonstration of it by then.
+    """
+    return Commitments(
+        works=(
+            Commitment(
+                work=item_reference(identifier),
+                result=WorkResult.DEMO,
+                day=day,
+                given_at=NOW,
+            ),
+        )
+    )
+
+
+def done(*, points: int, area: str) -> WorkLog:
+    """
+    :param points: Some points.
+    :param area: A focus area.
+    :return: That they were done for it on :data:`MONDAY`.
+    """
+    return WorkLog(
+        work_done=(WorkDone(focus_area_name=area, day=MONDAY, points=points),)
+    )
+
+
 def knowing(*useful: str, best: tuple[str, ...] = (), **inputs: Any) -> OwnerKnowledge:
     """
     :param useful: The items that help somewhat.
@@ -217,45 +269,50 @@ def test_one_goal_step_then_one_begun_piece_then_the_rest():
     assert plan.hidden_counts == {HiddenReason.IDEA_KEPT: 1}
 
 
-def test_a_begun_piece_comes_before_the_area_behind_its_share():
+def test_the_area_behind_its_share_comes_before_a_begun_piece():
     """
-    The thesis takes the first and all later places otherwise.
+    The thesis takes the first place, whoever began what.
     """
     plan = plan_day(
-        item("write", area="thesis"),
+        item("write", area="thesis", size="L"),
         item("begun"),
         knowledge=knowing("write", "begun", observations=begun("begun")),
     )
 
     assert listed(plan) == [
-        ("begun", ListingReason.HALF_FINISHED),
         ("write", ListingReason.AREA_BEHIND_LEAST_SHARE),
+        ("begun", ListingReason.HALF_FINISHED),
     ]
 
 
-def test_an_area_short_of_its_share_hears_that_a_begun_piece_took_the_day():
+def test_the_area_behind_its_share_gets_what_it_needs_a_day_before_anything_else():
     """
-    Rather than that another area is further behind.
+    Three of the thesis' fifteen points, one of them before the nearest deadline.
     """
+    chapters = [f"chapter-{number}" for number in range(4)]
     plan = plan_day(
-        item("write", area="thesis", size="L"),
-        item("begun", size="L"),
-        knowledge=knowing("write", "begun", observations=begun("begun")),
+        *(item(name, area="thesis") for name in chapters),
+        *(item(name) for name in ("due", "step")),
+        knowledge=knowing(
+            *chapters,
+            "due",
+            "step",
+            goals=Goals(goals=(goal("step"),)),
+            observations=begun(*chapters, "due"),
+            corrections=due_soon("due"),
+        ),
     )
 
-    assert listed(plan) == [("begun", ListingReason.HALF_FINISHED)]
-    [not_served] = [
-        finding for finding in plan.findings if isinstance(finding, LeastShareNotServed)
+    assert listed(plan) == [
+        ("chapter-0", ListingReason.AREA_BEHIND_LEAST_SHARE),
+        ("due", ListingReason.NEAR_DEADLINE),
+        ("chapter-1", ListingReason.AREA_BEHIND_LEAST_SHARE),
+        ("chapter-2", ListingReason.AREA_BEHIND_LEAST_SHARE),
+        ("step", ListingReason.GOAL_STEP),
     ]
-    assert not_served.reason is ShareShortfallReason.GOAL_OR_BEGUN_WORK_FIRST
 
 
-@pytest.mark.parametrize(
-    "new_work", [NewWorkRule.ONE_OUT_ONE_IN, NewWorkRule.GOALS_ONLY]
-)
-def test_an_area_behind_its_share_takes_an_idea_only_without_anything_better(
-    new_work: NewWorkRule,
-):
+def test_an_area_behind_its_share_takes_an_idea_only_without_anything_better():
     """
     The entry says that this is why; an idea of an area without a share stays out.
     """
@@ -264,11 +321,101 @@ def test_an_area_behind_its_share_takes_an_idea_only_without_anything_better(
         item("write", area="thesis"),
         item("teach"),
         knowledge=knowing("begun", "write", "teach", observations=begun("begun")),
-        new_work=new_work,
     )
 
-    assert [entry.task.title for entry in plan.entries] == ["begun", "write"]
-    assert plan.entries[1].idea_case.admission is IdeaAdmission.AREA_HAS_NOTHING_ELSE
+    assert [entry.task.title for entry in plan.entries] == ["write", "begun"]
+    assert plan.entries[0].idea_case.admission is IdeaAdmission.AREA_HAS_NOTHING_ELSE
+
+
+def test_an_area_takes_no_idea_because_its_begun_work_is_too_large_for_the_day():
+    """
+    It is not true that nothing begun can be done: of six points four are taken.
+    """
+    plan = plan_day(
+        item("due", size="L"),
+        item("chapter", area="thesis", size="L"),
+        item("next-chapter", area="thesis", size="L"),
+        item("small-idea", area="thesis"),
+        knowledge=knowing(
+            "due",
+            "next-chapter",
+            "small-idea",
+            best=("chapter",),
+            observations=begun("due", "chapter", "next-chapter"),
+            work_log=done(points=1, area="teaching"),
+            corrections=due_soon("due"),
+        ),
+    )
+
+    assert listed(plan) == [("chapter", ListingReason.AREA_BEHIND_LEAST_SHARE)]
+
+
+# %% goals that cannot be met
+
+
+def test_a_goal_that_cannot_be_met_waits_for_those_that_can():
+    """
+    Its 36 points do not fit five days, so it takes nothing from the later goal.
+    """
+    names = [f"step-{number}" for number in range(9)]
+    late = goal(*names, identifier="late", deadline=MONDAY + timedelta(days=4))
+    plan = plan_day(
+        *(item(name, size="L") for name in names),
+        item("later-step"),
+        knowledge=knowing(
+            "later-step",
+            best=tuple(names),
+            goals=Goals(goals=(late, goal("later-step"))),
+        ),
+    )
+
+    assert [entry.task.title for entry in plan.entries] == ["later-step", "step-0"]
+    assert [outlook.points_due_earlier for outlook in plan.outlooks] == [0, 0]
+    assert plan.entries[1].task.state is WorkState.AIMED
+
+
+def test_a_result_wanted_too_soon_does_not_lead_as_the_nearest_deadline():
+    """
+    Four points are not ready today; the goal's step comes first.
+    """
+    too_soon = wanted("large", day=MONDAY)
+    plan = plan_day(
+        item("large", size="L"),
+        item("step"),
+        knowledge=knowing(
+            "large", "step", goals=Goals(goals=(goal("step"),)), commitments=too_soon
+        ),
+    )
+
+    assert listed(plan) == [
+        ("step", ListingReason.GOAL_STEP),
+        ("large", ListingReason.GOAL_STEP),
+    ]
+
+
+def test_a_goal_whose_last_day_passed_aims_at_nothing():
+    """
+    Its begun step is half finished again, the other an idea, and the owner is asked.
+    """
+    passed = goal(
+        "begun", "never-begun", identifier="passed", deadline=MONDAY - timedelta(days=1)
+    )
+    plan = plan_day(
+        item("begun"),
+        item("never-begun"),
+        knowledge=knowing(
+            "begun",
+            "never-begun",
+            goals=Goals(goals=(passed,)),
+            observations=begun("begun"),
+        ),
+    )
+
+    assert listed(plan) == [("begun", ListingReason.HALF_FINISHED)]
+    assert plan.outlooks == ()
+    assert [
+        (question.kind, question.goal_identifier) for question in plan.questions
+    ] == [(QuestionKind.GOAL_PASSED, "passed")]
 
 
 def test_goals_without_time_to_spare_are_named():
@@ -290,13 +437,12 @@ def test_goals_without_time_to_spare_are_named():
 
 def test_a_day_without_aimed_and_begun_work_holds_ideas_and_says_so():
     """
-    The list is not left empty, whatever the rule.
+    The list is not left empty.
     """
     plan = plan_day(
         item("first"),
         item("second"),
         knowledge=knowing("second", best=("first",)),
-        new_work=NewWorkRule.GOALS_ONLY,
     )
 
     assert listed(plan) == [
@@ -304,6 +450,74 @@ def test_a_day_without_aimed_and_begun_work_holds_ideas_and_says_so():
         ("second", ListingReason.IDEAS_ONLY),
     ]
     assert IdeasFillDay() in plan.findings
+
+
+@pytest.mark.parametrize("area", ["teaching", "thesis"])
+def test_only_goals_and_begun_work_means_no_idea_at_all(area: str):
+    """
+    Not even for an area behind its share or a day without anything else.
+    """
+    plan = plan_day(
+        item("idea", area=area),
+        knowledge=knowing(best=("idea",)),
+        new_work=NewWorkRule.GOALS_ONLY,
+    )
+
+    assert plan.entries == ()
+    assert plan.hidden_counts == {HiddenReason.IDEA_KEPT: 1}
+
+
+def test_an_area_with_nothing_but_kept_ideas_says_so():
+    """
+    Rather than that the list is full.
+    """
+    plan = plan_day(
+        item("idea", area="thesis"),
+        knowledge=knowing("idea"),
+        new_work=NewWorkRule.GOALS_ONLY,
+    )
+
+    [not_served] = [
+        finding for finding in plan.findings if isinstance(finding, LeastShareNotServed)
+    ]
+    assert not_served.reason is ShareShortfallReason.ONLY_IDEAS_LEFT
+
+
+def test_a_decision_about_existing_work_needs_no_ended_piece():
+    """
+    It is counted with the ideas and comes after everything begun.
+    """
+    decide = ExtraWork(
+        identifier="decide",
+        title="decide",
+        focus_area_name="teaching",
+        activity=WorkActivity.DECIDE,
+        effort_points=1,
+        why="It is open.",
+        basis=EvidenceBasis.OPINION,
+        benefits={
+            Beneficiary.RESEARCH: ExtraWorkBenefit(
+                size=BenefitSize.LOT, counter_argument="It may wait."
+            )
+        },
+    )
+    plan = plan_day(
+        item("begun"),
+        item("idea"),
+        knowledge=knowing(
+            "begun",
+            "idea",
+            observations=begun("begun"),
+            extra_work=ExtraWorks(works=(decide,)),
+        ),
+    )
+
+    assert listed(plan) == [
+        ("begun", ListingReason.HALF_FINISHED),
+        ("decide", ListingReason.ABOUT_EXISTING_WORK),
+    ]
+    assert plan.entries[1].task.state is WorkState.IDEA
+    assert plan.entries[1].idea_case.admission is IdeaAdmission.ABOUT_EXISTING_WORK
 
 
 def test_a_piece_brought_to_an_end_lets_one_idea_in():
@@ -455,7 +669,7 @@ def test_open_work_counts_what_is_ready_and_what_was_only_seen():
         policy=daily_list_policy(),
         day=MONDAY,
     )
-    open_work = OpenWork(knowledge=knowledge, tasks=tasks)
+    open_work = OpenWork(knowledge=knowledge, tasks=tasks, day=MONDAY)
 
     assert {
         area_name: {state for state, count in states.items() if count}

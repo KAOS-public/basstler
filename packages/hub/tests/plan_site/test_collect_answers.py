@@ -564,7 +564,7 @@ ASKED: dict[str, dict[str, Any]] = json.loads(
     TextFile(path=DailyListDataset.ASKED_PAGE.value).read()
 )
 """
-A page with three questions nobody answered.
+A page with questions nobody answered.
 """
 
 BUILD_CACHE = work_named("owner/repo:toolbox/build-cache")
@@ -773,3 +773,106 @@ def test_the_owner_decides_whether_they_go_after_a_goal(
         "defence": GoalState.ACTIVE,
         "second-course": state,
     }
+
+
+# %% what becomes of a goal that passed
+
+
+def test_a_goal_that_passed_gets_the_day_chosen(page: PageFolder):
+    """
+    From the date field, whatever day the note names.
+    """
+    note = "Not before 1 March."
+    page.collect(
+        ASKED | answered("defence-passed", "new_day", day="2030-05-10", note=note)
+    )
+
+    [defence, _] = OwnerKnowledge.read_from(folder=page.private).goals.goals
+    assert (defence.deadline, defence.state) == (date(2030, 5, 10), GoalState.ACTIVE)
+
+
+@pytest.mark.parametrize(
+    ("option", "state"), [("ended", GoalState.ENDED), ("dropped", GoalState.DROPPED)]
+)
+def test_a_goal_that_passed_ends_with_a_sentence(
+    page: PageFolder, option: str, state: GoalState
+):
+    """
+    Which is kept with the answer.
+    """
+    note = "The talk went well."
+    files = page.collect(ASKED | answered("defence-passed", option, note=note))
+
+    [defence, _] = OwnerKnowledge.read_from(folder=page.private).goals.goals
+    assert defence.state is state
+    assert [answer.note for answer in files.page_answers.questions] == [note]
+
+
+def test_a_result_wanted_of_one_piece_gets_the_day_chosen(page: PageFolder):
+    """
+    What it leaves behind stays.
+    """
+    question = "faster-build-passed"
+    files = page.collect(ASKED | answered(question, "new_day", day="2030-05-10"))
+
+    [commitment] = files.commitments.works
+    assert (commitment.result, commitment.result_text, commitment.day) == (
+        WorkResult.TOOL,
+        ASKED[f"questions/{question}"]["title"],
+        date(2030, 5, 10),
+    )
+
+
+def test_dropping_a_result_wanted_closes_its_work(page: PageFolder):
+    """
+    With the sentence as its verdict.
+    """
+    note = "Nobody waits for the build."
+    files = page.collect(ASKED | answered("faster-build-passed", "dropped", note=note))
+
+    assert files.verdicts.works[-1].text == note
+
+
+@pytest.mark.parametrize("question", ["defence-passed", "faster-build-passed"])
+@pytest.mark.parametrize(
+    ("option", "fields", "reason"),
+    [
+        ("new_day", {"note": "By 10 May."}, "choose the day"),
+        ("new_day", {"day": "2030-01-20"}, "was over"),
+        ("dropped", {"note": " "}, "one sentence"),
+    ],
+)
+def test_an_answer_about_a_passed_day_says_what_it_lacks(
+    page: PageFolder,
+    caplog: pytest.LogCaptureFixture,
+    question: str,
+    option: str,
+    fields: dict[str, Any],
+    reason: str,
+):
+    """
+    Nothing changes until then, and a day in the note alone moves nothing.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    after = page.collect(ASKED | answered(question, option, **fields))
+
+    assert after == before
+    assert any(
+        f"question_answers/{question}" in line and reason in line
+        for line in caplog.messages
+    )
+
+
+def test_work_to_be_finished_is_wanted_by_the_day_chosen(page: PageFolder):
+    """
+    Before the one the note names.
+    """
+    files = page.collect(
+        ASKED | answered("finish-build", "finish", day="2030-03-08", note="1 March")
+    )
+
+    assert [
+        commitment.day
+        for commitment in files.commitments.works
+        if commitment.work == BUILD_CACHE
+    ] == [date(2030, 3, 8)]

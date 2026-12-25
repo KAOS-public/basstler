@@ -223,20 +223,11 @@ def test_work_with_an_open_pull_request_is_half_finished():
 
 
 @pytest.mark.parametrize(
-    ("activity", "state"),
-    [
-        (WorkActivity.DECIDE, WorkState.HALF_FINISHED),
-        (WorkActivity.REVIEW, WorkState.HALF_FINISHED),
-        (WorkActivity.WRITE, WorkState.IDEA),
-        (WorkActivity.READ, WorkState.IDEA),
-        (WorkActivity.EXPERIMENT, WorkState.IDEA),
-    ],
+    "activity", [WorkActivity.DECIDE, WorkActivity.REVIEW, WorkActivity.WRITE]
 )
-def test_extra_work_is_an_idea_unless_it_helps_something_begun_to_end(
-    activity: WorkActivity, state: WorkState
-):
+def test_extra_work_is_an_idea_until_a_sign_that_it_is_begun(activity: WorkActivity):
     """
-    A decision and a review are about something that exists.
+    Also a decision or a review, although what it is about exists.
     """
     extra = extra_work(activity=activity)
     knowledge = OwnerKnowledge(extra_work=ExtraWorks(works=(extra,)))
@@ -244,7 +235,7 @@ def test_extra_work_is_an_idea_unless_it_helps_something_begun_to_end(
         tasks=knowledge.extra_work.tasks, policy=daily_list_policy(), day=TODAY
     )
 
-    assert task.state is state
+    assert task.state is WorkState.IDEA
 
 
 def test_a_goal_names_extra_work_as_a_plan_item():

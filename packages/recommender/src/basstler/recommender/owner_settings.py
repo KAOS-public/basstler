@@ -493,7 +493,8 @@ class NewWorkSetting(OwnerSetting[NewWorkRule]):
                 text="One for each piece brought to an end",
             ),
             SettingOption(
-                value=NewWorkRule.GOALS_ONLY, text="Only when nothing else is left"
+                value=NewWorkRule.GOALS_ONLY,
+                text="Never, only what I aim at or began",
             ),
             SettingOption(
                 value=NewWorkRule.FREE, text="Whenever it helps more than the rest"

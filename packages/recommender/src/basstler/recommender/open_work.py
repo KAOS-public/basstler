@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import date
 from functools import cached_property
 
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
@@ -61,6 +62,11 @@ class OpenWork:
     tasks: tuple[AssessedTask, ...]
     """
     Everything the owner can do now, what is kept off the list included.
+    """
+
+    day: date
+    """
+    The day it is looked at.
     """
 
     @cached_property
@@ -142,6 +148,8 @@ class OpenWork:
         return OpenPiece(
             work=observed.work,
             title=observed.title or work_name,
-            state=self.knowledge.aims.state_of(work_name=work_name, is_begun=False),
+            state=self.knowledge.aims.state_of(
+                work_name=work_name, is_begun=False, day=self.day
+            ),
             focus_area_name=corrected_area_name or observed.focus_area_name,
         )

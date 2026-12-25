@@ -24,11 +24,14 @@ from basstler.recommender.page_answers import (
     DecisionOption,
     EndingOption,
     FinishedOption,
+    GoalCannotBeMetOption,
+    GoalPassedOption,
     QuestionKind,
     RealDateOption,
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
+    AnswerNeed,
     QuestionAnswerDocument,
     QuestionDocument,
     QuestionOption,
@@ -82,11 +85,10 @@ class QuestionSubject:
         :param question: A question the day's list raises.
         :return: Its subject; the last day of a goal belongs to the goal and is none.
         """
-        is_about_day = question.kind is QuestionKind.REAL_DATE
         return cls(
             kind=question.kind,
             name=cls._name_of(work=question.work, goal=question.goal_identifier),
-            about_day=question.day if is_about_day else None,
+            about_day=question.day if question.kind.is_about_day else None,
         )
 
     @classmethod
@@ -330,6 +332,10 @@ class QuestionsSection(PageSection):
                 return self._decision_document_of(question=question)
             case QuestionKind.REAL_DATE:
                 return self._real_date_document_of(question=question)
+            case QuestionKind.GOAL_PASSED:
+                return self._passed_document_of(question=question)
+            case QuestionKind.GOAL_CANNOT_BE_MET:
+                return self._out_of_reach_document_of(question=question)
         return self._blank_document_of(
             question=question,
             text="Your plans still call it open. Is it finished?",
@@ -380,6 +386,89 @@ class QuestionsSection(PageSection):
         )
         return replace(document, about_day=question.day)
 
+    def _passed_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: What becomes of something aimed at whose last day passed.
+        :return: It as the page shows it.
+        """
+        last_day = self._day_text(day=question.day)
+        document = self._blank_document_of(
+            question=question,
+            text=f"Its last day was {last_day}. What becomes of it?",
+            why="Until you answer, its work is not put first any more.",
+            options=(
+                QuestionOption(
+                    key=GoalPassedOption.NEW_DAY,
+                    text="It gets a new day",
+                    needs=AnswerNeed.DAY,
+                ),
+                QuestionOption(
+                    key=GoalPassedOption.ENDED,
+                    text="It is over: I write what came out",
+                    needs=AnswerNeed.SENTENCE,
+                ),
+                QuestionOption(
+                    key=GoalPassedOption.DROPPED,
+                    text="Drop it: I write why",
+                    needs=AnswerNeed.SENTENCE,
+                ),
+            ),
+        )
+        return self._about_wanted_result(question=question, document=document)
+
+    def _out_of_reach_document_of(
+        self, *, question: ListedQuestion
+    ) -> QuestionDocument:
+        """
+        :param question: What gives way of something aimed at that takes longer than its
+            time.
+        :return: It as the page shows it.
+        """
+        last_day = self._day_text(day=question.day)
+        document = self._blank_document_of(
+            question=question,
+            text=f"Its work does not fit until {last_day}. What gives way?",
+            why="Until you answer, what can still be ready in time comes first.",
+            options=(
+                QuestionOption(
+                    key=GoalCannotBeMetOption.LEAVE_OUT,
+                    text=(
+                        "Some of its work: I write what to leave out"
+                        if question.work is None
+                        else "The work: I stop, and write what I learned"
+                    ),
+                    needs=AnswerNeed.SENTENCE,
+                ),
+                QuestionOption(
+                    key=GoalCannotBeMetOption.OTHER_DAY,
+                    text="The day: I choose another",
+                    needs=AnswerNeed.DAY,
+                ),
+            ),
+        )
+        return self._about_wanted_result(question=question, document=document)
+
+    def _about_wanted_result(
+        self, *, question: ListedQuestion, document: QuestionDocument
+    ) -> QuestionDocument:
+        """
+        :param question: A question about something aimed at.
+        :param document: The same as the page shows it.
+        :return: It with its last day, and what one piece of work was to leave behind.
+        """
+        wanted = (
+            None
+            if question.work is None
+            else self.facts.knowledge.commitments.by_work_name.get(
+                WorkReferenceText().caseless_name_of(reference=question.work)
+            )
+        )
+        return replace(
+            document,
+            about_day=question.day,
+            result=None if wanted is None else wanted.result,
+        )
+
     def _ending_document_of(
         self, *, question: ListedQuestion, task: AssessedTask
     ) -> QuestionDocument:
@@ -405,9 +494,12 @@ class QuestionsSection(PageSection):
                     key=EndingOption.FINISH,
                     text=f"Finish it by {self._day_text(day=proposed_day)}: "
                     f"{self._gain_of(task=task)}",
+                    needs=AnswerNeed.DAY,
                 ),
                 QuestionOption(
-                    key=EndingOption.CLOSE, text="Stop, and write what I learned"
+                    key=EndingOption.CLOSE,
+                    text="Stop, and write what I learned",
+                    needs=AnswerNeed.SENTENCE,
                 ),
                 QuestionOption(
                     key=EndingOption.LATER, text="Put it back among the ideas"

@@ -57,5 +57,36 @@
     "note_allowed": true,
     "asked_on": "2030-01-20",
     "goal": "second-course"
+  },
+  "questions/defence-passed": {
+    "day": "2030-01-20",
+    "order": 2,
+    "kind": "goal_passed",
+    "title": "the defence",
+    "text": "Its last day was 29 March. What becomes of it?",
+    "options": [
+      { "key": "new_day", "text": "It gets a new day", "needs": "day" },
+      { "key": "ended", "text": "It is over: I write what came out", "needs": "sentence" },
+      { "key": "dropped", "text": "Drop it: I write why", "needs": "sentence" }
+    ],
+    "note_allowed": true,
+    "goal": "defence",
+    "about_day": "2030-03-29"
+  },
+  "questions/faster-build-passed": {
+    "day": "2030-01-19",
+    "order": 1,
+    "kind": "goal_passed",
+    "title": "a build of under a minute",
+    "text": "Its last day was 15 February. What becomes of it?",
+    "options": [
+      { "key": "new_day", "text": "It gets a new day", "needs": "day" },
+      { "key": "ended", "text": "It is over: I write what came out", "needs": "sentence" },
+      { "key": "dropped", "text": "Drop it: I write why", "needs": "sentence" }
+    ],
+    "note_allowed": true,
+    "work": "owner/repo:toolbox/faster-build",
+    "about_day": "2030-02-15",
+    "result": "tool"
   }
 }

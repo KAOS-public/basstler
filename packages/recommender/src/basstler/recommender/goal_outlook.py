@@ -16,15 +16,17 @@ from krrood.exceptions import DataclassException
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.commitments import Commitment
 from basstler.recommender.exceptions import (
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
+    GoalPaceFinding,
     GoalPaceNotKnown,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
 )
 from basstler.recommender.finish_pace import FinishedWork
-from basstler.recommender.goals import Goal, GoalFit, GoalState, WorkResult
+from basstler.recommender.goals import Goal, GoalFit, WorkResult
 from basstler.recommender.priority_policy import SizeBucket
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.weekly_ledger import WeeklyLedger
@@ -76,6 +78,20 @@ class Aim:
     The goal, ``None`` for one piece of work.
     """
 
+    commitment: Commitment | None = None
+    """
+    The result wanted of one piece of work, ``None`` for a goal and for work that only
+    has a day.
+    """
+
+    @property
+    def is_result_wanted(self) -> bool:
+        """
+        Whether the owner wants more than one piece of work done by its day: a goal, or
+        a result of the piece.
+        """
+        return self.goal is not None or self.commitment is not None
+
     @classmethod
     def from_goal(cls, *, goal: Goal) -> Aim:
         """
@@ -112,6 +128,7 @@ class Aim:
             result=None if commitment is None else commitment.result,
             work_names=(task.work_name,),
             goal=None,
+            commitment=commitment,
         )
 
 
@@ -236,7 +253,8 @@ class GoalOutlook:
 
     points_due_earlier: int
     """
-    The open points of the area's aims that are due before it, which come first.
+    The open points of the area's aims that are due before it and can still be met,
+    which come first.
     """
 
     ledger: WeeklyLedger
@@ -368,10 +386,19 @@ class GoalOutlook:
             return GoalFit.YES
         return None if measured is None else GoalFit.TIGHT
 
-    def findings(self) -> Iterator[DataclassException]:
+    @property
+    def can_still_be_met(self) -> bool:
         """
-        :return: That it does not fit, only as planned, or that nobody knows how fast
-            its area goes; that nothing of it can start, and that pieces were not found.
+        Whether nothing says that the open work takes longer than the time left at the
+        measured pace, or at the planned one while that is not known.
+        """
+        return self.fits not in (GoalFit.NO, GoalFit.TIGHT)
+
+    @property
+    def pace_finding(self) -> GoalPaceFinding | None:
+        """
+        That it does not fit, only as planned, or that nobody knows how fast its area
+        goes; ``None`` when it fits or pieces of it were not found.
         """
         pace_finding = {
             GoalFit.NO: GoalNoLongerFits,
@@ -379,23 +406,32 @@ class GoalOutlook:
         }.get(self.fits)
         if self.fits is None and self.pace.measured is None:
             pace_finding = GoalPaceNotKnown
-        if pace_finding is not None:
-            yield pace_finding(
-                title=self.aim.title,
-                deadline=self.aim.deadline,
-                open_points=self.open_points,
-                points_due_earlier=self.points_due_earlier,
-                measured_pace=self.pace.measured_week,
-                points_that_fit=(
-                    None
-                    if self.pace.measured is None
-                    else self._points_that_fit_at(points_a_day=self.pace.measured)
-                ),
-                planned_pace=self.pace.planned_week,
-                points_that_fit_as_planned=self._points_that_fit_at(
-                    points_a_day=self.pace.planned
-                ),
-            )
+        if pace_finding is None:
+            return None
+        return pace_finding(
+            title=self.aim.title,
+            deadline=self.aim.deadline,
+            open_points=self.open_points,
+            points_due_earlier=self.points_due_earlier,
+            measured_pace=self.pace.measured_week,
+            points_that_fit=(
+                None
+                if self.pace.measured is None
+                else self._points_that_fit_at(points_a_day=self.pace.measured)
+            ),
+            planned_pace=self.pace.planned_week,
+            points_that_fit_as_planned=self._points_that_fit_at(
+                points_a_day=self.pace.planned
+            ),
+        )
+
+    def findings(self) -> Iterator[DataclassException]:
+        """
+        :return: :attr:`pace_finding`, that nothing of it can start, and that pieces
+            were not found.
+        """
+        if self.pace_finding is not None:
+            yield self.pace_finding
         if self.open_points > 0 and not any(piece.is_ready for piece in self.pieces):
             yield GoalWaitsForOtherWork(title=self.aim.title)
         if self.not_found_count > 0:
@@ -537,14 +573,14 @@ class GoalReview:
     @cached_property
     def outlooks(self) -> tuple[GoalOutlook, ...]:
         """
-        The outlook of each active goal and each piece aimed at by itself, the earliest deadline
-        first.
+        The outlook of each goal aimed at on the day and each piece aimed at by itself,
+        the earliest deadline first.
         """
         aims = (
             *(
                 Aim.from_goal(goal=goal)
                 for goal in self.knowledge.goals.goals
-                if goal.state is GoalState.ACTIVE
+                if goal.is_aimed_at_on(day=self.ledger.day)
             ),
             *(
                 Aim.from_task(task=task)
@@ -559,7 +595,8 @@ class GoalReview:
             earlier = {
                 piece.work_name: piece.points or 0
                 for outlook in outlooks
-                if outlook.aim.focus_area_name == aim.focus_area_name
+                if outlook.can_still_be_met
+                and outlook.aim.focus_area_name == aim.focus_area_name
                 for piece in outlook.pieces
                 if piece.work_name not in aim.work_names
             }
@@ -580,14 +617,16 @@ class GoalReview:
     @cached_property
     def outlook_by_work_name(self) -> dict[str, GoalOutlook]:
         """
-        For each piece of work aimed at, the outlook of the aim with the least slack.
+        For each piece of work aimed at, the outlook of the aim with the least slack of
+        those that can still be met, else of all.
         """
-        most_slack_first = sorted(
-            self.outlooks, key=lambda outlook: outlook.slack_days, reverse=True
+        most_urgent_last = sorted(
+            self.outlooks,
+            key=lambda outlook: (outlook.can_still_be_met, -outlook.slack_days),
         )
         return {
             work_name: outlook
-            for outlook in most_slack_first
+            for outlook in most_urgent_last
             for work_name in outlook.aim.work_names
         }
 
@@ -596,8 +635,8 @@ class GoalReview:
     ) -> tuple[AssessedTask, ...]:
         """
         :param tasks: Tasks that are aimed at something.
-        :return: They, those of the aim with the least slack first, each aim's in the
-            order it names its work.
+        :return: They, those of aims that can still be met first and of these the aim
+            with the least slack, each aim's in the order it names its work.
         """
         return tuple(
             sorted(
@@ -605,13 +644,18 @@ class GoalReview:
             )
         )
 
-    def _step_place_of(self, *, work_name: str) -> tuple[int, int]:
+    def _step_place_of(self, *, work_name: str) -> tuple[bool, int, int]:
         """
         :param work_name: A piece of work that is aimed at something.
-        :return: What puts it before another: the slack of its aim, then its place in it.
+        :return: What puts it before another: whether its aim can no longer be met, the
+            slack of that, then its place in it.
         """
         outlook = self.outlook_by_work_name[work_name]
-        return outlook.slack_days, outlook.aim.work_names.index(work_name)
+        return (
+            not outlook.can_still_be_met,
+            outlook.slack_days,
+            outlook.aim.work_names.index(work_name),
+        )
 
     def _piece_named(self, *, work_name: str) -> AimedPiece:
         """

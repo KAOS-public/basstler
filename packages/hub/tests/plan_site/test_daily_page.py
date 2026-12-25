@@ -26,6 +26,7 @@ from basstler.plan_site.private_ranking_command import (
 )
 from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.extra_work import ExtraWorks
 from basstler.recommender.goals import Goals, GoalState, WorkResult
 from basstler.recommender.locations import PageEditionFile
 from basstler.recommender.observations import (
@@ -43,12 +44,15 @@ from basstler.recommender.page_answers import (
     DecisionOption,
     EndingOption,
     FinishedOption,
+    GoalCannotBeMetOption,
+    GoalPassedOption,
     QuestionKind,
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
     NeedCountDocument,
+    AnswerNeed,
     QuestionDocument,
     RecommendationDocument,
     SettingDocument,
@@ -66,7 +70,7 @@ from basstler.recommender.page_export import (
 from basstler.recommender.page_words import PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
-    BenefitJudgements,
+    Beneficiary,
     Corrections,
     EvidenceBasis,
     NeedStrength,
@@ -448,26 +452,21 @@ def test_a_new_idea_says_whom_it_helps_most_and_what_nobody_knows(making: PageMa
     """
     Work begun already needs no such words.
     """
-    [idea] = [
-        entry
-        for entry in making.entries
-        if WorkReferenceText().write(owned=entry.work)
-        == "owner/repo:teaching/exercise-sheet"
+    [survey] = [
+        extra
+        for extra in ExtraWorks.read_from(folder=making.private).works
+        if extra.identifier == "read-survey"
     ]
-    [judged] = [
-        judgement
-        for judgement in BenefitJudgements.read_from(folder=making.private).judgements
-        if judgement.work == idea.work
-    ]
+    [idea] = [entry for entry in making.entries if entry.title == survey.title]
 
     assert (
-        f"A new idea, chosen because it helps your daily work somewhat. {judged.reason}"
-        in [reason.text for reason in idea.reasons]
-    )
+        "A new idea, chosen because it helps your PhD a little. "
+        f"{survey.benefits[Beneficiary.PHD].reason}"
+    ) in [reason.text for reason in idea.reasons]
     assert (
-        "Nobody knows whether it helps your PhD or other people's research or your tools."
-        in idea.details
-    )
+        "Nobody knows whether it helps your daily work or other people's research or "
+        "your tools."
+    ) in idea.details
 
 
 def test_an_end_nobody_confirmed_is_said(making: PageMaking):
@@ -525,6 +524,32 @@ def test_the_weeks_hold_the_open_work_of_the_goals(making: PageMaking):
     assert max(points) <= share.least
 
 
+def test_the_weeks_hold_the_work_of_a_goal_that_cannot_be_met(making: PageMaking):
+    """
+    It is still aimed at, although it comes before nothing any more.
+    """
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    [chapter, figures] = goal.works
+    late = replace(goal, works=(chapter,), deadline=MONDAY)
+    in_time = replace(goal, identifier="talk", works=(figures,))
+    Goals(goals=(late, in_time)).write_to(folder=making.private)
+
+    making.make()
+
+    weeks = making.weeks
+    planned = [
+        area.points
+        for week in weeks.weeks
+        for area in week.areas
+        if area.area == PHD_WORD
+    ]
+    assert sum(planned) == sum(
+        planned_goal.open_points
+        for planned_goal in weeks.goals
+        if planned_goal.area == PHD_WORD
+    )
+
+
 def test_the_first_week_holds_only_the_days_left_of_it(making: PageMaking):
     """
     On a Friday, one of the five days the area's share is spread over.
@@ -541,8 +566,11 @@ def test_a_goal_of_an_area_that_finished_nothing_lately_is_not_said_to_fit(
     making: PageMaking,
 ):
     """
-    Its note says that the pace is not known, in the words of the list's finding.
+    Its note says that the pace is not known, in the words of the list's finding; the
+    list has no other goal, since a day names one.
     """
+    Commitments().write_to(folder=making.private)
+    making.make()
     [goal, *_] = Goals.read_from(folder=making.private).goals
     [planned] = [one for one in making.weeks.goals if one.identifier == goal.identifier]
     [finding] = [
@@ -606,11 +634,11 @@ def test_nothing_aimed_at_leaves_no_weeks(making: PageMaking):
 def raised(kind: QuestionKind, name: str, **fields: Any) -> ListedQuestion:
     """
     :param kind: What the question settles.
-    :param name: The work or, for a decision, the goal it is about.
+    :param name: The work, or the goal by its short name.
     :param fields: What else the list says of it.
     :return: A question the day's list raises.
     """
-    is_about_goal = kind is QuestionKind.DECISION
+    is_about_goal = ":" not in name
     blank = {"day": None, "proof_text": None, "proof_url": None}
     return ListedQuestion(
         kind=kind,
@@ -644,6 +672,28 @@ NAMED_DAY = raised(
 )
 """
 Whether a day a plan names is real.
+"""
+
+PASSED_GOAL = raised(QuestionKind.GOAL_PASSED, "defence", day=date(2030, 1, 18))
+"""
+What becomes of a goal whose last day passed.
+"""
+
+PASSED_RESULT = raised(
+    QuestionKind.GOAL_PASSED, "owner/repo:toolbox/faster-build", day=date(2030, 1, 18)
+)
+"""
+What becomes of a result wanted by a day that passed.
+"""
+
+GOAL_OUT_OF_REACH = raised(
+    QuestionKind.GOAL_CANNOT_BE_MET,
+    "defence",
+    day=date(2030, 3, 29),
+    proof_text="16 points are open, and 8 fit.",
+)
+"""
+What gives way of a goal that takes longer than its time.
 """
 
 BEGUN_WORK = raised(
@@ -900,6 +950,69 @@ def test_a_question_shows_what_was_seen(mornings: AskingMornings):
         NAMED_DAY.day,
         NAMED_DAY.proof_text,
     )
+
+
+@pytest.mark.parametrize(
+    ("question", "needs"),
+    [
+        (
+            PASSED_GOAL,
+            {
+                GoalPassedOption.NEW_DAY: AnswerNeed.DAY,
+                GoalPassedOption.ENDED: AnswerNeed.SENTENCE,
+                GoalPassedOption.DROPPED: AnswerNeed.SENTENCE,
+            },
+        ),
+        (
+            GOAL_OUT_OF_REACH,
+            {
+                GoalCannotBeMetOption.LEAVE_OUT: AnswerNeed.SENTENCE,
+                GoalCannotBeMetOption.OTHER_DAY: AnswerNeed.DAY,
+            },
+        ),
+        (
+            BEGUN_WORK,
+            {
+                EndingOption.FINISH: AnswerNeed.DAY,
+                EndingOption.CLOSE: AnswerNeed.SENTENCE,
+                EndingOption.LATER: None,
+            },
+        ),
+    ],
+)
+def test_an_option_says_what_has_to_be_given_with_it(
+    mornings: AskingMornings,
+    question: ListedQuestion,
+    needs: dict[str, AnswerNeed | None],
+):
+    """
+    A day in a date field, a sentence, or nothing.
+    """
+    [asked] = mornings.ask(question, day=MONDAY).values()
+
+    assert {option.key: option.needs for option in asked.options} == needs
+
+
+def test_a_goal_that_passed_again_is_asked_about_again(mornings: AskingMornings):
+    """
+    Another last day makes it another question, although the first was answered.
+    """
+    [(identifier, asked)] = mornings.ask(PASSED_GOAL, day=MONDAY).items()
+    mornings.answer(identifier=identifier, option=GoalPassedOption.NEW_DAY, day=MONDAY)
+    next_day = MONDAY + timedelta(days=1)
+
+    assert asked.about_day == PASSED_GOAL.day
+    assert mornings.ask(PASSED_GOAL, day=next_day) == {}
+    assert len(mornings.ask(replace(PASSED_GOAL, day=MONDAY), day=next_day)) == 1
+
+
+def test_a_result_that_passed_keeps_what_it_leaves_behind(mornings: AskingMornings):
+    """
+    So that a new day does not lose it.
+    """
+    [asked] = mornings.ask(PASSED_RESULT, day=MONDAY).values()
+
+    assert asked.result is WorkResult.TOOL
 
 
 def test_the_list_says_how_much_is_begun_and_how_much_an_idea(making: PageMaking):

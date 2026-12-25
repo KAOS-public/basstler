@@ -300,6 +300,11 @@ class QuestionAnswerDocument(HasAnswerTimes):
     What they wrote with it.
     """
 
+    day: PageDay | None = None
+    """
+    The day they chose with it, ``None`` when they chose none.
+    """
+
 
 class FindingAnswerDocument(HasAnswerTimes):
     """
@@ -628,6 +633,23 @@ class RecommendationDocument(PageDocument):
 # %% questions
 
 
+class AnswerNeed(StrEnum):
+    """
+    What an answer lacks an effect without.
+    """
+
+    DAY = "day"
+    """
+    A day, chosen in a date field that holds the question's proposed day where it has
+    one.
+    """
+
+    SENTENCE = "sentence"
+    """
+    One sentence in the note.
+    """
+
+
 class QuestionOption(PageDocument):
     """
     One answer a question offers.
@@ -646,6 +668,11 @@ class QuestionOption(PageDocument):
     recommended: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
     """
     Whether it is the one recommended.
+    """
+
+    needs: Annotated[AnswerNeed | None, UNSET_LEFT_OUT] = None
+    """
+    What has to be given with it, ``None`` for nothing.
     """
 
 
@@ -746,14 +773,12 @@ class QuestionDocument(PageWritten):
     The day to finish by when the answer names none, ``None`` when none is proposed.
     """
 
-    def text_of(self, *, option_key: str) -> str | None:
+    def option_of(self, *, key: str) -> QuestionOption | None:
         """
-        :param option_key: What an answer stored.
-        :return: What the owner read, ``None`` when it was not offered.
+        :param key: What an answer stored.
+        :return: The option the owner chose, ``None`` when it was not offered.
         """
-        return next(
-            (option.text for option in self.options if option.key == option_key), None
-        )
+        return next((option for option in self.options if option.key == key), None)
 
 
 # %% weeks

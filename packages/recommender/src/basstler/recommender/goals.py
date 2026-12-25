@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 from enum import StrEnum
+from functools import reduce
 from typing import Annotated
 
 import pydantic
@@ -15,6 +16,7 @@ from pydantic import AfterValidator, ConfigDict, Field
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_answers import (
     DecisionOption,
+    GoalPassedOption,
     PageAnswers,
     QuestionAnswer,
 )
@@ -70,6 +72,11 @@ class GoalState(StrEnum):
     Its work is held for good.
     """
 
+    ENDED = "ended"
+    """
+    It was brought to an end; what is left of its work belongs to it no more.
+    """
+
 
 STATE_BY_DECISION: dict[str, GoalState] = {
     DecisionOption.YES: GoalState.ACTIVE,
@@ -77,6 +84,14 @@ STATE_BY_DECISION: dict[str, GoalState] = {
 }
 """
 What an answer makes of an undecided goal, which any other answer leaves undecided.
+"""
+
+STATE_ONCE_PASSED: dict[str, GoalState] = {
+    GoalPassedOption.ENDED: GoalState.ENDED,
+    GoalPassedOption.DROPPED: GoalState.DROPPED,
+}
+"""
+What an answer makes of a goal whose last day passed, which a new day keeps as it was.
 """
 
 
@@ -129,6 +144,13 @@ class Goal(NamedPolicyEntry):
     def distinguishing_name(self) -> str:
         return self.identifier
 
+    def is_aimed_at_on(self, *, day: date) -> bool:
+        """
+        :param day: A day.
+        :return: Whether the owner goes after it then; a last day that passed ends that.
+        """
+        return self.state is GoalState.ACTIVE and day <= self.deadline
+
     @property
     def work_names(self) -> tuple[str, ...]:
         """
@@ -153,6 +175,21 @@ class Goal(NamedPolicyEntry):
             self, state=STATE_BY_DECISION.get(answer.option, GoalState.UNDECIDED)
         )
 
+    def changed_by(self, *, answer: QuestionAnswer) -> Goal:
+        """
+        :param answer: What the owner said becomes of a goal that passed or cannot be
+            met.
+        :return: The goal with its new day or state, unchanged when the answer is about
+            another last day than it has.
+        """
+        if answer.about_day != self.deadline:
+            return self
+        return replace(
+            self,
+            deadline=answer.new_day or self.deadline,
+            state=STATE_ONCE_PASSED.get(answer.option, self.state),
+        )
+
 
 # %% the file
 
@@ -172,12 +209,18 @@ class Goals(PrivateInputs, config=ConfigDict(title=PrivateInputFile.GOALS.name))
     def decided_by(self, *, answers: PageAnswers) -> Goals:
         """
         :param answers: What the owner answered on the page.
-        :return: The goals, each undecided one as they decided about it since.
+        :return: The goals as they decided about each since.
         """
         return Goals(
             goals=tuple(
-                goal.decided_by(
-                    answer=answers.last_decision_about(goal_identifier=goal.identifier)
+                reduce(
+                    lambda changed, answer: changed.changed_by(answer=answer),
+                    answers.changes_of_goal(goal_identifier=goal.identifier),
+                    goal.decided_by(
+                        answer=answers.last_decision_about(
+                            goal_identifier=goal.identifier
+                        )
+                    ),
                 )
                 for goal in self.goals
             )

@@ -929,19 +929,20 @@ class OwnerKnowledge:
                 deadline=deadline,
             )
             for reference in task.extra.unblocks
-            if (deadline := self._deadline_of(work=reference)) is not None
+            if (deadline := self._deadline_of(work=reference, day=day)) is not None
             and deadline >= day
         )
         return min(waiting, key=lambda freed: freed.deadline, default=None)
 
-    def _deadline_of(self, *, work: WorkReference) -> date | None:
+    def _deadline_of(self, *, work: WorkReference, day: date) -> date | None:
         """
         :param work: A piece of work, whether or not a task holds it.
+        :param day: The day of the list.
         :return: The last day it is of use, ``None`` when nothing says.
         """
         work_name = WorkReferenceText().caseless_name_of(reference=work)
         correction = self.correction_by_work_name.get(work_name)
-        commitment = self.aims.commitment_of(work_name=work_name)
+        commitment = self.aims.commitment_of(work_name=work_name, day=day)
         days = (
             None if correction is None else correction.deadline,
             None if commitment is None else commitment.day,
@@ -1060,11 +1061,12 @@ class OwnerKnowledge:
                 task=task.associated_object, day=day, titles=titles
             ),
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
-            goals=self.aims.active_goals_of(work_name=work_name),
-            commitment=self.aims.commitment_of(work_name=work_name),
+            goals=self.aims.active_goals_of(work_name=work_name, day=day),
+            commitment=self.aims.commitment_of(work_name=work_name, day=day),
             state=self.aims.state_of(
                 work_name=work_name,
-                is_begun=task.associated_object.helps_end_begun_work,
+                is_begun=not task.associated_object.starts_new_work,
+                day=day,
             ),
             observed_end=self.aims.end_of(work_name=work_name),
         )

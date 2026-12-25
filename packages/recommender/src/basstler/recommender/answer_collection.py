@@ -39,6 +39,7 @@ from basstler.recommender.page_document import (
     PageDocumentPath,
 )
 from basstler.recommender.page_documents import (
+    AnswerNeed,
     FeedbackAction,
     FeedbackDocument,
     FindingAnswerDocument,
@@ -50,6 +51,7 @@ from basstler.recommender.page_documents import (
     PutOffUntil,
     QuestionAnswerDocument,
     QuestionDocument,
+    QuestionOption,
     RecommendationDocument,
     SettingAnswerDocument,
 )
@@ -883,8 +885,8 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             return AnswerReading.refused(
                 explanation=f"the export lacks questions/{path.identifier}"
             )
-        option_text = question.text_of(option_key=document.option)
-        if option_text is None:
+        option = question.option_of(key=document.option)
+        if option is None:
             return AnswerReading.refused(
                 explanation=f"the question offers no {document.option!r}"
             )
@@ -896,14 +898,27 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             kind=question.kind,
             title=question.title,
             option=document.option,
-            option_text=option_text,
+            option_text=option.text,
             answered_at=document.last_change,
             work=question.work,
             goal_identifier=question.goal,
             about_day=question.about_day,
+            new_day=document.day,
             note=document.note,
             page_answer=path,
         )
+        if option.needs is AnswerNeed.SENTENCE and answer.sentence is None:
+            return AnswerReading.refused(
+                explanation="write one sentence with it; until then nothing changes"
+            )
+        if document.day is not None and document.day < self.context.day_of(
+            moment=answer.answered_at
+        ):
+            return AnswerReading.refused(
+                explanation=f"{document.day} was over when you chose it"
+            )
+        if question.kind in (QuestionKind.GOAL_PASSED, QuestionKind.GOAL_CANNOT_BE_MET):
+            return self._deciding_aim(question=question, answer=answer, option=option)
         ending = (question.kind, document.option)
         if question.work is not None and ending == (
             QuestionKind.FINISH_OR_CLOSE,
@@ -921,7 +936,7 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
         effect = "kept as said" if correction is None else "in corrections.json"
         return AnswerReading(
             use=AnswerUse.USED,
-            explanation=f"{question.title}: {option_text} - {effect}",
+            explanation=f"{question.title}: {option.text} - {effect}",
             records=(answer,),
             correction=correction,
         )
@@ -941,9 +956,14 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
         """
         :param question: How begun work ends.
         :param answer: That it is to be finished.
-        :return: Its result by the day of the note, else by the proposed one.
+        :return: Its result by the day chosen, else by that of the note, else by the
+            proposed one.
         """
         answered_on = self.context.day_of(moment=answer.answered_at)
+        if answer.new_day is not None:
+            return self._committing(
+                question=question, answer=answer, day=answer.new_day, origin="chosen"
+            )
         noted_day = next(
             (
                 written.day
@@ -960,6 +980,25 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
                 explanation="the note names no day to finish it by, and none was proposed"
             )
         origin = "the note" if noted_day else "proposed, since the note names no day"
+        return self._committing(
+            question=question, answer=answer, day=day, origin=origin
+        )
+
+    def _committing(
+        self,
+        *,
+        question: QuestionDocument,
+        answer: QuestionAnswer,
+        day: date,
+        origin: str,
+    ) -> AnswerReading:
+        """
+        :param question: A question about one piece of work.
+        :param answer: That its result is wanted by another day.
+        :param day: The day.
+        :param origin: Where the day comes from.
+        :return: The result by that day.
+        """
         return AnswerReading(
             use=AnswerUse.USED,
             explanation=f"{question.title}: to be finished by {day} ({origin})",
@@ -968,11 +1007,54 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
                 Commitment(
                     work=answer.work,
                     result=question.result or WorkResult.TOOL,
+                    result_text=(
+                        None
+                        if question.kind is QuestionKind.FINISH_OR_CLOSE
+                        else question.title
+                    ),
                     day=day,
                     given_at=answer.answered_at,
                     page_answer=answer.page_answer,
                 ),
             ),
+        )
+
+    def _deciding_aim(
+        self,
+        *,
+        question: QuestionDocument,
+        answer: QuestionAnswer,
+        option: QuestionOption,
+    ) -> AnswerReading:
+        """
+        :param question: What becomes of a goal, or of a result wanted, that passed or
+            cannot be met.
+        :param answer: The answer.
+        :param option: The option chosen.
+        :return: The new day of the goal or the result, else the sentence, which closes
+            a single piece of work.
+        """
+        if option.needs is not AnswerNeed.DAY:
+            if answer.work is not None:
+                return self._closing(answer=answer)
+            return AnswerReading(
+                use=AnswerUse.USED,
+                explanation=f"{question.title}: {option.text} - kept as said",
+                records=(answer,),
+            )
+        day = answer.new_day
+        if day is None:
+            return AnswerReading.refused(
+                explanation="choose the day; until then nothing changes"
+            )
+        if answer.work is not None:
+            return self._committing(
+                question=question, answer=answer, day=day, origin="chosen"
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: its last day is now {day}",
+            records=(answer,),
         )
 
     @staticmethod
@@ -981,7 +1063,7 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
         :param answer: That begun work stops.
         :return: Its note as the verdict, which closes the work.
         """
-        if not (answer.note or "").strip():
+        if answer.sentence is None:
             return AnswerReading.refused(
                 explanation="write one sentence on what you learned; until then the work "
                 "stays open"
@@ -993,7 +1075,7 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
                 answer,
                 Verdict(
                     work=answer.work,
-                    text=answer.note.strip(),
+                    text=answer.sentence,
                     given_at=answer.answered_at,
                     page_answer=answer.page_answer,
                 ),

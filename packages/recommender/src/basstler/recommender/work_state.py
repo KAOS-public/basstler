@@ -36,7 +36,7 @@ class WorkState(StrEnum):
 
     HALF_FINISHED = "half_finished"
     """
-    Somebody began it, or it helps something begun to end, and nothing aims it.
+    Somebody began it, and nothing aims it.
     """
 
     IDEA = "idea"
@@ -92,37 +92,53 @@ class WorkAims:
                 goals[work_name] = (*goals.get(work_name, ()), goal)
         return goals
 
-    def active_goals_of(self, *, work_name: str) -> tuple[Goal, ...]:
+    def active_goals_of(self, *, work_name: str, day: date) -> tuple[Goal, ...]:
         """
         :param work_name: A piece of work.
-        :return: The active goals it belongs to, in the file's order.
+        :param day: The day it is looked at.
+        :return: The goals aimed at then that it belongs to, in the file's order.
         """
         return tuple(
             goal
             for goal in self.goals_by_work_name.get(work_name, ())
-            if goal.state is GoalState.ACTIVE
+            if goal.is_aimed_at_on(day=day)
         )
 
-    def commitment_of(self, *, work_name: str) -> Commitment | None:
+    def commitment_of(self, *, work_name: str, day: date) -> Commitment | None:
         """
         :param work_name: A piece of work.
-        :return: The result wanted of it by a day, ``None`` while no day is given.
+        :param day: The day it is looked at.
+        :return: The result wanted of it by a day that has not passed, ``None`` without
+            such a day.
         """
         commitment = self.commitments.by_work_name.get(work_name)
-        if commitment is None or commitment.day is None:
+        if commitment is None or commitment.day is None or commitment.day < day:
             return None
         return commitment
 
-    def state_of(self, *, work_name: str, is_begun: bool) -> WorkState:
+    def was_ever_aimed(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work.
+        :return: Whether an active goal or a result wanted by a day holds it, also after
+            its last day.
+        """
+        commitment = self.commitments.by_work_name.get(work_name)
+        return (commitment is not None and commitment.day is not None) or any(
+            goal.state is GoalState.ACTIVE
+            for goal in self.goals_by_work_name.get(work_name, ())
+        )
+
+    def state_of(self, *, work_name: str, is_begun: bool, day: date) -> WorkState:
         """
         :param work_name: A piece of open work.
         :param is_begun: Whether the work itself says that it is begun; a begun state
             that was observed counts too.
+        :param day: The day it is looked at.
         :return: Its state.
         """
         if (
-            self.active_goals_of(work_name=work_name)
-            or self.commitment_of(work_name=work_name) is not None
+            self.active_goals_of(work_name=work_name, day=day)
+            or self.commitment_of(work_name=work_name, day=day) is not None
         ):
             return WorkState.AIMED
         observed = self.observations.work_by_name.get(work_name)
@@ -184,16 +200,13 @@ class WorkAims:
         """
         :param work_name: A piece of work.
         :return: Why its goals keep it off every list, ``None`` when it has none or
-            something still aims it.
+            something aims it or did until its last day.
         """
+        if self.was_ever_aimed(work_name=work_name):
+            return None
         goal_states = {
             goal.state for goal in self.goals_by_work_name.get(work_name, ())
         }
-        if (
-            GoalState.ACTIVE in goal_states
-            or self.commitment_of(work_name=work_name) is not None
-        ):
-            return None
         if GoalState.UNDECIDED in goal_states:
             return AbsenceReason.GOAL_UNDECIDED
         if GoalState.DROPPED in goal_states:

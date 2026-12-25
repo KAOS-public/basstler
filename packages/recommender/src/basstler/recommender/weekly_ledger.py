@@ -306,6 +306,16 @@ class WeeklyLedger:
             self.policy.daily_queue.maximum_point_budget_for_the_day,
         )
 
+    def has_enough_today(self, *, area_name: str) -> bool:
+        """
+        :param area_name: A focus area.
+        :return: Whether it took as much on :attr:`day` as it needs a day.
+        """
+        taken_today = self.points_by_area(first_day=self.day, last_day=self.day)
+        return taken_today[area_name] >= self.points_needed_a_day_for(
+            area_name=area_name
+        )
+
     def points_planned_a_day_for(self, *, area_name: str | None) -> float:
         """
         :param area_name: A focus area, ``None`` for work serving none.

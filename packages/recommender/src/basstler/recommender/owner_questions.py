@@ -1,6 +1,6 @@
 """
-What only the owner can answer about their work: whether it is over, whether a goal goes
-on, whether a day is real, and whether a begun piece is finished or closed.
+What only the owner can answer about their work: what becomes of a goal that passed or
+cannot be met, whether work is over or a day is real, and how a begun piece ends.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from datetime import date
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
+from basstler.recommender.goal_outlook import GoalOutlook
 from basstler.recommender.goals import GoalState
 from basstler.recommender.observations import ObservationCertainty
 from basstler.recommender.open_work import OpenWork
@@ -88,6 +89,11 @@ class OwnerQuestions:
     The order naming the begun piece that helps most.
     """
 
+    outlooks: tuple[GoalOutlook, ...]
+    """
+    How everything the owner aims at stands.
+    """
+
     listed_names: frozenset[str]
     """
     The name of each piece of work on the day's list.
@@ -96,10 +102,13 @@ class OwnerQuestions:
     def about_open_work(self, *, open_work: OpenWork) -> Iterator[OwnerQuestion]:
         """
         :param open_work: All the open work.
-        :return: Whether each undecided goal goes on, whether each piece with a sign of
+        :return: What becomes of each aim that passed or cannot be met, whether each
+            undecided goal goes on, whether each piece with a sign of
             an end is over, whether each day only a sentence names is real, then whether
             the begun piece that helps most of those not listed is finished or closed.
         """
+        yield from self._about_passed_days()
+        yield from self._about_aims_out_of_reach()
         for goal in self.knowledge.goals.goals:
             if goal.state is GoalState.UNDECIDED:
                 yield OwnerQuestion(
@@ -115,6 +124,55 @@ class OwnerQuestions:
         yield from self._about_ends(title_by_name=title_by_name)
         yield from self._about_days(title_by_name=title_by_name)
         yield from self._about_begun_piece()
+
+    def _about_passed_days(self) -> Iterator[OwnerQuestion]:
+        """
+        :return: What becomes of each goal and of each result wanted of open work whose
+            last day passed.
+        """
+        day = self.benefit_order.day
+        for goal in self.knowledge.goals.goals:
+            if goal.state is GoalState.ACTIVE and goal.deadline < day:
+                yield OwnerQuestion(
+                    kind=QuestionKind.GOAL_PASSED,
+                    title=goal.title,
+                    goal_identifier=goal.identifier,
+                    day=goal.deadline,
+                )
+        for task in self.tasks:
+            wanted = self.knowledge.commitments.by_work_name.get(task.work_name)
+            if (
+                wanted is None
+                or wanted.day is None
+                or wanted.day >= day
+                or task.is_never_listed
+                or (task.absence_reason is not None and task.absence_reason.is_over)
+            ):
+                continue
+            yield OwnerQuestion(
+                kind=QuestionKind.GOAL_PASSED,
+                title=wanted.result_text or task.plain_title,
+                work=task.work_reference,
+                day=wanted.day,
+            )
+
+    def _about_aims_out_of_reach(self) -> Iterator[OwnerQuestion]:
+        """
+        :return: What gives way of each goal and each result wanted that can no longer
+            be met.
+        """
+        for outlook in self.outlooks:
+            if outlook.can_still_be_met or not outlook.aim.is_result_wanted:
+                continue
+            goal, commitment = outlook.aim.goal, outlook.aim.commitment
+            yield OwnerQuestion(
+                kind=QuestionKind.GOAL_CANNOT_BE_MET,
+                title=outlook.aim.title,
+                work=None if commitment is None else commitment.work,
+                goal_identifier=None if goal is None else goal.identifier,
+                day=outlook.aim.deadline,
+                proof_text=f"{outlook.pace_finding.standing_text}.",
+            )
 
     def _about_ends(self, *, title_by_name: dict[str, str]) -> Iterator[OwnerQuestion]:
         """
@@ -144,7 +202,10 @@ class OwnerQuestions:
             if (
                 observed is None
                 or (correction is not None and correction.deadline is not None)
-                or self.knowledge.aims.commitment_of(work_name=work_name) is not None
+                or self.knowledge.aims.commitment_of(
+                    work_name=work_name, day=self.benefit_order.day
+                )
+                is not None
             ):
                 continue
             for named in observed.dates:

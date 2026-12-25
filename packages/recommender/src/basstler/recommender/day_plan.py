@@ -6,7 +6,7 @@ about work whose benefit nobody knows, and what the list leaves out.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
@@ -109,11 +109,12 @@ class ListingReason(StrEnum):
     AREA_BEHIND_LEAST_SHARE = "its area is furthest behind its least share"
     GOAL_STEP = "it is the next step of what you aim at"
     HALF_FINISHED = "it brings something begun closer to its end"
+    ABOUT_EXISTING_WORK = "it is a decision or a review about work that exists already"
     IDEA_ADMITTED = "something was brought to an end, which makes room for a new idea"
     IDEAS_ONLY = "nothing you aim at and nothing you began can be done today"
     RANK = "it ranks first"
     FIND_OUT = "nobody knows whom it helps"
-    NOTHING_ELSE = "nothing else that helps is left for the day"
+    NOTHING_ELSE = "nothing else that helps fits what is left of the day"
 
     @property
     def is_about_deadline(self) -> bool:
@@ -129,12 +130,10 @@ class ShareShortfallReason(StrEnum):
     """
 
     DATED_WORK_FIRST = "work with a near deadline comes first"
-    GOAL_OR_BEGUN_WORK_FIRST = (
-        "a step of a goal and a piece already begun come first, whatever their area"
-    )
     OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
     NO_ROOM_LEFT = "none of it fits what is left of the day"
     AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
+    ONLY_IDEAS_LEFT = "only new ideas of it are left, which your rule keeps for now"
     LIST_FULL = "the list already holds its most tasks"
 
 
@@ -383,13 +382,25 @@ class DayPlanDraft:
         """
         if not self.fits_week(task=task):
             return HiddenReason.AREA_AT_MOST_SHARE
-        if (
-            task.state is WorkState.IDEA
-            and self.ideas_left == 0
-            and not self.benefit_order.is_due_soon(task=task)
-        ):
+        if not self._lets_in(task=task):
             return HiddenReason.IDEA_KEPT
         return HiddenReason.RANKED_LOWER
+
+    def _lets_in(self, *, task: AssessedTask) -> bool:
+        """
+        :param task: A task not listed.
+        :return: Whether the owner's rule on new ideas lets it in; it always does when
+            the task is none, and one with a near deadline needs no ended piece.
+        """
+        if task.state is not WorkState.IDEA:
+            return True
+        if self.new_work is NewWorkRule.GOALS_ONLY:
+            return False
+        return (
+            self.ideas_left != 0
+            or task.is_about_existing_work
+            or self.benefit_order.is_due_soon(task=task)
+        )
 
     def fits_day(self, *, task: AssessedTask) -> bool:
         """
@@ -424,6 +435,8 @@ class DayPlanDraft:
         ]
         if not within_share:
             return ShareShortfallReason.AREA_AT_MOST_SHARE
+        if not any(self._lets_in(task=task) for task in within_share):
+            return ShareShortfallReason.ONLY_IDEAS_LEFT
         smallest = min(within_share, key=lambda task: task.ledger_points)
         if not replace(self, entries=[]).fits_day(task=smallest):
             return ShareShortfallReason.NO_ROOM_LEFT
@@ -443,8 +456,6 @@ class DayPlanDraft:
             return ShareShortfallReason.NO_ROOM_LEFT
         if decisive_entry.listed_because.is_about_deadline:
             return ShareShortfallReason.DATED_WORK_FIRST
-        if decisive_entry.listed_because in REASON_BY_WANTED_STATE.values():
-            return ShareShortfallReason.GOAL_OR_BEGUN_WORK_FIRST
         return ShareShortfallReason.OTHER_AREA_FIRST
 
     def _reason_of_full_list(self, *, area_name: str) -> ShareShortfallReason:
@@ -493,7 +504,7 @@ class DayPlanDraft:
         if task.state is WorkState.IDEA and not listed_because.is_about_deadline:
             idea_case = NewIdeaCase(
                 task=task,
-                admission=self._admission_when(listed_because=listed_because),
+                admission=self._admission_of(task=task, listed_because=listed_because),
                 contributions=contributions,
             )
         self.unlisted.remove(task)
@@ -511,7 +522,11 @@ class DayPlanDraft:
                 idea_case=idea_case,
             )
         )
-        if task.state is WorkState.IDEA and self.ideas_left:
+        if (
+            task.state is WorkState.IDEA
+            and not task.is_about_existing_work
+            and self.ideas_left
+        ):
             self.ideas_left -= 1
         for area_name, points in task.points_by_area.items():
             self.ledger = self.ledger.with_planned(
@@ -519,11 +534,16 @@ class DayPlanDraft:
             )
         return True
 
-    def _admission_when(self, *, listed_because: ListingReason) -> IdeaAdmission:
+    def _admission_of(
+        self, *, task: AssessedTask, listed_because: ListingReason
+    ) -> IdeaAdmission:
         """
-        :param listed_because: Why the list takes a new idea.
+        :param task: A new idea.
+        :param listed_because: Why the list takes it.
         :return: Why it offers a new one at all.
         """
+        if task.is_about_existing_work:
+            return IdeaAdmission.ABOUT_EXISTING_WORK
         if listed_because is ListingReason.IDEAS_ONLY:
             return IdeaAdmission.DAY_IS_EMPTY
         if self.new_work is NewWorkRule.FREE:
@@ -542,28 +562,37 @@ class DayPlanDraft:
     def _choice_among(self, *, fitting: list[AssessedTask]) -> ListingChoice | None:
         """
         :param fitting: The tasks that fit the day and the week.
-        :return: Those the next entry comes from: of the nearest deadline, of an area
-            that waited too long, one step towards an aim, one begun piece, of an area
-            behind its least share, then by :meth:`_choice_by_state`.
+        :return: Those the next entry comes from: of an area behind its least share,
+            which has the first place, of the nearest deadline, then of that area until
+            it has what it needs a day, of an area that waited too long, one step
+            towards an aim, one begun piece, then by :meth:`_choice_by_state`.
         """
-        if due_first := self.benefit_order.nearest_due(tasks=fitting):
+        behind = self._choice_behind_least_share(fitting=fitting)
+        if behind is not None and not self._lists_area_of(task=behind.tasks[0]):
+            area_name = behind.tasks[0].focus_area_name
+            due_in_area = self._nearest_due_among(
+                tasks=[task for task in fitting if task.focus_area_name == area_name]
+            )
+            if not due_in_area:
+                return behind
+            return ListingChoice(
+                listed_because=ListingReason.NEAR_DEADLINE, tasks=due_in_area
+            )
+        if due_first := self._nearest_due_among(tasks=fitting):
             return ListingChoice(
                 listed_because=ListingReason.NEAR_DEADLINE, tasks=due_first
             )
-        area_names = tuple(
-            dict.fromkeys(
-                task.focus_area_name
-                for task in fitting
-                if task.focus_area_name is not None
-            )
+        if behind is not None and not self.ledger.has_enough_today(
+            area_name=behind.tasks[0].focus_area_name
+        ):
+            return behind
+        waiting_too_long = self._choice_of_area_by(
+            fitting=fitting,
+            chosen_area=self.ledger.area_waiting_too_long,
+            listed_because=ListingReason.AREA_WAITED_LONGEST,
         )
-        waiting_area = self.ledger.area_waiting_too_long(area_names=area_names)
-        if waiting_area is not None:
-            return self._choice_in_area(
-                fitting=fitting,
-                area_name=waiting_area,
-                listed_because=ListingReason.AREA_WAITED_LONGEST,
-            )
+        if waiting_too_long is not None:
+            return waiting_too_long
         for state, listed_because in REASON_BY_WANTED_STATE.items():
             tasks = [task for task in fitting if task.state is state]
             if tasks and state not in self.listed_states:
@@ -572,50 +601,133 @@ class DayPlanDraft:
                     tasks=tasks,
                     are_goal_steps=state is WorkState.AIMED,
                 )
-        area_behind = self.ledger.area_furthest_behind(area_names=area_names)
-        if area_behind is not None:
-            return self._choice_in_area(
-                fitting=fitting,
-                area_name=area_behind,
-                listed_because=ListingReason.AREA_BEHIND_LEAST_SHARE,
-            )
-        return self._choice_by_state(fitting=fitting)
+        return behind or self._choice_by_state(fitting=fitting)
 
-    @property
-    def _holds_other_than_ideas(self) -> bool:
+    def _lists_area_of(self, *, task: AssessedTask) -> bool:
         """
-        Whether work that is no idea is left which its area has room for this week.
+        :param task: A task not listed.
+        :return: Whether an entry is already of its area.
+        """
+        return any(
+            entry.task.focus_area_name == task.focus_area_name for entry in self.entries
+        )
+
+    def _nearest_due_among(self, *, tasks: list[AssessedTask]) -> list[AssessedTask]:
+        """
+        :param tasks: Tasks that may be listed.
+        :return: Those due soon that share the nearest deadline, without the work of a
+            goal or a wanted result that can no longer be met.
+        """
+        outlooks = self.review.outlook_by_work_name
+        return self.benefit_order.nearest_due(
+            tasks=[
+                task
+                for task in tasks
+                if self._lets_in(task=task)
+                and (
+                    (outlook := outlooks.get(task.work_name)) is None
+                    or outlook.can_still_be_met
+                    or not outlook.aim.is_result_wanted
+                )
+            ]
+        )
+
+    def _choice_behind_least_share(
+        self, *, fitting: list[AssessedTask]
+    ) -> ListingChoice | None:
+        """
+        :param fitting: The tasks that fit the day and the week.
+        :return: Those of the area furthest behind its least share, ``None`` without one.
+        """
+        return self._choice_of_area_by(
+            fitting=fitting,
+            chosen_area=self.ledger.area_furthest_behind,
+            listed_because=ListingReason.AREA_BEHIND_LEAST_SHARE,
+        )
+
+    def _choice_of_area_by(
+        self,
+        *,
+        fitting: list[AssessedTask],
+        chosen_area: Callable[..., str | None],
+        listed_because: ListingReason,
+    ) -> ListingChoice | None:
+        """
+        :param fitting: The tasks that fit the day and the week.
+        :param chosen_area: What names the area to serve of those given to it.
+        :param listed_because: Why the area is served now.
+        :return: Those to take of that area, ``None`` when no area is to be served.
+        """
+        choices = {
+            area_name: self._choice_in_area(
+                fitting=fitting, area_name=area_name, listed_because=listed_because
+            )
+            for area_name in dict.fromkeys(task.focus_area_name for task in fitting)
+            if area_name is not None
+        }
+        area_name = chosen_area(
+            area_names=tuple(
+                area_name for area_name, choice in choices.items() if choice is not None
+            )
+        )
+        return None if area_name is None else choices[area_name]
+
+    def _holds_other_than_ideas(self, *, tasks: Iterable[AssessedTask]) -> bool:
+        """
+        :param tasks: Tasks not listed.
+        :return: Whether one of them is no idea and its area has room for it this week.
         """
         return any(
             task.state is not WorkState.IDEA and self.fits_week(task=task)
-            for task in self.unlisted
+            for task in tasks
         )
 
-    @staticmethod
     def _choice_in_area(
-        *, fitting: list[AssessedTask], area_name: str, listed_because: ListingReason
-    ) -> ListingChoice:
+        self,
+        *,
+        fitting: list[AssessedTask],
+        area_name: str,
+        listed_because: ListingReason,
+    ) -> ListingChoice | None:
         """
         :param fitting: The tasks that fit the day and the week.
         :param area_name: The area of one of them at least.
         :param listed_because: Why the area is served now.
-        :return: Those of the area in the first :class:`WorkState` any of them is in.
+        :return: Those of the area that are aimed at, else begun, else ideas the rule
+            lets in; unless it lets in none at all, any idea once nothing of the area is
+            aimed at or begun. ``None`` when only kept ideas are left.
         """
         in_area = [task for task in fitting if task.focus_area_name == area_name]
-        state = next(
-            state for state in WorkState if any(task.state is state for task in in_area)
-        )
-        return ListingChoice(
-            listed_because=listed_because,
-            tasks=[task for task in in_area if task.state is state],
-            are_goal_steps=state is WorkState.AIMED,
-        )
+        for state in (WorkState.AIMED, WorkState.HALF_FINISHED):
+            if tasks := [task for task in in_area if task.state is state]:
+                return ListingChoice(
+                    listed_because=listed_because,
+                    tasks=tasks,
+                    are_goal_steps=state is WorkState.AIMED,
+                )
+        let_in = [task for task in in_area if self._lets_in(task=task)]
+        about_existing_work = [task for task in let_in if task.is_about_existing_work]
+        tasks = about_existing_work or let_in
+        if (
+            not tasks
+            and self.new_work is not NewWorkRule.GOALS_ONLY
+            and not self._holds_other_than_ideas(
+                tasks=(
+                    task for task in self.unlisted if task.focus_area_name == area_name
+                )
+            )
+        ):
+            tasks = in_area
+        if not tasks:
+            return None
+        return ListingChoice(listed_because=listed_because, tasks=tasks)
 
     def _choice_by_state(self, *, fitting: list[AssessedTask]) -> ListingChoice | None:
         """
         :param fitting: The tasks that fit the day and the week.
-        :return: The aimed ones, else the begun ones, else as many ideas as the rule
-            lets in; begun ones and ideas together where it lets in all of them.
+        :return: The aimed ones, else the begun ones, else decisions and reviews about
+            existing work, else as many ideas as the rule lets in; all but the aimed
+            ones together where it lets in every idea.
         """
         by_state = {
             state: [task for task in fitting if task.state is state]
@@ -626,7 +738,7 @@ class DayPlanDraft:
                 listed_because=ListingReason.GOAL_STEP, tasks=aimed, are_goal_steps=True
             )
         begun, ideas = by_state[WorkState.HALF_FINISHED], by_state[WorkState.IDEA]
-        if self.ideas_left is None and ideas:
+        if self.new_work is NewWorkRule.FREE and ideas:
             return ListingChoice(
                 listed_because=ListingReason.RANK, tasks=[*begun, *ideas]
             )
@@ -634,14 +746,23 @@ class DayPlanDraft:
             return ListingChoice(
                 listed_because=ListingReason.HALF_FINISHED, tasks=begun
             )
-        if not ideas:
-            return None
-        if self.ideas_left:
+        let_in = [task for task in ideas if self._lets_in(task=task)]
+        if about_existing_work := [
+            task for task in let_in if task.is_about_existing_work
+        ]:
             return ListingChoice(
-                listed_because=ListingReason.IDEA_ADMITTED, tasks=ideas
+                listed_because=ListingReason.ABOUT_EXISTING_WORK,
+                tasks=about_existing_work,
             )
-        if self.entries and (
-            self.listed_states != {WorkState.IDEA} or self._holds_other_than_ideas
+        if let_in:
+            return ListingChoice(
+                listed_because=ListingReason.IDEA_ADMITTED, tasks=let_in
+            )
+        if (
+            not ideas
+            or self.new_work is NewWorkRule.GOALS_ONLY
+            or self.listed_states - {WorkState.IDEA}
+            or self._holds_other_than_ideas(tasks=self.unlisted)
         ):
             return None
         return ListingChoice(listed_because=ListingReason.IDEAS_ONLY, tasks=ideas)
@@ -720,11 +841,10 @@ class AreaShortOfLeastShare:
         Whether it takes as much on the day as it needs a day, or has no useful work left
         that is ready.
         """
-        ledger = self.draft.ledger
-        taken_today = ledger.points_by_area(first_day=ledger.day, last_day=ledger.day)
-        return self.ready_points == self.listed_points or taken_today[
-            self.focus_area_name
-        ] >= ledger.points_needed_a_day_for(area_name=self.focus_area_name)
+        return (
+            self.ready_points == self.listed_points
+            or self.draft.ledger.has_enough_today(area_name=self.focus_area_name)
+        )
 
     def findings(self) -> Iterator[LeastShareOutOfReach | LeastShareNotServed]:
         """
@@ -862,7 +982,7 @@ class DayPlanner:
             *(HiddenReason.HELPS_NOBODY for task in listable if task.helps_nobody),
             *(reason for _, reason in unlisted_reasons),
         ]
-        open_work = OpenWork(knowledge=self.knowledge, tasks=assessed)
+        open_work = OpenWork(knowledge=self.knowledge, tasks=assessed, day=self.day)
         return DayPlan(
             day=self.day,
             entries=(*draft.entries, *questions) or self._fallback_entries(),
@@ -906,6 +1026,7 @@ class DayPlanner:
                     knowledge=self.knowledge,
                     tasks=assessed,
                     benefit_order=self.benefit_order,
+                    outlooks=review.outlooks,
                     listed_names=frozenset(
                         entry.task.work_name for entry in draft.entries
                     ),

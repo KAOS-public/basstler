@@ -6,6 +6,7 @@ in them.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -63,11 +64,15 @@ class WeeksSection(PageSection):
         """
         The open points of all aims of each area, work of several aims counted once.
         """
-        return {
-            outlook.aim.focus_area_name: outlook.points_due_earlier
-            + outlook.open_points
+        points_by_piece = {
+            (outlook.aim.focus_area_name, piece.work_name): piece.points or 0
             for outlook in self.facts.goal_review.outlooks
+            for piece in outlook.pieces
         }
+        open_points: Counter[str | None] = Counter()
+        for (area_name, _), points in points_by_piece.items():
+            open_points[area_name] += points
+        return dict(open_points)
 
     def _weeks(self) -> Iterator[PlannedWeek]:
         """

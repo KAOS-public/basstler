@@ -15,6 +15,7 @@ from basstler.recommender.exceptions import (
     DatedWorkNotListed,
     DatedWorkNotReady,
     DeadlinePassed,
+    GoalFinding,
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
     GoalPaceNotKnown,
@@ -91,10 +92,16 @@ class FindingWords:
         :param findings: What a list found.
         :return: Those the owner can do something about on the page, the most urgent
             first; the others are about the files a list is made from.
+            Of those about something aimed at, only the first.
         """
         worded = [finding for finding in findings if type(finding) in URGENCY]
         worded.sort(key=lambda finding: URGENCY.index(type(finding)))
-        return tuple(self.words_of(finding) for finding in worded)
+        about_aims = [finding for finding in worded if isinstance(finding, GoalFinding)]
+        return tuple(
+            self.words_of(finding)
+            for finding in worded
+            if finding not in about_aims[1:]
+        )
 
     # %% each kind
 

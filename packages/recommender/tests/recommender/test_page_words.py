@@ -128,6 +128,26 @@ def test_the_most_urgent_finding_comes_first(words: FindingWords):
     ]
 
 
+def test_one_finding_a_day_is_about_something_aimed_at(words: FindingWords):
+    """
+    The most urgent of them, so that others have a place too.
+    """
+    missing = WorkWithoutFocusArea(task_count=1)
+    findings = words.in_order_of_urgency(
+        findings=(
+            GoalPiecesNotFound(title="the talk", piece_count=1),
+            GoalWaitsForOtherWork(title="the course"),
+            GoalWaitsForOtherWork(title="the defence"),
+            missing,
+        )
+    )
+
+    assert findings == (
+        words.words_of(GoalWaitsForOtherWork(title="the course")),
+        words.words_of(missing),
+    )
+
+
 def test_an_area_is_named_in_the_pages_words(words: FindingWords):
     """
     The one with a least share is the PhD, whatever the policy calls it.

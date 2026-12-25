@@ -60,8 +60,7 @@ class NewIdeaAllowance:
                 observed.started_on
                 for work_name, observed in self.knowledge.observations.work_by_name.items()
                 if observed.started_on is not None
-                and not aims.active_goals_of(work_name=work_name)
-                and aims.commitment_of(work_name=work_name) is None
+                and not aims.was_ever_aimed(work_name=work_name)
             ),
             default=None,
         )
@@ -113,6 +112,7 @@ class IdeaAdmission(StrEnum):
 
     PIECE_ENDED = "You brought something to an end, which makes room for one new idea."
     FREE = "It helps more than the work that is already begun."
+    ABOUT_EXISTING_WORK = "It is a decision or a review about work that exists already."
     AREA_HAS_NOTHING_ELSE = "Its area is due, and nothing of it that is aimed at or begun can be done today."
     DAY_IS_EMPTY = "Nothing you aim at and nothing you began can be done today."
 

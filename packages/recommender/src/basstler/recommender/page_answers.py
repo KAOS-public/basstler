@@ -69,6 +69,19 @@ class QuestionKind(StrEnum):
     WRONG_AREA = "wrong_area"
     FINISH_OR_CLOSE = "finish_or_close"
     REAL_DATE = "real_date"
+    GOAL_PASSED = "goal_passed"
+    GOAL_CANNOT_BE_MET = "goal_cannot_be_met"
+
+    @property
+    def is_about_day(self) -> bool:
+        """
+        Whether another day makes it another question.
+        """
+        return self in (
+            QuestionKind.REAL_DATE,
+            QuestionKind.GOAL_PASSED,
+            QuestionKind.GOAL_CANNOT_BE_MET,
+        )
 
 
 class StillWantedOption(StrEnum):
@@ -122,6 +135,25 @@ class EndingOption(StrEnum):
     """
 
 
+class GoalPassedOption(StrEnum):
+    """
+    The answers to what becomes of a goal, or of a result wanted, whose last day passed.
+    """
+
+    NEW_DAY = "new_day"
+    ENDED = "ended"
+    DROPPED = "dropped"
+
+
+class GoalCannotBeMetOption(StrEnum):
+    """
+    The answers to what gives way where a goal's work takes longer than its time.
+    """
+
+    LEAVE_OUT = "leave_out"
+    OTHER_DAY = "other_day"
+
+
 class QuestionAnswer(HasPageAnswer):
     """
     The owner's answer to one question.
@@ -167,6 +199,11 @@ class QuestionAnswer(HasPageAnswer):
     The day it is about, ``None`` for a question about none.
     """
 
+    new_day: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The day the owner chose with it, ``None`` when it asked for none.
+    """
+
     note: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     What the owner wrote with it.
@@ -180,6 +217,13 @@ class QuestionAnswer(HasPageAnswer):
         if self.work is None:
             return None
         return WorkReferenceText().caseless_name_of(reference=self.work)
+
+    @property
+    def sentence(self) -> str | None:
+        """
+        :attr:`note` without the space around it, ``None`` when nothing is left.
+        """
+        return (self.note or "").strip() or None
 
     @property
     def keeps_work_wanted(self) -> bool:
@@ -312,6 +356,25 @@ class PageAnswers(
             and answer.work_name == work_name
             and answer.about_day == about_day
             for answer in self.questions
+        )
+
+    def changes_of_goal(self, *, goal_identifier: str) -> tuple[QuestionAnswer, ...]:
+        """
+        :param goal_identifier: A goal.
+        :return: The owner's answers on what becomes of it once it passed or cannot be
+            met, the earliest first.
+        """
+        return tuple(
+            sorted(
+                (
+                    answer
+                    for answer in self.questions
+                    if answer.kind
+                    in (QuestionKind.GOAL_PASSED, QuestionKind.GOAL_CANNOT_BE_MET)
+                    and answer.goal_identifier == goal_identifier
+                ),
+                key=lambda answer: answer.answered_at,
+            )
         )
 
     def last_decision_about(self, *, goal_identifier: str) -> QuestionAnswer | None:

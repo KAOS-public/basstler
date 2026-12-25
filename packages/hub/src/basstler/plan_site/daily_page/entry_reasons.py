@@ -41,6 +41,7 @@ class UnknownBasis(StrEnum):
 TEXT_BY_LISTING_REASON: dict[ListingReason, str] = {
     ListingReason.HALF_FINISHED: "You began it, and this brings it closer to its end.",
     ListingReason.IDEA_ADMITTED: IdeaAdmission.PIECE_ENDED,
+    ListingReason.ABOUT_EXISTING_WORK: IdeaAdmission.ABOUT_EXISTING_WORK,
     ListingReason.IDEAS_ONLY: IdeaAdmission.DAY_IS_EMPTY,
 }
 """
@@ -148,9 +149,12 @@ class EntryReasons:
     def _benefit_reasons(self) -> Iterator[ShownReason]:
         """
         :return: What was judged of its use, the greatest first and naming whom it helps
-            when the work is a new idea.
+            when the work is a new idea; a decision or a review about work that exists
+            is none.
         """
-        is_idea = self.entry.state is WorkState.IDEA
+        is_new_idea = self.entry.state is WorkState.IDEA and not (
+            self._task is not None and self._task.is_about_existing_work
+        )
         benefits = [
             reason
             for reason in self.entry.reasons
@@ -159,7 +163,7 @@ class EntryReasons:
         ]
         for place, reason in enumerate(benefits):
             introduction = ""
-            if is_idea and place == 0:
+            if is_new_idea and place == 0:
                 introduction = (
                     "A new idea, chosen because it helps "
                     f"{BENEFICIARY_WORDS[reason.feature]} "

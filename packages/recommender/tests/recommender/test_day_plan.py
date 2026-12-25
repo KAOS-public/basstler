@@ -256,25 +256,36 @@ def test_the_area_furthest_behind_is_served_first_and_then_rank_decides():
     ]
 
 
-def test_an_area_that_waited_too_long_is_served_before_one_behind_its_share():
+def test_an_area_that_waited_too_long_is_served_after_the_one_behind_its_share():
     """
-    Teaching has no target, and was last served two weeks ago.
+    Teaching has no target, was last served two weeks ago, and helps least.
     """
     knowledge = logged(
-        judged(benefit("teach", size=BenefitSize.LITTLE), benefit("write")),
+        judged(
+            benefit("teach", size=BenefitSize.LITTLE),
+            benefit("clean"),
+            benefit("write"),
+        ),
         WorkDone(focus_area_name="teaching", day=MONDAY - timedelta(days=13), points=1),
-        WorkDone(focus_area_name="thesis", day=MONDAY - timedelta(days=8), points=1),
+        *(
+            WorkDone(focus_area_name=area, day=MONDAY - timedelta(days=8), points=1)
+            for area in ("household", "thesis")
+        ),
     )
     plan = plan_day(
         *open_tasks(
             item("write", area="thesis", size="S"),
+            item("clean", area="household", size="S"),
             item("teach", area="teaching", size="S"),
         ),
         knowledge=knowledge,
     )
 
-    assert plan.entries[0].task.title == "teach"
-    assert plan.entries[0].listed_because is ListingReason.AREA_WAITED_LONGEST
+    assert [(entry.task.title, entry.listed_because) for entry in plan.entries] == [
+        ("write", ListingReason.AREA_BEHIND_LEAST_SHARE),
+        ("teach", ListingReason.AREA_WAITED_LONGEST),
+        ("clean", ListingReason.RANK),
+    ]
 
 
 def test_the_day_passes_over_a_task_that_does_not_fit_its_points():
@@ -428,9 +439,9 @@ def due(knowledge: OwnerKnowledge, **days_left: int) -> OwnerKnowledge:
     return knowledge
 
 
-def test_work_due_soon_comes_before_every_share_the_nearest_first():
+def test_work_due_soon_comes_right_after_the_area_behind_its_share():
     """
-    The thesis is furthest behind, and its work is worth the most.
+    The nearest first, although it is worth the least.
     """
     knowledge = judged(
         benefit("thesis", size=BenefitSize.LOT),
@@ -447,25 +458,30 @@ def test_work_due_soon_comes_before_every_share_the_nearest_first():
     )
 
     assert [(entry.task.title, entry.listed_because) for entry in plan.entries] == [
+        ("thesis", ListingReason.AREA_BEHIND_LEAST_SHARE),
         ("sooner", ListingReason.NEAR_DEADLINE),
         ("later", ListingReason.NEAR_DEADLINE),
-        ("thesis", ListingReason.AREA_BEHIND_LEAST_SHARE),
     ]
 
 
 @pytest.mark.parametrize(
-    ("days_left", "first"), [(-1, "write"), (14, "teach"), (15, "write")]
+    ("days_left", "first"), [(-1, "clean"), (14, "teach"), (15, "clean")]
 )
-def test_only_a_near_deadline_comes_before_the_shares(days_left: int, first: str):
+def test_only_a_near_deadline_comes_before_more_helpful_work(
+    days_left: int, first: str
+):
     """
     Two weeks ahead at most; a passed one is reported instead.
     """
     plan = plan_day(
         *open_tasks(
-            item("write", area="thesis", size="S"),
+            item("clean", area="household", size="S"),
             item("teach", area="teaching", size="S"),
         ),
-        knowledge=due(judged(benefit("write"), benefit("teach")), teach=days_left),
+        knowledge=due(
+            judged(benefit("clean", size=BenefitSize.LOT), benefit("teach")),
+            teach=days_left,
+        ),
     )
 
     assert plan.entries[0].task.title == first
@@ -791,58 +807,68 @@ def shortfall_reasons(plan: DayPlan) -> dict[str, ShareShortfallReason]:
 
 def test_dated_work_taking_the_day_from_a_short_area_is_named():
     """
-    Three dated items of two points each fill the day before the thesis has its turn.
+    After the chapter in the first place, two dated items of two points each fill the
+    day before the thesis has the three points it needs a day.
     """
-    names = ("form", "letter", "review")
+    names = ("form", "letter")
+    chapters = (SMALLEST_CHAPTER, "next-chapter")
     plan = plan_day(
         *open_tasks(
             *(item(name, area="teaching", size="M") for name in names),
-            item(SMALLEST_CHAPTER, area="thesis", size="M"),
+            *(item(name, area="thesis", size="M") for name in chapters),
         ),
         knowledge=due(
-            judged(*map(benefit, names), benefit(SMALLEST_CHAPTER)),
+            judged(
+                *map(benefit, names),
+                benefit(SMALLEST_CHAPTER, size=BenefitSize.LOT),
+                benefit("next-chapter"),
+            ),
             form=5,
             letter=6,
-            review=7,
         ),
     )
 
-    assert listed(plan) == list(names)
+    assert listed(plan) == [SMALLEST_CHAPTER, *names]
     assert findings_of(plan, LeastShareNotServed) == (
         LeastShareNotServed(
             focus_area_name="thesis",
             missing_points=15,
-            listed_points=0,
+            listed_points=2,
             ready_points=2,
             reason=ShareShortfallReason.DATED_WORK_FIRST,
         ),
     )
 
 
-def test_dated_work_is_named_when_it_leaves_too_little_for_the_only_work_of_an_area():
+def test_dated_work_is_named_when_it_leaves_too_little_for_an_area():
     """
-    One small dated item takes a point, the chapter needs all six, and undated work of
-    another area then takes some of what is left.
+    The note and one small dated item take a point each, the chapter needs five of the
+    six, and undated work of another area then takes some of what is left.
     """
     policy = daily_list_policy()
     *smaller, largest = policy.size_buckets
     knowledge = due(
-        judged(benefit("form"), benefit("sweep"), benefit(SMALLEST_CHAPTER)), form=3
+        judged(
+            benefit("note", size=BenefitSize.LOT),
+            *map(benefit, ("form", "sweep", SMALLEST_CHAPTER)),
+        ),
+        form=3,
     )
     plan = DayPlanner(
-        policy=replace(policy, size_buckets=(*smaller, replace(largest, points=6))),
+        policy=replace(policy, size_buckets=(*smaller, replace(largest, points=5))),
         knowledge=knowledge,
         benefit_order=BENEFIT_ORDER,
         orders=(BENEFIT_ORDER,),
     ).plan(
         tasks=open_tasks(
+            item("note", area="thesis", size="S"),
             item("form", area="teaching", size="S"),
             item("sweep", area="household", size="S"),
             item(SMALLEST_CHAPTER, area="thesis", size="L"),
         )
     )
 
-    assert listed(plan) == ["form", "sweep"]
+    assert listed(plan) == ["note", "form", "sweep"]
     assert shortfall_reasons(plan) == {"thesis": ShareShortfallReason.DATED_WORK_FIRST}
 
 
@@ -912,27 +938,24 @@ def test_a_list_ended_by_its_number_of_tasks_is_not_said_to_lack_points(
     )
 
 
-def test_an_area_served_first_because_it_waited_is_named():
+def test_an_area_served_first_because_it_is_further_behind_is_named():
     """
-    Teaching waited thirteen days, and its item leaves too little for the chapter.
+    Tooling misses three points and the thesis two, and what tooling takes leaves too
+    little for the chapter.
     """
     plan = plan_day(
         *open_tasks(
             item(SMALLEST_CHAPTER, area="thesis", size="L"),
-            item("teach", area="teaching", size="L"),
+            item("build", area="tooling", size="L"),
         ),
         knowledge=logged(
-            judged(benefit("teach"), benefit(SMALLEST_CHAPTER)),
-            *(
-                WorkDone(
-                    focus_area_name=area, day=MONDAY - timedelta(days=days), points=1
-                )
-                for area, days in (("teaching", 13), ("thesis", 4))
-            ),
+            judged(benefit("build"), benefit(SMALLEST_CHAPTER)),
+            WorkDone(focus_area_name="thesis", day=MONDAY, points=13),
         ),
+        day=TUESDAY,
     )
 
-    assert listed(plan) == ["teach"]
+    assert listed(plan) == ["build"]
     assert shortfall_reasons(plan) == {"thesis": ShareShortfallReason.OTHER_AREA_FIRST}
 
 
