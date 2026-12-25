@@ -26,6 +26,7 @@ from basstler.recommender.work_reference import WorkReferenceText
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PriorityPolicyFile
+from basstler_testing.copied_page import CopiedPage
 
 from ..plan_site.test_daily_page import MONDAY, PageMaking
 from .fake_database import FakeDatabase
@@ -137,6 +138,7 @@ def test_what_is_tapped_reaches_the_private_files(
         folder.mkdir(parents=True)
         for identifier, content in documents.items():
             TextFile(path=folder / f"{identifier}.json").write(text=json.dumps(content))
+    CopiedPage(folder=exported).state_whole()
     collect_answers(
         private_folder=morning.private,
         policy=PriorityPolicyFile.MORNING.value,

@@ -159,6 +159,17 @@ class PageEditionFile(PathEnumeration):
     """
 
 
+class PageExportFile(PathEnumeration):
+    """
+    The files beside the documents copied from the page.
+    """
+
+    STATEMENT = Path("export.json")
+    """
+    How many documents each collection had, and whether every one was copied.
+    """
+
+
 class RecommenderPageFile(PathEnumeration):
     """
     The web pages the recommender ships.

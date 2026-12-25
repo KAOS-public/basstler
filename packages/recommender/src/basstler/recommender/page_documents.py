@@ -269,7 +269,7 @@ class PairVerdict(StrEnum):
     CANNOT_TELL = "cannot_tell"
 
 
-class PairAnswerDocument(PageDocument):
+class PairAnswerDocument(HasAnswerTimes):
     """
     The answer to one comparison.
     """
@@ -277,11 +277,6 @@ class PairAnswerDocument(PageDocument):
     answer: Annotated[PairVerdict | str, KNOWN_FIRST]
     """
     Which one they chose.
-    """
-
-    at: AwareDatetime
-    """
-    When.
     """
 
 

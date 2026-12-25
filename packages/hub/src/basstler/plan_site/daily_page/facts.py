@@ -68,6 +68,11 @@ class PageFacts:
     When the documents are made.
     """
 
+    read_answers: frozenset[PageDocumentPath]
+    """
+    The answers the private files hold already.
+    """
+
     export: PageExport | None = None
     """
     The page as it is, ``None`` when nothing says.
@@ -157,6 +162,18 @@ class PageFacts:
             if content
         }
 
+    def documents_in[Document: ValidatedJSONModel](
+        self, *, collection: PageCollection, kind: type[Document]
+    ) -> dict[PageDocumentPath, Document]:
+        """
+        :param collection: A collection.
+        :param kind: What its documents should hold.
+        :return: Its documents on the page that hold it, none when nothing says.
+        """
+        if self.export is None:
+            return {}
+        return self.export.every_document_in(collection=collection, kind=kind)
+
 
 @dataclass(frozen=True, kw_only=True)
 class PageSection(ABC):
@@ -167,6 +184,12 @@ class PageSection(ABC):
     facts: PageFacts
     """
     What they are made from.
+    """
+
+    days_kept: int = 14
+    """
+    How long a document stays after the last day it was shown, so that an answer given
+    to it late still finds it.
     """
 
     @classproperty
@@ -188,6 +211,13 @@ class PageSection(ABC):
         other documents of the collection are to be deleted.
         """
         return {}
+
+    def _is_kept_since(self, *, last_day: date) -> bool:
+        """
+        :param last_day: The last day a document was shown.
+        :return: Whether that is less than :attr:`days_kept` whole days ago.
+        """
+        return last_day >= self.facts.day - timedelta(days=self.days_kept)
 
     def contents(self) -> dict[PageDocumentPath, dict[str, Any]]:
         """

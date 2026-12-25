@@ -78,12 +78,14 @@ from basstler.recommender.private_inputs import (
     WorkComparison,
     WorkDone,
 )
+from basstler.recommender.shown_days import ShownDays, ShownEntry
 from basstler.recommender.snoozed_work import SnoozedWork
 from basstler.recommender.work_reference import (
     WorkNamedInFile,
     WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.work_renames import WorkRenames
 from basstler.recommender.written_day import WrittenDay
 from basstler.text_file import TextFile
 
@@ -245,6 +247,17 @@ class AnswerContext:
     Where the owner's days begin and end.
     """
 
+    shown: ShownDays
+    """
+    What the page showed before, which knows what its documents were about after they
+    are gone.
+    """
+
+    renames: WorkRenames
+    """
+    The items that had another name when the page was made.
+    """
+
     def day_of(self, *, moment: datetime) -> date:
         """
         :param moment: A moment.
@@ -266,17 +279,36 @@ class AnswerContext:
         """
         return {pair.id: pair for pair in self.asked_pairs}
 
-    def recommendation(self, *, identifier: str) -> RecommendationDocument | None:
+    def entry_named(self, *, identifier: str) -> ShownEntry | None:
         """
         :param identifier: The document of an entry.
-        :return: The entry, ``None`` when the export lacks it.
+        :return: The entry, its work under today's name; ``None`` when neither the
+            export nor an earlier page has it.
         """
-        return self.export.read(
-            path=PageDocumentPath(
-                collection=PageCollection.RECOMMENDATIONS, identifier=identifier
-            ),
-            kind=RecommendationDocument,
+        path = PageDocumentPath(
+            collection=PageCollection.RECOMMENDATIONS, identifier=identifier
         )
+        document = self.export.read(path=path, kind=RecommendationDocument)
+        if document is None:
+            entry = self.shown.entry_by_id.get(identifier)
+        else:
+            entry = ShownEntry.of_document(path=path, document=document, day=date.min)
+        return self.renames.applied_to(value=entry)
+
+    def question_named(self, *, identifier: str) -> QuestionDocument | None:
+        """
+        :param identifier: The document of a question.
+        :return: The question, its work under today's name; ``None`` when neither the
+            export nor an earlier page has it.
+        """
+        path = PageDocumentPath(
+            collection=PageCollection.QUESTIONS, identifier=identifier
+        )
+        question = self.export.read(path=path, kind=QuestionDocument)
+        asked = self.shown.question_by_id.get(identifier)
+        if question is None and asked is not None:
+            question = asked.document
+        return self.renames.applied_to(value=question)
 
     def solved_problem_ids_of(self, *, work: WorkReference) -> tuple[str, ...]:
         """
@@ -299,7 +331,7 @@ class AnswerContext:
 
 
 @dataclass(frozen=True, kw_only=True)
-class AnswerReader[Document: ValidatedJSONModel](ABC):
+class AnswerReader[Document: HasAnswerTimes](ABC):
     """
     Reads the answers of one collection.
     """
@@ -323,6 +355,14 @@ class AnswerReader[Document: ValidatedJSONModel](ABC):
         What its documents hold.
         """
 
+    @classproperty
+    def is_deleted_when_undone(cls) -> bool:
+        """
+        Whether the page takes such an answer back by deleting it, rather than by
+        marking it as undone.
+        """
+        return False
+
     @abstractmethod
     def read_answer(
         self, *, path: PageDocumentPath, document: Document
@@ -337,17 +377,19 @@ class AnswerReader[Document: ValidatedJSONModel](ABC):
         """
         :param known: The answers the private files hold entries of.
         :return: What became of each answer of the collection, the earliest first, then
-            of each one the export lacks.
+            of each one that cannot be read and each one the page lacks.
         """
-        contents = self.context.export.documents_in(collection=self.collection)
-        documents = {
-            path: self.document_kind.from_json(data=content)
-            for path, content in contents.items()
-            if content
-        }
-        in_order = sorted(
-            documents, key=lambda path: self._last_change_of(document=documents[path])
+        export = self.context.export
+        contents = export.documents_in(collection=self.collection)
+        documents = export.every_document_in(
+            collection=self.collection, kind=self.document_kind
         )
+        without_document = tuple(
+            path
+            for path in export.paths_without_document
+            if path.collection is self.collection
+        )
+        in_order = sorted(documents, key=lambda path: documents[path].last_change)
         return [
             *(
                 AnswerOutcome(
@@ -362,28 +404,25 @@ class AnswerReader[Document: ValidatedJSONModel](ABC):
                 AnswerOutcome(
                     path=path,
                     reading=AnswerReading.refused(
-                        explanation="the page opened it and never wrote it"
+                        explanation=(
+                            "the page opened it and never wrote it"
+                            if contents.get(path) == {}
+                            else f"{path.file.as_posix()} does not hold what an "
+                            "answer there holds; give the answer on the page again"
+                        )
                     ),
                 )
-                for path, content in contents.items()
-                if not content
+                for path in (*contents, *without_document)
+                if path not in documents
             ),
             *(
                 AnswerOutcome(path=path, reading=self._reading_of_missing())
                 for path in sorted(known)
-                if path.collection is self.collection and path not in contents
+                if path.collection is self.collection
+                and path not in contents
+                and path not in without_document
             ),
         ]
-
-    @staticmethod
-    def _last_change_of(*, document: Document) -> datetime:
-        """
-        :param document: An answer.
-        :return: When it got the words it has.
-        """
-        if isinstance(document, HasAnswerTimes):
-            return document.last_change
-        return document.at
 
     def _read_unless_undone(
         self, *, path: PageDocumentPath, document: Document
@@ -393,7 +432,7 @@ class AnswerReader[Document: ValidatedJSONModel](ABC):
         :param document: What it holds.
         :return: What it says, that it was taken back when it says so.
         """
-        if isinstance(document, HasAnswerTimes) and document.undone:
+        if document.undone:
             return AnswerReading(
                 use=AnswerUse.TAKEN_BACK, explanation="the answer was undone"
             )
@@ -401,15 +440,15 @@ class AnswerReader[Document: ValidatedJSONModel](ABC):
 
     def _reading_of_missing(self) -> AnswerReading:
         """
-        :return: What an answer the files know and the export lacks says: taken back
-            when the export holds the whole collection.
+        :return: What an answer the files know and the page lacks says: taken back only
+            where the page has no other way to say so.
         """
-        if self.context.export.shows_deletions_in(collection=self.collection):
+        if self.is_deleted_when_undone:
             return AnswerReading(
                 use=AnswerUse.TAKEN_BACK, explanation="the answer was deleted"
             )
         return AnswerReading.refused(
-            explanation="this export lacks it, so what it said earlier stays"
+            explanation="the page lacks it, so what it said earlier stays"
         )
 
 
@@ -535,10 +574,10 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
     def read_answer(
         self, *, path: PageDocumentPath, document: FeedbackDocument
     ) -> AnswerReading:
-        entry = self.context.recommendation(identifier=document.item)
+        entry = self.context.entry_named(identifier=document.item)
         if entry is None:
             return AnswerReading.refused(
-                explanation=f"the export lacks recommendations/{document.item}"
+                explanation=f"no page so far had recommendations/{document.item}"
             )
         if entry.work is None:
             return AnswerReading.refused(
@@ -561,7 +600,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         *,
         path: PageDocumentPath,
         document: FeedbackDocument,
-        entry: RecommendationDocument,
+        entry: ShownEntry,
     ) -> AnswerReading:
         """
         :param path: The answer.
@@ -600,7 +639,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         *,
         path: PageDocumentPath,
         document: FeedbackDocument,
-        entry: RecommendationDocument,
+        entry: ShownEntry,
     ) -> AnswerReading:
         """
         :param path: The answer.
@@ -637,7 +676,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         *,
         path: PageDocumentPath,
         document: FeedbackDocument,
-        entry: RecommendationDocument,
+        entry: ShownEntry,
     ) -> AnswerReading:
         """
         :param path: The answer.
@@ -665,7 +704,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         *,
         path: PageDocumentPath,
         document: FeedbackDocument,
-        entry: RecommendationDocument,
+        entry: ShownEntry,
     ) -> AnswerReading:
         """
         :param path: The answer.
@@ -696,7 +735,7 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
                 focus_area_name=area_name,
                 day=document.day,
                 points=points,
-                activity=entry.kind,
+                activity=entry.activity,
                 work=entry.work,
                 page_answer=path,
             )
@@ -725,6 +764,13 @@ class PreferenceReader(AnswerReader[PreferenceDocument]):
     @classproperty
     def document_kind(cls) -> type[PreferenceDocument]:
         return PreferenceDocument
+
+    @classproperty
+    def is_deleted_when_undone(cls) -> bool:
+        """
+        :attr:`AnswerReader.is_deleted_when_undone`: the page deletes a wish.
+        """
+        return True
 
     def read_answer(
         self, *, path: PageDocumentPath, document: PreferenceDocument
@@ -875,15 +921,10 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
     def read_answer(
         self, *, path: PageDocumentPath, document: QuestionAnswerDocument
     ) -> AnswerReading:
-        question = self.context.export.read(
-            path=PageDocumentPath(
-                collection=PageCollection.QUESTIONS, identifier=path.identifier
-            ),
-            kind=QuestionDocument,
-        )
+        question = self.context.question_named(identifier=path.identifier)
         if question is None:
             return AnswerReading.refused(
-                explanation=f"the export lacks questions/{path.identifier}"
+                explanation=f"no page so far had questions/{path.identifier}"
             )
         option = question.option_of(key=document.option)
         if option is None:
@@ -939,15 +980,6 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             explanation=f"{question.title}: {option.text} - {effect}",
             records=(answer,),
             correction=correction,
-        )
-
-    def _reading_of_missing(self) -> AnswerReading:
-        """
-        :meth:`AnswerReader._reading_of_missing`: the page marks an answer taken back
-        and never deletes it, so what a missing one said stays the owner's word.
-        """
-        return AnswerReading.refused(
-            explanation="the page lacks it, so what it said earlier stays"
         )
 
     def _finishing(
@@ -1144,6 +1176,14 @@ class FindingAnswerReader(AnswerReader[FindingAnswerDocument]):
     def document_kind(cls) -> type[FindingAnswerDocument]:
         return FindingAnswerDocument
 
+    @classproperty
+    def is_deleted_when_undone(cls) -> bool:
+        """
+        :attr:`AnswerReader.is_deleted_when_undone`: the page deletes an answer to a
+        finding.
+        """
+        return True
+
     def read_answer(
         self, *, path: PageDocumentPath, document: FindingAnswerDocument
     ) -> AnswerReading:
@@ -1178,6 +1218,14 @@ class SettingAnswerReader(AnswerReader[SettingAnswerDocument]):
     @classproperty
     def document_kind(cls) -> type[SettingAnswerDocument]:
         return SettingAnswerDocument
+
+    @classproperty
+    def is_deleted_when_undone(cls) -> bool:
+        """
+        :attr:`AnswerReader.is_deleted_when_undone`: the page deletes the choice of a
+        value.
+        """
+        return True
 
     def read_answer(
         self, *, path: PageDocumentPath, document: SettingAnswerDocument

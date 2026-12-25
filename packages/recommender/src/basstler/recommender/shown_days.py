@@ -5,19 +5,25 @@ What the page showed the owner day by day, and what rests because they passed it
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cached_property
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import AfterValidator, ConfigDict
+from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.priority_policy import NamedPolicyEntry
+from basstler.recommender.page_document import PageDocumentPath
+from basstler.recommender.page_documents import (
+    QuestionDocument,
+    RecommendationDocument,
+)
+from basstler.recommender.priority_policy import UNSET_LEFT_OUT, NamedPolicyEntry
 from basstler.recommender.private_inputs import CalendarDayText, PrivateInputs
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
+from basstler.recommender.work_task import WorkActivity
 
 # %% a rest
 
@@ -124,6 +130,110 @@ class ShownDay(NamedPolicyEntry):
         return self.day.isoformat()
 
 
+# %% what an answer can still be about
+
+
+class ShownDocument(NamedPolicyEntry):
+    """
+    A document the page showed, kept so that an answer to it is understood after the
+    page lost it.
+    """
+
+    identifier: Annotated[str, Field(alias="id")]
+    """
+    Its name in its collection.
+    """
+
+    last_day: Annotated[date, CalendarDayText()]
+    """
+    The last day it was shown.
+    """
+
+    @property
+    def distinguishing_name(self) -> str:
+        return self.identifier
+
+    @classmethod
+    def latest_among(cls, *, documents: Iterable[Self]) -> tuple[Self, ...]:
+        """
+        :param documents: Documents, one perhaps several times.
+        :return: Each as last shown.
+        """
+        latest: dict[str, Self] = {}
+        for document in documents:
+            earlier = latest.get(document.identifier)
+            if earlier is None or earlier.last_day <= document.last_day:
+                latest[document.identifier] = document
+        return tuple(latest.values())
+
+
+class ShownEntry(ShownDocument):
+    """
+    What an answer needs of an entry of a day's list.
+    """
+
+    title: str
+    """
+    What it is called.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The work, ``None`` for one the page was given without.
+    """
+
+    activity: Annotated[WorkActivity | None, Field(alias="kind"), UNSET_LEFT_OUT] = None
+    """
+    What kind of work it is, ``None`` when nothing says.
+    """
+
+    points_by_area: Annotated[dict[str, float] | None, UNSET_LEFT_OUT] = None
+    """
+    How many points it counts for each area, ``None`` when nothing says.
+    """
+
+    @classmethod
+    def of_document(
+        cls, *, path: PageDocumentPath, document: RecommendationDocument, day: date
+    ) -> ShownEntry:
+        """
+        :param path: The entry's document.
+        :param document: What it holds.
+        :param day: The day it was shown if it names none itself.
+        :return: What an answer needs of it.
+        """
+        return cls(
+            identifier=path.identifier,
+            last_day=document.day or day,
+            title=document.title,
+            work=document.work,
+            activity=document.kind,
+            points_by_area=document.points_by_area,
+        )
+
+
+class ShownQuestion(ShownDocument):
+    """
+    A question as the page asked it.
+    """
+
+    document: QuestionDocument
+    """
+    The whole question, since every part of it can matter to the answer.
+    """
+
+    @classmethod
+    def of_document(
+        cls, *, path: PageDocumentPath, document: QuestionDocument
+    ) -> ShownQuestion:
+        """
+        :param path: The question's document.
+        :param document: What it holds.
+        :return: It with the last day it was asked.
+        """
+        return cls(identifier=path.identifier, last_day=document.day, document=document)
+
+
 # %% the file
 
 
@@ -138,6 +248,72 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
     """
     Each of them, the earliest first.
     """
+
+    entries: Annotated[
+        tuple[ShownEntry, ...], AfterValidator(NamedPolicyEntry.refuse_repeated_names)
+    ] = ()
+    """
+    Every entry shown so far.
+    """
+
+    questions: Annotated[
+        tuple[ShownQuestion, ...],
+        AfterValidator(NamedPolicyEntry.refuse_repeated_names),
+    ] = ()
+    """
+    Every question asked so far.
+    """
+
+    @cached_property
+    def entry_by_id(self) -> dict[str, ShownEntry]:
+        """
+        Each of :attr:`entries` by its document.
+        """
+        return {entry.identifier: entry for entry in self.entries}
+
+    @cached_property
+    def question_by_id(self) -> dict[str, ShownQuestion]:
+        """
+        Each of :attr:`questions` by its document.
+        """
+        return {question.identifier: question for question in self.questions}
+
+    def with_documents(
+        self,
+        *,
+        entries: Mapping[PageDocumentPath, RecommendationDocument],
+        questions: Mapping[PageDocumentPath, QuestionDocument],
+        day: date,
+    ) -> ShownDays:
+        """
+        :param entries: The entries a page has.
+        :param questions: The questions it has.
+        :param day: The day it is made for.
+        :return: The days with them, those the page does not have any more included.
+        """
+        return replace(
+            self,
+            entries=ShownEntry.latest_among(
+                documents=(
+                    *self.entries,
+                    *(
+                        ShownEntry.of_document(path=path, document=document, day=day)
+                        for path, document in entries.items()
+                        if document.day is not None
+                        or path.identifier not in self.entry_by_id
+                    ),
+                )
+            ),
+            questions=ShownQuestion.latest_among(
+                documents=(
+                    *self.questions,
+                    *(
+                        ShownQuestion.of_document(path=path, document=document)
+                        for path, document in questions.items()
+                    ),
+                )
+            ),
+        )
 
     def with_day(self, *, shown: ShownDay) -> ShownDays:
         """

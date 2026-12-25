@@ -125,8 +125,10 @@ class WeeklyFindingsSection(PageSection):
     ) -> Iterator[tuple[PageDocumentPath, WeeklyFindingDocument]]:
         shown = self.kept_documents()
         weeks = {
-            WeeklyFindingDocument.from_json(data=content).week
-            for content in shown.values()
+            document.week
+            for document in self.facts.documents_in(
+                collection=self.collection, kind=WeeklyFindingDocument
+            ).values()
         }
         if self.facts.monday in weeks:
             return

@@ -91,6 +91,7 @@ from basstler.recommender.work_reference import WorkReferenceText
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+from basstler_testing.copied_page import CopiedPage
 
 MONDAY = date(2030, 1, 21)
 """
@@ -196,6 +197,7 @@ class PageMaking:
             file = exported / path.file
             file.parent.mkdir(exist_ok=True)
             TextFile(path=file).write(text=json.dumps(content))
+        CopiedPage(folder=exported).state_whole()
         return exported
 
     def documents[Document: ValidatedJSONModel](
@@ -742,6 +744,7 @@ class AskingMornings:
             file = exported / path.file
             file.parent.mkdir(exist_ok=True)
             TextFile(path=file).write(text=json.dumps(content))
+        CopiedPage(folder=exported).state_whole()
         self.manifest = self.making.make_from_list(exported=exported)
         documents = self.making.documents(
             collection=PageCollection.QUESTIONS, kind=QuestionDocument
@@ -834,12 +837,36 @@ def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornin
     assert set(second) == set(first)
     assert {question.asked_on for question in second.values()} == {MONDAY}
     assert kinds_of(third) == [QuestionKind.DECISION]
+
+
+@pytest.mark.parametrize(("days_later", "is_kept"), [(14, True), (15, False)])
+def test_a_question_nobody_asks_any_more_stays_two_weeks(
+    mornings: AskingMornings, days_later: int, is_kept: bool
+):
+    """
+    So that an answer given late still finds it.
+    """
+    first = mornings.ask(LIKELY_END, day=MONDAY)
+    mornings.ask(GOAL_DECISION, day=MONDAY + timedelta(days=days_later))
+
     assert {
-        document.path.identifier
+        document.change
         for document in mornings.manifest.documents
-        if document.change is DocumentChange.DELETE
-        and document.path.collection is PageCollection.QUESTIONS
-    } == set(first)
+        if document.path.identifier in first
+    } == {DocumentChange.UNCHANGED if is_kept else DocumentChange.DELETE}
+
+
+def test_a_question_another_run_of_the_day_drops_is_asked_no_more(
+    mornings: AskingMornings,
+):
+    """
+    Its document stays all the same.
+    """
+    [(identifier, _)] = mornings.ask(LIKELY_END, day=MONDAY).items()
+    again = mornings.ask(GOAL_DECISION, day=MONDAY)
+
+    assert identifier not in again
+    assert (mornings.making.page / f"questions/{identifier}.json").exists()
 
 
 def test_a_question_answered_today_leaves_room_for_one_more(mornings: AskingMornings):
@@ -1106,50 +1133,75 @@ def page_with_gone_entry(making: PageMaking) -> Path:
     The exported page, which also holds :data:`GONE`.
     """
     exported = making.export()
-    any_entry, *_ = (exported / PageCollection.RECOMMENDATIONS).iterdir()
-    shutil.copy(any_entry, exported / GONE.file)
+    any_entry, *_ = making.entries
+    left = replace(any_entry, day=MONDAY - timedelta(days=15))
+    TextFile(path=exported / GONE.file).write(text=json.dumps(left.to_json()))
+    CopiedPage(folder=exported).state_whole()
     return exported
 
 
-def test_an_entry_that_left_the_list_leaves_the_page(
+def test_an_entry_that_left_the_list_long_ago_leaves_the_page(
     making: PageMaking, page_with_gone_entry: Path
 ):
     """
-    Nothing shows it any more.
+    What it was about is still known.
     """
     manifest = making.make(exported=page_with_gone_entry)
 
     assert [
         document.change for document in manifest.documents if document.path == GONE
     ] == [DocumentChange.DELETE]
+    shown = ShownDays.read_from(folder=making.private).entry_by_id
+    assert shown[GONE.identifier].work == making.entries[0].work
 
 
-@pytest.mark.parametrize(
-    ("answered_on", "is_kept"), [("2030-01-07", True), ("2030-01-06", False)]
-)
-def test_an_entry_answered_lately_stays(
-    making: PageMaking, page_with_gone_entry: Path, answered_on: str, is_kept: bool
+def test_an_entry_with_an_answer_nobody_read_stays(
+    making: PageMaking, page_with_gone_entry: Path
 ):
     """
-    On no day's list, so that its answer can still be changed for two weeks.
+    However long ago it was listed.
     """
     making.export(
         feedback={
             "item": GONE.identifier,
-            "day": answered_on,
+            "day": "2030-01-06",
             "action": FeedbackAction.NEEDED,
-            "at": f"{answered_on}T08:00:00Z",
+            "at": "2030-01-21T08:00:00Z",
         }
     )
 
-    making.make(exported=page_with_gone_entry)
+    manifest = making.make(exported=page_with_gone_entry)
+
+    assert [
+        document.change for document in manifest.documents if document.path == GONE
+    ] == [DocumentChange.UNCHANGED]
+
+
+@pytest.mark.parametrize(("days_later", "is_kept"), [(14, True), (15, False)])
+def test_an_entry_another_run_of_the_day_drops_stays_two_weeks(
+    making: PageMaking, days_later: int, is_kept: bool
+):
+    """
+    On no day's list, so that an answer given while the list was made anew finds it.
+    """
+    dropped, *kept_entries = making.daily_list.entries
+    name = PageDocumentPath.of_work(
+        collection=PageCollection.RECOMMENDATIONS, work=dropped.work
+    ).identifier
+
+    for day in (MONDAY, MONDAY + timedelta(days=days_later)):
+        shorter = replace(making.daily_list, day=day, entries=tuple(kept_entries))
+        TextFile(path=making.list_file).write(text=json.dumps(shorter.to_json()))
+        exported = making.export()
+        making.make_from_list(exported=exported)
+        DirectoryTree(root=exported).remove()
 
     entries = making.documents(
         collection=PageCollection.RECOMMENDATIONS, kind=RecommendationDocument
     )
-    assert (GONE.identifier in entries) is is_kept
+    assert (name in entries) is is_kept
     if is_kept:
-        assert entries[GONE.identifier].day is None
+        assert entries[name].day is None
 
 
 def test_no_answer_is_ever_written(making: PageMaking):

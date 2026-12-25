@@ -1356,6 +1356,63 @@ class PageExportMissing(DataclassException, NotADirectoryError):
 
 
 @dataclass(kw_only=True)
+class PageExportUnreadable(DataclassException, ValueError):
+    """
+    Raised when files of the exported page break off before their end.
+    """
+
+    folder: Path
+    """
+    The folder of the export.
+    """
+
+    file_names: tuple[str, ...]
+    """
+    Each such file, relative to the folder.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"these files in {self.folder.as_posix()} are not whole: "
+            f"{', '.join(self.file_names)}; nothing was written"
+        )
+
+    def suggest_correction(self) -> str:
+        return "copy these documents from the page again, then run the command again"
+
+
+@dataclass(kw_only=True)
+class PageExportIncomplete(DataclassException, ValueError):
+    """
+    Raised when an export is not known to hold every document of the page, since an
+    answer it lacks would go unnoticed.
+    """
+
+    folder: Path
+    """
+    The folder of the export.
+    """
+
+    missing: tuple[str, ...]
+    """
+    What speaks against it.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.folder.as_posix()} is not known to hold the whole page: "
+            f"{'; '.join(self.missing)}; nothing was written"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "copy every page of each collection until nextCursor is empty, and write "
+            'export.json: {"collections": {"needs": {"documents": 3, "nextCursor": '
+            "null}, …}} with every collection, an empty one included"
+        )
+
+
+@dataclass(kw_only=True)
 class AnswerWouldBeOverwritten(DataclassException, ValueError):
     """
     Raised when a morning's documents hold one that only the owner writes.

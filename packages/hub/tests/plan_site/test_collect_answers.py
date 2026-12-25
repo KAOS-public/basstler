@@ -6,17 +6,21 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from basstler.directory_tree import DirectoryTree
 from basstler.plan_site.daily_page_command import collect_answers
 from basstler.recommender.assessed_task import OwnerKnowledge
-from basstler.recommender.exceptions import PageExportMissing
+from basstler.recommender.exceptions import (
+    PageExportIncomplete,
+    PageExportMissing,
+    PageExportUnreadable,
+)
 from basstler.recommender.goals import GoalState, WorkResult
+from basstler.recommender.locations import PageExportFile
 from basstler.recommender.new_ideas import NewIdeaAllowance
 from basstler.recommender.owner_settings import (
     EntriesADay,
@@ -28,7 +32,13 @@ from basstler.recommender.page_answers import (
     QuestionKind,
     RightPlace,
 )
-from basstler.recommender.page_document import PageDocumentPath, PageDocumentPathText
+from basstler.recommender.page_document import (
+    PageCollection,
+    PageDocumentPath,
+    PageDocumentPathText,
+)
+from basstler.recommender.page_documents import QuestionDocument
+from basstler.recommender.page_export import StatedCollection
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
     LostTime,
@@ -40,11 +50,17 @@ from basstler.recommender.private_inputs import (
     UndecidedVerdict,
     WorkComparison,
 )
+from basstler.recommender.shown_days import (
+    ShownDays,
+    ShownEntry,
+    ShownQuestion,
+)
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import WorkActivity
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+from basstler_testing.copied_page import CopiedPage
 
 MONDAY = date(2030, 1, 21)
 """
@@ -82,6 +98,7 @@ class PageFolder:
 
     def __init__(self, *, folder: Path) -> None:
         self.exported = folder / "exported"
+        self.copied = CopiedPage(folder=self.exported)
         self.private = Path(
             shutil.copytree(DailyListDataset.PRIVATE_FOLDER.value, folder / "private")
         )
@@ -94,13 +111,14 @@ class PageFolder:
         :param day: The day of the run.
         :return: The private files after collecting them.
         """
-        if self.exported.exists():
-            DirectoryTree(root=self.exported).remove()
-        self.exported.mkdir()
-        for name, content in documents.items():
-            file = self.exported / path_named(name).file
-            file.parent.mkdir(exist_ok=True)
-            TextFile(path=file).write(text=json.dumps(content))
+        self.copied.hold_only(documents=documents)
+        return self.collect_copied(day=day)
+
+    def collect_copied(self, *, day: date = MONDAY) -> AnsweredFiles:
+        """
+        :param day: The day of the run.
+        :return: The private files after collecting what the folder holds.
+        """
         collect_answers(
             private_folder=self.private,
             policy=PriorityPolicyFile.MORNING.value,
@@ -481,7 +499,7 @@ def test_a_second_run_changes_no_file(page: PageFolder):
 
 def test_answers_taken_back_leave_no_trace(page: PageFolder):
     """
-    Undone or deleted, all but the wishes, which ended the day before.
+    All but the wishes, which ended the day before.
     """
     before = AnsweredFiles.read_from(folder=page.private)
     page.collect(DOCUMENTS)
@@ -493,12 +511,9 @@ def test_answers_taken_back_leave_no_trace(page: PageFolder):
     undone = {
         name: {**content, "undone": True}
         for name, content in DOCUMENTS.items()
-        if name.startswith(("needs", "feedback", "question_answers", "finding_answers"))
-        and content
+        if not path_named(name).collection.is_made_for_page and content
     }
-    # An empty folder stays when a collection's every document was deleted.
-    emptied = {"pair_answers/p9": {}, "preferences/other": {}}
-    after = page.collect({**kept, **undone, **emptied})
+    after = page.collect({**kept, **undone})
 
     assert after.problems == before.problems
     assert after.work_log == before.work_log
@@ -512,21 +527,196 @@ def test_answers_taken_back_leave_no_trace(page: PageFolder):
     )
 
 
-def test_an_export_of_a_part_of_the_page_takes_nothing_back(
+def test_an_answer_the_page_lost_is_not_taken_back(
     page: PageFolder, caplog: pytest.LogCaptureFixture
 ):
     """
-    What it lacks is named and stays.
+    A need, a button, a comparison or a question's answer is only taken back when it
+    says so; what the page lacks is named and stays.
     """
-    page.collect(DOCUMENTS)
-    before = page.texts
+    before = page.collect(DOCUMENTS)
     caplog.clear()
-    page.collect({"needs/odd-words": DOCUMENTS["needs/odd-words"]})
+    after = page.collect({"today/list": DOCUMENTS["today/list"]})
 
-    assert page.texts == before
+    assert after.problems == before.problems
+    assert after.work_log == before.work_log
+    assert after.snoozed == before.snoozed
+    assert after.comparisons == before.comparisons
+    assert after.corrections == before.corrections
+    assert after.page_answers.questions == before.page_answers.questions
     assert any(
         "needs/lost-experiment" in line and "stays" in line for line in caplog.messages
     )
+
+
+def test_what_the_page_can_only_delete_is_taken_back_by_deleting_it(page: PageFolder):
+    """
+    What was thought of a finding, and a wish, which ended the day before.
+    """
+    page.collect(DOCUMENTS)
+    after = page.collect({"today/list": DOCUMENTS["today/list"]})
+
+    assert after.page_answers.findings == ()
+    assert {
+        wish.last_day
+        for wish in after.preferences.preferences
+        if wish.page_answer is not None
+    } == {MONDAY - timedelta(days=1)}
+
+
+@pytest.mark.parametrize(
+    ("stated", "problem"),
+    [
+        (StatedCollection(documents=3, next_cursor=None), "3 documents, and 2"),
+        (StatedCollection(documents=2, next_cursor="page-2"), "was not copied"),
+        (None, "needs is not stated"),
+    ],
+    ids=["a document missing", "a page missing", "a collection missing"],
+)
+def test_an_export_not_known_to_be_whole_is_refused(
+    page: PageFolder, stated: StatedCollection | None, problem: str
+):
+    """
+    An answer it lacks would otherwise go unnoticed; nothing is written.
+    """
+    before = page.texts
+    page.copied.hold_only(documents=DOCUMENTS)
+    collections = {
+        collection: whole if collection is not PageCollection.NEEDS else stated
+        for collection, whole in page.copied.whole.items()
+    }
+    page.copied.state(
+        collections={
+            collection: whole
+            for collection, whole in collections.items()
+            if whole is not None
+        }
+    )
+
+    with pytest.raises(PageExportIncomplete) as refused:
+        page.collect_copied()
+
+    [missing] = refused.value.missing
+    assert problem in missing
+    assert page.texts == before
+
+
+@pytest.mark.parametrize("statement", [None, "{}", '{"collections": 5}'])
+def test_an_export_without_a_readable_statement_is_refused(
+    page: PageFolder, statement: str | None
+):
+    """
+    Nothing says then whether the page had more.
+    """
+    page.copied.hold_only(documents=DOCUMENTS)
+    file = page.exported / PageExportFile.STATEMENT
+    file.unlink()
+    if statement is not None:
+        TextFile(path=file).write(text=statement)
+
+    with pytest.raises(PageExportIncomplete):
+        page.collect_copied()
+
+
+@pytest.mark.parametrize("text", ["", '{"problem": "No t', "{'problem': 1}"])
+def test_a_document_that_breaks_off_refuses_the_export_by_name(
+    page: PageFolder, text: str
+):
+    """
+    Before any private file is written.
+    """
+    before = page.texts
+    page.copied.hold_only(documents=DOCUMENTS)
+    page.copied.write(name="needs/lost-experiment", text=text)
+
+    with pytest.raises(PageExportUnreadable) as refused:
+        page.collect_copied()
+
+    assert refused.value.file_names == ("needs/lost-experiment.json",)
+    assert page.texts == before
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("needs/other", {"problem": "No tea"}),
+        ("needs/other", {"problem": "No tea", "at": "yesterday"}),
+        ("needs/other", ["No tea"]),
+        ("needs/other", None),
+        ("feedback/other", {"item": 5, "at": "2030-01-21T08:00:00Z"}),
+        ("question_answers/other", {"at": "2030-01-21T08:00:00Z"}),
+        ("pair_answers/other", {"answer": "left"}),
+        ("setting_answers/other", "seven"),
+    ],
+)
+def test_an_answer_of_another_shape_is_named_and_the_others_collected(
+    page: PageFolder, caplog: pytest.LogCaptureFixture, name: str, content: Any
+):
+    """
+    With the file that holds it.
+    """
+    expected = page.collect(DOCUMENTS)
+    caplog.clear()
+    files = page.collect(DOCUMENTS | {name: content})
+    [line] = [line for line in caplog.messages if f" {name} - " in line]
+
+    assert files == expected
+    assert line.startswith("not used: ")
+    assert path_named(name).file.as_posix() in line
+
+
+# %% an answer that comes after its document is gone
+
+
+def test_a_late_button_still_finds_the_work_of_its_entry(page: PageFolder):
+    """
+    What the page showed is remembered beside it.
+    """
+    ShownDays(
+        entries=(
+            ShownEntry(
+                identifier="gone",
+                last_day=date(2029, 12, 1),
+                title="Draw every figure from its data",
+                work=BUILD_CACHE,
+                activity=WorkActivity.BUILD,
+                points_by_area={"tooling": 2},
+            ),
+        )
+    ).write_to(folder=page.private)
+    feedback = {
+        "item": "gone",
+        "day": "2029-12-01",
+        "action": "done",
+        "at": "2030-01-21T08:00:00Z",
+    }
+    files = page.collect({"feedback/late": feedback})
+
+    *_, done = files.work_log.work_done
+    assert (done.work, done.points, done.activity, done.day) == (
+        BUILD_CACHE,
+        2,
+        WorkActivity.BUILD,
+        date(2029, 12, 1),
+    )
+
+
+def test_a_late_answer_still_finds_its_question(page: PageFolder):
+    """
+    With the work it was about.
+    """
+    name = "questions/finish-build"
+    ShownDays(
+        questions=(
+            ShownQuestion.of_document(
+                path=path_named(name),
+                document=QuestionDocument.from_json(data=ASKED[name]),
+            ),
+        )
+    ).write_to(folder=page.private)
+    files = page.collect(answered("finish-build", "later"))
+
+    assert [answer.work for answer in files.page_answers.questions] == [BUILD_CACHE]
 
 
 def test_an_entry_the_page_no_longer_has_keeps_what_was_said_of_it(page: PageFolder):

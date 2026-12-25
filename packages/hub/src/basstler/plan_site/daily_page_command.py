@@ -34,12 +34,18 @@ from basstler.recommender.answer_collection import (
     CollectedAnswers,
 )
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.page_document import PageCollection
+from basstler.recommender.page_documents import (
+    QuestionDocument,
+    RecommendationDocument,
+)
 from basstler.recommender.page_edition import DocumentChange, PageEdition
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDay, ShownDays
 from basstler.recommender.work_findings import WorkFindings
+from basstler.recommender.work_renames import WorkRenames
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -92,11 +98,13 @@ def collect_answers(
     :param day: The day of the run, by default today.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises PageExportMissing: If there is no exported folder.
-    :raises pydantic.ValidationError: If a file read is broken.
+    :raises PageExportUnreadable: If a document was not copied to its end.
+    :raises PageExportIncomplete: If the export is not known to hold every document.
+    :raises pydantic.ValidationError: If another file read is broken.
     """
     knowledge = OwnerKnowledge.read_from(folder=private_folder)
     files = AnsweredFiles.read_from(folder=private_folder)
-    export = PageExport.read_from(folder=exported)
+    export = PageExport.read_whole_page_from(folder=exported)
     collected = CollectedAnswers.collected(
         context=AnswerContext(
             export=export,
@@ -107,6 +115,8 @@ def collect_answers(
                 () if pair_key is None else AskedPair.every_pair_in(file=pair_key)
             ),
             time_zone=ZoneInfo(time_zone),
+            shown=knowledge.shown,
+            renames=WorkRenames.seen_in(observations=knowledge.observations),
         ),
         files=files,
         day=day or date.today(),
@@ -147,6 +157,8 @@ def write_daily_page(
     :param made_at: The moment of the run, by default now.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises PageExportMissing: If there is no exported folder.
+    :raises PageExportUnreadable: If a document was not copied to its end.
+    :raises PageExportIncomplete: If the export is not known to hold every document.
     :raises EditionOverExport: If both folders are the same.
     :raises pydantic.ValidationError: If a file read is broken.
     """
@@ -171,7 +183,12 @@ def write_daily_page(
         ),
         ranked_at=ranking.built_at,
         made_at=made_at or datetime.now(tz=UTC),
-        export=None if exported is None else PageExport.read_from(folder=exported),
+        read_answers=AnsweredFiles.read_from(folder=private_folder).known_answers,
+        export=(
+            None
+            if exported is None
+            else PageExport.read_whole_page_from(folder=exported)
+        ),
     )
     sections = [section(facts=facts) for section in PAGE_SECTIONS]
     contents = {
@@ -190,11 +207,26 @@ def write_daily_page(
         ),
         export=facts.export,
     ).write_to(folder=output)
-    ShownDays.read_from(folder=private_folder).with_day(
+    questions = QuestionsSection(facts=facts)
+    ShownDays.read_from(folder=private_folder).with_documents(
+        entries={
+            **facts.documents_in(
+                collection=PageCollection.RECOMMENDATIONS, kind=RecommendationDocument
+            ),
+            **dict(RecommendationsSection(facts=facts).made_documents()),
+        },
+        questions={
+            **facts.documents_in(
+                collection=PageCollection.QUESTIONS, kind=QuestionDocument
+            ),
+            **dict(questions.made_documents()),
+        },
+        day=facts.day,
+    ).with_day(
         shown=ShownDay(
             day=facts.day,
             works=tuple(entry.work for entry in written_list.entries),
-            questions=QuestionsSection(facts=facts).asked_names,
+            questions=questions.asked_names,
         )
     ).write_to(folder=private_folder)
     counts = Counter(document.change for document in manifest.documents)

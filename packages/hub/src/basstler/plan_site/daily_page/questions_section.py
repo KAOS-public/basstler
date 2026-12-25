@@ -205,39 +205,41 @@ class QuestionsSection(PageSection):
         """
         Every question of the page.
         """
-        answers = {
-            path.identifier: QuestionAnswerDocument.from_json(data=content)
-            for path, content in self.facts.exported_in(
-                collection=PageCollection.QUESTION_ANSWERS
-            ).items()
-        }
         answered_on = {
-            identifier: answer.last_change.date()
-            for identifier, answer in answers.items()
+            path.identifier: answer.last_change.date()
+            for path, answer in self.facts.documents_in(
+                collection=PageCollection.QUESTION_ANSWERS, kind=QuestionAnswerDocument
+            ).items()
             if not answer.undone
         }
         return tuple(
             AskedQuestion(
                 path=path,
-                document=QuestionDocument.from_json(data=content),
+                document=document,
                 answered_on=answered_on.get(path.identifier),
             )
-            for path, content in self.facts.exported_in(
-                collection=self.collection
+            for path, document in self.facts.documents_in(
+                collection=self.collection, kind=QuestionDocument
             ).items()
         )
 
     def kept_documents(self) -> dict[PageDocumentPath, dict[str, Any]]:
         """
         :meth:`PageSection.kept_documents`: every answered question, without which its
-        answer could not be read again.
+        answer could not be read again, and those asked lately.
         """
-        exported = self.facts.exported_in(collection=self.collection)
-        return {
-            asked.path: exported[asked.path]
-            for asked in self._asked
-            if asked.answered_on is not None
-        }
+        contents = self.facts.exported_in(collection=self.collection)
+        yesterday = self.facts.day - timedelta(days=1)
+        kept = {}
+        for asked in self._asked:
+            is_of_today = asked.document.day == self.facts.day
+            if asked.answered_on is not None:
+                kept[asked.path] = contents[asked.path]
+            elif is_of_today:
+                kept[asked.path] = replace(asked.document, day=yesterday).to_json()
+            elif self._is_kept_since(last_day=asked.document.day):
+                kept[asked.path] = contents[asked.path]
+        return kept
 
     # %% the day's questions
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import date
 from typing import Any
 
 from basstler.class_property import classproperty
@@ -53,37 +53,48 @@ class RecommendationsSection(PageSection):
     The day's entries.
     """
 
-    days_kept: int = 14
-    """
-    How long an entry the owner answered stays after its list, so that they can change
-    the answer.
-    """
-
     @classproperty
     def collection(cls) -> PageCollection:
         return PageCollection.RECOMMENDATIONS
 
     def kept_documents(self) -> dict[PageDocumentPath, dict[str, Any]]:
         """
-        :meth:`PageSection.kept_documents`: the entries answered lately, which stand on
-        no list of today any more.
+        :meth:`PageSection.kept_documents`: the entries shown lately and those with an
+        answer no file holds yet, which stand on no list of today any more.
         """
-        first_day = self.facts.day - timedelta(days=self.days_kept)
-        answers = [
-            FeedbackDocument.from_json(data=content)
-            for content in self.facts.exported_in(
-                collection=PageCollection.FEEDBACK
-            ).values()
-        ]
-        answered = {answer.item for answer in answers if answer.day >= first_day}
-        kept = {}
-        for path, content in self.facts.exported_in(collection=self.collection).items():
-            if path.identifier not in answered:
-                continue
-            entry = RecommendationDocument.from_json(data=content)
-            is_of_today = entry.day == self.facts.day
-            kept[path] = replace(entry, day=None).to_json() if is_of_today else content
-        return kept
+        unread = {
+            answer.item
+            for path, answer in self.facts.documents_in(
+                collection=PageCollection.FEEDBACK, kind=FeedbackDocument
+            ).items()
+            if path not in self.facts.read_answers and not answer.undone
+        }
+        contents = self.facts.exported_in(collection=self.collection)
+        return {
+            path: (
+                replace(entry, day=None).to_json()
+                if entry.day == self.facts.day
+                else contents[path]
+            )
+            for path, entry in self.facts.documents_in(
+                collection=self.collection, kind=RecommendationDocument
+            ).items()
+            if path.identifier in unread
+            or self._is_kept_since(last_day=self._last_day_of(path=path, entry=entry))
+        }
+
+    def _last_day_of(
+        self, *, path: PageDocumentPath, entry: RecommendationDocument
+    ) -> date:
+        """
+        :param path: An entry of the page.
+        :param entry: What it holds.
+        :return: The last day it was shown, today when nothing says.
+        """
+        known = self.facts.knowledge.shown.entry_by_id.get(path.identifier)
+        if known is not None:
+            return max(known.last_day, entry.day or known.last_day)
+        return entry.day or self.facts.day
 
     def made_documents(
         self,
