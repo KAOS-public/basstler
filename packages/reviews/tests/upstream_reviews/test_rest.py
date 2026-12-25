@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
+from basstler.github.pull_request_models import (
+    ReviewDiscussion,
+    UpstreamPullRequestSnapshot,
+)
 from basstler.github.rest_models import (
     RestPullRequestSummary,
     RestReviewComment,
@@ -205,6 +208,30 @@ def test_the_threads_alone_are_read_from_their_two_routes():
         .read_current_state(pull_request_number=NUMBER)
         .threads,
         [ROUTE.review_comments(number=NUMBER), ROUTE.review_threads(number=NUMBER)],
+    )
+
+
+def test_the_reviews_and_threads_are_read_from_their_three_routes():
+    """
+    Reading what the reviewers said skips the pull request and its checks.
+    """
+    client = ReplayingRestClient(responses=pull_request_responses())
+    reader = RestPullRequestReader(
+        client=client, upstream_repository=UPSTREAM, fork_owner=Example.FORK_OWNER
+    )
+
+    discussion = reader.read_review_discussion(pull_request_number=NUMBER)
+
+    full_read = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
+    assert (discussion, client.calls) == (
+        ReviewDiscussion(reviews=full_read.reviews, threads=full_read.threads),
+        [
+            ROUTE.reviews(number=NUMBER),
+            ROUTE.review_comments(number=NUMBER),
+            ROUTE.review_threads(number=NUMBER),
+        ],
     )
 
 

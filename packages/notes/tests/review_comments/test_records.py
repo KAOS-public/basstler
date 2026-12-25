@@ -1,12 +1,15 @@
 """
-Tests for review_comments/records.py: the saved form of a pull request's review threads.
+Tests for review_comments/records.py: the saved form of what was said on a pull request.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from basstler.github.issue import PostedIssueComment
 from basstler.github.repository import HasRepository
+from basstler.github.review_models import Author, Review
+from basstler.github.states import ReviewState
 from basstler.review_comments.records import PullRequestReviewRecord
 
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -24,6 +27,32 @@ READ_AT = datetime(2026, 8, 6, 12, tzinfo=UTC)
 """
 When the recorded pull request is taken to have been read.
 """
+
+REVIEWER = Author(login="first-reviewer")
+"""
+Whoever submitted the sample reviews.
+"""
+
+COMMENT = PostedIssueComment(
+    body="Fit to merge.",
+    author_login=REVIEWER.login,
+    created_at=READ_AT.isoformat(),
+)
+"""
+A comment on the pull request itself.
+"""
+
+
+def review(state: ReviewState, body: str) -> Review:
+    """
+    :param state: The verdict submitted.
+    :param body: The text submitted with it.
+    :return: The review.
+    """
+    return Review(
+        author=REVIEWER, state=state, body=body, submitted_at=READ_AT.isoformat()
+    )
+
 
 # %% threads by id
 
@@ -90,6 +119,27 @@ def test_a_thread_whose_comments_are_all_gone_is_left_out():
     assert list(record.threads) == [entry["comment_ids"][0] for entry in threads[1:]]
 
 
+# %% reviews
+
+
+def test_a_review_without_a_text_or_a_verdict_is_left_out():
+    """
+    GitHub files such a review for each reply in a thread, which the thread holds.
+    """
+    with_text = review(ReviewState.COMMENTED, "A few naming things.")
+    with_verdict = review(ReviewState.CHANGES_REQUESTED, "")
+    of_a_reply = review(ReviewState.COMMENTED, "")
+
+    record = PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST,
+        threads=[],
+        read_at=READ_AT,
+        reviews=[with_text, of_a_reply, with_verdict],
+    )
+
+    assert record.reviews == [with_text, with_verdict]
+
+
 # %% the saved form
 
 
@@ -127,11 +177,34 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
             pull_request_number=NUMBER
         ),
         read_at=READ_AT,
+        reviews=[review(ReviewState.CHANGES_REQUESTED, "A few naming things.")],
+        comments=[COMMENT],
     )
 
     assert (
         PullRequestReviewRecord.from_json(
             data=record.to_json(), read=HasRepository(repository=UPSTREAM)
+        )
+        == record
+    )
+
+
+def test_a_record_saved_before_reviews_and_comments_were_kept_reads_back():
+    """
+    Records already in the notes hold neither key.
+    """
+    record = PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST, threads=[], read_at=READ_AT
+    )
+    saved = {
+        key: value
+        for key, value in record.to_json().items()
+        if key in {"number", "read_at", "threads"}
+    }
+
+    assert (
+        PullRequestReviewRecord.from_json(
+            data=saved, read=HasRepository(repository=UPSTREAM)
         )
         == record
     )
