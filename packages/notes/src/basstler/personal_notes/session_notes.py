@@ -117,11 +117,16 @@ class NotesSource:
         Fetch the branch from the first candidate that has it.
 
         :param branch: The notes branch.
-        :param silent_remotes: Remotes already found silent, which are not asked.
+        :param silent_remotes: Remotes already found silent, whose addresses are not
+            asked again.
         :return: The remote that served it, and every silent one.
         """
         for remote in branch.candidate_remotes():
-            if remote in silent_remotes:
+            if any(
+                branch.git.remote_address(remote=silent)
+                == branch.git.remote_address(remote=remote)
+                for silent in silent_remotes
+            ):
                 continue
             fetched = branch.fetch_attempt(remote=remote)
             if fetched.succeeded:
