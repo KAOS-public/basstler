@@ -1433,6 +1433,31 @@ class CodeModificationSnippet(PathEnumeration):
     imported in the same statement.
     """
 
+    RELOCATED_IMPORT_BEFORE = DIRECTORY / "relocated-import-before.py"
+    """
+    Imports of a name from the module it moves out of, beside imports of other names.
+    """
+
+    RELOCATED_IMPORT_AFTER = DIRECTORY / "relocated-import-after.py"
+    """
+    :attr:`RELOCATED_IMPORT_BEFORE` once the name is imported from where it moved to.
+    """
+
+    IMPORT_OF_SEVERAL_NAMES = DIRECTORY / "import-of-several-names.py"
+    """
+    An import of the name that moves beside another name of the same module.
+    """
+
+    IMPORT_OF_EVERY_NAME = DIRECTORY / "import-of-every-name.py.txt"
+    """
+    An import by ``*`` from the module the name moves out of.
+    """
+
+    UNFINISHED_IMPORT = DIRECTORY / "unfinished-import.py.txt"
+    """
+    A module that does not parse.
+    """
+
     NESTED_AND_ADJACENT_CALLS = DIRECTORY / "nested-and-adjacent-calls.py"
     """
     A call of :func:`round` inside a call of :func:`abs`, and a call of :func:`len`

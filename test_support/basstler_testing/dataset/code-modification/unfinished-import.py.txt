@@ -1,0 +1,5 @@
+"""
+An import whose names are missing, which Python does not parse.
+"""
+
+from helpers import

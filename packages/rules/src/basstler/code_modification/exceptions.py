@@ -11,6 +11,8 @@ from pathlib import Path
 from krrood.exceptions import DataclassException
 from libcst.metadata import CodeRange
 
+from basstler.python_module import PythonModule
+
 
 @dataclass(kw_only=True)
 class ActionTargetMissingError(DataclassException, LookupError):
@@ -146,3 +148,71 @@ class UnrewritableImportError(DataclassException, ValueError):
             f"Import it as 'from <package> import <module>' or 'import {self.module} "
             "as <name>' before relocating it."
         )
+
+
+@dataclass(kw_only=True)
+class InvalidPythonNameError(DataclassException, ValueError):
+    """
+    Raised when an action is made with a text that Python does not read as a name.
+    """
+
+    text: str
+    """
+    The text given as a name.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} is not a name Python code can use here"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give a symbol by its own name alone, and a module by its absolute dotted "
+            "name; neither may hold a keyword."
+        )
+
+
+@dataclass(kw_only=True)
+class ImportRelocationUnsupportedError(DataclassException, ValueError):
+    """
+    Raised when import statements bring other names beside the moved one, listed or by
+    ``*``, which one statement cannot import from two modules.
+    """
+
+    module: PythonModule
+    """
+    The module the statements import from.
+    """
+
+    locations: tuple[CodeRange, ...]
+    """
+    Where each statement is.
+    """
+
+    def error_message(self) -> str:
+        lines = ", ".join(str(location.start.line) for location in self.locations)
+        return (
+            f"line {lines}: the import brings other names of {self.module} too, listed "
+            "or by *, so it cannot come from another module"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Import the moved name in a statement of its own, then relocate it."
+
+
+@dataclass(kw_only=True)
+class ImportFromItselfError(DataclassException, ValueError):
+    """
+    Raised when the module a name moved to imports that name, which relocating the
+    import would make it import from itself.
+    """
+
+    module: PythonModule
+    """
+    The module.
+    """
+
+    def error_message(self) -> str:
+        return f"this file is {self.module}, which would import the name from itself"
+
+    def suggest_correction(self) -> str:
+        return "Remove the import: the module defines the name now."
