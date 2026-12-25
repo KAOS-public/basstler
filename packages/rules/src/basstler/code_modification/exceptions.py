@@ -127,6 +127,27 @@ class UnrewritableImportError(DataclassException, ValueError):
 
 
 @dataclass(kw_only=True)
+class InvalidPythonNameError(DataclassException, ValueError):
+    """
+    Raised when an action is made with a text that Python does not read as a name.
+    """
+
+    text: str
+    """
+    The text given as a name.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} is not a name Python code can use here"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give a symbol by its own name alone, and a module by its absolute dotted "
+            "name; neither may hold a keyword."
+        )
+
+
+@dataclass(kw_only=True)
 class ImportRelocationUnsupportedError(DataclassException, ValueError):
     """
     Raised when an import statement names the moved name beside other names, which one

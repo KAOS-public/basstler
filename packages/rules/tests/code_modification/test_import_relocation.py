@@ -14,6 +14,7 @@ from basstler.code_modification.command_line import (
 )
 from basstler.code_modification.exceptions import (
     ImportRelocationUnsupportedError,
+    InvalidPythonNameError,
 )
 from basstler.code_modification.import_relocation import ImportRelocation
 from basstler.text_file import TextFile
@@ -76,6 +77,19 @@ def test_an_import_of_other_names_beside_the_moved_one_is_refused(relocation):
 
     with pytest.raises(ImportRelocationUnsupportedError):
         relocation.apply(target=module)
+
+
+@pytest.mark.parametrize(
+    "module_name", ["not-a-module", "package.class", ".helpers", ""]
+)
+def test_a_relocation_between_what_are_no_modules_is_refused(module_name):
+    """
+    Text that is no absolute dotted name of a module cannot be imported from.
+    """
+    with pytest.raises(InvalidPythonNameError):
+        ImportRelocation(name="Mover", old_module="helpers", new_module=module_name)
+    with pytest.raises(InvalidPythonNameError):
+        ImportRelocation(name="Mover", old_module=module_name, new_module="relocated")
 
 
 # %% the command

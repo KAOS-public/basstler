@@ -18,7 +18,7 @@ from basstler.code_modification.actions import (
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
-from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_modification.syntax import ExpressionSyntax, NameText
 from basstler.regular_expression import RegularExpression
 
 EXPORTED_NAMES = "__all__"
@@ -86,6 +86,13 @@ class SymbolRename(Action[libcst.Module]):
     Whether a comment or a string that mentions :attr:`old_name` as a whole word, such
     as a docstring, names :attr:`new_name` too.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raises InvalidPythonNameError: If one of the names is no identifier.
+        """
+        NameText(text=self.old_name).require_identifier()
+        NameText(text=self.new_name).require_identifier()
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
         module = PositionedModule(module=target)

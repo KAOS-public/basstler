@@ -5,11 +5,15 @@ it, and calls changed to pass other arguments.
 
 from __future__ import annotations
 
+import keyword
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 
 import libcst
+
+from basstler.code_modification.exceptions import InvalidPythonNameError
+from basstler.python_module import PythonModule
 
 # %% names
 
@@ -33,6 +37,44 @@ class ConstantName(StrEnum):
     """
     The name of :data:`None`.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class NameText:
+    """
+    A text given as the name of a symbol or a module.
+    """
+
+    text: str
+    """
+    The text.
+    """
+
+    @property
+    def is_identifier(self) -> bool:
+        """
+        Whether the text can name a symbol.
+
+        >>> [NameText(text=text).is_identifier for text in ("name", "class", "a.b")]
+        [True, False, False]
+        """
+        return self.text.isidentifier() and not keyword.iskeyword(self.text)
+
+    def require_identifier(self) -> None:
+        """
+        :raises InvalidPythonNameError: If the text cannot name a symbol.
+        """
+        if not self.is_identifier:
+            raise InvalidPythonNameError(text=self.text)
+
+    def require_module_name(self) -> None:
+        """
+        :raises InvalidPythonNameError: If the text is no absolute dotted name of a
+            module.
+        """
+        parts = PythonModule.from_dotted_name(dotted_name=self.text).parts
+        if not parts or not all(NameText(text=part).is_identifier for part in parts):
+            raise InvalidPythonNameError(text=self.text)
 
 
 # %% expressions

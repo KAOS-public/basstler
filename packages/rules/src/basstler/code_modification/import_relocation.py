@@ -19,6 +19,7 @@ from basstler.code_modification.actions import (
 from basstler.code_modification.exceptions import ImportRelocationUnsupportedError
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
+from basstler.code_modification.syntax import NameText
 
 # %% the places
 
@@ -68,6 +69,15 @@ class ImportRelocation(Action[libcst.Module]):
     """
     The dotted name of the module it moved to.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raises InvalidPythonNameError: If :attr:`name` is no identifier, or a module is
+            not given by an absolute dotted name.
+        """
+        NameText(text=self.name).require_identifier()
+        NameText(text=self.old_module).require_module_name()
+        NameText(text=self.new_module).require_module_name()
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
         """

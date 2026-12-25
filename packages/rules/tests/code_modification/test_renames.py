@@ -13,6 +13,7 @@ from basstler.code_modification.command_line import (
     CodeModificationExitCode,
     rename as rename_symbol,
 )
+from basstler.code_modification.exceptions import InvalidPythonNameError
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.renames import SymbolRename
 from basstler.text_file import TextFile
@@ -179,6 +180,21 @@ def test_the_text_of_a_formatted_string_is_renamed_with_the_mentions():
         == TextFile(path=CodeModificationSnippet.FORMATTED_MENTIONS_AFTER).read()
     )
     assert applied.inverse.apply(target=applied.result).result.code == module.code
+
+
+# %% the names
+
+
+@pytest.mark.parametrize("name", ["class", "not-a-name", "module.Name", ""])
+def test_a_rename_from_or_to_what_is_no_identifier_is_refused(name):
+    """
+    A keyword, a dotted name or other text cannot take the place of a name, nor is
+    there a symbol it names.
+    """
+    with pytest.raises(InvalidPythonNameError):
+        SymbolRename(old_name=OLD_NAME, new_name=name)
+    with pytest.raises(InvalidPythonNameError):
+        SymbolRename(old_name=name, new_name=NEW_NAME)
 
 
 # %% the command
