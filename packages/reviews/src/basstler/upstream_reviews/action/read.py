@@ -80,8 +80,9 @@ class ActionRead:
 
         :return: The pushed commit.
         :raises ActionNotInstalled: If the fork has no Action branch.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        installed = self.branch.fetch()
+        installed = self.branch.read_tip()
         if installed is None:
             raise ActionNotInstalled(remote=self.branch.repository.location)
         return self.request_branch.create(

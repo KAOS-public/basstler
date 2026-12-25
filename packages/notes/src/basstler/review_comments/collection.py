@@ -49,8 +49,9 @@ class ReviewCommentCollection:
         :param now: When the collection runs.
         :return: The pull requests whose comments were saved, ``None`` when the
             repository has no personal-notes branch.
+        :raises GitCommandFailed: If the notes remote cannot be read.
         """
-        if self.notes.branch.fetch_if_present() is None:
+        if self.notes.branch.fetch_unless_absent() is None:
             return None
         last_collection = self.notes.last_collection()
         if last_collection is None:

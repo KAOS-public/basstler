@@ -12,11 +12,16 @@ from typing import Any
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
 from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
 from basstler.plan.locations import PlanHandoverLocation
@@ -27,6 +32,7 @@ from basstler.plan.handover_continuation import (
     ContinuedHandover,
     HandoverImport,
     TakenOverPost,
+    UnderwayWork,
 )
 from basstler.plan.handover_originals import SenderOriginalPullRequests
 from basstler.plan.handover_pull_request import (
@@ -905,3 +911,71 @@ def test_branches_the_receivers_fork_lacks_are_kept(
         pull_request["state"]
         for pull_request in hosting_client.sender_pull_requests.values()
     } == {"open"}
+
+
+# %% a repository that cannot be reached
+
+
+def test_a_branch_the_sender_cannot_serve_is_not_continued_at_an_older_commit(
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    The receiver's clone kept the branch as an earlier import fetched it.
+
+    When the sender's repository cannot be reached now, that old commit is not pushed as
+    the branch to continue.
+    """
+    pull_request = next(iter(hosting_client.sender_pull_requests.values()))
+    branch = Branch(repository=sender_repository(), name=pull_request["head"]["ref"])
+    receivers_fork.run_git(
+        "update-ref", f"{RemoteBranch.local_reference_prefix}/{branch.name}", "HEAD"
+    )
+    receivers_fork.run_git(
+        "config",
+        "--unset",
+        receivers_fork.url_rewriting_key(
+            replacement=str(hosting_client.sender.work_remote_path)
+        ),
+    )
+    receivers_fork.run_git(
+        "config",
+        receivers_fork.url_rewriting_key(replacement=str(tmp_path / "unreachable")),
+        branch.repository.clone_url,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        UnderwayWork(
+            git=receivers_fork.git, client=hosting_client
+        ).copy_branch_to_receiver(branch=branch, replace=True)
+
+    assert (
+        hosting_client.bare_remote_of(RECEIVERS_FORK).commit_or_none(
+            reference=branch.reference
+        )
+        is None
+    )
+
+
+def test_a_base_branch_is_pushed_only_where_the_receivers_repository_answered(
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    A receiver's repository that gives no answer may have the base branch already, so
+    asking for it is what fails, before anything is pushed.
+    """
+    work = UnderwayWork(
+        git=receivers_fork.git,
+        client=hosting_client,
+        remote=str(tmp_path / "unreachable"),
+    )
+
+    with pytest.raises(GitCommandFailed) as failure:
+        work.copy_branch_to_receiver(
+            branch=Branch(repository=sender_repository(), name="main"), replace=False
+        )
+
+    assert failure.value.arguments[0] == RemoteSubcommand.LIST_REMOTE

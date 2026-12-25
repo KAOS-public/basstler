@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.issue import IssueListing, IssueState
 from basstler.github.repository import PullRequestReference
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
@@ -196,3 +196,16 @@ def test_without_a_notes_branch_nothing_is_collected(scratch_repository):
     )
 
     assert collection(notes).collect(now=NOW) is None
+
+
+def test_a_notes_remote_that_cannot_be_reached_is_not_said_to_hold_no_notes(
+    notes: ReviewCommentNotes, scratch_repository: ScratchRepository
+):
+    """
+    A notes remote that cannot be reached is not said to hold no notes.
+    """
+    notes_remote = scratch_repository.notes_remote_path
+    notes_remote.rename(notes_remote.with_name("elsewhere"))
+
+    with pytest.raises(GitCommandFailed):
+        collection(notes).collect(now=NOW)
