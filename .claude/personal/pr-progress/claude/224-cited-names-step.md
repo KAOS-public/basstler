@@ -3,11 +3,9 @@
 
 **Done**
 - merged: #718, and with it #673, #601, #603, #604, #605 (piece 8)
-- #616 rebuilt on main as 23e39a9c: Linux suites green (7424 passed), one Python start fewer; Windows not run at this head
-- follow-ups on branch claude/224-kept-answers at 3eb53dda: Linux green; Windows red on one new test, fixed locally in 58e17634
-- #620 measured against #616: no gain; advice is to close #615, #618, #619, #620
+- #616 at d0fc96a4 holds the cited names step, the follow-ups of #718 with their Windows fix, a quicker silent-origin test, and main 863445c0; Linux suites green (7451 passed)
+- #620 measured against #616: no gain
 
 **Next**
-- push the Windows fix and run Windows once the judge has read the branch
-- a decision on the 90 s limit of the tests' silent server, which one test nearly reaches on Windows
-- a decision on closing #615, #618, #619, #620; nothing more is built on them
+- Windows run 51769129182 of #616, then its landing
+- the owner's answer on closing #615, #618, #619, #620; nothing more is built on them
