@@ -1,0 +1,926 @@
+[
+ {
+  "number": 1,
+  "name": "LEAVE_UNTOUCHED_CODE_ALONE",
+  "section": "Rule application",
+  "statement": "Existing code that breaks these rules stays as it is unless a change touches it or the user asks for the cleanup. When you modify a function or class, bring that function or class in line with these rules as part of the change, and leave code the change does not otherwise modify alone. If the cleanup renames a method and so changes the API, ask the user first",
+  "has_checker": false
+ },
+ {
+  "number": 2,
+  "name": "ASK_BEFORE_DEPARTING_FROM_A_RULE",
+  "section": "Rule application",
+  "statement": "When a rule seems wrong for the case at hand - a failing test that is itself wrong, an exception that has to be caught, a value that genuinely has to live at module level - ask the user before departing from it; never decide the exception on your own",
+  "has_checker": false
+ },
+ {
+  "number": 3,
+  "name": "SPLIT_OFF_THE_CHECKABLE_PART",
+  "section": "Rule modelling",
+  "statement": "When a script can check part of a rule, split the rule: the checkable part becomes a rule of its own that carries its checker, and the part only a person can judge stays a rule without one",
+  "has_checker": false
+ },
+ {
+  "number": 4,
+  "name": "ASK_INSTEAD_OF_INVENTING_REASONS",
+  "section": "Ask the developer",
+  "statement": "When you are unsure why something was done or why a specific number was chosen, ask; never invent a reason and write it down as a comment",
+  "has_checker": false
+ },
+ {
+  "number": 5,
+  "name": "ASK_ABOUT_TEST_ONLY_METHODS",
+  "section": "Ask the developer",
+  "statement": "When a method is never used outside of tests, ask whether it can be removed",
+  "has_checker": false
+ },
+ {
+  "number": 6,
+  "name": "ASK_BEFORE_ADDING_DEPENDENCIES",
+  "section": "Ask the developer",
+  "statement": "Before adding a new dependency, ask",
+  "has_checker": false
+ },
+ {
+  "number": 7,
+  "name": "SUGGEST_MORE_POWERFUL_PACKAGES",
+  "section": "Ask the developer",
+  "statement": "If a package could be replaced by a more powerful one, tell us",
+  "has_checker": false
+ },
+ {
+  "number": 8,
+  "name": "ASK_BEFORE_WORKING_AROUND_A_DENIAL",
+  "section": "Ask the developer",
+  "statement": "When the permission system or its classifier denies a tool call, never work around the denial and never drop the step silently: ask the user to accept it, naming the exact action and why it is needed, and run it only once they agree",
+  "has_checker": false
+ },
+ {
+  "number": 9,
+  "name": "WRITE_TESTS_WITH_PYTEST",
+  "section": "Writing tests",
+  "statement": "Write tests with pytest: plain test functions or classes, pytest fixtures, `pytest.raises` and plain `assert`",
+  "has_checker": false
+ },
+ {
+  "number": 10,
+  "name": "REUSE_FIXTURES",
+  "section": "Writing tests",
+  "statement": "Reuse the existing fixtures in `conftest.py`",
+  "has_checker": false
+ },
+ {
+  "number": 11,
+  "name": "WORK_TEST_DRIVEN",
+  "section": "Writing tests",
+  "statement": "Work test-driven: prove a bug with a meaningful, failing test before fixing it. Every new feature and fix is covered by tests",
+  "has_checker": false
+ },
+ {
+  "number": 12,
+  "name": "NEVER_MODIFY_A_FAILING_TEST",
+  "section": "Writing tests",
+  "statement": "When fixing a failing test, never modify the test itself",
+  "has_checker": false
+ },
+ {
+  "number": 13,
+  "name": "NAME_TEST_CLASSES_AFTER_BEHAVIOUR",
+  "section": "Writing tests",
+  "statement": "Name test classes, and the mimic classes tests use, after the pattern or behaviour they exercise, not after the external class they stand in for",
+  "has_checker": false
+ },
+ {
+  "number": 14,
+  "name": "KEEP_SNIPPETS_IN_FILES",
+  "section": "Writing tests",
+  "statement": "Keep code snippets in separate files of the correct type and import or read them into the test; never embed them as strings",
+  "has_checker": false
+ },
+ {
+  "number": 15,
+  "name": "ASSERT_EXACT_EXPECTED_VALUES",
+  "section": "Assertions",
+  "statement": "Assert equality to the expected value whenever it can be determined, never only a weaker check such as not-None or not-empty",
+  "has_checker": false
+ },
+ {
+  "number": 16,
+  "name": "ASSERT_AGAINST_THE_DEFINITION",
+  "section": "Assertions",
+  "statement": "Assert against the definition, not a retyped copy of it: the enum member, the `classproperty`, or the value from the fixture the code under test consumed. Where a type distinguishes the case - a distinct exception class, an enum member - assert the type instead of matching message text. A retyped literal keeps passing when the original changes",
+  "has_checker": false
+ },
+ {
+  "number": 17,
+  "name": "TEST_ONE_BEHAVIOUR",
+  "section": "Assertions",
+  "statement": "Each test checks the one behaviour it names and fails only for its own reason: assert exactly the values that behaviour determines, not incidental output such as the wording of an error message the test is not about. Where another test already asserts a value exactly, derive the expected value from the production code that computes it instead of hardcoding a second copy. Tests are independent of each other",
+  "has_checker": false
+ },
+ {
+  "number": 18,
+  "name": "SHOW_WHAT_IS_MATCHED",
+  "section": "Assertions",
+  "statement": "A test that asserts where something was found, or which inputs match, shows the code itself next to the expectation: assert the source text found, never bare line numbers or positions in a file the reader has to open, and list each input beside whether it should match",
+  "has_checker": false
+ },
+ {
+  "number": 19,
+  "name": "EVERY_TEST_RUNS_IN_CI",
+  "section": "External services and CI",
+  "statement": "Every added test is part of the CI suite. A test that needs live external calls or credentials CI does not have is skipped there (or removed, if new) so it cannot break the pipeline",
+  "has_checker": false
+ },
+ {
+  "number": 20,
+  "name": "APPROVE_CI_CREDENTIALS",
+  "section": "External services and CI",
+  "statement": "A test that needs credentials in CI must be approved by the user and have those credentials available in CI; otherwise it is skipped there",
+  "has_checker": false
+ },
+ {
+  "number": 21,
+  "name": "MOCK_EXTERNAL_APIS",
+  "section": "External services and CI",
+  "statement": "Mock external APIs; call one live only to download a dataset other tests need",
+  "has_checker": false
+ },
+ {
+  "number": 22,
+  "name": "PAIR_LIVE_TESTS_WITH_MOCKED_ONES",
+  "section": "External services and CI",
+  "statement": "A test that calls an external API live must have a skip condition so it does not run in CI, and must be paired with an equivalent mocked test that does",
+  "has_checker": false
+ },
+ {
+  "number": 23,
+  "name": "RUN_TESTS_WITH_PYTEST",
+  "section": "Running tests",
+  "statement": "Run tests with pytest",
+  "has_checker": false
+ },
+ {
+  "number": 24,
+  "name": "USE_THE_PROJECT_INTERPRETER",
+  "section": "Running tests",
+  "statement": "Always use the project's configured Python interpreter for tests and commands",
+  "has_checker": false
+ },
+ {
+  "number": 25,
+  "name": "RUFF_CHECK_PASSES",
+  "section": "Code style",
+  "statement": "`ruff check .` passes on every change. The rules it enforces are configured in `pyproject.toml` and not repeated here; never silence a finding with `noqa` or a new ignore without asking",
+  "has_checker": false
+ },
+ {
+  "number": 26,
+  "name": "USE_DATACLASSES",
+  "section": "Code style",
+  "statement": "Use dataclasses: a `ValidatedJSONModel` for data parsed from outside the program (an API response, a configuration file, a command's input), plain dataclasses everywhere else",
+  "has_checker": false
+ },
+ {
+  "number": 27,
+  "name": "DIVIDE_FILES_INTO_SECTIONS",
+  "section": "Code style",
+  "statement": "Divide every file, source and test, into sections with `# %% <short description>` headers (e.g. `# %% same-noun disambiguation`), never decorative box-drawing dividers",
+  "has_checker": false
+ },
+ {
+  "number": 28,
+  "name": "GROUP_PRIMITIVES_INTO_DATACLASSES",
+  "section": "Code style",
+  "statement": "A group of primitives that travels together, or a return type that keeps being repeated, becomes a dataclass",
+  "has_checker": false
+ },
+ {
+  "number": 29,
+  "name": "NEVER_DUPLICATE_CODE",
+  "section": "Code style",
+  "statement": "Never duplicate code. Never put methods in a catch-all module such as `utils.py`; move them onto the class that owns the behaviour",
+  "has_checker": false
+ },
+ {
+  "number": 30,
+  "name": "ACCESS_ATTRIBUTES_DIRECTLY",
+  "section": "Code style",
+  "statement": "Access attributes with `.`, never with `getattr`, and never wrap attribute access in try-except",
+  "has_checker": false
+ },
+ {
+  "number": 31,
+  "name": "NEVER_REIMPLEMENT",
+  "section": "Code style",
+  "statement": "Never reimplement what the codebase or an existing dependency already provides. When searching for it, never cut off the output of grep or other searches; narrow the search instead",
+  "has_checker": false
+ },
+ {
+  "number": 32,
+  "name": "CORRECT_SIMPLE_DESCRIPTIVE_NAMES",
+  "section": "Naming",
+  "statement": "Names are technically correct, simple and descriptive, in that order. An inaccurate name is worse than a vague one, because a reader who trusts it stops reading",
+  "has_checker": false
+ },
+ {
+  "number": 33,
+  "name": "NAMES_READ_ON_THEIR_OWN",
+  "section": "Naming",
+  "statement": "A name stays correct and understandable when read on its own, without its class or a keyword argument next to it - after `value = instance.attribute`, in a log line, in a traceback, or when passed on positionally. A `Pipe` field `size` says nothing once it leaves the class; `inner_diameter` does. A generic word that would fit anything never passes this test",
+  "has_checker": false
+ },
+ {
+  "number": 34,
+  "name": "NAME_SAYS_THE_PRIMITIVE_IT_HOLDS",
+  "section": "Naming",
+  "statement": "A name that holds a primitive standing for a richer concept says so: `pull_request_number` for the `int`, `branch_name` for the `str`. A bare `pull_request`, `branch`, `head` or `base` promises the concept's own type",
+  "has_checker": false
+ },
+ {
+  "number": 35,
+  "name": "NO_AMBIGUOUS_NAMES",
+  "section": "Naming",
+  "statement": "A name is unambiguous: a word that also names something else a reader may know - a wheel, a release, a package - carries the word that says which, as `PythonWheel` does, so the name says what the class represents without its module beside it",
+  "has_checker": false
+ },
+ {
+  "number": 36,
+  "name": "NO_BARE_PREPOSITION_NAMES",
+  "section": "Naming",
+  "statement": "A method name is never a bare preposition such as `of`, `for` or `with`: it says nothing without its class and its arguments beside it. Name what it builds from or does, as in `RenameMap.from_decisions`",
+  "has_checker": false
+ },
+ {
+  "number": 37,
+  "name": "USE_PLAIN_WORDS",
+  "section": "Naming",
+  "statement": "Use the plain word every reader already knows. Use a specialist, metaphorical or in-house term only where it is genuinely the precise word, never as shorthand between the people who were in the discussion",
+  "has_checker": false
+ },
+ {
+  "number": 38,
+  "name": "USE_THE_DOMAIN_WORD",
+  "section": "Naming",
+  "statement": "Where the domain or file format already has a word for something, use that word",
+  "has_checker": false
+ },
+ {
+  "number": 39,
+  "name": "NEVER_ABBREVIATE",
+  "section": "Naming",
+  "statement": "Never abbreviate an identifier",
+  "has_checker": false
+ },
+ {
+  "number": 40,
+  "name": "NAME_WHAT_NOT_HOW",
+  "section": "Naming",
+  "statement": "A name says *what* a thing is or does - never *how* it does it, *when* it runs, or the layer or mechanism it is built on. Keep it short",
+  "has_checker": false
+ },
+ {
+  "number": 41,
+  "name": "NO_FOREIGN_VOCABULARY",
+  "section": "Naming",
+  "statement": "A name whose meaning has to be looked up elsewhere is wrong. Never adopt another system's vocabulary as an identifier of ours: name the thing for what it is here, and explain a foreign shape in the docstring",
+  "has_checker": false
+ },
+ {
+  "number": 42,
+  "name": "VERB_AND_NOUN_PHRASES",
+  "section": "Naming",
+  "statement": "Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, not for the shape of its value",
+  "has_checker": false
+ },
+ {
+  "number": 43,
+  "name": "ONE_NAME_PER_OPERATION",
+  "section": "Naming",
+  "statement": "One operation has one name throughout a module. Where callers depend on that name, declare it in a base class instead of leaving it a convention each class is trusted to follow",
+  "has_checker": false
+ },
+ {
+  "number": 44,
+  "name": "NAME_ENUM_MEMBERS_FOR_THEIR_SITUATION",
+  "section": "Naming",
+  "statement": "Name an enum member for the situation it means, not for the function it dispatches to or the text it renders",
+  "has_checker": false
+ },
+ {
+  "number": 45,
+  "name": "NO_REPEATED_WORDS",
+  "section": "Naming",
+  "statement": "Never repeat the enclosing type's name in its members, or the same word twice within one name",
+  "has_checker": false
+ },
+ {
+  "number": 46,
+  "name": "NEVER_SHADOW_BOUND_NAMES",
+  "section": "Naming",
+  "statement": "Never take an identifier the language or something in scope already binds: `Enum` reserves `name`, a parameter `field` shadows `dataclasses.field`, a field shadows a method of the same name. These fail at runtime or silently, not at import",
+  "has_checker": false
+ },
+ {
+  "number": 47,
+  "name": "FINISH_RENAMES",
+  "section": "Naming",
+  "statement": "A rename is finished only when every reader of the old name, docstrings and comments included, uses the new one and the tests pass. A mechanical rename across a file is exactly where a method and a field converge on one name",
+  "has_checker": false
+ },
+ {
+  "number": 48,
+  "name": "SUSPECT_VAGUE_CODE",
+  "section": "Naming",
+  "statement": "When no honest specific name exists, suspect the code, not your vocabulary: a thing that can only be described vaguely usually has no single subject (a container for whatever its caller passed, a function doing two jobs). Remove it instead of hunting for a better word",
+  "has_checker": false
+ },
+ {
+  "number": 49,
+  "name": "OBJECT_ORIENTED_AND_SOLID",
+  "section": "Design principles",
+  "statement": "Use strictly object-oriented design and always apply the SOLID principles: - Single Responsibility: each class and method does one thing. If a method has cyclomatic complexity in the hundreds, refactor - Open/Closed: open for extension, closed for modification - Liskov Substitution: subtypes are substitutable for their base types without breaking behaviour - Interface Segregation: many small interfaces over one large one. An interface is an explicit superclass or mixin, never a `Protocol` - Dependency Inversion: depend on abstractions, not concrete implementations",
+  "has_checker": false
+ },
+ {
+  "number": 50,
+  "name": "MODULAR_AND_DECOUPLED",
+  "section": "Design principles",
+  "statement": "Keep code modular and decoupled",
+  "has_checker": false
+ },
+ {
+  "number": 51,
+  "name": "NO_YAGNI",
+  "section": "Design principles",
+  "statement": "Eliminate YAGNI smells",
+  "has_checker": false
+ },
+ {
+  "number": 52,
+  "name": "HARD_TO_MISUSE_INTERFACES",
+  "section": "Design principles",
+  "statement": "Make interfaces hard to misuse",
+  "has_checker": false
+ },
+ {
+  "number": 53,
+  "name": "MODEL_RELATIONSHIPS_IN_THE_SOURCE",
+  "section": "Design principles",
+  "statement": "Model the relationship between related concepts in the source, never only in a test that checks two separate definitions agree: derive one from the other, or unify them into one concept when that is the cleaner design by SOLID and the domain's semantics",
+  "has_checker": false
+ },
+ {
+  "number": 54,
+  "name": "OWNER_AS_A_REQUIRED_FIELD",
+  "section": "Design principles",
+  "statement": "A thing that always belongs to another - a branch to its repository, a pull request to the repository it is opened on - holds its owner as a required field of its own class: never an optional field, and never a subclass that adds the owner to an ownerless original",
+  "has_checker": false
+ },
+ {
+  "number": 55,
+  "name": "ASSOCIATE_OR_SUBCLASS_FIRST",
+  "section": "Design principles",
+  "statement": "Before writing a new class, look for an existing class it can hold as a field or subclass, and use it; when related classes share fields or behaviour, give them a common base",
+  "has_checker": false
+ },
+ {
+  "number": 56,
+  "name": "SHARED_FIELDS_IN_ONE_MIXIN",
+  "section": "Design principles",
+  "statement": "A field that means the same thing in several classes is declared once, in a mixin or base those classes inherit, never redeclared in each; a set of fields that travels together, such as a pull request's base and head, is one such mixin. Two classes that mean the same thing under different names are one class",
+  "has_checker": false
+ },
+ {
+  "number": 57,
+  "name": "FIX_THE_CLASS_THAT_DOES_NOT_FIT",
+  "section": "Design principles",
+  "statement": "When one class cannot share what its related classes share - a base, a mixin, a required field, being frozen or hashable - change the class that does not fit, never weaken the classes that do to match it. A class that does not fit almost always holds two concerns: split it until each part fits. For example, a plan item holding both what its manifest says and the live state a page fills in later cannot be frozen, so it cannot inherit the frozen mixin that declares the difficulty its frozen record request and card actions share: move the live state into a class of its own and freeze the item, never unfreeze the request and the actions",
+  "has_checker": false
+ },
+ {
+  "number": 58,
+  "name": "MODELS_BOUND_TO_THEIR_CONCEPT",
+  "section": "Design principles",
+  "statement": "A model of an external resource or payload is bound to the concept it describes, so every representation of one concept can be found from it: a repository setting's model, the read that parses it and the write that changes it are generic over that setting or hold it as a field, and the step a user takes when the write is refused belongs to the write. Never a free-standing copy of a concept another class already models",
+  "has_checker": false
+ },
+ {
+  "number": 59,
+  "name": "ADDRESSES_ON_THEIR_SUBJECT",
+  "section": "Design principles",
+  "statement": "Every address of an external service - a REST path, a web page - is built by a method of the class of what it addresses (`Repository` for one within a repository), never appended to that class's address by hand where it is used",
+  "has_checker": true
+ },
+ {
+  "number": 60,
+  "name": "EXTRACT_METHODS_THAT_EARN_THEIR_ABSTRACTION",
+  "section": "Methods",
+  "statement": "Every method hides what actually runs from the reader, so extract one only when its abstraction is worth more than reading the executed code in place",
+  "has_checker": false
+ },
+ {
+  "number": 61,
+  "name": "ONE_LEVEL_OF_ABSTRACTION",
+  "section": "Methods",
+  "statement": "Keep every statement in a method on the same level of abstraction: a method either strings together named steps or carries out one step's detail, never both",
+  "has_checker": false
+ },
+ {
+  "number": 62,
+  "name": "NO_FORWARDING_METHODS",
+  "section": "Methods",
+  "statement": "Never write a method that only forwards to or renames another call. A one-line method is allowed only when it implements an abstract method or a `classproperty`, caches its result, or removes duplication - and in the last case, first try to abstract the duplicated code itself",
+  "has_checker": false
+ },
+ {
+  "number": 63,
+  "name": "INLINE_SINGLE_CALLER_METHODS",
+  "section": "Methods",
+  "statement": "A method with a single caller must earn its place under these rules; otherwise inline it",
+  "has_checker": false
+ },
+ {
+  "number": 64,
+  "name": "GUARD_CLAUSES",
+  "section": "Methods",
+  "statement": "Reduce nesting and complexity with guard clauses: handle alternative outputs first by inverting conditions and returning early, so the main branch holds the main output and the biggest compute. A single level of abstraction never justifies deep nesting; split the method instead",
+  "has_checker": false
+ },
+ {
+  "number": 65,
+  "name": "NO_MAIN_WORK_IN_A_CONDITION",
+  "section": "Methods",
+  "statement": "A condition does not hold the main work of its block when its other case only leaves: leave first. Main work is 4 statements or more and at least half of the block's, with an `if`, loop, `with`, `try` or `match` directly in the condition. A test with more than one `and` or `or`, or a conditional expression, is exempt, and so is a block's last condition after one that does its work and goes on",
+  "has_checker": true
+ },
+ {
+  "number": 66,
+  "name": "NEVER_TRY_EXCEPT",
+  "section": "Errors",
+  "statement": "Never use try-except; a program in an illegal state raises an appropriate exception. The one exception is `GitCommandRunner.attempt` catching `subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by raising, and a hung git network command has to become a result. It is not a precedent for any other boundary",
+  "has_checker": false
+ },
+ {
+  "number": 67,
+  "name": "ONE_EXCEPTION_TYPE_PER_FAILURE",
+  "section": "Errors",
+  "statement": "Define a few exception types, one per kind of failure (a git command that fails, a GitHub request that is refused, a configuration that does not parse), each a dataclass carrying what the reader needs to fix it. Never a new class for every place that raises",
+  "has_checker": false
+ },
+ {
+  "number": 68,
+  "name": "PLACE_IN_THE_CLOSEST_MODULE",
+  "section": "Errors",
+  "statement": "Put each exception in the `exceptions.py` closest to the code that raises it: - An exception raised only within one subpackage goes in that subpackage's `exceptions.py`; create the file if the subpackage has none - An exception raised across several subpackages goes in the `exceptions.py` of their nearest common package",
+  "has_checker": false
+ },
+ {
+  "number": 69,
+  "name": "SUBCLASS_THE_BASE_EXCEPTION",
+  "section": "Errors",
+  "statement": "Custom exceptions subclass `krrood.exceptions.DataclassException`, implementing its `error_message` and `suggest_correction`",
+  "has_checker": false
+ },
+ {
+  "number": 70,
+  "name": "TRUE_CONSTANTS_AT_MODULE_LEVEL",
+  "section": "Constants and class level values",
+  "statement": "A true constant - a value no caller would change, such as a limit an external API sets - is a plain module-level `UPPER_CASE` constant",
+  "has_checker": false
+ },
+ {
+  "number": 71,
+  "name": "FIXED_SETS_AS_ENUMS",
+  "section": "Constants and class level values",
+  "statement": "A fixed set of related values is a module-level enum",
+  "has_checker": false
+ },
+ {
+  "number": 72,
+  "name": "CHANGEABLE_DEFAULTS_AS_PARAMETERS_OR_FIELDS",
+  "section": "Constants and class level values",
+  "statement": "A default a caller may want to change is a parameter of the method that uses it if only that method does, otherwise a dataclass field with that default. For example, a `Heater` takes `target_temperature: float = 20.0` as a field instead of declaring `DEFAULT_TARGET_TEMPERATURE = 20.0`",
+  "has_checker": false
+ },
+ {
+  "number": 73,
+  "name": "PER_SUBCLASS_VALUES_AS_CLASSPROPERTIES",
+  "section": "Constants and class level values",
+  "statement": "A value each subclass declares for itself is a `basstler.class_property.classproperty`",
+  "has_checker": false
+ },
+ {
+  "number": 74,
+  "name": "NO_MUTABLE_MODULE_STATE",
+  "section": "Constants and class level values",
+  "statement": "Never keep mutable state at module level. `ClassVar` is allowed only for state that explicitly has to be shared and mutable across every instance of a class. This almost never applies",
+  "has_checker": false
+ },
+ {
+  "number": 75,
+  "name": "FROZEN_BY_DEFAULT",
+  "section": "Mutability",
+  "statement": "A dataclass is `frozen=True` by default: a value that is built once and then only read - a request, a parsed payload, a setting, a result, a button on a page - is frozen, so it can be hashed, used as a key, shared and cached, and no reader sees it change after reading it",
+  "has_checker": false
+ },
+ {
+  "number": 76,
+  "name": "MUTABLE_ONLY_FOR_CHANGING_STATE",
+  "section": "Mutability",
+  "statement": "A dataclass is mutable only when changing is what it is for over its life - a builder collecting parts, an accumulator, a record a long-running step advances. It holds only that changing state; what it was built from, such as what was read from a file or an API, is a frozen class it holds as a field",
+  "has_checker": false
+ },
+ {
+  "number": 77,
+  "name": "REPLACE_A_FROZEN_VALUE_TO_CHANGE_IT",
+  "section": "Mutability",
+  "statement": "To change a frozen value, build a new one with `dataclasses.replace`: never remove `frozen=True` from a class to assign to its instances, and never assign to a frozen instance once it is built, not even through `object.__setattr__`",
+  "has_checker": false
+ },
+ {
+  "number": 78,
+  "name": "PREFER_STRUCTURED_DATA",
+  "section": "Structured data",
+  "statement": "Structured data is the default over bare strings, hardcoded values and meaningless numbers: reach for the structured form first and justify the literal, never the other way round",
+  "has_checker": false
+ },
+ {
+  "number": 79,
+  "name": "FIXED_NAMES_AS_STRING_ENUMS",
+  "section": "Structured data",
+  "statement": "A string that names a fixed thing - a state, a label, a filename, an environment variable, a command flag, a status - is a `StrEnum` member. A value spelled in two places has no single source to rename, and nothing fails when the two drift apart",
+  "has_checker": false
+ },
+ {
+  "number": 80,
+  "name": "PAYLOAD_KEYS_ONLY_IN_THE_MODEL",
+  "section": "Structured data",
+  "statement": "A payload is a dataclass, and its keys are spelled only inside that dataclass: as its field names where they match the payload, otherwise as a field's alias or inside the method that parses or writes it. Never declare an enum of payload keys, or of the values a payload tags its shapes with, that nothing beyond the parser reads, and never declare one key in two places",
+  "has_checker": false
+ },
+ {
+  "number": 81,
+  "name": "ONE_MODEL_PER_PAYLOAD_SHAPE",
+  "section": "Structured data",
+  "statement": "When the same thing arrives in several shapes - a check run and a commit status, a GraphQL node and its REST resource - each shape is a model of its own subclassing a common base that declares the shared fields, and the payload's tag (`kind: Annotated[Literal[\"CheckRun\"], Field(alias=\"__typename\")]`) or the endpoint picks the model. Never one model listing every shape's keys as alias choices",
+  "has_checker": false
+ },
+ {
+  "number": 82,
+  "name": "TYPED_ENUM_VALUES",
+  "section": "Structured data",
+  "statement": "When the values are more than text - paths, numbers - give the enum values of that type, mixing the type in (`IntEnum`, `StrEnum`)",
+  "has_checker": false
+ },
+ {
+  "number": 83,
+  "name": "NO_MAGIC_NUMBERS",
+  "section": "Structured data",
+  "statement": "A magic number becomes an enum member, a field default or a named constant; a bare literal that carries meaning is unreadable where it is used and unsearchable everywhere else",
+  "has_checker": false
+ },
+ {
+  "number": 84,
+  "name": "PARSE_EXTERNAL_DATA_AT_THE_BOUNDARY",
+  "section": "Structured data",
+  "statement": "Data whose shape someone else controls - an API response, a configuration file - is parsed at the boundary into subclasses of `basstler.json_model.ValidatedJSONModel`, so it is validated once and the field names and the access path into the payload are written once. A subclass is a frozen pydantic dataclass already: give it no dataclass decorator, and pass the pydantic settings it needs as the class keyword `config`",
+  "has_checker": false
+ },
+ {
+  "number": 85,
+  "name": "NO_POSITIONAL_TUPLES",
+  "section": "Structured data",
+  "statement": "A tuple whose positions carry meaning becomes a dataclass, or an enum when the positions are a fixed set of alternatives rather than fields",
+  "has_checker": false
+ },
+ {
+  "number": 86,
+  "name": "PATTERNS_FROM_NAMED_PARTS",
+  "section": "Structured data",
+  "statement": "A regular expression reads as a sentence of what each part means, composed with `basstler.regular_expression.RegularExpression`: a delimiter or keyword the matched input holds as written is written as text, adjacent pieces joined into one string or f-string; pattern syntax - a character class, a repeat, a lookaround - is a named part; a separator standing as a piece of its own is a `basstler.regular_expression.Separator` member; text between two delimiters - quotes, a tag, an HTML comment, a code fence - is a `basstler.regular_expression.EnclosedPattern`; and a group's name is an enum member",
+  "has_checker": false
+ },
+ {
+  "number": 87,
+  "name": "PATTERN_ALTERNATIVES_AS_ENUMS",
+  "section": "Structured data",
+  "statement": "Texts a pattern matches that share one meaning - the alternatives it chooses from, a set of characters such as the shell's metacharacters - are the members of one `StrEnum`, passed all at once as `*InstallCommand`, and so is a text of several words that names one thing, such as the command `uv sync`",
+  "has_checker": false
+ },
+ {
+  "number": 88,
+  "name": "NO_PATTERN_TEXT",
+  "section": "Structured data",
+  "statement": "Never write a regular expression as pattern text: only `basstler.regular_expression` calls the functions of `re` that take one",
+  "has_checker": true
+ },
+ {
+  "number": 89,
+  "name": "LONG_LITERALS_IN_FILES",
+  "section": "Structured data",
+  "statement": "A long literal document - a query, a template, a schema - lives in a file of its own type and is read in, never embedded as a string",
+  "has_checker": false
+ },
+ {
+  "number": 90,
+  "name": "PATH_ENUMS_SUBCLASS_PATH_ENUMERATION",
+  "section": "Structured data",
+  "statement": "A path enum subclasses `basstler.locations.PathEnumeration`, so every path derived from a member is a plain `Path`; its members' `name` is the path's last component, so read the member name as `_name_`",
+  "has_checker": false
+ },
+ {
+  "number": 91,
+  "name": "ACCURATE_TYPE_HINTS",
+  "section": "Type hints",
+  "statement": "Type hints are accurate: `Any` where the value genuinely is anything, never as a shortcut",
+  "has_checker": false
+ },
+ {
+  "number": 92,
+  "name": "MOST_SPECIFIC_TYPE",
+  "section": "Type hints",
+  "statement": "A field, parameter or return value takes the most specific type that is correct for its meaning and every one of its uses - a `Branch`, not the `str` of its name; a `Path`, not a `str` - and a payload converts it to and from its wire form at the boundary",
+  "has_checker": false
+ },
+ {
+  "number": 93,
+  "name": "DOMAIN_TYPE_OVER_PRIMITIVE",
+  "section": "Type hints",
+  "statement": "Never use a primitive where a type for the concept exists or should exist: a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote a `Remote`, a file in a repository a `PurePosixPath`. When no type models the concept yet, create one instead of passing its `str` or `int`",
+  "has_checker": false
+ },
+ {
+  "number": 94,
+  "name": "BOUND_GENERIC_PARAMETERS",
+  "section": "Type hints",
+  "statement": "When each class in a family declares the type it handles, carry that type as a bound generic parameter, not a `ClassVar`, so it is part of the signature and cannot disagree with a separate attribute: bind it in each member (`class MemberOfFamily(Family[ConcreteType])`)",
+  "has_checker": false
+ },
+ {
+  "number": 95,
+  "name": "DOCUMENT_EVERY_CONSTRUCT",
+  "section": "Documentation",
+  "statement": "Every module, class, function and field has a docstring. A field's docstring goes directly below the field, not in the class docstring. A method implementing an abstract method is exempt: the abstract method's docstring is enough",
+  "has_checker": true
+ },
+ {
+  "number": 96,
+  "name": "MEANINGFUL_DOCUMENTATION",
+  "section": "Documentation",
+  "statement": "Documentation is written in reStructuredText and says something the name and the type hints do not: a module's or class's responsibility, a function's contract, a field's unit or meaning",
+  "has_checker": false
+ },
+ {
+  "number": 97,
+  "name": "OVERRIDES_INHERIT_DOCSTRINGS",
+  "section": "Documentation",
+  "statement": "An implementation of an abstract method has no docstring and inherits the base one, unless its own parameters or result mean something the base cannot describe: then its docstring holds only the `:param:` and `:return:` fields that describe them. An override of an implemented method documents only what differs from the base and references the overridden method with `:meth:`",
+  "has_checker": false
+ },
+ {
+  "number": 98,
+  "name": "DOCSTRINGS_STATE_THE_CONTRACT",
+  "section": "Documentation",
+  "statement": "A docstring states what the code does and its contract, short and to the point. It never contains: - how the code does it - the ways a caller can supply a value (for example, that it may also be given as a query instead of a concrete object) - the current callers or consumers (\"used by X and Y\") - that goes stale and reads as exhaustive - justification of design decisions, comparison with rejected or hypothetical designs, or review and implementation history - type information - the type hints carry it",
+  "has_checker": false
+ },
+ {
+  "number": 99,
+  "name": "SHORT_COMMENTS",
+  "section": "Documentation",
+  "statement": "Keep docstrings and comments short and never write walls of text. Comments are meaningful and DRY; remove comments that restate the code",
+  "has_checker": false
+ },
+ {
+  "number": 100,
+  "name": "SHORTEST_DOCSTRINGS",
+  "section": "Documentation",
+  "statement": "Make every docstring as short as it can be: one line where one line says it. A module's or class's docstring states its responsibility in a sentence or two; it never lists every step it takes or every case it handles - those belong to the methods that take them",
+  "has_checker": false
+ },
+ {
+  "number": 101,
+  "name": "SPHINX_ROLES",
+  "section": "Documentation",
+  "statement": "Reference code with Sphinx roles (`:func:`, `:class:`, `:attr:`, `:meth:`), never with plain backticks, and use directives such as `.. note::` and `.. warning::` for notes and warnings",
+  "has_checker": false
+ },
+ {
+  "number": 102,
+  "name": "NO_CAPITALS_FOR_EMPHASIS",
+  "section": "Documentation",
+  "statement": "Never use all-caps words for emphasis in docstrings or comments; use RST emphasis (`*word*`). Genuine identifiers, acronyms and enum/constant names (`UUID`, `WHERE`, `Definiteness.DEFINITE`) are exempt",
+  "has_checker": false
+ },
+ {
+  "number": 103,
+  "name": "FORMAT_WITH_THE_HOOK",
+  "section": "Documentation",
+  "statement": "Always format modified Python files with `ruff format` followed by docformatter, through the repository's pre-commit hook (`scripts/format_docstrings.py`)",
+  "has_checker": false
+ },
+ {
+  "number": 104,
+  "name": "SHORT_DOCSTRINGS",
+  "section": "Documentation",
+  "statement": "A docstring holds at most 4 lines of prose, field lists and literal blocks aside, and a comment block at most 3 lines",
+  "has_checker": true
+ },
+ {
+  "number": 105,
+  "name": "AUTHOR_AS_THE_HUMAN",
+  "section": "Version control",
+  "statement": "Author commits as the human user running the tool, with their own configured git `user.name` and `user.email`. Never author or amend a commit as an assistant, and never credit one as author or co-author: no `Co-Authored-By:` trailer for an assistant, no `noreply@anthropic.com` or similar as author or committer",
+  "has_checker": false
+ },
+ {
+  "number": 106,
+  "name": "ACKNOWLEDGE_ASSISTANCE_PLAINLY",
+  "section": "Version control",
+  "statement": "A short plain line in the commit message body acknowledging assistant help, such as `Made with AI assistance`, is encouraged. Never name the model or the AI service",
+  "has_checker": false
+ },
+ {
+  "number": 107,
+  "name": "RULES_APPLY_TO_EVERYONE",
+  "section": "Version control",
+  "statement": "These rules apply to every contributor and every tool",
+  "has_checker": false
+ },
+ {
+  "number": 108,
+  "name": "NEVER_PUSH_UPSTREAM",
+  "section": "Version control",
+  "statement": "When you work in a fork, never push to the upstream repository - no branch, no tag, whatever the reason. Push only to the fork; work reaches upstream only through a pull request opened from the fork. Before any push, read the full, untruncated `git remote -v` output and confirm the target remote is the fork",
+  "has_checker": false
+ },
+ {
+  "number": 109,
+  "name": "LEAVE_UPSTREAM_PULL_REQUESTS_ALONE",
+  "section": "Version control",
+  "statement": "Never comment on or modify pull requests on the upstream repository unless the user has explicitly allowed it - through existing personal notes or instructions, or by accepting when you ask",
+  "has_checker": false
+ },
+ {
+  "number": 110,
+  "name": "MODULES_IN_THE_PACKAGE",
+  "section": "Package and plugin",
+  "statement": "Every Python module lives in the `basstler` namespace package, under `packages/<part>/src/` of the distribution that owns its subject, and its tests under that distribution's `packages/<part>/tests/`; helpers the tests of several distributions share live in `test_support/`. The plugin under `plugin/` carries only its skills' files, manifest and bash entry points, which call the installed package with `python -m basstler.<module>`",
+  "has_checker": false
+ },
+ {
+  "number": 111,
+  "name": "CONTRIBUTE_THROUGH_THE_PLAYBOOK",
+  "section": "Package and plugin",
+  "statement": "A distribution adds its command groups, skills, hooks, code rulesets and setup steps to the default playbook through one `basstler.playbook.contribution.PackageContribution`, registered under the `basstler.contributions` entry point group of its `pyproject.toml`; a turn-end step is registered there on its own instead, under its `basstler.playbook.hook_step.HookStepGroup`, so a turn's end can import only the steps it runs. `plugin/hooks/hooks.json` and the frontmatter and title of every skill's `SKILL.md` are generated from the playbook: change a hook or a `basstler.playbook.skill.Skill` class in its contribution and run `basstler skills build`, never edit the generated parts; a skill's instructions below its title are written by hand",
+  "has_checker": false
+ },
+ {
+  "number": 112,
+  "name": "EXTEND_A_SKILL_BY_SUBCLASSING_IT",
+  "section": "Package and plugin",
+  "statement": "A skill that follows another skill's steps, adding to them, is declared as a subclass of that skill's `basstler.playbook.skill.Skill` class, whose generated part links the base, and declares only the tools it adds; extensions may chain. Its `SKILL.md` only adds, never replacing a step: every section is headed `## At step <n>:`, naming a `## <n>. ` step of its root skill (checked by `basstler skills build`)",
+  "has_checker": false
+ },
+ {
+  "number": 113,
+  "name": "MIX_IN_A_SKILL_PART",
+  "section": "Package and plugin",
+  "statement": "Instructions only some skills need are a `basstler.playbook.skill.SkillPart` mixin: a document beside the skills' directories with one section per `basstler.playbook.skill.ProcedureStep` it adds to, at least one, which the generated part of each skill mixing it in links at that step's number in its root skill, which declares each step once (checked by `basstler skills build`)",
+  "has_checker": false
+ },
+ {
+  "number": 114,
+  "name": "NAME_FILES_AND_VARIABLES_ONCE",
+  "section": "Package and plugin",
+  "statement": "Name every file and directory once, in the `locations` module of the distribution whose code alone names it, or in `basstler.locations` when several distributions name it or only the plugin's shell scripts and the tests that check them do; every environment variable once, in that distribution's `environment` module, or in `basstler.environment` on the same terms",
+  "has_checker": false
+ },
+ {
+  "number": 115,
+  "name": "ONLY_DECLARED_DEPENDENCIES",
+  "section": "Package and plugin",
+  "statement": "Each distribution depends only on the libraries its `pyproject.toml` lists, and `uv.lock` pins what the workspace installs; change a requirement there and run `uv lock`. Code that comes from `krrood` is imported from the released krrood distribution that ships it, listed in `pyproject.toml`; code no release ships in a form basstler can use is copied, and the copied module says so and cites krrood with `` :cite:`krrood` ``, whose entry is in `docs/references.bib`",
+  "has_checker": false
+ },
+ {
+  "number": 116,
+  "name": "NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION",
+  "section": "Package and plugin",
+  "statement": "No basstler distribution requires `krrood-development-tools`, which requires basstler: dependencies run from `krrood-core` to basstler to `krrood-development-tools`",
+  "has_checker": true
+ },
+ {
+  "number": 117,
+  "name": "IMPORT_ONLY_LISTED_PACKAGES",
+  "section": "Package and plugin",
+  "statement": "A package imports only the basstler packages its pyproject lists: every module belongs to the distribution whose `packages/<part>` folder holds it, and imports only from that distribution and the ones its `pyproject.toml` lists, which `basstler.package_map` reads into layers; it imports only the third-party libraries that `pyproject.toml` or a distribution it lists requires, directly or through what those libraries require",
+  "has_checker": true
+ },
+ {
+  "number": 118,
+  "name": "START_BASH_THROUGH_ITS_LOCATOR",
+  "section": "Portability",
+  "statement": "Start bash through `basstler.bash.Bash`, never by its name: Windows resolves a bare `bash` to WSL's launcher instead of Git Bash",
+  "has_checker": true
+ },
+ {
+  "number": 119,
+  "name": "READ_AND_WRITE_TEXT_THROUGH_TEXT_FILE",
+  "section": "Portability",
+  "statement": "Read and write text through `basstler.text_file.TextFile`, never with a path's `read_text` and `write_text`: it is always UTF-8, so no caller spells the encoding",
+  "has_checker": true
+ },
+ {
+  "number": 120,
+  "name": "READ_AND_WRITE_TEXT_AS_UTF_8",
+  "section": "Portability",
+  "statement": "Read and write text as UTF-8: pass `encoding=\"utf-8\"` to every `read_text`, `write_text`, text-mode `open` and `subprocess` call that decodes its output, never `text=True`. Windows falls back to a code page that cannot encode most of Unicode",
+  "has_checker": true
+ },
+ {
+  "number": 121,
+  "name": "BUILD_FILE_URLS_WITH_AS_URI",
+  "section": "Portability",
+  "statement": "Build a file URL with `Path.as_uri()`, never by putting a path after `file://`: a Windows path gives no valid URL that way",
+  "has_checker": true
+ },
+ {
+  "number": 122,
+  "name": "WRITE_PATHS_AS_POSIX_TEXT",
+  "section": "Portability",
+  "statement": "Turn a path into text with `as_posix()`, never with `str()`, an f-string field or a bare `os.path.relpath`: Windows separates the parts with `\\`, where git, the documents and every comparison expect `/`",
+  "has_checker": true
+ },
+ {
+  "number": 123,
+  "name": "REMOVE_TREES_THROUGH_DIRECTORY_TREE",
+  "section": "Portability",
+  "statement": "Remove a directory through `basstler.directory_tree.DirectoryTree`, never with `shutil.rmtree`: Windows refuses to delete the read-only object files git leaves in a clone",
+  "has_checker": true
+ },
+ {
+  "number": 124,
+  "name": "MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME",
+  "section": "Portability",
+  "statement": "Move the home directory in a test by patching `Path.home`, never by setting `HOME`: Windows reads `USERPROFILE`, so a test that sets `HOME` reads the real home there",
+  "has_checker": true
+ },
+ {
+  "number": 125,
+  "name": "POST_FROM_A_TEMPLATE",
+  "section": "Templated posts",
+  "statement": "Every issue and comment basstler posts is a `basstler.github.post.GitHubPost`: a class whose fields are its sections' texts, each annotated with its `PostSection`, which renders the body and reads it back. Declare a post class for every new kind of post; its marker names it by its class name, so a class renamed once posts of it exist keeps its old name as its `kind`. Never post free text",
+  "has_checker": false
+ },
+ {
+  "number": 126,
+  "name": "NEVER_POST_THROUGH_THE_COMMAND_LINE",
+  "section": "Templated posts",
+  "statement": "Post an issue or a comment by sending a `NewIssue` or `IssueComment` built from a post, never through GitHub's command line (`gh issue comment`, `gh issue create`, `gh pr comment`, `gh pr review`)",
+  "has_checker": true
+ },
+ {
+  "number": 127,
+  "name": "GENERATE_THE_AGENTS_FILE",
+  "section": "Agent instructions",
+  "statement": "`AGENTS.md` is generated from the sections in `basstler.code_rules.rules`; change a rule there and run `basstler code-rules agents-md`, never edit the file",
+  "has_checker": false
+ },
+ {
+  "number": 128,
+  "name": "LINK_EVERY_CHECKER_TO_ITS_RULE",
+  "section": "Agent instructions",
+  "statement": "A script that finds code breaking a rule is a `basstler.code_rules.checker.CodeRuleChecker`, set as that rule's `checker`, so the rule and its check are declared together",
+  "has_checker": false
+ },
+ {
+  "number": 129,
+  "name": "DECLARE_EACH_FIX_ON_ITS_CHECKER",
+  "section": "Agent instructions",
+  "statement": "Where every violation of a rule has one correct fix, its checker is a `basstler.code_rules.fixes.FixableChecker`: its `basstler.code_rules.fixes.CodeFix` builds the replacement and declares whether behaviour changes. Give the fix examples as `before.py` and `after.py` in `test_support/basstler_testing/dataset/rule-fixes/<checker class>/<example>/`, which the suite tests, and apply it with `basstler code-rules fix`, never by hand",
+  "has_checker": false
+ },
+ {
+  "number": 130,
+  "name": "SHOW_WHAT_A_PATTERN_MATCHES",
+  "section": "Agent instructions",
+  "statement": "The docstring of every `basstler.code_modification.patterns.CodePattern` shows, as a doctest the suite runs, code it matches, and close to it code it does not where that is not plain",
+  "has_checker": true
+ },
+ {
+  "number": 131,
+  "name": "VERSION_FROM_THE_TAG",
+  "section": "Releases",
+  "statement": "No file carries the version: the release workflow tags the merge commit, and `hatch-vcs` reads the version from that tag",
+  "has_checker": false
+ },
+ {
+  "number": 132,
+  "name": "DECIDE_EVERY_RELEASE",
+  "section": "Releases",
+  "statement": "Every pull request decides its release: label it `release:minor` for a new feature or capability, `release:major` for a breaking change (removed or renamed commands, flags, files or settings a user relies on), and leave it unlabelled for a patch. A user relies on a name when the user documentation tells people to type or write it. Say which and why in the description",
+  "has_checker": false
+ }
+]

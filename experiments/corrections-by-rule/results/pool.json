@@ -1,0 +1,22 @@
+{
+ "self_corrections": 2089,
+ "in_mass_commits": 399,
+ "mass_commits": [
+  [
+   "5b47defd53af866164b612de6863bc20743a7a6c",
+   25
+  ],
+  [
+   "78085f8fc68fce0f36ded52ea0e8276277ce05ff",
+   22
+  ],
+  [
+   "ac1c117b931d18091ecc94dd3e49d0cc429ff9e5",
+   100
+  ]
+ ],
+ "lines": 5556,
+ "pull_requests_with_one": 65,
+ "pull_requests_counted": 64,
+ "pull_requests_drawn": 61
+}

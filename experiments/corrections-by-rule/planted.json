@@ -1,0 +1,22 @@
+[
+  {"name": "planted-try-except", "expected": 66, "message": "Read the retry limit without swallowing a wrong value", "path": "packages/core/src/basstler/retry_limit.py",
+   "excerpt": " def read_retry_limit(*, text: str) -> int:\n     \"\"\"\n     :param text: The limit as it is written in the settings.\n     :return: The limit.\n     \"\"\"\n-    try:\n-        return int(text)\n-    except ValueError:\n-        return 3\n+    if not text.isdecimal():\n+        raise RetryLimitNotANumberError(text=text)\n+    return int(text)"},
+  {"name": "planted-abbreviation", "expected": 39, "message": "Spell the names out", "path": "packages/plan/src/basstler/plan/summary.py",
+   "excerpt": "     def summary(self) -> str:\n-        desc = self.item.description\n-        idx = self.position + 1\n-        return f\"{idx}. {desc}\"\n+        description = self.item.description\n+        index = self.position + 1\n+        return f\"{index}. {description}\""},
+  {"name": "planted-getattr", "expected": 30, "message": "Read the title of the item directly", "path": "packages/plan/src/basstler/plan/page.py",
+   "excerpt": "     def heading(self, *, item: PlanItem) -> str:\n-        return f\"## {getattr(item, 'title')}\"\n+        return f\"## {item.title}\""},
+  {"name": "planted-preposition", "expected": 36, "message": "Name the constructor for what it reads", "path": "packages/git/src/basstler/git/branch_state.py",
+   "excerpt": "     @classmethod\n-    def of(cls, *, branch: Branch) -> BranchState:\n+    def from_branch(cls, *, branch: Branch) -> BranchState:\n         \"\"\"\n         :param branch: The branch to read.\n         \"\"\"\n         return cls(head=branch.head, base=branch.base)"},
+  {"name": "planted-frozen", "expected": 75, "message": "Freeze the released version, which is only read", "path": "packages/build/src/basstler/build/released_version.py",
+   "excerpt": " # %% the version\n \n \n-@dataclass(kw_only=True)\n+@dataclass(frozen=True, kw_only=True)\n class ReleasedVersion:\n     \"\"\"\n     A version that was released.\n     \"\"\"\n \n     tag: GitTag"},
+  {"name": "planted-off-by-one", "expected": 0, "message": "Count the last day of the window too", "path": "packages/stack/src/basstler/stack/promotion_window.py",
+   "excerpt": "     def is_open(self, *, day: date) -> bool:\n         \"\"\"\n         :return: Whether a branch may be promoted on the day.\n         \"\"\"\n-        return self.first_day <= day < self.last_day\n+        return self.first_day <= day <= self.last_day"},
+  {"name": "planted-newest-first", "expected": 0, "message": "List the newest release first", "path": "packages/build/src/basstler/build/release_list.py",
+   "excerpt": "     def sorted_releases(self) -> list[Release]:\n         \"\"\"\n         :return: The releases in the order they are listed.\n         \"\"\"\n-        return sorted(self.releases, key=lambda release: release.date)\n+        return sorted(self.releases, key=lambda release: release.date, reverse=True)"},
+  {"name": "planted-wording", "expected": 0, "message": "Say in the summary that nothing was pushed", "path": "packages/notes/src/basstler/personal_notes/save_report.py",
+   "excerpt": "     def render(self) -> str:\n         if self.is_unchanged:\n-            return \"The notes are saved.\"\n+            return \"The notes had no changes, so nothing was pushed.\"\n         return f\"The notes are saved as {self.commit.abbreviated}.\""},
+  {"name": "planted-followed-rename", "expected": 0, "message": "Follow the new name of the branch reader, which the git package renamed", "path": "packages/stack/src/basstler/stack/restack.py",
+   "excerpt": "     def restack(self) -> None:\n         \"\"\"\n         Move every branch onto its parent.\n         \"\"\"\n-        for branch in self.git.list_branches():\n+        for branch in self.git.read_local_branches():\n             self.move(branch=branch)"},
+  {"name": "planted-new-option", "expected": 0, "message": "Leave drafts out of the overview", "path": "packages/reviews/src/basstler/reviews/overview.py",
+   "excerpt": "     @property\n     def waiting(self) -> list[PullRequest]:\n         \"\"\"\n         The pull requests that wait for a review.\n         \"\"\"\n-        return [it for it in self.pull_requests if not it.is_approved]\n+        return [\n+            it for it in self.pull_requests if not (it.is_approved or it.is_draft)\n+        ]"}
+]
