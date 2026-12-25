@@ -1,0 +1,11 @@
+[
+ {"name": "a recipe left out by --only has no serves", "project": "notes", "status": "counted",
+  "args": ["plan", "Soup=1", "Dough=2", "--only", "Dough"], "stdin": "# Soup\n- @Dough: 1\n# Dough\nserves: 2\n- flour: 2 g\n",
+  "expect": {"code": 0, "out": "flour: 2 g"}},
+ {"name": "beside it: the recipe left out is right in itself", "project": "notes", "status": "only shown",
+  "args": ["plan", "Soup=2", "Dough=2", "--only", "Dough"], "stdin": "# Soup\nserves: 2\n- salt\n# Dough\nserves: 2\n- flour: 2 g\n",
+  "expect": {"code": 0, "out": "flour: 2 g"}},
+ {"name": "a word of the language as a column name in a query", "project": "query", "status": "unclear",
+  "args": [], "stdin": "table t\na\n1\nend\nfrom t | select where\n",
+  "expect": {"code": 1, "out": "error line 5: bad query"}}
+]
