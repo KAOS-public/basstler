@@ -651,12 +651,11 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         """
         detail = document.detail
         solved = self.context.solved_problem_ids_of(work=entry.work)
-        own = PageDocumentPath.of_work(collection=path.collection, work=entry.work)
         met = self.occurrence_reading(
             problem_id=(
                 solved[0]
                 if len(solved) == 1
-                else f"{PAGE_PROBLEM_PREFIX}{own.identifier}"
+                else Problem.identifier_of_work(work=entry.work)
             ),
             statement=f"What “{entry.title}” would have solved",
             occurrence=ProblemOccurrence(

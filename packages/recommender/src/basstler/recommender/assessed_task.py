@@ -232,6 +232,13 @@ class AssessedTask(Role[JudgedTask]):
     What the owner put off until the task is over.
     """
 
+    needs_told: tuple[ProblemOccurrence, ...] = ()
+    """
+    What the owner answered on the page about needing the task itself, the latest first.
+
+    .. note:: It explains the task, and counts nothing for it.
+    """
+
     goal_work_waiting: str | None = None
     """
     What the work of a goal is that cannot start before the task, ``None`` when the task
@@ -1270,11 +1277,12 @@ class OwnerKnowledge:
         )
 
     def _goal_work_waiting_for(
-        self, *, work_name: str, goals: tuple[Goal, ...]
+        self, *, work_name: str, goals: tuple[Goal, ...], titles: dict[str, str]
     ) -> str | None:
         """
         :param work_name: A piece of work, its name in lower case.
         :param goals: The goals it is a step of.
+        :param titles: The title of each task by the name of its work.
         :return: What the first step is that cannot start before it, of the goal due
             first; ``None`` when a goal names the work itself.
         """
@@ -1286,7 +1294,9 @@ class OwnerKnowledge:
             for step_name in self.step_names_by_goal[first_due]
             if work_name in self.dependencies.names_waited_for.get(step_name, ())
         )
-        return self.title_by_work_name.get(waiting_name, waiting_name)
+        return titles.get(waiting_name) or self.title_by_work_name.get(
+            waiting_name, waiting_name
+        )
 
     @cached_property
     def not_needed_by_work_name(self) -> dict[str, NotNeededAnswer]:
@@ -1738,6 +1748,7 @@ class OwnerKnowledge:
                 for problem in self.problems.problems
                 if problem.identifier in solved_problem_ids
             ),
+            needs_told=self.problems.needs_told_of(work=task.work_reference),
             preferences_in_effect=self.preferences_on(day=day),
             titles_waiting=tuple(
                 titles.get(name) or self.title_by_work_name.get(name, name)
@@ -1750,7 +1761,7 @@ class OwnerKnowledge:
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
             goals=goals,
             goal_work_waiting=self._goal_work_waiting_for(
-                work_name=work_name, goals=goals
+                work_name=work_name, goals=goals, titles=titles
             ),
             commitment=self.aims.commitment_of(work_name=work_name, day=day),
             state=self.aims.state_of(

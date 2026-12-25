@@ -23,8 +23,9 @@ from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
     EvidenceBasis,
+    NeedStrength,
 )
-from basstler.recommender.wording import CountedNoun, DueDay, PlainDay
+from basstler.recommender.wording import CountedNoun, DueDay, PlainDay, QuotedWords
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
@@ -48,6 +49,14 @@ TEXT_BY_LISTING_REASON: dict[ListingReason, str] = {
 }
 """
 Why the list took an entry, where the reason needs no number.
+"""
+
+TEXT_BY_NEED_STRENGTH: dict[NeedStrength, str] = {
+    NeedStrength.BLOCKED: "you could not go on without it",
+    NeedStrength.WOULD_HAVE_HELPED: "it would have helped",
+}
+"""
+How the owner's answer that they needed an entry reads, for the answers that say so.
 """
 
 
@@ -107,6 +116,7 @@ class EntryReasons:
         return {
             reason.text: reason
             for reason in (
+                *self._told_reasons(),
                 *self._waiting_reasons(),
                 *self._find_out_reasons(),
                 *self._return_reasons(),
@@ -128,6 +138,23 @@ class EntryReasons:
         What is known of the entry's work, ``None`` when no plan, issue or file has it.
         """
         return self.facts.task_of(work=self.entry.work)
+
+    def _told_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: What the owner last answered about needing it, in their own words.
+        """
+        for need in () if self._task is None else self._task.needs_told[:1]:
+            words = need.instead or need.doing
+            if words and need.strength in TEXT_BY_NEED_STRENGTH:
+                told_day = PlainDay(named_day=need.day, day=self.facts.day).text
+                yield ShownReason(
+                    text=(
+                        f"You said on {told_day} that "
+                        f"{TEXT_BY_NEED_STRENGTH[need.strength]}: "
+                        f"{QuotedWords(words=words).text}"
+                    ),
+                    basis=EvidenceBasis.ONCE,
+                )
 
     def _waiting_reasons(self) -> Iterator[ShownReason]:
         """
@@ -170,12 +197,14 @@ class EntryReasons:
 
     def _goal_work_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: The work of a goal that cannot start before it, unless its day is told.
+        :return: The work of a goal that cannot start before it, unless its day is told or
+            the owner put it off until this is over.
         """
         if (
             self._task is not None
             and self._task.goal_work_waiting is not None
             and self._task.freed_work is None
+            and self._task.goal_work_waiting not in self._task.titles_waiting
         ):
             yield ShownReason(
                 text=(

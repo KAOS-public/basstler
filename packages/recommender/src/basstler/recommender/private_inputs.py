@@ -34,7 +34,11 @@ from basstler.recommender.exceptions import (
     WorkComparedWithItself,
 )
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.page_document import HasPageAnswer
+from basstler.recommender.page_document import (
+    HasPageAnswer,
+    PageCollection,
+    PageDocumentPath,
+)
 from basstler.recommender.priority_policy import (
     UNSET_LEFT_OUT,
     HasFocusAreaName,
@@ -281,6 +285,16 @@ class Problem(NamedPolicyEntry):
     def distinguishing_name(self) -> str:
         return self.identifier
 
+    @classmethod
+    def identifier_of_work(cls, *, work: WorkReference) -> str:
+        """
+        :param work: A piece of work the page showed.
+        :return: The name of the problem that the owner's answers about needing the work
+            are kept under, when no judgement says what it solves.
+        """
+        path = PageDocumentPath.of_work(collection=PageCollection.FEEDBACK, work=work)
+        return f"{PAGE_PROBLEM_PREFIX}{path.identifier}"
+
     @property
     def is_from_page(self) -> bool:
         """
@@ -409,6 +423,19 @@ class Problems(PrivateInputs, config=ConfigDict(title=PrivateInputFile.PROBLEMS.
     """
     Each problem once.
     """
+
+    def needs_told_of(self, *, work: WorkReference) -> tuple[ProblemOccurrence, ...]:
+        """
+        :param work: A piece of work.
+        :return: What the owner answered about needing it, the latest first.
+        """
+        identifier = Problem.identifier_of_work(work=work)
+        return tuple(
+            occurrence
+            for problem in self.problems
+            if problem.identifier == identifier
+            for occurrence in reversed(problem.real_occurrences)
+        )
 
     @property
     def likely_matches(self) -> tuple[ProblemMatch, ...]:

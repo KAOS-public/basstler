@@ -127,6 +127,7 @@ from basstler.recommender.work_findings import (
     WorkFinding,
     WorkFindings,
 )
+from basstler.recommender.wording import QuotedWords
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
@@ -2264,6 +2265,82 @@ def test_an_entry_other_work_waits_for_says_so_first(making: PageMaking):
         text="You said “Write the evaluation chapter” waits for it.",
         basis=EvidenceBasis.OPINION,
     )
+
+
+@pytest.mark.parametrize(
+    ("strength", "introduction"),
+    [
+        (NeedStrength.BLOCKED, "You said on 20 January that you could not go on"),
+        (NeedStrength.WOULD_HAVE_HELPED, "You said on 20 January that it would"),
+        (NeedStrength.WAS_THERE, None),
+    ],
+)
+def test_what_the_owner_said_of_needing_an_entry_is_quoted(
+    making: PageMaking, strength: NeedStrength, introduction: str | None
+):
+    """
+    First, and not when they could do without it.
+    """
+    work = making.daily_list.entries[0].work
+    words = "I would have started the plan without checking it"
+    problem = Problem(
+        identifier=Problem.identifier_of_work(work=work),
+        statement="What it would have solved",
+        occurrences=(met(date(2030, 1, 20), strength, instead=words),),
+    )
+    Problems(problems=(problem,)).write_to(folder=making.private)
+    making.make()
+    entry = next(entry for entry in making.entries if entry.work == work)
+
+    assert [
+        (reason.text.startswith(introduction or "You said on"), reason.basis)
+        for reason in entry.reasons
+        if QuotedWords(words=words).text in reason.text
+    ] == ([] if introduction is None else [(True, EvidenceBasis.ONCE)])
+
+
+def test_work_the_owner_put_off_for_an_entry_is_named_once(making: PageMaking):
+    """
+    Not again as work of the goal that cannot start before it.
+    """
+    awaited = next(
+        entry.work
+        for entry in making.daily_list.entries
+        if isinstance(entry.work, ItemReference)
+    )
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    Goals(
+        goals=(replace(goal, works=(AWAITED_WORK.work,), state=GoalState.ACTIVE),)
+    ).write_to(folder=making.private)
+    Observations(
+        works=(ObservedWork(work=AWAITED_WORK.work, waits_for=(awaited,)),)
+    ).write_to(folder=making.private)
+
+    def reasons_naming_the_chapter() -> list[str]:
+        """
+        What the awaited entry says of the chapter.
+        """
+        making.make()
+        [entry] = [entry for entry in making.entries if entry.work == awaited]
+        return [reason.text for reason in entry.reasons if "chapter" in reason.text]
+
+    before = reasons_naming_the_chapter()
+    SnoozedWorks(
+        works=(
+            SnoozedWork(
+                work=AWAITED_WORK.work,
+                until=None,
+                reason="not now",
+                waits_for="after that",
+                returns_after=ReturnCondition(work=awaited, event=ReturnEvent.DONE),
+            ),
+        )
+    ).write_to(folder=making.private)
+
+    assert [before, reasons_naming_the_chapter()] == [
+        ["“Write the evaluation chapter” cannot start before it."],
+        ["You said “Write the evaluation chapter” waits for it."],
+    ]
 
 
 # %% wishes
