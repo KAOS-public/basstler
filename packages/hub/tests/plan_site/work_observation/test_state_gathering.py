@@ -608,6 +608,27 @@ def test_an_end_only_the_upstream_shows_stays_while_it_cannot_be_read(
     )
 
 
+def test_a_sign_that_is_gone_is_forgotten_although_an_unrelated_source_fails(
+    observed_world: ObservedWorld,
+):
+    """
+    The sentence was taken out of the plan, and only another item's repository is gone.
+    """
+    elsewhere = manifest_item("mow-lawn", repository="team/gone")
+    observed_world.notes.save_plans(
+        plan_of(finishing(notes="Superseded by the new door."), elsewhere),
+        day=PLANNED_DAY,
+    )
+    first = observed_world.observed(item_identifier="paint-door")
+    observed_world.notes.save_plans(plan_of(finishing(), elsewhere), day=LATER_DAY)
+
+    second = observed_world.look(made_at=NEXT_LOOK)
+
+    assert first.end.state is SetAsideReason.SUPERSEDED
+    assert second.source_by_name["team/gone"].problem is not None
+    assert [work.end for work in second.works] == [None, None]
+
+
 # %% the command
 
 
