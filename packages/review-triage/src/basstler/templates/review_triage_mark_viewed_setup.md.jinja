@@ -35,8 +35,12 @@
 Then run this command again: it checks every step. Once nothing is left,
 `basstler review-triage mark-viewed <number>` falls back to this workflow where it
 cannot mark a pull request's files itself.
-{% else %}
+{% elif setup.is_complete %}
 
 Everything is in place: `basstler review-triage mark-viewed <number>` falls back to
 this workflow where it cannot mark a pull request's files itself.
+{% else %}
+
+Not every step is in place, for the reasons above. Run this command again once they are
+dealt with: it checks every step.
 {% endif %}

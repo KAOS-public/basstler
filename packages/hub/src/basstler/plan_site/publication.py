@@ -193,9 +193,12 @@ class PublicationReport:
 
     @property
     def complete(self) -> bool:
-        """:return: Whether nothing is left to the user."""
-        return not self.pending and not (
-            self.mark_viewed is not None and self.mark_viewed.user_steps
+        """
+        :return: Whether nothing is left to the user and every step of marking files
+            viewed that was asked for is in place.
+        """
+        return not self.pending and (
+            self.mark_viewed is None or self.mark_viewed.is_complete
         )
 
     def render(self) -> str:
@@ -516,8 +519,9 @@ class PlanSitePublication:
         """
         Publish and print what was written and what is left.
 
-        :return: 0 when nothing is left to the user, 1 otherwise, and a failure's own
-            exit status when GitHub or the credential stopped the publication.
+        :return: 0 when the report is :attr:`PublicationReport.complete`, 1 otherwise,
+            and a failure's own exit status when GitHub or the credential stopped the
+            publication.
         """
         try:
             report = self.publish()
