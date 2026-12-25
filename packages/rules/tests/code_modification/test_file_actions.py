@@ -6,6 +6,7 @@ source tree, and writing a tree to disk.
 
 from __future__ import annotations
 
+import codecs
 from pathlib import Path
 
 import pytest
@@ -18,10 +19,12 @@ from basstler.code_modification.file_actions import (
     FileCreation,
     FileDeletion,
     FileMove,
+    ModuleEdit,
 )
+from basstler.code_modification.renames import SymbolRename
 from basstler.code_modification.source_tree import SourceTree
 
-from basstler_testing.constants.paths import RelocationTree
+from basstler_testing.constants.paths import CodeModificationSnippet, RelocationTree
 from basstler_testing.executable_stubs import NEEDS_EXECUTABLE_BIT
 
 # %% the tree changed
@@ -107,6 +110,29 @@ def test_a_deletion_of_other_content_is_refused(before):
         FileDeletion(path=HELPER, content=b"other").apply(target=before)
 
     assert raised.value.expectation is FileExpectation.CONTENT
+
+
+# %% changing a module
+
+
+def test_a_module_edit_keeps_the_byte_order_mark_and_is_undone_exactly():
+    """
+    A module that starts with a byte order mark still does once edited, so undoing the
+    edit gives back its bytes.
+    """
+    path = Path("module.py")
+    before = CodeModificationSnippet.RENAMED_SYMBOL_BEFORE.read_bytes()
+    after = CodeModificationSnippet.RENAMED_SYMBOL_AFTER.read_bytes()
+    tree = SourceTree(files={path: codecs.BOM_UTF8 + before})
+    edit = ModuleEdit(
+        path=path,
+        action=SymbolRename(old_name="Serializer", new_name="PythonSerializer"),
+    )
+
+    applied = edit.apply(target=tree)
+
+    assert applied.result.files == {path: codecs.BOM_UTF8 + after}
+    assert applied.inverse.apply(target=applied.result).result == tree
 
 
 # %% writing a tree to disk

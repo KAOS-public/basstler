@@ -134,7 +134,8 @@ class ModuleEdit(Action[SourceTree]):
 
     path: Path
     """
-    The module changed, relative to the tree's root; read and written as UTF-8.
+    The module changed, relative to the tree's root; read and written in the encoding it
+    declares, UTF-8 where it declares none.
     """
 
     action: Action[libcst.Module]
@@ -147,11 +148,9 @@ class ModuleEdit(Action[SourceTree]):
             raise FileActionTargetError(
                 path=self.path, expectation=FileExpectation.PRESENT
             )
-        module = libcst.parse_module(target.files[self.path].decode(encoding="utf-8"))
+        module = libcst.parse_module(target.files[self.path])
         applied = self.action.apply(target=module)
         return AppliedAction(
-            result=target.change_files(
-                added={self.path: applied.result.code.encode(encoding="utf-8")}
-            ),
+            result=target.change_files(added={self.path: applied.result.bytes}),
             inverse=ModuleEdit(path=self.path, action=applied.inverse),
         )
