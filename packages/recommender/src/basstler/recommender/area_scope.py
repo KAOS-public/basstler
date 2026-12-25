@@ -1,0 +1,173 @@
+"""
+Which focus areas a piece of work counts for, by what the owner lets count towards their
+PhD and their own tools.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
+
+from basstler.recommender.exceptions import ScopeNotApplied, TooLittleWriting
+from basstler.recommender.owner_settings import (
+    OwnerSetting,
+    OwnerSettings,
+    PhdScope,
+    PhdScopeSetting,
+    ToolsScope,
+    ToolsScopeSetting,
+)
+from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_inputs import WorkDone
+from basstler.recommender.work_task import WorkActivity
+
+STARTUP_AREA_NAME = ToolsScope.STARTUP.value
+"""
+The focus area that holds startup work, which the setting names.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class AreaScope:
+    """
+    The rule giving each piece of work the areas it counts for.
+    """
+
+    policy: PriorityPolicy
+    """
+    The policy, whose one area with a least share is the PhD and whose one area with a
+    most share is the owner's own tools.
+    """
+
+    settings: OwnerSettings
+    """
+    What the owner chose.
+    """
+
+    @property
+    def phd_scope(self) -> PhdScope:
+        """
+        What counts towards the PhD.
+        """
+        return self.settings.in_effect(kind=PhdScopeSetting).value
+
+    @property
+    def tools_scope(self) -> ToolsScope:
+        """
+        What counts towards the owner's own tools.
+        """
+        return self.settings.in_effect(kind=ToolsScopeSetting).value
+
+    @property
+    def phd_area_name(self) -> str | None:
+        """
+        The PhD's area, ``None`` when the policy leaves it open.
+        """
+        target = self.policy.leading_target
+        return None if target is None else target.focus_area_name
+
+    @property
+    def tools_area_name(self) -> str | None:
+        """
+        The own tools' area, ``None`` when the policy leaves it open.
+        """
+        target = self.policy.capped_target
+        return None if target is None else target.focus_area_name
+
+    def areas_counted(
+        self, *, judged_area_name: str | None, label: str | None
+    ) -> tuple[str, ...]:
+        """
+        :param judged_area_name: The area the private inputs give, ``None`` without one.
+        :param label: The area the plan itself gives, ``None`` without one.
+        :return: The areas the work's points are split between, none when nothing says.
+        """
+        own_area_name = judged_area_name or label
+        if own_area_name is None:
+            return ()
+        if self.phd_scope is PhdScope.ALL and label == self.phd_area_name:
+            return (label,)
+        is_startup_tool = label == STARTUP_AREA_NAME and own_area_name in (
+            self.tools_area_name,
+            STARTUP_AREA_NAME,
+        )
+        if not is_startup_tool or self._reason_tools_not_applied is not None:
+            return (own_area_name,)
+        return {
+            ToolsScope.ALL_TOOLS: (own_area_name,),
+            ToolsScope.HALF: (self.tools_area_name, STARTUP_AREA_NAME),
+            ToolsScope.STARTUP: (STARTUP_AREA_NAME,),
+        }[self.tools_scope]
+
+    @property
+    def _reason_tools_not_applied(self) -> str | None:
+        """
+        What the policy lacks to tell startup work from the own tools, ``None`` when
+        nothing.
+        """
+        if self.tools_area_name is None:
+            return "the policy has not one area alone with a most share"
+        if STARTUP_AREA_NAME not in self.policy.focus_area_names:
+            return f"the policy has no area {STARTUP_AREA_NAME!r}"
+        return None
+
+    # %% findings
+
+    def findings(self, *, is_any_label_known: bool) -> Iterator[ScopeNotApplied]:
+        """
+        :param is_any_label_known: Whether any plan's own area is known.
+        :return: A finding for each scope that cannot be applied.
+        """
+        no_label = None if is_any_label_known else "the ranking gives no plan's area"
+        no_phd_area = (
+            "the policy has not one area alone with a least share"
+            if self.phd_area_name is None
+            else None
+        )
+        missing_by_scope = {
+            PhdScope.ALL: no_phd_area or no_label,
+            PhdScope.WRITING: no_phd_area,
+            ToolsScope.HALF: self._reason_tools_not_applied or no_label,
+            ToolsScope.STARTUP: self._reason_tools_not_applied or no_label,
+        }
+        settings: tuple[OwnerSetting, ...] = (
+            self.settings.in_effect(kind=PhdScopeSetting),
+            self.settings.in_effect(kind=ToolsScopeSetting),
+        )
+        for setting in settings:
+            missing = missing_by_scope.get(setting.value)
+            if missing is not None:
+                yield ScopeNotApplied(
+                    setting_name=setting.distinguishing_name,
+                    value=setting.value,
+                    missing=missing,
+                )
+
+    def writing_findings(
+        self, *, work_of_the_week: Iterable[WorkDone]
+    ) -> Iterator[TooLittleWriting]:
+        """
+        :param work_of_the_week: The week's work, done and planned.
+        :return: That less than half of the PhD's points are reading, writing or
+            experiments, when the owner wants half; work of unknown kind is not.
+        """
+        if self.phd_scope is not PhdScope.WRITING or self.phd_area_name is None:
+            return
+        phd_work = [
+            work
+            for work in work_of_the_week
+            if work.focus_area_name == self.phd_area_name
+        ]
+        all_points = sum(work.points for work in phd_work)
+        counting_points = sum(
+            work.points
+            for work in phd_work
+            if work.activity
+            in (WorkActivity.READ, WorkActivity.WRITE, WorkActivity.EXPERIMENT)
+        )
+        if counting_points < all_points / 2:
+            yield TooLittleWriting(
+                focus_area_name=self.phd_area_name,
+                counting_points=counting_points,
+                all_points=all_points,
+            )

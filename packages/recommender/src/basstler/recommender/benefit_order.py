@@ -254,7 +254,7 @@ class WeightedSumOrder(WorkOrder, ABC):
         :param task: A task.
         :return: Whether its deadline is near and has not passed.
         """
-        deadline = task.correction.deadline
+        deadline = task.deadline
         last_near_day = self.day + timedelta(days=self.weights.near_deadline_days)
         return deadline is not None and self.day <= deadline <= last_near_day
 
@@ -264,8 +264,8 @@ class WeightedSumOrder(WorkOrder, ABC):
         :return: Those of them due soon that share the nearest deadline.
         """
         due_soon = [task for task in tasks if self.is_due_soon(task=task)]
-        nearest = min((task.correction.deadline for task in due_soon), default=None)
-        return [task for task in due_soon if task.correction.deadline == nearest]
+        nearest = min((task.deadline for task in due_soon), default=None)
+        return [task for task in due_soon if task.deadline == nearest]
 
     def score_of(self, *, task: AssessedTask) -> float:
         """
@@ -388,14 +388,18 @@ class WeightedSumOrder(WorkOrder, ABC):
         """
         if not self.is_due_soon(task=task):
             return ()
-        deadline = task.correction.deadline
-        days_left = (deadline - self.day).days
+        due = DueDay(deadline=task.deadline, day=self.day).text
+        days_left = (task.deadline - self.day).days
         return (
             FeatureContribution(
                 feature=WorkFeature.NEAR_DEADLINE,
                 value=1 - days_left / self.weights.near_deadline_days,
                 weight=self.weights.feature_weights[WorkFeature.NEAR_DEADLINE],
-                explanation=f"It {DueDay(deadline=deadline, day=self.day).text}.",
+                explanation=(
+                    f"“{task.freed_work.title}” waits for it and {due}."
+                    if task.frees_dated_work_first
+                    else f"It {due}."
+                ),
             ),
         )
 

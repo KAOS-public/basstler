@@ -1,0 +1,208 @@
+"""
+The answers of the owner's page that change no other private file, kept as they were
+given.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from enum import StrEnum
+from typing import Annotated
+
+from pydantic import AwareDatetime, ConfigDict
+
+from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_document import HasPageAnswer
+from basstler.recommender.priority_policy import UNSET_LEFT_OUT
+from basstler.recommender.private_inputs import (
+    CalendarDayText,
+    HasWorkReference,
+    PrivateInputs,
+)
+from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
+
+# %% the place in the list
+
+
+class RightPlace(StrEnum):
+    """
+    Where work belongs that stood at the wrong place of a list.
+    """
+
+    HIGHER = "higher"
+    LOWER = "lower"
+    NOT_HERE = "not_here"
+
+
+class PlaceAnswer(HasWorkReference, HasPageAnswer):
+    """
+    The owner's word that work stood at the wrong place of a day's list.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day of the list.
+    """
+
+    right_place: RightPlace | None
+    """
+    Where it belongs, ``None`` when they did not say.
+    """
+
+    note: str | None
+    """
+    What they wrote about it.
+    """
+
+
+# %% questions
+
+
+class QuestionKind(StrEnum):
+    """
+    What a question of the page settles.
+    """
+
+    STILL_WANTED = "still_wanted"
+    FINISHED = "finished"
+    DECISION = "decision"
+    WRONG_AREA = "wrong_area"
+
+
+class StillWantedOption(StrEnum):
+    """
+    The answers to whether work is still wanted.
+    """
+
+    KEEP = "keep"
+    DROP = "drop"
+
+
+class FinishedOption(StrEnum):
+    """
+    The answers to whether work is finished.
+    """
+
+    YES = "yes"
+    PARTLY = "partly"
+    NO = "no"
+
+
+class QuestionAnswer(HasPageAnswer):
+    """
+    The owner's answer to one question.
+    """
+
+    kind: QuestionKind
+    """
+    What the question settles.
+    """
+
+    title: str
+    """
+    The question.
+    """
+
+    option: str
+    """
+    The key of the option chosen.
+    """
+
+    option_text: str
+    """
+    What the option said.
+    """
+
+    answered_at: AwareDatetime
+    """
+    When it was answered.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The work it is about, ``None`` for a question about none.
+    """
+
+    note: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the owner wrote with it.
+    """
+
+
+# %% findings
+
+
+class FindingVerdict(StrEnum):
+    """
+    What the owner thinks of something seen in how they work.
+    """
+
+    RIGHT = "right"
+    WRONG = "wrong"
+    TRY_IT = "try_it"
+
+
+class FindingAnswer(HasPageAnswer):
+    """
+    The owner's answer to one weekly finding.
+    """
+
+    verdict: FindingVerdict
+    """
+    What they think of it.
+    """
+
+    answered_at: AwareDatetime
+    """
+    When it was answered.
+    """
+
+    note: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What they wrote with it.
+    """
+
+
+# %% the file
+
+
+class PageAnswers(
+    PrivateInputs, config=ConfigDict(title=PrivateInputFile.PAGE_ANSWERS.name)
+):
+    """
+    Every such answer so far.
+    """
+
+    places: tuple[PlaceAnswer, ...] = ()
+    """
+    What stood at the wrong place.
+    """
+
+    questions: tuple[QuestionAnswer, ...] = ()
+    """
+    The answered questions.
+    """
+
+    findings: tuple[FindingAnswer, ...] = ()
+    """
+    The answered findings.
+    """
+
+    def last_day_wanted(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The last day the owner said they still want it, ``None`` when they
+            never did.
+        """
+        return max(
+            (
+                answer.answered_at.date()
+                for answer in self.questions
+                if answer.kind is QuestionKind.STILL_WANTED
+                and answer.option == StillWantedOption.KEEP
+                and answer.work is not None
+                and WorkReferenceText().caseless_name_of(reference=answer.work)
+                == work_name
+            ),
+            default=None,
+        )

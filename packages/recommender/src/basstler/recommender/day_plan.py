@@ -14,6 +14,8 @@ from enum import StrEnum
 from krrood.exceptions import DataclassException
 
 from basstler.github.repository import IssueReference
+from basstler.recommender.absence import AbsenceReason
+from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder, FeatureContribution
 from basstler.recommender.exceptions import (
@@ -31,12 +33,18 @@ from basstler.recommender.exceptions import (
     WorkLogOutdated,
     WorkWithoutFocusArea,
 )
+from basstler.recommender.extra_work import ExtraWork, ExtraWorkTask
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.work_order import OrderStrategy, PlacingReason, WorkOrder
-from basstler.recommender.work_task import WaitingReason, WaitingWork, WorkTask
+from basstler.recommender.work_task import (
+    RepositoryTask,
+    WaitingReason,
+    WaitingWork,
+    WorkTask,
+)
 
 # %% what the list says of itself
 
@@ -78,10 +86,19 @@ class ListingReason(StrEnum):
     """
 
     NEAR_DEADLINE = "its deadline is the nearest"
+    FREES_DATED_WORK = "work with the nearest deadline waits for it"
     AREA_WAITED_LONGEST = "its area waited too long"
     AREA_BEHIND_LEAST_SHARE = "its area is furthest behind its least share"
     RANK = "it ranks first"
     FIND_OUT = "nobody knows whom it helps"
+    NOTHING_ELSE = "nothing else that helps is left for the day"
+
+    @property
+    def is_about_deadline(self) -> bool:
+        """
+        Whether a near deadline put the entry there.
+        """
+        return self in (ListingReason.NEAR_DEADLINE, ListingReason.FREES_DATED_WORK)
 
 
 class ShareShortfallReason(StrEnum):
@@ -119,6 +136,12 @@ class FindOutQuestion(StrEnum):
         if isinstance(task.work_reference, IssueReference):
             return cls.ISSUE
         return cls.PLANNED
+
+
+type LeftOutReason = SetAsideReason | WaitingReason | AbsenceReason | HiddenReason
+"""
+Why open work is not on the day's list.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -180,7 +203,7 @@ class DayPlan:
     What the owner has to know or fix, passed deadlines leading.
     """
 
-    hidden_counts: dict[SetAsideReason | WaitingReason | HiddenReason, int]
+    hidden_counts: dict[LeftOutReason, int]
     """
     How much of that work is not listed, by why.
     """
@@ -269,8 +292,9 @@ class DayPlanDraft:
         :param task: A task not listed.
         :return: Whether its area has room for it this week.
         """
-        return self.ledger.has_room_for(
-            area_name=task.focus_area_name, points=task.ledger_points
+        return all(
+            self.ledger.has_room_for(area_name=area_name, points=points)
+            for area_name, points in task.points_by_area.items()
         )
 
     def shortfall_reason_of(self, *, area_name: str) -> ShareShortfallReason:
@@ -304,7 +328,7 @@ class DayPlanDraft:
             return self._reason_of_full_list(area_name=area_name)
         if decisive_entry.task.focus_area_name == area_name:
             return ShareShortfallReason.NO_ROOM_LEFT
-        if decisive_entry.listed_because is ListingReason.NEAR_DEADLINE:
+        if decisive_entry.listed_because.is_about_deadline:
             return ShareShortfallReason.DATED_WORK_FIRST
         return ShareShortfallReason.OTHER_AREA_FIRST
 
@@ -315,7 +339,7 @@ class DayPlanDraft:
             holds its most tasks.
         """
         dated_work_took_places = any(
-            entry.listed_because is ListingReason.NEAR_DEADLINE
+            entry.listed_because.is_about_deadline
             and entry.task.focus_area_name != area_name
             for entry in self.entries
         )
@@ -340,6 +364,11 @@ class DayPlanDraft:
             return False
         listed_because, candidates = self._candidates_among(fitting=fitting)
         task, *others = order.arrange(tasks=candidates)
+        if (
+            listed_because is ListingReason.NEAR_DEADLINE
+            and task.frees_dated_work_first
+        ):
+            listed_because = ListingReason.FREES_DATED_WORK
         self.unlisted.remove(task)
         self.entries.append(
             DayPlanEntry(
@@ -350,9 +379,10 @@ class DayPlanDraft:
                 contributions=self.benefit_order.explain(task=task),
             )
         )
-        self.ledger = self.ledger.with_planned(
-            area_name=task.focus_area_name, points=task.ledger_points
-        )
+        for area_name, points in task.points_by_area.items():
+            self.ledger = self.ledger.with_planned(
+                area_name=area_name, points=points, activity=task.activity
+            )
         return True
 
     def _candidates_among(
@@ -415,12 +445,12 @@ class AreaShortOfLeastShare:
     """
 
     @property
-    def listed_points(self) -> int:
+    def listed_points(self) -> float:
         """
         The points the list gives the area.
         """
         return sum(
-            entry.task.ledger_points
+            entry.task.points_for_each_area
             for entry in self.draft.entries
             if entry.task.focus_area_name == self.focus_area_name
         )
@@ -436,14 +466,14 @@ class AreaShortOfLeastShare:
         )
 
     @property
-    def ready_points(self) -> int:
+    def ready_points(self) -> float:
         """
         The points of its ready work known to be useful, listed or not.
         """
         return sum(
-            task.ledger_points
+            task.points_for_each_area
             for task in self.tasks
-            if task.is_known_useful and not task.is_never_listed
+            if task.is_known_useful and task.is_listable
         )
 
     @property
@@ -477,8 +507,7 @@ class AreaShortOfLeastShare:
                 missing_points=self.missing_points,
                 ready_points=self.ready_points,
                 unjudged_task_count=sum(
-                    task.is_usefulness_open and not task.is_never_listed
-                    for task in self.tasks
+                    task.is_usefulness_open and task.is_listable for task in self.tasks
                 ),
                 waiting_task_count=self.waiting_areas.count(self.focus_area_name),
                 waiting_without_area_count=self.waiting_areas.count(None),
@@ -532,12 +561,24 @@ class DayPlanner:
     How the owner's weeks run.
     """
 
+    fallback: ExtraWork | None = None
+    """
+    What a list holds that would be empty, ``None`` to leave it empty.
+    """
+
     @property
     def day(self) -> date:
         """
         The day being planned.
         """
         return self.benefit_order.day
+
+    @property
+    def _area_scope(self) -> AreaScope:
+        """
+        The rule giving each piece of work its areas.
+        """
+        return AreaScope(policy=self.policy, settings=self.knowledge.settings)
 
     def plan(
         self,
@@ -557,8 +598,12 @@ class DayPlanner:
         """
         self.knowledge.refuse_names_undeclared_in(policy=self.policy)
         waiting = tuple(waiting)
-        assessed = self.knowledge.assess(tasks=tasks, policy=self.policy, day=self.day)
-        listable = [task for task in assessed if not task.is_never_listed]
+        assessed = self.knowledge.assess(
+            tasks=(*tasks, *self.knowledge.extra_work.tasks),
+            policy=self.policy,
+            day=self.day,
+        )
+        listable = [task for task in assessed if task.is_listable]
         draft = self._filled_draft(listable=listable)
         short_areas = self._areas_short_of_least_share(
             draft=draft, assessed=assessed, waiting=waiting
@@ -578,26 +623,29 @@ class DayPlanner:
         hidden_reasons = [
             *(work.reason for work in waiting),
             *(
-                HiddenReason.TRACKS_PLAN if task.tracks_plan else task.set_aside_reason
+                HiddenReason.TRACKS_PLAN if task.tracks_plan else task.left_out_reason
                 for task in assessed
-                if task.is_never_listed
+                if not task.is_listable
             ),
             *(HiddenReason.HELPS_NOBODY for task in listable if task.helps_nobody),
             *(reason for _, reason in unlisted_reasons),
         ]
         return DayPlan(
             day=self.day,
-            entries=(*draft.entries, *questions),
+            entries=(*draft.entries, *questions) or self._fallback_entries(),
             findings=(
                 *self._passed_deadlines(listable=listable),
                 *(
                     DatedWorkNotListed(
                         title=task.title,
-                        deadline=task.correction.deadline,
+                        deadline=task.deadline,
                         day=self.day,
                         reason=reason,
                     )
-                    for task, reason in unlisted_reasons
+                    for task, reason in (
+                        *unlisted_reasons,
+                        *self._absent_with_reasons(assessed=assessed),
+                    )
                     if self.benefit_order.is_due_soon(task=task)
                 ),
                 *self._week_findings(draft=draft, short_areas=short_areas),
@@ -609,6 +657,40 @@ class DayPlanner:
                 ),
             ),
             hidden_counts=dict(Counter(hidden_reasons)),
+        )
+
+    @staticmethod
+    def _absent_with_reasons(
+        *, assessed: tuple[AssessedTask, ...]
+    ) -> Iterator[tuple[AssessedTask, AbsenceReason]]:
+        """
+        :param assessed: Every task there is.
+        :return: Each one that is off the list for now and not over, with why.
+        """
+        for task in assessed:
+            reason = task.absence_reason
+            if reason is not None and not (task.is_never_listed or reason.is_over):
+                yield task, reason
+
+    def _fallback_entries(self) -> tuple[DayPlanEntry, ...]:
+        """
+        :return: :attr:`fallback` as the only entry, none without one.
+        """
+        if self.fallback is None:
+            return ()
+        (task,) = self.knowledge.assess(
+            tasks=(ExtraWorkTask(extra=self.fallback),),
+            policy=self.policy,
+            day=self.day,
+        )
+        return (
+            DayPlanEntry(
+                task=task,
+                proposed_by=self.benefit_order.strategy,
+                listed_because=ListingReason.NOTHING_ELSE,
+                placed_because=PlacingReason.ONLY_CHOICE,
+                contributions=self.benefit_order.explain(task=task),
+            ),
         )
 
     def _filled_draft(self, *, listable: list[AssessedTask]) -> DayPlanDraft:
@@ -726,12 +808,9 @@ class DayPlanner:
         :return: A finding for each past its deadline, the longest past first.
         """
         passed = [
-            DeadlinePassed(
-                title=task.title, deadline=task.correction.deadline, day=self.day
-            )
+            DeadlinePassed(title=task.title, deadline=task.deadline, day=self.day)
             for task in listable
-            if task.correction.deadline is not None
-            and task.correction.deadline < self.day
+            if task.deadline is not None and task.deadline < self.day
         ]
         return tuple(sorted(passed, key=lambda finding: finding.deadline))
 
@@ -745,7 +824,9 @@ class DayPlanner:
         """
         never_fitting = tuple(
             TaskExceedsMostShare(
-                title=task.title, points=task.ledger_points, most_points=most_points
+                title=task.title,
+                points=task.points_for_each_area,
+                most_points=most_points,
             )
             for task in draft.unlisted
             if (
@@ -754,7 +835,7 @@ class DayPlanner:
                 )
             )
             is not None
-            and task.ledger_points > most_points
+            and task.points_for_each_area > most_points
         )
         if (
             len(draft.entries) >= self.most_tasks_a_day
@@ -788,6 +869,9 @@ class DayPlanner:
         yield from draft.ledger.least_shares_missed_last_week
         if self.policy.focus_areas:
             yield from self._work_log_findings()
+        yield from self._area_scope.writing_findings(
+            work_of_the_week=draft.ledger.work_of_the_week
+        )
         for area in short_areas:
             yield from area.findings()
 
@@ -830,6 +914,14 @@ class DayPlanner:
         :return: What is wrong with the inputs: names of nothing ready, work of no area,
             problems nothing describes, unknown files, then an old ranking.
         """
+        yield from self.knowledge.settings.findings_under(policy=self.policy)
+        yield from self._area_scope.findings(
+            is_any_label_known=any(
+                task.focus_area_names
+                for task in assessed
+                if isinstance(task.root_persistent_entity, RepositoryTask)
+            )
+        )
         yield from self.knowledge.findings_about_work_not_ready(
             tasks=assessed, waiting=waiting, day=self.day
         )

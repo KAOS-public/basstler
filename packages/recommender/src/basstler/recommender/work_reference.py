@@ -1,13 +1,14 @@
 """
 How a file the owner writes names one piece of work: a plan item, a whole plan or an
-issue, each by the repository holding it.
+issue, each by the repository holding it, or work no plan holds by its own name.
 """
 
 from __future__ import annotations
 
 from abc import ABC
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 from basstler.github.repository import HasRepository, IssueReference, Repository
 from basstler.github.wire_form import WireForm
@@ -18,9 +19,24 @@ from basstler.plan.dependencies import (
 )
 from basstler.recommender.exceptions import MalformedWorkReference
 
-type WorkReference = ItemReference | IssueReference
+# %% work no plan holds
+
+
+@dataclass(frozen=True, kw_only=True)
+class ExtraWorkReference:
+    """
+    One piece of work the owner wrote down themselves, outside every plan and issue.
+    """
+
+    identifier: str
+    """
+    The name it has among the owner's other work of that sort.
+    """
+
+
+type WorkReference = ItemReference | IssueReference | ExtraWorkReference
 """
-One piece of work the owner can take up: a plan item or an issue.
+One piece of work the owner can take up: a plan item, an issue or work no plan holds.
 """
 
 # %% the text form
@@ -34,6 +50,17 @@ class IssueReferenceSyntax(StrEnum):
     NUMBER_SEPARATOR = "#"
     """
     Separates the repository from the issue's number.
+    """
+
+
+class ExtraWorkReferenceSyntax(StrEnum):
+    """
+    The marks in the name of work no plan holds, ``extra:pack-boxes``.
+    """
+
+    OPENING = "extra:"
+    """
+    Stands where a plan item or an issue names its repository.
     """
 
 
@@ -85,17 +112,23 @@ class PlanReferenceText(ReferenceText[PlanReference]):
         )
 
 
-class WorkReferenceText(ReferenceText[ItemReference | IssueReference]):
+class WorkReferenceText(
+    ReferenceText[ItemReference | IssueReference | ExtraWorkReference]
+):
     """
     A plan item written as another repository's plan depends on it,
-    ``owner/name:plan/item``, or an issue written ``owner/name#12``.
+    ``owner/name:plan/item``, an issue written ``owner/name#12``, or work no plan holds
+    written ``extra:name``.
     """
 
     def read(self, *, value: Any, read: HasRepository | None) -> WorkReference:
         """
-        :raises MalformedWorkReference: If the text names neither.
+        :raises MalformedWorkReference: If the text names none of them.
         """
         text = str(value)
+        opening = ExtraWorkReferenceSyntax.OPENING
+        if text.startswith(opening) and text != opening:
+            return ExtraWorkReference(identifier=text.removeprefix(opening))
         repository_name, separator, number = text.partition(
             IssueReferenceSyntax.NUMBER_SEPARATOR
         )
@@ -115,7 +148,17 @@ class WorkReferenceText(ReferenceText[ItemReference | IssueReference]):
     def write(self, *, owned: WorkReference) -> str:
         if isinstance(owned, ItemReference):
             return owned.text
+        if isinstance(owned, ExtraWorkReference):
+            return f"{ExtraWorkReferenceSyntax.OPENING}{owned.identifier}"
         return (
             f"{owned.repository.full_name}{IssueReferenceSyntax.NUMBER_SEPARATOR}"
             f"{owned.number}"
         )
+
+
+type WorkNamedInFile = Annotated[
+    ItemReference | IssueReference | ExtraWorkReference, WorkReferenceText()
+]
+"""
+A :data:`WorkReference` a private input holds as :class:`WorkReferenceText` writes it.
+"""

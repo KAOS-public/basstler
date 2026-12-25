@@ -6,9 +6,9 @@ counts for, whom it helps, and whether it is listed at all.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import cached_property
 from pathlib import Path
 
@@ -18,6 +18,8 @@ from basstler.github.repository import IssueReference
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.plan.work_classification import WorkKind
+from basstler.recommender.absence import AbsenceReason
+from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.exceptions import (
     CorrectionNamesNoSizeBucket,
     DatedWorkNotReady,
@@ -25,7 +27,10 @@ from basstler.recommender.exceptions import (
     ReferencesNotReady,
     UndeclaredFocusArea,
 )
+from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
+from basstler.recommender.page_answers import PageAnswers
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -45,11 +50,33 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
     WorkLog,
 )
+from basstler.recommender.snoozed_work import SnoozedWorks
 from basstler.recommender.work_ranker import JudgedTask
-from basstler.recommender.work_reference import PlanReferenceText, WorkReferenceText
+from basstler.recommender.work_reference import (
+    PlanReferenceText,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.recommender.work_task import WaitingWork, WorkTask
 
 # %% one task
+
+
+@dataclass(frozen=True, kw_only=True)
+class FreedWork:
+    """
+    Dated work that waits until a task is done.
+    """
+
+    title: str
+    """
+    What the waiting work is, its name where no task holds it.
+    """
+
+    deadline: date
+    """
+    The last day the waiting work is of use.
+    """
 
 
 @dataclass(eq=False, kw_only=True)
@@ -101,14 +128,87 @@ class AssessedTask(Role[JudgedTask]):
     The task's issue, ``None`` for a plan item or an issue nothing describes.
     """
 
+    freed_work: FreedWork | None = None
+    """
+    The most urgent of the dated work waiting for the task, ``None`` without any.
+    """
+
+    absence_reason: AbsenceReason | None = None
+    """
+    What keeps the task off the list for now, ``None`` when nothing does.
+    """
+
+    counted_area_names: tuple[str, ...]
+    """
+    The areas the task's points are split between, the one it is listed for first; none
+    when nothing says.
+    """
+
+    @property
+    def plain_title(self) -> str:
+        """
+        What the task is, in the owner's plain words where they gave any.
+        """
+        return self.correction.plain_title or self.title
+
+    @property
+    def own_deadline(self) -> date | None:
+        """
+        The last day the task itself is of use, as corrected.
+        """
+        return self.correction.deadline or self.associated_object.deadline
+
+    @property
+    def frees_dated_work_first(self) -> bool:
+        """
+        Whether work waiting for the task is due before the task itself.
+        """
+        if self.freed_work is None:
+            return False
+        own_deadline = self.own_deadline
+        return own_deadline is None or self.freed_work.deadline < own_deadline
+
+    @property
+    def deadline(self) -> date | None:
+        """
+        The day the task or the work waiting for it is due, whichever is first.
+        """
+        if self.frees_dated_work_first:
+            return self.freed_work.deadline
+        return self.own_deadline
+
     @property
     def focus_area_name(self) -> str | None:
         """
-        The one area the task counts for, ``None`` when nothing says.
+        The area the task is listed for, ``None`` when nothing says.
         """
-        return self.correction.focus_area_name or next(
-            iter(self.focus_area_names), None
+        return next(iter(self.counted_area_names), None)
+
+    @property
+    def is_area_judged(self) -> bool:
+        """
+        Whether the private inputs give the area, rather than only the plan's label.
+        """
+        return (
+            isinstance(self.root_persistent_entity, ExtraWorkTask)
+            or self.correction.focus_area_name is not None
         )
+
+    @property
+    def points_for_each_area(self) -> float:
+        """
+        What the task counts towards each of :attr:`counted_area_names`.
+        """
+        if len(self.counted_area_names) < 2:
+            return self.ledger_points
+        return self.ledger_points / len(self.counted_area_names)
+
+    @property
+    def points_by_area(self) -> dict[str, float]:
+        """
+        :attr:`points_for_each_area` by the area's name.
+        """
+        return dict.fromkeys(self.counted_area_names, self.points_for_each_area)
 
     @property
     def is_effort_known(self) -> bool:
@@ -185,6 +285,20 @@ class AssessedTask(Role[JudgedTask]):
         Whether the task is no work or its owner set it aside.
         """
         return self.tracks_plan or self.set_aside_reason is not None
+
+    @property
+    def left_out_reason(self) -> SetAsideReason | AbsenceReason | None:
+        """
+        Why the task cannot be listed today although it is work, ``None`` when it can.
+        """
+        return self.set_aside_reason or self.absence_reason
+
+    @property
+    def is_listable(self) -> bool:
+        """
+        Whether today's list may hold the task.
+        """
+        return not self.is_never_listed and self.absence_reason is None
 
     @property
     def is_benefit_known(self) -> bool:
@@ -301,6 +415,32 @@ class OwnerKnowledge:
     The open issues' labels and descriptions.
     """
 
+    extra_work: ExtraWorks = ExtraWorks()
+    """
+    The work no plan holds.
+    """
+
+    snoozed: SnoozedWorks = SnoozedWorks()
+    """
+    The work put off.
+    """
+
+    page_answers: PageAnswers = PageAnswers()
+    """
+    What the owner answered on the page.
+    """
+
+    settings: OwnerSettings = OwnerSettings()
+    """
+    What they chose of the recommender's own rules.
+    """
+
+    most_days_put_off: int = 2
+    """
+    On how many days work may be put off before the owner is asked whether they still
+    want it.
+    """
+
     unknown_file_names: tuple[str, ...] = ()
     """
     The files of the folder that hold no kind of input, such as one misspelt.
@@ -323,6 +463,10 @@ class OwnerKnowledge:
             preferences=Preferences.read_from(folder=folder),
             work_log=WorkLog.read_from(folder=folder),
             issues=DescribedIssues.read_from(folder=folder),
+            extra_work=ExtraWorks.read_from(folder=folder),
+            snoozed=SnoozedWorks.read_from(folder=folder),
+            page_answers=PageAnswers.read_from(folder=folder),
+            settings=OwnerSettings.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -351,6 +495,7 @@ class OwnerKnowledge:
                 for area_name in preference.focus_area_names
             ),
             *(work.focus_area_name for work in self.work_log.work_done),
+            *(extra.focus_area_name for extra in self.extra_work.works),
         )
         undeclared = tuple(
             dict.fromkeys(
@@ -387,12 +532,97 @@ class OwnerKnowledge:
     @cached_property
     def benefits_by_work_name(self) -> dict[str, tuple[BenefitJudgement, ...]]:
         """
-        The judgements of each piece of work by its :attr:`~HasWorkReference.work_name`.
+        The judgements of each piece of work by its :attr:`~HasWorkReference.work_name`;
+        one of :attr:`benefits` replaces what the extra work says of itself.
         """
+        judgements = (
+            *(
+                judgement
+                for extra in self.extra_work.works
+                for judgement in extra.judgements
+            ),
+            *self.benefits.judgements,
+        )
+        last_judgements = {
+            judgement.distinguishing_name: judgement for judgement in judgements
+        }
         benefits: defaultdict[str, tuple[BenefitJudgement, ...]] = defaultdict(tuple)
-        for benefit in self.benefits.judgements:
+        for benefit in last_judgements.values():
             benefits[benefit.work_name] += (benefit,)
         return dict(benefits)
+
+    def absence_reason_of(self, *, task: WorkTask, day: date) -> AbsenceReason | None:
+        """
+        :param task: Something the owner could do.
+        :param day: The day of the list.
+        :return: What keeps it off that list, ``None`` when nothing does.
+        """
+        work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
+        if isinstance(task, ExtraWorkTask) and task.extra.has_lapsed_on(day=day):
+            return AbsenceReason.LAPSED
+        if self._is_done(task=task, day=day):
+            return AbsenceReason.DONE
+        if work_name in self._names_waiting_for_owner(day=day):
+            return AbsenceReason.WAITS_FOR_OWNER
+        snoozed = self.snoozed.last_about(work_name=work_name)
+        if snoozed is not None and snoozed.holds_on(day=day):
+            if snoozed.until is None:
+                return AbsenceReason.PUT_OFF_FOR_GOOD
+            return AbsenceReason.PUT_OFF
+        days_put_off = self.snoozed.count_days_put_off(
+            work_name=work_name,
+            after=self.page_answers.last_day_wanted(work_name=work_name),
+        )
+        if days_put_off > self.most_days_put_off:
+            return AbsenceReason.ASKED_ABOUT
+        return None
+
+    def _is_done(self, *, task: WorkTask, day: date) -> bool:
+        """
+        :param task: Something the owner could do.
+        :param day: The day of the list.
+        :return: Whether the owner did it: for good when nothing else would say so, else
+            until its plan or issue had the days of a snooze to say it too.
+        """
+        done_on = self.work_log.last_day_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=task.work_reference)
+        )
+        if done_on is None:
+            return False
+        if isinstance(task, ExtraWorkTask):
+            return True
+        return day < done_on + timedelta(
+            days=self.settings.in_effect(kind=SnoozeDays).value
+        )
+
+    def _open_extra_work(self, *, day: date) -> Iterator[ExtraWork]:
+        """
+        :param day: The day of the list.
+        :return: The extra work neither done, lapsed nor set aside.
+        """
+        for task in self.extra_work.tasks:
+            work_name = WorkReferenceText().caseless_name_of(
+                reference=task.work_reference
+            )
+            correction = self.correction_by_work_name.get(work_name)
+            if (
+                self._is_done(task=task, day=day)
+                or task.extra.has_lapsed_on(day=day)
+                or (correction is not None and correction.set_aside is not None)
+            ):
+                continue
+            yield task.extra
+
+    def _names_waiting_for_owner(self, *, day: date) -> frozenset[str]:
+        """
+        :param day: The day of the list.
+        :return: The name of each piece of work open extra work unblocks.
+        """
+        return frozenset(
+            WorkReferenceText().caseless_name_of(reference=waiting)
+            for extra in self._open_extra_work(day=day)
+            for waiting in extra.unblocks
+        )
 
     @property
     def missing_problem_ids(self) -> tuple[str, ...]:
@@ -518,13 +748,65 @@ class OwnerKnowledge:
         judged_tasks = [
             JudgedTask.judged_by(policy=policy, task=task) for task in tasks
         ]
-        middle_bucket = self._middle_size_bucket_of(tasks=judged_tasks, policy=policy)
+        middle_bucket = self._middle_size_bucket_of(
+            tasks=[
+                task
+                for task in judged_tasks
+                if not isinstance(task.associated_object, ExtraWorkTask)
+            ],
+            policy=policy,
+        )
+        titles = {
+            WorkReferenceText().caseless_name_of(reference=task.work_reference): (
+                self._correction_of(task=task).plain_title or task.title
+            )
+            for task in judged_tasks
+        }
         return tuple(
             self._assess_one(
-                task=task, policy=policy, assumed_size_bucket=middle_bucket, day=day
+                task=task,
+                policy=policy,
+                assumed_size_bucket=middle_bucket,
+                day=day,
+                titles=titles,
             )
             for task in judged_tasks
         )
+
+    def _freed_work_of(
+        self, *, task: WorkTask, day: date, titles: dict[str, str]
+    ) -> FreedWork | None:
+        """
+        :param task: Something the owner could do.
+        :param day: The day of the list.
+        :param titles: The title of each task by the name of its work.
+        :return: The most urgent of the work waiting for it that is due from *day* on.
+        """
+        if not isinstance(task, ExtraWorkTask):
+            return None
+        waiting = (
+            FreedWork(
+                title=titles.get(
+                    WorkReferenceText().caseless_name_of(reference=reference),
+                    WorkReferenceText().write(owned=reference),
+                ),
+                deadline=deadline,
+            )
+            for reference in task.extra.unblocks
+            if (deadline := self._deadline_of(work=reference)) is not None
+            and deadline >= day
+        )
+        return min(waiting, key=lambda freed: freed.deadline, default=None)
+
+    def _deadline_of(self, *, work: WorkReference) -> date | None:
+        """
+        :param work: A piece of work, whether or not a task holds it.
+        :return: The last day it is of use, ``None`` when nothing says.
+        """
+        correction = self.correction_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=work)
+        )
+        return None if correction is None else correction.deadline
 
     def _middle_size_bucket_of(
         self, *, tasks: Iterable[JudgedTask], policy: PriorityPolicy
@@ -575,14 +857,17 @@ class OwnerKnowledge:
         policy: PriorityPolicy,
         assumed_size_bucket: SizeBucket,
         day: date,
+        titles: dict[str, str],
     ) -> AssessedTask:
         """
         :param task: A judged task.
         :param policy: The policy judging it.
         :param assumed_size_bucket: The bucket it counts as when nothing sizes it.
         :param day: The day it is assessed on.
+        :param titles: The title of each task by the name of its work.
         :return: The task with what is known of it.
         """
+        correction = self._correction_of(task=task)
         benefits = self.benefits_by_work_name.get(
             WorkReferenceText().caseless_name_of(reference=task.work_reference), ()
         )
@@ -596,7 +881,13 @@ class OwnerKnowledge:
             size_buckets=policy.size_buckets,
             known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
             assumed_size_bucket=assumed_size_bucket,
-            correction=self._correction_of(task=task),
+            correction=correction,
+            counted_area_names=AreaScope(
+                policy=policy, settings=self.settings
+            ).areas_counted(
+                judged_area_name=correction.focus_area_name,
+                label=next(iter(task.focus_area_names), None),
+            ),
             benefits=benefits,
             solved_problems=tuple(
                 problem
@@ -605,6 +896,10 @@ class OwnerKnowledge:
             ),
             preferences_in_effect=self.preferences.in_effect_on(day=day),
             issue=self._issue_of(task=task),
+            freed_work=self._freed_work_of(
+                task=task.associated_object, day=day, titles=titles
+            ),
+            absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
         )
 
     def _issue_of(self, *, task: JudgedTask) -> DescribedIssue | None:

@@ -17,13 +17,13 @@ from basstler.plan_site.recommendations import Recommendations, RecommendedTask
 from basstler.recommender.exceptions import RankingNamesNoSizeBucket
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
-from basstler.recommender.work_task import IssueTask, WorkTask
+from basstler.recommender.work_task import IssueTask, RepositoryTask, WorkStart
 
 
 @dataclass(frozen=True, kw_only=True)
-class PublishedTask(WorkTask):
+class PublishedTask(RepositoryTask):
     """
-    A task as a published ranking gives it, which names no focus area.
+    A task as a published ranking gives it.
     """
 
     published: RecommendedTask
@@ -73,6 +73,20 @@ class PublishedTask(WorkTask):
         :attr:`WorkTask.pull_request_url`, as published.
         """
         return self.published.pull_request_url
+
+    @property
+    def focus_area_names(self) -> tuple[str, ...]:
+        """
+        :attr:`WorkTask.focus_area_names`, as published.
+        """
+        return self.published.focus_area_names
+
+    @property
+    def start(self) -> WorkStart:
+        """
+        :attr:`WorkTask.start`: the page showing the task and the command published.
+        """
+        return WorkStart(url=self.published.page_url, command=self.published.command)
 
     @property
     def work_reference(self) -> WorkReference:

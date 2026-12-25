@@ -27,6 +27,7 @@ from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.daily_page_command import daily_page_app
 from basstler.plan_site.private_ranking_command import private_ranking_app
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan_site.work_observation.state_gathering import StateGathering
@@ -218,6 +219,7 @@ The ``recommender`` command group.
 """
 
 recommender_app.update(private_ranking_app)
+recommender_app.update(daily_page_app)
 
 
 @recommender_app.command(name="show-policy")

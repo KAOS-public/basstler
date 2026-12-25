@@ -1,0 +1,22 @@
+{
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "until": "2030-01-28",
+      "reason": "The new computer arrives this week.",
+      "put_off_on": "2030-01-20"
+    },
+    {
+      "work": "owner/repo:toolbox/new-theme",
+      "until": null,
+      "reason": "Nobody looks at the pages.",
+      "put_off_on": "2030-01-15"
+    },
+    {
+      "work": "owner/repo#4",
+      "until": "2030-01-19",
+      "reason": "",
+      "put_off_on": "2030-01-12"
+    }
+  ]
+}

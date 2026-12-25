@@ -1,0 +1,11 @@
+{
+  "settings": [
+    {
+      "id": "phd_least_share",
+      "value": 0.6,
+      "confirmed": true,
+      "changed_at": "2030-01-19T10:00:00Z"
+    },
+    { "id": "entries_a_day", "value": 3, "confirmed": false }
+  ]
+}

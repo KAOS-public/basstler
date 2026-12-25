@@ -2412,6 +2412,22 @@ class DailyListDataset(PathEnumeration):
     One valid private input of each kind.
     """
 
+    MORNING_INPUTS = DIRECTORY / "morning"
+    """
+    The inputs a morning adds to those of :attr:`PRIVATE_FOLDER`: extra work, settings
+    and what was put off.
+    """
+
+    EXPORTED_PAGE = DIRECTORY / "exported-page.json"
+    """
+    The page's documents by their paths, answers of every kind among them.
+    """
+
+    PAIR_KEY = DIRECTORY / "pair-key.json"
+    """
+    The pairs the page asked to compare, one of them asked twice.
+    """
+
     BROKEN_PRIVATE_FOLDER = DIRECTORY / "broken"
     """
     Private inputs each breaking one rule of its kind.
@@ -2468,6 +2484,12 @@ class PriorityPolicyFile(PathEnumeration):
     REPEATED_SLOT_SOURCE = DIRECTORY / "repeated-slot-source.yaml"
     """
     A daily queue giving one source slots in two entries.
+    """
+
+    MORNING = DIRECTORY / "morning.yaml"
+    """
+    The policy of :attr:`DAILY_LIST` with a least share for the thesis alone, and an
+    area for startup work.
     """
 
     DAILY_LIST = DIRECTORY / "daily-list.yaml"

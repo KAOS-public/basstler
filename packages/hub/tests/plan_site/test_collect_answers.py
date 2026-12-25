@@ -1,0 +1,541 @@
+"""
+Tests for the ``collect-answers`` command over an invented person's page.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from basstler.directory_tree import DirectoryTree
+from basstler.plan_site.daily_page_command import collect_answers
+from basstler.recommender.exceptions import PageExportMissing
+from basstler.recommender.owner_settings import EntriesADay, ToolsMostShare
+from basstler.recommender.page_answers import (
+    FindingVerdict,
+    QuestionKind,
+    RightPlace,
+)
+from basstler.recommender.page_document import PageDocumentPath, PageDocumentPathText
+from basstler.recommender.private_files import AnsweredFiles
+from basstler.recommender.private_inputs import (
+    LostTime,
+    NeedStrength,
+    PreferenceDirection,
+    Problem,
+    Problems,
+    SetAsideReason,
+    UndecidedVerdict,
+    WorkComparison,
+)
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_task import WorkActivity
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+
+MONDAY = date(2030, 1, 21)
+"""
+The day the answers are collected.
+"""
+
+DOCUMENTS: dict[str, dict[str, Any]] = json.loads(
+    TextFile(path=DailyListDataset.EXPORTED_PAGE.value).read()
+)
+"""
+The dataset's page.
+"""
+
+
+def path_named(name: str) -> PageDocumentPath:
+    """
+    :param name: A document, as the database names it.
+    :return: The document.
+    """
+    return PageDocumentPathText().read(value=name, read=None)
+
+
+def work_named(name: str) -> WorkReference:
+    """
+    :param name: A piece of work, as a file names it.
+    :return: The work.
+    """
+    return WorkReferenceText().read(value=name, read=None)
+
+
+class PageFolder:
+    """
+    A folder a page is exported to again and again, beside a private folder.
+    """
+
+    def __init__(self, *, folder: Path) -> None:
+        self.exported = folder / "exported"
+        self.private = Path(
+            shutil.copytree(DailyListDataset.PRIVATE_FOLDER.value, folder / "private")
+        )
+
+    def collect(
+        self, documents: dict[str, Any], *, day: date = MONDAY
+    ) -> AnsweredFiles:
+        """
+        :param documents: The page's documents by their paths.
+        :param day: The day of the run.
+        :return: The private files after collecting them.
+        """
+        if self.exported.exists():
+            DirectoryTree(root=self.exported).remove()
+        self.exported.mkdir()
+        for name, content in documents.items():
+            file = self.exported / path_named(name).file
+            file.parent.mkdir(exist_ok=True)
+            TextFile(path=file).write(text=json.dumps(content))
+        collect_answers(
+            private_folder=self.private,
+            policy=PriorityPolicyFile.MORNING.value,
+            exported=self.exported,
+            pair_key=DailyListDataset.PAIR_KEY.value,
+            time_zone="Europe/Berlin",
+            day=day,
+        )
+        return AnsweredFiles.read_from(folder=self.private)
+
+    @property
+    def texts(self) -> dict[str, str]:
+        """
+        The text of each private file.
+        """
+        return {
+            file.name: TextFile(path=file).read() for file in self.private.iterdir()
+        }
+
+
+@pytest.fixture
+def page(tmp_path: Path) -> PageFolder:
+    """
+    Nothing exported yet.
+    """
+    return PageFolder(folder=tmp_path)
+
+
+@pytest.fixture
+def collected(page: PageFolder) -> AnsweredFiles:
+    """
+    The private files with the dataset's answers.
+    """
+    return page.collect(DOCUMENTS)
+
+
+def problem_named(files: AnsweredFiles, identifier: str) -> Problem:
+    """
+    :param files: The private files.
+    :param identifier: A problem.
+    :return: The problem.
+    """
+    [problem] = [
+        problem
+        for problem in files.problems.problems
+        if problem.identifier == identifier
+    ]
+    return problem
+
+
+# %% needs
+
+
+def test_a_need_becomes_a_problem_of_its_own_on_the_owners_day(
+    collected: AnsweredFiles,
+):
+    """
+    Written at half past eleven at night in UTC, which is the next day in Berlin; the
+    solution it names is only kept.
+    """
+    need = DOCUMENTS["needs/lost-experiment"]
+    problem = problem_named(collected, "need-lost-experiment")
+    [occurrence] = problem.occurrences
+
+    assert problem.statement == need["problem"]
+    assert occurrence.day == MONDAY
+    assert occurrence.strength is NeedStrength.BLOCKED
+    assert occurrence.lost_time is LostTime.DAY_OR_MORE
+    assert occurrence.named_solution == need["solution"]
+
+
+def test_a_strength_nobody_knows_is_not_stated(collected: AnsweredFiles):
+    """
+    And the need still counts.
+    """
+    [occurrence] = problem_named(collected, "need-odd-words").occurrences
+
+    assert occurrence.strength is NeedStrength.NOT_STATED
+
+
+def test_a_likely_match_is_proposed_and_not_merged(
+    page: PageFolder, caplog: pytest.LogCaptureFixture
+):
+    """
+    Both problems are about rebuilding and an experiment.
+    """
+    files = page.collect(DOCUMENTS)
+    proposals = [line for line in caplog.messages if line.startswith("may be the same")]
+
+    assert len(proposals) == 1
+    assert "'need-lost-experiment'" in proposals[0]
+    assert "'slow-build'" in proposals[0]
+    assert problem_named(files, "need-lost-experiment").occurrences
+
+
+def test_a_need_a_reader_moved_to_another_problem_stays_there(page: PageFolder):
+    """
+    With the area the reader gave it, and the words changed on the page since.
+    """
+    files = page.collect(DOCUMENTS)
+    own = problem_named(files, "need-lost-experiment")
+    [moved] = own.occurrences
+    problems = files.problems.to_json()
+    for problem in problems["problems"]:
+        if problem["id"] == own.identifier:
+            problem["occurrences"] = []
+        if problem["id"] == "slow-build":
+            problem["occurrences"].append(
+                {**moved.to_json(), "focus_area_name": "tooling"}
+            )
+    Problems.from_json(data=problems).write_to(folder=page.private)
+    need = {**DOCUMENTS["needs/lost-experiment"], "instead": "I read a paper."}
+    again = page.collect({**DOCUMENTS, "needs/lost-experiment": need})
+
+    assert own.identifier not in [
+        problem.identifier for problem in again.problems.problems
+    ]
+    assert [
+        (occurrence.focus_area_name, occurrence.instead)
+        for occurrence in problem_named(again, "slow-build").occurrences
+        if occurrence.page_answer == moved.page_answer
+    ] == [("tooling", "I read a paper.")]
+
+
+# %% the buttons
+
+
+def test_needing_an_entry_counts_for_the_problem_it_solves(collected: AnsweredFiles):
+    """
+    The cached build is judged to solve the slow build, so that problem was met; the
+    entry's title is only the named solution.
+    """
+    last = problem_named(collected, "slow-build").occurrences[-1]
+
+    assert last.page_answer == path_named("feedback/build-needed")
+    assert last.named_solution == DOCUMENTS["recommendations/faster-build"]["title"]
+
+
+def test_needing_an_entry_that_solves_no_known_problem_makes_one(
+    collected: AnsweredFiles,
+):
+    """
+    One for the work, however often it is needed.
+    """
+    problem = problem_named(collected, "need-owner--repo--thesis--figure-script")
+
+    assert [occurrence.page_answer for occurrence in problem.occurrences] == [
+        path_named("feedback/figures-needed")
+    ]
+
+
+def test_not_now_puts_work_off(collected: AnsweredFiles):
+    """
+    Until the day given, for good, and for the setting's seven days without a day.
+    """
+    until_by_answer = {
+        snoozed.page_answer.identifier: (snoozed.until, snoozed.reason)
+        for snoozed in collected.snoozed.works
+    }
+
+    assert until_by_answer["figures-not-now"] == (
+        date(2030, 1, 28),
+        "after: the data is in; no hurry",
+    )
+    assert until_by_answer["timetable-not-now"][0] is None
+    assert until_by_answer["build-not-now"][0] == date(2030, 1, 28)
+
+
+def test_done_work_goes_into_the_work_log_for_each_of_its_areas(
+    collected: AnsweredFiles,
+):
+    """
+    As many points as the entry said it counts for each; the log's own entries stay.
+    """
+    done = [
+        (work.page_answer.identifier, work.focus_area_name, work.points, work.day)
+        for work in collected.work_log.work_done
+        if work.page_answer is not None
+    ]
+
+    assert done == [
+        ("build-done", "tooling", 1, MONDAY),
+        ("build-done", "startup", 1, MONDAY),
+        ("chapter-done", "thesis", 4, MONDAY),
+    ]
+    assert len(collected.work_log.work_done) == len(done) + 4
+    assert collected.work_log.work_done[-1].activity is WorkActivity.BUILD
+
+
+def test_done_work_of_no_known_area_only_leaves_the_list(collected: AnsweredFiles):
+    """
+    Nothing says which share it belongs to.
+    """
+    [snoozed] = [
+        snoozed
+        for snoozed in collected.snoozed.works
+        if snoozed.page_answer == path_named("feedback/timetable-done")
+    ]
+
+    assert (snoozed.until, snoozed.put_off_on) == (date(2030, 1, 28), None)
+
+
+def test_a_wrong_rank_is_kept_as_said(collected: AnsweredFiles):
+    """
+    With the owner's words.
+    """
+    [place] = collected.page_answers.places
+
+    assert (place.right_place, place.note, place.day) == (
+        RightPlace.LOWER,
+        "After the figures.",
+        MONDAY,
+    )
+
+
+# %% the rest of the page
+
+
+def test_a_wish_for_an_area_of_the_page_names_the_policys(collected: AnsweredFiles):
+    """
+    The page's PhD is the policy's one area with a least share.
+
+    A wish ended today had its last effect yesterday.
+    """
+    wishes = {
+        wish.page_answer.identifier: (
+            wish.focus_area_names,
+            wish.direction,
+            wish.last_day,
+        )
+        for wish in collected.preferences.preferences
+        if wish.page_answer is not None
+    }
+
+    assert wishes == {
+        "more-thesis": (("thesis",), PreferenceDirection.MORE, date(2030, 2, 28)),
+        "ended-early": (("teaching",), PreferenceDirection.LESS, date(2030, 1, 20)),
+    }
+
+
+def test_a_wish_for_no_area_waits_for_a_reader(collected: AnsweredFiles):
+    """
+    It moves nothing until then.
+    """
+    [wish] = collected.preferences.unplaced
+
+    assert wish.text == DOCUMENTS["preferences/fewer-emails"]["text"]
+
+
+def test_comparisons_are_written_as_orders_are_scored(collected: AnsweredFiles):
+    """
+    Undecided ones apart, the pair asked twice only once.
+    """
+    [comparison] = [
+        comparison
+        for comparison in collected.comparisons.comparisons
+        if comparison.page_answer is not None
+    ]
+
+    assert comparison == WorkComparison(
+        preferred=work_named("owner/repo:thesis/evaluation-chapter"),
+        other=work_named("owner/repo#4"),
+        page_answer=path_named("pair_answers/p1"),
+    )
+    assert [undecided.verdict for undecided in collected.comparisons.undecided] == [
+        UndecidedVerdict.CANNOT_TELL,
+        UndecidedVerdict.SAME,
+    ]
+
+
+def test_an_answer_to_a_question_corrects_its_work(collected: AnsweredFiles):
+    """
+    Work still wanted is open as of that day; finished work is set aside, with the size
+    its correction already gave it.
+    """
+    correction_by_work = {
+        correction.work: correction for correction in collected.corrections.corrections
+    }
+    figures = correction_by_work[work_named("owner/repo:thesis/figure-script")]
+    theme = correction_by_work[work_named("owner/repo:toolbox/new-theme")]
+
+    assert (figures.still_open_on, figures.set_aside) == (MONDAY, None)
+    assert (theme.set_aside.reason, theme.size_bucket_name) == (
+        SetAsideReason.DONE_ELSEWHERE,
+        "L",
+    )
+    assert sorted(answer.kind for answer in collected.page_answers.questions) == [
+        QuestionKind.FINISHED,
+        QuestionKind.STILL_WANTED,
+    ]
+
+
+def test_an_answer_to_a_finding_is_kept(collected: AnsweredFiles):
+    """
+    With its note.
+    """
+    [answer] = collected.page_answers.findings
+
+    assert (answer.verdict, answer.note) == (FindingVerdict.TRY_IT, "From next week.")
+
+
+def test_only_a_value_the_page_offers_sets_a_setting(collected: AnsweredFiles):
+    """
+    Three entries a day are offered, 35 percent for the own tools are not.
+    """
+    assert collected.settings.in_effect(kind=EntriesADay) == EntriesADay(
+        value=3, confirmed=True, changed_at=datetime(2030, 1, 21, 8, tzinfo=UTC)
+    )
+    assert collected.settings.written(kind=ToolsMostShare) is None
+
+
+# %% every document is accounted for
+
+
+@pytest.mark.parametrize(
+    ("name", "reason"),
+    [
+        ("feedback/claimed", "never wrote it"),
+        ("feedback/older-done", "names no work"),
+        ("feedback/unknown-entry", "recommendations/gone"),
+        ("feedback/new-button", "'sing'"),
+        ("pair_answers/p4", "the same answer as before"),
+        ("pair_answers/p9", "no such pair"),
+        ("question_answers/unasked", "questions/unasked"),
+        ("setting_answers/tools_most_share", "0.35"),
+    ],
+)
+def test_an_answer_that_is_not_used_is_named_with_the_reason(
+    page: PageFolder, caplog: pytest.LogCaptureFixture, name: str, reason: str
+):
+    """
+    Nothing is dropped without a word.
+    """
+    page.collect(DOCUMENTS)
+    [line] = [line for line in caplog.messages if f" {name} - " in line]
+
+    assert line.startswith("not used: ")
+    assert reason in line
+
+
+def test_every_answer_gets_one_line(page: PageFolder, caplog: pytest.LogCaptureFixture):
+    """
+    Used, not used or taken back.
+    """
+    page.collect(DOCUMENTS)
+    answers = [
+        name for name in DOCUMENTS if not path_named(name).collection.is_made_for_page
+    ]
+
+    assert all(
+        sum(f" {name} - " in line for line in caplog.messages) == 1 for name in answers
+    )
+
+
+# %% running it again
+
+
+def test_a_second_run_changes_no_file(page: PageFolder):
+    """
+    Not on the next day either.
+    """
+    page.collect(DOCUMENTS)
+    after_first = page.texts
+    page.collect(DOCUMENTS, day=date(2030, 1, 22))
+
+    assert page.texts == after_first
+
+
+def test_answers_taken_back_leave_no_trace(page: PageFolder):
+    """
+    Undone or deleted, all but the wishes, which ended the day before.
+    """
+    before = AnsweredFiles.read_from(folder=page.private)
+    page.collect(DOCUMENTS)
+    kept = {
+        name: content
+        for name, content in DOCUMENTS.items()
+        if path_named(name).collection.is_made_for_page
+    }
+    undone = {
+        name: {**content, "undone": True}
+        for name, content in DOCUMENTS.items()
+        if name.startswith(("needs", "feedback", "question_answers", "finding_answers"))
+        and content
+    }
+    # An empty folder stays when a collection's every document was deleted.
+    emptied = {"pair_answers/p9": {}, "preferences/other": {}}
+    after = page.collect({**kept, **undone, **emptied})
+
+    assert after.problems == before.problems
+    assert after.work_log == before.work_log
+    assert after.corrections == before.corrections
+    assert after.comparisons == before.comparisons
+    assert (after.snoozed, after.page_answers) == (before.snoozed, before.page_answers)
+    assert all(
+        wish.last_day == date(2030, 1, 20)
+        for wish in (*after.preferences.preferences, *after.preferences.unplaced)
+        if wish.page_answer is not None
+    )
+
+
+def test_an_export_of_a_part_of_the_page_takes_nothing_back(
+    page: PageFolder, caplog: pytest.LogCaptureFixture
+):
+    """
+    What it lacks is named and stays.
+    """
+    page.collect(DOCUMENTS)
+    before = page.texts
+    caplog.clear()
+    page.collect({"needs/odd-words": DOCUMENTS["needs/odd-words"]})
+
+    assert page.texts == before
+    assert any(
+        "needs/lost-experiment" in line and "stays" in line for line in caplog.messages
+    )
+
+
+def test_an_entry_the_page_no_longer_has_keeps_what_was_said_of_it(page: PageFolder):
+    """
+    A button pressed two weeks ago under an entry deleted since.
+    """
+    before = page.collect(DOCUMENTS)
+    after = page.collect(
+        {
+            name: content
+            for name, content in DOCUMENTS.items()
+            if not name.startswith("recommendations/")
+        }
+    )
+
+    assert after.work_log == before.work_log
+    assert after.snoozed == before.snoozed
+
+
+def test_a_missing_export_is_refused(page: PageFolder):
+    """
+    Rather than read as a page nobody answered.
+    """
+    with pytest.raises(PageExportMissing):
+        collect_answers(
+            private_folder=page.private,
+            policy=PriorityPolicyFile.MORNING.value,
+            exported=page.exported,
+        )

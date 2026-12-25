@@ -1,0 +1,57 @@
+{
+  "works": [
+    {
+      "id": "choose-experiments",
+      "title": "Choose the experiments the evaluation chapter reports",
+      "area": "thesis",
+      "kind": "decide",
+      "effort_points": 1,
+      "minutes": 30,
+      "why": "The chapter cannot be written before the experiments are chosen.",
+      "basis": "once",
+      "benefits": {
+        "phd": {
+          "size": "some",
+          "counter_argument": "The supervisor may choose them anyway."
+        }
+      },
+      "start": { "text": "Write down the three questions the chapter answers." },
+      "unblocks": ["owner/repo:thesis/evaluation-chapter"]
+    },
+    {
+      "id": "read-survey",
+      "title": "Read the survey on simulator benchmarks",
+      "area": "thesis",
+      "kind": "read",
+      "effort_points": 1,
+      "minutes": 60,
+      "why": "The related work section names no benchmark yet.",
+      "basis": "opinion",
+      "benefits": {
+        "phd": {
+          "size": "little",
+          "basis": "once",
+          "reason": "A reviewer asked which benchmarks exist.",
+          "counter_argument": "Its abstract may be enough."
+        }
+      },
+      "start": { "url": "https://example.org/survey" }
+    },
+    {
+      "id": "apply-for-summer-school",
+      "title": "Decide on the summer school",
+      "area": "teaching",
+      "kind": "decide",
+      "effort_points": 1,
+      "why": "It offers a teaching certificate.",
+      "basis": "opinion",
+      "benefits": {
+        "daily_work": {
+          "size": "little",
+          "counter_argument": "It takes two weeks."
+        }
+      },
+      "until": "2030-01-18"
+    }
+  ]
+}

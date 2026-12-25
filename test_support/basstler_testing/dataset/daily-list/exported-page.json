@@ -1,0 +1,334 @@
+{
+  "today/list": {},
+  "recommendations/evaluation-chapter": {
+    "day": "2030-01-21",
+    "order": 1,
+    "area": "PhD",
+    "title": "Write the evaluation chapter",
+    "effort": "small",
+    "reasons": [],
+    "helps": {},
+    "kind": "build",
+    "work": "owner/repo:thesis/evaluation-chapter",
+    "pointsByArea": {
+      "thesis": 4
+    }
+  },
+  "recommendations/figure-script": {
+    "day": "2030-01-21",
+    "order": 1,
+    "area": "PhD",
+    "title": "Draw every figure from its data",
+    "effort": "small",
+    "reasons": [],
+    "helps": {},
+    "kind": "build",
+    "work": "owner/repo:thesis/figure-script",
+    "pointsByArea": {
+      "thesis": 1
+    }
+  },
+  "recommendations/faster-build": {
+    "day": "2030-01-21",
+    "order": 1,
+    "area": "PhD",
+    "title": "Cache the simulator's build",
+    "effort": "small",
+    "reasons": [],
+    "helps": {},
+    "kind": "build",
+    "work": "owner/repo:toolbox/faster-build",
+    "pointsByArea": {
+      "tooling": 1,
+      "startup": 1
+    }
+  },
+  "recommendations/timetable": {
+    "day": "2030-01-21",
+    "order": 1,
+    "area": "PhD",
+    "title": "Print the weekly timetable",
+    "effort": "small",
+    "reasons": [],
+    "helps": {},
+    "kind": "build",
+    "work": "owner/repo#7"
+  },
+  "recommendations/older-entry": {
+    "day": "2030-01-21",
+    "order": 1,
+    "area": "PhD",
+    "title": "An entry of an older page",
+    "effort": "small",
+    "reasons": [],
+    "helps": {},
+    "kind": "build"
+  },
+  "feedback/chapter-done": {
+    "item": "evaluation-chapter",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {
+      "cost": "hours"
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/build-done": {
+    "item": "faster-build",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/timetable-done": {
+    "item": "timetable",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/build-needed": {
+    "item": "faster-build",
+    "day": "2030-01-21",
+    "action": "needed",
+    "detail": {
+      "strength": "blocked",
+      "doing": "Rerunning an experiment.",
+      "instead": "I waited.",
+      "cost": "day_or_more",
+      "note": null
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/figures-needed": {
+    "item": "figure-script",
+    "day": "2030-01-21",
+    "action": "needed",
+    "detail": {
+      "strength": "would_have_helped"
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/figures-not-now": {
+    "item": "figure-script",
+    "day": "2030-01-21",
+    "action": "not_now",
+    "detail": {
+      "until": "next_week",
+      "untilDay": "2030-01-28",
+      "after": "the data is in",
+      "note": "no hurry"
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/timetable-not-now": {
+    "item": "timetable",
+    "day": "2030-01-21",
+    "action": "not_now",
+    "detail": {
+      "until": "never",
+      "untilDay": null
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/build-not-now": {
+    "item": "faster-build",
+    "day": "2030-01-21",
+    "action": "not_now",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/chapter-wrong-rank": {
+    "item": "evaluation-chapter",
+    "day": "2030-01-21",
+    "action": "wrong_rank",
+    "detail": {
+      "should": "lower",
+      "note": "After the figures."
+    },
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/older-done": {
+    "item": "older-entry",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/unknown-entry": {
+    "item": "gone",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/figures-undone": {
+    "item": "figure-script",
+    "day": "2030-01-21",
+    "action": "done",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z",
+    "undone": true
+  },
+  "feedback/new-button": {
+    "item": "figure-script",
+    "day": "2030-01-21",
+    "action": "sing",
+    "detail": {},
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "feedback/claimed": {},
+  "needs/lost-experiment": {
+    "problem": "I could not rerun the experiment because rebuilding took all day.",
+    "doing": "Finishing a table.",
+    "strength": "blocked",
+    "cost": "day_or_more",
+    "hasSolution": true,
+    "instead": null,
+    "solution": "A build server",
+    "at": "2030-01-20T23:30:00Z",
+    "changedAt": "2030-01-20T23:30:00Z"
+  },
+  "needs/odd-words": {
+    "problem": "The projector had no cable.",
+    "doing": "Teaching.",
+    "strength": "a_bit",
+    "cost": null,
+    "hasSolution": false,
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "preferences/more-thesis": {
+    "text": "More thesis, please.",
+    "direction": "more",
+    "until": "2030-02-28",
+    "area": "PhD",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "preferences/fewer-emails": {
+    "text": "Fewer emails.",
+    "direction": "less",
+    "until": "2030-02-28",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "preferences/ended-early": {
+    "text": "Less teaching.",
+    "direction": "less",
+    "until": "2030-02-28",
+    "area": "teaching",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T09:00:00Z",
+    "ended": true
+  },
+  "pair_answers/p1": {
+    "answer": "left",
+    "ms": 900,
+    "at": "2030-01-21T08:00:00Z"
+  },
+  "pair_answers/p2": {
+    "answer": "cannot_tell",
+    "ms": 900,
+    "at": "2030-01-21T08:00:00Z"
+  },
+  "pair_answers/p3": {
+    "answer": "same",
+    "ms": 900,
+    "at": "2030-01-21T08:00:00Z"
+  },
+  "pair_answers/p4": {
+    "answer": "right",
+    "ms": 900,
+    "at": "2030-01-21T09:00:00Z",
+    "again": true
+  },
+  "pair_answers/p9": {
+    "answer": "left",
+    "ms": 900,
+    "at": "2030-01-21T08:00:00Z"
+  },
+  "questions/still-figures": {
+    "day": "2030-01-21",
+    "order": 1,
+    "kind": "still_wanted",
+    "title": "Draw every figure from its data",
+    "text": "You put it off three times. Do you still want it?",
+    "options": [
+      {
+        "key": "keep",
+        "text": "Yes, keep it"
+      },
+      {
+        "key": "drop",
+        "text": "No, drop it"
+      }
+    ],
+    "note_allowed": true,
+    "work": "owner/repo:thesis/figure-script"
+  },
+  "questions/finished-theme": {
+    "day": "2030-01-21",
+    "order": 2,
+    "kind": "finished",
+    "title": "A new theme for the pages",
+    "text": "Is this finished?",
+    "options": [
+      {
+        "key": "yes",
+        "text": "Yes, it is finished"
+      },
+      {
+        "key": "no",
+        "text": "No"
+      }
+    ],
+    "note_allowed": false,
+    "work": "owner/repo:toolbox/new-theme"
+  },
+  "question_answers/still-figures": {
+    "option": "keep",
+    "note": "After the exams.",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "question_answers/finished-theme": {
+    "option": "yes",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "question_answers/unasked": {
+    "option": "yes",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "finding_answers/fridays": {
+    "answer": "try_it",
+    "note": "From next week.",
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "setting_answers/entries_a_day": {
+    "value": 3,
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  },
+  "setting_answers/tools_most_share": {
+    "value": 0.35,
+    "at": "2030-01-21T08:00:00Z",
+    "changedAt": "2030-01-21T08:00:00Z"
+  }
+}

@@ -5,11 +5,14 @@ one file per kind, a missing file meaning that nothing of its kind is known.
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, replace
 from datetime import date
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
+from string import punctuation
 from typing import Annotated, Any, Self
 
 import pydantic
@@ -30,16 +33,20 @@ from basstler.recommender.exceptions import (
     WorkComparedWithItself,
 )
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_document import HasPageAnswer
 from basstler.recommender.priority_policy import (
+    UNSET_LEFT_OUT,
     HasFocusAreaName,
     NamedPolicyEntry,
     PolicySection,
 )
 from basstler.recommender.work_reference import (
     PlanReferenceText,
+    WorkNamedInFile,
     WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.work_task import WorkActivity
 from basstler.text_file import TextFile
 
 # %% the files
@@ -72,6 +79,13 @@ class PrivateInputs(PolicySection, ABC):
             return cls()
         return TypeAdapter(cls).validate_json(TextFile(path=file).read())
 
+    def write_to(self, *, folder: Path) -> None:
+        """
+        :param folder: The private folder.
+        """
+        text = json.dumps(self.to_json(), indent=2, ensure_ascii=False)
+        TextFile(path=folder / self.file_name).write(text=f"{text}\n")
+
 
 class CalendarDayText(WireForm[date]):
     """
@@ -93,9 +107,9 @@ class HasWorkReference(PolicySection):
     An input about one piece of work.
     """
 
-    work: Annotated[ItemReference | IssueReference, WorkReferenceText()]
+    work: WorkNamedInFile
     """
-    The plan item or issue it is about.
+    What it is about.
     """
 
     @property
@@ -115,8 +129,8 @@ class HasWorkReference(PolicySection):
     @property
     def issue_url(self) -> str | None:
         """
-        The address of the page of the issue it is about in lower case, ``None`` for a
-        plan item.
+        The address of the page of the issue it is about in lower case, ``None`` for
+        any other work.
         """
         if not isinstance(self.work, IssueReference):
             return None
@@ -153,7 +167,17 @@ class OccurrenceOrigin(StrEnum):
     """
 
 
-class ProblemOccurrence(PolicySection):
+class LostTime(StrEnum):
+    """
+    How much time the owner lost without what they needed.
+    """
+
+    MINUTES = "minutes"
+    HOURS = "hours"
+    DAY_OR_MORE = "day_or_more"
+
+
+class ProblemOccurrence(HasPageAnswer):
     """
     One time a problem was met.
     """
@@ -178,6 +202,38 @@ class ProblemOccurrence(PolicySection):
     Where it is recorded, ``None`` when nothing records it.
     """
 
+    lost_time: Annotated[LostTime | None, UNSET_LEFT_OUT] = None
+    """
+    What it cost, ``None`` when nothing says.
+    """
+
+    doing: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the owner was doing, in their words.
+    """
+
+    instead: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What they did instead, in their words.
+    """
+
+    words: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What went wrong, in their words.
+    """
+
+    named_solution: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The solution they had in mind.
+
+    .. note:: It says nothing for that solution: it only counts for the problem.
+    """
+
+    focus_area_name: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The area they were working for, ``None`` when nothing says.
+    """
+
     @property
     def really_blocked(self) -> bool:
         """
@@ -187,6 +243,12 @@ class ProblemOccurrence(PolicySection):
             self.strength is NeedStrength.BLOCKED
             and self.origin is OccurrenceOrigin.REAL
         )
+
+
+PAGE_PROBLEM_PREFIX = "need-"
+"""
+What the name of a problem an answer of the page makes begins with.
+"""
 
 
 class Problem(NamedPolicyEntry):
@@ -213,6 +275,108 @@ class Problem(NamedPolicyEntry):
     def distinguishing_name(self) -> str:
         return self.identifier
 
+    @property
+    def is_from_page(self) -> bool:
+        """
+        Whether an answer of the page made it, rather than a reader.
+        """
+        return self.identifier.startswith(PAGE_PROBLEM_PREFIX)
+
+    @property
+    def real_occurrences(self) -> tuple[ProblemOccurrence, ...]:
+        """
+        Each time it really happened, the earliest first.
+        """
+        return tuple(
+            sorted(
+                (
+                    occurrence
+                    for occurrence in self.occurrences
+                    if occurrence.origin is OccurrenceOrigin.REAL
+                ),
+                key=lambda occurrence: occurrence.day,
+            )
+        )
+
+    def days_met(self, *, strength: NeedStrength | None = None) -> tuple[date, ...]:
+        """
+        :param strength: How much it was needed solved, ``None`` for any strength.
+        :return: Each day it was really met that strongly, once however often, the
+            earliest first.
+        """
+        return tuple(
+            dict.fromkeys(
+                occurrence.day
+                for occurrence in self.real_occurrences
+                if strength is None or occurrence.strength is strength
+            )
+        )
+
+    def is_met_only_in(self, *, area_name: str) -> bool:
+        """
+        :param area_name: A focus area.
+        :return: Whether every time it was really met is known to be while working for
+            that area.
+        """
+        occurrences = self.real_occurrences
+        return bool(occurrences) and all(
+            occurrence.focus_area_name == area_name for occurrence in occurrences
+        )
+
+
+FEWEST_SHARED_WORDS = 2
+"""
+How many words two problems share before they are called likely the same.
+"""
+
+FEWEST_LETTERS = 5
+"""
+How long a word is at least that says what a problem is about.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProblemMatch:
+    """
+    Two problems that may be the same.
+    """
+
+    problem: Problem
+    """
+    One an answer of the page made.
+    """
+
+    other: Problem
+    """
+    The one it may belong to.
+    """
+
+    @property
+    def shared_words(self) -> tuple[str, ...]:
+        """
+        The longer words both statements hold.
+        """
+        first, second = (
+            {
+                word.strip(punctuation).casefold()
+                for word in problem.statement.split()
+                if len(word.strip(punctuation)) >= FEWEST_LETTERS
+            }
+            for problem in (self.problem, self.other)
+        )
+        return tuple(sorted(first & second))
+
+    @property
+    def line(self) -> str:
+        """
+        The match as a proposal to a reader.
+        """
+        return (
+            f"may be the same: {self.problem.identifier!r} and "
+            f"{self.other.identifier!r}, which share {', '.join(self.shared_words)}; "
+            "if so, move the occurrence in problems.json"
+        )
+
 
 class Problems(PrivateInputs, config=ConfigDict(title=PrivateInputFile.PROBLEMS.name)):
     """
@@ -225,6 +389,30 @@ class Problems(PrivateInputs, config=ConfigDict(title=PrivateInputFile.PROBLEMS.
     """
     Each problem once.
     """
+
+    @property
+    def likely_matches(self) -> tuple[ProblemMatch, ...]:
+        """
+        Each problem an answer of the page made with the earlier problem it shares the
+        most words with, for a reader to decide on.
+        """
+        matches = []
+        for position, problem in enumerate(self.problems):
+            others = [
+                ProblemMatch(problem=problem, other=other)
+                for place, other in enumerate(self.problems)
+                if place < position or not other.is_from_page
+            ]
+            closest = max(
+                others, key=lambda match: len(match.shared_words), default=None
+            )
+            if (
+                problem.is_from_page
+                and closest is not None
+                and len(closest.shared_words) >= FEWEST_SHARED_WORDS
+            ):
+                matches.append(closest)
+        return tuple(matches)
 
 
 # %% benefits
@@ -392,7 +580,7 @@ class SettingAside(PolicySection):
     """
 
 
-class Correction(NamedPolicyEntry, HasWorkReference):
+class Correction(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
     """
     What the plan or issue does not say, or says wrongly, about one piece of work.
     """
@@ -422,9 +610,48 @@ class Correction(NamedPolicyEntry, HasWorkReference):
     The policy's size bucket the work falls in, ``None`` to leave it as planned.
     """
 
+    still_open_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The last day the owner said the work is not finished or still wanted, which
+    overrides every sign of its end seen up to that day; ``None`` when they never did.
+    """
+
+    plain_title: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the work is in plain words, for a reader who does not know its plan; ``None``
+    to keep its title.
+    """
+
     @property
     def distinguishing_name(self) -> str:
         return self.work_name
+
+    @property
+    def corrects_nothing(self) -> bool:
+        """
+        Whether it says nothing of the work.
+        """
+        return replace(self, page_answer=None) == Correction(work=self.work)
+
+    @property
+    def without_answer(self) -> Correction:
+        """
+        The correction without what an answer of the page says of the work's end.
+        """
+        return replace(self, set_aside=None, still_open_on=None, page_answer=None)
+
+    def with_answer(self, *, correction: Correction) -> Correction:
+        """
+        :param correction: What a later answer says of the same work's end or area.
+        :return: This correction with it.
+        """
+        return replace(
+            self,
+            set_aside=correction.set_aside,
+            still_open_on=correction.still_open_on or self.still_open_on,
+            focus_area_name=correction.focus_area_name or self.focus_area_name,
+            page_answer=correction.page_answer,
+        )
 
 
 class Corrections(
@@ -454,9 +681,9 @@ class PreferenceDirection(StrEnum):
     LESS = "less"
 
 
-class Preference(PolicySection):
+class StatedPreference(HasPageAnswer):
     """
-    What the owner wants for a while, which moves work without saying it helps.
+    What the owner wants for a while, in their words.
     """
 
     text: str
@@ -472,6 +699,20 @@ class Preference(PolicySection):
     last_day: Annotated[date, CalendarDayText()]
     """
     The last day the preference has an effect.
+    """
+
+    def ended_by(self, *, day: date) -> Self:
+        """
+        :param day: A day.
+        :return: The preference with no effect after that day.
+        """
+        return replace(self, last_day=min(self.last_day, day))
+
+
+class Preference(StatedPreference):
+    """
+    A preference for some plans or areas, which moves their work without saying it
+    helps.
     """
 
     plans: tuple[Annotated[PlanReference, PlanReferenceText()], ...] = ()
@@ -504,11 +745,9 @@ class Preference(PolicySection):
             PlanReferenceText().caseless_name_of(reference=plan) for plan in self.plans
         )
 
-    def matches(
-        self, *, work: ItemReference | IssueReference, focus_area_name: str | None
-    ) -> bool:
+    def matches(self, *, work: WorkReference, focus_area_name: str | None) -> bool:
         """
-        :param work: A plan item or an issue.
+        :param work: A piece of work.
         :param focus_area_name: The area it counts towards.
         :return: Whether the preference is about it.
         """
@@ -531,6 +770,14 @@ class Preferences(
     Each preference.
     """
 
+    unplaced: Annotated[
+        tuple[StatedPreference, ...], Field(exclude_if=lambda stated: not stated)
+    ] = ()
+    """
+    Those that name neither plan nor area yet, so they move nothing until a reader says
+    what they are about.
+    """
+
     def in_effect_on(self, *, day: date) -> tuple[Preference, ...]:
         """
         :param day: A day.
@@ -544,7 +791,7 @@ class Preferences(
 # %% work done
 
 
-class WorkDone(HasFocusAreaName):
+class WorkDone(HasFocusAreaName, HasPageAnswer):
     """
     Work the owner finished on one day for one focus area.
     """
@@ -554,9 +801,19 @@ class WorkDone(HasFocusAreaName):
     When it was done.
     """
 
-    points: pydantic.NonNegativeInt
+    points: Annotated[int | float, Field(ge=0)]
     """
     What it counts towards the week, as the policy's size buckets count points.
+    """
+
+    activity: Annotated[WorkActivity | None, UNSET_LEFT_OUT] = None
+    """
+    What the owner did, ``None`` when nothing says.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The work, ``None`` when nothing says which.
     """
 
 
@@ -586,6 +843,17 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
         """
         return tuple(sorted({work.day for work in self.work_done if work.day > day}))
 
+    @cached_property
+    def last_day_by_work_name(self) -> dict[str, date]:
+        """
+        The last day each named piece of work was done, by its name in lower case.
+        """
+        return {
+            WorkReferenceText().caseless_name_of(reference=done.work): done.day
+            for done in sorted(self.work_done, key=lambda done: done.day)
+            if done.work is not None
+        }
+
 
 # %% comparisons
 
@@ -596,7 +864,7 @@ Two pieces of work, whichever way round.
 """
 
 
-class HasWorkPair(PolicySection, ABC):
+class HasWorkPair(HasPageAnswer, ABC):
     """
     An input about two pieces of work.
     """
@@ -623,12 +891,12 @@ class WorkComparison(HasWorkPair):
     Which of two pieces of work the owner would do first.
     """
 
-    preferred: Annotated[ItemReference | IssueReference, WorkReferenceText()]
+    preferred: WorkNamedInFile
     """
     The one they would do first.
     """
 
-    other: Annotated[ItemReference | IssueReference, WorkReferenceText()]
+    other: WorkNamedInFile
     """
     The one that can wait.
     """
@@ -661,6 +929,47 @@ class WorkComparison(HasWorkPair):
         return f"{preferred} before {other}"
 
 
+class UndecidedVerdict(StrEnum):
+    """
+    Why a comparison of two pieces of work puts neither first.
+    """
+
+    SAME = "same"
+    """
+    They would help the owner about as much.
+    """
+
+    CANNOT_TELL = "cannot_tell"
+    """
+    The owner does not know.
+    """
+
+
+class UndecidedComparison(HasWorkPair):
+    """
+    Two pieces of work the owner put neither of first.
+    """
+
+    left: WorkNamedInFile
+    """
+    One of them.
+    """
+
+    right: WorkNamedInFile
+    """
+    The other.
+    """
+
+    verdict: UndecidedVerdict
+    """
+    Why neither goes first.
+    """
+
+    @property
+    def pair(self) -> WorkPair:
+        return frozenset((self.left, self.right))
+
+
 class WorkComparisons(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.COMPARISONS.name)
 ):
@@ -671,6 +980,13 @@ class WorkComparisons(
     comparisons: tuple[WorkComparison, ...] = ()
     """
     Each comparison.
+    """
+
+    undecided: Annotated[
+        tuple[UndecidedComparison, ...], Field(exclude_if=lambda pairs: not pairs)
+    ] = ()
+    """
+    The comparisons that put neither first, which count for no order.
     """
 
     @cached_property

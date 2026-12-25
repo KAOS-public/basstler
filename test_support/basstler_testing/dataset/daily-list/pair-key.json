@@ -1,0 +1,46 @@
+[
+  {
+    "id": "p1",
+    "left": "owner/repo:thesis/evaluation-chapter",
+    "right": "owner/repo#4",
+    "origin": "disagreement",
+    "left_first_by": [
+      "benefit"
+    ],
+    "right_first_by": [
+      "today"
+    ],
+    "repeats": null
+  },
+  {
+    "id": "p2",
+    "left": "owner/repo:thesis/figure-script",
+    "right": "owner/repo:toolbox/new-theme",
+    "origin": "random",
+    "left_first_by": [],
+    "right_first_by": [],
+    "repeats": null
+  },
+  {
+    "id": "p3",
+    "left": "owner/repo:toolbox/faster-build",
+    "right": "owner/repo#4",
+    "origin": "random",
+    "left_first_by": [],
+    "right_first_by": [],
+    "repeats": null
+  },
+  {
+    "id": "p4",
+    "left": "owner/repo#4",
+    "right": "owner/repo:thesis/evaluation-chapter",
+    "origin": "disagreement",
+    "left_first_by": [
+      "today"
+    ],
+    "right_first_by": [
+      "benefit"
+    ],
+    "repeats": "p1"
+  }
+]
