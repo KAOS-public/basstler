@@ -1,0 +1,998 @@
+{
+ "6764f519c2f5b49057d867639de7031e01e106e1": {
+  "date": "2026-12-13",
+  "title": "Updated ruff and Python target-version (#2246)",
+  "tests": [
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py",
+   "src/icalendar/tests/prop/test_common_functionality.py",
+   "src/icalendar/tests/prop/test_constructors.py",
+   "src/icalendar/tests/prop/test_vDatetime.py",
+   "src/icalendar/tests/prop/test_vTime.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_binary.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_datetime.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_recur.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_time.py",
+   "src/icalendar/tests/rfc_6321_xcal/test_xml_property.py",
+   "src/icalendar/tests/test_compatibility.py",
+   "src/icalendar/tests/test_encoding.py",
+   "src/icalendar/tests/test_examples.py",
+   "src/icalendar/tests/test_ghsa_qjcq_q7h7_r74v_repeat_dos.py",
+   "src/icalendar/tests/test_issue_1124_no_utc_vtimezone.py",
+   "src/icalendar/tests/test_issue_1231.py",
+   "src/icalendar/tests/test_issue_1633.py",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py",
+   "src/icalendar/tests/test_issue_349_value_parameter.py",
+   "src/icalendar/tests/test_issue_716_alarm_time_computation.py",
+   "src/icalendar/tests/test_issue_828.py",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py",
+   "src/icalendar/tests/test_period.py",
+   "src/icalendar/tests/test_property_docstrings.py",
+   "src/icalendar/tests/test_rfc_7953.py",
+   "src/icalendar/tests/test_rfc_7986.py",
+   "src/icalendar/tests/test_time.py",
+   "src/icalendar/tests/test_timezoned.py"
+  ],
+  "regressions": {},
+  "ran": 2491,
+  "probed": {},
+  "repaired": []
+ },
+ "c1e795b796a16680e67994b4df82825ceea75759": {
+  "date": "2026-12-12",
+  "title": "Drop Python 3.10, 3.11, PyPy 3.11; Add Python 3.15, PyPy 3.12 (#2243)",
+  "tests": [
+   "src/icalendar/tests/rfc_6321_xcal/test_xml_property.py"
+  ],
+  "regressions": {},
+  "ran": 167,
+  "probed": {},
+  "repaired": []
+ },
+ "d93ff0e77ab2c7cd0407db27163eaeef9c665675": {
+  "date": "2026-12-12",
+  "title": "Merge pull request #1977 from EyalHefer/issue-1917-parse",
+  "tests": [
+   "src/icalendar/tests/test_issue_1917_parse.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {},
+  "repaired": []
+ },
+ "b0b8f224725da10d4226cb8aba0aa261c4b6b891": {
+  "date": "2026-11-30",
+  "title": "Raise ICalDecodeError for calendar data that is not UTF-8 (#2063)",
+  "tests": [
+   "src/icalendar/tests/prop/test_unit.py",
+   "src/icalendar/tests/test_issue_1793_invalid_utf8.py",
+   "src/icalendar/tests/test_unit_parser_tools.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "probed": {},
+  "repaired": []
+ },
+ "bc4a5f5b55ef7cc5bbac4dca3a79c5a1aa21f6ff": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #2145 from HannaEpelboim/add-order-param-9073",
+  "tests": [
+   "src/icalendar/tests/prop/test_order_param.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-13": "failed",
+   "2026-10-27": "failed",
+   "2026-07-09": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_order_param.py::test_order_default_is_none",
+   "src/icalendar/tests/prop/test_order_param.py::test_order_parses_from_ical",
+   "src/icalendar/tests/prop/test_order_param.py::test_order_round_trips_as_int"
+  ]
+ },
+ "a8aaee0fbe7f13b076839212aefa5d601da1515d": {
+  "date": "2026-11-23",
+  "title": "fix(prop): reject a zero-length period (#2103)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vPeriod.py",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py",
+   "src/icalendar/tests/test_issue_1633.py"
+  ],
+  "regressions": {},
+  "ran": 170,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-27": "failed",
+   "2026-07-06": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vPeriod.py::test_a_zero_length_period_is_rejected",
+   "src/icalendar/tests/prop/test_vPeriod.py::test_invalid_parameters[period4-ValueError]",
+   "src/icalendar/tests/prop/test_vPeriod.py::test_invalid_parameters[period5-ValueError]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vDDDLists-spec2]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vDDDLists-spec3]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vDDDTypes-spec2]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vDDDTypes-spec3]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vPeriod-spec2]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_negative_duration_raises_error[vPeriod-spec3]",
+   "src/icalendar/tests/test_issue_1633.py::test_an_end_date_before_the_start_is_rejected"
+  ]
+ },
+ "629df40312cb31349f5ea7ce046de02c8b9c2449": {
+  "date": "2026-11-22",
+  "title": "Add ical_value property to vInline (#2109)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vInline.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-27": "failed",
+   "2026-07-06": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vInline.py::test_decoded_uses_ical_value",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value[Chair,Table,\"Room: 42\"]",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value[Gr\\xfc\\xdfe, \\u4e16\\u754c]",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value[Some text]",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value[]",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value_from_bytes",
+   "src/icalendar/tests/prop/test_vInline.py::test_ical_value_from_ical"
+  ]
+ },
+ "d7b4ec408f6897eb6f5e4b52363d25b199c1d81f": {
+  "date": "2026-11-22",
+  "title": "Add ical_value property to vTime (#2105)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vTime.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-11": "failed",
+   "2026-10-25": "failed",
+   "2026-06-28": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vTime.py::test_ical_value",
+   "src/icalendar/tests/prop/test_vTime.py::test_ical_value_utc"
+  ]
+ },
+ "8e3e255d3c84c5acf610725d7cb00a9a3c6f8fce": {
+  "date": "2026-11-22",
+  "title": "Documented and standardize \"private\" or \"internal use only\" methods w\u2026 (#2153)",
+  "tests": [
+   "src/icalendar/tests/test_jcal_recursion.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "probed": {},
+  "repaired": []
+ },
+ "60cdd8aba244f0119074468b24784c4f342813da": {
+  "date": "2026-11-19",
+  "title": "Write FLOAT values without an exponent (#2137)",
+  "tests": [
+   "src/icalendar/tests/test_issue_2136_float_exponent.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-08": "failed",
+   "2026-10-22": "failed",
+   "2026-06-21": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_geo_of_an_event",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_examples",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[-1e+22]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[-2e-05]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[1.5e-07]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[1.7976931348623157e+308]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[1e+16]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[1e-05]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vfloat_follows_the_float_grammar[5e-324]",
+   "src/icalendar/tests/test_issue_2136_float_exponent.py::test_vgeo_writes_no_exponent"
+  ]
+ },
+ "83a40cafc7068c300ce548e3dd503a8ba9f87219": {
+  "date": "2026-11-15",
+  "title": "feat: add enum for alarm actions (#1785)",
+  "tests": [
+   "src/icalendar/tests/attr/test_alarm.py",
+   "src/icalendar/tests/test_docstrings.py"
+  ],
+  "regressions": {},
+  "ran": 2512,
+  "probed": {},
+  "repaired": []
+ },
+ "7da3ed0161e6e25dd399d5bb5ea1f1ca62801084": {
+  "date": "2026-11-15",
+  "title": "Fix missing RFC 10051 task statuses (#2056)",
+  "tests": [
+   "src/icalendar/tests/test_docstrings.py",
+   "src/icalendar/tests/test_enums.py"
+  ],
+  "regressions": {},
+  "ran": 2551,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-05": "failed",
+   "2026-10-21": "failed",
+   "2026-06-17": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_docstrings.py::test_docstring_headings_are_valid[PARTSTAT]",
+   "src/icalendar/tests/test_docstrings.py::test_docstring_headings_are_valid[STATUS]",
+   "src/icalendar/tests/test_enums.py::test_rfc_10051_todo_participant_status",
+   "src/icalendar/tests/test_enums.py::test_rfc_10051_todo_status[FAILED]",
+   "src/icalendar/tests/test_enums.py::test_rfc_10051_todo_status[PENDING]"
+  ]
+ },
+ "d13fe01d822c1f8713ce5d0c56224091bf51d67c": {
+  "date": "2026-11-14",
+  "title": "fix quadratic time of the XML declaration regex in vXml (#2037)",
+  "tests": [
+   "src/icalendar/tests/rfc_6321_xcal/test_xml_property.py"
+  ],
+  "regressions": {},
+  "ran": 180,
+  "probed": {},
+  "repaired": []
+ },
+ "2eb6c1d9afeec9ba53338cda730f0ac00fe18e99": {
+  "date": "2026-11-14",
+  "title": "remove invalid XML characters from vCalAddress xCal output (#1969)",
+  "tests": [
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py"
+  ],
+  "regressions": {},
+  "ran": 449,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-10-28": "failed",
+   "2026-09-02": "did not run",
+   "2026-06-16": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vText]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vUid]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vUnknown]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vUri]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\ufffe-vXmlReference]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vText]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vUid]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vUnknown]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vUri]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\uffff-vXmlReference]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x00-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x01-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x02-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x03-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x04-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x05-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x06-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x07-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x08-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x0b-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x0c-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x0e-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x0f-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x10-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x11-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x12-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x13-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x14-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x15-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x16-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x17-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x18-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x19-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1a-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1b-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1c-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1d-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1e-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[-\\x1f-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vText]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vUid]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vUnknown]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vUri]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\ufffe-vXmlReference]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vText]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vUid]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vUnknown]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vUri]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\uffff-vXmlReference]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x00-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x01-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x02-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x03-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x04-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x05-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x06-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x07-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x08-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x0b-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x0c-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x0e-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x0f-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x10-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x11-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x12-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x13-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x14-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x15-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x16-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x17-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x18-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x19-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1a-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1b-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1c-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1d-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1e-vCalAddress]",
+   "src/icalendar/tests/rfc_6321_xcal/test_text_escape.py::test_invalid_xml_characters_are_replaced[asdasdasdasd-\\x1f-vCalAddress]"
+  ]
+ },
+ "ed63cc017e1e801aafd0ae88cb2e52ad8316678d": {
+  "date": "2026-11-13",
+  "title": "Add ical_value property to vDuration (#2059)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vDuration.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-10-28": "failed",
+   "2026-08-31": "failed",
+   "2026-06-15": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value[td0]",
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value[td1]",
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value[td2]",
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value[td3]",
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value[td4]",
+   "src/icalendar/tests/prop/test_vDuration.py::test_ical_value_from_string"
+  ]
+ },
+ "982640a2a705444a5795e58674c2048b1bb5a17a": {
+  "date": "2026-11-13",
+  "title": "Add ical_value property to VDatetime (#1991)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vDatetime.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-28": "failed",
+   "2026-08-31": "failed",
+   "2026-06-15": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vDatetime.py::test_ical_value_keeps_timezone",
+   "src/icalendar/tests/prop/test_vDatetime.py::test_ical_value_returns_datetime"
+  ]
+ },
+ "996168bdec5c01c7be3d18cf7a796b48ece49507": {
+  "date": "2026-11-12",
+  "title": "Merge pull request #2073 from SemTiOne/fix/1850-jcal-value-classification",
+  "tests": [
+   "src/icalendar/tests/prop/test_vDDDTypes.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-28": "failed",
+   "2026-08-28": "failed",
+   "2026-06-15": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vDDDTypes.py::test_parse_jcal_value_uses_the_matching_parser[+P1D-expected5-unused_parsers5]",
+   "src/icalendar/tests/prop/test_vDDDTypes.py::test_parse_jcal_value_uses_the_matching_parser[-P1D-expected4-unused_parsers4]",
+   "src/icalendar/tests/prop/test_vDDDTypes.py::test_parse_jcal_value_uses_the_matching_parser[16:52:00-expected2-unused_parsers2]",
+   "src/icalendar/tests/prop/test_vDDDTypes.py::test_parse_jcal_value_uses_the_matching_parser[2026-11-08-expected0-unused_parsers0]",
+   "src/icalendar/tests/prop/test_vDDDTypes.py::test_parse_jcal_value_uses_the_matching_parser[PT1H-expected3-unused_parsers3]"
+  ]
+ },
+ "804ae06e6f332e131cbce7d6764f223add4af992": {
+  "date": "2026-11-11",
+  "title": "Add vCalAddress.has_email for matching calendar users (#2057)",
+  "tests": [
+   "src/icalendar/tests/test_issue_1916_has_email.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-28": "failed",
+   "2026-08-28": "failed",
+   "2026-06-14": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_after_calendar_round_trip[ATTENDEE]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_after_calendar_round_trip[ORGANIZER]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_checks_both_addresses_when_email_parameter_is_set",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_does_not_match_an_absent_parameter",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-PERSON@EXAMPLE.COM-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-PERSON@EXAMPLE.COM-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-PERSON@EXAMPLE.COM-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-person@example.com-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-person@example.com-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[PERSON@EXAMPLE.COM-None-person@example.com-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-PERSON@EXAMPLE.COM-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-PERSON@EXAMPLE.COM-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-PERSON@EXAMPLE.COM-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-person@example.com-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-person@example.com-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:other@example.com-MAILTO:PERSON@EXAMPLE.COM-person@example.com-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-PERSON@EXAMPLE.COM-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-PERSON@EXAMPLE.COM-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-PERSON@EXAMPLE.COM-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-person@example.com-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-person@example.com-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[mailto:person@example.com-None-person@example.com-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-PERSON@EXAMPLE.COM-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-PERSON@EXAMPLE.COM-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-PERSON@EXAMPLE.COM-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-person@example.com-MAILTO:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-person@example.com-]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_either_address[urn:uuid:calendar-user-person@example.com-person@example.com-mailto:]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[False-STRASSE@example.com-STRASSE@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[False-STRASSE@example.com-stra\\xdfe@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[False-stra\\xdfe@example.com-STRASSE@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[False-stra\\xdfe@example.com-stra\\xdfe@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[True-STRASSE@example.com-STRASSE@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[True-STRASSE@example.com-stra\\xdfe@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[True-stra\\xdfe@example.com-STRASSE@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_matches_unicode_case_variants[True-stra\\xdfe@example.com-stra\\xdfe@example.com]",
+   "src/icalendar/tests/test_issue_1916_has_email.py::test_has_email_uses_current_parameter"
+  ]
+ },
+ "da0d86edd0deb6965ed0b1ba4d8e34d2edcdae99": {
+  "date": "2026-11-11",
+  "title": "Check Sphinx version directives (#2082)",
+  "tests": [
+   "src/icalendar/tests/test_version_directives.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {},
+  "repaired": []
+ },
+ "ed791c94c2d0b3c31b8f30885c506a20cabce423": {
+  "date": "2026-11-09",
+  "title": "Fix silently dropped properties with escaped quotes in parameter values (#1871)",
+  "tests": [
+   "src/icalendar/tests/test_issue_1870_escaped_quote_parameters.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "probed": {},
+  "repaired": []
+ },
+ "73ca9c6c4808c41981aea1867124e0af1ad12594": {
+  "date": "2026-11-09",
+  "title": "Compare `vCalAddress` by email address, ignoring case and `mailto:` (#1901)",
+  "tests": [
+   "src/icalendar/tests/prop/test_vCalAddress.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-11-04": "failed",
+   "2026-10-28": "failed",
+   "2026-08-24": "failed",
+   "2026-06-04": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_equal_addresses_deduplicate_in_sets",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_equality_against_plain_str_coerces_to_vcaladdress",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_equality_ignores_email_case",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_equality_mailto_prefix_is_optional",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_mixed_str_comparison_hash_limitation_is_documented",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_ne_is_consistent_with_eq"
+  ]
+ },
+ "0981047282f1e2edf4d5ae7902d6891c3e0097ab": {
+  "date": "2026-11-08",
+  "title": "Return earliest timestamp for duplicated singleton UTC properties (#1812)",
+  "tests": [
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-27": "failed",
+   "2026-08-20": "failed",
+   "2026-06-03": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_created_returns_earliest",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_raw_values_are_preserved_for_serialization[Calendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_raw_values_are_preserved_for_serialization[Calendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_raw_values_are_preserved_for_serialization[LazyCalendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_raw_values_are_preserved_for_serialization[LazyCalendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_utc_dtstamps_return_earliest[False]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_utc_dtstamps_return_earliest[True]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_with_other_timezone_returns_earliest_instant[pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_duplicate_with_other_timezone_returns_earliest_instant[zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_issue_example_returns_earliest_dtstamp[Calendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_issue_example_returns_earliest_dtstamp[Calendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_issue_example_returns_earliest_dtstamp[LazyCalendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_issue_example_returns_earliest_dtstamp[LazyCalendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_mixed_duplicates_from_parser_return_earliest[Calendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_mixed_duplicates_from_parser_return_earliest[Calendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_mixed_duplicates_from_parser_return_earliest[LazyCalendar-pytz]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_mixed_duplicates_from_parser_return_earliest[LazyCalendar-zoneinfo]",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_valid_item_used_despite_invalid_sibling",
+   "src/icalendar/tests/test_issue_1795_duplicate_single_properties.py::test_valid_item_used_despite_malformed_text_sibling"
+  ]
+ },
+ "02a77547d69f395a162c017a6636156ad55ded00": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1956 from DEVJHAWAR11/add-vcaladdress-uri",
+  "tests": [
+   "src/icalendar/tests/prop/test_vCalAddress.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-25": "failed",
+   "2026-08-19": "failed",
+   "2026-05-27": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_uri_is_the_same_as_ical_value",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_uri_is_the_unchanged_value[MAILTO:yemaya@posteo.net]",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_uri_is_the_unchanged_value[https://example.com/principals/jane]",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_uri_is_the_unchanged_value[mailto:icalendar@email.list]",
+   "src/icalendar/tests/prop/test_vCalAddress.py::test_uri_is_the_unchanged_value[me@you.we]"
+  ]
+ },
+ "edc06be2bb377b81f202fa3e86ac2df378aee2d7": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1915 from bohuis686-creator/feature-vcaladdress-email",
+  "tests": [
+   "src/icalendar/tests/test_issue_1891_vcaladdress_email.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-25": "failed",
+   "2026-08-19": "failed",
+   "2026-05-27": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_1891_vcaladdress_email.py::test_email_parameter_can_be_removed",
+   "src/icalendar/tests/test_issue_1891_vcaladdress_email.py::test_email_parameter_is_distinct_from_calendar_address",
+   "src/icalendar/tests/test_issue_1891_vcaladdress_email.py::test_email_parameter_round_trip[ATTENDEE]",
+   "src/icalendar/tests/test_issue_1891_vcaladdress_email.py::test_email_parameter_round_trip[ORGANIZER]"
+  ]
+ },
+ "b47e84938e5be9dd37ec1918f80c3f1ebcb356ff": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1933 from FeJo5952/enum-get",
+  "tests": [
+   "src/icalendar/tests/test_enums.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-25": "failed",
+   "2026-08-19": "failed",
+   "2026-05-26": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_enums.py::test_get_ignores_default_value_for_valid_value",
+   "src/icalendar/tests/test_enums.py::test_get_is_case_insensitive",
+   "src/icalendar/tests/test_enums.py::test_get_returns_default_value_for_invalid_value",
+   "src/icalendar/tests/test_enums.py::test_get_returns_member_for_valid_value",
+   "src/icalendar/tests/test_enums.py::test_get_returns_none_for_invalid_value"
+  ]
+ },
+ "300b1c2bc48be2b65df7a340e0ae5e6004825619": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1966 from alhudz/component-name-token",
+  "tests": [
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py",
+   "src/icalendar/tests/test_component_name_token.py"
+  ],
+  "regressions": {},
+  "ran": 923,
+  "probed": {},
+  "repaired": []
+ },
+ "19ea202d4d119ace99dda1199bbeb5088039b264": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1899 from Ehsan-hash/feature/binary-attachment-uri",
+  "tests": [
+   "src/icalendar/tests/prop/test_vBinary.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-23": "failed",
+   "2026-08-18": "failed",
+   "2026-05-25": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vBinary.py::test_attach_example_uri_preserves_png_data[Calendar-pytz]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_attach_example_uri_preserves_png_data[Calendar-zoneinfo]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_attach_example_uri_preserves_png_data[LazyCalendar-pytz]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_attach_example_uri_preserves_png_data[LazyCalendar-zoneinfo]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_for_text_is_an_rfc2397_data_uri[FMTTYPE]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_for_text_is_an_rfc2397_data_uri[fmttype]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_quotes_url_unsafe_media_type_characters[text/plain;charset=utf-8;name=attachment#1.bin-text/plain;charset=utf-8;name=attachment%231.bin]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_quotes_url_unsafe_media_type_characters[text/plain\\n;charset=utf-8-text/plain%0A;charset=utf-8]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_reflects_current_bytes_and_fmttype",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_roundtrips_binary_and_empty_values[-params1-application/octet-stream]",
+   "src/icalendar/tests/prop/test_vBinary.py::test_uri_roundtrips_binary_and_empty_values[\\x00\\xff\\x80-params0-application/octet-stream]"
+  ]
+ },
+ "bf1de684feacb4e7f6a642c8854ac421fce76054": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1848 from fankcoder/fix/alarm-new-required-fields",
+  "tests": [
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py",
+   "src/icalendar/tests/attr/test_attachments.py",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py"
+  ],
+  "regressions": {},
+  "ran": 542,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-21": "failed",
+   "2026-08-13": "failed",
+   "2026-05-24": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_concepts_none_is_empty",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_concepts_single",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_concepts_string_is_converted",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_links_none_is_empty",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_links_single",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_links_string_is_converted",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_related_to_none_is_empty",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_related_to_single",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_related_to_string_is_converted",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_uid_is_set",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_alarm_new_uid_none_omits_property",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_new_requires_action",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_new_requires_trigger",
+   "src/icalendar/tests/attr/test_alarm_factory_methods.py::test_new_sets_required_action_and_trigger",
+   "src/icalendar/tests/attr/test_attachments.py::test_new_with_audio_action_rejects_multiple_attachments",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[concepts-https://example.com/concept-expected_value4-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[concepts-https://example.com/concept-expected_value5-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[concepts-value6-expected_value6-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[links-value1-expected_value1-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[refids-value3-expected_value3-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[related_to-value2-expected_value2-new]",
+   "src/icalendar/tests/test_issue_843_new_method_for_components.py::test_alarm_factory_methods_set_shared_properties[uid-alarm-uid-alarm-uid-new]"
+  ]
+ },
+ "836c115a4fdb5be2521e60461938f2d7b0bb6ec2": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1856 from Solaris-star/oss/1854-76fa4e94e7",
+  "tests": [
+   "src/icalendar/tests/prop/test_unit.py",
+   "src/icalendar/tests/test_issue_1854.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-21": "failed",
+   "2026-08-12": "failed",
+   "2026-05-23": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_unit.py::TestProp::test_prop_vRecur",
+   "src/icalendar/tests/test_issue_1854.py::test_byweekday_alias_is_normalized_in_constructor",
+   "src/icalendar/tests/test_issue_1854.py::test_byweekday_and_byday_cannot_both_be_specified",
+   "src/icalendar/tests/test_issue_1854.py::test_byweekday_is_normalized_in_jcal",
+   "src/icalendar/tests/test_issue_1854.py::test_byweekday_is_normalized_to_byday_in_ical"
+  ]
+ },
+ "055da94f34a5ccd75b03c216fb7841f2a9cd50e0": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1875 from sairex53/fix-1759-ical-parsing-errors",
+  "tests": [
+   "src/icalendar/tests/prop/test_date_and_time.py",
+   "src/icalendar/tests/prop/test_vDatetime.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-21": "failed",
+   "2026-08-11": "failed",
+   "2026-05-23": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_date_and_time.py::test_vdate_rejects_invalid_calendar_date[2001 102]",
+   "src/icalendar/tests/prop/test_date_and_time.py::test_vdate_rejects_invalid_calendar_date[20010102T]",
+   "src/icalendar/tests/prop/test_date_and_time.py::test_vdate_rejects_invalid_calendar_date[200102]",
+   "src/icalendar/tests/prop/test_date_and_time.py::test_vdate_rejects_invalid_calendar_date[20250230]",
+   "src/icalendar/tests/prop/test_vDatetime.py::test_from_ical_invalid_datetime_raises_parsing_error[20010101-000000]",
+   "src/icalendar/tests/prop/test_vDatetime.py::test_from_ical_invalid_datetime_raises_parsing_error[200101011T00000]",
+   "src/icalendar/tests/prop/test_vDatetime.py::test_from_ical_invalid_datetime_raises_parsing_error[20010101T000000A]"
+  ]
+ },
+ "98a036c1a8a30fb20ae4b007fdec6854ac884db6": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #1882 from apurva1094/fix/1722-list-property-behavior",
+  "tests": [
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_related_to.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "probed": {
+   "2026-10-25": "failed",
+   "2026-10-21": "failed",
+   "2026-08-10": "failed",
+   "2026-05-23": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_addition_with_sequences",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_append_to_concepts_and_related_to",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_append_to_refids_on_new_component",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_clear_and_remove_refids",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_clear_removes_the_property",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_extend_and_insert_refids",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_multiple_property_list_views_stay_synchronized",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_multiplication_of_view",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_pop_and_item_assignment_refids",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_repr_of_view",
+   "src/icalendar/tests/rfc_9253_icalendar_relationships/test_refid.py::test_set_refids_to_single_value_and_tuple"
+  ]
+ },
+ "1bf042fdfe0e5129c1ff54f0c0a5fc023f2220d9": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #2046 from collective/SUJAYSAKHARE22-typing-tzp-localize",
+  "tests": [
+   "src/icalendar/tests/test_issue_1802_tzp_localize.py",
+   "src/icalendar/tests/test_time.py"
+  ],
+  "regressions": {
+   "0a16c354def97afe95ff80639ae4e2b0fbfce8f3": {
+    "date": "2026-10-25",
+    "title": "Merge pull request #1972 from niccokunzmann/tz-fix-date",
+    "tests": [
+     "src/icalendar/tests/test_issue_1802_tzp_localize.py::test_localize_datetime_with_none_removes_timezone[pytz]",
+     "src/icalendar/tests/test_issue_1802_tzp_localize.py::test_localize_datetime_with_none_removes_timezone[zoneinfo]"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert <DstTzInfo 'Europe/Berlin' CET+1:00:00 STD> is None\n +  where <DstTzInfo 'Europe/Berlin' CET+1:00:00 STD> = datetime.datetime(2024, 1, 15, 10, 30, tzinfo=<DstTzInfo 'Europe/Berlin' CET+1:00:00 STD>).tzinfo",
+    "message at the change": "AssertionError: assert <DstTzInfo 'Europe/Berlin' CET+1:00:00 STD> is None\n +  where <DstTzInfo 'Europe/Berlin' CET+1:00:00 STD> = datetime.datetime(2024, 1, 15, 10, 30, tzinfo=<DstTzInfo 'Europe/Berlin' CET+1:00:00 STD>).tzinfo"
+   }
+  },
+  "ran": 45,
+  "probed": {
+   "2026-10-25": "passed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_1802_tzp_localize.py::test_localize_datetime_with_none_removes_timezone[pytz]",
+   "src/icalendar/tests/test_issue_1802_tzp_localize.py::test_localize_datetime_with_none_removes_timezone[zoneinfo]",
+   "src/icalendar/tests/test_time.py::test_vtime_with_tzinfo_object[pytz]"
+  ]
+ },
+ "4bd2c843b5be711aa3e377da87bd77e8983c8d02": {
+  "date": "2026-10-27",
+  "title": "Merge pull request #2039 from AthosTomich/1690-move-windows-to-olson-generator",
+  "tests": [
+   "src/icalendar/tests/test_generate_windows_to_olson_mapping.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-10-24": "failed",
+   "2026-09-01": "failed",
+   "2026-08-07": "failed",
+   "2026-05-22": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_generate_windows_to_olson_mapping.py::test_generator_pins_mapping_to_latest_cldr_commit",
+   "src/icalendar/tests/test_generate_windows_to_olson_mapping.py::test_generator_rejects_invalid_cldr_version"
+  ]
+ },
+ "ccae032d21c61e44b047e028439d04d020540fca": {
+  "date": "2026-10-27",
+  "title": "Merge pull request #2006 from alhudz/lazy-nested-same-name",
+  "tests": [
+   "src/icalendar/tests/test_issue_1050_lazy_parsing.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "probed": {
+   "2026-10-24": "failed",
+   "2026-08-31": "failed",
+   "2026-08-07": "failed",
+   "2026-05-22": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_issue_1050_lazy_parsing.py::test_nested_component_with_the_same_name[LazyCalendar-pytz]",
+   "src/icalendar/tests/test_issue_1050_lazy_parsing.py::test_nested_component_with_the_same_name[LazyCalendar-zoneinfo]"
+  ]
+ },
+ "ba17eb0f1e9d9b53ff9d14089f84284988fe8e5e": {
+  "date": "2026-10-27",
+  "title": "Merge pull request #1978 from alhudz/recur-text-part-separators",
+  "tests": [
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_recur.py",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py"
+  ],
+  "regressions": {},
+  "ran": 1023,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-08-31": "did not run",
+   "2026-08-07": "did not run",
+   "2026-05-21": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_recur.py::test_invalid_values_raise_xcal_error[rscale-GREGORIAN;FREQ=SECONDLY-Expected a value without a semicolon or comma, got 'GREGORIAN;FREQ=SECONDLY' in /recur/rscale[1].]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_recur.py::test_invalid_values_raise_xcal_error[x-foo-a,b-Expected a value without a semicolon or comma, got 'a,b' in /recur/x-foo[1].]",
+   "src/icalendar/tests/rfc_6321_xcal/prop/test_recur.py::test_invalid_values_raise_xcal_error[x-foo-a;COUNT=100000-Expected a value without a semicolon or comma, got 'a;COUNT=100000' in /recur/x-foo[1].]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_cannot_change_the_rule",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-GREGORIAN;FREQ=SECONDLY-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-GREGORIAN;FREQ=SECONDLY-x-foo]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-a,b-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-a,b-x-foo]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-a;COUNT=100000-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[False-a;COUNT=100000-x-foo]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-GREGORIAN;FREQ=SECONDLY-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-GREGORIAN;FREQ=SECONDLY-x-foo]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-a,b-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-a,b-x-foo]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-a;COUNT=100000-rscale]",
+   "src/icalendar/tests/rfc_7265_jcal/test_invalid_jcal.py::test_recur_text_part_must_not_contain_separator[True-a;COUNT=100000-x-foo]"
+  ]
+ },
+ "2879240fb8870db250ec5c9346c212e6fe2ff897": {
+  "date": "2026-10-27",
+  "title": "Merge pull request #1965 from HannaEpelboim/ical-value-vdate",
+  "tests": [
+   "src/icalendar/tests/prop/test_vDate.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-08-28": "failed",
+   "2026-08-07": "failed",
+   "2026-05-21": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_vDate.py::test_ical_value"
+  ]
+ },
+ "0a16c354def97afe95ff80639ae4e2b0fbfce8f3": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #1972 from niccokunzmann/tz-fix-date",
+  "tests": [
+   "src/icalendar/tests/test_pytz_zoneinfo_integration.py"
+  ],
+  "regressions": {},
+  "ran": 2422,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-08-28": "failed",
+   "2026-08-07": "failed",
+   "2026-05-18": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_pytz_zoneinfo_integration.py::test_localize_date_with_name_returns_datetime[pytz]",
+   "src/icalendar/tests/test_pytz_zoneinfo_integration.py::test_localize_date_with_name_returns_datetime[zoneinfo]"
+  ]
+ },
+ "fb25e0935053ecb8a8f77611eca87128ee93f544": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #1958 from Sufiyan-MSA/feat/1931-xml-property",
+  "tests": [
+   "src/icalendar/tests/prop/test_unit.py",
+   "src/icalendar/tests/rfc_6321_xcal/test_xml_property.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {},
+  "repaired": []
+ },
+ "3c778e1652e812b8d18ad7d41e59f0c25a737626": {
+  "date": "2026-10-24",
+  "title": "Add vRequestStatus (#1792)",
+  "tests": [
+   "src/icalendar/tests/prop/test_request_status.py",
+   "src/icalendar/tests/prop/test_unit.py",
+   "src/icalendar/tests/rfc_6321_xcal/test_value_parameter.py"
+  ],
+  "regressions": {},
+  "ran": 305,
+  "probed": {},
+  "repaired": []
+ },
+ "93ef0de93186bafcf5077b62e871f8c1ae1bc60f": {
+  "date": "2026-10-23",
+  "title": "Merge pull request #1876 from sairex53/fix-1448-time-duration-parsing-errors",
+  "tests": [
+   "src/icalendar/tests/prop/test_duration_overflow.py",
+   "src/icalendar/tests/test_time.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-08-24": "failed",
+   "2026-08-02": "failed",
+   "2026-05-13": "did not run"
+  },
+  "repaired": [
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vDuration_from_ical_rejects_overflowing_duration[P1000000000000000000000D]",
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vDuration_from_ical_rejects_overflowing_duration[P999999999999999999W]",
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vDuration_from_ical_rejects_overflowing_duration[PT999999999999999999999H]",
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vduration_invalid_ical_raises_parsing_error[P1D\\n]",
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vduration_invalid_ical_raises_parsing_error[P1X]",
+   "src/icalendar/tests/prop/test_duration_overflow.py::test_vduration_invalid_ical_raises_parsing_error[kox]",
+   "src/icalendar/tests/test_time.py::test_vtime_invalid_ical_raises_parsing_error[12 000]",
+   "src/icalendar/tests/test_time.py::test_vtime_invalid_ical_raises_parsing_error[123000GARBAGE]",
+   "src/icalendar/tests/test_time.py::test_vtime_invalid_ical_raises_parsing_error[12300]",
+   "src/icalendar/tests/test_time.py::test_vtime_invalid_ical_raises_parsing_error[263000]",
+   "src/icalendar/tests/test_time.py::test_vtime_invalid_ical_raises_parsing_error[TZID=America/New_York:263000]"
+  ]
+ },
+ "57b476fa5aeac96be10292fdd63ee58ceb928771": {
+  "date": "2026-10-23",
+  "title": "Merge pull request #2000 from alhudz/param-value-quote-backslash",
+  "tests": [
+   "src/icalendar/tests/test_issue_836_do_not_quote_tzid.py",
+   "src/icalendar/tests/test_property_params.py"
+  ],
+  "regressions": {},
+  "ran": 258,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-08-24": "failed",
+   "2026-08-01": "failed",
+   "2026-05-13": "failed"
+  },
+  "repaired": [
+   "src/icalendar/tests/test_property_params.py::test_trailing_backslash_in_parameter_value_round_trips[params0]",
+   "src/icalendar/tests/test_property_params.py::test_trailing_backslash_in_parameter_value_round_trips[params1]",
+   "src/icalendar/tests/test_property_params.py::test_trailing_backslash_in_parameter_value_round_trips[params2]"
+  ]
+ },
+ "f9eabfaefd6e1197c747ed3192e11a803710a489": {
+  "date": "2026-10-21",
+  "title": "Merge pull request #1988 from brenolois/refactor/issue-1011",
+  "tests": [
+   "src/icalendar/tests/test_rfc_6868.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "probed": {},
+  "repaired": []
+ }
+}

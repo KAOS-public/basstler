@@ -837,7 +837,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 233,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testNewAnalyzerTypeAnnotationCycle4",
    "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxDeepDeferral",
@@ -854,7 +860,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 892,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testTypeVarDefaultErrorLocation",
    "test-data/unit/check-functions.test::mypy::test::testcheck::TypeCheckSuite::check-functions::test::testAllowCovariantArgumentInLambda",
@@ -868,7 +880,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 280,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadWithOverlappingItemsAndAnyArgumentSelf1",
    "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadWithOverlappingItemsAndAnyArgumentSelf3"
@@ -881,7 +899,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 202,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-protocols.test::mypy::test::testcheck::TypeCheckSuite::check-protocols::test::testLateSelfArgCheckRejectsProtoImpl"
   ]
@@ -893,7 +917,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 142,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testTypeVarTupleCapturedByParamSpec_no_verbose_reveal"
   ]
@@ -905,7 +935,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 277,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testTypeVarTupleApplyResultsFromUnionWithAnyNoCrash"
   ]
@@ -917,7 +953,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 172,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-errorcodes.test::mypy::test::testcheck::TypeCheckSuite::check-errorcodes::test::testErrorCodeWarnUnusedIgnores3",
    "test-data/unit/check-errorcodes.test::mypy::test::testcheck::TypeCheckSuite::check-errorcodes::test::testErrorCodeWarnUnusedIgnores5",

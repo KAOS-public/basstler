@@ -1,0 +1,243 @@
+{
+ "0daeb3a54395f6cc4841ddf96460097daf1cbf15": {
+  "date": "2026-12-22",
+  "title": "fix: preserve display math during Markdown list processing (#12551)",
+  "tests": [
+   "tests/_output/test_md.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-14": "failed",
+   "2026-12-01": "failed",
+   "2026-11-06": "failed",
+   "2026-09-08": "failed"
+  },
+  "repaired": [
+   "tests/_output/test_md.py::test_md_display_math_after_horizontal_rule[* * *]",
+   "tests/_output/test_md.py::test_md_display_math_after_horizontal_rule[* **]",
+   "tests/_output/test_md.py::test_md_display_math_after_horizontal_rule[- - -]",
+   "tests/_output/test_md.py::test_md_display_math_after_horizontal_rule[- --]",
+   "tests/_output/test_md.py::test_md_display_math_as_list_item",
+   "tests/_output/test_md.py::test_md_display_math_as_nested_list_item",
+   "tests/_output/test_md.py::test_md_display_math_at_end_of_single_item_list[- Item\\n  $$\\n  a\\n  + b\\n  $$]",
+   "tests/_output/test_md.py::test_md_display_math_at_end_of_single_item_list[\\n    - Item\\n      $$\\n      a\\n      + b\\n      $$\\n    ]",
+   "tests/_output/test_md.py::test_md_display_math_before_list[$$\\ny = a\\n+ b\\n- c\\n$$]",
+   "tests/_output/test_md.py::test_md_display_math_before_list[.. math::\\n\\n    y = a\\n    + b\\n    - c]",
+   "tests/_output/test_md.py::test_md_display_math_before_list[\\\\[\\ny = a\\n+ b\\n- c\\n\\\\]]",
+   "tests/_output/test_md.py::test_md_display_math_in_indented_code[$$\\na\\n+ b\\n$$]",
+   "tests/_output/test_md.py::test_md_display_math_in_indented_code[\\\\[a\\n+ b\\\\]]",
+   "tests/_output/test_md.py::test_md_display_math_in_indented_code[before\\n$$\\na\\n+ b\\n$$\\nafter]",
+   "tests/_output/test_md.py::test_md_display_math_inside_list_item[$$\\n   y = a\\n   - b\\n   $$-\\ny = a\\n- b\\n]",
+   "tests/_output/test_md.py::test_md_display_math_inside_list_item[$$y = a\\n   - b$$-y = a\\n- b]",
+   "tests/_output/test_md.py::test_md_display_math_inside_list_item[\\\\[\\n   y = a\\n   - b\\n   \\\\]-\\ny = a\\n- b\\n]",
+   "tests/_output/test_md.py::test_md_display_math_inside_list_item[\\\\[y = a\\n   - b\\\\]-y = a\\n- b]",
+   "tests/_output/test_md.py::test_md_display_math_list_item_before_prose",
+   "tests/_output/test_md.py::test_md_display_math_list_item_with_continuation[- $$x$$\\n  Tail]",
+   "tests/_output/test_md.py::test_md_display_math_list_item_with_continuation[- Item\\n  More\\n  $$x$$\\n  Tail]",
+   "tests/_output/test_md.py::test_md_display_math_list_item_with_continuation[1. \\\\[x\\\\]\\n   Tail]",
+   "tests/_output/test_md.py::test_md_indented_top_level_math_list[1]",
+   "tests/_output/test_md.py::test_md_indented_top_level_math_list[2]",
+   "tests/_output/test_md.py::test_md_indented_top_level_math_list[3]",
+   "tests/_output/test_md.py::test_md_list_markers_in_fenced_code",
+   "tests/_output/test_md.py::test_md_list_markers_in_latex_environment",
+   "tests/_output/test_md.py::test_md_math_delimiter_inside_multiline_code_span",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-$$-$$-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-$$-$$-4]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-\\\\[-\\\\]-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-\\\\[-\\\\]-4]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-\\\\begin{align}-\\\\end{align}-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+ b-\\\\begin{align}-\\\\end{align}-4]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+b-$$-$$-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+b-\\\\[-\\\\]-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+b-\\\\[-\\\\]-4]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+b-\\\\begin{align}-\\\\end{align}-2]",
+   "tests/_output/test_md.py::test_md_math_stays_in_nested_item[+b-\\\\begin{align}-\\\\end{align}-4]",
+   "tests/_output/test_md.py::test_md_unmatched_backticks_before_code_span"
+  ]
+ },
+ "4d981f9cd166cdffbdfd11ed8ed93b887a72c5f2": {
+  "date": "2026-12-22",
+  "title": "fix: detect changes to submodules of imported packages (#12509)",
+  "tests": [
+   "tests/_runtime/reload/test_module_watcher.py"
+  ],
+  "regressions": {},
+  "ran": 107,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-14": "failed",
+   "2026-12-01": "did not run",
+   "2026-11-06": "did not run",
+   "2026-09-07": "did not run"
+  },
+  "repaired": [
+   "tests/_runtime/reload/test_module_watcher.py::TestCheckModules::test_changed_transitive_package_import",
+   "tests/_runtime/reload/test_module_watcher.py::TestCheckModules::test_changes_to_sibling_modules",
+   "tests/_runtime/reload/test_module_watcher.py::TestDependsOn::test_depends_on_imported_package_submodule[mypkg-True]"
+  ]
+ },
+ "c0afa9a474557b92251dbd9ea3eb7789ed7a03b9": {
+  "date": "2026-12-22",
+  "title": "refactor: migrate dataframe operations to Narwhals stable v2 (#12533)",
+  "tests": [
+   "tests/_data/test_get_datasets.py",
+   "tests/_data/test_preview_column.py",
+   "tests/_output/formatters/test_altair_formatters.py",
+   "tests/_plugins/ui/_impl/charts/test_altair_transformers.py",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py",
+   "tests/_plugins/ui/_impl/tables/test_narwhals.py",
+   "tests/_plugins/ui/_impl/test_altair_chart.py",
+   "tests/_plugins/ui/_impl/test_table.py",
+   "tests/_plugins/ui/_impl/utils/test_dataframe_utils.py",
+   "tests/_utils/test_narwhals_utils.py"
+  ],
+  "regressions": {},
+  "ran": 1536,
+  "probed": {},
+  "repaired": []
+ },
+ "06b000b7c053ce2f7fc76bc284d12500b75e8c8d": {
+  "date": "2026-12-22",
+  "title": "fix: preserve Altair chart metadata during display (#12540)",
+  "tests": [
+   "tests/_output/formatters/test_altair_formatters.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {},
+  "repaired": []
+ },
+ "36ce09b0b401e51268bc31883509af1abf33705d": {
+  "date": "2026-12-21",
+  "title": "perf(dataframe): limit lazy filter choices before collection (#12536)",
+  "tests": [
+   "tests/_plugins/ui/_impl/dataframes/test_dataframe.py",
+   "tests/_plugins/ui/_impl/tables/test_narwhals.py"
+  ],
+  "regressions": {},
+  "ran": 286,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-10": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-09-04": "did not run"
+  },
+  "repaired": [
+   "tests/_plugins/ui/_impl/dataframes/test_dataframe.py::test_lazy_filter_choices[polars]",
+   "tests/_plugins/ui/_impl/tables/test_narwhals.py::test_lazy_unique_values_string_fallback"
+  ]
+ },
+ "cfa0af6e1a69aa8dc437c720fc367779af66fe4e": {
+  "date": "2026-12-21",
+  "title": "fix: keep notebook cell boundaries and traceback lines aligned with Python (#12518)",
+  "tests": [
+   "tests/_ast/test_codegen.py",
+   "tests/_ast/test_compiler.py",
+   "tests/_ast/test_parse.py",
+   "tests/_ast/test_scanner.py"
+  ],
+  "regressions": {},
+  "ran": 326,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-17": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "did not run",
+   "2026-11-06": "did not run",
+   "2026-09-03": "did not run"
+  },
+  "repaired": [
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[function_with_line_separator]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[import_after_cr]",
+   "tests/_ast/test_compiler.py::TestParseCell::test_source_line_numbers[\\r\\n\\r\\n]",
+   "tests/_ast/test_compiler.py::TestParseCell::test_source_line_numbers[\\r\\n]",
+   "tests/_ast/test_compiler.py::TestParseCell::test_source_line_numbers[]",
+   "tests/_ast/test_parse.py::test_recovery_survives_line_separator_in_earlier_cell",
+   "tests/_ast/test_scanner.py::TestScanNotebook::test_cell_boundaries_with_unicode_separators[\\n]",
+   "tests/_ast/test_scanner.py::TestScanNotebook::test_cell_boundaries_with_unicode_separators[\\r\\n]",
+   "tests/_ast/test_scanner.py::TestScanNotebook::test_cell_boundaries_with_unicode_separators[\\r]"
+  ]
+ },
+ "54324054e119bbaec05fee6266658eb15321a1e2": {
+  "date": "2026-12-21",
+  "title": "fix: skip pip and uv install option values during notebook conversion (#12521)",
+  "tests": [
+   "tests/_convert/ipynb/test_ipynb_to_ir.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-17": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-09-03": "did not run"
+  },
+  "repaired": [
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_build_metadata_with_pip_packages",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[command14-packages14]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install --editable=demo@git+https://example.org/demo.git numpy-packages4]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install --editable=git+https://example.org/demo.git numpy-packages7]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install --trusted-host mirror.org --timeout 30 -q requests-packages12]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install -e . numpy-packages1]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install -e demo@git+https://git/internal/demo numpy-packages3]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install -e demo[foo]@git+ssh://git@host/demo.git@main numpy-packages2]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip install -r requirements.txt-packages0]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[pip3 install -U numpy -c \"my constraints.txt\" -t vendor pandas-packages13]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[python -m pip install --root-user-action ignore numpy-packages10]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[uv pip install --prerelease allow --python 3.12 --upgrade numpy-packages15]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_pip_install_options[uv pip install --torch-backend auto torch-packages8]"
+  ]
+ },
+ "46a649b80ce32573bb6cdeab5ad74dfc5b589827": {
+  "date": "2026-12-21",
+  "title": "feat(host): let objects declare stream events (#12469)",
+  "tests": [
+   "tests/_core/test_stream.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-16": "failed",
+   "2026-12-08": "failed",
+   "2026-11-30": "did not run",
+   "2026-11-05": "did not run",
+   "2026-09-02": "did not run"
+  },
+  "repaired": [
+   "tests/_core/test_stream.py::test_patches_follow_the_object_kind"
+  ]
+ },
+ "74c2107cbeee6bea8c51a29a5cfebc1bae545053": {
+  "date": "2026-12-21",
+  "title": "fix: exclude trailing code blocks from GitHub issue notebooks (#12516)",
+  "tests": [
+   "tests/_cli/test_file_path.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-16": "failed",
+   "2026-12-07": "failed",
+   "2026-11-26": "failed",
+   "2026-11-05": "failed",
+   "2026-09-01": "did not run"
+  },
+  "repaired": [
+   "tests/_cli/test_file_path.py::test_github_issue_ignores_following_log[\\r\\nprint(\"```\")\\r\\n]",
+   "tests/_cli/test_file_path.py::test_github_issue_ignores_following_log[\\r\\nx = \"\"\"\\r\\n]",
+   "tests/_cli/test_file_path.py::test_github_issue_indented_fence_after_python_suite[mo.md(\"\"\"\\n```python\\nx = 1\\n```\\n\"\"\")]",
+   "tests/_cli/test_file_path.py::test_github_issue_preserves_fences_in_markdown_cell[```]",
+   "tests/_cli/test_file_path.py::test_github_issue_preserves_fences_in_markdown_cell[````]"
+  ]
+ }
+}

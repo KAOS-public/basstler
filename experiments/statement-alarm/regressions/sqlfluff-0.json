@@ -1,0 +1,441 @@
+{
+ "93d70e931e92e4ff224cb0804a0cf84b348c37c1": {
+  "date": "2026-12-23",
+  "title": "perf(parser): optimize BaseSegment, RawSegment, and PositionMarker hot paths (#9620)",
+  "tests": [
+   "test/core/parser/markers_test.py",
+   "test/core/parser/segments/segments_base_test.py",
+   "test/core/parser/segments/segments_raw_test.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-11-28": "failed",
+   "2026-10-24": "failed",
+   "2026-04-11": "failed"
+  },
+  "repaired": [
+   "test/core/parser/markers_test.py::test_markers__with_working_position_and_comparisons",
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_cached_property_behavior",
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_is_type_fast_path_and_override",
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_recursive_crawl_edge_cases",
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_selective_invalidation_and_copy_caches"
+  ]
+ },
+ "d3fcf2656efaa7b8bd2efe1f3796bde0d5fe2f4b": {
+  "date": "2026-12-23",
+  "title": "fix(config): raise SQLFluffUserError for malformed config sections (#9602)",
+  "tests": [
+   "test/core/config/validate_test.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-11-28": "failed",
+   "2026-10-24": "did not run",
+   "2026-04-10": "did not run"
+  },
+  "repaired": [
+   "test/core/config/validate_test.py::test__get_section_dict_rejects_non_dict",
+   "test/core/config/validate_test.py::test__load_pyproject_toml_rejects_non_table_sections[[tool.sqlfluff]\\ncore = \"ansi\"\\n-invalid `core` value]",
+   "test/core/config/validate_test.py::test__load_pyproject_toml_rejects_non_table_sections[[tool.sqlfluff]\\nindentation = 4\\n-invalid `indentation` value]",
+   "test/core/config/validate_test.py::test__load_pyproject_toml_rejects_non_table_sections[[tool]\\nsqlfluff = \"ansi\"\\n-invalid `tool.sqlfluff` value]",
+   "test/core/config/validate_test.py::test__load_pyproject_toml_rejects_non_table_sections[tool = \"bad\"\\n-invalid `tool` value]",
+   "test/core/config/validate_test.py::test__load_pyproject_toml_rejects_non_utf8",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[core-False]",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[core-ansi]",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[core-bad_value5]",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[indentation-0]",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[indentation-4]",
+   "test/core/config/validate_test.py::test__validate_config_dict_rejects_non_dict_sections[indentation-tab]"
+  ]
+ },
+ "0f7b6926e28403e6b048a4dfe2311c92639bf9ef": {
+  "date": "2026-12-22",
+  "title": "perf(rust): add RsTree.to_python_segments and lazy BaseSegment materialization (#9606)",
+  "tests": [
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 132,
+  "probed": {},
+  "repaired": []
+ },
+ "22c954bf81578d7970c3a5b9cfcbd8f4b1f438d6": {
+  "date": "2026-12-21",
+  "title": "perf(rust): make Arena Send+Sync lock-free and retire RsHandle (#9605)",
+  "tests": [
+   "test/core/parser/rust_apply_fixes_test.py",
+   "test/core/parser/rust_cp01_arena_test.py",
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 182,
+  "probed": {},
+  "repaired": []
+ },
+ "3c668c7bdb748c841690ef5b805e605a2717d6f2": {
+  "date": "2026-12-21",
+  "title": "fix(runner): close WarmWorkerRunner pool cleanly on early generator exit (#9601)",
+  "tests": [
+   "test/core/linter/warm_worker_test.py"
+  ],
+  "regressions": {},
+  "ran": 81,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-17": "failed",
+   "2026-11-27": "failed",
+   "2026-10-23": "did not run",
+   "2026-04-03": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_early_generator_close_closes_warm_pool_cleanly"
+  ]
+ },
+ "dd12d8aaf9b050b33880a93a3885d79ac5ecac63": {
+  "date": "2026-12-21",
+  "title": "Honour every ignore_paths entry in INI config, not just the first (#9594)",
+  "tests": [
+   "test/core/linter/discovery_test.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-16": "failed",
+   "2026-11-27": "failed",
+   "2026-10-23": "failed",
+   "2026-04-03": "failed"
+  },
+  "repaired": [
+   "test/core/linter/discovery_test.py::test__linter__load_configfile__ignore_paths_with_spaces"
+  ]
+ },
+ "6e153917d4e7a0f7c67dd6a419c2845b10da1d33": {
+  "date": "2026-12-21",
+  "title": "Placeholder templater: allow specifying multiple param_style values (#9588)",
+  "tests": [
+   "test/core/templaters/placeholder_test.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-16": "failed",
+   "2026-11-27": "failed",
+   "2026-10-23": "failed",
+   "2026-04-03": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT * FROM tbl WHERE a = %(a)s AND b = %s AND c = :c;-pyformat, percent, colon-SELECT * FROM tbl WHERE a = 1 AND b = 2 AND c = 3;-values0]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT * FROM tbl WHERE a = %(a)s AND b = :b;-param_style1-SELECT * FROM tbl WHERE a = 1 AND b = 2;-values1]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT * FROM tbl WHERE a = :a AND b = :b;- colon , colon -SELECT * FROM tbl WHERE a = 1 AND b = 2;-values2]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT * FROM tbl WHERE a = :a AND b = ? AND c = %s;-colon, question_mark, percent-SELECT * FROM tbl WHERE a = 'x' AND b = 10 AND c = 20;-values3]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT :\"col\" FROM :tbl WHERE a = %(a)s AND b = :'b';-pyformat, colon_optional_quotes-SELECT \"id\" FROM users WHERE a = 1 AND b = 'val';-values4]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[SELECT :\"col\" FROM :tbl WHERE a = %(a)s;-colon_optional_quotes, pyformat-SELECT \"id\" FROM users WHERE a = 1;-values5]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles[USE ${flyway:database}.$schema_name;-flyway_var, dollar-USE prod.public;-values6]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles_from_ini_config",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles_from_pyproject_toml",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles_invalid[param_style2]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles_invalid[param_style3]",
+   "test/core/templaters/placeholder_test.py::test__templater_multiple_param_styles_invalid[param_style4]"
+  ]
+ },
+ "636c295f8d69295bcecf6f31fe4dd63b06d85ee3": {
+  "date": "2026-12-21",
+  "title": "fix: count the joining space when wrapping violation descriptions (#9597)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 301,
+  "probed": {},
+  "repaired": []
+ },
+ "d241b6194aeaac4a8abcc1d16872bde1da6a5bd6": {
+  "date": "2026-12-21",
+  "title": "BigQuery: Parse whitespace in table paths (#9530)",
+  "tests": [
+   "test/dialects/bigquery_test.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-19": "failed",
+   "2026-12-13": "failed",
+   "2026-11-25": "failed",
+   "2026-10-23": "failed",
+   "2026-03-26": "did not run"
+  },
+  "repaired": [
+   "test/dialects/bigquery_test.py::test_bigquery_table_reference_segment_iter_raw_references[`foo` . `far` . `bar`-reference_parts4]",
+   "test/dialects/bigquery_test.py::test_bigquery_table_reference_segment_iter_raw_references[foo . far . bar-reference_parts3]",
+   "test/dialects/bigquery_test.py::test_bigquery_table_reference_segment_iter_raw_references[foo /* project */ . far . bar-reference_parts6]",
+   "test/dialects/bigquery_test.py::test_bigquery_table_reference_segment_iter_raw_references[foo-bar . far . bar-reference_parts7]",
+   "test/dialects/bigquery_test.py::test_bigquery_table_reference_segment_iter_raw_references[foo\\n. far\\n. bar-reference_parts5]"
+  ]
+ },
+ "18525623e726eca52a5a20bed5d13f523d00f25b": {
+  "date": "2026-12-21",
+  "title": "Skip fixes for unparsable strings in the Linter API (#9583)",
+  "tests": [
+   "test/api/simple_test.py",
+   "test/core/linter/linter_test.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-19": "failed",
+   "2026-12-13": "failed",
+   "2026-11-24": "failed",
+   "2026-10-23": "failed",
+   "2026-03-25": "did not run"
+  },
+  "repaired": [
+   "test/api/simple_test.py::test__api__fix_string_explicit_false_beats_config",
+   "test/core/linter/linter_test.py::test__linter__lint_string_fix_unparsable[False-False]"
+  ]
+ },
+ "7877ec0b54faffc7e0e28fea5436a8100e2be400": {
+  "date": "2026-12-20",
+  "title": "LT05: count template tags inside comments once when measuring line length (#9527)",
+  "tests": [
+   "test/core/parser/rust_apply_fixes_test.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "probed": {},
+  "repaired": []
+ },
+ "972316da1c9ec86ec769a51388614155515a9a5e": {
+  "date": "2026-12-20",
+  "title": "fix(config): treat the config directory as a literal path when resolving relative paths (#9525)",
+  "tests": [
+   "test/core/config/fluffconfig_test.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-18": "failed",
+   "2026-12-12": "failed",
+   "2026-11-23": "failed",
+   "2026-10-20": "failed",
+   "2026-03-24": "failed"
+  },
+  "repaired": [
+   "test/core/config/fluffconfig_test.py::test_resolve_path_directory_glob_characters_parametrized[pro*ject-project]",
+   "test/core/config/fluffconfig_test.py::test_resolve_path_directory_glob_characters_parametrized[pro?ject-proxject]",
+   "test/core/config/fluffconfig_test.py::test_resolve_path_directory_glob_characters_parametrized[project[1]-project1]",
+   "test/core/config/fluffconfig_test.py::test_resolve_path_directory_with_glob_characters",
+   "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_directory_with_glob_characters"
+  ]
+ },
+ "082015d8b24f4cb8218eb38bab819f9750c587a9": {
+  "date": "2026-12-20",
+  "title": "Parser: treat a star as a code boundary for keyword terminators (#9442)",
+  "tests": [
+   "test/core/parser/match_algorithms_test.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-18": "failed",
+   "2026-12-12": "failed",
+   "2026-11-22": "failed",
+   "2026-10-18": "failed",
+   "2026-03-22": "failed"
+  },
+  "repaired": [
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments10-target_words10-True-result_slice10]",
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments9-target_words9-False-result_slice9]"
+  ]
+ },
+ "f4dcfbe392fb449906d1aefa4d2a94e300e6a294": {
+  "date": "2026-12-19",
+  "title": "perf(runner): cache worker Linter and omit parse trees in parallel lint mode (#9521)",
+  "tests": [
+   "test/core/linter/linter_test.py",
+   "test/core/linter/warm_worker_test.py"
+  ],
+  "regressions": {},
+  "ran": 196,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-17": "failed",
+   "2026-12-08": "failed",
+   "2026-11-22": "failed",
+   "2026-10-18": "did not run",
+   "2026-03-16": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__linter__parallel_records_without_trees[False-expected_trees1]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_deferred_task",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/comma_errors.sql-False-False-False]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/comma_errors.sql-False-True-True]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/comma_errors.sql-True-False-True]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/passing.sql-False-True-False]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/passing.sql-True-True-True]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_system_exit",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_skip_file",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unpicklable_base_exception",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unpickles_root_config_once",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unprintable_base_exception",
+   "test/core/linter/warm_worker_test.py::TestErrorRecoveryAndDeadlocks::test_lint_drops_tree_without_retention_even_with_fixable_violations"
+  ]
+ },
+ "fe5ba9cb1036e00a0648e7c0c8b1eed6570bb73a": {
+  "date": "2026-12-19",
+  "title": "perf(rust): expand arena_fix coverage and chain Rust capitalisation rules via RsLeafEditBatch (#9463)",
+  "tests": [
+   "test/core/parser/rust_apply_fixes_test.py",
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 148,
+  "probed": {},
+  "repaired": []
+ },
+ "0acc26bc2dd21339cb95fb8446c7cb4fd37f82f4": {
+  "date": "2026-12-19",
+  "title": "Fix Databricks placeholder substitution in identifiers (#9552)",
+  "tests": [
+   "test/core/templaters/placeholder_test.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-16": "failed",
+   "2026-12-08": "failed",
+   "2026-11-22": "failed",
+   "2026-10-18": "failed",
+   "2026-03-15": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/placeholder_test.py::test__templater_param_style[databricks_adjacent_dotted_widget]",
+   "test/core/templaters/placeholder_test.py::test__templater_param_style[databricks_identifier_suffix]"
+  ]
+ },
+ "b664c72646e95f6a3b8e865d919cc5c367f16810": {
+  "date": "2026-12-17",
+  "title": "LT05: find lines that LT04 made too long in the same fix run (#9523)",
+  "tests": [
+   "test/rules/std_LT04_LT05_test.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-12": "failed",
+   "2026-12-06": "failed",
+   "2026-11-17": "failed",
+   "2026-10-14": "failed",
+   "2026-03-12": "failed"
+  },
+  "repaired": [
+   "test/rules/std_LT04_LT05_test.py::test__rules__std_LT04_LT05_leading_comma_long_line[total_price-expected1]",
+   "test/rules/std_LT04_LT05_test.py::test__rules__std_LT04_LT05_leading_comma_long_line_default_rules"
+  ]
+ },
+ "732b614ebbdef21f918a53b4a8d80f4dee9e4364": {
+  "date": "2026-12-13",
+  "title": "Capitalisation rules: change the case of ASCII letters only, so fixes don't rename non-ASCII names (#9460)",
+  "tests": [
+   "test/rules/cp02_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 100,
+  "probed": {},
+  "repaired": []
+ },
+ "16f80502416384656b8dbf7df0e03b3531c4a989": {
+  "date": "2026-12-13",
+  "title": "CP01: check only single tokens, so Oracle's MULTISET operators and DB2's special registers don't crash it (#9491)",
+  "tests": [
+   "test/rules/cp01_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {},
+  "repaired": []
+ },
+ "12770a1d60a343a05284608e4cbc4acbaae85e1c": {
+  "date": "2026-12-12",
+  "title": "Fix WarmWorkerRunner reference cycle, shared_memory leak, and add Linter.close() (#9469)",
+  "tests": [
+   "test/core/linter/linter_test.py",
+   "test/core/linter/warm_worker_test.py"
+  ],
+  "regressions": {},
+  "ran": 193,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-08": "failed",
+   "2026-12-01": "failed",
+   "2026-11-15": "failed",
+   "2026-10-07": "did not run",
+   "2026-02-27": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__parallel_runner__pool_join_called_on_cleanup",
+   "test/core/linter/linter_test.py::test__progress_bars_skipped_when_disabled_or_in_worker",
+   "test/core/linter/warm_worker_test.py::TestArchitectureInvariants::test_raw_templater_warm_worker_defaults",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_cli_and_module_global_exit_without_shared_memory_warning",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_early_generator_close_marks_warm_pool_for_termination",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_graceful_shutdown_uses_close_while_terminate_pool_uses_terminate",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_linter_context_manager_closes_on_exception_and_handles_none_templater",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_linter_context_manager_reuses_pool_and_closes_on_exit",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_no_reference_cycle_between_templater_and_config",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_process_count_and_config_changes_refresh_warm_state",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_register_warm_workers_cleans_up_on_gc",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_register_warm_workers_tracks_non_weakrefable_templater_for_atexit",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_shutdown_active_warm_templaters_atexit_helper",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_shutdown_resets_all_warm_worker_attributes",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_shutdown_skips_parent_resources_in_non_owner_process",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_shutdown_terminates_non_idle_pool_and_unlinks_shm_on_interrupt",
+   "test/core/linter/warm_worker_test.py::TestWarmWorkerLifecycle::test_shutdown_unlinks_shm_even_if_close_raises"
+  ]
+ },
+ "ede50873db4ae1e285e59300d75c9ef804665474": {
+  "date": "2026-12-12",
+  "title": "Jinja templater: fix unparsable SQL for dbt source/ref names with hyphens (#9439)",
+  "tests": [
+   "test/core/templaters/builtins_test.py",
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 255,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-06": "failed",
+   "2026-11-28": "failed",
+   "2026-11-15": "failed",
+   "2026-10-05": "failed",
+   "2026-02-23": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[function-args5-my_function]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[ref-args3-my_model]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[ref-args4-my_model]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[source-args0-my_source_my_table]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[source-args1-my_source_my_table]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[source-args2-my_source_my_table]",
+   "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[source-args6-caf__my_table]",
+   "test/core/templaters/jinja_test.py::test__templater_full[jinja_c_dbt/dbt_builtins_source_hyphen-True-False]"
+  ]
+ }
+}

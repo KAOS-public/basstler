@@ -1,0 +1,132 @@
+{
+ "2183474d481996485c11b781264de8c3b06c807e": {
+  "date": "2026-12-22",
+  "title": "fix: make nchunks_initialized scale with stored chunks, not grid size (#4745)",
+  "tests": [
+   "tests/test_array.py"
+  ],
+  "regressions": {},
+  "ran": 3198,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-01": "failed",
+   "2026-11-06": "failed",
+   "2026-09-17": "failed",
+   "2026-03-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_array.py::test_chunks_initialized_large_grid[-.-2]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[-.-3]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[-/-2]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[-/-3]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[foo-.-2]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[foo-.-3]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[foo-/-2]",
+   "tests/test_array.py::test_chunks_initialized_large_grid[foo-/-3]"
+  ]
+ },
+ "eb1c15de38d1d33842e9ffc24fd2dfb5e3283978": {
+  "date": "2026-12-22",
+  "title": "fix(zarr-metadata): reject pipelines with no possible array-to-bytes codec (#4746)",
+  "tests": [
+   "packages/zarr-metadata/tests/v3/test_pipelines.py",
+   "packages/zarr-metadata/tests/v3/test_sharding.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "5278b56e5881f2c8c3f0bdc8356cc08cabb500fd": {
+  "date": "2026-12-22",
+  "title": "perf(chunk-grids): hold rectilinear chunk edges as run-length encoded runs (#4479)",
+  "tests": [
+   "tests/test_chunk_grids.py",
+   "tests/test_indexing.py",
+   "tests/test_metadata/test_repair.py",
+   "tests/test_metadata/test_v3.py",
+   "tests/test_properties.py",
+   "tests/test_unified_chunk_grid.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2ff6ae4689eeaf336a5195826c2458bc82a262e9": {
+  "date": "2026-12-20",
+  "title": "fix: raise a clear TypeError for non-string group keys (#4658)",
+  "tests": [
+   "tests/test_group.py"
+  ],
+  "regressions": {},
+  "ran": 1184,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-09-16": "did not run",
+   "2026-03-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_group.py::test_asyncgroup_getitem[local-zarr2]",
+   "tests/test_group.py::test_asyncgroup_getitem[local-zarr3]",
+   "tests/test_group.py::test_asyncgroup_getitem[memory-zarr2]",
+   "tests/test_group.py::test_asyncgroup_getitem[memory-zarr3]",
+   "tests/test_group.py::test_asyncgroup_getitem[zip-zarr2]",
+   "tests/test_group.py::test_asyncgroup_getitem[zip-zarr3]",
+   "tests/test_group.py::test_group_getitem[local-zarr2-False]",
+   "tests/test_group.py::test_group_getitem[local-zarr2-True]",
+   "tests/test_group.py::test_group_getitem[local-zarr3-False]",
+   "tests/test_group.py::test_group_getitem[local-zarr3-True]",
+   "tests/test_group.py::test_group_getitem[memory-zarr2-False]",
+   "tests/test_group.py::test_group_getitem[memory-zarr2-True]",
+   "tests/test_group.py::test_group_getitem[memory-zarr3-False]",
+   "tests/test_group.py::test_group_getitem[memory-zarr3-True]",
+   "tests/test_group.py::test_group_getitem[zip-zarr2-False]",
+   "tests/test_group.py::test_group_getitem[zip-zarr2-True]",
+   "tests/test_group.py::test_group_getitem[zip-zarr3-False]",
+   "tests/test_group.py::test_group_getitem[zip-zarr3-True]"
+  ]
+ },
+ "32dde8072511161bdb57c676d30e55b3f08150fe": {
+  "date": "2026-12-14",
+  "title": "fix(storage): avoid passing asynchronous=True to sync fsspec filesystems (#4705)",
+  "tests": [
+   "tests/test_store/test_fsspec.py"
+  ],
+  "regressions": {},
+  "ran": 128,
+  "probed": {},
+  "repaired": []
+ },
+ "749a37df0431a810f8f67a1558efd2a492feb84e": {
+  "date": "2026-12-10",
+  "title": "fix(zarr-metadata): treat two spellings of one v2 fill value, cast_value rounding or \u03bcs unit as equal (#4723)",
+  "tests": [
+   "packages/zarr-metadata/tests/model/test_array.py",
+   "packages/zarr-metadata/tests/model/test_canonicalize.py",
+   "packages/zarr-metadata/tests/model/test_pair_v2.py",
+   "packages/zarr-metadata/tests/v2/test_codecs.py",
+   "packages/zarr-metadata/tests/v2/test_data_types.py",
+   "packages/zarr-metadata/tests/v3/test_definitions.py",
+   "packages/zarr-metadata/tests/v3/test_every_definition.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f00d44bc10b1f1a76fed83b6f6b2cd084c2221a7": {
+  "date": "2026-12-09",
+  "title": "fix: report zero chunks on a zero-length dimension in read/write_chunk_sizes (#4720)",
+  "tests": [
+   "tests/test_array.py",
+   "tests/test_unified_chunk_grid.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ }
+}

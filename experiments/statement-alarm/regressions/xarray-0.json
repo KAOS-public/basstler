@@ -1,0 +1,94 @@
+{
+ "9e82a1087dd74c448c1484955582e596c9051618": {
+  "date": "2026-12-20",
+  "title": "Fix backend resource cleanup and remove allow_cleanup_failure (#12054)",
+  "tests": [
+   "xarray/tests/backends/test_api.py",
+   "xarray/tests/backends/test_h5netcdf.py",
+   "xarray/tests/backends/test_netCDF4.py",
+   "xarray/tests/backends/test_scipy.py",
+   "xarray/tests/backends/test_zarr.py",
+   "xarray/tests/test_conventions.py",
+   "xarray/tests/test_dask.py",
+   "xarray/tests/test_dataset.py",
+   "xarray/tests/test_distributed.py"
+  ],
+  "regressions": {},
+  "ran": 3375,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-16": "failed",
+   "2026-12-06": "failed",
+   "2026-10-19": "failed",
+   "2026-02-10": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_getitem_preserves_close"
+  ]
+ },
+ "0476ce15fea677570366fc03eabd1ee4017aa754": {
+  "date": "2026-12-20",
+  "title": "FIX: Preserve pandas StringDtype consistently across xarray coordinates (#11843)",
+  "tests": [
+   "xarray/tests/test_concat.py",
+   "xarray/tests/test_dataarray.py",
+   "xarray/tests/test_dataset.py",
+   "xarray/tests/test_formatting.py",
+   "xarray/tests/test_indexes.py",
+   "xarray/tests/test_indexing.py"
+  ],
+  "regressions": {},
+  "ran": 1891,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-16": "failed",
+   "2026-12-06": "failed",
+   "2026-10-19": "failed",
+   "2026-02-10": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_concat.py::test_concat_pandas_string_dim_dtype_preserved[variable-nan]",
+   "xarray/tests/test_concat.py::test_concat_pandas_string_dim_dtype_preserved[variable-pd.NA]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_dataframe_string_dtype_scalar[missing-nan]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_dataframe_string_dtype_scalar[missing-pd.NA]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_dataframe_string_dtype_scalar[text-pd.NA]"
+  ]
+ },
+ "e37c75741c82d06c9eb194104511bad82893745b": {
+  "date": "2026-12-20",
+  "title": "New chunking approach that never splits encoded chunks (#11060)",
+  "tests": [
+   "properties/test_parallelcompat.py",
+   "xarray/tests/backends/test_zarr.py",
+   "xarray/tests/test_dask.py",
+   "xarray/tests/test_parallelcompat.py"
+  ],
+  "regressions": {},
+  "ran": 932,
+  "probed": {},
+  "repaired": []
+ },
+ "9ae7df21fc6f873ad285f3dec5ca9abf6fef2614": {
+  "date": "2026-12-20",
+  "title": "Compute Dask-backed coordinates and data together in 2D plots (#12115)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 633,
+  "probed": {},
+  "repaired": []
+ },
+ "da10c822995d9f1c1c668987894257ddda76e043": {
+  "date": "2026-12-20",
+  "title": "Fix mypy errors with typed cftime and the zarr/numcodecs dev versions (#12131)",
+  "tests": [
+   "xarray/tests/backends/test_datatree.py",
+   "xarray/tests/backends/test_zarr.py"
+  ],
+  "regressions": {},
+  "ran": 1135,
+  "probed": {},
+  "repaired": []
+ }
+}

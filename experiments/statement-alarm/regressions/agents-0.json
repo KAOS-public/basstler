@@ -2104,5 +2104,43 @@
   "regressions": {},
   "ran": 1,
   "repaired": []
+ },
+ "3599632d919c62a6ab1c6b3aa524c2b3c8203b7e": {
+  "date": "2026-11-09",
+  "title": "fix: resume nested approval checkpoints with output guardrails (#5629)",
+  "tests": [
+   "tests/test_agent_runner_streamed.py",
+   "tests/test_run_state.py"
+  ],
+  "regressions": {},
+  "ran": 679,
+  "repaired": [
+   "tests/test_agent_runner_streamed.py::test_serialized_nested_approval_with_parent_output_guardrail[False]",
+   "tests/test_agent_runner_streamed.py::test_serialized_nested_approval_with_parent_output_guardrail[True]"
+  ]
+ },
+ "d4f07df2915ddb029d7076595bb7d4ce89322308": {
+  "date": "2026-11-06",
+  "title": "fix(deps): bump daytona from 0.155.0 to 0.226.1 (#5487)",
+  "tests": [
+   "tests/extensions/sandbox/test_daytona.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "repaired": [
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_terminate_pty_entry_cleans_worker_when_disconnect_is_interrupted[False]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_terminate_pty_entry_cleans_worker_when_disconnect_is_interrupted[True]"
+  ]
+ },
+ "cd26bbbc52847845fde73b9952b51e62e2bcbdc0": {
+  "date": "2026-10-27",
+  "title": "fix: stop native tool queues during function failure cleanup (#5446)",
+  "tests": [
+   "tests/test_asyncio_tasks.py",
+   "tests/test_native_tool_failure_history.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "repaired": []
  }
 }

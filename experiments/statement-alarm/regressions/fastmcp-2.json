@@ -509,5 +509,361 @@
    "tests/utilities/json_schema_type/test_root_references.py::test_root_without_a_class_accepts_recursive_values[array]",
    "tests/utilities/json_schema_type/test_root_references.py::test_root_without_a_class_accepts_recursive_values[map]"
   ]
+ },
+ "e7600ed7c4f85a920b5022a6ad41bed07e1cc205": {
+  "date": "2026-12-22",
+  "title": "Return text OpenAPI responses that look like JSON scalars as text (#7607)",
+  "tests": [
+   "tests/server/providers/openapi/test_non_json_responses.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-10-19": "failed"
+  },
+  "repaired": [
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[\"quoted\"]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[1.10]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[1e3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[20261216]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[NaN]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[null]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_that_is_a_json_scalar_is_returned_unchanged[true]"
+  ]
+ },
+ "980f6b3e5233b17c096814045029403c91504be4": {
+  "date": "2026-12-22",
+  "title": "Keep namespaced file URIs readable through proxies and re-mounts (#7473)",
+  "tests": [
+   "tests/server/mount/test_resources.py",
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 229,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-10-19": "failed"
+  },
+  "repaired": [
+   "tests/server/mount/test_resources.py::test_client_reads_relisted_namespaced_file_resource[False-auto]",
+   "tests/server/mount/test_resources.py::test_client_reads_relisted_namespaced_file_resource[False-legacy]",
+   "tests/server/mount/test_resources.py::test_client_reads_relisted_namespaced_file_resource[True-auto]",
+   "tests/server/mount/test_resources.py::test_client_reads_relisted_namespaced_file_resource[True-legacy]",
+   "tests/server/providers/proxy/test_proxy_server.py::test_proxy_resource_keeps_listed_uri_only_for_namespaced_files[file://code//docs/readme.txt-file://code//docs/readme.txt]"
+  ]
+ },
+ "26613b529476b9604ee1860c5842b96307cb2fdd": {
+  "date": "2026-12-22",
+  "title": "fix(code_mode): fail loudly when a tool returns input_required (#7301)",
+  "tests": [
+   "tests/experimental/transforms/test_code_mode.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "probed": {},
+  "repaired": []
+ },
+ "db3d7e0194e0d66f95f7ee99d097a254f8510098": {
+  "date": "2026-12-22",
+  "title": "Refuse cached results for components disabled after caching (#7592)",
+  "tests": [
+   "tests/server/middleware/test_caching.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-10-19": "failed"
+  },
+  "repaired": [
+   "tests/server/middleware/test_caching.py::TestCachedResultsFollowTheResolvedVersion::test_prompt",
+   "tests/server/middleware/test_caching.py::TestCachedResultsFollowTheResolvedVersion::test_resource",
+   "tests/server/middleware/test_caching.py::TestCachedResultsFollowTheResolvedVersion::test_tool",
+   "tests/server/middleware/test_caching.py::TestDisabledComponentsAreNotServedFromCache::test_disabled_prompt_is_not_served_from_cache",
+   "tests/server/middleware/test_caching.py::TestDisabledComponentsAreNotServedFromCache::test_disabled_resource_is_not_served_from_cache[data://config-data://config]",
+   "tests/server/middleware/test_caching.py::TestDisabledComponentsAreNotServedFromCache::test_disabled_resource_is_not_served_from_cache[data://items/1-data://items/{item_id}]",
+   "tests/server/middleware/test_caching.py::TestDisabledComponentsAreNotServedFromCache::test_disabled_resource_is_not_served_through_matching_template",
+   "tests/server/middleware/test_caching.py::TestDisabledComponentsAreNotServedFromCache::test_disabled_tool_is_not_served_from_cache"
+  ]
+ },
+ "21246c67451672ec470898b0f68f0e115fb9c7b7": {
+  "date": "2026-12-21",
+  "title": "Add RemoteEventLog for sharing emitted events over HTTP (#7546)",
+  "tests": [
+   "tests/events/test_redis_log.py",
+   "tests/events/test_remote_log.py",
+   "tests/events/test_sources.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {},
+  "repaired": []
+ },
+ "77269b7251d92e42939059ad3f434563a71cf020": {
+  "date": "2026-12-17",
+  "title": "Do not return an empty OpenAPI response body as a blob (#7488)",
+  "tests": [
+   "tests/server/providers/openapi/test_non_json_responses.py"
+  ],
+  "regressions": {
+   "ca0bb3a7723c2a503185672e8f77c18ae1ebb310": {
+    "date": "2026-12-15",
+    "title": "Return non-JSON OpenAPI tool responses as text or binary content (#7405)",
+    "tests": [
+     "tests/server/providers/openapi/test_non_json_responses.py::test_bodiless_success_is_not_returned_as_a_blob"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert not [EmbeddedResource(type='resource', resource=BlobResourceContents(uri='http://fastapi/items/1', mime_type='application/json', meta=None, blob=''), annotations=None, meta=None)]",
+    "message at the change": "AssertionError: assert not [EmbeddedResource(type='resource', resource=BlobResourceContents(uri='http://fastapi/items/1', mime_type='application/json', meta=None, blob=''), annotations=None, meta=None)]"
+   }
+  },
+  "ran": 21,
+  "probed": {
+   "2026-12-15": "passed"
+  },
+  "repaired": [
+   "tests/server/providers/openapi/test_non_json_responses.py::test_bodiless_success_is_not_returned_as_a_blob"
+  ]
+ },
+ "771b6268c8ec5e7a2877dacdf9f09733ebf2d93b": {
+  "date": "2026-12-15",
+  "title": "Handle allOf and oneOf in json_schema_to_type (#3840)",
+  "tests": [
+   "tests/client/test_result_hydration.py",
+   "tests/server/providers/proxy/test_non_object_outputs.py",
+   "tests/utilities/json_schema_type/test_json_schema_type.py"
+  ],
+  "regressions": {},
+  "ran": 183,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "failed",
+   "2026-10-08": "did not run"
+  },
+  "repaired": [
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[False-False-auto]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[False-False-legacy]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[False-True-auto]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[False-True-legacy]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[True-False-auto]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[True-False-legacy]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[True-True-auto]",
+   "tests/server/providers/proxy/test_non_object_outputs.py::test_proxy_preserves_non_object_tool_outputs_across_protocol_versions[True-True-legacy]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_additional_properties_false_wins",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_false_sub_schema_is_unsatisfiable",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_merges_properties",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_of_one_scalar_schema",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_only_false_is_unsatisfiable",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_preserves_required",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_ref_to_allof",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_ref_to_boolean_schema",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_with_only_required_no_properties",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_with_ref",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_with_sibling_additional_properties_true",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_with_sibling_properties",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_allof_wrapping_ref_converts_the_ref",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_anyof_keeps_sibling_constraints",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_nested_allof",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_oneof_creates_union",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_oneof_keeps_sibling_constraints",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_root_allof_keeps_self_reference",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_typed_object_allof_enforces_members",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestAllOfOneOf::test_typed_object_allof_takes_name"
+  ]
+ },
+ "72a32ac94845f35dd1ad82978c92e32cb1036479": {
+  "date": "2026-12-15",
+  "title": "Add an explicit description option to FastMCP (#7406)",
+  "tests": [
+   "tests/server/test_server_description.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-11-29": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "tests/server/test_server_description.py::test_description_does_not_supply_instructions[auto]",
+   "tests/server/test_server_description.py::test_description_does_not_supply_instructions[legacy]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[-auto]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[-legacy]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[None-auto]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[None-legacy]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[Search the web.-auto]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[Search the web.-legacy]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[\\u691c\\u7d22 \\U0001f310-auto]",
+   "tests/server/test_server_description.py::test_server_description_round_trip[\\u691c\\u7d22 \\U0001f310-legacy]"
+  ]
+ },
+ "e23b6909c269caa2d72b4d92991a3d7e2e67b80e": {
+  "date": "2026-12-15",
+  "title": "Match {&...} continuations after a literal ? in resource templates (#7399)",
+  "tests": [
+   "tests/resources/test_literal_query_continuation.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-11-29": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "tests/resources/test_literal_query_continuation.py::test_client_reads_literal_query_continuation_templates[direct]",
+   "tests/resources/test_literal_query_continuation.py::test_client_reads_literal_query_continuation_templates[mount]",
+   "tests/resources/test_literal_query_continuation.py::test_client_reads_literal_query_continuation_templates[proxy]",
+   "tests/resources/test_literal_query_continuation.py::test_forward_uri_preserves_continuation_in_original_position",
+   "tests/resources/test_literal_query_continuation.py::test_literal_query_continuation_with_repeated_parameter",
+   "tests/resources/test_literal_query_continuation.py::test_match_literal_query_continuation_before_literal_suffix_and_fragment",
+   "tests/resources/test_literal_query_continuation.py::test_match_literal_query_multiple_continuations_and_fragment_stripping",
+   "tests/resources/test_literal_query_continuation.py::test_match_literal_query_placeholder_with_continuation_and_round_trip",
+   "tests/resources/test_literal_query_continuation.py::test_match_literal_query_with_continuation_params",
+   "tests/resources/test_literal_query_continuation.py::test_match_literal_query_with_exploded_continuation"
+  ]
+ },
+ "b39b1ef013acc62a35b26106736e7844d2aadbca": {
+  "date": "2026-12-15",
+  "title": "Support shared server lifespans across authenticated HTTP apps (#6447)",
+  "tests": [
+   "tests/server/http/test_shared_lifespan.py",
+   "tests/server/test_server_lifespan.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-11-26": "failed",
+   "2026-10-04": "failed"
+  },
+  "repaired": [
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[disabled-http]",
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[disabled-sse]",
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[disabled-streamable-http]",
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[override-http]",
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[override-sse]",
+   "tests/server/http/test_shared_lifespan.py::test_http_app_auth_configuration[override-streamable-http]",
+   "tests/server/http/test_shared_lifespan.py::test_shared_http_lifespan[False-0]",
+   "tests/server/http/test_shared_lifespan.py::test_shared_http_lifespan[False-1]",
+   "tests/server/http/test_shared_lifespan.py::test_shared_http_lifespan[True-0]",
+   "tests/server/http/test_shared_lifespan.py::test_shared_http_lifespan[True-1]",
+   "tests/server/test_server_lifespan.py::TestServerLifespan::test_explicit_lifespan_owner_restarts_after_error"
+  ]
+ },
+ "b11ac6302fdca9fa1b4c1f0d42456338aec54375": {
+  "date": "2026-12-14",
+  "title": "openapi: check the keys of object query and cookie arguments (#7371)",
+  "tests": [
+   "tests/server/providers/openapi/test_exploded_object_names.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-11-25": "failed",
+   "2026-10-04": "failed"
+  },
+  "repaired": [
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_accepts_only_keys_matching_its_patterns[cookie]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_accepts_only_keys_matching_its_patterns[query]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema0-cookie]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema0-query]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema1-cookie]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema1-query]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema2-cookie]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_closed_schema_rejects_undeclared_keys[schema2-query]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_repeat_pinned_parameter[cookie]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_repeat_pinned_parameter[query]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_cookie[client_options0]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_cookie[client_options1]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_cookie[client_options2]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_cookie[client_options3]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides0-Tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides0-tenant[]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides0-tenant[id]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides0-tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides1-Tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides1-tenant[]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides1-tenant[id]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides1-tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides2-Tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides2-tenant[]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides2-tenant[id]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides2-tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides3-Tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides3-tenant[]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides3-tenant[id]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides3-tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides4-Tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides4-tenant[]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides4-tenant[id]]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_cannot_replace_client_query_parameter[overrides4-tenant]",
+   "tests/server/providers/openapi/test_exploded_object_names.py::test_key_matching_a_pattern_cannot_replace_client_query_parameter"
+  ]
+ },
+ "a5dd0ae83cdf0fdcefed78dfc76b91dac4b71977": {
+  "date": "2026-12-14",
+  "title": "server: read multi-round-trip fields by wire name (#7369)",
+  "tests": [
+   "tests/server/test_mrtr_guards.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-11-25": "failed",
+   "2026-10-04": "failed"
+  },
+  "repaired": [
+   "tests/server/test_mrtr_guards.py::TestRequestStateSealing::test_python_field_names_on_the_wire_are_ignored[FORGED]",
+   "tests/server/test_mrtr_guards.py::TestRequestStateSealing::test_python_field_names_on_the_wire_are_ignored[state1]"
+  ]
+ },
+ "23fc6291b3b41c98139ac0f9cc54d55cde691cc5": {
+  "date": "2026-12-14",
+  "title": "Keep the Apps dev log strict JSON when a body holds NaN or Infinity (#7329)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py"
+  ],
+  "regressions": {},
+  "ran": 263,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-11-24": "failed",
+   "2026-10-04": "failed"
+  },
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_non_finite_body_is_replaced_with_a_marker[-inf]",
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_non_finite_body_is_replaced_with_a_marker[inf]",
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_non_finite_body_is_replaced_with_a_marker[nan]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_endpoint_stays_strict_json_after_non_finite_body"
+  ]
  }
 }

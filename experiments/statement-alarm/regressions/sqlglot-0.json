@@ -1,0 +1,210 @@
+{
+ "0ca053a1f94d18127691860ea367a4c8282311ac": {
+  "date": "2026-12-21",
+  "title": "fix(bigquery): qualify VECTOR_SEARCH as a table-valued function [CODEX] (#9690)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 194,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-11-25": "failed",
+   "2026-11-06": "failed",
+   "2026-08-16": "failed"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_optimize",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns"
+  ]
+ },
+ "3bd9a80224112233e860cca881e0ee0a396c1e00": {
+  "date": "2026-12-21",
+  "title": "fix(snowflake): parse OBJECT_CONSTRUCT_KEEP_NULL arguments as expressions (#9686)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-13": "failed",
+   "2026-12-07": "failed",
+   "2026-11-25": "failed",
+   "2026-11-06": "failed",
+   "2026-08-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake"
+  ]
+ },
+ "80a56359386a04fd48d453055c381346eb3e8b93": {
+  "date": "2026-12-18",
+  "title": "fix: preserve GREATEST/LEAST NULL semantics across dialects (#9661)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 201,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-24": "failed",
+   "2026-11-05": "failed",
+   "2026-08-14": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake"
+  ]
+ },
+ "b967a18dfc29786c331e213fef24ef124690e51a": {
+  "date": "2026-12-17",
+  "title": "fix(presto): parse AT_TIMEZONE and WITH_TIMEZONE (#9663)",
+  "tests": [
+   "tests/dialects/test_presto.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-24": "failed",
+   "2026-11-04": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_presto.py::TestPresto::test_time"
+  ]
+ },
+ "d93d425605da1e638caf77efd2ec88787659467e": {
+  "date": "2026-12-13",
+  "title": "fix(snowflake): default SHOW INDEXES IN <name> to schema scope (#9619)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_show_indexes"
+  ]
+ },
+ "521337833fa3a18961f28d086bfe3f4eeb0cc73e": {
+  "date": "2026-12-11",
+  "title": "feat(api): accept a source schema for parsing and transpilation [CODEX] (#9536)",
+  "tests": [
+   "tests/test_parser.py",
+   "tests/test_transpile.py"
+  ],
+  "regressions": {},
+  "ran": 129,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/test_parser.py::TestParser::test_max_nodes",
+   "tests/test_parser.py::TestParser::test_parse_with_schema",
+   "tests/test_transpile.py::TestTranspile::test_transpile_with_schema"
+  ]
+ },
+ "5b6a73d9c0ff6ad886cb1e259447d3d379e23fde": {
+  "date": "2026-12-10",
+  "title": "fix(snowflake): parse SHOW SEMANTIC commands (#9591)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_show_databases",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_show_semantic_dimensions_metrics_facts",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_show_semantic_views"
+  ]
+ },
+ "0f60478b67d4fec8e34b1ed50c9feee4dc2c32c1": {
+  "date": "2026-12-09",
+  "title": "fix(spark): allow VALUES and INSERT as identifiers (#9585)",
+  "tests": [
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-20": "failed",
+   "2026-11-03": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_spark.py::TestSpark::test_keywords_as_identifiers"
+  ]
+ },
+ "336130bcd97d401b67010eb05f98f1a8fb0bd1a1": {
+  "date": "2026-12-09",
+  "title": "fix(duckdb): support DEFER_BINDING on CREATE VIEW (#9565)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_defer_binding"
+  ]
+ },
+ "a302c9feaa9b81f2a95c33a5446e1bf0bd7ed91c": {
+  "date": "2026-12-08",
+  "title": "fix(exasol): parse single-quoted column aliases without AS",
+  "tests": [
+   "tests/dialects/test_exasol.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_exasol.py::TestExasol::test_exasol"
+  ]
+ }
+}

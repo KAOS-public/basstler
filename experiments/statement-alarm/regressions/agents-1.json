@@ -1612,5 +1612,114 @@
    "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBasicOperations::test_get_items_nonpositive_limit_skips_listing[-1-5]",
    "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBasicOperations::test_get_items_nonpositive_limit_skips_listing[None--1]"
   ]
+ },
+ "2d094f436867dc060d15a02fc4ab1f5143ff73bb": {
+  "date": "2026-12-08",
+  "title": "Remove empty temporary workspaces when Unix sandbox setup fails (#6580)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-09": "failed",
+   "2026-09-16": "failed",
+   "2026-07-07": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::test_cancelled_workspace_setup_preserves_files_and_replacements[none]",
+   "tests/sandbox/test_unix_local.py::test_failed_snapshot_removes_only_the_generated_workspace[False]"
+  ]
+ },
+ "03854919995f8acc283c0ea5c13d0083506b74cf": {
+  "date": "2026-12-08",
+  "title": "Record cancellation on computer, shell, custom and patch tool spans (#6536)",
+  "tests": [
+   "tests/test_tool_cancellation_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-09": "failed",
+   "2026-09-16": "failed",
+   "2026-07-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_tool_cancellation_tracing.py::test_function_span_cancellation[run-custom]",
+   "tests/test_tool_cancellation_tracing.py::test_function_span_cancellation[stream-custom]"
+  ]
+ },
+ "7b4b05ebfe98350ddcca5cc4d095d12eefea28d2": {
+  "date": "2026-12-08",
+  "title": "Clarify why session compaction can skip a restored approval (#6534)",
+  "tests": [
+   "tests/memory/test_compaction_model_visibility.py"
+  ],
+  "regressions": {},
+  "ran": 81,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-05": "failed",
+   "2026-12-01": "failed",
+   "2026-11-04": "failed",
+   "2026-09-14": "failed",
+   "2026-07-04": "did not run"
+  },
+  "repaired": [
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[False-False-False]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[False-False-True]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[False-True-False]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[False-True-True]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[True-False-False]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[True-False-True]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[True-True-False]",
+   "tests/memory/test_compaction_model_visibility.py::test_pending_approval_defers_automatic_compaction[True-True-True]"
+  ]
+ },
+ "3803b782ef9be56c9b1d68f42e340b0e8fbb3f7a": {
+  "date": "2026-12-07",
+  "title": "fix: wait for input guardrails in streamed runs and agent tools (#6524)",
+  "tests": [
+   "tests/test_input_guardrail_tool_cancellation.py",
+   "tests/test_stream_input_guardrail_timing.py"
+  ],
+  "regressions": {
+   "52374205c1fab98014e2e793eccb42732eb43b48": {
+    "date": "2026-09-21",
+    "title": "fix(core): resolve tools after agent start hooks (#5124)",
+    "tests": [
+     "tests/test_stream_input_guardrail_timing.py::test_streamed_tool_turn_waits_for_parallel_input_guardrail[allowed]"
+    ],
+    "same failure": true,
+    "message": "assert [1, 2] == [1]\n  \n  Left contains one more item: 2\n  Use -v to get more diff",
+    "message at the change": "assert [1, 2] == [1]\n  \n  Left contains one more item: 2\n  Use -v to get more diff"
+   }
+  },
+  "ran": 43,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-05": "failed",
+   "2026-12-01": "failed",
+   "2026-11-04": "failed",
+   "2026-09-14": "passed"
+  },
+  "repaired": [
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[False-False-False]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[False-False-True]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[False-True-False]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[False-True-True]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[True-False-False]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[True-False-True]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[True-True-False]",
+   "tests/test_input_guardrail_tool_cancellation.py::test_agent_tool_waits_for_parent_input_verdict[True-True-True]",
+   "tests/test_stream_input_guardrail_timing.py::test_streamed_tool_turn_waits_for_parallel_input_guardrail[allowed]",
+   "tests/test_stream_input_guardrail_timing.py::test_streamed_tool_turn_waits_for_parallel_input_guardrail[rejected]"
+  ]
  }
 }

@@ -1,0 +1,557 @@
+{
+ "576e37e49254234dd1b088cdc100e39de0b5707e": {
+  "date": "2026-12-21",
+  "title": "Handle hidden edges when weight functions return None (#9092)",
+  "tests": [
+   "networkx/algorithms/centrality/tests/test_betweenness_centrality.py",
+   "networkx/algorithms/shortest_paths/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 136,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-02": "failed",
+   "2026-09-23": "failed",
+   "2026-05-07": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/centrality/tests/test_betweenness_centrality.py::TestBetweennessCentrality::test_weight_function_returning_none_skips_edge",
+   "networkx/algorithms/shortest_paths/tests/test_weighted.py::TestBellmanFordAndGoldbergRadzik::test_weight_function_returning_none_skips_edge",
+   "networkx/algorithms/shortest_paths/tests/test_weighted.py::TestJohnsonAlgorithm::test_weight_function_returning_none_skips_edge"
+  ]
+ },
+ "d95fe96a2a3b2122622e8938631e79afc705577b": {
+  "date": "2026-12-17",
+  "title": "MAINT: fix steiner tree corner case. (#9136)",
+  "tests": [
+   "networkx/algorithms/approximation/tests/test_steinertree.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-02": "failed",
+   "2026-09-21": "failed",
+   "2026-04-29": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/approximation/tests/test_steinertree.py::test_single_terminal_raises[term0-kou]",
+   "networkx/algorithms/approximation/tests/test_steinertree.py::test_single_terminal_raises[term0-mehlhorn]",
+   "networkx/algorithms/approximation/tests/test_steinertree.py::test_single_terminal_raises[term1-kou]",
+   "networkx/algorithms/approximation/tests/test_steinertree.py::test_single_terminal_raises[term1-mehlhorn]"
+  ]
+ },
+ "95976b10caa5fb51e8bad996f7147ade46b6897a": {
+  "date": "2026-12-17",
+  "title": "ENH, VIZ: Add arrowstyle property(ies) to legend for directed edges (#9069)",
+  "tests": [
+   "networkx/drawing/tests/test_pylab.py"
+  ],
+  "regressions": {},
+  "ran": 202,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-01": "failed",
+   "2026-09-18": "failed",
+   "2026-04-29": "failed"
+  },
+  "repaired": [
+   "networkx/drawing/tests/test_pylab.py::test_nodes_edges_with_label_appear_in_legend"
+  ]
+ },
+ "2d5e1401cde6dd2da0cd4e79e321d614f07b0a79": {
+  "date": "2026-12-16",
+  "title": "BUG: Fix group_closeness_centrality for unreachable nodes and add wf_improved (#9107)",
+  "tests": [
+   "networkx/algorithms/centrality/tests/test_group.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-01": "failed",
+   "2026-09-17": "failed",
+   "2026-04-27": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/centrality/tests/test_group.py::TestGroupClosenessCentrality::test_group_closeness_directed_unreachable",
+   "networkx/algorithms/centrality/tests/test_group.py::TestGroupClosenessCentrality::test_group_closeness_disconnected_wf_improved",
+   "networkx/algorithms/centrality/tests/test_group.py::TestGroupClosenessCentrality::test_group_closeness_empty_and_full_group",
+   "networkx/algorithms/centrality/tests/test_group.py::TestGroupClosenessCentrality::test_group_closeness_zero_weight_edge"
+  ]
+ },
+ "a4dde6c97addfaaffe2f4734208b666c09bbcd5a": {
+  "date": "2026-12-14",
+  "title": "Fix out-of-bounds sampling in discrete_sequence (#9126)",
+  "tests": [
+   "networkx/utils/tests/test_random_sequence.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-11-23": "failed",
+   "2026-09-16": "failed",
+   "2026-04-24": "failed"
+  },
+  "repaired": [
+   "networkx/utils/tests/test_random_sequence.py::test_discrete_sequence_zero_draw"
+  ]
+ },
+ "c70ef2a552438ab2b6af2749cb42f4897f459fe9": {
+  "date": "2026-12-14",
+  "title": "BUG: Fix find_negative_cycle for a single-node negative self-loop (#9122)",
+  "tests": [
+   "networkx/algorithms/shortest_paths/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-11-20": "failed",
+   "2026-09-11": "failed",
+   "2026-04-23": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/shortest_paths/tests/test_weighted.py::TestBellmanFordAndGoldbergRadzik::test_find_negative_cycle_single_node_self_loop"
+  ]
+ },
+ "c2da70be07e9d7793c1bfe0cf78843c934657679": {
+  "date": "2026-12-14",
+  "title": "Fix off-by-one indexing bug in navigable_small_world_graph (#9081)",
+  "tests": [
+   "networkx/generators/tests/test_geometric.py"
+  ],
+  "regressions": {
+   "2fbfa1447c2780e80d357df01e5c940186356a05": {
+    "date": "2026-12-01",
+    "title": "FIX: Validate chordality in chordal_graph_cliques (#9037)",
+    "tests": [
+     "networkx/generators/tests/test_geometric.py::TestNavigableSmallWorldGraph::test_no_selfloops"
+    ],
+    "same failure": false,
+    "message": "assert [((0, 1), (0, 1))] == []\n  \n  Left contains one more item: ((0, 1), (0, 1))\n  Use -v to get more diff",
+    "message at the change": "assert [((0, 1), (0,..., 2), (1, 2))] == []\n  \n  Left contains 3 more items, first extra item: ((0, 1), (0, 1))\n  Use -v to get more diff"
+   }
+  },
+  "ran": 58,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-11-19": "passed"
+  },
+  "repaired": [
+   "networkx/generators/tests/test_geometric.py::TestNavigableSmallWorldGraph::test_no_selfloops",
+   "networkx/generators/tests/test_geometric.py::TestNavigableSmallWorldGraph::test_singleton[0]",
+   "networkx/generators/tests/test_geometric.py::TestNavigableSmallWorldGraph::test_singleton[1]"
+  ]
+ },
+ "1855ff64ab5ecc8e362f40080b443855d2a95838": {
+  "date": "2026-12-14",
+  "title": "BUG: Preserve node labels for zero-degree nodes in havel_hakimi_graph (#9123)",
+  "tests": [
+   "networkx/algorithms/tests/test_core.py",
+   "networkx/generators/tests/test_degree_seq.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-11-19": "failed",
+   "2026-09-10": "failed",
+   "2026-04-17": "failed"
+  },
+  "repaired": [
+   "networkx/generators/tests/test_degree_seq.py::test_havel_hakimi_preserves_isolate_position"
+  ]
+ },
+ "17e5d18f22528d6b2d1e03aceed602a7b429e775": {
+  "date": "2026-12-14",
+  "title": "ENH: Fix VF2 matching ignoring non-candidates early  (#6175)",
+  "tests": [
+   "networkx/algorithms/isomorphism/tests/test_isomorphvf2.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {},
+  "repaired": []
+ },
+ "084e8148d82d40a5631f360e0d0e0b858a8c70fb": {
+  "date": "2026-12-13",
+  "title": "BUG: Fix approximate node connectivity for digraphs (#8863)",
+  "tests": [
+   "networkx/algorithms/approximation/tests/test_connectivity.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-16": "failed",
+   "2026-09-09": "failed",
+   "2026-04-16": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/approximation/tests/test_connectivity.py::test_directed_node_connectivity_both_orders",
+   "networkx/algorithms/approximation/tests/test_connectivity.py::test_directed_node_connectivity_not_strongly_connected",
+   "networkx/algorithms/approximation/tests/test_connectivity.py::test_node_connectivity_multigraphs",
+   "networkx/algorithms/approximation/tests/test_connectivity.py::test_node_connectivity_self_loops"
+  ]
+ },
+ "0c3f0e8d089917f505e518ac8d70a22c827a7420": {
+  "date": "2026-12-13",
+  "title": "ENH: draw_networkx_labels control rotation and alignment for node labels (#8907)",
+  "tests": [
+   "networkx/drawing/tests/test_pylab.py"
+  ],
+  "regressions": {},
+  "ran": 201,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-16": "failed",
+   "2026-09-09": "failed",
+   "2026-04-16": "failed"
+  },
+  "repaired": [
+   "networkx/drawing/tests/test_pylab.py::test_display_node_labels"
+  ]
+ },
+ "a3baee636ae21115f331840cc15fe29867f15fe4": {
+  "date": "2026-12-13",
+  "title": "DOC, TST: clarify multiedge matching for subgraph monomorphism and add isomorphism tests (#9086)",
+  "tests": [
+   "networkx/algorithms/isomorphism/tests/test_match_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {},
+  "repaired": []
+ },
+ "78192bab48d7ddd56da50d5b6e9884c19867cdd5": {
+  "date": "2026-12-13",
+  "title": "BUG: Fix false negative in minimum and maximum spanning arborescence (fixes #8964) (#8979)",
+  "tests": [
+   "networkx/algorithms/tree/tests/test_branchings.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-11-14": "failed",
+   "2026-09-07": "failed",
+   "2026-04-14": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/tree/tests/test_branchings.py::test_spanning_arborescence_extreme_weights",
+   "networkx/algorithms/tree/tests/test_branchings.py::test_spanning_arborescence_sufficient_weight_shift"
+  ]
+ },
+ "d0e6fafb92f35f7171f7c16cc5063f425562ae4e": {
+  "date": "2026-12-13",
+  "title": "BUG: asadpour_atsp leaves \"demand\" node attributes on the input graph (#8975)",
+  "tests": [
+   "networkx/algorithms/approximation/tests/test_traveling_salesman.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-11-14": "failed",
+   "2026-09-03": "failed",
+   "2026-04-13": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/approximation/tests/test_traveling_salesman.py::test_asadpour_leaves_input_graph_unmodified"
+  ]
+ },
+ "c53aed5e4a7c574112b957a0eb6b49d98cddb3dd": {
+  "date": "2026-12-10",
+  "title": "DOC: Document sink-reachability partition in minimum_cut (#9074)",
+  "tests": [
+   "networkx/algorithms/flow/tests/test_maxflow.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {},
+  "repaired": []
+ },
+ "d24712d98cf15a0e3b29c217112f9412466803b0": {
+  "date": "2026-12-08",
+  "title": "ENH: Add Beckett's LPAwb+ bipartite community detection (#8645)",
+  "tests": [
+   "networkx/algorithms/bipartite/tests/test_community.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-10": "failed",
+   "2026-09-02": "failed",
+   "2026-04-10": "did not run"
+  },
+  "repaired": [
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_complete_bipartite_no_structure",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_directed_not_implemented",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_empty_graph",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_graph_with_isolates",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_graph_without_edges",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_nodes_on_larger_side",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_returns_list_of_sets",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_seed_reproducibility",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_southern_women_matches_barber_brim",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_three_disjoint_k23_components",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_two_disjoint_k22_components",
+   "networkx/algorithms/bipartite/tests/test_community.py::TestLPAwbPlus::test_weighted_disjoint_edges"
+  ]
+ },
+ "b09a78d3536eb08b0874abe621c22eb7771a5c7c": {
+  "date": "2026-12-04",
+  "title": "ENH: Make attribute name configurable for `prefix_tree` (#8136)",
+  "tests": [
+   "networkx/generators/tests/test_trees.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-10": "failed",
+   "2026-09-02": "failed",
+   "2026-04-09": "failed"
+  },
+  "repaired": [
+   "networkx/generators/tests/test_trees.py::test_prefix_tree_attr_name",
+   "networkx/generators/tests/test_trees.py::test_prefix_tree_attr_name_None"
+  ]
+ },
+ "4719fdc1fdacdc7cbeb8edcd46f935d19e399170": {
+  "date": "2026-12-02",
+  "title": "ENH: Speed up `all_node_cuts` with an approximate pre-filter (#8865)",
+  "tests": [
+   "networkx/algorithms/connectivity/tests/test_kcutsets.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {},
+  "repaired": []
+ },
+ "a9e038d3cb2b8563df4de509c003b711de867a66": {
+  "date": "2026-12-02",
+  "title": "ENH: Fix legend labels for edges drawn with arrows (#8951)",
+  "tests": [
+   "networkx/drawing/tests/test_pylab.py"
+  ],
+  "regressions": {},
+  "ran": 201,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-29": "failed",
+   "2026-04-04": "failed"
+  },
+  "repaired": [
+   "networkx/drawing/tests/test_pylab.py::test_edge_legend_label[None-DiGraph]",
+   "networkx/drawing/tests/test_pylab.py::test_edge_legend_label[None-MultiDiGraph]",
+   "networkx/drawing/tests/test_pylab.py::test_edge_legend_label[True-DiGraph]",
+   "networkx/drawing/tests/test_pylab.py::test_edge_legend_label[True-Graph]",
+   "networkx/drawing/tests/test_pylab.py::test_edge_legend_label[True-MultiDiGraph]"
+  ]
+ },
+ "2fbfa1447c2780e80d357df01e5c940186356a05": {
+  "date": "2026-12-01",
+  "title": "FIX: Validate chordality in chordal_graph_cliques (#9037)",
+  "tests": [
+   "networkx/algorithms/tests/test_chordal.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-10-21": "failed",
+   "2026-08-29": "failed",
+   "2026-03-24": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/tests/test_chordal.py::TestMCS::test_chordal_find_cliques"
+  ]
+ },
+ "892de25b36a610a2b7664653138f30849f509e6d": {
+  "date": "2026-11-19",
+  "title": "ENH: Consistent node location in bipartite_layout (#8982) (#8984)",
+  "tests": [
+   "networkx/drawing/tests/test_layout.py"
+  ],
+  "regressions": {
+   "6855cd586982cc2e4710b8eb87251ccf56674bf1": {
+    "date": "2026-11-11",
+    "title": "Fix: weisfeiler_lehman_graph_hash drops directed edge-label prefixes causing hash collisions (#8946)",
+    "tests": [
+     "networkx/drawing/tests/test_layout.py::test_bipartite_layout_top_nodes_in_graph_order[nodes0]",
+     "networkx/drawing/tests/test_layout.py::test_bipartite_layout_top_nodes_in_graph_order[nodes1]"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert ['a2', 'a3', 'a1'] == ['a1', 'a2', 'a3']\n  \n  At index 0 diff: 'a2' != 'a1'\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert ['a3', 'a1', 'a2'] == ['a1', 'a2', 'a3']\n  \n  At index 0 diff: 'a3' != 'a1'\n  Use -v to get more diff"
+   }
+  },
+  "ran": 85,
+  "probed": {
+   "2026-11-11": "passed"
+  },
+  "repaired": [
+   "networkx/drawing/tests/test_layout.py::test_bipartite_layout_default_nodes[G1]",
+   "networkx/drawing/tests/test_layout.py::test_bipartite_layout_default_nodes_in_graph_order",
+   "networkx/drawing/tests/test_layout.py::test_bipartite_layout_top_nodes_in_graph_order[nodes0]",
+   "networkx/drawing/tests/test_layout.py::test_bipartite_layout_top_nodes_in_graph_order[nodes1]"
+  ]
+ },
+ "8452f83512c72302ed21ed21fcb3fac35972ef34": {
+  "date": "2026-11-16",
+  "title": "Bugfix kosaraku (#9021)",
+  "tests": [
+   "networkx/algorithms/components/tests/test_strongly_connected.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-11-10": "failed",
+   "2026-09-24": "failed",
+   "2026-08-26": "failed",
+   "2026-03-14": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/components/tests/test_strongly_connected.py::TestStronglyConnected::test_kosaraku_9003"
+  ]
+ },
+ "2e0ae8ad957821e4ad545b50bc246aa89b7f5c0e": {
+  "date": "2026-11-16",
+  "title": "Speed up chain_decomposition and bridges 2.5x to 4x by dropping the intermediate DiGraph (#9002)",
+  "tests": [
+   "networkx/algorithms/tests/test_chains.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {},
+  "repaired": []
+ },
+ "6855cd586982cc2e4710b8eb87251ccf56674bf1": {
+  "date": "2026-11-11",
+  "title": "Fix: weisfeiler_lehman_graph_hash drops directed edge-label prefixes causing hash collisions (#8946)",
+  "tests": [
+   "networkx/algorithms/tests/test_graph_hashing.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-10-31": "failed",
+   "2026-09-23": "failed",
+   "2026-08-21": "failed",
+   "2026-03-06": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/tests/test_graph_hashing.py::test_labelled_directed_star_direction[16-None]",
+   "networkx/algorithms/tests/test_graph_hashing.py::test_labelled_directed_star_direction[16-label]",
+   "networkx/algorithms/tests/test_graph_hashing.py::test_labelled_directed_star_direction[32-None]",
+   "networkx/algorithms/tests/test_graph_hashing.py::test_labelled_directed_star_direction[32-label]"
+  ]
+ },
+ "5f9d15fb7e40d00f75908760725fb0c7dc1f50d4": {
+  "date": "2026-11-11",
+  "title": "BUG: preserve node degrees during double edge swaps with self-loops (#8993)",
+  "tests": [
+   "networkx/algorithms/tests/test_swap.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-09-23": "failed",
+   "2026-08-20": "failed",
+   "2026-03-06": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/tests/test_swap.py::test_connected_double_edge_swap_self_loops_preserves_degrees[0]",
+   "networkx/algorithms/tests/test_swap.py::test_connected_double_edge_swap_self_loops_preserves_degrees[3]",
+   "networkx/algorithms/tests/test_swap.py::test_double_edge_swap_self_loops_preserves_degrees"
+  ]
+ },
+ "c32b376b53229f2b2a2d06029c25a852737efdc2": {
+  "date": "2026-11-10",
+  "title": "BUG: view_pygraphviz removes graph attrs in some cases  (#8947)",
+  "tests": [
+   "networkx/drawing/tests/test_agraph.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "010548255cfef6ef00a8c5bc088d94ac4fac2429": {
+  "date": "2026-11-10",
+  "title": "BUG: capacity_scaling raises NetworkXUnfeasible on infeasible demands with no residual edges (#8934) (#8936)",
+  "tests": [
+   "networkx/algorithms/flow/tests/test_mincost.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-09-18": "failed",
+   "2026-08-15": "failed",
+   "2026-03-02": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/flow/tests/test_mincost.py::TestMinCostFlow::test_no_residual_edges_infeasible[capacity_scaling]"
+  ]
+ },
+ "6561ca28db7d28fbe23f7c8acf8f3a47675f0d8d": {
+  "date": "2026-11-03",
+  "title": "BUG: don't pop \"id\" from G.graph in the GraphML writers (#8956)",
+  "tests": [
+   "networkx/readwrite/tests/test_graphml.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "probed": {},
+  "repaired": []
+ },
+ "9d866a5f447d9fe1c989b31f90c520dc2813ee26": {
+  "date": "2026-10-22",
+  "title": "ENH: add Infomap community detection (map equation) (#8727)",
+  "tests": [
+   "networkx/algorithms/community/tests/test_infomap.py",
+   "networkx/algorithms/community/tests/test_quality.py"
+  ],
+  "regressions": {},
+  "ran": 130,
+  "probed": {},
+  "repaired": []
+ },
+ "a2c859eb56cbdeb89c66eb4e296f3d23a9a5be26": {
+  "date": "2026-10-21",
+  "title": "BUG: Prominent group refactor and correction of betweenness values (#8938)",
+  "tests": [
+   "networkx/algorithms/centrality/tests/test_group.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "probed": {
+   "2026-09-24": "failed",
+   "2026-09-10": "failed",
+   "2026-08-07": "failed",
+   "2026-02-23": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/centrality/tests/test_group.py::TestGroupBetweennessCentrality::test_small_graph_and_group",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[DiGraph-2-True-True-0.904762-g_exp12]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[DiGraph-3-False-False-11-g_exp11]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[DiGraph-3-False-True-41-g_exp10]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[DiGraph-3-True-False-0.9166666-g_exp9]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[DiGraph-3-True-True-0.9761904-g_exp8]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[Graph-2-True-True-0.8095238-g_exp4]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prom_group_normalized_endpoints[Graph-3-True-True-0.952381-g_exp0]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prominent_group_check_for_keyerror",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prominent_group_directed_greedy_algorithm",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prominent_group_greedy_algorithm",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prominent_group_single_node[DiGraph]",
+   "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_small_graph_and_group"
+  ]
+ }
+}

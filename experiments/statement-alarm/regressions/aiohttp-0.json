@@ -1,0 +1,305 @@
+{
+ "77936b093ee8734c3670c4cc57c1f2ea7fc596d7": {
+  "date": "2026-12-21",
+  "title": "Share HTTP chunk types and count compression buffers in bytes (#14896)",
+  "tests": [
+   "tests/test_compression_utils.py",
+   "tests/test_http_writer.py"
+  ],
+  "regressions": {},
+  "ran": 250,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-07": "failed",
+   "2026-10-26": "did not run",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_compression_utils.py::test_executor_threshold_counts_bytes"
+  ]
+ },
+ "55a2b7708037272a45078cbd0d6635d3fa010cfb": {
+  "date": "2026-12-21",
+  "title": "Validate outgoing WebSocket control frames in debug mode (#14876)",
+  "tests": [
+   "tests/test_web_websocket.py",
+   "tests/test_web_websocket_functional.py",
+   "tests/test_websocket_writer.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "probed": {},
+  "repaired": []
+ },
+ "30439cccbc376dbe28b2d200d9fd31dab43c382e": {
+  "date": "2026-12-20",
+  "title": "Discard a cookie whose Expires parses to exactly the epoch (#14115)",
+  "tests": [
+   "tests/test_cookiejar.py"
+  ],
+  "regressions": {},
+  "ran": 157,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-15": "failed",
+   "2026-12-02": "failed",
+   "2026-10-26": "did not run",
+   "2026-07-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_cookiejar.py::test_expires_at_epoch_discards_cookie[Thu, 01 Jan 1970 00:00:00 GMT]",
+   "tests/test_cookiejar.py::test_expires_at_epoch_discards_cookie[Thu, 01-Jan-70 00:00:00 GMT]"
+  ]
+ },
+ "652b238f9c8bd8c83ae97c7c7926654be2375a56": {
+  "date": "2026-12-20",
+  "title": "Ignore multiple ranges in FileResponse and serve the full file (#14860)",
+  "tests": [
+   "tests/test_web_sendfile_functional.py"
+  ],
+  "regressions": {},
+  "ran": 159,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-01": "failed",
+   "2026-10-23": "did not run",
+   "2026-07-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[no_sendfile-bytes=0-1,4-5]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[no_sendfile-bytes=0-1,invalid]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[no_sendfile-bytes=100-, -2]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[no_sendfile-bytes=100-,200-]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[sendfile-bytes=0-1,4-5]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[sendfile-bytes=0-1,invalid]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[sendfile-bytes=100-, -2]",
+   "tests/test_web_sendfile_functional.py::test_static_file_ignores_range_list[sendfile-bytes=100-,200-]"
+  ]
+ },
+ "03bda1ad98c7898e4634da4c30efffdfb42725cb": {
+  "date": "2026-12-20",
+  "title": "Prevent client WebSocket heartbeats from rearming after close (#14857)",
+  "tests": [
+   "tests/test_client_ws_functional.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-15": "failed",
+   "2026-12-01": "failed",
+   "2026-10-21": "did not run",
+   "2026-07-26": "did not run"
+  },
+  "repaired": [
+   "tests/test_client_ws_functional.py::test_close_handshake_does_not_rearm_heartbeat"
+  ]
+ },
+ "11996aa9c22d6a86ef902d13bac7def055f0eea8": {
+  "date": "2026-12-20",
+  "title": "Prevent server WebSocket heartbeats from rearming after close (#14126)",
+  "tests": [
+   "tests/test_web_websocket_functional.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-14": "failed",
+   "2026-12-01": "failed",
+   "2026-10-21": "did not run",
+   "2026-07-25": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_websocket_functional.py::test_server_close_handshake_does_not_rearm_heartbeat"
+  ]
+ },
+ "e7bcb615576096b23a78bf5fd6571cbdc9b407ef": {
+  "date": "2026-12-19",
+  "title": "Avoid overflow when applying a WebSocket size limit mid-frame (#14837)",
+  "tests": [
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 144,
+  "probed": {},
+  "repaired": []
+ },
+ "474c1b2be7fdae5514a2a4c6750131c1b19ac72d": {
+  "date": "2026-12-19",
+  "title": "Check buffered WebSocket fragments when lowering the message size limit (#14838)",
+  "tests": [
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 140,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-14": "failed",
+   "2026-11-30": "failed",
+   "2026-10-21": "did not run",
+   "2026-07-24": "did not run"
+  },
+  "repaired": [
+   "tests/test_websocket_parser.py::test_set_max_msg_size_rejects_buffered_fragments[between_frames]",
+   "tests/test_websocket_parser.py::test_set_max_msg_size_rejects_buffered_fragments[partial_header]",
+   "tests/test_websocket_parser.py::test_set_max_msg_size_rejects_buffered_fragments[partial_ping]"
+  ]
+ },
+ "e6c8eedfb48ce1262d4ed24582ef582ec4618735": {
+  "date": "2026-12-19",
+  "title": "Fix EmptyStreamReader.total_raw_bytes raising AttributeError (#14099)",
+  "tests": [
+   "tests/test_streams.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-14": "failed",
+   "2026-11-30": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-24": "did not run"
+  },
+  "repaired": [
+   "tests/test_streams.py::test_empty_stream_reader"
+  ]
+ },
+ "e65f62b5f98c1738898d50aa406c8381671ce067": {
+  "date": "2026-12-19",
+  "title": "Fix binary payload sizes for wrapped streams and files past EOF (#14830)",
+  "tests": [
+   "tests/test_client_functional.py",
+   "tests/test_payload.py"
+  ],
+  "regressions": {},
+  "ran": 439,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-14": "failed",
+   "2026-11-29": "failed",
+   "2026-10-19": "did not run",
+   "2026-07-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_client_functional.py::test_post_gzip_file[at_size-None-False]",
+   "tests/test_client_functional.py::test_post_gzip_file[at_size-None-True]",
+   "tests/test_client_functional.py::test_post_gzip_file[at_size-True-False]",
+   "tests/test_client_functional.py::test_post_gzip_file[at_size-True-True]",
+   "tests/test_client_functional.py::test_post_gzip_file[past_size-None-False]",
+   "tests/test_client_functional.py::test_post_gzip_file[past_size-None-True]",
+   "tests/test_client_functional.py::test_post_gzip_file[start-None-False]",
+   "tests/test_client_functional.py::test_post_gzip_file[start-None-True]",
+   "tests/test_client_functional.py::test_post_gzip_file[start-True-False]",
+   "tests/test_client_functional.py::test_post_gzip_file[start-True-True]",
+   "tests/test_payload.py::test_binary_file_payload_size[r+b--1]",
+   "tests/test_payload.py::test_binary_file_payload_size[rb--1]",
+   "tests/test_payload.py::test_binary_file_payload_size[rb-0]",
+   "tests/test_payload.py::test_buffered_reader_subclass_size",
+   "tests/test_payload.py::test_bytes_io_payload_size",
+   "tests/test_payload.py::test_device_payload_size"
+  ]
+ },
+ "cd2f26dd9f9d6faed3095d5ed3220a1ae5d8d92c": {
+  "date": "2026-12-18",
+  "title": "Add partitioned parameter to del_cookie() (#14097)",
+  "tests": [
+   "tests/test_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 142,
+  "probed": {},
+  "repaired": []
+ },
+ "aa656a7bc24311cce5d3320d745afb668c0f0e7e": {
+  "date": "2026-12-18",
+  "title": "Fix readuntil() on empty response bodies (#14078)",
+  "tests": [
+   "tests/test_streams.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-13": "failed",
+   "2026-11-27": "failed",
+   "2026-10-14": "did not run",
+   "2026-07-21": "did not run"
+  },
+  "repaired": [
+   "tests/test_streams.py::test_empty_stream_reader"
+  ]
+ },
+ "af56a67596c5a2a1f027d6bfe61e44cfafe7bb90": {
+  "date": "2026-12-14",
+  "title": "Fix a failed connection attempt leaving its error in a reference cycle (#14736)",
+  "tests": [
+   "tests/test_connector.py",
+   "tests/test_leaks.py"
+  ],
+  "regressions": {},
+  "ran": 200,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-07": "failed",
+   "2026-11-25": "failed",
+   "2026-10-11": "did not run",
+   "2026-07-20": "did not run"
+  },
+  "repaired": [
+   "tests/test_connector.py::test_tcp_connector_failed_attempt_error_freed_without_gc[fails]",
+   "tests/test_connector.py::test_tcp_connector_failed_attempt_error_freed_without_gc[is cancelled]",
+   "tests/test_connector.py::test_tcp_connector_failed_attempt_error_freed_without_gc[succeeds]",
+   "tests/test_leaks.py::test_leak[check_for_connect_error_leak.py-ClientConnectorError leaked]"
+  ]
+ },
+ "81581145130127e95812271d75966ac4d9a804b1": {
+  "date": "2026-12-14",
+  "title": "fix Forwarded parsing when an element has several quoted values (#13939)",
+  "tests": [
+   "tests/test_web_request.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-02": "failed",
+   "2026-11-20": "failed",
+   "2026-10-07": "did not run",
+   "2026-07-16": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_request.py::test_single_forwarded_header_multiple_quoted_values"
+  ]
+ },
+ "5a6b5d83d9528b2f077fff37b60ee8258502110d": {
+  "date": "2026-12-14",
+  "title": "Support HTTP QUERY method per RFC 10008 (#13913)",
+  "tests": [
+   "tests/test_client_request.py",
+   "tests/test_route_def.py",
+   "tests/test_web_functional.py",
+   "tests/test_web_request.py",
+   "tests/test_web_urldispatcher.py"
+  ],
+  "regressions": {},
+  "ran": 630,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-02": "failed",
+   "2026-11-19": "failed",
+   "2026-10-07": "did not run",
+   "2026-07-14": "did not run"
+  },
+  "repaired": [
+   "tests/test_route_def.py::test_query",
+   "tests/test_route_def.py::test_query_deco",
+   "tests/test_web_functional.py::test_query_form",
+   "tests/test_web_request.py::test_urlencoded_form_query_method",
+   "tests/test_web_urldispatcher.py::test_add_query",
+   "tests/test_web_urldispatcher.py::test_view_query_method"
+  ]
+ }
+}

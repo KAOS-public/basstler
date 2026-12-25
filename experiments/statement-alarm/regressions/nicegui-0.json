@@ -1390,5 +1390,89 @@
    "tests/test_storage.py::test_loading_storage_does_not_write_the_file_back[False]",
    "tests/test_storage.py::test_loading_storage_does_not_write_the_file_back[True]"
   ]
+ },
+ "d63120457588a778c5a98b209fe39c57adbdbe4b": {
+  "date": "2026-11-10",
+  "title": "Fix props parsing of unquoted values with special characters (#6491)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-01": "did not run",
+   "2026-10-07": "did not run",
+   "2026-07-24": "did not run",
+   "2026-01-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_props_parsing[href=http://[::1]:8080/img.png?x=1&y=2-expected23]",
+   "tests/test_element.py::test_props_parsing[href=https://en.wikipedia.org/wiki/Nice_(GUI)-expected22]",
+   "tests/test_element.py::test_props_parsing[mask=(###)###-####-expected24]",
+   "tests/test_element.py::test_props_parsing[src=/img/a(1).png color=primary dense flat-expected21]"
+  ]
+ },
+ "532493729bcb0db371af53a033b0fe6b2bcb48d0": {
+  "date": "2026-11-06",
+  "title": "Fix user simulation leaving NiceGUI in the started state after an exception (#6485)",
+  "tests": [
+   "tests/test_user_simulation_context.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-10-31": "did not run",
+   "2026-10-07": "did not run",
+   "2026-07-23": "did not run",
+   "2026-01-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_user_simulation_context.py::test_exception_does_not_break_the_next_simulation"
+  ]
+ },
+ "637e99371763d5a83c3995828d687494fbdbc78f": {
+  "date": "2026-11-06",
+  "title": "Keep tab storage of connected clients when pruning (#6465)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-10-31": "did not run",
+   "2026-10-06": "did not run",
+   "2026-07-23": "did not run",
+   "2026-01-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_storage.py::test_tab_storage_is_auto_removed"
+  ]
+ },
+ "09c449977f94d4fc03bbb77756e5dd8121b6db2b": {
+  "date": "2026-11-06",
+  "title": "Support async functions in a validation dictionary (#6458)",
+  "tests": [
+   "tests/test_input.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-10-31": "did not run",
+   "2026-10-06": "did not run",
+   "2026-07-23": "did not run",
+   "2026-01-29": "did not run"
+  },
+  "repaired": [
+   "tests/test_input.py::test_input_validation[mixed_dict]",
+   "tests/test_input.py::test_outdated_async_validation[async-dict]",
+   "tests/test_input.py::test_outdated_async_validation[dict-dict]",
+   "tests/test_input.py::test_outdated_async_validation[none-dict]",
+   "tests/test_input.py::test_outdated_async_validation[sync-dict]",
+   "tests/test_input.py::test_validate_with_return_result_rejects_async_checks"
+  ]
  }
 }
