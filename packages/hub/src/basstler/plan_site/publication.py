@@ -961,11 +961,7 @@ def clone_publication(
         ),
     )
     site = (
-        SiteRepository.recorded_in(
-            read_file=lambda path: PlanSitePublication.read_file(
-                branch=notes_branch, path=path
-            )
-        )
+        SiteRepository.recorded_on(notes_branch=notes_branch)
         if site_repository is None
         else SiteRepository(repository=Repository.parse(text=site_repository))
     ) or SiteRepository.default_for(notes_repository=notes_repository)
