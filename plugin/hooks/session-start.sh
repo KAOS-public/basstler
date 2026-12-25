@@ -178,27 +178,16 @@ CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 # Safe inside <!-- --> headers; lookups still use CURRENT_BRANCH.
 CURRENT_BRANCH_FOR_COMMENT="${CURRENT_BRANCH//-->/}"
 
+# The sections the hook writes itself, which close the local instructions, and all the
+# local instructions once this session start has written them.
 OUTPUT_FILE="$(mktemp)"
-trap 'rm -f "${OUTPUT_FILE}"' EXIT
+WRITTEN_INSTRUCTIONS="$(mktemp)"
+trap 'rm -f "${OUTPUT_FILE}" "${WRITTEN_INSTRUCTIONS}"' EXIT
 WROTE_ANYTHING=0
 
-# The rules every session using basstler's skills follows, first so none is missed.
-if [ -f "${SESSION_RULES_FILE}" ]; then
-  {
-    echo "<!-- BEGIN-SESSION-RULES -->"
-    cat "${SESSION_RULES_FILE}"
-    echo "<!-- END-SESSION-RULES -->"
-  } >> "${OUTPUT_FILE}"
-  WROTE_ANYTHING=1
-fi
-
-# SUMMARY_* lines are printed at the end; the rest are set on every path below.
-SUMMARY_NOTES="not found"
-if ! named_repository_serves_the_notes; then
-  SUMMARY_NOTES="$(printf '%s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
-fi
 # The remote whose notes this session start reads, whatever a later fetch reads.
 NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
+# SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
 # Installs the package environment only where something is missing; never
@@ -255,34 +244,8 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   } >> "${CLAUDE_ENV_FILE}"
 fi
 
-if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
-  [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
-  cat <<HEADER >> "${OUTPUT_FILE}"
-<!--
-Personal notes, synced from '${NOTES_BRANCH}' (${NOTES_PATH}) on remote
-'${SHOWN_NOTES_REMOTE}' by session-start.sh.
-To edit: change the notes between the markers below, then run
-  "\${BASSTLER_PLUGIN_ROOT}/hooks/save-personal-notes.sh"
-to push the change back. This header and the markers are regenerated every
-session from git config/environment/default (plus a same-branch-upstream
-fallback) - editing them has no effect; only content between the markers is
-ever saved.
--->
-<!-- BEGIN-PERSONAL-NOTES -->
-HEADER
-  saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
-  echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
-  WROTE_ANYTHING=1
-  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
-  # A notes repository read without being attached still refuses this session's saves.
-  if [ -n "${NOTES_ACCESS}" ]; then
-    SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
-  fi
-fi
-
 PROGRESS_PATH="$(pr_progress_path || true)"
 if [ -n "${PROGRESS_PATH}" ]; then
-  [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
   cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
 <!--
 PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
@@ -405,61 +368,6 @@ PLAN_HEADER
   fi
 fi
 
-# An old file that is neither what the last session start wrote nor what this one writes
-# may hold edits nobody saved, so a copy is kept, and the newest of them stay. The state is
-# this worktree's own (basstler.locations.WorktreeStateLocation), as the file is.
-UNSAVED_COPIES_KEPT=20
-SUMMARY_UNSAVED_EDITS=""
-if [ "${WROTE_ANYTHING}" = "1" ]; then
-  # Without carriage returns, which an editor may add to every line; read as bytes, since
-  # macOS's tr stops at one that is no UTF-8.
-  hash_of_lines() { LC_ALL=C tr -d '\r' < "$1" | git hash-object --stdin; }
-  WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
-  WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
-  # A file that cannot be read counts as edited: a copy too many loses nothing.
-  NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
-  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
-    OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
-    if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
-        && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
-      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
-      UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
-      if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
-        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
-        KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
-        while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
-          rm -f "${KEPT_COPIES[0]}" || true
-          KEPT_COPIES=("${KEPT_COPIES[@]:1}")
-        done
-      else
-        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_copied "${UNSAVED_COPY}")"
-        WROTE_ANYTHING=0
-      fi
-    fi
-  fi
-  if [ "${WROTE_ANYTHING}" = "1" ] && ! { mkdir -p "${WORKTREE_STATE}" \
-      && printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"; }; then
-    SUMMARY_UNSAVED_EDITS="${SUMMARY_UNSAVED_EDITS:+${SUMMARY_UNSAVED_EDITS}
-    }$(unsaved_edits_line_not_recorded "${WRITTEN_HASH_FILE}")"
-  fi
-fi
-
-if [ "${WROTE_ANYTHING}" = "1" ]; then
-  mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
-  # What this session read, which a save compares with what another session saved since.
-  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
-  if local_instructions_have_section PERSONAL-NOTES; then
-    local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
-  else
-    git update-ref -d "$(read_notes_reference "${NOTES_PATH}")" || true
-  fi
-  if [ -n "${PROGRESS_PATH}" ]; then
-    local_instructions_section PR-PROGRESS | record_read_notes "${PROGRESS_PATH}" || true
-  fi
-else
-  rm -f "${OUTPUT_FILE}"
-fi
-
 # Git identity from the notes branch, only where the clone has no local one: the
 # identity of the account this session works as. None is written while the package cannot
 # tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
@@ -502,9 +410,106 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# The playbook's session-start steps, each printing its own row, given the arguments. The
-# rows printed so far are read by a run that continues theirs. Never fatal: a runner that
-# cannot run leaves those rows, and one saying so, and STEPS_RUN_FAILED set.
+# An old file that is neither what the last session start wrote nor what this one writes
+# may hold edits nobody saved, so a copy is kept, and the newest of them stay. The state is
+# this worktree's own (basstler.locations.WorktreeStateLocation), as the file is.
+UNSAVED_COPIES_KEPT=20
+SUMMARY_UNSAVED_EDITS=""
+WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
+WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
+UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
+UNSAVED_COPY=""
+# CLOSING_INSTRUCTIONS: the end of the local instructions, empty where nothing may replace
+# them.
+CLOSING_INSTRUCTIONS="${OUTPUT_FILE}"
+
+# Without carriage returns, which an editor may add to every line; read as bytes, since
+# macOS's tr stops at one that is no UTF-8.
+hash_of_lines() { LC_ALL=C tr -d '\r' < "$1" | git hash-object --stdin; }
+
+# keep_unsaved_edits: copies the old file before a step replaces it, and has none replace
+# it where it could not be copied. One that cannot be read counts as edited: a copy too
+# many loses nothing.
+keep_unsaved_edits() {
+  OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
+  [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ] || return 0
+  UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
+  if ! { mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; }; then
+    SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_copied "${UNSAVED_COPY}")"
+    UNSAVED_COPY=""
+    CLOSING_INSTRUCTIONS=""
+  fi
+}
+
+# name_unsaved_edits <hash>: names the copy, unless the file with that hash, which this
+# session start wrote, holds the same.
+name_unsaved_edits() {
+  local kept_copies
+  [ -n "${UNSAVED_COPY}" ] || return 0
+  if [ "${OLD_HASH}" = "$1" ]; then
+    rm -f "${UNSAVED_COPY}"
+    return 0
+  fi
+  SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
+  kept_copies=("${UNSAVED_COPIES}"/*.md)
+  while [ "${#kept_copies[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
+    rm -f "${kept_copies[0]}" || true
+    kept_copies=("${kept_copies[@]:1}")
+  done
+}
+
+if [ -d "${CLAUDE_LOCAL_MD}" ]; then
+  CLOSING_INSTRUCTIONS=""
+elif [ -s "${CLAUDE_LOCAL_MD}" ]; then
+  keep_unsaved_edits
+fi
+
+# personal_notes_exist: whether the fetched notes branch holds the notes file.
+personal_notes_exist() {
+  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null
+}
+
+# print_marked_section: standard input between the markers of the section $1.
+print_marked_section() {
+  printf '<!-- BEGIN-%s -->\n' "$1"
+  cat
+  printf '<!-- END-%s -->\n' "$1"
+}
+
+# print_local_instructions_in_shell: the session rules, the notes and the closing
+# sections, for a session whose package could not write them.
+print_local_instructions_in_shell() {
+  local separator=""
+  if [ -f "${SESSION_RULES_FILE}" ]; then
+    print_marked_section SESSION-RULES < "${SESSION_RULES_FILE}"
+    separator="${LINE_BREAK}"
+  fi
+  if personal_notes_exist; then
+    printf '%s' "${separator}"
+    saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" \
+      | print_marked_section PERSONAL-NOTES
+    separator="${LINE_BREAK}"
+  fi
+  if [ -s "${OUTPUT_FILE}" ]; then
+    printf '%s' "${separator}"
+    cat "${OUTPUT_FILE}"
+  fi
+}
+
+# notes_row_in_shell: the row on the notes where the package wrote none.
+notes_row_in_shell() {
+  if personal_notes_exist; then
+    printf "  personal notes:  loaded from '%s' (%s) on '%s'" \
+      "${NOTES_BRANCH}" "${NOTES_PATH}" "${NOTES_READ_FROM}"
+  else
+    printf '  personal notes:  not found'
+  fi
+}
+
+# The playbook's session-start steps, each printing its own row and some writing a section
+# of the local instructions, given the arguments. A run that continues another reads the
+# rows printed so far. Never fatal: a runner that cannot run leaves those rows, and one
+# saying so, and STEPS_RUN_FAILED set.
 SESSION_START_ROWS=""
 STEPS_RUN_FAILED=""
 run_session_start_steps() {
@@ -512,6 +517,8 @@ run_session_start_steps() {
   errors="$(mktemp)"
   if rows="$(printf '%s' "${SESSION_START_ROWS}" \
       | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
+        BASSTLER_CLOSING_INSTRUCTIONS="${CLOSING_INSTRUCTIONS}" \
+        BASSTLER_LOCAL_INSTRUCTIONS_COPY="${WRITTEN_INSTRUCTIONS}" \
         "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
     SESSION_START_ROWS="${rows}"
     STEPS_RUN_FAILED=""
@@ -542,6 +549,51 @@ case "${READIED_PACKAGE}" in
   installed* | created* | "current after a failed run")
     run_session_start_steps --continues-earlier-run ;;
 esac
+
+# Where no step could write them, or not the rules or the notes, the shell does.
+NOTES_ROWS="$(session_start_rows_labelled "personal notes" "${SESSION_START_ROWS}")"
+RULES_ROW="$(session_start_rows_labelled "session rules" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "personal notes" "${SESSION_START_ROWS}")"
+SHELL_WRITES_INSTRUCTIONS=""
+case "${NOTES_ROWS}${RULES_ROW}" in
+  *"not checked - "*) SHELL_WRITES_INSTRUCTIONS=1 ;;
+esac
+# A package older than the steps, which an install that failed left in place, has no row.
+if [ -z "${NOTES_ROWS}" ]; then
+  SHELL_WRITES_INSTRUCTIONS=1
+fi
+if [ -n "${SHELL_WRITES_INSTRUCTIONS}" ]; then
+  NOTES_ROWS="$(notes_row_in_shell)"
+  SESSION_START_ROWS="$(session_start_rows_not_labelled "session rules" "${SESSION_START_ROWS}")"
+fi
+if [ -n "${SHELL_WRITES_INSTRUCTIONS}" ] && [ -n "${CLOSING_INSTRUCTIONS}" ]; then
+  print_local_instructions_in_shell > "${WRITTEN_INSTRUCTIONS}"
+  [ ! -s "${WRITTEN_INSTRUCTIONS}" ] \
+    || cp -f "${WRITTEN_INSTRUCTIONS}" "${CLAUDE_LOCAL_MD}"
+fi
+if [ -s "${WRITTEN_INSTRUCTIONS}" ]; then
+  NEW_HASH="$(hash_of_lines "${WRITTEN_INSTRUCTIONS}")" || NEW_HASH="not-read"
+  name_unsaved_edits "${NEW_HASH}"
+  if ! { mkdir -p "${WORKTREE_STATE}" \
+      && printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"; }; then
+    SUMMARY_UNSAVED_EDITS="${SUMMARY_UNSAVED_EDITS:+${SUMMARY_UNSAVED_EDITS}
+    }$(unsaved_edits_line_not_recorded "${WRITTEN_HASH_FILE}")"
+  fi
+  # What this session read, which a save compares with what another session saved since.
+  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
+  if local_instructions_have_section PERSONAL-NOTES; then
+    local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
+  else
+    git update-ref -d "$(read_notes_reference "${NOTES_PATH}")" || true
+  fi
+  if [ -n "${PROGRESS_PATH}" ]; then
+    local_instructions_section PR-PROGRESS | record_read_notes "${PROGRESS_PATH}" || true
+  fi
+elif [ -n "${UNSAVED_COPY}" ]; then
+  # Nothing replaced the old file.
+  rm -f "${UNSAVED_COPY}"
+fi
+
 if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
   DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
 fi
@@ -557,6 +609,17 @@ if [ -n "${PLAN_SITE_ROWS}" ]; then
 ${LISTED_LINES}}"
     SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
   done
+fi
+if personal_notes_exist; then
+  # A notes repository read without being attached still refuses this session's saves.
+  NOTES_ROWS="${NOTES_ROWS}${NOTES_ACCESS:+
+    ${NOTES_ACCESS}}"
+elif ! named_repository_serves_the_notes; then
+  NOTES_ROWS="$(printf '  personal notes:  %s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
+fi
+if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+  NOTES_ROWS="${NOTES_ROWS:+${NOTES_ROWS}
+}  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
 fi
 CITED_NAMES_ROW="$(session_start_rows_labelled "cited names" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "cited names" "${SESSION_START_ROWS}")"
@@ -582,9 +645,8 @@ if [ -z "${SETUP_ROW}" ]; then
 fi
 
 cat <<SUMMARY
-session-start.sh summary:
-  personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
+session-start.sh summary:${NOTES_ROWS:+
+${NOTES_ROWS}}
 ${CITED_NAMES_ROW}
   local settings:  ${SUMMARY_SETTINGS}${SUMMARY_UNSAVED_EDITS:+
   unsaved edits:   ${SUMMARY_UNSAVED_EDITS}}

@@ -127,6 +127,14 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    LOCAL_INSTRUCTIONS_OF_THE_NOTES = (
+        DIRECTORY / "local-instructions" / "personal-notes.md"
+    )
+    """
+    The section a session start writes of notes holding ``- a rule``, read from the
+    default branch and path on a remote named ``notes``.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )
@@ -1702,6 +1710,12 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares only a session-start step with a section of
     the local instructions, ``the rules``.
+    """
+
+    SESSION_NOTES_FAILING = DIRECTORY / "session-notes-failing"
+    """
+    A project whose playbook module declares the steps loading the session rules and the
+    personal notes, of which the second fails.
     """
 
     PACKAGE_STEPS = DIRECTORY / "package-steps"

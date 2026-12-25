@@ -7,6 +7,10 @@ from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
+from basstler.playbook.local_instructions import (
+    LocalInstructionsSection,
+    MarkedSection,
+)
 from basstler.regular_expression import (
     CharacterSet,
     HtmlComment,
@@ -50,18 +54,18 @@ class SectionGroup(StrEnum):
     """
 
 
-class ClaudeLocalSection(StrEnum):
+class ClaudeLocalSection(MarkedSection):
     """
     The marked sections the shell hooks write into, and read back out of,
     :attr:`PersonalNotesPath.LOCAL_INSTRUCTIONS`.
     """
 
-    SESSION_RULES = "SESSION-RULES"
+    SESSION_RULES = LocalInstructionsSection.SESSION_RULES.value
     """
     The rules every session using basstler's skills follows.
     """
 
-    PERSONAL_NOTES = "PERSONAL-NOTES"
+    PERSONAL_NOTES = LocalInstructionsSection.PERSONAL_NOTES.value
     """
     The personal notes, as loaded from the notes branch.
     """
@@ -85,26 +89,6 @@ class ClaudeLocalSection(StrEnum):
     """
     A plan's roadmap, as edited for :file:`save-plan.sh`.
     """
-
-    def around(self, *, content: str, label: str | None = None) -> str:
-        """
-        :param content: The section's content, ending in a newline.
-        :param label: What the opening marker names after its colon, if anything.
-        :return: *content* between this section's markers.
-        """
-        opening = self if label is None else f"{self}: {label}"
-        return (
-            f"{self.comment(text='BEGIN-' + opening)}\n"
-            f"{content}{self.comment(text='END-' + self)}\n"
-        )
-
-    @staticmethod
-    def comment(*, text: str) -> str:
-        """
-        :param text: What the comment says.
-        :return: The HTML comment saying it.
-        """
-        return f"<!-- {text} -->"
 
     def within(self, *, text: str) -> str:
         """
