@@ -1,0 +1,75 @@
+{
+ "A": [],
+ "B": [
+  {
+   "cause": "Of the errors at the end of the text the smallest line number is not chosen: the innermost open block is reported instead of the first one, and any open block before an unknown note on an earlier line.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "open box at the end of the text",
+    "of the errors at the end the smallest line counts"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A line of a verbatim block that is longer than its room is printed in full instead of being shortened with `...`.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "long verbatim line is shortened",
+    "shortened text gets no hyphen"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": [
+  {
+   "cause": "Of the errors at the end of the text the smallest line number is not chosen: the innermost open block is reported instead of the first one, and any open block before an unknown note on an earlier line.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "open box at the end of the text",
+    "of the errors at the end the smallest line counts"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A line of a verbatim block that is longer than its room is printed in full instead of being shortened with `...`.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "long verbatim line is shortened",
+    "shortened text gets no hyphen"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "Values and the numbering switch are shared by all blocks, so what `.set` and `.numbering` change inside a block is not undone at its `.end`.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "value set in a box is undone at its end",
+    "open quote and settings in a quote",
+    "numbering is undone at the end of a block, counts go on",
+    "numbering goes on in the next column",
+    "value set only in a block is unknown after it"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A table line is compared with `.end` before values are put in, so a `.end` that comes from a value does not close the table.",
+   "rule": 10,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "values in table rows may bring cells and the end"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}

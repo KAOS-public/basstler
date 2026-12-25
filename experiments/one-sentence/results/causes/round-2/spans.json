@@ -1,0 +1,41 @@
+{
+ "A": [
+  {
+   "cause": "Group.available takes the empty stretches left at the edges of the working hours for blocked time, so a calendar with working hours is never listed as available, even when it is free the whole time.",
+   "rule": 17,
+   "kind": "new requirement not met",
+   "tests": [
+    "working hours count in groups"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [
+  {
+   "cause": "from_text raises BadText instead of BadValue for an argument that is not a string.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "from_text of something that is no string raises BadValue"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": [
+  {
+   "cause": "change and repeat look up the id in the calendar before they check the other arguments, so an unknown id raises NotFound even when a later argument is invalid or the given times are in the wrong order.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "change reports errors in the fixed order",
+    "bad tags are reported in argument order",
+    "a bad tentative value is reported in argument order",
+    "repeat checks its integers"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "A": [
+  {
+   "cause": "In `recipe`, the error `own-part` is given without `line`, the position of the entry of `parts` that names the kit, because the check is made on the joined parts instead of entry by entry.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a recipe naming the kit itself is refused with its line"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [],
+ "C": [
+  {
+   "cause": "In `recipe`, the error `own-part` is given without `line`, the position of the entry of `parts` that names the kit, because the check is made on the joined parts instead of entry by entry.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a recipe naming the kit itself is refused with its line"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}

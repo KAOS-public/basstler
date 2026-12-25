@@ -1,0 +1,27 @@
+{
+ "A": [
+  {
+   "cause": "The spelling of an ingredient is taken from its first place after used recipes have been put in place of their @ lines, not from its first place in the text.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "spelling follows the place in the text also through used recipes"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [
+  {
+   "cause": "The spelling of an ingredient is taken from its first place after used recipes have been put in place of their @ lines, not from its first place in the text.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "spelling follows the place in the text also through used recipes"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": []
+}

@@ -1,0 +1,55 @@
+{
+ "A": [
+  {
+   "cause": "The pattern for names allows '-' and '_' as the first character, although a name must start with a letter or digit.",
+   "rule": 1,
+   "kind": "new requirement not met",
+   "tests": [
+    "bad names of jobs and dependencies"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A setting that is both repeated and has a bad value is reported as 'repeated setting', although the fault starting with 'bad' goes first.",
+   "rule": 2,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "bad and repeated priorities",
+    "rules of every setting: after",
+    "rules of every setting: due",
+    "rules of every setting: needs",
+    "rules of every setting: on"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [
+  {
+   "cause": "The pattern for names allows '-' and '_' as the first character, although a name must start with a letter or digit.",
+   "rule": 1,
+   "kind": "new requirement not met",
+   "tests": [
+    "bad names of jobs and dependencies"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A setting that is both repeated and has a bad value is reported as 'repeated setting', although the fault starting with 'bad' goes first.",
+   "rule": 2,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "bad and repeated priorities",
+    "rules of every setting: after",
+    "rules of every setting: due",
+    "rules of every setting: needs",
+    "rules of every setting: on"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": []
+}

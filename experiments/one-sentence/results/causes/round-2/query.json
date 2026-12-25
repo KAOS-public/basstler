@@ -1,0 +1,71 @@
+{
+ "A": [
+  {
+   "cause": "a calculation with + - * / reports a text as not a number even when the other side is missing",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a calculation with a missing value is missing and no error",
+    "a quoted empty cell is missing and a quoted space is not",
+    "the missing outcome of a division follows the rules for missing values",
+    "an empty value is missing"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "duplicate column names are only looked for after a stage has worked out all its values, so an error in a value is reported first",
+   "rule": 8,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "let on an existing name is a duplicate column",
+    "group with two equal names is a duplicate column",
+    "pivot columns that get the same name are a duplicate column"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [
+  {
+   "cause": "a calculation with + - * / reports a text as not a number even when the other side is missing",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a calculation with a missing value is missing and no error",
+    "a quoted empty cell is missing and a quoted space is not",
+    "the missing outcome of a division follows the rules for missing values",
+    "an empty value is missing"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "duplicate column names are only looked for after a stage has worked out all its values, so an error in a value is reported first",
+   "rule": 8,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "let on an existing name is a duplicate column",
+    "group with two equal names is a duplicate column",
+    "pivot columns that get the same name are a duplicate column"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "sum and average give a missing value as soon as one value is missing instead of leaving missing values out",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "missing is a group value and is left out of calculations",
+    "a saved table keeps texts and missing values",
+    "the missing outcome of a division is left out over many rows",
+    "pivot leaves out the missing outcomes of a division",
+    "cells that append leaves open are missing values"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": []
+}
