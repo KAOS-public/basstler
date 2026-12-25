@@ -11,7 +11,7 @@ from datetime import timedelta
 from typing import Any
 
 from basstler.class_property import classproperty
-from basstler.plan_site.daily_list import DailyListEntry
+from basstler.plan_site.daily_list import DailyListEntry, UnjudgedBenefit
 from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
@@ -23,13 +23,19 @@ from basstler.recommender.page_documents import (
     FactSource,
     FeedbackDocument,
     RecommendationDocument,
+    ShownGoal,
     ShownStart,
     TodayDocument,
 )
 from basstler.recommender.page_export import LIST_DOCUMENT
-from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
+from basstler.recommender.page_words import (
+    PLAIN_BENEFICIARIES,
+    WORDS_BY_LEFT_OUT_REASON,
+)
 from basstler.recommender.private_inputs import Beneficiary
 from basstler.recommender.wording import PlainDay
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_state import WorkState
 
 HELP_BY_BENEFICIARY: dict[Beneficiary, str] = {
     Beneficiary.DAILY_WORK: "work",
@@ -115,8 +121,27 @@ class RecommendationsSection(PageSection):
                 text=entry.first_step,
             ),
             details=self._details_of(entry=entry),
+            goal=self._goal_of(entry=entry),
             work=entry.work,
             points_by_area=entry.points_by_area,
+        )
+
+    def _goal_of(self, *, entry: DailyListEntry) -> ShownGoal | None:
+        """
+        :param entry: An entry of the list.
+        :return: What it is a step of, the most pressing when of several; ``None`` when
+            the owner aims at nothing with it.
+        """
+        outlook = self.facts.goal_review.outlook_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=entry.work)
+        )
+        if outlook is None:
+            return None
+        return ShownGoal(
+            title=outlook.aim.title,
+            deadline=outlook.aim.deadline,
+            days_left=(outlook.aim.deadline - self.facts.day).days,
+            fits=outlook.fits,
         )
 
     def _area_text_of(self, *, entry: DailyListEntry) -> str:
@@ -144,8 +169,7 @@ class RecommendationsSection(PageSection):
         budget = self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day
         return f"{points} of a day's {budget} points"
 
-    @staticmethod
-    def _details_of(*, entry: DailyListEntry) -> str | None:
+    def _details_of(self, *, entry: DailyListEntry) -> str | None:
         """
         :param entry: An entry of the list.
         :return: What speaks against it and what is not known of it, ``None`` when
@@ -160,6 +184,19 @@ class RecommendationsSection(PageSection):
             details.append(
                 "Nobody wrote down how big it is, so it counts as a piece of middle size."
             )
+        task = self.facts.task_of(work=entry.work)
+        if task is not None and task.observed_end is not None:
+            details.append(f"It may be over already: {task.observed_end.proof_text}")
+        if task is not None and task.state is WorkState.IDEA:
+            unknown = [
+                PLAIN_BENEFICIARIES[beneficiary]
+                for beneficiary, size in entry.helps.items()
+                if size == UnjudgedBenefit.UNKNOWN
+            ]
+            if unknown:
+                details.append(
+                    f"Nobody knows yet whether it helps {' or '.join(unknown)}."
+                )
         return " ".join(dict.fromkeys(details)) or None
 
 
@@ -256,4 +293,10 @@ class TodaySection(PageSection):
         """
         Where the facts come from, the plans first.
         """
-        return (FactSource(name="Your plans", read_at=self.facts.ranked_at),)
+        return (
+            FactSource(name="Your plans", read_at=self.facts.ranked_at),
+            *(
+                FactSource(name=source.name, read_at=source.read_at)
+                for source in self.facts.knowledge.observations.sources
+            ),
+        )

@@ -17,13 +17,17 @@ import pytest
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.daily_page.entry_reasons import UnknownBasis
 from basstler.plan_site.daily_page_command import write_daily_page
 from basstler.plan_site.private_ranking_command import (
     PrivateRankingSettings,
     write_daily_list,
 )
+from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.goals import Goals, GoalState
 from basstler.recommender.locations import PageEditionFile
+from basstler.recommender.observations import Observations
 from basstler.recommender.owner_settings import (
     OwnerSettings,
     PhdScopeSetting,
@@ -35,13 +39,21 @@ from basstler.recommender.page_documents import (
     NeedCountDocument,
     RecommendationDocument,
     SettingDocument,
+    ShownReason,
     TodayDocument,
     WeeklyFindingDocument,
+    WeeksDocument,
 )
 from basstler.recommender.page_edition import DocumentChange, PageManifest
-from basstler.recommender.page_export import LIST_DOCUMENT, PageExport
+from basstler.recommender.page_export import (
+    LIST_DOCUMENT,
+    WEEKS_DOCUMENT,
+    PageExport,
+)
+from basstler.recommender.page_words import PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
+    BenefitJudgements,
     EvidenceBasis,
     NeedStrength,
     OccurrenceOrigin,
@@ -55,6 +67,7 @@ from basstler.recommender.work_findings import (
     WorkFinding,
     WorkFindings,
 )
+from basstler.recommender.work_reference import WorkReferenceText
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -190,6 +203,16 @@ class PageMaking:
         return today
 
     @property
+    def weeks(self) -> WeeksDocument:
+        """
+        The coming weeks.
+        """
+        [weeks] = self.documents(
+            collection=PageCollection.WEEKS, kind=WeeksDocument
+        ).values()
+        return weeks
+
+    @property
     def entries(self) -> list[RecommendationDocument]:
         """
         The entries of the list in their order.
@@ -248,6 +271,18 @@ def test_at_most_three_findings_are_shown(making: PageMaking):
     """
     assert making.today.findings == making.daily_list.plain_findings[:3]
     assert len(making.daily_list.plain_findings) > 3
+
+
+def test_every_place_looked_at_is_a_source(making: PageMaking):
+    """
+    After the plans, with when each was last read.
+    """
+    _, *looked_at = making.today.sources
+    observed = Observations.read_from(folder=making.private).sources
+
+    assert [(source.name, source.read_at) for source in looked_at] == [
+        (source.name, source.read_at) for source in observed
+    ]
 
 
 def test_only_work_of_the_day_is_planned(making: PageMaking):
@@ -329,6 +364,166 @@ def test_an_entry_names_the_question_of_the_phd_it_serves(making: PageMaking):
     [entry] = [entry for entry in making.entries if entry.work == first.work]
     question = problem.part_by_identifier[served.part].question
     assert any(question in reason.text for reason in entry.reasons)
+
+
+def test_an_entry_names_the_goal_it_is_a_step_of(making: PageMaking):
+    """
+    With the days left; an entry nobody aims at names none.
+    """
+    [goal] = [
+        goal
+        for goal in Goals.read_from(folder=making.private).goals
+        if goal.state is GoalState.ACTIVE
+    ]
+
+    assert {
+        entry.goal.title: (entry.goal.deadline, entry.goal.days_left)
+        for entry in making.entries
+        if entry.work in goal.works
+    } == {goal.title: (goal.deadline, (goal.deadline - MONDAY).days)}
+    assert all(
+        entry.goal is None for entry in making.entries if entry.work not in goal.works
+    )
+
+
+def test_a_day_only_a_sentence_names_is_shown_and_moves_nothing(making: PageMaking):
+    """
+    Nobody knows whether it is a real one.
+    """
+    before = [entry.work for entry in making.daily_list.entries]
+    [dated] = [
+        work
+        for work in Observations.read_from(folder=making.private).works
+        if work.dates
+    ]
+    [named] = dated.dates
+    Observations(works=(replace(dated, work=before[-1], end=None),)).write_to(
+        folder=making.private
+    )
+
+    making.make()
+
+    assert [entry.work for entry in making.daily_list.entries] == before
+    assert [
+        reason for reason in making.entries[-1].reasons if named.text in reason.text
+    ] == [
+        ShownReason(
+            text=f"The plan names 10 February: \u201c{named.text}\u201d",
+            basis=UnknownBasis.UNKNOWN,
+        )
+    ]
+
+
+def test_a_new_idea_says_whom_it_helps_most_and_what_nobody_knows(making: PageMaking):
+    """
+    Work begun already needs no such words.
+    """
+    [idea] = [
+        entry
+        for entry in making.entries
+        if WorkReferenceText().write(owned=entry.work)
+        == "owner/repo:teaching/exercise-sheet"
+    ]
+    [judged] = [
+        judgement
+        for judgement in BenefitJudgements.read_from(folder=making.private).judgements
+        if judgement.work == idea.work
+    ]
+
+    assert (
+        f"A new idea, chosen because it helps your daily work somewhat. {judged.reason}"
+        in [reason.text for reason in idea.reasons]
+    )
+    assert (
+        "Nobody knows yet whether it helps your PhD or your research or your own tools."
+        in idea.details
+    )
+
+
+def test_an_end_nobody_confirmed_is_said(making: PageMaking):
+    """
+    So the owner does not do again what is done.
+    """
+    [ended] = [
+        work for work in Observations.read_from(folder=making.private).works if work.end
+    ]
+    first, *_ = making.daily_list.entries
+    Observations(works=(replace(ended, work=first.work),)).write_to(
+        folder=making.private
+    )
+
+    making.make()
+
+    assert ended.end.proof_text in making.entries[0].details
+
+
+# %% the coming weeks
+
+
+def test_every_goal_gone_after_and_every_commitment_is_in_the_weeks(making: PageMaking):
+    """
+    The earliest first; one nobody decided on is only named.
+    """
+    goals = Goals.read_from(folder=making.private).goals
+    [active] = [goal for goal in goals if goal.state is GoalState.ACTIVE]
+    [undecided] = [goal for goal in goals if goal.state is GoalState.UNDECIDED]
+    [commitment] = Commitments.read_from(folder=making.private).works
+    weeks = making.weeks
+
+    assert [(goal.title, goal.deadline) for goal in weeks.goals] == [
+        (commitment.result_text, commitment.day),
+        (active.title, active.deadline),
+    ]
+    assert undecided.title in weeks.note
+
+
+def test_the_weeks_hold_the_open_work_of_the_goals(making: PageMaking):
+    """
+    All of it when it fits, at no more a week than the area's least share.
+    """
+    weeks = making.weeks
+    [thesis] = [goal for goal in weeks.goals if goal.area == PHD_WORD]
+    points = [
+        area.points
+        for week in weeks.weeks
+        for area in week.areas
+        if area.area == PHD_WORD
+    ]
+    [share] = [share for share in making.today.shares if share.area == PHD_WORD]
+
+    assert sum(points) == thesis.open_points
+    assert max(points) <= share.least
+
+
+def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):
+    """
+    Rather than that it fits.
+    """
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    Goals(goals=(replace(goal, works=()),)).write_to(folder=making.private)
+
+    making.make()
+
+    [planned] = [one for one in making.weeks.goals if one.identifier == goal.identifier]
+    assert (planned.open_points, planned.fits) == (None, None)
+    assert planned.note == "Nothing is planned for it yet."
+
+
+def test_nothing_aimed_at_leaves_no_weeks(making: PageMaking):
+    """
+    The page then says that there is no plan.
+    """
+    exported = making.export()
+    Goals().write_to(folder=making.private)
+    Commitments().write_to(folder=making.private)
+
+    manifest = making.make(exported=exported)
+
+    assert WEEKS_DOCUMENT in [
+        document.path
+        for document in manifest.documents
+        if document.change is DocumentChange.DELETE
+    ]
 
 
 # %% what stays and what goes

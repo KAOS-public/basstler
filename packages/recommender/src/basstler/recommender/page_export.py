@@ -21,6 +21,11 @@ LIST_DOCUMENT = PageDocumentPath(collection=PageCollection.TODAY, identifier="li
 The document every page has once a list was made.
 """
 
+WEEKS_DOCUMENT = PageDocumentPath(collection=PageCollection.WEEKS, identifier="plan")
+"""
+The document showing the coming weeks.
+"""
+
 
 @dataclass(frozen=True, kw_only=True)
 class PageExport:

@@ -15,6 +15,10 @@ from basstler.recommender.exceptions import (
     DatedWorkNotListed,
     DatedWorkNotReady,
     DeadlinePassed,
+    GoalFitsPlannedPaceOnly,
+    GoalNoLongerFits,
+    GoalPiecesNotFound,
+    GoalWaitsForOtherWork,
     LeastShareMissedLastWeek,
     LeastShareNotServed,
     LeastShareOutOfReach,
@@ -41,8 +45,12 @@ How the owner keeps the week's points right.
 
 URGENCY: tuple[type[DataclassException], ...] = (
     DeadlinePassed,
+    GoalNoLongerFits,
     DatedWorkNotListed,
     DatedWorkNotReady,
+    GoalWaitsForOtherWork,
+    GoalFitsPlannedPaceOnly,
+    GoalPiecesNotFound,
     LeastShareOutOfReach,
     LeastShareNotServed,
     OnlyCappedAreasReady,
@@ -127,6 +135,57 @@ class FindingWords:
                 f"{finding.plain_due_text}."
             ),
             fix="First do what it waits for.",
+        )
+
+    @words_of.register
+    def _(self, finding: GoalNoLongerFits) -> PlainFinding:
+        """
+        More work than time.
+        """
+        return PlainFinding(
+            text=(
+                f"\u201c{finding.title}\u201d does not fit any more: "
+                f"{finding.open_points} points are open, and about "
+                f"{finding.points_that_fit} fit before its last day."
+            ),
+            fix="Take work out of it, or move its last day.",
+        )
+
+    @words_of.register
+    def _(self, finding: GoalFitsPlannedPaceOnly) -> PlainFinding:
+        """
+        Enough time only on paper.
+        """
+        return PlainFinding(
+            text=(
+                f"\u201c{finding.title}\u201d is ready in time only with "
+                f"{finding.planned_pace:.1f} points a day; the last weeks had "
+                f"{finding.real_pace:.1f}."
+            ),
+            fix="Give it more of the coming weeks, or take work out of it.",
+        )
+
+    @words_of.register
+    def _(self, finding: GoalWaitsForOtherWork) -> PlainFinding:
+        """
+        Nothing to do today.
+        """
+        return PlainFinding(
+            text=f"No step of \u201c{finding.title}\u201d can be done today.",
+            fix="See in the plan what it waits for.",
+        )
+
+    @words_of.register
+    def _(self, finding: GoalPiecesNotFound) -> PlainFinding:
+        """
+        Work under a name nothing has.
+        """
+        pieces = CountedNoun(count=finding.piece_count, singular="piece").text
+        return PlainFinding(
+            text=(
+                f"{pieces} of \u201c{finding.title}\u201d could not be found, so "
+                "nobody knows whether it fits."
+            )
         )
 
     @words_of.register

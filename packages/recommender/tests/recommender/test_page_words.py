@@ -13,6 +13,11 @@ from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.day_plan import HiddenReason
 from basstler.recommender.exceptions import (
     DeadlinePassed,
+    GoalFinding,
+    GoalFitsPlannedPaceOnly,
+    GoalNoLongerFits,
+    GoalPiecesNotFound,
+    GoalWaitsForOtherWork,
     LeastShareNotServed,
     ProblemsNotDescribed,
     SettingFitsNoTarget,
@@ -142,6 +147,49 @@ def test_an_area_is_named_in_the_pages_words(words: FindingWords):
     assert words.areas.word_of(area_name=policy.capped_target.focus_area_name) == (
         OWN_TOOLS_WORD
     )
+
+
+@pytest.mark.parametrize(
+    ("finding", "text"),
+    [
+        (
+            GoalNoLongerFits(
+                title="the defence",
+                deadline=date(2030, 3, 29),
+                open_points=40,
+                points_that_fit=31,
+            ),
+            "\u201cthe defence\u201d does not fit any more: 40 points are open, and "
+            "about 31 fit before its last day.",
+        ),
+        (
+            GoalFitsPlannedPaceOnly(
+                title="the defence",
+                deadline=date(2030, 3, 29),
+                planned_pace=1.8,
+                real_pace=0.94,
+            ),
+            "\u201cthe defence\u201d is ready in time only with 1.8 points a day; the "
+            "last weeks had 0.9.",
+        ),
+        (
+            GoalWaitsForOtherWork(title="the defence"),
+            "No step of \u201cthe defence\u201d can be done today.",
+        ),
+        (
+            GoalPiecesNotFound(title="the defence", piece_count=2),
+            "2 pieces of \u201cthe defence\u201d could not be found, so nobody knows "
+            "whether it fits.",
+        ),
+    ],
+)
+def test_what_a_goal_needs_is_said_without_file_names(
+    finding: GoalFinding, text: str, words: FindingWords
+):
+    """
+    Whatever keeps it from being ready in time.
+    """
+    assert words.words_of(finding).text == text
 
 
 def test_a_setting_without_effect_is_named_by_its_question(words: FindingWords):

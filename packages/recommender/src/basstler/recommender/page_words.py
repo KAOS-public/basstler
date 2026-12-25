@@ -9,7 +9,11 @@ from dataclasses import dataclass
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.day_plan import HiddenReason, LeftOutReason
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitSize,
+    SetAsideReason,
+)
 from basstler.recommender.work_task import WaitingReason
 
 # %% areas
@@ -71,6 +75,28 @@ class AreaWords:
         }
         return area_by_word.get(word.casefold())
 
+
+# %% whom work helps
+
+PLAIN_BENEFICIARIES: dict[Beneficiary, str] = {
+    Beneficiary.DAILY_WORK: "your daily work",
+    Beneficiary.PHD: "your PhD",
+    Beneficiary.RESEARCH: "your research",
+    Beneficiary.TOOLS: "your own tools",
+}
+"""
+How a sentence names each beneficiary.
+"""
+
+PLAIN_SIZES: dict[BenefitSize, str] = {
+    BenefitSize.LOT: "a lot",
+    BenefitSize.SOME: "somewhat",
+    BenefitSize.LITTLE: "a little",
+    BenefitSize.NONE: "not at all",
+}
+"""
+How a sentence says how much work helps.
+"""
 
 # %% what a list leaves out
 

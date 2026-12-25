@@ -15,12 +15,15 @@ from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import ListingReason
 from basstler.recommender.page_documents import ShownReason
+from basstler.recommender.page_words import PLAIN_BENEFICIARIES, PLAIN_SIZES
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
     EvidenceBasis,
 )
 from basstler.recommender.wording import CountedNoun, DueDay, PlainDay
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_state import WorkState
 
 
 class UnknownBasis(StrEnum):
@@ -60,6 +63,7 @@ class EntryReasons:
             for reason in (
                 *self._find_out_reasons(),
                 *self._deadline_reasons(),
+                *self._named_day_reasons(),
                 *self._benefit_reasons(),
                 *self._need_reasons(),
                 *self._phd_reasons(),
@@ -111,18 +115,50 @@ class EntryReasons:
                 basis=EvidenceBasis.MEASURED,
             )
 
+    def _named_day_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: The next day a sentence of its plan names, which nobody confirmed.
+        """
+        observed = self.facts.knowledge.observations.work_by_name.get(
+            WorkReferenceText().caseless_name_of(reference=self.entry.work)
+        )
+        if observed is None:
+            return
+        for named in observed.dates:
+            if named.day >= self.facts.day:
+                day_text = PlainDay(named_day=named.day, day=self.facts.day).text
+                yield ShownReason(
+                    text=f"The plan names {day_text}: \u201c{named.text}\u201d",
+                    basis=UnknownBasis.UNKNOWN,
+                    url=PageSection.shown_url(url=named.url),
+                )
+                return
+
     def _benefit_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: What was judged of its use, the greatest first.
+        :return: What was judged of its use, the greatest first and naming whom it helps
+            when the work is a new idea.
         """
-        for reason in self.entry.reasons:
-            is_benefit = isinstance(reason.feature, Beneficiary)
-            if is_benefit and self.entry.helps[reason.feature] != BenefitSize.NONE:
-                yield ShownReason(
-                    text=reason.explanation,
-                    basis=reason.basis,
-                    url=PageSection.shown_url(url=reason.evidence_url),
+        is_idea = self._task is not None and self._task.state is WorkState.IDEA
+        benefits = [
+            reason
+            for reason in self.entry.reasons
+            if isinstance(reason.feature, Beneficiary)
+            and self.entry.helps[reason.feature] != BenefitSize.NONE
+        ]
+        for place, reason in enumerate(benefits):
+            introduction = ""
+            if is_idea and place == 0:
+                introduction = (
+                    "A new idea, chosen because it helps "
+                    f"{PLAIN_BENEFICIARIES[reason.feature]} "
+                    f"{PLAIN_SIZES[self.entry.helps[reason.feature]]}. "
                 )
+            yield ShownReason(
+                text=f"{introduction}{reason.explanation}",
+                basis=reason.basis,
+                url=PageSection.shown_url(url=reason.evidence_url),
+            )
 
     def _need_reasons(self) -> Iterator[ShownReason]:
         """

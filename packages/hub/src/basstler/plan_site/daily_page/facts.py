@@ -17,6 +17,7 @@ from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.daily_list import DailyList
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.page_words import AreaWords
@@ -110,6 +111,15 @@ class PageFacts:
             day=self.day,
             work_done=self.knowledge.work_log.work_done,
             rhythm=WeeklyRhythm(),
+        )
+
+    @cached_property
+    def goal_review(self) -> GoalReview:
+        """
+        What the owner aims at, seen from :attr:`day`.
+        """
+        return GoalReview(
+            knowledge=self.knowledge, tasks=self.tasks, ledger=self.ledger
         )
 
     @cached_property

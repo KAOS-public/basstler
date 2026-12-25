@@ -24,6 +24,7 @@ from basstler.plan_site.daily_page.list_sections import (
     RecommendationsSection,
     TodaySection,
 )
+from basstler.plan_site.daily_page.weeks_section import WeeksSection
 from basstler.plan_site.published_task import PublishedTask
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.answer_collection import (
@@ -44,6 +45,7 @@ PAGE_SECTIONS: tuple[type[PageSection], ...] = (
     SettingsSection,
     WeeklyFindingsSection,
     NeedCountsSection,
+    WeeksSection,
     RecommendationsSection,
     TodaySection,
 )
