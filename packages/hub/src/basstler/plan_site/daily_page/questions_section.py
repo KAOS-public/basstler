@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
+from math import ceil
 from datetime import date, timedelta
 from functools import cached_property
 from typing import Any
@@ -480,11 +481,18 @@ class QuestionsSection(PageSection):
     def _day_to_finish(self, *, task: AssessedTask) -> date:
         """
         :param task: Begun work.
-        :return: The Friday a week after its points fit into what the owner's shares
-            plan for its area.
+        :return: The Friday a week after its points fit into what the last weeks
+            finished of its area, into what the shares plan for it while that is not
+            known.
         """
-        ledger = self.facts.ledger
-        pace = AreaPace(ledger=ledger, focus_area_name=task.focus_area_name)
-        points_a_week = pace.planned * ledger.rhythm.working_days_per_week
-        weeks = int(task.ledger_points // points_a_week) + 1
+        pace = AreaPace(
+            ledger=self.facts.ledger,
+            finished=self.facts.goal_review.finished,
+            focus_area_name=task.focus_area_name,
+        )
+        measured_week = pace.measured_week
+        points_a_week = (
+            pace.planned_week if measured_week is None else measured_week.middle
+        )
+        weeks = ceil(task.ledger_points / points_a_week)
         return self.facts.monday + timedelta(weeks=weeks, days=4)
