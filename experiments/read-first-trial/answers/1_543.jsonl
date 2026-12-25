@@ -1,0 +1,11 @@
+{"function": 8, "mistake": "Text built with a comprehension or generator, as in `os.pathsep.join(str(p) for p in paths)`, or with implicitly concatenated f-strings is not descended into, so its paths given to PATH are still flagged and rewritten to `as_posix()`."}
+{"function": 4, "mistake": "Only a plain single-target `Assign` matches, so `environ['PATH'] += os.pathsep + str(folder)` (an `AugAssign`) or a chained assignment is missed and its path is still rewritten to POSIX text."}
+{"function": 6, "mistake": "An attribute is matched by member name on any class, so an unrelated `Other.IMPORT_PATH` key exempts its path text from the rule, while a variable class that names its member `PATH` or `PYTHONPATH` is not recognised."}
+{"function": 5, "mistake": "The arguments are matched by position without looking at keywords, so `setenv(value=str(path), name='PATH')` takes the value as the variable and the path is still flagged."}
+{"function": 7, "mistake": "Only the value expression written directly in the setting is searched, so for `text = str(folder); env['PATH'] = text` the `str(folder)` is still flagged and rewritten to POSIX text."}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": "Reusing `SetenvCall.matcher` now requires a second plain argument, so a `setenv('HOME', ...)` call that does not have two matching arguments is no longer reported."}
+{"function": 3, "mistake": "Any call with a keyword named `PATH` or `PYTHONPATH` matches, so `template.format(PATH=str(path))`, which sets no environment variable, is wrongly exempted from the rule."}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 1, "mistake": ""}

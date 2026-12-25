@@ -1,0 +1,24 @@
+{"function": 18, "mistake": "When the file lists the repository in another letter case (`Owner/Repo` against `owner/repo`), the new mode is added as a second key instead of replacing the old one, so lowering to production can leave an autonomous entry in force."}
+{"function": 24, "mistake": "It reads and validates the whole existing file before writing, so when the file names an unknown mode for any repository, `set-mode` fails too and cannot repair the setting, not even to production."}
+{"function": 22, "mistake": "If `fetch_if_present` also returns `None` when the fetch fails, for example offline or on an authentication error, the warning falsely says that no remote has the notes branch and a configured mode silently becomes production."}
+{"function": 6, "mistake": "Without `--mode`, the command now needs a clone with a GitHub `origin` and a readable notes branch, so run outside such a clone it crashes where it used to print the production delegation."}
+{"function": 19, "mistake": "It asks GitHub for the identity and the notes repository's details whatever the mode, so setting production, which anyone may do, can fail or stall when GitHub or the credential is unavailable."}
+{"function": 17, "mistake": "The lookup is by exact `Repository` key, so a repository listed as `Owner/Repo` but named `owner/repo` by the origin or the option is treated as unlisted and silently runs in production."}
+{"function": 8, "mistake": "It discards the `NotesWriteOutcome` and prints nothing, so the user cannot tell whether the mode was pushed or nothing changed; it also builds the GitHub-backed setter even for production."}
+{"function": 23, "mistake": "When the notes branch could not be fetched, the production fallback is treated as the repository's real setting, so a permitted `--mode autonomous` is refused with an error claiming the repository is set to production."}
+{"function": 9, "mistake": "The low-risk definition is passed and rendered in every mode, so production and autonomous delegations also carry conditions that make no difference to who may merge there."}
+{"function": 12, "mistake": "When the notes remote names no repository or GitHub gives no login, the message reads \"the notes repository None\" and \"this session works as None\"."}
+{"function": 13, "mistake": "When `notes_repository` is `None`, it tells the user to \"ask the owner or an admin of None\", and in a cloud session it tells even a non-owner to run the command themselves, which will be refused again."}
+{"function": 10, "mistake": "When the setting was not checked or the repository is not listed, it falsely states that the repository \"is set to production\"."}
+{"function": 11, "mistake": "It says only the notes repository's owner raises the setting, although an admin of that repository may do so too."}
+{"function": 20, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 16, "mistake": "A YAML key that is neither text nor a repository, such as a number, is returned unchanged and accepted as a repository key instead of being refused."}
+{"function": 7, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 21, "mistake": ""}

@@ -1,0 +1,21 @@
+{"function": 14, "mistake": "A mistyped or unreadable table path, or a table that fails validation, is not caught here, so the person may get a raw traceback instead of a clean refusal and exit code."}
+{"function": 13, "mistake": "Only top-level None values are dropped, and this only helps if the store serialises through `to_json`; any other dump path writes `choices: null` for a named scale, which the reader then refuses."}
+{"function": 5, "mistake": "An explicit `choices=None` beside a named scale is refused as an empty table, so a setting that is dumped with its None default and read back fails to load."}
+{"function": 10, "mistake": "Lines follow the mapping's own order, so a personal table written with its difficulties out of order is shown in that order instead of from easiest to hardest."}
+{"function": 12, "mistake": "A malformed personal setting file on the notes branch now raises while the site is constructed, so one person's bad table stops the whole site build."}
+{"function": 15, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 9, "mistake": ""}

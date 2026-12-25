@@ -1,0 +1,21 @@
+{"function": 21, "mistake": "When the given file does not exist, is not valid YAML or holds a refused table, nothing here catches the error, so the user may get a raw traceback instead of a clean message and exit code."}
+{"function": 17, "mistake": "Only top-level None values are dropped, and only here, so if the notes file is written by a path that does not call `to_json`, a named scale is stored with `choices: null` and refused on the next read."}
+{"function": 12, "mistake": "The lines follow the mapping's own order, so a person's table written with its difficulties out of order is shown in that order rather than from easiest to hardest."}
+{"function": 14, "mistake": "Building a setting in code with an explicit `choices=None`, or reloading a plain dump of a named scale, is refused although None is the field's own default."}
+{"function": 1, "mistake": "A malformed personal table in the notes branch raises while the site is being set up, so the whole site build fails instead of only the model picker falling back."}
+{"function": 16, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 5, "mistake": ""}

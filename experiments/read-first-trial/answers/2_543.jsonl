@@ -1,0 +1,11 @@
+{"function": 8, "mistake": "A value built with `os.pathsep.join(str(p) for p in paths)`, a list comprehension, or implicitly concatenated f-strings is not descended into, so the paths in it are still reported and rewritten to `as_posix()`."}
+{"function": 3, "mistake": "A bare imported or aliased member name such as `IMPORT_PATH` or `EXECUTABLE_SEARCH_PATH` is not recognised, because bare names are only compared with the values `PATH` and `PYTHONPATH`, so its paths are still rewritten."}
+{"function": 5, "mistake": "Only a plain assignment with a single target matches, so `environ['PATH'] += os.pathsep + str(folder)` or a chained assignment is missed and its path is still rewritten to POSIX text."}
+{"function": 11, "mistake": "The arguments are matched by position without checking keywords, so `setenv(value=str(path), name='PATH')` takes the value for the variable and the path is still flagged."}
+{"function": 2, "mistake": "Building on `SetenvCall` now requires a second argument, so a `setenv('HOME', ...)` call whose value is not a separate second argument, which the old matcher reported, is no longer found."}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 4, "mistake": "Any call's keyword named `PATH` counts as an environment setting, so a path given to an unrelated function as `PATH=str(path)` is no longer reported."}
+{"function": 10, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}
