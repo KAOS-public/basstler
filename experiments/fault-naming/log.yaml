@@ -81,6 +81,21 @@ changes:
 - about: lists/how-made.md
   what: 'New: from how much of the project each list was made.'
   reason: The judge found that this was not saved. The lists themselves are unchanged.
+- about: scripts/money.py
+  what: 'The book and the stop can be set from outside. The gate values stay the default.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: scripts/grade_remarks.py
+  what: 'It can take runs from two folders and another text for the grader. Without these it works as in the gate.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/protocol.md
+  what: 'New: how the control is done and read.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grade.md
+  what: 'New: the text for its grader, with a strict and a loose mark.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/count.py
+  what: 'New: its count.'
+  reason: The user approved a control after the gate. It is no part of the plan.
 left_out:
 - solutions:
   - plain

@@ -1,12 +1,13 @@
 """What the model calls cost so far, and the hard stop."""
 
 import json
+import os
 import pathlib
 import threading
 
-BOOK = pathlib.Path(__file__).parents[1] / "money.jsonl"
-STOP = 35.0
-"""Dollars. The user approved the pilot and the gate only."""
+BOOK = pathlib.Path(__file__).parents[1] / os.environ.get("MONEY_BOOK", "money.jsonl")
+STOP = float(os.environ.get("MONEY_STOP", "35"))
+"""Dollars. $35 for the pilot and the gate; the control has its own book and stop."""
 lock, promised = threading.Lock(), {}
 
 
