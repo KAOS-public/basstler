@@ -1,0 +1,30 @@
+# A plan. No run has been made. It waits for the user's decision.
+experiment: rules-file-first-step
+problem:
+  id: is-there-room
+  text: With short chains the stored rules may leave so few mistakes that nothing better can be seen.
+  who: Whoever has to decide about the cost of experiments/rules-file.
+sources:
+  - "experiments/one-sentence (this branch): 1 mistake in 12 runs with the sentence."
+hypotheses:
+  - id: room-left
+    text: On the harder chains an agent still breaks rules although all requests are stored word for word.
+    refuted_if: The four stored runs together break fewer than 6 rules, or break none in 2 or more of the 4 programs.
+solutions:
+  - {id: stored, text: "As in ../plan.yaml.", uses_language_model: true}
+  - {id: stored-checked, text: "As in ../plan.yaml. One run, only to try the machinery and to measure its cost.", uses_language_model: true}
+main_measure:
+  id: broken_rules
+  text: The mean number of different rules that the final program breaks, as in ../plan.yaml. The two solutions are not compared.
+runs:
+  - {solutions: [stored], cases: [trial-many-1, trial-many-2, trial-few-1, trial-few-2], seeds: [1]}
+  - {solutions: [stored-checked], cases: [trial-many-1], seeds: [1]}
+smallest_effect: >-
+  None is tested. If the true mean is 2 broken rules for each stored run, the answer is "room" in 68 of 100 cases, at 3 in 90,
+  at 1 in 20 and at 0.5 in 2 (power.py).
+stopping_rule: Stop after the five runs, or before a run that could pass the cost limit.
+cost_limit: {amount: 30, unit: dollars at list price}
+results_command: [python, count.py]
+not_saved:
+  states: There is no simulation; the program after every request is saved instead, as a git bundle.
+  sensor_values: There is no robot.

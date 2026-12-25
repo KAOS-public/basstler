@@ -1,0 +1,25 @@
+Level 0.0167: 0.05 shared by three comparisons, the strictest step of Holm's rule.
+
+Smallest share of the weaker way's mistakes that the better way must avoid, to be shown in 4 of 5 experiments:
+
+| mistakes per run of the weaker way | 8 programs | 12 programs | 16 programs | 24 programs |
+|---|---|---|---|---|
+| 1 | none | none | 95% | 85% |
+| 1.5 | none | 100% | 85% | 70% |
+| 2 | none | 90% | 80% | 65% |
+| 3 | none | 80% | 70% | 55% |
+
+Most ties that still allow a result, when all other programs differ by the same amount in one direction:
+- 8 programs: 1
+- 12 programs: 5
+- 16 programs: 9
+- 24 programs: 17
+
+No difference at all, 16 programs, mean 2, shown by accident in 1.2%
+
+First step, 4 programs with the stored requests: chance of at least 6 broken rules, in at least 3 programs
+- true mean 0.5: 2%
+- true mean 1: 20%
+- true mean 1.5: 46%
+- true mean 2: 68%
+- true mean 3: 90%

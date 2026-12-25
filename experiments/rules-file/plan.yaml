@@ -1,0 +1,52 @@
+# A plan. No run has been made. It waits for the user's decision and for the result of first-step/plan.yaml.
+# Until the first counted run it may be changed; afterwards never.
+experiment: rules-file
+problem:
+  id: lost-rules
+  text: >-
+    A coding agent that sees only the project and the newest request breaks rules that earlier requests set,
+    because nobody wrote them down where it can find them.
+  who: Anyone who lets fresh agent sessions change a project one request after the other.
+sources:
+  - "experiments/one-sentence (this branch): 21 mistakes in 12 plain runs, 1 with the sentence, 22 with a call for care. All runs with the sentence kept a file with the requirements, unasked."
+  - "experiments/many-changes (this branch): with 20 changes, checks written by the agent itself added nothing that could be seen over the sentence, because the sentence left no room."
+hypotheses:
+  - id: file-is-enough
+    text: Telling the agent plainly to keep all requirements in a file avoids the lost rules as well as the sentence does.
+    refuted_if: >-
+      told-file is not shown to break fewer rules than plain, or it breaks more rules than the sentence and the 95 percent
+      interval of that difference reaches more than half of the sentence's own advantage over plain.
+  - id: keeper-matters
+    text: Requests stored word for word by a program avoid more broken rules than a file that the agent keeps.
+    refuted_if: stored is not shown to break fewer rules than told-file.
+  - id: checks-add
+    text: Named checks that a program runs after each change avoid more broken rules than the stored requests alone.
+    refuted_if: >-
+      stored-checked is not shown to break fewer rules than stored; or it is, but less than half of the avoided breaks
+      were reported by a failing check and then repaired.
+solutions:
+  - {id: plain, text: "The agent gets the folder and the newest request.", uses_language_model: true}
+  - {id: sentence, text: "Plain, and told that each request goes to someone who has seen none of the earlier ones and can see only this folder.", uses_language_model: true}
+  - {id: told-file, text: "Plain, and told to write every requirement down in a file and to keep that file up to date.", uses_language_model: true}
+  - {id: stored, text: "Plain, and a program writes every request word for word into REQUESTS.md before the agent starts. The agent is told that the file exists.", uses_language_model: true}
+  - {id: stored-checked, text: "Stored, and every rule has a named check, written by another session that sees only the requests. A program runs all checks after each change and names the rule that breaks.", uses_language_model: true}
+main_measure:
+  id: broken_rules
+  text: >-
+    For each solution the mean number of different rules (numbers of requests) that the final program breaks, which means that at
+    least one hidden test of that rule fails after the last request. The unit is the program.
+runs:
+  - solutions: [plain, sentence, told-file, stored, stored-checked]
+    cases: [many-1, many-2, many-3, many-4, many-5, many-6, many-7, many-8, few-1, few-2, few-3, few-4, few-5, few-6, few-7, few-8]
+    seeds: [1]
+smallest_effect: >-
+  With 16 programs a difference is shown in 4 of 5 experiments if the better way avoids 80 percent of the broken rules when the weaker way
+  breaks 2 for each run, 70 percent at 3, 85 percent at 1.5 and 95 percent at 1 (power.py). Smaller gains can be missed.
+stopping_rule: >-
+  Stop after all 80 runs, or when the cost limit is reached. The five runs of one program start together, so that a stop leaves whole
+  programs; only programs with all five runs count. No result is compared before the end.
+cost_limit: {amount: 460, unit: dollars at list price}
+results_command: [python, count.py]
+not_saved:
+  states: There is no simulation; the program after every request is saved instead, as a git bundle.
+  sensor_values: There is no robot.
