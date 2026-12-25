@@ -15,7 +15,6 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import HasRepository
 from basstler.github.repository_resources import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
-from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item
 from basstler.recommender.dependent_items import DependentItems
 from basstler.recommender.work_task import (
@@ -117,12 +116,13 @@ class StartableItemSource(TaskSource[StartableItemTask]):
                 leverage=work.dependent_items.count_committed_items_waiting_on(
                     plan=resolver.plan, item=item
                 ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
+                    plan=resolver.plan, item=item
+                ),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.status is ItemStatus.NOT_STARTED
-            and not item.has_open_pull_request
-            and resolver.dependencies_are_ready(item=item)
+            if item.is_yet_to_start and resolver.dependencies_are_ready(item=item)
         ]
 
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
@@ -135,8 +135,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.status is ItemStatus.NOT_STARTED
-            and not item.has_open_pull_request
+            if item.is_yet_to_start
             and (handover := resolver.handover_waited_on(item=item)) is not None
         ]
 
@@ -155,6 +154,9 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 item=item,
                 stage=stage,
                 leverage=work.dependent_items.count_committed_items_waiting_on(
+                    plan=resolver.plan, item=item
+                ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
                     plan=resolver.plan, item=item
                 ),
             )

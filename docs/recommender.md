@@ -98,6 +98,10 @@ copies its command, or Open for an issue. Why says where the task ranks and what
 about it. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
 
+Beside "committed items waiting on it", a task shows "frees now": how many of those items
+could start the moment its work lands. They are not started yet, have no blocker, and
+everything else their `depends_on` names is done. This number does not order the tasks.
+
 The hub reads `recommendations.json` past every cache when it opens, and offers the newer
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then
 shows it; it starts no build on the published site. The site served on your own computer

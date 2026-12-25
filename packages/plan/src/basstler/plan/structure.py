@@ -317,6 +317,14 @@ class Item(PlannedWork):
         return self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY)
 
     @property
+    def is_yet_to_start(self) -> bool:
+        """
+        Whether nobody works on this item yet: the manifest says so and it has no open
+        pull request.
+        """
+        return self.status is ItemStatus.NOT_STARTED and not self.has_open_pull_request
+
+    @property
     def is_started(self) -> bool:
         """
         Whether work on this item has begun: it has a pull request, or its status is

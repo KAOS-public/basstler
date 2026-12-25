@@ -214,6 +214,11 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     items.
     """
 
+    freed_item_count: int = field(default=0, kw_only=True)
+    """
+    How many of them could start the moment the task's work lands.
+    """
+
     @classproperty
     def source_name(cls) -> str:
         """
