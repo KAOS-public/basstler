@@ -16,8 +16,8 @@ from basstler.git.commands import GitCommandRunner
 from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.graphql import GraphQLRequest
 from basstler.github.pull_request_changes import (
-    MergeBaseStart,
     PullRequestChanges,
+    MergeBaseStart,
     PullRequestChangesReader,
     RestPullRequest,
 )
@@ -360,6 +360,8 @@ def test_a_checkout_lacking_the_commits_fetches_them(
     changes = PullRequestChangesReader(
         git=reviewer, github=OnePullRequestReader(payload=sample_payload)
     ).read(
-        repository=SAMPLE_REPOSITORY, number=pull_request.number, start=MergeBaseStart()
+        repository=SAMPLE_REPOSITORY,
+        number=pull_request.number,
+        start=MergeBaseStart(),
     )
     assert changes.files == sample_changes.files
