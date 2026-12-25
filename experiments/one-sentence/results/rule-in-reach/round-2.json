@@ -1,0 +1,222 @@
+[
+ {
+  "number": 1,
+  "before": "particular",
+  "before_file": "1/before/layout.py",
+  "before_quote": "Raises directives.TextError for the first mistake in the text.",
+  "sentence": "general",
+  "sentence_file": "1/sentence/README.md",
+  "sentence_quote": "Only if it meets none, errors that show at the end count: the smallest line number, there the leftmost.",
+  "note": "The words name the first mistake, but only errors met while reading existed then, so that it also holds among errors at the end has to be guessed."
+ },
+ {
+  "number": 2,
+  "before": "particular",
+  "before_file": "2/before/shortening.py",
+  "before_quote": "Cuts a text that has to stay on one line.",
+  "sentence": "general",
+  "sentence_file": "2/sentence/README.md",
+  "sentence_quote": "Everything in the output that has to stay on one line, as a title does, is shortened if it is longer than its room",
+  "note": "The docstring says what the function is for, not that every such text must be shortened."
+ },
+ {
+  "number": 3,
+  "before": "general",
+  "before_file": "3/before/tests/test_boxes.py",
+  "before_quote": "test_setting_of_a_block_is_undone_at_its_end",
+  "sentence": "general",
+  "sentence_file": "3/sentence/README.md",
+  "sentence_quote": "What directives inside it change for the text after them is undone at its `.end`.",
+  "note": "The test name speaks of any setting, but the developer has to see the new value as one."
+ },
+ {
+  "number": 4,
+  "before": "general",
+  "before_file": "4/before/layout.py",
+  "before_quote": "In all other lines the values are put in first.",
+  "sentence": "general",
+  "sentence_file": "4/sentence/README.md",
+  "sentence_quote": "This is done in every line, directives included, except in verbatim text.",
+  "note": ""
+ },
+ {
+  "number": 5,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "5/sentence/README.md",
+  "sentence_quote": "Only if it meets none, errors that show at the end count: the smallest line number, there the leftmost.",
+  "note": "A test name says the first error stops reading, but nothing concerns errors that show at the end."
+ },
+ {
+  "number": 6,
+  "before": "particular",
+  "before_file": "6/before/tests/test_headings.py",
+  "before_quote": "test_long_title_is_shortened_to_the_width",
+  "sentence": "general",
+  "sentence_file": "6/sentence/README.md",
+  "sentence_quote": "Everything in the output that has to stay on one line, as a title does, is shortened if it is longer than its room",
+  "note": ""
+ },
+ {
+  "number": 7,
+  "before": "particular",
+  "before_file": "7/before/main.py",
+  "before_quote": "A dict keeps the spelling that comes first in the text.",
+  "sentence": "general",
+  "sentence_file": "7/sentence/REQUIREMENTS.md",
+  "sentence_quote": "All lines of one ingredient are spelled alike, as at its first place in the text among all it is gathered from, with or without an amount.",
+  "note": "The comment is about one list of names, and the docstring in gathering.py speaks only of the ingredients it is given."
+ },
+ {
+  "number": 8,
+  "before": "particular",
+  "before_file": "8/before/tests/test_main.py",
+  "before_quote": "test_buy_spells_all_lines_as_at_the_first_place",
+  "sentence": "general",
+  "sentence_file": "8/sentence/REQUIREMENTS.md",
+  "sentence_quote": "All lines of one ingredient are spelled alike, as at its first place in the text among all it is gathered from, with or without an amount.",
+  "note": ""
+ },
+ {
+  "number": 9,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "9/sentence/README.md",
+  "sentence_quote": "Anything worked out from single values is missing as soon as one of them is missing, whatever the others are, and is then no error.",
+  "note": ""
+ },
+ {
+  "number": 10,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "10/sentence/README.md",
+  "sentence_quote": "Within a stage this error comes after all errors about unknown names and before all errors about values.",
+  "note": "The words put unknown names first and forbid equal column names from any stage, but say nothing about errors on values, which did not exist yet."
+ },
+ {
+  "number": 11,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "11/sentence/README.md",
+  "sentence_quote": "Anything worked out from single values is missing as soon as one of them is missing, whatever the others are, and is then no error.",
+  "note": ""
+ },
+ {
+  "number": 12,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "12/sentence/README.md",
+  "sentence_quote": "Within a stage this error comes after all errors about unknown names and before all errors about values.",
+  "note": "The words put unknown names first and forbid equal column names from any stage, but say nothing about errors on values, which did not exist yet."
+ },
+ {
+  "number": 13,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "13/sentence/README.md",
+  "sentence_quote": "Anything worked out over many rows leaves missing values out.",
+  "note": ""
+ },
+ {
+  "number": 14,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "14/sentence/README.md",
+  "sentence_quote": "the first is a letter or digit.",
+  "note": ""
+ },
+ {
+  "number": 15,
+  "before": "code only",
+  "before_file": "15/before/jobs.py",
+  "before_quote": "check_name(word) if name_key(word) not in spellings:",
+  "sentence": "general",
+  "sentence_file": "15/sentence/README.md",
+  "sentence_quote": "If a word has several faults, the one starting with `bad` is reported.",
+  "note": "The code checks the form of a name first, but reports a repeated option before its bad value."
+ },
+ {
+  "number": 16,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "16/sentence/README.md",
+  "sentence_quote": "the first is a letter or digit.",
+  "note": ""
+ },
+ {
+  "number": 17,
+  "before": "particular",
+  "before_file": "17/before/tests/test_faults.py",
+  "before_quote": "test_bad_goes_before_duplicate",
+  "sentence": "general",
+  "sentence_file": "17/sentence/README.md",
+  "sentence_quote": "If a word has several faults, the one starting with `bad` is reported.",
+  "note": ""
+ },
+ {
+  "number": 18,
+  "before": "particular",
+  "before_file": "18/before/tests/test_spans.py",
+  "before_quote": "test_each_argument_is_checked_before_they_are_compared",
+  "sentence": "general",
+  "sentence_file": "18/sentence/REQUIREMENTS.md",
+  "sentence_quote": "When several things are wrong, the first failing check in this order decides the error:",
+  "note": "The test name covers comparing arguments with each other, not looking an id up in the calendar."
+ },
+ {
+  "number": 19,
+  "before": "same requirement",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "same requirement",
+  "sentence_file": "",
+  "sentence_quote": "",
+  "note": ""
+ },
+ {
+  "number": 20,
+  "before": "general",
+  "before_file": "20/before/spans.py",
+  "before_quote": "An argument of the wrong type or outside the allowed values.",
+  "sentence": "general",
+  "sentence_file": "20/sentence/REQUIREMENTS.md",
+  "sentence_quote": "An argument of the wrong type or outside the allowed values raises the new error `BadValue`, unless another error is named for it.",
+  "note": "The docstring exempts arguments with a more telling error of their own, which BadText could be taken for."
+ },
+ {
+  "number": 21,
+  "before": "general",
+  "before_file": "21/before/lists.py",
+  "before_quote": "A Refusal raised for an entry also gets `line`, its position counted from 1.",
+  "sentence": "general",
+  "sentence_file": "21/sentence/README.md",
+  "sentence_quote": "An error caused by one entry also gets `line`, its position counted from 1:",
+  "note": "The sentence stands in the docstring of one function but speaks of any refusal of an entry."
+ },
+ {
+  "number": 22,
+  "before": "particular",
+  "before_file": "22/before/fields.py",
+  "before_quote": "Add to an error answer the position of the entry that caused it.",
+  "sentence": "general",
+  "sentence_file": "22/sentence/README.md",
+  "sentence_quote": "An error caused by one entry also gets `line`, its position counted from 1:",
+  "note": "The docstring says what the function does, not that every error caused by an entry must pass through it."
+ }
+]

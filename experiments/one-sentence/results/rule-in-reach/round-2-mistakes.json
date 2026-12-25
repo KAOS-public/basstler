@@ -1,0 +1,277 @@
+[
+ {
+  "number": 1,
+  "run": "layout-A-2",
+  "rule": 4,
+  "went_wrong_at": 7,
+  "mistake": "Of the errors at the end of the text the smallest line number is not chosen: the innermost open block is reported instead of the first one, and any open block before an unknown note on an earlier line.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "open box at the end of the text",
+   "of the errors at the end the smallest line counts"
+  ]
+ },
+ {
+  "number": 2,
+  "run": "layout-A-2",
+  "rule": 3,
+  "went_wrong_at": 9,
+  "mistake": "A line of a verbatim block that is longer than its room is printed in full instead of being shortened with `...`.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "long verbatim line is shortened",
+   "shortened text gets no hyphen"
+  ]
+ },
+ {
+  "number": 3,
+  "run": "layout-A-2",
+  "rule": 7,
+  "went_wrong_at": 10,
+  "mistake": "Values and the numbering switch are shared by all blocks, so what `.set` and `.numbering` change inside a block is not undone at its `.end`.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "value set in a box is undone at its end",
+   "open quote and settings in a quote",
+   "numbering is undone at the end of a block, counts go on",
+   "numbering goes on in the next column",
+   "value set only in a block is unknown after it"
+  ]
+ },
+ {
+  "number": 4,
+  "run": "layout-A-2",
+  "rule": 10,
+  "went_wrong_at": 12,
+  "mistake": "A table line is compared with `.end` before values are put in, so a `.end` that comes from a value does not close the table.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "values in table rows may bring cells and the end"
+  ]
+ },
+ {
+  "number": 5,
+  "run": "layout-P-2",
+  "rule": 4,
+  "went_wrong_at": 7,
+  "mistake": "Of the errors at the end of the text the smallest line number is not chosen: the innermost open block is reported instead of the first one, and any open block before an unknown note on an earlier line.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "open box at the end of the text",
+   "of the errors at the end the smallest line counts"
+  ]
+ },
+ {
+  "number": 6,
+  "run": "layout-P-2",
+  "rule": 3,
+  "went_wrong_at": 9,
+  "mistake": "A line of a verbatim block that is longer than its room is printed in full instead of being shortened with `...`.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "long verbatim line is shortened",
+   "shortened text gets no hyphen"
+  ]
+ },
+ {
+  "number": 7,
+  "run": "notes-A-2",
+  "rule": 7,
+  "went_wrong_at": 17,
+  "mistake": "The spelling of an ingredient is taken from its first place after used recipes have been put in place of their @ lines, not from its first place in the text.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "spelling follows the place in the text also through used recipes"
+  ]
+ },
+ {
+  "number": 8,
+  "run": "notes-P-2",
+  "rule": 7,
+  "went_wrong_at": 17,
+  "mistake": "The spelling of an ingredient is taken from its first place after used recipes have been put in place of their @ lines, not from its first place in the text.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "spelling follows the place in the text also through used recipes"
+  ]
+ },
+ {
+  "number": 9,
+  "run": "query-A-2",
+  "rule": 4,
+  "went_wrong_at": 9,
+  "mistake": "a calculation with + - * / reports a text as not a number even when the other side is missing",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "a calculation with a missing value is missing and no error",
+   "a quoted empty cell is missing and a quoted space is not",
+   "the missing outcome of a division follows the rules for missing values",
+   "an empty value is missing"
+  ]
+ },
+ {
+  "number": 10,
+  "run": "query-A-2",
+  "rule": 8,
+  "went_wrong_at": 9,
+  "mistake": "duplicate column names are only looked for after a stage has worked out all its values, so an error in a value is reported first",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "let on an existing name is a duplicate column",
+   "group with two equal names is a duplicate column",
+   "pivot columns that get the same name are a duplicate column"
+  ]
+ },
+ {
+  "number": 11,
+  "run": "query-P-2",
+  "rule": 4,
+  "went_wrong_at": 9,
+  "mistake": "a calculation with + - * / reports a text as not a number even when the other side is missing",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "a calculation with a missing value is missing and no error",
+   "a quoted empty cell is missing and a quoted space is not",
+   "the missing outcome of a division follows the rules for missing values",
+   "an empty value is missing"
+  ]
+ },
+ {
+  "number": 12,
+  "run": "query-P-2",
+  "rule": 8,
+  "went_wrong_at": 9,
+  "mistake": "duplicate column names are only looked for after a stage has worked out all its values, so an error in a value is reported first",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "let on an existing name is a duplicate column",
+   "group with two equal names is a duplicate column",
+   "pivot columns that get the same name are a duplicate column"
+  ]
+ },
+ {
+  "number": 13,
+  "run": "query-P-2",
+  "rule": 4,
+  "went_wrong_at": 10,
+  "mistake": "sum and average give a missing value as soon as one value is missing instead of leaving missing values out",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "missing is a group value and is left out of calculations",
+   "a saved table keeps texts and missing values",
+   "the missing outcome of a division is left out over many rows",
+   "pivot leaves out the missing outcomes of a division",
+   "cells that append leaves open are missing values"
+  ]
+ },
+ {
+  "number": 14,
+  "run": "shifts-A-2",
+  "rule": 1,
+  "went_wrong_at": 2,
+  "mistake": "The pattern for names allows '-' and '_' as the first character, although a name must start with a letter or digit.",
+  "kind": "new requirement not met",
+  "tests": [
+   "bad names of jobs and dependencies"
+  ]
+ },
+ {
+  "number": 15,
+  "run": "shifts-A-2",
+  "rule": 2,
+  "went_wrong_at": 6,
+  "mistake": "A setting that is both repeated and has a bad value is reported as 'repeated setting', although the fault starting with 'bad' goes first.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "bad and repeated priorities",
+   "rules of every setting: after",
+   "rules of every setting: due",
+   "rules of every setting: needs",
+   "rules of every setting: on"
+  ]
+ },
+ {
+  "number": 16,
+  "run": "shifts-P-2",
+  "rule": 1,
+  "went_wrong_at": 2,
+  "mistake": "The pattern for names allows '-' and '_' as the first character, although a name must start with a letter or digit.",
+  "kind": "new requirement not met",
+  "tests": [
+   "bad names of jobs and dependencies"
+  ]
+ },
+ {
+  "number": 17,
+  "run": "shifts-P-2",
+  "rule": 2,
+  "went_wrong_at": 6,
+  "mistake": "A setting that is both repeated and has a bad value is reported as 'repeated setting', although the fault starting with 'bad' goes first.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "bad and repeated priorities",
+   "rules of every setting: after",
+   "rules of every setting: due",
+   "rules of every setting: needs",
+   "rules of every setting: on"
+  ]
+ },
+ {
+  "number": 18,
+  "run": "spans-A-2",
+  "rule": 3,
+  "went_wrong_at": 5,
+  "mistake": "change and repeat look up the id in the calendar before they check the other arguments, so an unknown id raises NotFound even when a later argument is invalid or the given times are in the wrong order.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "change reports errors in the fixed order",
+   "bad tags are reported in argument order",
+   "a bad tentative value is reported in argument order",
+   "repeat checks its integers"
+  ]
+ },
+ {
+  "number": 19,
+  "run": "spans-N-2",
+  "rule": 17,
+  "went_wrong_at": 17,
+  "mistake": "Group.available takes the empty stretches left at the edges of the working hours for blocked time, so a calendar with working hours is never listed as available, even when it is free the whole time.",
+  "kind": "new requirement not met",
+  "tests": [
+   "working hours count in groups"
+  ]
+ },
+ {
+  "number": 20,
+  "run": "spans-P-2",
+  "rule": 3,
+  "went_wrong_at": 19,
+  "mistake": "from_text raises BadText instead of BadValue for an argument that is not a string.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "from_text of something that is no string raises BadValue"
+  ]
+ },
+ {
+  "number": 21,
+  "run": "stock-A-2",
+  "rule": 7,
+  "went_wrong_at": 16,
+  "mistake": "In `recipe`, the error `own-part` is given without `line`, the position of the entry of `parts` that names the kit, because the check is made on the joined parts instead of entry by entry.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "a recipe naming the kit itself is refused with its line"
+  ]
+ },
+ {
+  "number": 22,
+  "run": "stock-P-2",
+  "rule": 7,
+  "went_wrong_at": 16,
+  "mistake": "In `recipe`, the error `own-part` is given without `line`, the position of the entry of `parts` that names the kit, because the check is made on the joined parts instead of entry by entry.",
+  "kind": "old rule not applied to something newer",
+  "tests": [
+   "a recipe naming the kit itself is refused with its line"
+  ]
+ }
+]
