@@ -57,6 +57,7 @@ h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
 h2 { font-size: 1.1rem; margin: 32px 0 8px; }
 h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
 .small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
 article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
 dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
 dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
@@ -95,7 +96,7 @@ summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem
 {% if unknown %}<details><summary>{{ unknown | length }} not known, with the reason</summary>{{ group_list(unknown) }}</details>{% endif %}
 {% endif %}
 {% if page.values_not_known %}
-<details><summary>{{ page.values_not_known | length }} changed functions ran, but what they give back is not compared</summary><ul>{% for name, reason in page.values_not_known.items() %}<li>{{ code(name) }}: {{ reason }}</li>{% endfor %}</ul></details>
+<details><summary>What {{ page.values_not_known | length }} of the changed functions give back: not known, with the reason</summary><ul>{% for name, reason in page.values_not_known.items() %}<li>{{ code(name) }}: {{ reason }}</li>{% endfor %}</ul></details>
 {% endif %}
 {% if page.functions_not_called %}
 <h2>Changed functions none of these tests ran</h2>

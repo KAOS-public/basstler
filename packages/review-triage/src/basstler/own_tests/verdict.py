@@ -139,6 +139,9 @@ class AbsencePhrase(StrEnum):
             return f"the way {callee} is called"
         if self is AbsencePhrase.MEMBER:
             return f"the value {before.strip()} of {after.strip()}"
+        if self in AbsencePhrase.in_patching() and name:
+            owner = before.replace("'", " ").strip(" <>").split(" ")[-1]
+            return f"{owner.rpartition('.')[2]}.{name}"
         return line[:200]
 
 
@@ -345,6 +348,15 @@ class CaseComparison:
                 after=self.holds_after(),
             )
         if {run.outcome for run in self.before} == {"passed"}:
+            names = [
+                need
+                for need in self.before[0].needs
+                if not need.startswith("the file ")
+            ]
+            if names:
+                return Verdict(
+                    label=Label.NEW, reason=names[0], after=self.holds_after()
+                )
             return Verdict(label=Label.NO_DIFFERENCE_SEEN)
         failures = [run for run in self.before if run.outcome == "failed"]
         if not failures:

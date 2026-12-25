@@ -218,6 +218,9 @@ class ReturnedValues:
                 if before is None or after is None:
                     reasons.append("two runs of one side disagree")
                     continue
+                if before.not_its_own or after.not_its_own:
+                    reasons.append(before.not_its_own or after.not_its_own)
+                    continue
                 compared += 1
                 if before.values != after.values:
                     found = (before.values, after.values)

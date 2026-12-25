@@ -22,7 +22,6 @@ import sys
 import types
 import uuid
 from collections import Counter
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -214,14 +213,9 @@ class CallRecorder:
     The path within the checkout of each function, by its full path and name.
     """
 
-    write: Callable[..., None]
+    probe: Any
     """
-    Writes one event.
-    """
-
-    running_case: Callable[[], str]
-    """
-    Tells the case running now.
+    The probe of this process, which writes the events and knows the running case.
     """
 
     open_calls: dict[int, OpenCall] = field(default_factory=dict)
@@ -265,7 +259,7 @@ class CallRecorder:
         """
         if not self.is_recorded(code):
             return sys.monitoring.DISABLE
-        key = (self.running_case(), code.co_qualname)
+        key = (self.probe.case, code.co_qualname)
         self.counts[key] += 1
         if self.counts[key] > CALLS_RECORDED:
             return None
@@ -305,31 +299,56 @@ class CallRecorder:
         self.note_end(sys._getframe(1), code, text=text, left_out=writer.left_out)
         return None
 
-    def note_error(self, code: types.CodeType, offset: int, error: object) -> None:
+    def note_error(
+        self, code: types.CodeType, offset: int, error: BaseException
+    ) -> None:
         """
         Write down the error a changed function ends with.
         """
-        if self.is_recorded(code):
-            text = f"raised {type(error).__name__}: {error}"
-            self.note_end(sys._getframe(1), code, text=text, left_out="")
+        if not self.is_recorded(code):
+            return
+        own_files = [
+            path
+            for path, _, _ in self.probe.frames_of(error.__traceback__)
+            if self.probe.is_own(path)
+        ]
+        self.note_end(
+            sys._getframe(1),
+            code,
+            text=f"raised {type(error).__name__}: {error}",
+            not_its_own="an error comes from the tests' own code"
+            if own_files and self.probe.is_test(own_files[-1])
+            else "",
+        )
 
     def note_end(
-        self, frame: types.FrameType, code: types.CodeType, *, text: str, left_out: str
+        self,
+        frame: types.FrameType,
+        code: types.CodeType,
+        *,
+        text: str,
+        left_out: str = "",
+        not_its_own: str = "",
     ) -> None:
         """
         Write down a call with its result and with what it did to its arguments.
+
+        :param not_its_own: Why the result says nothing of the function itself.
         """
         call = self.open_calls.pop(id(frame), None)
         if call is None:
             return
         arguments = self.written(call.arguments)
-        self.write(
+        if "MissingName(" in text + arguments:
+            not_its_own = "it is given a name the code does not have"
+        self.probe.write(
             "gave back",
             path=self.functions[code.co_filename, code.co_qualname],
             function=code.co_qualname,
             arguments=call.written,
             values=text,
             left_out=left_out,
+            not_its_own=not_its_own,
             changed_arguments="" if arguments == call.written else arguments,
         )
 
@@ -343,6 +362,5 @@ def start_recording(probe: Any) -> None:
             (probe.root + path.replace("/", os.sep), name): path
             for path, name in probe.settings["recorded_functions"]
         },
-        write=probe.write,
-        running_case=lambda: probe.case,
+        probe=probe,
     ).start()

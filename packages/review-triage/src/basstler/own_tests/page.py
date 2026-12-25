@@ -271,7 +271,7 @@ class ShownValue:
             path=values.path,
             function=values.function,
             arguments=ShownDifference.cut(
-                text=shown.call.arguments, start=0, longest=300
+                text=shown.call.arguments, start=0, longest=160
             ),
             before=difference.before,
             after=difference.after,

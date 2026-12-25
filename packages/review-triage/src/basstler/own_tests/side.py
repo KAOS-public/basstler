@@ -167,6 +167,7 @@ class ProbeEvent(ValidatedJSONModel):
     arguments: str = ""
     changed_arguments: str = ""
     left_out: str = ""
+    not_its_own: str = ""
     outcome: str = ""
     seconds: float = 0
     error: TestError | None = None
