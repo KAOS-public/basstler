@@ -6,7 +6,7 @@ request on the receiver's repository, and taking it over from there.
 from __future__ import annotations
 
 import urllib.parse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -956,6 +956,33 @@ def test_a_branch_the_sender_cannot_serve_is_not_continued_at_an_older_commit(
         )
         is None
     )
+
+
+def test_a_handover_is_not_offered_on_an_older_base_than_the_receivers(
+    sender_reaching_the_receiver: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    The sender's clone kept the base as an earlier offer fetched it.
+
+    When the receiver's repository cannot be reached now, nothing is committed onto that
+    old state.
+    """
+    offer = offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+    unreachable = Repository(owner=RECEIVERS_FORK.owner, name="unreachable")
+    sender_reaching_the_receiver.run_git(
+        "config",
+        sender_reaching_the_receiver.url_rewriting_key(
+            replacement=str(tmp_path / "unreachable")
+        ),
+        unreachable.clone_url,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        replace(
+            offer, base=Branch(repository=unreachable, name=offer.base.name)
+        ).commit_handover_onto_base()
 
 
 def test_a_base_branch_is_pushed_only_where_the_receivers_repository_answered(

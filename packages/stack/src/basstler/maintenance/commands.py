@@ -143,6 +143,7 @@ class MaintenancePass:
         :return: The upstream's open pull requests opened from the fork's branches, read
             the way :attr:`upstream_read` names; none for a project with no upstream.
         :raises ActionUnavailable: If that is the fork's Action and it cannot answer.
+        :raises GitCommandFailed: If the fork, which holds its answers, cannot be read.
         """
         fork = self.configuration.fork_repository
         if not self.configuration.has_upstream:

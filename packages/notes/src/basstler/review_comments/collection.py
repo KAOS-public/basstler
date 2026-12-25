@@ -15,7 +15,13 @@ from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import IssueUpdate
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
 from basstler.review_comments.records import PullRequestReviewRecord
+from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.readers import PullRequestSource
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which is also what the command collecting prints through.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -44,14 +50,20 @@ class ReviewCommentCollection:
         Save the comments of every pull request updated since the last collection whose
         record was read before that update, reading them side by side, and mark *now* as
         the last collection; the first collection only marks, and one finding nothing to
-        read pushes nothing.
+        read pushes nothing. Notes that cannot be read are said to be.
 
         :param now: When the collection runs.
         :return: The pull requests whose comments were saved, ``None`` when the
             repository has no personal-notes branch.
-        :raises GitCommandFailed: If the notes remote cannot be read.
         """
-        if self.notes.branch.fetch_unless_absent() is None:
+        fetch = self.notes.branch.fetch_from_candidates()
+        if fetch.failure is not None:
+            logger.info(
+                "Review comments were not collected: the personal notes could not be "
+                f"read: {fetch.failure.error_output}"
+            )
+            return []
+        if fetch.remote is None:
             return None
         last_collection = self.notes.last_collection()
         if last_collection is None:

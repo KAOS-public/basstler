@@ -78,6 +78,24 @@ class PersonalNotesLocation:
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesBranchFetch:
+    """
+    What fetching the notes branch from the candidate remotes came to.
+    """
+
+    remote: str | None = None
+    """
+    The remote that served the branch, ``None`` when none did.
+    """
+
+    failure: GitCommandResult | None = None
+    """
+    The failed command that leaves unknown what the branch holds, ``None`` when a remote
+    served it or none has it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class PersonalNotesBranch:
     """
     The personal-notes branch, as one clone reaches it.
@@ -151,23 +169,37 @@ class PersonalNotesBranch:
         :raises GitCommandFailed: If no remote served the branch and one of them cannot
             be read, or has the branch and did not serve it.
         """
+        fetch = self.fetch_from_candidates()
+        if fetch.failure is not None:
+            fetch.failure.raise_if_failed()
+        return fetch.remote
+
+    def fetch_from_candidates(self) -> NotesBranchFetch:
+        """
+        :meth:`fetch_unless_absent`, with the failure answered instead of raised.
+        """
         failures: dict[str, GitCommandResult] = {}
         for remote in self.candidate_remotes():
             fetched = self.fetch_attempt(remote=remote)
             if fetched.succeeded:
-                return remote
+                return NotesBranchFetch(remote=remote)
             failures[remote] = fetched
         for remote, failure in failures.items():
             if self.git.is_unknown_remote_name(remote=remote):
                 continue
-            if failure.timed_out or self.git.run(
+            if failure.timed_out:
+                return NotesBranchFetch(failure=failure)
+            listing = self.git.attempt(
                 "ls-remote",
                 GitOption.END_OF_OPTIONS,
                 remote,
                 f"refs/heads/{self.location.branch}",
-            ):
-                failure.raise_if_failed()
-        return None
+            )
+            if not listing.succeeded:
+                return NotesBranchFetch(failure=listing)
+            if listing.output:
+                return NotesBranchFetch(failure=failure)
+        return NotesBranchFetch()
 
     def fetch_attempt(self, *, remote: str) -> GitCommandResult:
         """

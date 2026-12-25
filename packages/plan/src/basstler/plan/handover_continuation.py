@@ -185,8 +185,8 @@ class UnderwayWork:
         :param replace: Whether to push it where the receiver's repository has it
             already; it is pushed without force either way, so a branch that moved
             elsewhere there is never overwritten.
-        :raises GitCommandFailed: If either repository cannot be read, or the receiver's
-            branch is at a commit the pushed one does not descend from.
+        :raises GitCommandFailed: If either repository cannot be read, *branch* is gone
+            from its own, or the receiver's is at a commit it does not descend from.
         """
         if (
             not replace
