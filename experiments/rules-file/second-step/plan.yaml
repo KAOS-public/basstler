@@ -1,0 +1,51 @@
+# Written before the first paid call of this step. Never changed after the first run.
+experiment: rules-file-second-step
+problem:
+  id: is-there-anything-to-avoid
+  text: >-
+    Nobody knows whether plain runs break any rules on these programs. If they hardly do, no comparison with them can show anything,
+    and the larger run of ../plan.yaml would waste its money.
+  who: Whoever has to decide about the cost of the larger run.
+sources:
+  - "../first-step: four stored runs on the same four programs broke 1 rule together. These runs were seen before this step was planned."
+  - "experiments/one-sentence (this branch): 21 mistakes in 12 plain runs on other, shorter chains."
+hypotheses:
+  - id: plain-breaks-rules
+    text: On the four trial programs, plain runs break enough rules for a better way to be seen.
+    refuted_if: The four plain runs together break fewer than 6 rules, or fewer than 3 of the 4 programs have a broken rule.
+  - id: kept-file-holds
+    text: An agent that is told to keep every requirement in a file has a complete and right file after the last request.
+    refuted_if: In 2 or more of the 4 told-file runs, 3 or more of the 24 requests are not completely and rightly in the kept file at the end.
+solutions:
+  - {id: plain, text: "As in ../plan.yaml.", uses_language_model: true}
+  - {id: told-file, text: "As in ../plan.yaml.", uses_language_model: true}
+main_measure:
+  id: broken_rules
+  text: >-
+    The mean number of different rules that the final program breaks, as in ../plan.yaml. With one run on each of four programs,
+    told-file against plain is described and not tested. The stored runs of ../first-step are named beside them for orientation only:
+    they were seen before this plan, so stored against plain is no counted test, here or later.
+also_reported:
+  - "told-file and plain, for each program: the rules broken, by number, and the sort of each break (new request missed, changed or withdrawn rule not followed, old rule not applied to something new, old behaviour broken), found by the program harness/keep.py."
+  - >-
+    told-file, for each program: whether the kept file is complete and right at the end. The session that runs this experiment reads the
+    final file against all 24 requests and gives each request one mark: complete, part missing, missing, or wrong. A request counts as
+    complete if the file, in any words, holds everything that a user of the program can notice and that still holds after request 24.
+    A rule that a later request withdrew or changed and that the file still gives as valid is wrong. Every mark except complete names what is
+    missing or wrong. This reading is done and committed before the hidden test results of the told-file runs are opened. It is one reader, who knows the way.
+  - "Beside it, counted by a program: the share of the sentences of all requests that stand word for word in the text files at the end. It is no measure of right, only a check on the reader. The same share for plain, which may keep a file unasked."
+runs:
+  - {solutions: [plain, told-file], cases: [trial-many-1, trial-many-2, trial-few-1, trial-few-2], seeds: [1]}
+smallest_effect: >-
+  None is tested. If the true mean is 2 broken rules for each plain run, the answer is "room" in 68 of 100 cases, at 3 in 90,
+  at 1 in 20 and at 0.5 in 2 (../power.txt).
+stopping_rule: >-
+  Stop after the eight runs, or before a session that could pass the cost limit. The four plain runs go first, because the decision hangs on
+  them; the four told-file runs follow in any case. After the step: if the four plain runs together break fewer than 6 rules, or fewer than
+  3 programs have a broken rule, nothing more is run. Otherwise a larger run is proposed, and only the user can approve it. If a plain run
+  does not finish, the rule is applied only if the missing run could not change the answer.
+cost_limit: {amount: 30, unit: dollars at list price}
+results_command: [python, count.py]
+not_saved:
+  states: There is no simulation; the program after every request is saved instead, as a git bundle.
+  sensor_values: There is no robot.

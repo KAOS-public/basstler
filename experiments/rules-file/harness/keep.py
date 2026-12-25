@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE.parent / "many-changes/harness"))
 from collect import talk  # noqa: E402
 
+WAYS = sorted((p.name for p in (HERE / "arms").iterdir() if p.is_dir()), key=len, reverse=True)
 PRIVATE = r"/home/user|session_0|claude\.ai/code|gh[pousr]_[A-Za-z0-9]{20}|sk-ant-|Bearer [A-Za-z0-9]"
 
 
@@ -53,7 +54,7 @@ def verdicts(record, project):
 
 
 def keep(run, target, commit):
-    way, project = next((w, run.name[len(w) + 1:].rsplit("-", 1)[0]) for w in ("stored-checked", "stored") if run.name.startswith(w + "-"))
+    way, project = next((w, run.name[len(w) + 1:].rsplit("-", 1)[0]) for w in WAYS if run.name.startswith(w + "-"))
     record = run / "record"
     done = [numbers(json.loads(p.read_text())) for p in sorted(record.glob("step-??.json"))]
     target.mkdir(parents=True)
@@ -86,7 +87,7 @@ def keep(run, target, commit):
 
 def main():
     runs, experiment, commit = Path(sys.argv[1]), Path(sys.argv[2]).resolve(), Path(sys.argv[3]).read_text().strip()
-    for ended in sorted(runs.glob("stored*/ended.txt")):
+    for ended in sorted(p for p in runs.glob("*/ended.txt") if not p.parent.name.endswith("-whole")):
         run, target = ended.parent, experiment / "runs" / ended.parent.name
         if target.exists():
             continue

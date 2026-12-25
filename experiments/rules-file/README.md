@@ -93,6 +93,15 @@ One broken rule in four stored runs falls under "0 or 1": **stored text is nearl
 
 What this cannot show: anything about plain, sentence or told-file, which were not run; whether checks help where text is not enough; other models or harder programs. Four runs are few: if the mistakes fall at random, a true mean of up to 1.4 per run fits one mistake in four runs.
 
+## Second step: do plain runs break anything here? (plan)
+
+Written on 25 December, before its first paid call. The user approved this step only, for at most 30 dollars from a new purse. The formal plan is `second-step/plan.yaml`.
+
+- **Runs:** plain and told-file, once each on the same four trial programs. Plain goes first, because the decision hangs on it. Same model, setting and tool version (2.1.358) as the first step.
+- **Stop rule:** if the four plain runs break fewer than 6 rules together, or fewer than 3 programs have a broken rule, nothing more is run. Otherwise a larger run is proposed, and only the user can approve it.
+- **Already seen:** the four stored runs were known before this step was planned. Stored against plain is therefore only described and is no counted test.
+- **Reported for told-file:** the rules broken, the sort of each break, and for each of the 24 requests whether the kept file holds it completely and rightly at the end. That is read and committed before the hidden test results of these runs are opened.
+
 ## Before the first counted run
 
 The user decides about the runs and the size. Still to be made: the programs and hidden tests, the store, the runner of checks, and `count.py`.
