@@ -4,24 +4,45 @@ Tests for running git in a checkout.
 
 from __future__ import annotations
 
+import os
+import random
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
 import pytest
 
 from basstler.git.commands import (
+    GitFileMode,
     GitCommandFailed,
+    GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
+    TimedOutStatus,
 )
 from basstler.git.command_options import GitOption
+from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
+from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+import basstler_testing.interrupted_process
+import basstler_testing.leaving_process
+from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.interruption import InterruptedCommand
+from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
+from basstler_testing.waiting import wait_until
 
 # %% non-ASCII file contents
 
@@ -41,6 +62,66 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     )
 
     assert git.file_at(commit=commit, path="notes.txt") == text
+
+
+# %% whitespace around a file's text
+
+
+@pytest.mark.parametrize(
+    "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+)
+def test_a_file_reads_back_with_the_whitespace_around_its_text(
+    tmp_path: Path, text: str
+) -> None:
+    """
+    Only the final newline is left out, the one committing the text adds.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": text}, message="Add notes"
+    )
+
+    assert git.file_at(commit=commit, path="notes.txt") == text
+    assert git.read_file_at(commit=commit, path="notes.txt") == text
+
+
+# %% a committed file's mode
+
+
+def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
+    """
+    Writing an executable file's text again leaves it one; a new file is none.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    created = git.commit_files(
+        parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
+    )
+    git.run("reset", "--quiet", "--hard", created)
+    git.run("update-index", "--chmod=+x", "run it.sh")
+    start = git.run("commit-tree", git.run("write-tree"), "-m", "Make it executable")
+
+    commit = git.commit_files(
+        parent=start,
+        files={"run it.sh": "second", "notes.txt": "second", "new.txt": "new"},
+        message="Write all",
+    )
+
+    modes = {
+        path: git.run("ls-tree", commit, "--", path).split()[0]
+        for path in ("run it.sh", "notes.txt", "new.txt")
+    }
+    assert modes == {
+        "run it.sh": GitFileMode.EXECUTABLE,
+        "notes.txt": GitFileMode.REGULAR,
+        "new.txt": GitFileMode.REGULAR,
+    }
 
 
 # %% a file that cannot be read
@@ -93,7 +174,55 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
 
 
+# %% a file the repository holds
+
+
+def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None:
+    """
+    A file only lying in the repository is not, nor one of a repository within it, nor
+    one whose name read as a pattern matches a file that is.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    inner = GitCommandRunner(working_directory=tmp_path / "inner")
+    inner.working_directory.mkdir()
+    names = ("added.txt", "lying.txt", "adde[d].txt")
+    for directory, name in [
+        *((git.working_directory, name) for name in names),
+        (inner.working_directory, "added.txt"),
+    ]:
+        TextFile(path=directory / name).write(text="text")
+    for repository in (git, inner):
+        repository.run("init", "--quiet")
+        repository.run("add", "added.txt")
+
+    assert [name for name in names if git.tracks(file=tmp_path / name)] == ["added.txt"]
+    assert not git.tracks(file=inner.working_directory / "added.txt")
+    assert inner.tracks(file=inner.working_directory / "added.txt")
+
+
 # %% merging two commits
+
+
+def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None:
+    """
+    A name git would quote in a listing for people is read without the quoting, and one
+    starting with a space keeps it.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    names = (" after a space.txt", "a spaced name.txt", "plain.txt", "überblick.txt")
+    first, second = (
+        git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
+        for text in ("first", "second")
+    )
+    git.run("reset", "--quiet", "--hard", first)
+
+    merge = git.attempt("merge", "--allow-unrelated-histories", second)
+
+    assert not merge.succeeded
+    assert git.unmerged_paths() == names
 
 
 def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
@@ -121,6 +250,71 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert (merge.first_parent, merge.second_parent) == (first, second)
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
+    )
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_repository_s_state_is_kept_in_one_place_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    In the repository's own git directory, from the checkout and from a worktree.
+    """
+    git = fork_checkout.git
+    worktree = tmp_path / "topic"
+    git.run("worktree", "add", "--quiet", "-b", "topic", worktree.as_posix())
+    location = RepositoryStateLocation.DIRECTORY
+
+    assert [
+        replace(git, working_directory=directory).repository_state_path(
+            location=location
+        )
+        for directory in (git.working_directory, worktree)
+    ] == [(git.working_directory / ".git" / location).resolve()] * 2
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Taken for no worktree, it would be left out and its branch moved under it.
+    """
+    worktree = tmp_path / "topic"
+    fork_checkout.git.run(
+        "worktree", "add", "--quiet", "-b", "topic", worktree.as_posix()
+    )
+
+    assert fork_checkout.git.worktree_holding(branch="topic") == worktree.resolve()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) -> None:
+    """
+    Git before 2.38 cannot merge without a working tree.
+    """
+    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+
+
+def test_the_common_directory_is_the_same_through_a_link(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Git names it relative to the checkout as it was reached.
+    """
+    git = fork_checkout.git
+    link = tmp_path / "link"
+    link.symlink_to(git.working_directory, target_is_directory=True)
+
+    assert (
+        replace(git, working_directory=link).common_directory()
+        == (git.working_directory / ".git").resolve()
     )
 
 
@@ -183,6 +377,29 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
     assert checkout.worktree_holding(branch="topic") is None
 
 
+@pytest.mark.parametrize(
+    ("branch", "moves"),
+    [("idle", True), ("new", True), ("main", False), ("topic", False)],
+)
+def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
+    checkout: GitCommandRunner, tmp_path: Path, branch: str, moves: bool
+) -> None:
+    """
+    A refused move leaves the branch where it was.
+    """
+    start = checkout.commit_at(reference="main")
+    target = checkout.commit_files(parent=start, files={}, message="Go on")
+    checkout.run("branch", "idle")
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
+    )
+
+    moved = checkout.move_branch(branch=branch, reference=target)
+
+    assert moved.succeeded is moves
+    assert checkout.commit_at(reference=branch) == (target if moves else start)
+
+
 # %% a network command that gets no answer in time
 
 
@@ -201,6 +418,22 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     assert result.timed_out
     with pytest.raises(GitCommandTimedOut):
         result.raise_if_failed()
+
+
+def test_a_command_stopped_at_the_timeout_does_not_blame_the_credential() -> None:
+    """
+    A remote that refused it would have answered.
+    """
+    timed_out = GitCommandTimedOut(
+        status=TimedOutStatus.TIMED_OUT,
+        detail="no answer within 10 s",
+        arguments=("fetch", "origin"),
+    )
+
+    correction = timed_out.suggest_correction()
+
+    assert "credential" not in correction
+    assert "`git fetch origin`" in correction
 
 
 def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
@@ -269,3 +502,279 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
         ).network_timeout
         == NETWORK_TIMEOUT
     )
+
+
+# %% a slow remote
+
+
+@pytest.fixture
+def slow_repository(tmp_path: Path) -> Path:
+    """
+    :return: A repository whose one commit takes a slow remote longer to send than the
+        limit of :func:`impatient_reader`.
+    """
+    repository = tmp_path / "remote"
+    repository.mkdir()
+    git = GitCommandRunner(working_directory=repository)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    incompressible = random.Random(0).randbytes(800_000).hex()
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": incompressible}, message="Add notes"
+    )
+    git.run("update-ref", "refs/heads/notes", commit)
+    return repository
+
+
+@pytest.fixture
+def impatient_reader(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: An empty clone whose runner waits for a remote as long as a slow machine
+        takes to start the interpreter standing in for it, and no longer.
+    """
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git = GitCommandRunner(
+        working_directory=clone, network_timeout=timedelta(seconds=4)
+    )
+    git.run("init", "--quiet")
+    return git
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
+    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The fetch takes longer than the timeout, and its output is git's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        started = time.monotonic()
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result == GitCommandResult(
+        arguments=result.arguments, exit_status=0, output="", error_output=""
+    )
+    assert elapsed > impatient_reader.network_timeout
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+@pytest.mark.parametrize("bytes_before_silence", [0, 100_000])
+def test_a_remote_that_falls_silent_is_stopped(
+    transport: SlowTransport,
+    bytes_before_silence: int,
+    slow_repository: Path,
+    impatient_reader: GitCommandRunner,
+) -> None:
+    """
+    Whether it never answered or stopped in the middle of its answer.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=bytes_before_silence
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "no answer within 4 s"
+
+
+def test_a_slow_remote_is_waited_for_where_the_caller_switches_git_s_notes_off(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The variables the traffic is watched through win over the caller's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        result = impatient_reader.attempt(
+            "fetch",
+            address,
+            "notes",
+            environment={
+                GitVariable.TRACE_PACKETS: "0",
+                GitVariable.TRACE_PACKFILE: "0",
+            },
+        )
+
+    assert result.succeeded
+
+
+def test_a_remote_that_keeps_listing_its_references_is_waited_for(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    A list of references is no pack, so only the packets show that it is coming.
+    """
+    commit = GitCommandRunner(working_directory=slow_repository).commit_at(
+        reference="notes"
+    )
+    names = [f"refs/heads/branch-{number:05}" for number in range(14_000)]
+    TextFile(path=slow_repository / ".git" / "packed-refs").write(
+        text="".join(f"{commit} {name}\n" for name in names)
+    )
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        started = time.monotonic()
+        result = impatient_reader.attempt("ls-remote", address, "refs/heads/branch-*")
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result.output.splitlines() == [f"{commit}\t{name}" for name in names]
+    assert elapsed > impatient_reader.network_timeout
+
+
+# %% a limit on the whole command
+
+
+def test_a_remote_that_keeps_sending_is_stopped_at_the_total_limit(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    However much the remote sends until then.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+    hurried_reader = replace(impatient_reader, network_time_limit=timedelta(seconds=1))
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=hurried_reader
+    ) as address:
+        result = hurried_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "not finished within 1 s"
+
+
+@pytest.mark.parametrize(
+    ("session_waits", "total_limit"), [(True, NETWORK_TIMEOUT), (False, None)]
+)
+def test_a_network_command_has_a_total_limit_only_while_a_session_waits_for_it(
+    session_waits: bool,
+    total_limit: timedelta | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Elsewhere only a silent remote stops it.
+    """
+    monkeypatch.delenv(GitBasstlerVariable.SESSION_WAITS, raising=False)
+    if session_waits:
+        monkeypatch.setenv(GitBasstlerVariable.SESSION_WAITS, EnvironmentFlag.TRUE)
+
+    git = GitCommandRunner.build_with_network_timeout(working_directory=tmp_path)
+
+    assert git.network_time_limit == total_limit
+
+
+# %% a process that ends before the command it watches
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps the file for the next command"
+)
+def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    What git notes holds the repository's contents, and git itself finishes the fetch.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        leaving = subprocess.run(
+            [
+                sys.executable,
+                basstler_testing.leaving_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+                "2",
+            ],
+            env={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+        )
+        wait_until(
+            lambda: (
+                impatient_reader.commit_or_none(reference="refs/remotes/slow/notes")
+                is not None
+            )
+        )
+
+    assert leaving.returncode == 1
+    assert list(temporary_directory.iterdir()) == []
+
+
+# %% a process that is interrupted while the command it watches runs
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    Git runs in a session of its own, which Ctrl-C in the terminal does not reach.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    git_directory = impatient_reader.working_directory / ".git"
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        interrupted = InterruptedCommand.run(
+            [
+                sys.executable,
+                basstler_testing.interrupted_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+            ],
+            directory=tmp_path,
+            environment={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+            is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
+        )
+
+    assert interrupted.exit_status == -signal.SIGINT
+    assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
+    assert list(temporary_directory.iterdir()) == []
+    assert list(git_directory.rglob("*.lock")) == []

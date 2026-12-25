@@ -314,6 +314,7 @@ class PlanSitePublication:
         listed = self.git.run(
             "ls-remote",
             GitOption.SYMBOLIC_REFERENCES,
+            GitOption.END_OF_OPTIONS,
             remote,
             SymbolicReferenceListing.HEAD,
         )

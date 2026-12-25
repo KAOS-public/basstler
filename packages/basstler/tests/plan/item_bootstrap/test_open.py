@@ -4,17 +4,30 @@ Tests for opening an item's branch and draft pull request.
 
 from __future__ import annotations
 
+import urllib.request
+from http import HTTPStatus
+
 import pytest
 import yaml
 
+from basstler.environment import GitHubCredentialVariable
+from basstler.git.branch import Branch
+from basstler.github.pull_request import NewPullRequest
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan.item_bootstrap.exceptions import (
     BootstrapError,
     BranchAlreadyPublishedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
     UnknownItemError,
 )
-from basstler.plan.item_bootstrap.opening import WorkOpener
+from basstler.plan.item_bootstrap.opening import (
+    GitHubPullRequestOpener,
+    WorkOpener,
+)
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
@@ -25,10 +38,13 @@ from basstler.plan.model import (
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.silent_server import silent_server
 from .bootstrap_scenario import (
     NEW_BRANCH,
     PLAN_MANIFEST,
+    PULL_REQUEST_NUMBER,
     SESSION_URL,
+    AnswersEveryRequest,
     RecordingPullRequestOpener,
     RefusingPullRequestOpener,
     manifest_line,
@@ -264,3 +280,96 @@ def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(
     )
 
     assert result.pull_request_number == 57
+
+
+# %% creating the pull request on GitHub
+
+
+def a_new_pull_request() -> NewPullRequest:
+    """:return: A pull request to create from the new branch."""
+    repository = Repository(owner="example-owner", name="example-repo")
+    return NewPullRequest(
+        base=Branch(repository=repository, name=ScratchBranch.WORK),
+        head=Branch(repository=repository, name=NEW_BRANCH),
+        title="An item that has not been started",
+        body="What it does.",
+    )
+
+
+def test_a_lost_connection_while_creating_a_pull_request_leaves_it_unconfirmed():
+    """
+    The branch is published and the pull request may exist, so the failure is not
+    reported as a refusal.
+    """
+    with silent_server() as port_nothing_listens_on_afterwards:
+        api_root = f"http://127.0.0.1:{port_nothing_listens_on_afterwards}"
+
+    with pytest.raises(PullRequestUnconfirmedError):
+        GitHubPullRequestOpener(api_root=api_root).open_pull_request(
+            pull_request=a_new_pull_request()
+        )
+
+
+def test_creating_a_pull_request_waits_no_longer_than_the_network_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A request that sets no timeout of its own waits for ever.
+    """
+    github = AnswersEveryRequest(
+        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
+        status=HTTPStatus.CREATED,
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+    pull_request = a_new_pull_request()
+
+    created = GitHubPullRequestOpener().open_pull_request(pull_request=pull_request)
+
+    assert created == PullRequestReference(
+        repository=pull_request.base.repository, number=PULL_REQUEST_NUMBER
+    )
+    assert github.allowed_waits == [NETWORK_TIMEOUT.total_seconds()]
+
+
+def test_a_pull_request_github_refuses_is_reported_as_refused(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The failure carries the reason GitHub gave.
+    """
+    reason = "No commits between the two branches"
+    github = AnswersEveryRequest(
+        body={"message": reason}, status=HTTPStatus.UNPROCESSABLE_ENTITY
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+
+    with pytest.raises(PullRequestRefusedError) as refusal:
+        GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
+
+    assert reason in refusal.value.detail
+
+
+@pytest.mark.parametrize(
+    ("token", "authorization"),
+    [("example-token", "Bearer example-token"), ("", None)],
+    ids=["a token in the environment", "no token in the environment"],
+)
+def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one(
+    monkeypatch: pytest.MonkeyPatch, token: str, authorization: str | None
+):
+    """
+    With no token the request is still sent, for a proxy to authenticate.
+    """
+    for variable in GitHubCredentialVariable:
+        monkeypatch.setenv(variable, token)
+    github = AnswersEveryRequest(
+        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
+        status=HTTPStatus.CREATED,
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+
+    GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
+
+    assert [request.get_header("Authorization") for request in github.requests] == [
+        authorization
+    ]

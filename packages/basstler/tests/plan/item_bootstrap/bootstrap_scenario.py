@@ -4,8 +4,14 @@ The fixture plan's items, and the requests and stand-ins the item-bootstrap test
 
 from __future__ import annotations
 
+import io
+import json
+import urllib.request
 from dataclasses import dataclass, field
+from email.message import Message
+from http import HTTPStatus
 from typing import Any
+from urllib.response import addinfourl
 
 import yaml
 
@@ -227,6 +233,52 @@ class RefusingPullRequestOpener(PullRequestOpener):
         :raises PullRequestRefusedError: Always.
         """
         raise PullRequestRefusedError(detail="422 refused")
+
+
+@dataclass(kw_only=True)
+class AnswersEveryRequest:
+    """
+    Answers every HTTP request the same way without a network, recording each request and
+    how long it was allowed to wait.
+    """
+
+    body: dict[str, Any]
+    """
+    The JSON body answered.
+    """
+
+    status: HTTPStatus
+    """
+    The status answered.
+    """
+
+    requests: list[urllib.request.Request] = field(default_factory=list)
+    """
+    Every request made, in call order.
+    """
+
+    allowed_waits: list[float] = field(default_factory=list)
+    """
+    How many seconds each request was allowed to wait for an answer, in call order.
+    """
+
+    def open(
+        self,
+        request: urllib.request.Request,
+        data: bytes | None = None,
+        timeout: float | None = None,
+    ) -> addinfourl:
+        """
+        Stand in for :meth:`urllib.request.OpenerDirector.open`.
+        """
+        self.requests.append(request)
+        self.allowed_waits.append(timeout)
+        return addinfourl(
+            io.BytesIO(json.dumps(self.body).encode()),
+            Message(),
+            request.full_url,
+            self.status,
+        )
 
 
 # %% the scenario

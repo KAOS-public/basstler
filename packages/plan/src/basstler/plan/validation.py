@@ -181,7 +181,7 @@ class PlanValidator:
         """
         The manifest's items, as loaded.
         """
-        return self.manifest.get(ManifestKey.ITEMS.key, [])
+        return self.manifest.get(ManifestKey.ITEMS.key) or []
 
     @cached_property
     def item_identifiers(self) -> list[str]:

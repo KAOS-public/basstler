@@ -1,31 +1,16 @@
 """
-Waiting for a file that marks how far something has come, and a deadline passing then.
+A deadline that passes once a file marks how far something has come.
 """
 
 from __future__ import annotations
 
-import time
-from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.playbook.session_start import Deadline
 
-PATIENCE_SECONDS = 120
-"""
-How long a test waits for what is certain to happen, so a slow computer fails none.
-"""
-
-
-def wait_until(condition: Callable[[], bool]) -> None:
-    """
-    :param condition: What to wait for, for at most :data:`PATIENCE_SECONDS`.
-    """
-    give_up = time.monotonic() + PATIENCE_SECONDS
-    while not condition():
-        assert time.monotonic() < give_up
-        time.sleep(0.05)
+from basstler_testing.waiting import wait_until
 
 
 @dataclass(frozen=True, kw_only=True)

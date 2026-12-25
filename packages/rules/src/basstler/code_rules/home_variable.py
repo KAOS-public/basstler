@@ -63,11 +63,13 @@ class HomeVariableSetting(CodePattern):
         >>> source = "import os; settings['HOME'] = home; os.environ['HOME'] = home"
         >>> HomeVariableSetting.sources_in(source=source)
         ["os.environ['HOME'] = home"]
+        >>> HomeVariableSetting.sources_in(source="import os; os.environ.copy()['HOME'] = home")
+        []
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        environment = ReferenceTo(qualified_name=f"{os.__name__}.environ").matcher
+        environment = ReferenceTo(qualified_name=f"{os.__name__}.environ").exact_matcher
         variable = HomeVariableName.matcher
         return matchers.OneOf(
             matchers.Call(

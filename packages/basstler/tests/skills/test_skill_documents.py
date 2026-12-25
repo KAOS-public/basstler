@@ -34,6 +34,7 @@ from basstler.regular_expression import (
     Wildcard,
 )
 
+from basstler_testing.script_runner import empty_repository
 from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
 from basstler_testing.skill_reading import SkillReading
 from basstler_testing.constants.patterns import (
@@ -278,27 +279,28 @@ class ShellConfiguration:
             RepositoryLocation.HOOKS
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
         )
-        result = subprocess.run(
-            Bash.locate(environment=os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; '
-                'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
-        functions = subprocess.run(
-            Bash.locate(environment=os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
+        with empty_repository() as project_root:
+            result = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; '
+                    'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
+            functions = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
         fields = result.stdout.split("\0")
         return cls(
             variables=dict(zip(fields[0:-1:2], fields[1::2], strict=True)),

@@ -40,34 +40,33 @@ def test_a_path_put_after_the_file_scheme_in_another_way_is_reported():
     ]
 
 
-def test_what_has_no_url_of_its_own_is_reported_without_a_fix():
+def test_what_may_be_no_absolute_path_is_reported_without_a_fix():
     """
     Text has no :meth:`pathlib.PurePath.as_uri`, and that of a relative path raises, so
     the fix leaves the string as it is.
     """
-    snippet = MarkedSnippet(path=FileUriSnippet.CHANGED_AS_TEXT)
+    snippet = MarkedSnippet(path=FileUriSnippet.NO_CERTAIN_PATH)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert snippet.reported_lines(checker=FileUriChecker()) == snippet.marked_lines
+    fixed = SourceFixer(checkers=(FileUriChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
+
+
+def test_a_path_not_shown_to_be_absolute_is_reported_without_a_fix():
+    """
+    An argument, a joined path and an attribute may hold a relative path or text, so the
+    string is left as it is.
+    """
+    snippet = MarkedSnippet(path=FileUriSnippet.UNPROVED_PATHS)
     source_file = EditablePythonSourceFile(path=snippet.path)
 
     assert snippet.reported_code(checker=FileUriChecker()) == [
-        'quoted = "file://" + quote(page.as_posix())',
-        'interpolated = f"file://{quote(page.as_posix())}"',
-        'stripped = "file:///" + page.as_posix().lstrip("/")',
-        'replaced = "file:///" + str(page).replace("\\\\", "/")',
-        'optional = "file://" + (str(page) if page else "")',
-        'sliced = "file:///" + str(page)[1:]',
-        'sliced_posix = "file:///" + page.as_posix()[1:]',
-        'sliced_in_place = f"file:///{str(page)[1:]}"',
-        'sliced_posix_in_place = f"file:///{page.as_posix()[1:]}"',
-        'relative = "file:///" + page.relative_to("/").as_posix()',
-        """relative_in_place = f"file:///{page.relative_to('/')}\"""",
-        """relative_page = f"file://{Path('page.html')}\"""",
-        'converted = "file://" + str(quote("page.html"))',
-        'name = "file:///" + str(page.name)',
-        'added_as_it_is = "file://" + quoted',
-        'own_file = f"file://{__file__}"',
-        """from_environment = f"file://{os.environ['HOME']}\"""",
-        'from_arguments = f"file://{sys.argv[1]}"',
-        'interpreter = f"file://{sys.executable}"',
+        'subprocess.run(["git", "clone", f"file://{remote}", "clone"], check=True)',
+        'return f"file://{root / page}"',
+        'return f"file://{self.path}"',
     ]
     fixed = SourceFixer(checkers=(FileUriChecker(),)).fix_module(
         source_file=source_file

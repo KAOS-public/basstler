@@ -178,6 +178,11 @@ class UncheckedReason(StrEnum):
     There are no tracking-issue comments to read.
     """
 
+    NO_CHECK_REPORTED = "no check has reported on the pull request's head commit"
+    """
+    Nothing tested the commit, which says nothing about whether it passes.
+    """
+
     BRANCHES_UNKNOWN = "the pull request's base or the item's branch is not known"
     """
     A merge needs both branches by name.
@@ -216,7 +221,7 @@ class UncheckedSection(SectionReading):
         :param failure: Why it cannot be read.
         :return: The section, unread for that refusal.
         """
-        return cls(reason=f"{repository} cannot be read: {failure.error_message()}")
+        return cls(reason=failure.describe_unread_repository(repository=repository))
 
     @classmethod
     def from_pull_request_state(cls, *, live_state: LiveState) -> UncheckedSection:
@@ -549,7 +554,10 @@ class OpenPullRequestSection(LiveStateSection, ABC):
         """
         See :meth:`LiveStateSection.unchecked`: unread unless the pull request is open.
         """
-        if context.live_state is LiveState.REPOSITORY_UNREADABLE:
+        if context.live_state in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
             return context.unreadable(repository=context.repository)
         if context.live_state not in {LiveState.OPEN_DRAFT, LiveState.OPEN_READY}:
             return UncheckedSection.from_pull_request_state(
@@ -583,11 +591,21 @@ class ChecksSection(ReviewStateSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.CHECKS
 
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
+        """
+        See :meth:`ReviewStateSection.unchecked`: also unread while no check has
+        reported.
+        """
+        unchecked = super().unchecked(context=context)
+        if unchecked is not None or context.review_state.checks is not None:
+            return unchecked
+        return UncheckedSection(reason=UncheckedReason.NO_CHECK_REPORTED)
+
     def findings(self, *, context: ItemLiveContext) -> list[str]:
-        checks = context.review_state.checks
-        if checks is None:
-            return []
-        return [self.describe(check=check) for check in checks.holding_back]
+        return [
+            self.describe(check=check)
+            for check in context.review_state.checks.holding_back
+        ]
 
     @staticmethod
     def describe(*, check: CheckResult) -> str:

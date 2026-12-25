@@ -17,6 +17,8 @@ from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
 from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.exceptions import NewPlanWithoutItemsError
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
@@ -696,7 +698,7 @@ class StagedPlan(StrEnum):
 
     REMOVED = "removed"
     """
-    Every item had landed, so the plan's directory was deleted.
+    No item was left, so the plan's directory was deleted.
     """
 
 
@@ -725,9 +727,13 @@ class PlanFiles:
         :param destination: Where the plan is saved; both files share one directory.
         :raises DocumentOverLimitError: If the pruned plan breaks a limit, other than
             in an unchanged item.
+        :raises NewPlanWithoutItemsError: If the plan has no items and was never saved.
         :return: Which of the two happened.
         """
-        original = PlanManifest.from_file(path=self.manifest)
+        written_text = TextFile(path=self.manifest).read()
+        original = PlanManifest.from_yaml(text=written_text, path=self.manifest)
+        if not original.items and not destination.manifest.exists():
+            raise NewPlanWithoutItemsError(plan_identifier=original.identifier)
         manifest = original.without_landed_items()
         if not manifest.items:
             DirectoryTree(root=destination.manifest.parent).remove()
@@ -755,7 +761,9 @@ class PlanFiles:
             )
         destination.manifest.parent.mkdir(parents=True, exist_ok=True)
         if original.landed_identifiers:
-            manifest.write(path=destination.manifest)
+            ManifestChange(written_text=written_text, changed_manifest=manifest).write(
+                path=destination.manifest
+            )
         else:
             shutil.copyfile(self.manifest, destination.manifest)
         shutil.copyfile(self.roadmap, destination.roadmap)
@@ -782,10 +790,13 @@ class PlanFiles:
         for manifest_path in sorted(plans_directory.glob(f"*/{PlanDocument.MANIFEST}")):
             if manifest_path == destination.manifest:
                 continue
-            dependent = PlanManifest.from_file(path=manifest_path)
+            written_text = TextFile(path=manifest_path).read()
+            dependent = PlanManifest.from_yaml(text=written_text, path=manifest_path)
             released = dependent.without_dependencies(identifiers=landed_references)
             if released != dependent:
-                released.write(path=manifest_path)
+                ManifestChange(
+                    written_text=written_text, changed_manifest=released
+                ).write(path=manifest_path)
 
 
 # %% command line

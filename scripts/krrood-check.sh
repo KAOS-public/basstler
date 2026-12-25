@@ -7,4 +7,4 @@ editables=()
 for distribution in packages/*/; do
     editables+=(--with-editable "$distribution")
 done
-exec uvx "${editables[@]}" --from krrood-development-tools krrood check "$@"
+exec uvx "${editables[@]}" --from "krrood-development-tools>=26.12.1" krrood check "$@"

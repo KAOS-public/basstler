@@ -12,6 +12,7 @@ from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
+from basstler.text_file import UTF_8
 
 # %% one file's change
 
@@ -63,12 +64,14 @@ class FileVersions(FileChange):
 
     base_text: str | None = None
     """
-    The file's content in the base commit, ``None`` when it is added or binary.
+    The file's content in the base commit, ``None`` when it is added, binary or not
+    UTF-8.
     """
 
     head_text: str | None = None
     """
-    The file's content in the head commit, ``None`` when it is deleted or binary.
+    The file's content in the head commit, ``None`` when it is deleted, binary or not
+    UTF-8.
     """
 
 
@@ -184,21 +187,31 @@ class CommitRange:
         """
         :param paths: The head paths of the files to read, every changed file when
             ``None``.
-        :return: Those files the range changes, with their texts read unless binary.
+        :return: Those files the range changes, with their texts read where they
+            are UTF-8.
         """
         return tuple(
             FileVersions(**asdict(change))
             if change.is_binary
             else FileVersions(
                 **asdict(change),
-                base_text=self.git.file_at(
-                    commit=self.base_commit.object_hash,
-                    path=change.previous_path or change.path,
+                base_text=self.utf_8_text(
+                    commit=self.base_commit, path=change.previous_path or change.path
                 ),
-                head_text=self.git.file_at(
-                    commit=self.head_commit.object_hash, path=change.path
-                ),
+                head_text=self.utf_8_text(commit=self.head_commit, path=change.path),
             )
             for change in self.file_changes()
             if paths is None or change.path in paths
         )
+
+    def utf_8_text(self, *, commit: GitCommit, path: PurePosixPath) -> str | None:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The file's text, ``None`` when the commit has no such file or the file
+            is not UTF-8.
+        """
+        text = self.git.file_at(commit=commit.object_hash, path=path)
+        if text is None or text.encode(UTF_8, errors="ignore").decode(UTF_8) != text:
+            return None
+        return text
