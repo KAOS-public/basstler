@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from basstler.github.client import GitHubResponse, GitHubWriter
+from basstler.github.client import GitHubWriter
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.review_models import PageInfo
 
@@ -41,19 +41,6 @@ class AttemptedGraphQLRequest:
         :return: Its result, or what GitHub refused it with.
         """
         response = github.attempt_send(write=request)
-        if response.failure is not None:
-            return cls(refusals=(response.failure.error_message(),))
-        answer = GraphQLResponse.from_json(data=response.body)
-        if answer.errors:
-            return cls(refusals=tuple(error.message for error in answer.errors))
-        return cls(result=answer.data or {})
-
-    @classmethod
-    def from_response(cls, *, response: GitHubResponse) -> AttemptedGraphQLRequest:
-        """
-        :param response: GitHub's answer to a GraphQL request.
-        :return: The request's result, or what GitHub refused it with.
-        """
         if response.failure is not None:
             return cls(refusals=(response.failure.error_message(),))
         answer = GraphQLResponse.from_json(data=response.body)
