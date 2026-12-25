@@ -19,7 +19,7 @@ session: work unattended, as that document says.
 
 Read the pull request (`mcp__github__pull_request_read`, `method: "get"`) for its head
 branch and base, and its review threads (`method: "get_review_comments"`): a finding an
-unresolved thread already raises is not posted again. Work in the checkout of its head
+unresolved thread already raises is not posted again, but still counts in step 4. Work in the checkout of its head
 branch, at the head commit GitHub reports:
 
 ```bash
@@ -51,7 +51,12 @@ approve or request changes. Skip this step when step 2 kept none.
 
 ## 4. Hand over
 
-The findings are the comments `/code-review` posted plus those posted in step 3. Hand
-over as [`agentic-loop.md`](../plan-item-loop/agentic-loop.md) says, with
+The findings are every review thread still unresolved: the comments `/code-review` posted,
+those posted in step 3 and the open threads step 1 found. Hand over as
+[`agentic-loop.md`](../plan-item-loop/agentic-loop.md) says, with
 `finish-review --review-round <round> --findings <findings>`, and end by reporting each
 finding in one line with its `file:line`.
+
+A review that did not run to its end - the checkout, `/code-review`, the rules check or
+the posting failed or was refused - is not a review without findings. Do not hand it over:
+report that the loop stopped at round `<round>`, and what failed.

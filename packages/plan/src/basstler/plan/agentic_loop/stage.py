@@ -63,7 +63,7 @@ class LoopEnd(StrEnum):
 
     NOTHING_FOUND = "nothing_found"
     """
-    The last review posted no finding.
+    The last review left no finding unresolved.
     """
 
     ROUNDS_USED_UP = "rounds_used_up"
@@ -258,12 +258,12 @@ class ChangesCompletion(StageCompletion):
 @dataclass(frozen=True, kw_only=True)
 class ReviewCompletion(StageCompletion):
     """
-    A review that posted its findings on the pull request.
+    A review whose findings are posted on the pull request.
     """
 
     findings: int
     """
-    How many findings the review posted.
+    How many findings are unresolved on the pull request, those of earlier reviews included.
     """
 
     def successor(self, *, maximum_review_rounds: int) -> NextSession | LoopEnd:

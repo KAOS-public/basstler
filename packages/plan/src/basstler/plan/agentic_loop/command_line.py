@@ -165,7 +165,8 @@ def finish_review(
 
     :param pull_request_number: The pull request of the checked-out branch.
     :param review_round: The review that finished, counting from 1.
-    :param findings: How many findings it posted.
+    :param findings: How many findings are unresolved, those of earlier reviews
+        included.
     :param loop: Turn the loop on or off for this run.
     """
     pull_request = LoopPullRequest.checked_out(

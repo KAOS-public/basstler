@@ -8,8 +8,8 @@ session of the stage after it, so nobody has to:
 2. a review that posted findings starts their **resolve**, in the same round;
 3. a resolve that pushed its fixes starts the **next review round**.
 
-It ends when a review posts no finding, or when the resolve of the last round the
-setting's `maximum_review_rounds` allows is pushed.
+It ends when a review leaves no unresolved finding, or when the resolve of the last round
+the setting's `maximum_review_rounds` allows is pushed.
 
 ## Whether it is on
 
@@ -20,9 +20,9 @@ a loop asked for with `loop=on` carries that into each next session and goes on 
 end whatever the setting.
 
 A session whose first message carries `round=<n>` was started by the loop and is
-unattended: run it in `auto` mode, and never stop for a
-question a person would have to answer. Record what would have needed one in the pull
-request instead, for the user to read.
+unattended: run it in `auto` mode, and never stop for a question a person would have to
+answer. Record what would have needed one in the pull request instead, for the user to
+read.
 
 ## Handing over at the end of a stage
 
@@ -34,10 +34,13 @@ pushed, with `--loop` or `--no-loop` only when the invocation said `loop=on` or
 # after a kickoff (round 0) or a resolve of round <n>:
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.agentic_loop finish-changes \
   --pull-request-number <number> --review-round <n> [--loop|--no-loop]
-# after a review of round <n> that posted <k> findings:
+# after a review of round <n> that leaves <k> findings unresolved:
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.agentic_loop finish-review \
   --pull-request-number <number> --review-round <n> --findings <k> [--loop|--no-loop]
 ```
+
+A stage that failed, or a resolve that pushed nothing, hands nothing over and says so in
+its report: the loop stops there, and nothing starts it again by itself.
 
 Run it from the checkout of the pull request's branch. It prints one JSON object:
 `next_session` names the session that starts when this turn ends, and `loop_end` says why
