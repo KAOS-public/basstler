@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import builtins
 import io
+import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from encodings import normalize_encoding
@@ -891,6 +892,15 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     Finds calls reading or writing text without naming UTF-8 as its encoding: file reads and
     writes, files opened in text mode, and :mod:`subprocess` calls decoding their output.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the names of the functions
+        and of the :mod:`subprocess` module.
+        """
+        return (*TextFunction, subprocess.__name__)
 
     @classproperty
     def fix(cls) -> CodeFix[CallLackingKeywordArgument]:

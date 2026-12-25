@@ -842,6 +842,11 @@ class DatasetLocation(PathEnumeration):
     whose name is spelled with every separator a distribution name may use.
     """
 
+    STRINGS_WRITTEN_IN_PARTS = DIRECTORY / "strings_written_in_parts.py"
+    """
+    A module holding strings written plainly, with escapes and in several parts.
+    """
+
     MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
     """
     A module that cannot be imported, as after an install that broke halfway.
@@ -1276,6 +1281,110 @@ class DocstringSnippet(PathEnumeration):
     """
 
 
+class OneViolationSnippet(PathEnumeration):
+    """
+    Source files that each break one rule in one place, holding of the texts its checker
+    requires only the one that place is about.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "one-violation"
+    """
+    The directory holding them.
+    """
+
+    HOME_VARIABLE = DIRECTORY / "home-variable.py"
+    """
+    ``HOME`` set by the enumeration naming it.
+    """
+
+    ISSUE_COMMENT = DIRECTORY / "issue-comment.py"
+    """
+    A comment posted through GitHub's command line.
+    """
+
+    ISSUE_CREATION = DIRECTORY / "issue-creation.py"
+    """
+    An issue posted through GitHub's command line.
+    """
+
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review.py"
+    """
+    A review posted through GitHub's command line.
+    """
+
+    FILE_URI = DIRECTORY / "file-uri.py"
+    """
+    A file URL built from a path.
+    """
+
+    BASH_BY_NAME = DIRECTORY / "bash-by-name.py"
+    """
+    A script started with bash by its name.
+    """
+
+    TREE_REMOVAL = DIRECTORY / "tree-removal.py"
+    """
+    A directory removed with :func:`shutil.rmtree`.
+    """
+
+    PATTERN_WITHOUT_EXAMPLE = DIRECTORY / "pattern-without-example.py"
+    """
+    A pattern whose docstring shows no code.
+    """
+
+    TEXT_READ = DIRECTORY / "text-read.py"
+    """
+    A file read in the locale encoding.
+    """
+
+    TEXT_WRITTEN = DIRECTORY / "text-written.py"
+    """
+    A file written in the locale encoding.
+    """
+
+    TEXT_OPENED = DIRECTORY / "text-opened.py"
+    """
+    A file whose text is read in the locale encoding once opened.
+    """
+
+    TEXT_OUTPUT = DIRECTORY / "text-output.py"
+    """
+    A command's output decoded in the locale encoding.
+    """
+
+
+class HiddenViolationSnippet(PathEnumeration):
+    """
+    Source files that each break one rule in one place, whose text is in none of their
+    lines, but in what a string evaluates to.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "hidden-violation"
+    """
+    The directory holding them.
+    """
+
+    BASH_BY_NAME = DIRECTORY / "bash-by-name.py"
+    """
+    A script started with bash by its name, split over two strings.
+    """
+
+    FILE_URI = DIRECTORY / "file-uri.py"
+    """
+    A file URL built from a path after a scheme split over two strings.
+    """
+
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review.py"
+    """
+    A review posted by a command line split over two f-strings.
+    """
+
+    HOME_VARIABLE = DIRECTORY / "home-variable.py"
+    """
+    ``HOME`` set by its name, one letter of it written as an escape.
+    """
+
+
 class RuleSectionsFile(PathEnumeration):
     """
     The sections the ``AGENTS.md`` generation tests render, and what they render to.
@@ -1312,6 +1421,12 @@ class GitHubCommandLinePostSnippet(PathEnumeration):
     """
     Such command lines written as one string or with options between the words, marked
     as violations, beside others that post nothing.
+    """
+
+    SPLIT_COMMAND = DIRECTORY / "split-command.py"
+    """
+    A command line written as a string of two parts, the first of which alone posts too,
+    marked as one violation.
     """
 
     READING_COMMANDS = DIRECTORY / "reading-commands.py"
@@ -1881,6 +1996,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Compressed files opened for text and for bytes, those in the locale encoding marked
     as violations.
+    """
+
+    REBOUND_FUNCTIONS = DIRECTORY / "rebound-functions.py"
+    """
+    Calls of functions of :mod:`subprocess` whose names the class around them binds
+    again, marked as violations.
     """
 
 

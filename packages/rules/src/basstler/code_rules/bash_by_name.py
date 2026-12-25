@@ -251,6 +251,14 @@ class BashByNameChecker(FixableChecker[StartedCommandLine]):
     """
 
     @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the name of bash.
+        """
+        return (LocatedProgram.BASH,)
+
+    @classproperty
     def fix(cls) -> CodeFix[StartedCommandLine]:
         return LocatedBashFix()
 
