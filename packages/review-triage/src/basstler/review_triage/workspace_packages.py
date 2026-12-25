@@ -517,7 +517,7 @@ class PackageSplit:
         )
 
 
-@dataclass(frozen=True, kw_only=True)
+@dataclass(kw_only=True)
 class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
     """
     Moves every module, template and test of the single package into the directory of

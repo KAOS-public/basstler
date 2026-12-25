@@ -11,9 +11,11 @@ import libcst
 import pytest
 
 from basstler.code_modification.actions import (
+    Action,
     ActionPlan,
     ImportInsertion,
     NodeReplacement,
+    PlanBuilder,
 )
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
@@ -188,3 +190,26 @@ def test_the_inverse_of_an_import_already_there_changes_nothing(imports):
     applied = ImportInsertion(imported=TextFile).apply(target=once)
 
     assert applied.inverse.apply(target=applied.result).result.code == once.code
+
+
+# %% building a plan from its target
+
+
+class EmptyPlanBuilder(PlanBuilder[PositionedModule]):
+    """
+    Builds a plan changing nothing in a module.
+    """
+
+    def build(self, *, target: PositionedModule) -> Action[PositionedModule]:
+        return ActionPlan()
+
+
+def test_a_plan_builder_binds_the_type_of_its_target():
+    """
+    A builder for modules reports the module type as what it builds plans for.
+    """
+    (target_type,) = PlanBuilder.__type_params__
+    assert (
+        EmptyPlanBuilder.get_type_of_generic_parameter(parameter=target_type)
+        is PositionedModule
+    )
