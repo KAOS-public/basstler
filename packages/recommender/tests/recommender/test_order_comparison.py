@@ -174,6 +174,18 @@ def test_no_work_stands_in_more_pairs_than_allowed(most_pairs_per_work: int):
     assert max(pair_counts.values()) == most_pairs_per_work
 
 
+def test_work_stands_in_two_pairs_at_most_unless_told_otherwise():
+    """
+    Asked for every pair there is.
+    """
+    drawn_pairs = MANY_TASKS_PAIRING.draw_questions(
+        disagreement_count=435, random_count=0, seed=1
+    ).drawn_pairs
+    pair_counts = Counter(work for drawn in drawn_pairs for work in drawn.pair)
+
+    assert max(pair_counts.values()) == 2
+
+
 def test_the_random_pairs_stand_for_every_pair():
     """
     Drawn first, they hold disagreements as often as all pairs do: over many draws,

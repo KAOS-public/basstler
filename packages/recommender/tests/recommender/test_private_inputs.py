@@ -14,6 +14,7 @@ import pytest
 
 from basstler.github.repository import IssueReference, Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
@@ -35,8 +36,11 @@ from basstler.recommender.private_inputs import (
     WorkComparisons,
     WorkLog,
 )
+from basstler.recommender.work_task import IssueTask
 
 from basstler_testing.constants.paths import DailyListDataset
+
+from .ranked_work_builders import RecordedIssues, daily_list_policy
 
 INPUT_KINDS = (
     Problems,
@@ -54,6 +58,11 @@ Every kind of private input.
 REPOSITORY = Repository(owner="owner", name="repo")
 """
 The repository the dataset's work is in.
+"""
+
+CAPITALISED_REPOSITORY = Repository(owner="Owner", name="Repo")
+"""
+The same repository, as GitHub may write it.
 """
 
 # %% reading
@@ -187,6 +196,34 @@ def test_work_compared_with_itself_is_refused():
     assert [type(error["ctx"]["error"]) for error in refused.value.errors()] == [
         WorkComparedWithItself
     ]
+
+
+@pytest.mark.parametrize(
+    ("described_in", "ranked_in"),
+    [(CAPITALISED_REPOSITORY, REPOSITORY), (REPOSITORY, CAPITALISED_REPOSITORY)],
+    ids=("described in capitals", "ranked in capitals"),
+)
+def test_an_issue_is_described_whichever_letter_case_its_address_is_in(
+    described_in: Repository, ranked_in: Repository
+):
+    """
+    #4 is labelled as a bug, which only its description says.
+    """
+    folder = DailyListDataset.PRIVATE_FOLDER.value
+    [bug, *_] = DescribedIssues.read_from(folder=folder).issues
+    described = replace(bug, url=described_in.issue_url(number=bug.number))
+    [task] = OwnerKnowledge(issues=DescribedIssues(issues=(described,))).assess(
+        tasks=[
+            IssueTask(
+                repository=ranked_in,
+                issue=replace(RecordedIssues.read().unassigned, number=bug.number),
+            )
+        ],
+        policy=daily_list_policy(),
+        day=date(2030, 1, 21),
+    )
+
+    assert task.known_kind is WorkKind.BUG
 
 
 def test_a_file_of_no_known_name_is_kept_to_be_named(tmp_path: Path):

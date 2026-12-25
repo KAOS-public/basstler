@@ -47,7 +47,7 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.work_ranker import JudgedTask
 from basstler.recommender.work_reference import PlanReferenceText, WorkReferenceText
-from basstler.recommender.work_task import WorkTask
+from basstler.recommender.work_task import WaitingWork, WorkTask
 
 # %% one task
 
@@ -203,9 +203,18 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def helps_nobody(self) -> bool:
         """
-        Whether everyone the task was judged for is known to get nothing from it.
+        Whether every beneficiary is known to get nothing from the task.
         """
-        return self.is_benefit_known and not self.is_known_useful
+        return all(
+            size is BenefitSize.NONE for size in self.sizes_by_beneficiary.values()
+        )
+
+    @property
+    def is_usefulness_open(self) -> bool:
+        """
+        Whether the task helps nobody it was judged for, and may help someone else.
+        """
+        return not self.is_known_useful and not self.helps_nobody
 
     @property
     def sizes_by_beneficiary(self) -> dict[Beneficiary, BenefitSize | None]:
@@ -362,9 +371,7 @@ class OwnerKnowledge:
                 raise CorrectionNamesNoSizeBucket(
                     work_name=correction.work_name,
                     size_bucket_name=bucket_name,
-                    declared_bucket_names=tuple(
-                        bucket.name for bucket in policy.size_buckets
-                    ),
+                    declared_bucket_names=policy.size_bucket_names,
                 )
 
     @cached_property
@@ -403,13 +410,19 @@ class OwnerKnowledge:
         )
 
     def findings_about_work_not_ready(
-        self, *, tasks: Iterable[WorkTask], day: date
+        self,
+        *,
+        tasks: Iterable[WorkTask],
+        waiting: Iterable[WaitingWork],
+        day: date,
     ) -> tuple[DatedWorkNotReady | ReferencesNotReady, ...]:
         """
         :param tasks: Everything the owner can do now.
+        :param waiting: The work that waits on someone else.
         :param day: The day they are done on, which preferences may have ended by.
         :return: A finding for each correction with a deadline that is about none of
-            them, the nearest first, then one for each file with other such names.
+            them, the nearest first, then one for each file with other such names; an
+            issue among *waiting* is no such name.
         """
         references = [task.work_reference for task in tasks]
         work_names = {
@@ -430,13 +443,27 @@ class OwnerKnowledge:
             for correction in corrections
             if correction.deadline is not None and correction.set_aside is None
         ]
+        waiting_urls = {work.page_url.lower() for work in waiting}
+        named_elsewhere = {
+            *(correction.work_name for correction in dated),
+            *(
+                given.work_name
+                for given in (*judgements, *corrections)
+                if given.issue_url in waiting_urls
+            ),
+        }
         names_by_file = {
-            self.benefits.file_name: [given.written_name for given in judgements],
-            self.corrections.file_name: [
-                correction.written_name
-                for correction in corrections
-                if correction not in dated
-            ],
+            **{
+                file_name: [
+                    given.written_name
+                    for given in inputs
+                    if given.work_name not in named_elsewhere
+                ]
+                for file_name, inputs in (
+                    (self.benefits.file_name, judgements),
+                    (self.corrections.file_name, corrections),
+                )
+            },
             self.preferences.file_name: [
                 PlanReferenceText().write(owned=plan)
                 for preference in self.preferences.in_effect_on(day=day)
@@ -462,6 +489,22 @@ class OwnerKnowledge:
                 if names
             ),
         )
+
+    def areas_of_waiting(
+        self, *, waiting: Iterable[WaitingWork]
+    ) -> tuple[str | None, ...]:
+        """
+        :param waiting: Work that waits on someone else.
+        :return: The focus area each counts for by its correction, ``None`` where nothing
+            says. A ranking names a waiting plan item by its pull request alone, so only
+            an issue is found.
+        """
+        area_by_url = {
+            correction.issue_url: correction.focus_area_name
+            for correction in self.corrections.corrections
+            if correction.issue_url is not None
+        }
+        return tuple(area_by_url.get(work.page_url.lower()) for work in waiting)
 
     def assess(
         self, *, tasks: Iterable[WorkTask], policy: PriorityPolicy, day: date
@@ -574,5 +617,5 @@ class OwnerKnowledge:
         if not isinstance(reference, IssueReference):
             return None
         return self.issues.by_url.get(
-            reference.repository.issue_url(number=reference.number)
+            reference.repository.issue_url(number=reference.number).lower()
         )

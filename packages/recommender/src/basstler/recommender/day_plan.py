@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
 
@@ -19,6 +19,7 @@ from basstler.recommender.benefit_order import BenefitOrder, FeatureContribution
 from basstler.recommender.exceptions import (
     DatedWorkNotListed,
     DeadlinePassed,
+    LeastShareNotServed,
     LeastShareOutOfReach,
     NoWorkLogged,
     OnlyCappedAreasReady,
@@ -26,6 +27,8 @@ from basstler.recommender.exceptions import (
     RankingOutdated,
     TaskExceedsMostShare,
     UnknownPrivateFiles,
+    WorkLoggedLater,
+    WorkLogOutdated,
     WorkWithoutFocusArea,
 )
 from basstler.recommender.locations import PrivateInputFile
@@ -48,7 +51,7 @@ class HiddenReason(StrEnum):
     An issue a plan is tracked in, which is no work.
     """
 
-    BENEFIT_UNKNOWN = "nobody judged whom it helps"
+    BENEFIT_UNKNOWN = "nobody knows whom it helps"
     """
     Work that is asked about, one a day, rather than ordered.
     """
@@ -60,7 +63,7 @@ class HiddenReason(StrEnum):
 
     HELPS_NOBODY = "it is judged to help nobody"
     """
-    Work whose every judgement says that it does not help.
+    Work judged not to help any beneficiary.
     """
 
     RANKED_LOWER = "the day is full with work that comes first"
@@ -79,6 +82,17 @@ class ListingReason(StrEnum):
     AREA_BEHIND_LEAST_SHARE = "its area is furthest behind its least share"
     RANK = "it ranks first"
     FIND_OUT = "nobody knows whom it helps"
+
+
+class ShareShortfallReason(StrEnum):
+    """
+    Why the list gives an area less than its least share needs.
+    """
+
+    DATED_WORK_FIRST = "work with a near deadline comes first"
+    OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
+    NO_ROOM_LEFT = "none of it fits what is left of the day"
+    AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
 
 
 class FindOutQuestion(StrEnum):
@@ -258,6 +272,38 @@ class DayPlanDraft:
             area_name=task.focus_area_name, points=task.ledger_points
         )
 
+    def shortfall_reason_of(self, *, area_name: str) -> ShareShortfallReason:
+        """
+        :param area_name: An area with work in :attr:`unlisted`.
+        :return: What keeps the smallest of its work off the list: the first entry after
+            which it no longer fits, or the last one when no more are listed.
+        """
+        within_share = [
+            task
+            for task in self.unlisted
+            if task.focus_area_name == area_name and self.fits_week(task=task)
+        ]
+        if not within_share:
+            return ShareShortfallReason.AREA_AT_MOST_SHARE
+        smallest = min(within_share, key=lambda task: task.ledger_points)
+        if not replace(self, entries=[]).fits_day(task=smallest):
+            return ShareShortfallReason.NO_ROOM_LEFT
+        decisive_entry = next(
+            (
+                entry
+                for position, entry in enumerate(self.entries, start=1)
+                if not replace(self, entries=self.entries[:position]).fits_day(
+                    task=smallest
+                )
+            ),
+            self.entries[-1],
+        )
+        if decisive_entry.task.focus_area_name == area_name:
+            return ShareShortfallReason.NO_ROOM_LEFT
+        if decisive_entry.listed_because is ListingReason.NEAR_DEADLINE:
+            return ShareShortfallReason.DATED_WORK_FIRST
+        return ShareShortfallReason.OTHER_AREA_FIRST
+
     def add_next(self, *, order: WorkOrder) -> bool:
         """
         List the first task of *order* among those of the nearest deadline, else of the
@@ -323,6 +369,115 @@ class DayPlanDraft:
 
 
 @dataclass(frozen=True, kw_only=True)
+class AreaShortOfLeastShare:
+    """
+    An area that misses points of its least share before the day's list, with the work
+    there is to take them.
+    """
+
+    focus_area_name: str
+    """
+    The area.
+    """
+
+    draft: DayPlanDraft
+    """
+    The filled list.
+    """
+
+    tasks: tuple[AssessedTask, ...]
+    """
+    The area's tasks, those set aside included.
+    """
+
+    waiting_areas: tuple[str | None, ...]
+    """
+    The area of each piece of waiting work, ``None`` where nothing says.
+    """
+
+    @property
+    def listed_points(self) -> int:
+        """
+        The points the list gives the area.
+        """
+        return sum(
+            entry.task.ledger_points
+            for entry in self.draft.entries
+            if entry.task.focus_area_name == self.focus_area_name
+        )
+
+    @property
+    def missing_points(self) -> float:
+        """
+        The points it misses before the list.
+        """
+        return (
+            self.draft.ledger.points_missing_for(area_name=self.focus_area_name)
+            + self.listed_points
+        )
+
+    @property
+    def ready_points(self) -> int:
+        """
+        The points of its ready work known to be useful, listed or not.
+        """
+        return sum(
+            task.ledger_points
+            for task in self.tasks
+            if task.is_known_useful and not task.is_never_listed
+        )
+
+    @property
+    def points_out_of_reach(self) -> float:
+        """
+        The points it misses that no ready work known to be useful can give, 0 or below
+        when enough is ready.
+        """
+        return self.missing_points - self.ready_points
+
+    @property
+    def is_given_enough(self) -> bool:
+        """
+        Whether it takes as much on the day as it needs a day, or has no useful work left
+        that is ready.
+        """
+        ledger = self.draft.ledger
+        taken_today = ledger.points_by_area(first_day=ledger.day, last_day=ledger.day)
+        return self.ready_points == self.listed_points or taken_today[
+            self.focus_area_name
+        ] >= ledger.points_needed_a_day_for(area_name=self.focus_area_name)
+
+    def findings(self) -> Iterator[LeastShareOutOfReach | LeastShareNotServed]:
+        """
+        :return: That too little useful work is ready for it, then that the list leaves
+            out some it needs.
+        """
+        if self.points_out_of_reach > 0:
+            yield LeastShareOutOfReach(
+                focus_area_name=self.focus_area_name,
+                missing_points=self.missing_points,
+                ready_points=self.ready_points,
+                unjudged_task_count=sum(
+                    task.is_usefulness_open and not task.is_never_listed
+                    for task in self.tasks
+                ),
+                waiting_task_count=self.waiting_areas.count(self.focus_area_name),
+                waiting_without_area_count=self.waiting_areas.count(None),
+                set_aside_task_count=sum(
+                    task.set_aside_reason is not None for task in self.tasks
+                ),
+            )
+        if not self.is_given_enough:
+            yield LeastShareNotServed(
+                focus_area_name=self.focus_area_name,
+                missing_points=self.missing_points,
+                listed_points=self.listed_points,
+                ready_points=self.ready_points - self.listed_points,
+                reason=self.draft.shortfall_reason_of(area_name=self.focus_area_name),
+            )
+
+
+@dataclass(frozen=True, kw_only=True)
 class DayPlanner:
     """
     Makes a day's list from everything the owner could do.
@@ -382,17 +537,23 @@ class DayPlanner:
         :return: The day's list.
         """
         self.knowledge.refuse_names_undeclared_in(policy=self.policy)
+        waiting = tuple(waiting)
         assessed = self.knowledge.assess(tasks=tasks, policy=self.policy, day=self.day)
         listable = [task for task in assessed if not task.is_never_listed]
         draft = self._filled_draft(listable=listable)
-        questions = self._questions_about(listable=listable, draft=draft)
+        short_areas = self._areas_short_of_least_share(
+            draft=draft, assessed=assessed, waiting=waiting
+        )
+        questions = self._questions_about(
+            listable=listable, draft=draft, short_areas=short_areas
+        )
         asked = {entry.task.work_reference for entry in questions}
         unlisted_reasons = [
             *((task, draft.unlisted_reason_of(task=task)) for task in draft.unlisted),
             *(
                 (task, HiddenReason.BENEFIT_UNKNOWN)
                 for task in listable
-                if not task.is_benefit_known and task.work_reference not in asked
+                if task.is_usefulness_open and task.work_reference not in asked
             ),
         ]
         hidden_reasons = [
@@ -420,9 +581,12 @@ class DayPlanner:
                     for task, reason in unlisted_reasons
                     if self.benefit_order.is_due_soon(task=task)
                 ),
-                *self._week_findings(draft=draft, listable=listable),
+                *self._week_findings(draft=draft, short_areas=short_areas),
                 *self._input_findings(
-                    assessed=assessed, listable=listable, built_on=built_on
+                    assessed=assessed,
+                    listable=listable,
+                    waiting=waiting,
+                    built_on=built_on,
                 ),
             ),
             hidden_counts=dict(Counter(hidden_reasons)),
@@ -453,11 +617,17 @@ class DayPlanner:
         return draft
 
     def _questions_about(
-        self, *, listable: list[AssessedTask], draft: DayPlanDraft
+        self,
+        *,
+        listable: list[AssessedTask],
+        draft: DayPlanDraft,
+        short_areas: tuple[AreaShortOfLeastShare, ...],
     ) -> tuple[DayPlanEntry, ...]:
         """
         :param listable: Every task that may be listed.
         :param draft: The filled list.
+        :param short_areas: The areas missing points of their least share, the one with
+            the most of them out of reach first.
         :return: The one question of the day, about a task of unknown benefit in an area
             below its most share: of the nearest deadline, else of the area whose least
             share is furthest out of reach, else of any; none without such a task.
@@ -465,16 +635,13 @@ class DayPlanner:
         askable = [
             task
             for task in listable
-            if not task.is_benefit_known
+            if task.is_usefulness_open
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]
         tasks_out_of_reach = (
-            [
-                task
-                for task in askable
-                if task.focus_area_name == finding.focus_area_name
-            ]
-            for finding in self._shares_out_of_reach(draft=draft, listable=listable)
+            [task for task in askable if task in area.tasks]
+            for area in short_areas
+            if area.points_out_of_reach > 0
         )
         candidates = self.benefit_order.nearest_due(tasks=askable) or next(
             filter(None, tasks_out_of_reach), askable
@@ -495,37 +662,41 @@ class DayPlanner:
             ),
         )
 
-    def _shares_out_of_reach(
-        self, *, draft: DayPlanDraft, listable: list[AssessedTask]
-    ) -> tuple[LeastShareOutOfReach, ...]:
+    def _areas_short_of_least_share(
+        self,
+        *,
+        draft: DayPlanDraft,
+        assessed: tuple[AssessedTask, ...],
+        waiting: tuple[WaitingWork, ...],
+    ) -> tuple[AreaShortOfLeastShare, ...]:
         """
         :param draft: The filled list.
-        :param listable: Every task that may be listed.
-        :return: A finding for each area behind its least share that nothing known to be
-            useful is ready for, the furthest behind first.
+        :param assessed: Every task there is.
+        :param waiting: The work that waits on someone else.
+        :return: Each area missing points of its least share before the list, the one
+            with the most of them out of reach first.
         """
-        served = {task.focus_area_name for task in listable if task.is_known_useful}
-        findings = (
-            LeastShareOutOfReach(
+        waiting_areas = self.knowledge.areas_of_waiting(waiting=waiting)
+        areas = (
+            AreaShortOfLeastShare(
                 focus_area_name=target.focus_area_name,
-                missing_points=missing_points,
-                unjudged_task_count=sum(
-                    task.focus_area_name == target.focus_area_name
-                    and not task.is_benefit_known
-                    for task in listable
+                draft=draft,
+                tasks=tuple(
+                    task
+                    for task in assessed
+                    if task.focus_area_name == target.focus_area_name
+                    and not task.tracks_plan
                 ),
+                waiting_areas=waiting_areas,
             )
             for target in self.policy.weekly_targets
-            if target.focus_area_name not in served
-            and (
-                missing_points := draft.ledger.points_missing_for(
-                    area_name=target.focus_area_name
-                )
-            )
-            > 0
         )
         return tuple(
-            sorted(findings, key=lambda finding: finding.missing_points, reverse=True)
+            sorted(
+                (area for area in areas if area.missing_points > 0),
+                key=lambda area: area.points_out_of_reach,
+                reverse=True,
+            )
         )
 
     def _passed_deadlines(
@@ -583,39 +754,65 @@ class DayPlanner:
         )
 
     def _week_findings(
-        self, *, draft: DayPlanDraft, listable: list[AssessedTask]
+        self, *, draft: DayPlanDraft, short_areas: tuple[AreaShortOfLeastShare, ...]
     ) -> Iterator[DataclassException]:
         """
         :param draft: The filled list.
-        :param listable: Every task that may be listed.
-        :return: What keeps the week from holding its shares: full areas, a last week
-            below its plan, an empty work log, then least shares out of reach.
+        :param short_areas: The areas missing points of their least share.
+        :return: What keeps the week from holding its shares: full areas, what the week
+            before missed, a work log not kept up, then the areas short of their share.
         """
         yield from self._capped_findings(draft=draft)
         shortfall = draft.ledger.last_week_shortfall
         if shortfall is not None:
             yield shortfall
+        yield from draft.ledger.least_shares_missed_last_week
+        if self.policy.focus_areas:
+            yield from self._work_log_findings()
+        for area in short_areas:
+            yield from area.findings()
+
+    def _work_log_findings(
+        self,
+    ) -> Iterator[NoWorkLogged | WorkLogOutdated | WorkLoggedLater]:
+        """
+        :return: That the log is empty or was not kept up, then that it holds work of
+            days after the one planned.
+        """
         log = self.knowledge.work_log
-        if self.policy.focus_areas and log.holds_nothing_until(day=self.day):
+        last_day = log.last_day_until(day=self.day)
+        if last_day is None:
             yield NoWorkLogged(file_name=log.file_name)
-        yield from self._shares_out_of_reach(draft=draft, listable=listable)
+        elif (
+            self.rhythm.count_working_days(after=last_day, until=self.day)
+            > self.rhythm.most_working_days_without_log
+        ):
+            yield WorkLogOutdated(
+                file_name=log.file_name, last_day=last_day, day=self.day
+            )
+        if later_days := log.days_after(day=self.day):
+            yield WorkLoggedLater(
+                file_name=log.file_name, days=later_days, day=self.day
+            )
 
     def _input_findings(
         self,
         *,
         assessed: tuple[AssessedTask, ...],
         listable: list[AssessedTask],
+        waiting: tuple[WaitingWork, ...],
         built_on: date | None,
     ) -> Iterator[DataclassException]:
         """
         :param assessed: Every task there is.
         :param listable: Those that may be listed.
+        :param waiting: The work that waits on someone else.
         :param built_on: The day the tasks were found, ``None`` for the day planned.
         :return: What is wrong with the inputs: names of nothing ready, work of no area,
             problems nothing describes, unknown files, then an old ranking.
         """
         yield from self.knowledge.findings_about_work_not_ready(
-            tasks=assessed, day=self.day
+            tasks=assessed, waiting=waiting, day=self.day
         )
         without_area_count = sum(task.focus_area_name is None for task in listable)
         if without_area_count and self.policy.focus_areas:

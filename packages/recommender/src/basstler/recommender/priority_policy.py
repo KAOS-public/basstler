@@ -527,6 +527,13 @@ class PriorityPolicy(PolicySection):
             if area_name not in self.focus_area_names
         )
 
+    @property
+    def size_bucket_names(self) -> tuple[str, ...]:
+        """
+        The name of each of :attr:`size_buckets`.
+        """
+        return tuple(bucket.name for bucket in self.size_buckets)
+
     def size_bucket_holding(self, *, changed_line_count: int) -> SizeBucket:
         """
         :param changed_line_count: How many lines a change adds and deletes together.

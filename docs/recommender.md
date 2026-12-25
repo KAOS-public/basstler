@@ -221,14 +221,30 @@ entries one by one:
    items wait on it decides only between equal sums.
 
 Work whose size nothing says counts as the middle size of the sized work, and its entry
-says so. Work judged to help nobody is not listed. Work nobody judged is never ordered:
-one such task a day is listed last, with a question that would settle whether it helps.
+says so. A size the policy does not have is refused. Work judged to help none of the four
+beneficiaries is not listed. Work not judged at all, or only as no help to some of them,
+is never ordered: one such task a day is listed last, with a question that would settle
+whether it helps. It is one with a near deadline if there is any, then one of the area
+whose least share is furthest out of reach.
 The published ranking names no focus area, so an area comes only from your corrections.
 
-The findings name what the list cannot do: dated work left out, with its date and the
-reason; a least share nothing judged can reach; an empty work log, without which every
-week starts from nothing; and names in the private folder that match no ready work. The
-published ranking holds only ready work and does not say what an item waits for. So a
+The findings name what the list cannot do:
+
+- dated work left out, with its date and the reason;
+- an area whose useful ready work counts fewer points than its least share still misses,
+  with how many more of its tasks are not judged, wait or are set aside. The ranking names
+  a waiting plan item by its pull request alone, so its area is unknown, and such work is
+  counted apart;
+- an area short of its least share whose useful ready work the list leaves out, and why:
+  dated work comes first, another area comes first, or the work does not fit what is left
+  of the day or of the area's most share. An area is given enough once it takes, on the
+  day, an equal part of what it misses for each working day left of the week;
+- a last week below its plan, and each area that ended it below its least share;
+- an empty work log, one without an entry for more than three working days, and entries of
+  a day after the one listed;
+- names in the private folder that match no work of the ranking.
+
+The published ranking holds only ready work and does not say what an item waits for. So a
 deadline of work that is not ready is a finding, and does not move the steps before it:
 give the step that is ready the deadline yourself.
 

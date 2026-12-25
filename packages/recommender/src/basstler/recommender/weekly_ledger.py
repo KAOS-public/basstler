@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
-from basstler.recommender.exceptions import WeekBelowPlan
+from basstler.recommender.exceptions import LeastShareMissedLastWeek, WeekBelowPlan
 from basstler.recommender.priority_policy import PriorityPolicy, WeeklyTarget
 from basstler.recommender.private_inputs import WorkDone
 
@@ -39,6 +39,23 @@ class WeeklyRhythm:
     would run out in between is served early.
     """
 
+    most_working_days_without_log: int = 3
+    """
+    How many working days, the one planned included, may pass since the last work logged
+    before the log counts as outdated.
+    """
+
+    def count_working_days(self, *, after: date, until: date) -> int:
+        """
+        :param after: A day.
+        :param until: A later one.
+        :return: How many days the owner works after the first, up to the second.
+        """
+        return sum(
+            (after + timedelta(days=days_later)).weekday() < self.working_days_per_week
+            for days_later in range(1, (until - after).days + 1)
+        )
+
 
 # %% the ledger
 
@@ -47,6 +64,7 @@ class WeeklyRhythm:
 class WeeklyLedger:
     """
     The work done and planned up to one day, held against the policy's weekly targets.
+
     A week starts on Monday.
     """
 
@@ -122,19 +140,53 @@ class WeeklyLedger:
         return points
 
     @property
+    def last_monday(self) -> date:
+        """
+        The first day of the week before.
+        """
+        return self.monday - timedelta(weeks=1)
+
+    @property
+    def points_of_last_week(self) -> Counter[str]:
+        """
+        The points each area took in the week before.
+        """
+        return self.points_by_area(
+            first_day=self.last_monday, last_day=self.monday - timedelta(days=1)
+        )
+
+    @property
+    def least_shares_missed_last_week(self) -> tuple[LeastShareMissedLastWeek, ...]:
+        """
+        Each area that ended the week before below its least share, none when no work of
+        that week is known.
+        """
+        points = self.points_of_last_week
+        if points.total() == 0:
+            return ()
+        return tuple(
+            LeastShareMissedLastWeek(
+                monday=self.last_monday,
+                focus_area_name=target.focus_area_name,
+                done_points=points[target.focus_area_name],
+                least_points=least_points,
+            )
+            for target in self.policy.weekly_targets
+            if points[target.focus_area_name]
+            < (least_points := self.least_points_of(area_name=target.focus_area_name))
+        )
+
+    @property
     def last_week_shortfall(self) -> WeekBelowPlan | None:
         """
         What the week before really held when less than planned was done in it, ``None``
         when it held as much or no work of it is known.
         """
-        last_monday = self.monday - timedelta(weeks=1)
-        points = self.points_by_area(
-            first_day=last_monday, last_day=self.monday - timedelta(days=1)
-        )
+        points = self.points_of_last_week
         if not 0 < points.total() < self.planned_points_of_the_week:
             return None
         return WeekBelowPlan(
-            monday=last_monday,
+            monday=self.last_monday,
             points_by_area=dict(points),
             planned_points=self.planned_points_of_the_week,
         )
@@ -218,13 +270,40 @@ class WeeklyLedger:
         :return: The points it still has to take this week to reach its least share, 0
             or below once it did or when it has none.
         """
+        least_points = self.least_points_of(area_name=area_name)
+        if least_points == 0:
+            return 0
+        return round(least_points - self.points_of(area_name=area_name), 6)
+
+    def least_points_of(self, *, area_name: str) -> float:
+        """
+        :param area_name: A focus area.
+        :return: The points of a week its least share is, 0 when it has none.
+        """
         target = self.target_of(area_name=area_name)
         if target is None or target.least_point_share_of_the_week is None:
             return 0
-        least_points = (
-            target.least_point_share_of_the_week * self.planned_points_of_the_week
+        return round(
+            target.least_point_share_of_the_week * self.planned_points_of_the_week, 6
         )
-        return round(least_points - self.points_of(area_name=area_name), 6)
+
+    def points_needed_a_day_for(self, *, area_name: str) -> float:
+        """
+        :param area_name: A focus area.
+        :return: The points it has to take on :attr:`day`, and on each working day after
+            it, to reach its least share; at most what the policy gives a day.
+        """
+        taken_today = self.points_by_area(first_day=self.day, last_day=self.day)
+        missing_points = (
+            self.points_missing_for(area_name=area_name) + taken_today[area_name]
+        )
+        working_days_left = max(
+            1, self.rhythm.working_days_per_week - self.day.weekday()
+        )
+        return min(
+            missing_points / working_days_left,
+            self.policy.daily_queue.maximum_point_budget_for_the_day,
+        )
 
     # %% planning
 

@@ -286,24 +286,31 @@ class PreferenceMatchesNothing(PolicyViolation):
 
 
 @dataclass(kw_only=True)
-class CorrectionNamesNoSizeBucket(PolicyViolation):
+class UndeclaredSizeBucket(PolicyViolation, ABC):
     """
-    Raised when a correction puts work in a size bucket the policy does not have.
+    Raised when something puts work in a size bucket the policy does not have.
     """
 
     work_name: str
     """
-    The corrected work, as the file names it.
+    The work, as the owner's files name it.
     """
 
     size_bucket_name: str
     """
-    The bucket the correction names.
+    The bucket that is named.
     """
 
     declared_bucket_names: tuple[str, ...]
     """
     The names of the policy's size buckets.
+    """
+
+
+@dataclass(kw_only=True)
+class CorrectionNamesNoSizeBucket(UndeclaredSizeBucket):
+    """
+    Raised when a correction puts work in a size bucket the policy does not have.
     """
 
     def error_message(self) -> str:
@@ -314,6 +321,24 @@ class CorrectionNamesNoSizeBucket(PolicyViolation):
 
     def suggest_correction(self) -> str:
         return f"name one of {', '.join(self.declared_bucket_names)}"
+
+
+@dataclass(kw_only=True)
+class RankingNamesNoSizeBucket(UndeclaredSizeBucket):
+    """
+    Raised when the ranking a list is made from puts work in a size bucket the policy
+    does not have.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the ranking puts {self.work_name} in the size bucket "
+            f"{self.size_bucket_name!r}, and the policy only has "
+            f"{', '.join(self.declared_bucket_names)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "declare the size buckets of the policy the ranking was built with"
 
 
 @dataclass(kw_only=True)
@@ -682,10 +707,74 @@ class NoWorkLogged(DataclassException):
 
 
 @dataclass(kw_only=True)
-class LeastShareOutOfReach(DataclassException):
+class WorkLogOutdated(DataclassException):
     """
-    Raised as a finding when an area is behind its least share of the week and nothing
-    judged useful is ready for it.
+    Raised as a finding when no work was logged for several working days, so the shares
+    count points that may be long out of date.
+    """
+
+    file_name: str
+    """
+    The file work done is logged in.
+    """
+
+    last_day: date
+    """
+    The last day it holds work of.
+    """
+
+    day: date
+    """
+    The day the list is for.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the last work in {self.file_name} is of {self.last_day}, so on "
+            f"{self.day} the shares may miss work done since"
+        )
+
+    def suggest_correction(self) -> str:
+        return "log what was done since"
+
+
+@dataclass(kw_only=True)
+class WorkLoggedLater(DataclassException):
+    """
+    Raised as a finding when work is logged for days after the one listed, which counts
+    for no share yet.
+    """
+
+    file_name: str
+    """
+    The file work done is logged in.
+    """
+
+    days: tuple[date, ...]
+    """
+    Those days, the earliest first.
+    """
+
+    day: date
+    """
+    The day the list is for.
+    """
+
+    def error_message(self) -> str:
+        days = ", ".join(day.isoformat() for day in self.days)
+        return (
+            f"{self.file_name} holds work of {days}, after the day listed, {self.day}; "
+            "it counts for no share"
+        )
+
+    def suggest_correction(self) -> str:
+        return "correct the day if it is mistyped"
+
+
+@dataclass(kw_only=True)
+class MissesLeastShare(DataclassException, ABC):
+    """
+    Raised as a finding about an area below its least share of a week.
     """
 
     focus_area_name: str
@@ -693,28 +782,130 @@ class LeastShareOutOfReach(DataclassException):
     The area.
     """
 
+
+@dataclass(kw_only=True)
+class LeastShareMissedLastWeek(MissesLeastShare):
+    """
+    Raised as a finding when an area ended the week before below its least share.
+    """
+
+    monday: date
+    """
+    That week's first day.
+    """
+
+    done_points: int
+    """
+    The points it took.
+    """
+
+    least_points: float
+    """
+    The points its least share is.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"in the week of {self.monday} {self.focus_area_name} took "
+            f"{self.done_points} of the {self.least_points:g} points of its least share"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "start this week with its work, or lower its least_point_share_of_the_week"
+        )
+
+
+@dataclass(kw_only=True)
+class LeastShareOutOfReach(MissesLeastShare):
+    """
+    Raised as a finding when the work known to be useful and ready for an area counts
+    fewer points than the area misses of its least share of the week.
+    """
+
     missing_points: float
     """
-    The points it still misses this week.
+    The points it misses before the day's list.
+    """
+
+    ready_points: int
+    """
+    The points of its ready work known to be useful, listed or not.
     """
 
     unjudged_task_count: int
     """
-    How many tasks are ready for it whose benefit nobody judged.
+    How many of its ready tasks nobody judged useful or useless.
+    """
+
+    waiting_task_count: int
+    """
+    How many of its tasks wait on someone else.
+    """
+
+    waiting_without_area_count: int
+    """
+    How many more tasks wait that may be its own, as nothing says whose they are.
+    """
+
+    set_aside_task_count: int
+    """
+    How many of its tasks the owner set aside.
     """
 
     def error_message(self) -> str:
-        unjudged = CountedNoun(
-            count=self.unjudged_task_count, singular="unjudged task"
-        ).text
         return (
             f"{self.focus_area_name} misses {self.missing_points:g} points of its least "
-            "share of the week, and nothing judged useful is ready for it; it has "
-            f"{unjudged}"
+            f"share of the week, and its useful work that is ready counts "
+            f"{self.ready_points}; of its other work {self.unjudged_task_count} ready "
+            f"but not judged, {self.waiting_task_count} waiting on someone else and "
+            f"{self.set_aside_task_count} set aside, and "
+            f"{self.waiting_without_area_count} waiting of an unknown area"
         )
 
     def suggest_correction(self) -> str:
         return "judge whom its ready work helps, or make useful work of it ready"
+
+
+@dataclass(kw_only=True)
+class LeastShareNotServed(MissesLeastShare):
+    """
+    Raised as a finding when a day's list leaves out useful work that is ready for an
+    area, and gives the area less than it needs a day to reach its least share.
+    """
+
+    missing_points: float
+    """
+    The points it misses before the day's list.
+    """
+
+    listed_points: int
+    """
+    The points the list gives it.
+    """
+
+    ready_points: int
+    """
+    The points of its useful work left out.
+    """
+
+    reason: StrEnum
+    """
+    Why no more of it is listed.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.focus_area_name} misses {self.missing_points:g} points of its least "
+            f"share of the week and the list gives it {self.listed_points}, with "
+            f"{self.ready_points} more ready: {self.reason}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "do its work before what is listed, split what does not fit, or lower its "
+            "least_point_share_of_the_week"
+        )
 
 
 # %% inputs about nothing on hand

@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections import Counter
+from collections.abc import Callable
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import cyclopts
 import pytest
@@ -28,7 +31,7 @@ from basstler.plan_site.private_ranking_command import (
     write_daily_list,
 )
 from basstler.plan_site.published_task import PublishedTask
-from basstler.plan_site.recommendations import Recommendations
+from basstler.plan_site.recommendations import RankingFinding, Recommendations
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import HiddenReason, ListingReason
@@ -36,6 +39,8 @@ from basstler.recommender.exceptions import (
     AnswersToNoQuestion,
     JudgementsMayKnowOutcome,
     PrivateFolderMissing,
+    RankingNamesNoSizeBucket,
+    RankingOutdated,
 )
 from basstler.recommender.order_comparison import (
     DrawnPair,
@@ -325,6 +330,66 @@ def test_a_mistyped_private_folder_writes_no_list(
     assert not (tmp_path / "list.json").exists()
 
 
+def ranking_with(changed_task: dict[str, Any], *, title: str, folder: Path) -> Path:
+    """
+    :param changed_task: What the ranking says otherwise of one task.
+    :param title: The task's title.
+    :param folder: The folder to write to.
+    :return: The dataset's ranking with that change.
+    """
+    file = folder / DailyListDataset.RECOMMENDATIONS.value.name
+    ranking = json.loads(TextFile(path=DailyListDataset.RECOMMENDATIONS.value).read())
+    for task in ranking["tasks"]:
+        if task["title"] == title:
+            task.update(changed_task)
+    TextFile(path=file).write(text=json.dumps(ranking))
+    return file
+
+
+def test_a_size_the_policy_lacks_is_refused(
+    settings: PrivateRankingSettings, tmp_path: Path
+):
+    """
+    Rather than counted as middling work.
+    """
+    recommendations = ranking_with(
+        {
+            "size_bucket": {"name": "XXL", "points": 20, "most_changed_lines": None},
+            "points": 20,
+        },
+        title=EVALUATION_CHAPTER,
+        folder=tmp_path,
+    )
+
+    with pytest.raises(RankingNamesNoSizeBucket) as refused:
+        write_daily_list(
+            settings, recommendations=recommendations, output=tmp_path / "list.json"
+        )
+
+    assert refused.value == RankingNamesNoSizeBucket(
+        work_name="owner/repo:thesis/evaluation-chapter",
+        size_bucket_name="XXL",
+        declared_bucket_names=("S", "M", "L"),
+    )
+
+
+def test_a_list_from_an_old_ranking_says_so(
+    settings: PrivateRankingSettings, tmp_path: Path
+):
+    """
+    The ranking tells when it was built.
+    """
+    day = RANKING.built_at.date() + timedelta(days=8)
+    daily_list = written_list(replace(settings, day=day), output=tmp_path / "list.json")
+
+    assert (
+        RankingFinding.from_exception(
+            exception=RankingOutdated(built_on=RANKING.built_at.date(), day=day)
+        )
+        in daily_list.findings
+    )
+
+
 # %% comparing orders
 
 
@@ -361,6 +426,19 @@ def test_a_draw_prints_how_many_pairs_each_order_cannot_tell_apart(
         "of 15 pairs"
         for strategy in (OrderStrategy.BENEFIT, OrderStrategy.TODAY)
     ]
+
+
+def test_a_draw_puts_work_in_two_pairs_at_most_unless_told_otherwise(
+    open_work: ComparisonSettings,
+):
+    """
+    Asked for all fifteen pairs.
+    """
+    draw_questions(open_work, disagreements=0, random_pairs=15)
+    drawn_pairs = QuestionKey.read_from(folder=open_work.private_folder).drawn_pairs
+    pair_counts = Counter(work for drawn in drawn_pairs for work in drawn.pair)
+
+    assert max(pair_counts.values()) == 2
 
 
 @pytest.mark.parametrize(
@@ -564,6 +642,42 @@ def test_judgements_that_may_know_how_recorded_work_went_are_named(
     assert capsys.readouterr().err.splitlines() == (
         str(finding).splitlines() if is_warned else []
     )
+
+
+@pytest.mark.parametrize("command", [draw_questions, score_orders])
+def test_each_command_comparing_orders_warns_of_known_outcomes(
+    open_work: ComparisonSettings,
+    command: Callable[[ComparisonSettings], None],
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The dataset's chapter was judged by measuring, and is no recorded item; the figures
+    are, once their judgement is measured too.
+    """
+    folder = open_work.private_folder
+    judgements = tuple(
+        replace(judgement, basis=EvidenceBasis.MEASURED)
+        for judgement in BenefitJudgements.read_from(folder=folder).judgements
+    )
+    TextFile(path=folder / BenefitJudgements.file_name).write(
+        text=json.dumps(BenefitJudgements(judgements=judgements).to_json())
+    )
+    recorded_work = replace(
+        open_work,
+        work_file=DailyListDataset.RECORDED_ITEMS.value,
+        compared_work=ComparedWork.FINISHED,
+    )
+    (folder / WorkComparisons.file_name).unlink()
+
+    command(recorded_work)
+
+    finding = JudgementsMayKnowOutcome(
+        work_names=(
+            "owner/repo:thesis/figure-script",
+            "owner/repo:toolbox/faster-build",
+        )
+    )
+    assert capsys.readouterr().err.splitlines() == str(finding).splitlines()
 
 
 @pytest.mark.parametrize(

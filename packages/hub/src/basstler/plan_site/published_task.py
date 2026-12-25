@@ -14,8 +14,9 @@ from basstler.plan.dependencies import ItemReference
 from basstler.plan.structure import Item
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.recommendations import Recommendations, RecommendedTask
+from basstler.recommender.exceptions import RankingNamesNoSizeBucket
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
-from basstler.recommender.work_reference import WorkReference
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import IssueTask, WorkTask
 
 
@@ -99,12 +100,20 @@ class PublishedTask(WorkTask):
 
     def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         """
-        :return: The policy's bucket of the name the ranking gives, ``None`` when the
-            policy has none.
+        :raises RankingNamesNoSizeBucket: If the policy lacks the bucket the ranking
+            names.
+        :return: The policy's bucket of that name, ``None`` when the ranking names none.
         """
-        bucket = self.published.size_bucket
-        return policy.size_bucket_named(
-            bucket_name=None if bucket is None else bucket.name
+        published_bucket = self.published.size_bucket
+        if published_bucket is None:
+            return None
+        bucket = policy.size_bucket_named(bucket_name=published_bucket.name)
+        if bucket is not None:
+            return bucket
+        raise RankingNamesNoSizeBucket(
+            work_name=WorkReferenceText().write(owned=self.work_reference),
+            size_bucket_name=published_bucket.name,
+            declared_bucket_names=policy.size_bucket_names,
         )
 
     def findings_in(self, *, policy: PriorityPolicy) -> tuple[DataclassException, ...]:

@@ -112,6 +112,16 @@ class HasWorkReference(PolicySection):
         """
         return WorkReferenceText().caseless_name_of(reference=self.work)
 
+    @property
+    def issue_url(self) -> str | None:
+        """
+        The address of the page of the issue it is about in lower case, ``None`` for a
+        plan item.
+        """
+        if not isinstance(self.work, IssueReference):
+            return None
+        return self.work.repository.issue_url(number=self.work.number).lower()
+
 
 # %% problems
 
@@ -559,12 +569,21 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
     Each day's work for each area.
     """
 
-    def holds_nothing_until(self, *, day: date) -> bool:
+    def last_day_until(self, *, day: date) -> date | None:
         """
         :param day: A day.
-        :return: Whether no work done by its end is known.
+        :return: The last day by its end that work is known of, ``None`` without any.
         """
-        return all(work.day > day for work in self.work_done)
+        return max(
+            (work.day for work in self.work_done if work.day <= day), default=None
+        )
+
+    def days_after(self, *, day: date) -> tuple[date, ...]:
+        """
+        :param day: A day.
+        :return: Each later day work is logged for, the earliest first.
+        """
+        return tuple(sorted({work.day for work in self.work_done if work.day > day}))
 
 
 # %% comparisons
@@ -712,6 +731,7 @@ class DescribedIssues(
     @cached_property
     def by_url(self) -> dict[str, DescribedIssue]:
         """
-        Each issue by its page's address.
+        Each issue by its page's address in lower case, which GitHub tells no address
+        from another by.
         """
-        return {issue.url: issue for issue in self.issues}
+        return {issue.url.lower(): issue for issue in self.issues}
