@@ -12,7 +12,7 @@ from basstler.code_modification.actions import PlanBuilder
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
-from basstler.git.commands import CommitTrailer
+from basstler.git.commands import GitSubcommand, CommitTrailer
 from basstler.git.commit_range import CommitRange
 from basstler.package_map import Distribution
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
@@ -126,7 +126,7 @@ class PlanRecord:
         :raises UnknownRecordedPlanError: If a trailer names no known plan.
         """
         listing = commits.git.run(
-            "log",
+            GitSubcommand.LOG,
             GitOption.FORMAT.join_value(
                 value=f"%H%x1f%(trailers:key={CommitTrailer.CODE_MODIFICATION_PLAN},valueonly,separator=%x1f)"
             ),

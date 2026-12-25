@@ -4,6 +4,8 @@ Finding the files a pull request moves, as renames of the paths prose refers to 
 
 from __future__ import annotations
 
+from basstler.git.commands import GitSubcommand
+
 from dataclasses import dataclass
 
 from collections import Counter
@@ -42,7 +44,7 @@ class FileMoveDetection(RenameSource):
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         base_files = changes.commits.git.run(
-            "ls-tree",
+            GitSubcommand.LIST_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
             changes.commits.base_commit.object_hash,

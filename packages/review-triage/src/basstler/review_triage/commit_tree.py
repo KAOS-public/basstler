@@ -15,7 +15,7 @@ from basstler.regular_expression import (
     CharacterSet,
     RegularExpression,
 )
-from basstler.git.commands import GitCommandResult, GitOutputMarker
+from basstler.git.commands import GitSubcommand, GitCommandResult, GitOutputMarker
 from basstler.locations import FileSuffix
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 from basstler.review_triage.definitions import DefinitionSearch
@@ -193,7 +193,7 @@ class CommitModules(DefinitionSearch):
         :raises GitCommandFailed: If the search itself fails.
         """
         search = self.tree.git.attempt(
-            "grep",
+            GitSubcommand.GREP,
             GitOption.ONLY_MATCHING,
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
@@ -223,7 +223,7 @@ class CommitModules(DefinitionSearch):
         :raises GitCommandFailed: If the search itself fails.
         """
         search = self.tree.git.attempt(
-            "grep",
+            GitSubcommand.GREP,
             GitOption.NUL_AFTER_FILE_NAME,
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
@@ -285,7 +285,7 @@ class CommitModules(DefinitionSearch):
     def files_mentioning(self, *, name: str) -> tuple[str, ...]:
         return self.listed_lines(
             search=self.tree.git.attempt(
-                "grep",
+                GitSubcommand.GREP,
                 GitOption.NAME_ONLY,
                 GitOption.WHOLE_WORDS,
                 GitOption.FIXED_STRINGS,
@@ -298,4 +298,4 @@ class CommitModules(DefinitionSearch):
         )
 
     def text_of(self, *, file: str) -> str:
-        return self.tree.git.run("show", file)
+        return self.tree.git.run(GitSubcommand.SHOW, file)
