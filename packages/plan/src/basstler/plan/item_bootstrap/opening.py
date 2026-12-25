@@ -33,7 +33,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     PullRequestUnconfirmedError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.kickoff_review import OwedReview, OwedReviewLedger
 from basstler.plan.model import (
     ItemStatus,
@@ -274,7 +274,7 @@ class WorkOpener:
                 ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value,
             },
         )
-        documents.save(
+        saved = documents.save(
             manifest_text=opened_manifest_text,
             roadmap_text=documents.roadmap_text,
             project_root=self.project_root,
@@ -294,5 +294,8 @@ class WorkOpener:
             pull_request_number=created.number,
             pull_request_url=(
                 created.url if request.pull_request_number is None else None
+            ),
+            removal=LandedRemoval.from_saved_plan(
+                saved=saved, item_identifier=request.item_identifier
             ),
         )
