@@ -64,6 +64,7 @@ from basstler_testing.scratch_repository import (
 from basstler_testing.started_by_git import (
     CheckoutState,
     GitStart,
+    RecordedHookStart,
     add_linked_worktree,
 )
 
@@ -1431,8 +1432,7 @@ def test_a_save_in_the_pre_push_hook_saves_once(
     project: ProjectWithNotesElsewhere, command: SaveCommand
 ):
     """
-    The save's own push runs the hook as well, which ends without another save, so the
-    user's push goes through.
+    The save's own push runs the hook as well, and the user's push goes through.
     """
     hook_variables = save_in_the_pre_push_hook(project, command=command)
     repository = project.repository
@@ -1465,8 +1465,7 @@ def test_a_hook_saves_another_file_than_the_push_it_runs_in(
     project: ProjectWithNotesElsewhere,
 ):
     """
-    Only a save of what the push already saves ends without saving, so both files are
-    saved.
+    Both files are saved.
     """
     project.variables |= save_in_the_pre_push_hook(project, command=FILE_SAVE)
     repository = project.repository
@@ -1486,3 +1485,91 @@ def test_a_hook_saves_another_file_than_the_push_it_runs_in(
         TextFile(path=repository.project_root / "README.md").read(),
         SCRATCH_IDENTITY.to_git_config_file(),
     ]
+
+
+def test_the_later_version_a_hook_saves_of_a_file_is_kept(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    A notes save started during a notes push is saved too, and the push then does not
+    replace it.
+    """
+    project.variables |= save_in_the_pre_push_hook(project, command=FILE_SAVE)
+    repository = project.repository
+    repository.write(relative_path="earlier.md", content="the earlier version\n")
+
+    project.save(
+        command=replace(
+            FILE_SAVE,
+            arguments=tuple(
+                "earlier.md" if argument == "README.md" else argument
+                for argument in FILE_SAVE.arguments
+            ),
+        )
+    )
+
+    assert (
+        repository.published_file(path=Path(".claude/personal/a-file.md"))
+        == TextFile(path=repository.project_root / "README.md").read()
+    )
+
+
+def test_a_save_a_hook_left_running_is_saved_after_the_push(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    It saves what the settings hold by then, whatever the push had saved of them.
+    """
+    name_in_git_config(project)
+    repository = project.repository
+    hook_start = RecordedHookStart.install_recorder(
+        repository=repository, hook=GitHook.PRE_PUSH
+    )
+    settings_save = SaveCommand(
+        script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name
+    )
+    project.save(command=settings_save)
+    settings = '{"model": "another"}\n'
+    repository.write(
+        relative_path=ProjectLocation.LOCAL_PROJECT_SETTINGS, content=settings
+    )
+
+    result = hook_start.run_afterwards(
+        (
+            repository.plugin_root
+            / PluginLocation.HOOKS.value.name
+            / settings_save.script_name
+        ).as_posix()
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        repository.published_file(path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH)
+        == settings
+    )
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_the_push_of_a_save_runs_the_projects_pre_push_hook(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    A check a project makes before every push sees the notes too.
+    """
+    name_in_git_config(project)
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    project.repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=IDENTITY_SAVED_BEFORE.to_git_config_file(),
+    )
+    hook_start = RecordedHookStart.install_recorder(
+        repository=project.repository, hook=GitHook.PRE_PUSH
+    )
+
+    result = project.save(command=command)
+
+    assert result.returncode == 0, result.stderr
+    assert hook_start.variables_file.is_file()

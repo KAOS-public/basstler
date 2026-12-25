@@ -639,23 +639,29 @@ restart_notes_worktree() {
 }
 
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
-# any credential in it, and returns git's own status. The push runs the project's hooks; a
-# save one of them starts ends the script, having said why, where it changes only files the
-# push already saves, which BASSTLER_FILES_BEING_SAVED names. It would start itself again.
+# any credential in it, and returns git's own status. The project's pre-push hook runs, but
+# for the push of a save that hook starts, which BASSTLER_PUSHING_NOTES marks.
 push_notes_branch() {
-  local files
-  files="$(git -C "$1" diff-tree --root -r --no-commit-id --name-only \
-    --line-prefix="$(remote_without_credentials "$(remote_url "$2")") ${NOTES_BRANCH} " HEAD)"
-  if [ -n "${BASSTLER_FILES_BEING_SAVED:-}" ] && [ -z "$(printf '%s\n' "${files}" \
-      | LC_ALL=C grep -avxF -e "${BASSTLER_FILES_BEING_SAVED}")" ]; then
-    echo "Nothing more is saved: the push that runs this hook is already saving to '${NOTES_BRANCH}' what this save changes." >&2
-    exit 0
-  fi
+  local hooks_setting="${BASSTLER_PUSHING_NOTES:+core.hooksPath=/dev/null}"
   {
-    BASSTLER_FILES_BEING_SAVED="${BASSTLER_FILES_BEING_SAVED:-}
-${files}" git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    BASSTLER_PUSHING_NOTES=true git -C "$1" ${hooks_setting:+-c "${hooks_setting}"} \
+      push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
+}
+
+# notes_branch_holds_save <worktree>: whether NOTES_COMMIT leaves every file as the save
+# committed in <worktree> does, as where a hook its push ran saved the same.
+notes_branch_holds_save() {
+  {
+    git -C "$1" diff-tree -r HEAD~1 "${NOTES_COMMIT}"
+    echo "saved:"
+    git -C "$1" diff-tree -r HEAD~1 HEAD
+  } | LC_ALL=C awk '
+    $0 == "saved:" { is_saved = 1; next }
+    !is_saved { held[$0]; next }
+    { saved++; if ($0 in held) found++ }
+    END { exit !(saved && saved == found) }'
 }
 
 # SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
@@ -666,7 +672,7 @@ SAVE_ATTEMPT=1
 BASSTLER_PUSH_WAIT_SECONDS="${BASSTLER_PUSH_WAIT_SECONDS:-1}"
 
 # push_save <worktree>: pushes the save committed in <worktree>. Returns 1 where another
-# session pushed first, with NOTES_COMMIT set to what it pushed. Ends the script, having
+# save was pushed first that differs, with NOTES_COMMIT set to it. Ends the script, having
 # said why, where the save is over.
 push_save() {
   local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
@@ -682,6 +688,7 @@ push_save() {
       echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
       exit 1
     fi
+    notes_branch_holds_save "$1" && return 0
     SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
     [ "${NOTES_COMMIT}" = "${pushed_onto}" ] || return 1
     echo "'${NOTES_BRANCH}' did not move, so the refusal may pass; pushing again (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
