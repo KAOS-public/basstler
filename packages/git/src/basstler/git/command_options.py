@@ -31,11 +31,6 @@ class GitOption(StrEnum):
     Stops the operation under way and restores the state before it.
     """
 
-    ABSOLUTE_GIT_DIRECTORY = "--absolute-git-dir"
-    """
-    Prints the absolute path of the worktree's own git directory.
-    """
-
     ADD_TO_INDEX = "--add"
     """
     Adds a path the index does not hold yet.

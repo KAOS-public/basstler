@@ -615,6 +615,29 @@ def test_a_worktree_uses_the_branches_its_rebase_moves_along(
     )
 
 
+@pytest.mark.parametrize("locked", [False, True])
+@pytest.mark.parametrize(
+    "command",
+    [("status",), ("rebase", "idle"), ("bisect", "start", "HEAD", "HEAD~2")],
+    ids=["checked out", "rebase", "bisect"],
+)
+def test_a_worktree_out_of_reach_still_uses_its_branch(
+    checkout: GitCommandRunner, tmp_path: Path, command: tuple[str, ...], locked: bool
+) -> None:
+    """
+    Its files are there again once its disk is.
+    """
+    other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
+    other.attempt(*command)
+    if locked:
+        checkout.run("worktree", "lock", other.working_directory.as_posix())
+    listed = other.working_directory.resolve()
+    other.working_directory.rename(tmp_path / "out of reach")
+
+    assert checkout.worktrees_using(branch="topic") == (listed,)
+    assert checkout.worktrees_using(branch="idle") == ()
+
+
 def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
     checkout: GitCommandRunner,
 ) -> None:
