@@ -169,6 +169,17 @@ class CheckStatus(ValidatedJSONModel):
             if result.outcome.combined_state is not CombinedCheckState.SUCCESS
         ]
 
+    @property
+    def tested_nothing(self) -> bool:
+        """
+        :return: Whether every check was skipped or neutral, which GitHub counts as
+            success although none passed.
+        """
+        return all(
+            result.outcome in {CheckOutcome.NEUTRAL, CheckOutcome.SKIPPED}
+            for result in self.results
+        )
+
 
 class GraphQLCheckStatus(CheckStatus):
     """
