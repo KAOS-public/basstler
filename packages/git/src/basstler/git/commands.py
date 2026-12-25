@@ -26,7 +26,7 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
-from basstler.git.locations import CommitScratchFile
+from basstler.git.locations import CommitScratchFile, CommonDirectoryFile
 from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
@@ -1141,34 +1141,42 @@ class GitCommandRunner:
         """
         return self.attempt("merge-base", first, second).succeeded
 
-    def is_shallow(self) -> bool:
+    def cut_off_commits(
+        self, *references: str, excluding: Collection[str] = ()
+    ) -> frozenset[str]:
         """
-        :return: Whether the clone holds only the latest part of its history.
+        :param references: Any references git can resolve to commits.
+        :param excluding: Commits to leave out with everything they lead to.
+        :return: The commits the references lead to whose parents this shallow clone
+            lacks; none in a clone that is not shallow.
         """
-        return self.run("rev-parse", GitOption.IS_SHALLOW_REPOSITORY) == "true"
+        recorded = TextFile(path=self.common_directory() / CommonDirectoryFile.SHALLOW)
+        if not recorded.path.exists():
+            return frozenset()
+        without_parents = self.run(
+            "rev-list",
+            GitOption.WITHOUT_PARENTS_ONLY,
+            *references,
+            *(f"^{commit}" for commit in excluding),
+        )
+        return frozenset(without_parents.split()) & frozenset(recorded.read().split())
 
     def may_miss_a_common_commit(self, *, first: str, second: str) -> bool:
         """
         :param first: Any reference git can resolve to a commit.
         :param second: Another one.
-        :return: Whether the clone's history is cut off after the last common ancestors
-            it finds, so that the two commits may share a later one it does not hold.
+        :return: Whether the clone's history is cut off where a merge of the two needs
+            it: after their last common commit, or anywhere where they have several,
+            which git merges first from what those share.
         """
-        if not self.is_shallow():
-            return False
-        found = self.attempt(
+        last_common = self.attempt(
             "merge-base", GitOption.EVERY_BEST_COMMON_COMMIT, first, second
+        ).output.split()
+        return bool(
+            self.cut_off_commits(
+                first, second, excluding=last_common if len(last_common) == 1 else ()
+            )
         )
-        if not found.succeeded:
-            return True
-        cut_off = self.run(
-            "rev-list",
-            GitOption.WITHOUT_PARENTS_ONLY,
-            first,
-            second,
-            *(f"^{commit}" for commit in found.output.split()),
-        )
-        return bool(cut_off)
 
     def follow_remote_branch(self, *, branch: str, remote: str) -> None:
         """

@@ -5,9 +5,17 @@ waits through.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from basstler.git.commands import IntegrationStrategy, ProposedPush, PushLease
+from basstler.git.command_options import GitOption
+from basstler.git.commands import (
+    GitCommandRunner,
+    IntegrationStrategy,
+    ProposedPush,
+    PushLease,
+)
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
     BranchOutcome,
@@ -28,6 +36,13 @@ from basstler_testing.maintenance.fork import (
     the_board,
 )
 from .recorded_fork import RecordingPullRequests
+
+MERGE_TREE_USAGE = GitCommandRunner(working_directory=Path.cwd()).attempt(
+    "merge-tree", "-h"
+)
+"""
+What this git says ``git merge-tree`` takes.
+"""
 
 # %% one merge per branch, however many passes it waits through
 
@@ -115,6 +130,10 @@ def test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits(
     assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
 
 
+@pytest.mark.skipif(
+    GitOption.WRITE_TREE not in MERGE_TREE_USAGE.output + MERGE_TREE_USAGE.error_output,
+    reason="git before 2.38 cannot try a merge, so a pass never replaces one",
+)
 def test_a_clone_following_only_the_base_replaces_its_merge_on_every_pass(
     fork_checkout: ForkCheckout,
 ):
