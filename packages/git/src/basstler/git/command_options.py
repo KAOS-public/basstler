@@ -240,7 +240,7 @@ class GitOption(StrEnum):
 
     LIST = "--list"
     """
-    Lists the tags instead of creating one.
+    Lists the tags, or the settings, instead of changing one.
     """
 
     LITERAL_PATHS = "--literal-pathspecs"
@@ -278,6 +278,11 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_COMMIT = "--no-commit"
+    """
+    Merges without recording the merge.
+    """
+
     NO_COLUMNS = "--no-column"
     """
     Lists one name per line.
@@ -296,6 +301,11 @@ class GitOption(StrEnum):
     NO_EDIT = "--no-edit"
     """
     Takes the generated commit message without opening an editor.
+    """
+
+    NO_FAST_FORWARD = "--no-ff"
+    """
+    Merges even where moving to the merged commit would do.
     """
 
     NO_EXTERNAL_DIFF = "--no-ext-diff"

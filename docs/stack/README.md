@@ -82,7 +82,8 @@ next to the workflow it describes, because it is read rather than run.
     side, a destination that is not the fork, or a push that would make a child an ancestor of its
     own parent (which GitHub reads as a merged pull request).
   - `"$BASSTLER_PYTHON" -m basstler.stack merge-probe --remote <remote> --base A --head B` - fetches
-    both branches and merges them with `git merge-tree`, touching no branch or work tree. In a
+    both branches and merges them with `git merge-tree`, touching no branch or work tree; a git
+    before 2.38 merges them in a worktree of their own instead, with no hook or filter. In a
     project that names an upstream, a `--base` equal to the upstream base is read from the upstream
     itself, since the fork's copy can lag behind it. Prints one JSON object (`verdict`, the sorted
     `conflicting_paths`, the `base_location` it read the base from, and the `base_commit` and

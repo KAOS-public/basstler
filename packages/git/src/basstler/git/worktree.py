@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
@@ -117,14 +118,23 @@ class ScratchWorktree(CheckoutChange):
     """
 
     @classmethod
-    def added_to(cls, *, git: GitCommandRunner) -> ScratchWorktree:
+    def added_to(
+        cls, *, git: GitCommandRunner, commit: str = "HEAD"
+    ) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
-        :return: The worktree, detached at the checkout's commit, to be used as a context
-            manager so it is removed again.
+        :param commit: The reference naming the commit to check out in it.
+        :return: The worktree, detached at the commit, to be used as a context manager so
+            it is removed again.
+        :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
-        git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
+        added = git.attempt(
+            "worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), commit
+        )
+        if not added.succeeded:
+            DirectoryTree(root=path).remove()
+            added.raise_if_failed()
         return cls(git=git, worktree=replace(git, working_directory=path))
 
     def __enter__(self) -> GitCommandRunner:

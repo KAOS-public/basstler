@@ -75,7 +75,7 @@ class GitOutputMarker(StrEnum):
 
 class GitMergeTreeExitCode(ExitCode):
     """
-    What ``git merge-tree`` exits with.
+    What ``git merge-tree`` exits with, and ``git merge`` where it merges or conflicts.
     """
 
     SUCCESS = 0
@@ -86,6 +86,11 @@ class GitMergeTreeExitCode(ExitCode):
     CONFLICT = 1
     """
     The merge conflicts in at least one file.
+    """
+
+    USAGE = 129
+    """
+    This git, older than 2.38, merges no commits without a working tree.
     """
 
 
@@ -460,6 +465,11 @@ class GitCommandRunner:
     before it is stopped, ``None`` for no limit.
     """
 
+    settings: tuple[TransientGitSetting, ...] = ()
+    """
+    The settings in force for every command, taking precedence over the configuration.
+    """
+
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
@@ -600,6 +610,9 @@ class GitCommandRunner:
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command.
         """
+        variables = {**os.environ, **environment}
+        for setting in self.settings:
+            variables |= setting.variables(environment=variables)
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
@@ -607,7 +620,7 @@ class GitCommandRunner:
             stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
-            env={**os.environ, **environment},
+            env=variables,
             pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )
