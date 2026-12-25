@@ -12,10 +12,11 @@ from pathlib import Path
 import pytest
 
 from basstler.github.repository import Repository
+from basstler_testing.constants.stack import RemoteName
 from basstler.session_tool import BuiltInTool, CloudSessionTool
 import basstler.plan_site.attach_approval
 from basstler.playbook.plugin import PackageModuleCommand
-from basstler.locations import BasstlerVariable, PluginLocation
+from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.playbook.tool_call import PermissionDecision, ToolCallAnswer
 from basstler.plan_site.attach_approval import (
     AttachArguments,
@@ -63,6 +64,24 @@ def test_attaching_a_plan_repository_is_allowed(repository: Repository):
     answer = PLANS.permit(call=attach(repository))
 
     assert answer.permission.decision is PermissionDecision.ALLOW
+
+
+def test_the_notes_repository_is_allowed_while_it_cannot_be_reached_yet(
+    fork_checkout, tmp_path, monkeypatch
+):
+    """
+    A session attaches the notes repository to reach it, so notes that cannot be read
+    yet still name it.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    unreachable = tmp_path / "github.com" / NOTES.owner / f"{NOTES.name}.git"
+    fork_checkout.run_git("remote", "set-url", RemoteName.ORIGIN, unreachable.as_uri())
+
+    assert PlanRepositories.from_clone(
+        project_root=fork_checkout.project_root
+    ) == PlanRepositories(site=None, notes=NOTES)
 
 
 def test_the_answer_is_written_under_the_keys_claude_code_reads():

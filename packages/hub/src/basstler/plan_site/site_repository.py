@@ -84,9 +84,15 @@ class SiteRepository(HasRepository):
         :param notes_branch: The notes branch.
         :return: The site repository its dispatch workflow starts the build in, else the
             one serving the site its hub file names, ``None`` when it records neither.
+        :raises GitCommandFailed: If the notes branch cannot be read.
         """
+        tip = notes_branch.read_tip()
+        if tip is None:
+            return None
         return cls.recorded_in(
-            read_file=lambda path: notes_branch.read_latest(path=path)
+            read_file=lambda path: notes_branch.repository.git.read_file_at(
+                commit=tip, path=path
+            )
         )
 
     @classmethod

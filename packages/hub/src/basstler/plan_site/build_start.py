@@ -262,6 +262,12 @@ class PlanSiteRebuild(LandedClosingFollowUp):
     """
 
     def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
+        listing = recorded_notes_branch(silence_limit=None).listing_attempt()
+        if not listing.succeeded:
+            return (
+                "Could not start the plan site build: the personal notes, which record "
+                f"the site, could not be read. Run {BUILD_START_COMMAND} once they can."
+            )
         return start_recorded_build()
 
 
@@ -273,6 +279,34 @@ The command, which takes no arguments.
 """
 
 
+def recorded_notes_branch(
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
+) -> RemoteBranch:
+    """
+    :param silence_limit: How long the branch's remote may stay silent, ``None`` for
+        no limit.
+    :return: This clone's notes branch, which records the plan site.
+    """
+    project_root = Path(
+        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    )
+    location = PersonalNotesLocation.resolve(
+        project_root=project_root, environment=os.environ
+    )
+    return RemoteBranch(
+        repository=Remote(
+            git=replace(
+                GitCommandRunner.build_with_network_timeout(
+                    working_directory=project_root
+                ),
+                silence_limit=silence_limit,
+            ),
+            location=location.remote,
+        ),
+        name=location.branch,
+    )
+
+
 def recorded_site(
     silence_limit: timedelta | None = NETWORK_TIMEOUT,
 ) -> SiteRepository | None:
@@ -281,26 +315,10 @@ def recorded_site(
         ``None`` for no limit.
     :return: The site repository this clone's notes branch records, ``None`` when no
         plan site lists this repository.
+    :raises GitCommandFailed: If the notes branch cannot be read.
     """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-    )
-    location = PersonalNotesLocation.resolve(
-        project_root=project_root, environment=os.environ
-    )
     return SiteRepository.recorded_on(
-        notes_branch=RemoteBranch(
-            repository=Remote(
-                git=replace(
-                    GitCommandRunner.build_with_network_timeout(
-                        working_directory=project_root
-                    ),
-                    silence_limit=silence_limit,
-                ),
-                location=location.remote,
-            ),
-            name=location.branch,
-        )
+        notes_branch=recorded_notes_branch(silence_limit=silence_limit)
     )
 
 
@@ -309,6 +327,7 @@ def start_recorded_build() -> str | None:
     Start the build of the plan site this clone's notes branch records.
 
     :return: What happened, ``None`` when no plan site lists this repository.
+    :raises GitCommandFailed: If the notes branch cannot be read.
     """
     site = recorded_site(silence_limit=None)
     if site is None:
