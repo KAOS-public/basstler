@@ -1,11 +1,12 @@
-**Plan** (#224, piece 8: #600, #639, #673 on #559; then #601, #603, #604, #605 rebuilt on what landed)
+**Plan** (#224, piece 8: #673, then #601, #603, #604, #605 stacked on it, main 91e7c74b merged in)
 - each notes read and fetch once in a session start, in one process
 
 **Done**
-- #600 (7b3b480f), #639 (845b7f64): #559 and main d8c9334c merged up; suites green at #639 (6566 passed)
-- #673 replaces #602: git's own low-speed limit; hook tests green (101)
-- #602, #640, #641 closed
+- #673 558c4bf2: the judge's two points; suites green, Windows green at 1becd429
+- #601 fdc962d6, #603 6b9bcfc2, #604 722a43fa pushed; suites green at #604 (7242 passed)
+- #605 rebuilt locally, suites running
 
 **Next**
-- judge reads #673; #601's test change waits for the owner's answer
-- after the reset: rebuild #603, #604, #605 without #602, #640 and #641, then piece 9
+- Windows runs of all five; report heads and run ids; judges read them
+- a small pull request with `silence_limit` for `network_timeout` and the judge's list of missing tests
+- then piece 9 (#615 to #620)
