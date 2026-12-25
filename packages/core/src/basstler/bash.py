@@ -118,6 +118,23 @@ class ShellQuote(StrEnum):
     """
 
 
+class GitBashWordCharacter(StrEnum):
+    """
+    The characters that make Git Bash change a word of the command line a Windows
+    program starts it with, unless the word is quoted.
+    """
+
+    QUOTE = ShellQuote.SINGLE_QUOTE
+    """
+    Starts quoted text, which takes in the words after it.
+    """
+
+    BRACE = "{"
+    """
+    Starts a list of alternatives, each becoming a word of its own.
+    """
+
+
 class ShellListOperator(StrEnum):
     """
     The operators that run one command after another.
@@ -237,12 +254,11 @@ class Bash:
     def is_misread_by_git_bash(*, word: str) -> bool:
         """
         :param word: A word of a command line.
-        :return: Whether *word* and what follows it reach Git Bash changed:
-            Python quotes only words holding whitespace, and Git Bash takes a quote in
-            any other word for the start of quoted text.
+        :return: Whether Git Bash changes *word*, which Python quotes only when it holds
+            whitespace.
         """
         return (
             sys.platform == "win32"
-            and ShellQuote.SINGLE_QUOTE in word
+            and any(character in word for character in GitBashWordCharacter)
             and not any(character.isspace() for character in word)
         )
