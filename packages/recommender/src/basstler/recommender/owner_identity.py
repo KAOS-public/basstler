@@ -47,6 +47,12 @@ class OwnerIdentity(
     Every address the owner writes commits with.
     """
 
+    session_emails: tuple[str, ...] = ()
+    """
+    Every address the sessions the owner runs write commits with; such a commit counts
+    only for the days of a paper.
+    """
+
     paper_repositories: tuple[Annotated[Repository, RepositoryFullName()], ...] = ()
     """
     The repositories holding the text and the experiments of their papers.
@@ -70,3 +76,12 @@ class OwnerIdentity(
         :return: Whether the owner wrote at least one.
         """
         return any(email.casefold() in self._written_emails for email in author_emails)
+
+    def worked_on_paper(self, *, author_email: str) -> bool:
+        """
+        :param author_email: Who wrote a commit of a paper's repository.
+        :return: Whether that shows a day the owner spent on it: their own commit, or
+            one of a session they ran.
+        """
+        session_emails = {email.casefold() for email in self.session_emails}
+        return author_email.casefold() in self._written_emails | session_emails

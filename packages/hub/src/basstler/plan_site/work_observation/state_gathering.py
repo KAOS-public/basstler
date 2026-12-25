@@ -866,15 +866,16 @@ class StateGathering:
 
     def _paper_days(self) -> Iterator[PaperDay]:
         """
-        :return: Every day the owner committed to a paper, as last read.
+        :return: Every day the owner or a session of theirs committed to a paper, as
+            last read.
         """
         for repository in self.owner.paper_repositories:
             copy = self.look.copy_of(repository=repository)
             if copy is None:
                 continue
             for day in copy.commit_history().days_written(
-                is_counted=lambda commit: self.owner.wrote_any(
-                    author_emails=(commit.author_email,)
+                is_counted=lambda commit: self.owner.worked_on_paper(
+                    author_email=commit.author_email
                 )
             ):
                 yield PaperDay(repository=repository, day=day)

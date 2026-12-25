@@ -1109,7 +1109,8 @@ def test_the_days_of_a_paper_are_those_of_the_owners_commits(
     observed_world: ObservedWorld,
 ):
     """
-    On any branch, each day once; the commits of the others do not count.
+    Or of a session they ran; on any branch, each day once, and the commits of the
+    others do not count.
     """
     paper = Repository(owner="someone", name="paper")
     dated = DatedRepository.create_under(
@@ -1122,13 +1123,18 @@ def test_the_days_of_a_paper_are_those_of_the_owners_commits(
     ):
         dated.commit(subject="Write", day=day, author_email=author_email)
     dated.start_branch(branch_name="answer")
-    answer_day = LATER_DAY + timedelta(days=2)
+    answer_day, session_day = (LATER_DAY + timedelta(days=days) for days in (2, 3))
     dated.commit(subject="Answer", day=answer_day, author_email="me@example.com")
-    world = replace(observed_world, owner=replace(OWNER, paper_repositories=(paper,)))
+    dated.commit(subject="Polish", day=session_day, author_email="session@example.com")
+    owner = replace(
+        OWNER, paper_repositories=(paper,), session_emails=("Session@example.com",)
+    )
+    world = replace(observed_world, owner=owner)
 
     assert world.look().paper_days == (
         PaperDay(repository=paper, day=LATER_DAY),
         PaperDay(repository=paper, day=answer_day),
+        PaperDay(repository=paper, day=session_day),
     )
 
 
