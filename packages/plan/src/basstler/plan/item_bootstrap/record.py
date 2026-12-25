@@ -197,14 +197,19 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
                     ).values_adding_sources(added=self.sources_to_add),
                 },
             )
-        documents.save(
+        saved = documents.save(
             manifest_text=manifest_text,
             roadmap_text=self.roadmap_after(roadmap_text=documents.roadmap_text),
             project_root=project_root,
         )
+        saved_item = saved.items_by_identifier.get(self.item_identifier)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             created_item=created_item,
-            depends_on=self.depends_on_value.get(ManifestKey.DEPENDS_ON),
+            depends_on=(
+                tuple(PlanItem(content=saved_item).dependencies)
+                if self.depends_on is not None and saved_item is not None
+                else None
+            ),
         )

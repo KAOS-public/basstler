@@ -593,15 +593,18 @@ class ManifestKey(KeySpecification, Enum):
         """
         One entry of a sequence-styled value, newline-terminated.
 
-        An entry that fits on its own line is written as a quoted scalar and a longer
-        one as a folded block stripping its trailing newline (``>-``), so it parses back
-        as exactly the string it was given.
+        An entry that fits on its own line, or holds a character YAML only reads
+        escaped, is written as a quoted scalar and any other as a folded block stripping
+        its trailing newline (``>-``), so it parses back as the string it was given.
 
         :param entry: The entry's text.
         :param indentation: How the manifest the entry is written into indents its
             items.
         :return: The entry's lines.
         """
+        if yaml.SafeLoader.NON_PRINTABLE.search(entry):
+            escaped = yaml.safe_dump(entry, default_style='"', width=sys.maxsize)
+            return f"{indentation.nested}- {escaped}"
         prose = Prose(text=entry)
         quoted = f'{indentation.nested}- "{entry}"'
         fits_one_line = "\n" not in entry and len(quoted) <= prose.line_width

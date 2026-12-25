@@ -31,6 +31,7 @@ from basstler_testing.plan.concurrent_edits import (
     read_version,
 )
 from .bootstrap_scenario import (
+    CONFLICT_REASON,
     EXISTING_ITEM,
     LITERALLY_NOTED_ITEM,
     NEW_BRANCH,
@@ -431,6 +432,23 @@ def test_finishing_an_item_saves_the_plan_without_it(
     )
 
     assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_finishing_an_item_reports_no_blocker_count(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The save removes an item that landed, so no saved entry holds blockers to count.
+    """
+    report = update_request(
+        values_by_key={
+            ManifestKey.STATUS: ItemStatus.DONE.value,
+            ManifestKey.BLOCKERS: [CONFLICT_REASON],
+        }
+    ).update(project_root=bootstrap_repository.project_root)
+
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+    assert report.blocker_count is None
 
 
 # %% an item sharing its id with a wave and a track

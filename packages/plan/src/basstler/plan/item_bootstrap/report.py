@@ -79,12 +79,12 @@ class BootstrapReport(OperationReport):
 
     depends_on: tuple[str, ...] | None = None
     """
-    What the item depends on as written, when it was set.
+    What the saved item depends on, when that was set and the save kept the item.
     """
 
     blocker_count: int | None = None
     """
-    How many blockers were written, when they were set.
+    How many blockers the saved item has, when they were set and the save kept the item.
     """
 
     @property

@@ -338,7 +338,7 @@ class PlanDocuments:
 
     def save(
         self, *, manifest_text: str, roadmap_text: str, project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Push an edited manifest and roadmap through ``save-plan.sh`` as edits of the
         documents read at :attr:`read_at`, then read the notes branch back to confirm
@@ -349,6 +349,7 @@ class PlanDocuments:
         :param project_root: The repository to run the script from.
         :raises PlanSaveRefusedError: If the script refuses the documents.
         :raises PlanNotWrittenError: If the branch does not carry the edit afterwards.
+        :return: The plan as the branch then carries it, without what has landed.
         """
         written = {
             PlanDocument.MANIFEST: manifest_text,
@@ -358,11 +359,11 @@ class PlanDocuments:
             version=PlanVersion(manifest_text=manifest_text, roadmap_text=roadmap_text),
             project_root=project_root,
         )
-        self.confirm_written(written=written, project_root=project_root)
+        return self.confirm_written(written=written, project_root=project_root)
 
     def confirm_written(
         self, *, written: dict[PlanDocument, str], project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Check that the notes branch carries every change the save made to the documents
         as they were read, as the save stores them: the manifest without its landed
@@ -371,10 +372,11 @@ class PlanDocuments:
         :param written: The content each document was saved with.
         :param project_root: The repository to read within.
         :raises PlanNotWrittenError: If the branch lacks a change the save made.
+        :return: The plan as the branch carries it.
         """
-        landed = PlanDocuments.load(
+        stored = PlanDocuments.load(
             plan_identifier=self.plan_identifier, project_root=project_root
-        )
+        ).version
         session = PlanVersion(
             manifest_text=yaml.safe_dump(
                 PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
@@ -384,13 +386,14 @@ class PlanDocuments:
             roadmap_text=written[PlanDocument.ROADMAP],
         )
         unapplied = PlanMerge(
-            read=self.version, session=session, latest=landed.version
+            read=self.version, session=session, latest=stored
         ).unapplied_parts
         if unapplied:
             raise PlanNotWrittenError(
                 plan_identifier=self.plan_identifier,
                 documents=tuple(dict.fromkeys(part.document for part in unapplied)),
             )
+        return stored
 
 
 # %% saving through the hook script
