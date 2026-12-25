@@ -23,10 +23,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPOSITORY = Path(__file__).parents[3]
-STAND_INS = ("None", "__import__('unittest.mock').mock.MagicMock()")
+STAND_INS = (
+    "None",
+    "__import__('unittest.mock').mock.MagicMock()",
+    "type('Missing', (), {'__class_getitem__': classmethod(lambda one, two: one)})",
+)
 """
 What a missing name is bound to: ``None``, and only where a file still does not load, an
-object that takes any use.
+object that takes any use, then an empty class.
 """
 
 CONTROL = {

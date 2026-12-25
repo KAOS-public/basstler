@@ -103,4 +103,8 @@ repair and is reported as missed.
 
 ## Deviations
 
-None yet.
+- 2026-12-25: The drawn lines of measure 2 held no *Different* or *Raised before* of #422, #478
+  and #642, and none of #407, which had crashed. Measure 1 needs a *correct* one, so all 11 of
+  theirs were checked by hand too. They count for measure 1 only, never for measure 2.
+- 2026-12-25: The readers of #407 saw the page made after its crash was repaired, since there
+  was none before.

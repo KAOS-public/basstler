@@ -1,0 +1,532 @@
+{
+ "lines": [
+  {
+   "pull_request": 636,
+   "test": "packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_the_report_names_a_failed_check_of_a_later_page",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name",
+   "label": "Different",
+   "case": "fix/issue#2-<lambda>0",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/stack/tests/maintenance/test_branch_owner.py::test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/notes/tests/setup/test_package_steps.py::test_a_checkout_whose_path_holds_an_unprintable_space_is_named",
+   "label": "Raised before",
+   "case": "\\xa0",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 633,
+   "test": "packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case",
+   "label": "Different",
+   "case": "AN-OWNER/A-REPOSITORY-True",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space",
+   "label": "Raised before",
+   "case": "\\xa0",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 671,
+   "test": "packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff",
+   "label": "Different",
+   "case": "diff.interHunkContext-5",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole",
+   "label": "Different",
+   "case": "summary",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 633,
+   "test": "packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 667,
+   "test": "packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_listing_the_crossings_parses_each_module_once",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 671,
+   "test": "packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 411,
+   "test": "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py::test_a_card_depending_on_a_deferred_item_says_it_is_blocked_by_it",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 644,
+   "test": "packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review",
+   "label": "Different",
+   "case": "import-moved-past-assignment",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 655,
+   "test": "packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_changes_of_two_sessions_to_different_lines_are_both_kept",
+   "label": "Different",
+   "case": "PERSONAL-NOTES",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 644,
+   "test": "packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_change_that_may_rebind_a_name_needs_review",
+   "label": "Different",
+   "case": "star-imports-swapped",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 687,
+   "test": "packages/core/tests/test_shell_configuration.py::test_a_recorded_address_on_this_computer_is_not_used",
+   "label": "Different",
+   "case": "{relative_path}",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/rules/tests/code_rules/test_locale_encoding.py::test_an_encoding_passed_by_position_is_not_reported",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 667,
+   "test": "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/core/tests/test_credential_redaction.py::test_every_form_of_an_address_is_shown_redacted",
+   "label": "Different",
+   "case": "https://host.example/project?ref=main&access_token=a-secret-of-no-known-shape&page=2-https://host.example/project?ref=main&access_token=***&page=2",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 667,
+   "test": "packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 689,
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read",
+   "label": "Different",
+   "case": "packages/basstler/tests",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 644,
+   "test": "packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review",
+   "label": "Different",
+   "case": "guarded-import-removed",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_whose_last_line_does_not_end_are_saved_alone",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 655,
+   "test": "packages/basstler/tests/hooks/test_saves_of_two_sessions.py::test_a_change_after_the_sessions_own_save_is_kept",
+   "label": "Different",
+   "case": "PERSONAL-NOTES",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 408,
+   "test": "packages/github/tests/github/test_pull_request_state.py::test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 438,
+   "test": "packages/plan/tests/plan/test_handover.py::test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 678,
+   "test": "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes",
+   "label": "Not known",
+   "case": "claude/tracked-work-some-plan",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 485,
+   "test": "packages/rules/tests/code_rules/test_tree_removal.py::test_every_shutil_rmtree_is_reported",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/notes/tests/setup/test_session_checks.py::test_a_colleague_s_own_identity_is_the_one_compared",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/notes/tests/setup/test_package_steps.py::test_keeps_an_environment_whose_project_came_back_after_the_look",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 689,
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_runs_in_the_workspace_it_belongs_to",
+   "label": "No difference seen",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 687,
+   "test": "packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_is_unreachable",
+   "label": "New",
+   "case": "origin",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/git/tests/git/test_commands.py::test_the_worktree_holding_a_branch_is_found_from_any_other",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 438,
+   "test": "packages/hub/tests/plan_site/test_hub_page.py::test_an_index_hides_a_handed_over_plan_behind_a_checkbox",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 408,
+   "test": "packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_is_removed_afterwards",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/basstler/tests/hooks/test_session_start.py::test_keeps_the_environment_of_a_project_that_still_exists",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 418,
+   "test": "packages/plan/tests/plan/test_model_scale.py::test_a_setting_naming_no_shipped_scale_is_refused",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 411,
+   "test": "packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 642,
+   "test": "packages/basstler/tests/hooks/test_unsaved_local_instructions.py::test_a_file_that_cannot_be_copied_is_left_as_it_is",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/stack/tests/maintenance/test_restack.py::test_a_branch_handed_back_for_a_conflict_is_told_that_its_base_is_gone",
+   "label": "No difference seen",
+   "case": "clean",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 485,
+   "test": "packages/basstler/tests/hooks/test_session_start.py::test_reuses_the_uv_it_installed_before",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 687,
+   "test": "packages/basstler/tests/hooks/test_saves_to_the_named_notes.py::test_the_scripts_recognize_one_repository_in_every_form_of_its_address",
+   "label": "Not known",
+   "case": "https://notes.example/a-person/project-True",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 423,
+   "test": "packages/plan/tests/plan/test_deferred_dependencies.py::test_a_report_names_an_item_depending_on_a_deferred_plan",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 642,
+   "test": "packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/hub/tests/plan_site/test_entry_point_approval.py::test_the_entry_point_is_allowed",
+   "label": "New",
+   "case": "with arguments",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 423,
+   "test": "packages/plan/tests/plan/test_structure.py::test_a_plan_whose_every_item_landed_unblocks_its_dependents",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 642,
+   "test": "packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_a_field_is_added_beside_a_note_nested_in_an_unknown_key",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/hub/tests/plan_site/test_attach_approval.py::test_the_answer_is_written_under_the_keys_claude_code_reads",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/hub/tests/plan_site/test_setup_checks.py::test_a_site_only_another_remote_s_notes_record_is_not_the_one_saved_to",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 436,
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 426,
+   "test": "packages/hub/tests/plan_site/test_user_service.py::test_the_installed_unit_reads_back_as_the_service_that_installed_it",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 418,
+   "test": "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty",
+   "label": "New",
+   "case": "mechanical",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 614,
+   "test": "packages/basstler/tests/hooks/test_shell_configuration_sourcing.py::test_an_environments_lock_is_named_after_it_however_its_path_is_written",
+   "label": "No difference seen",
+   "case": "0-native",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 684,
+   "test": "packages/basstler/tests/hooks/test_session_start.py::test_never_removes_the_environment_the_session_runs",
+   "label": "No difference seen",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 408,
+   "test": "packages/stack/tests/pull_request_stack/test_reader.py::test_the_root_is_the_base_the_bottom_pull_request_builds_on",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 597,
+   "test": "packages/notes/tests/setup/test_notes_checks.py::test_a_remote_that_hangs_is_waited_for_once",
+   "label": "New",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 678,
+   "test": "packages/notes/tests/setup/test_inspection.py::test_other_repositories_have_rows_only_with_the_check_that_found_them",
+   "label": "Not known",
+   "case": "plan_site-2",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  },
+  {
+   "pull_request": 655,
+   "test": "packages/stack/tests/pull_request_stack/test_restack.py::test_a_refused_push_publishes_nothing_and_leaves_the_local_branches_alone",
+   "label": "New",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says the test needs CHECKED_OUT_ELSEWHERE. Only a neighbour in its file does: with that name bound to None the test passes before the change too."
+  },
+  {
+   "pull_request": 483,
+   "test": "packages/github/tests/github/test_account.py::test_an_account_is_the_same_one_in_any_letter_case",
+   "label": "New",
+   "case": "the-owner-True",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 678,
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_playbook_that_cannot_be_read_is_what_every_check_points_at",
+   "label": "Not known",
+   "case": "",
+   "right": false,
+   "why_wrong": "The page says two runs after the change disagree. By hand the test passes every time: the tool's time limit cut one run off, and it took the missing result for another one."
+  }
+ ]
+}

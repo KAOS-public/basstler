@@ -1,0 +1,37 @@
+control: 8 of 10 gives 8 of 10, 80% (49% to 94%)
+== plain, as frozen
+labels {'Different': 89, 'New': 676, 'Not known': 342, 'No difference seen': 101, 'Raised before': 14}
+1. something correct to show: 15 of 32, 47% (31% to 64%) [636, 422, 689, 478, 411, 633, 614, 644, 655, 687, 597, 684, 671, 642, 667]
+4. crashed: [407]
+4. seconds, installing aside: median 35.8 | under 120: 23 of 32, 72% (55% to 84%) | under 300: 31 of 32, 97% (84% to 99%) | load beside it, median: 3.75 | ran into the 240 s limit: [678, 655, 687, 671, 642, 485]
+== plain, #407 repaired
+labels {'Different': 89, 'New': 731, 'Not known': 348, 'No difference seen': 111, 'Raised before': 22}
+1. something correct to show: 16 of 32, 50% (34% to 66%) [636, 422, 689, 478, 411, 633, 614, 644, 655, 687, 597, 407, 684, 671, 642, 667]
+4. crashed: []
+4. seconds, installing aside: median 36.15 | under 120: 24 of 32, 75% (58% to 87%) | under 300: 32 of 32, 100% (89% to 100%) | load beside it, median: 3.75 | ran into the 240 s limit: [678, 655, 687, 671, 642, 485]
+5. readers said, before the check: {'nothing new': 14, 'tells something true and useful that I had not seen': 8, 'misleads': 10}
+5. useful: 4 of 32, 12% (5% to 28%) [422, 439, 408, 438]
+5. misleads: 17 of 32, 53% (36% to 69%) [478, 411, 678, 633, 614, 644, 655, 687, 597, 407, 434, 684, 418, 671, 642, 622, 485]
+5. nothing new: 11 of 32, 34% (20% to 52%) [636, 484, 689, 688, 686, 423, 436, 483, 667, 426, 437]
+== values, as frozen
+labels {'Different': 88, 'New': 631, 'Not known': 396, 'No difference seen': 93, 'Raised before': 14}
+1. something correct to show: 14 of 32, 44% (28% to 61%) [636, 422, 689, 478, 411, 633, 614, 644, 655, 597, 684, 671, 642, 667]
+4. crashed: [407]
+4. seconds, installing aside: median 37.0 | under 120: 23 of 32, 72% (55% to 84%) | under 300: 31 of 32, 97% (84% to 99%) | load beside it, median: 3.95 | ran into the 240 s limit: [678, 655, 687, 671, 642, 485]
+pages with a changed value: 16 [422, 478, 408, 633, 614, 644, 655, 597, 684, 423, 418, 671, 642, 667, 438, 426]
+== values, #407 repaired
+labels {'Different': 88, 'New': 686, 'Not known': 402, 'No difference seen': 103, 'Raised before': 22}
+1. something correct to show: 15 of 32, 47% (31% to 64%) [636, 422, 689, 478, 411, 633, 614, 644, 655, 597, 407, 684, 671, 642, 667]
+4. crashed: []
+4. seconds, installing aside: median 37.85 | under 120: 24 of 32, 75% (58% to 87%) | under 300: 32 of 32, 100% (89% to 100%) | load beside it, median: 3.95 | ran into the 240 s limit: [678, 655, 687, 671, 642, 485]
+pages with a changed value: 17 [422, 478, 408, 633, 614, 644, 655, 597, 407, 684, 423, 418, 671, 642, 667, 438, 426]
+5. readers said, before the check: {'nothing new': 14, 'tells something true and useful that I had not seen': 7, 'misleads': 11}
+5. useful: 5 of 32, 16% (7% to 32%) [439, 408, 667, 438, 426]
+5. misleads: 18 of 32, 56% (39% to 72%) [422, 478, 411, 678, 633, 614, 644, 655, 687, 597, 407, 434, 684, 418, 671, 642, 622, 485]
+5. nothing new: 9 of 32, 28% (16% to 45%) [636, 484, 689, 688, 686, 423, 436, 483, 437]
+== lines drawn with a seed and checked by hand
+2. all: 57 of 66, 86% (76% to 93%)
+2. Different and Raised before: 30 of 30, 100% (89% to 100%)
+2. all others: 27 of 36, 75% (59% to 86%)
+2. Not known: 1 of 9, 11% (2% to 43%)
+changed values confirmed: 16 of 20, 80% (58% to 92%)

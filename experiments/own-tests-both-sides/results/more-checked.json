@@ -1,0 +1,92 @@
+{
+ "lines": [
+  {
+   "pull_request": 422,
+   "test": "packages/hub/tests/plan_site/test_hub.py::test_a_notes_branch_is_read_with_the_viewers_github_login",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 478,
+   "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files",
+   "label": "Different",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 642,
+   "test": "packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text",
+   "label": "Different",
+   "case": "  an indented first line",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_the_result_answering_the_request_is_collected",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_concurrent_requests_each_collect_their_own_result",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_is_collected_even_if_its_run_failed_afterwards",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_is_asked_for_by_the_job_s_own_endpoint",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_job_log_this_credential_may_not_read_is_none",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_commits_its_answer_onto_the_request_s_branch",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  },
+  {
+   "pull_request": 407,
+   "test": "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_answer_committed_for_the_request_is_collected",
+   "label": "Raised before",
+   "case": "",
+   "right": true,
+   "why_wrong": ""
+  }
+ ]
+}
