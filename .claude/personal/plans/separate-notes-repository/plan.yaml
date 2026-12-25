@@ -45,16 +45,15 @@ items:
     '
 - id: setup-remote-name-resolution
   size: M
-  title: Setup resolves a --remote given as a remote name to its GitHub repository
+  title: Setup says why it skipped the owner check
   track: notes-setup
   difficulty: routine
   depends_on: []
   status: not started
   recommended_model: haiku
   kind: bug
-  notes: 'setup.personal_notes --remote team-notes (a remote whose URL is a GitHub repository)
-    printed ''it names no GitHub repository, or no GitHub token is set'' and skipped the owner
-    check. Read the remote''s URL before parsing it, and say which of the two causes applied.
+  notes: 'setup.personal_notes prints ''it names no GitHub repository, or no GitHub token
+    is set'' when it skips the owner check. Say which of the two causes applied.
 
     '
 - id: separate-notes-repository-setup
