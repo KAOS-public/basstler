@@ -734,8 +734,7 @@ class PlanFiles:
         original = PlanManifest.from_yaml(text=written_text, path=self.manifest)
         if not original.items and not destination.manifest.exists():
             raise NewPlanWithoutItemsError(plan_identifier=original.identifier)
-        manifest = original.without_landed_items()
-        if not manifest.items:
+        if not original.without_landed_items().items:
             DirectoryTree(root=destination.manifest.parent).remove()
             self.release_dependents(plan=original, destination=destination)
             return StagedPlan.REMOVED
@@ -744,6 +743,7 @@ class PlanFiles:
             if destination.manifest.exists()
             else None
         )
+        manifest = original.without_landed_items(stored_manifest=stored)
         plan = Plan(
             manifest=manifest,
             roadmap=Roadmap.from_text(text=TextFile(path=self.roadmap).read()),
