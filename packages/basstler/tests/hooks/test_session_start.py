@@ -940,7 +940,7 @@ class NotesOfASessionStart:
     """
 
     @classmethod
-    def from_run_in(cls, repository: ScratchRepository) -> NotesOfASessionStart:
+    def from_run_in(cls, *, repository: ScratchRepository) -> NotesOfASessionStart:
         """
         :param repository: The scratch repository to run a session start in.
         :return: What it did there.
@@ -983,12 +983,12 @@ def test_the_shell_does_with_a_pointer_what_the_package_does(
     pointing_origin.replace_package_module(
         module=session_notes, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
     )
-    in_the_shell = NotesOfASessionStart.from_run_in(pointing_origin)
+    in_the_shell = NotesOfASessionStart.from_run_in(repository=pointing_origin)
     pointing_origin.replace_package_module(
         module=session_notes, stand_in=Path(session_notes.__file__)
     )
 
-    assert in_the_shell == NotesOfASessionStart.from_run_in(pointing_origin)
+    assert in_the_shell == NotesOfASessionStart.from_run_in(repository=pointing_origin)
 
 
 # %% the plan line
