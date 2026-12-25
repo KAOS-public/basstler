@@ -26,9 +26,9 @@ from basstler.github.repository_access import PullRequestReader
 from basstler.upstream_reviews.action.exchange import (
     ActionAnswer,
     ActionRequest,
+    ActionRequestKey,
     ActionRequestKind,
 )
-from basstler.upstream_reviews.action.recording import ActionJSONKey
 
 # %% vocabulary
 
@@ -46,7 +46,7 @@ class OpenPullRequestsKey(StrEnum):
 # %% the exchange
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestsRequest(ActionRequest):
     """
     A request for the upstream's open pull requests opened from the fork's branches.
@@ -70,35 +70,37 @@ class OpenPullRequestsRequest(ActionRequest):
         return ActionRequestKind.OPEN_PULL_REQUESTS
 
     @classmethod
-    def fresh(cls, upstream: Repository, fork: Repository) -> OpenPullRequestsRequest:
+    def fresh(
+        cls, *, upstream: Repository, fork: Repository
+    ) -> OpenPullRequestsRequest:
         """
         :param upstream: The repository to read.
         :param fork: The fork whose branches to look for.
         :return: A request with an identifier of its own.
         """
-        return cls(secrets.token_hex(8), upstream, fork)
+        return cls(identifier=secrets.token_hex(8), upstream=upstream, fork=fork)
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> OpenPullRequestsRequest:
+    def from_json(cls, *, data: dict[str, Any]) -> OpenPullRequestsRequest:
         """
         :param data: A pushed request.
         :return: The parsed request.
         """
         return cls(
-            data[ActionJSONKey.REQUEST_IDENTIFIER],
-            Repository.parse(data[OpenPullRequestsKey.UPSTREAM]),
-            Repository.parse(data[OpenPullRequestsKey.FORK]),
+            identifier=data[ActionRequestKey.REQUEST_IDENTIFIER],
+            upstream=Repository.parse(text=data[OpenPullRequestsKey.UPSTREAM]),
+            fork=Repository.parse(text=data[OpenPullRequestsKey.FORK]),
         )
 
     def to_json(self) -> dict[str, Any]:
         return {
-            ActionJSONKey.REQUEST_IDENTIFIER: self.identifier,
+            ActionRequestKey.REQUEST_IDENTIFIER: self.identifier,
             OpenPullRequestsKey.UPSTREAM: self.upstream.full_name,
             OpenPullRequestsKey.FORK: self.fork.full_name,
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestsAnswer(ActionAnswer):
     """
     The upstream pull requests the run found opened from the fork's branches.
@@ -111,7 +113,7 @@ class OpenPullRequestsAnswer(ActionAnswer):
 
     @classmethod
     def answering(
-        cls, request: OpenPullRequestsRequest, upstream: PullRequestReader
+        cls, *, request: OpenPullRequestsRequest, upstream: PullRequestReader
     ) -> OpenPullRequestsAnswer:
         """
         :param request: The branch's request.
@@ -119,28 +121,28 @@ class OpenPullRequestsAnswer(ActionAnswer):
         :return: What the run commits.
         """
         return cls(
-            request.identifier,
-            UpstreamPullRequests.from_api_records(
-                upstream.open_pull_requests(), request.fork
+            request_identifier=request.identifier,
+            upstream_pull_requests=UpstreamPullRequests.from_api_records(
+                records=upstream.open_pull_requests(), fork=request.fork
             ),
         )
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> OpenPullRequestsAnswer:
+    def from_json(cls, *, data: dict[str, Any]) -> OpenPullRequestsAnswer:
         """
         :param data: A committed answer.
         :return: The parsed answer.
         """
         return cls(
-            data[ActionJSONKey.REQUEST_IDENTIFIER],
-            UpstreamPullRequests.from_json(
-                data[OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS]
+            request_identifier=data[ActionRequestKey.REQUEST_IDENTIFIER],
+            upstream_pull_requests=UpstreamPullRequests.from_json(
+                data=data[OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS]
             ),
         )
 
     def to_json(self) -> dict[str, Any]:
         return {
-            ActionJSONKey.REQUEST_IDENTIFIER: self.request_identifier,
+            ActionRequestKey.REQUEST_IDENTIFIER: self.request_identifier,
             OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS: (
                 self.upstream_pull_requests.to_json()
             ),
@@ -162,7 +164,7 @@ class UpstreamPullRequestsKey(StrEnum):
     PULL_REQUEST_BY_BRANCH = "pull_request_by_branch"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequests:
     """
     The open upstream pull requests opened from the fork's branches.
@@ -178,23 +180,25 @@ class UpstreamPullRequests:
     Each fork branch under review, and the upstream pull request reviewing it.
     """
 
-    def pull_request_for(self, head: PullRequestHead) -> int | None:
+    def pull_request_for(self, *, head: PullRequestHead) -> int | None:
         """:param head: A fork pull request's head.
         :return: The open upstream pull request opened from it, ``None`` when there is
             none or the head lives outside the fork."""
-        if head.repository != self.fork.full_name:
+        if not head.is_on(repository=self.fork):
             return None
         return self.pull_request_by_branch.get(head.branch)
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> UpstreamPullRequests:
+    def from_json(cls, *, data: Mapping[str, Any]) -> UpstreamPullRequests:
         """
         :param data: What :meth:`to_json` wrote.
         :return: The pull requests it holds.
         """
         return cls(
-            Repository.parse(data[UpstreamPullRequestsKey.FORK]),
-            dict(data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]),
+            fork=Repository.parse(text=data[UpstreamPullRequestsKey.FORK]),
+            pull_request_by_branch=dict(
+                data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]
+            ),
         )
 
     def to_json(self) -> dict[str, Any]:
@@ -208,7 +212,7 @@ class UpstreamPullRequests:
 
     @classmethod
     def from_api_records(
-        cls, records: Iterable[PullRequestRecord], fork: Repository
+        cls, *, records: Iterable[PullRequestRecord], fork: Repository
     ) -> UpstreamPullRequests:
         """
         :param records: The upstream's open pull requests.
@@ -216,4 +220,9 @@ class UpstreamPullRequests:
         :return: The ones whose head is a branch of *fork*.
         :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
-        return cls(fork, PullRequestHead.numbers_by_branch(records, fork.full_name))
+        return cls(
+            fork=fork,
+            pull_request_by_branch=PullRequestHead.numbers_by_branch(
+                records=records, repository=fork
+            ),
+        )

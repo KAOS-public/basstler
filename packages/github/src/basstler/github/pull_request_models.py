@@ -5,22 +5,32 @@ GraphQL API returns them, and the snapshot a report is rendered from.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Annotated, Literal
+from krrood.patterns.called_positionally import called_positionally
 
-from pydantic import AliasPath, Field
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
+
+from pydantic import AliasPath, Field, model_validator
 
 from basstler.github.repository import PullRequestReference
 from basstler.github.wire_form import PullRequestNumber
 from basstler.github.graphql import GraphQLConnection
 from basstler.github.review_models import (
     BranchPullRequest,
+    PageInfo,
     Review,
+    ReviewPage,
     ReviewThread,
     ReviewThreadPage,
+    ReviewThreadState,
 )
-from basstler.github.states import CheckOutcome, CombinedCheckState, ConclusionOutcome
-from basstler.github.web_page import AbsentAsEmpty
+from basstler.github.states import (
+    CheckOutcome,
+    CombinedCheckState,
+    ConclusionOutcome,
+    ReviewCommentState,
+)
+from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
 # %% models mirroring the pull request
@@ -126,7 +136,7 @@ class CheckStatus(ValidatedJSONModel):
     """
 
     @classmethod
-    def over(cls, results: list[CheckResult]) -> CheckStatus | None:
+    def over(cls, *, results: list[CheckResult]) -> CheckStatus | None:
         """
         Gather checks read one by one, computing the verdict GitHub would give them.
 
@@ -136,7 +146,9 @@ class CheckStatus(ValidatedJSONModel):
         if not results:
             return None
         return cls(
-            state=CombinedCheckState.over([result.outcome for result in results]),
+            state=CombinedCheckState.over(
+                outcomes=[result.outcome for result in results]
+            ),
             results=results,
         )
 
@@ -145,16 +157,57 @@ class CheckStatus(ValidatedJSONModel):
         """:return: The checks that did not report success."""
         return [result for result in self.results if not result.succeeded]
 
+    @property
+    def holding_back(self) -> list[CheckResult]:
+        """
+        :return: The checks that keep the pull request from passing, as GitHub counts
+            them: neither a neutral nor a skipped one does.
+        """
+        return [
+            result
+            for result in self.results
+            if result.outcome.combined_state is not CombinedCheckState.SUCCESS
+        ]
+
 
 class GraphQLCheckStatus(CheckStatus):
     """
-    The checks of a commit, as GitHub's GraphQL API rolls them up.
+    One page of a commit's checks, as GitHub's GraphQL API rolls them up.
     """
 
     results: Annotated[GraphQLConnection[GraphQLCheck], Field(alias="contexts")]
     """
-    Every check, in the order GitHub returned them.
+    The checks on this page, in the order GitHub returned them.
     """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page of checks follows, and the cursor to request it with.
+    """
+
+    @called_positionally
+    @model_validator(mode="before")
+    @classmethod
+    def read_page_info(cls, data: Any) -> Any:
+        """
+        :param data: The rolled-up checks, whose page info GitHub nests in the list.
+        :return: The checks, with the page info beside the list.
+        """
+        return {**data, "pageInfo": data["contexts"].get("pageInfo")}
+
+    @classmethod
+    def over_pages(cls, *, pages: list[GraphQLCheckStatus]) -> CheckStatus | None:
+        """
+        :param pages: Every page of the checks, first page first.
+        :return: All their checks under the verdict read last, or ``None`` when nothing
+            has reported.
+        """
+        if not pages:
+            return None
+        return CheckStatus(
+            state=pages[-1].state,
+            results=[result for page in pages for result in page.results],
+        )
 
 
 class Commit(ValidatedJSONModel):
@@ -201,9 +254,9 @@ class PullRequest(ValidatedJSONModel):
     The commits the query selected, which is the head commit alone.
     """
 
-    reviews: GraphQLConnection[Review]
+    reviews: ReviewPage
     """
-    Every submitted review, oldest first.
+    The page of reviews this response carried.
     """
 
     review_threads: Annotated[ReviewThreadPage, Field(alias="reviewThreads")]
@@ -212,9 +265,9 @@ class PullRequest(ValidatedJSONModel):
     """
 
     @property
-    def checks(self) -> CheckStatus | None:
+    def checks(self) -> GraphQLCheckStatus | None:
         """
-        The checks reported against the head commit.
+        The page of checks reported against the head commit.
 
         GitHub hangs the combined checks off the commit rather than the pull request.
 
@@ -224,8 +277,17 @@ class PullRequest(ValidatedJSONModel):
             return None
         return self.commits[-1].commit.checks
 
+    @property
+    def check_page_info(self) -> PageInfo:
+        """
+        Where the page of checks stands, which is the end when nothing has reported.
+        """
+        if self.checks is None:
+            return PageInfo(has_next_page=False, end_cursor=None)
+        return self.checks.page_info
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequestSnapshot:
     """
     Everything read from one upstream pull request in a single run.
@@ -258,19 +320,24 @@ class UpstreamPullRequestSnapshot:
 
     @classmethod
     def assemble(
-        cls, pull_request: PullRequest, threads: list[ReviewThread]
+        cls,
+        *,
+        pull_request: PullRequest,
+        threads: list[ReviewThread],
+        reviews: list[Review],
     ) -> UpstreamPullRequestSnapshot:
         """
-        Combine a parsed pull request with every thread its pages carried.
+        Combine a parsed pull request with every thread and review its pages carried.
 
         :param pull_request: The pull request, as the last page read it.
         :param threads: Every thread gathered across the paged reads.
+        :param reviews: Every review gathered across the paged reads.
         :return: The assembled snapshot.
         """
         return cls(
             reference=pull_request.reference,
             title=pull_request.title,
-            reviews=pull_request.reviews,
+            reviews=reviews,
             threads=threads,
             checks=pull_request.checks,
         )
@@ -280,7 +347,7 @@ class UpstreamPullRequestSnapshot:
         """:return: The threads still awaiting action."""
         return [thread for thread in self.threads if not thread.is_resolved]
 
-    def thread(self, identifier: str) -> ReviewThread:
+    def thread(self, *, identifier: str) -> ReviewThread:
         """
         Look one thread up by its node identifier.
 
@@ -318,4 +385,113 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
     ]
     """
     The pull request, carrying one page of its review threads.
+    """
+
+
+# %% the review threads of every open pull request
+
+
+class ListedReviewThread(ReviewThreadState):
+    """
+    A review thread, with the state of its first comment as all that is read of them.
+    """
+
+    first_comment_state: Annotated[
+        ReviewCommentState,
+        Field(validation_alias=AliasPath("comments", "nodes", 0, "state")),
+    ] = ReviewCommentState.SUBMITTED
+    """
+    Whether the comment that opened the thread is submitted, and so the thread itself.
+    """
+
+    @property
+    def is_unresolved(self) -> bool:
+        """:return: Whether everyone can read the thread and it is not resolved."""
+        return (
+            self.first_comment_state is ReviewCommentState.SUBMITTED
+            and not self.is_resolved
+        )
+
+
+class ReviewThreadStatePage(ValidatedJSONModel):
+    """
+    The first page of a pull request's review threads, each read only for whether it is
+    submitted and resolved.
+    """
+
+    threads: Annotated[list[ListedReviewThread], Field(alias="nodes")]
+    """
+    The threads on the page.
+    """
+
+    has_next_page: Annotated[
+        bool, Field(validation_alias=AliasPath("pageInfo", "hasNextPage"))
+    ] = False
+    """
+    Whether the pull request has more threads than these.
+    """
+
+    @property
+    def unresolved_count(self) -> int | None:
+        """
+        How many of :attr:`threads` are not resolved, ``None`` when none is but more
+        threads follow, any of which may be unresolved.
+        """
+        count = sum(thread.is_unresolved for thread in self.threads)
+        return None if count == 0 and self.has_next_page else count
+
+
+class PullRequestReviewState(ValidatedJSONModel):
+    """
+    How far one open pull request's review is: how many reviews it has, and its review
+    threads, each read only for whether it is resolved.
+    """
+
+    reference: Annotated[
+        PullRequestReference, Field(alias="number"), PullRequestNumber()
+    ]
+    """
+    The pull request, on the repository it was read from.
+    """
+
+    thread_page: Annotated[ReviewThreadStatePage, Field(alias="reviewThreads")]
+    """
+    The first page of its review threads.
+    """
+
+    review_count: Annotated[
+        int, Field(validation_alias=AliasPath("reviews", "totalCount"))
+    ]
+    """
+    How many reviews were submitted on it.
+    """
+
+
+class OpenPullRequestThreadsPage(ValidatedJSONModel):
+    """
+    One page of a repository's open pull requests, with where it stands in the list.
+    """
+
+    pull_requests: Annotated[list[PullRequestReviewState], Field(alias="nodes")]
+    """
+    The pull requests on this page.
+    """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page follows, and the cursor to request it with.
+    """
+
+
+class OpenPullRequestThreadsResult(ValidatedJSONModel):
+    """
+    What :attr:`GraphQLDocument.OPEN_PULL_REQUEST_THREADS` returns.
+    """
+
+    page: Annotated[
+        OpenPullRequestThreadsPage,
+        Field(validation_alias=AliasPath("repository", "pullRequests")),
+    ]
+    """
+    One page of the repository's open pull requests.
     """

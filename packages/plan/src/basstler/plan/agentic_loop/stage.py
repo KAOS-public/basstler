@@ -10,15 +10,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import AgenticLoopLocation, RepositoryStateLocation
 from basstler.plan.agentic_loop.settings import LoopSettings
+from basstler.plan.locations import PlanStateLocation
 from basstler.plan.skills import PlanItemResolveSkill, PlanItemReviewSkill
-from basstler.playbook.skill import Skill
-from basstler.render_common import TemplatePage
+from basstler.playbook.skill import Skill, SkillInvocation
 from basstler.text_file import TextFile
 
 # %% the stages a loop starts sessions for
@@ -40,15 +38,15 @@ class LoopStage(StrEnum):
     """
 
     @property
-    def skill(self) -> Skill:
+    def skill(self) -> type[Skill]:
         """
         The skill a session of this stage runs.
         """
         match self:
             case LoopStage.REVIEW:
-                return PlanItemReviewSkill()
+                return PlanItemReviewSkill
             case LoopStage.RESOLVE:
-                return PlanItemResolveSkill()
+                return PlanItemResolveSkill
 
 
 class LoopEnd(StrEnum):
@@ -75,6 +73,31 @@ class LoopEnd(StrEnum):
 # %% the next session
 
 
+@dataclass(frozen=True, kw_only=True)
+class LoopPullRequest(PullRequestReference):
+    """
+    A pull request a loop works on, with the branch its sessions check out.
+    """
+
+    branch: str
+    """
+    The name of the pull request's head branch.
+    """
+
+    @classmethod
+    def checked_out(cls, *, git: GitCommandRunner, number: int) -> LoopPullRequest:
+        """
+        :param git: A checkout of the pull request's head branch.
+        :param number: The pull request's number.
+        :return: The pull request, on the repository ``origin`` points at.
+        """
+        return cls(
+            repository=Repository.from_configured_remote(git=git),
+            number=number,
+            branch=git.checked_out_branch(),
+        )
+
+
 class NextSession(ValidatedJSONModel):
     """
     A session the loop starts on one pull request.
@@ -95,7 +118,7 @@ class NextSession(ValidatedJSONModel):
     The name of the pull request's head branch, which the session checks out.
     """
 
-    pull_request: int
+    pull_request_number: int
     """
     The pull request's number.
     """
@@ -110,67 +133,63 @@ class NextSession(ValidatedJSONModel):
         """
         The session's title in the user's session list.
         """
-        return f"{self.stage.skill.skill_name} #{self.pull_request}"
+        return f"{self.stage.skill.skill_name} #{self.pull_request_number}"
 
     @property
     def prompt(self) -> str:
         """
         The session's first message, which invokes its stage's skill.
         """
-        return NextSessionPrompt(self).render()
+        return StageInvocation(session=self).command_line
 
 
-@dataclass(frozen=True)
-class NextSessionPrompt(TemplatePage):
+class StageArgument(StrEnum):
     """
-    The first message of a session the loop starts.
+    The arguments a stage's skill reads as ``name=value``.
+    """
+
+    ROUND = "round"
+    """
+    The review the stage runs or resolves.
+    """
+
+    LOOP = "loop"
+    """
+    Whether the run asks for the loop, whatever the user's setting.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class StageInvocation(SkillInvocation):
+    """
+    The run of a stage's skill that a session of the loop starts with.
     """
 
     session: NextSession
     """
-    The session it starts.
+    The session.
     """
 
-    @classproperty
-    def template(cls) -> str:
-        return AgenticLoopLocation.PROMPT_TEMPLATE.name
+    @property
+    def skill(self) -> type[Skill]:
+        """
+        :attr:`SkillInvocation.skill`: the skill of the session's stage.
+        """
+        return self.session.stage.skill
 
-    def render(self) -> str:
-        """
-        :return: The message, on one line.
-        """
-        return self.render_template(session=self.session).strip()
+    @property
+    def arguments(self) -> tuple[str, ...]:
+        return (
+            str(self.session.pull_request_number),
+            f"{StageArgument.ROUND}={self.session.review_round}",
+            f"{StageArgument.LOOP}=on",
+        )
 
 
 # %% finished stages
 
 
-@dataclass(frozen=True)
-class LoopPullRequest(PullRequestReference):
-    """
-    A pull request a loop works on, with the branch its sessions check out.
-    """
-
-    branch: str
-    """
-    The name of the pull request's head branch.
-    """
-
-    @classmethod
-    def checked_out(cls, git: GitCommandRunner, number: int) -> LoopPullRequest:
-        """
-        :param git: A checkout of the pull request's head branch.
-        :param number: The pull request's number.
-        :return: The pull request, on the repository ``origin`` points at.
-        """
-        return cls(
-            Repository.from_configured_remote(git),
-            number,
-            git.checked_out_branch(),
-        )
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StageCompletion(ABC):
     """
     A stage that finished on one pull request.
@@ -187,13 +206,13 @@ class StageCompletion(ABC):
     """
 
     @abstractmethod
-    def successor(self, maximum_review_rounds: int) -> NextSession | LoopEnd:
+    def successor(self, *, maximum_review_rounds: int) -> NextSession | LoopEnd:
         """
         :param maximum_review_rounds: The most reviews the pull request gets.
         :return: The session the loop starts next, or why it starts none.
         """
 
-    def next_session(self, stage: LoopStage, review_round: int) -> NextSession:
+    def next_session(self, *, stage: LoopStage, review_round: int) -> NextSession:
         """
         :param stage: The stage the next session runs.
         :param review_round: The review it runs or resolves.
@@ -203,25 +222,27 @@ class StageCompletion(ABC):
             stage=stage,
             repository=self.pull_request.repository,
             branch=self.pull_request.branch,
-            pull_request=self.pull_request.number,
+            pull_request_number=self.pull_request.number,
             review_round=review_round,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChangesCompletion(StageCompletion):
     """
     A kickoff or a resolve that pushed changes to the pull request, which the next
     review reads.
     """
 
-    def successor(self, maximum_review_rounds: int) -> NextSession | LoopEnd:
+    def successor(self, *, maximum_review_rounds: int) -> NextSession | LoopEnd:
         if self.review_round >= maximum_review_rounds:
             return LoopEnd.ROUNDS_USED_UP
-        return self.next_session(LoopStage.REVIEW, self.review_round + 1)
+        return self.next_session(
+            stage=LoopStage.REVIEW, review_round=self.review_round + 1
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewCompletion(StageCompletion):
     """
     A review that posted its findings on the pull request.
@@ -232,10 +253,12 @@ class ReviewCompletion(StageCompletion):
     How many findings the review posted.
     """
 
-    def successor(self, maximum_review_rounds: int) -> NextSession | LoopEnd:
+    def successor(self, *, maximum_review_rounds: int) -> NextSession | LoopEnd:
         if self.findings == 0:
             return LoopEnd.NOTHING_FOUND
-        return self.next_session(LoopStage.RESOLVE, self.review_round)
+        return self.next_session(
+            stage=LoopStage.RESOLVE, review_round=self.review_round
+        )
 
 
 # %% the loop
@@ -257,7 +280,7 @@ class LoopStep(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_successor(cls, successor: NextSession | LoopEnd) -> LoopStep:
+    def from_successor(cls, *, successor: NextSession | LoopEnd) -> LoopStep:
         """
         :param successor: What the loop starts next, or why it starts nothing.
         :return: The step it stands for.
@@ -267,7 +290,7 @@ class LoopStep(ValidatedJSONModel):
         return cls(next_session=successor)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AgenticLoop:
     """
     The loop as one run sees it: the user's setting, and what the run asked for.
@@ -291,20 +314,22 @@ class AgenticLoop:
         """
         return self.settings.enabled if self.requested is None else self.requested
 
-    def successor(self, completion: StageCompletion) -> NextSession | LoopEnd:
+    def successor(self, *, completion: StageCompletion) -> NextSession | LoopEnd:
         """
         :param completion: The stage that finished.
         :return: The session the loop starts next, or why it starts none.
         """
         if not self.enabled:
             return LoopEnd.TURNED_OFF
-        return completion.successor(self.settings.maximum_review_rounds)
+        return completion.successor(
+            maximum_review_rounds=self.settings.maximum_review_rounds
+        )
 
 
 # %% the session waiting for the turn's end
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PendingSession:
     """
     The session a finished stage asks the end of its turn to start, kept per repository.
@@ -321,15 +346,15 @@ class PendingSession:
         The file the session is recorded in until it is started.
         """
         return self.git.repository_state_path(
-            RepositoryStateLocation.AGENTIC_LOOP_NEXT_SESSION
+            location=PlanStateLocation.AGENTIC_LOOP_NEXT_SESSION
         )
 
-    def record(self, session: NextSession) -> None:
+    def record(self, *, session: NextSession) -> None:
         """
         :param session: The session to start when the turn ends.
         """
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(self.path).write(json.dumps(session.to_json()))
+        TextFile(path=self.path).write(text=json.dumps(session.to_json()))
 
     def take(self) -> NextSession | None:
         """
@@ -338,6 +363,8 @@ class PendingSession:
         """
         if not self.path.exists():
             return None
-        session = NextSession.from_json(json.loads(TextFile(self.path).read()))
+        session = NextSession.from_json(
+            data=json.loads(TextFile(path=self.path).read())
+        )
         self.path.unlink()
         return session

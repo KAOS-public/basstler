@@ -1,10 +1,7 @@
 """
 Integration tests for the personal Claude Code settings round trip: session-start.sh
 writing `.claude/settings.local.json` from the personal-notes branch, and save-personal-
-settings.sh pushing local edits back to it.
-
-Runs the real scripts against a local `git init --bare` fixture instead of a real
-remote - no network access or real personal-notes branch involved.
+settings.sh pushing local edits back, against a local bare repository.
 """
 
 from __future__ import annotations
@@ -48,10 +45,10 @@ def settings_repository(scratch_repository: ScratchRepository) -> ScratchReposit
         PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name,
         PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT.name,
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -71,7 +68,7 @@ def run_hook(
     :param script_name: File name of the script within the plugin's hooks.
     :return: The finished subprocess, whether it succeeded or not.
     """
-    return repository.run_hook_script(script_name)
+    return repository.run_hook_script(script_name=script_name)
 
 
 def local_settings_of(repository: ScratchRepository) -> str:
@@ -95,7 +92,7 @@ def settings_on_notes_branch(repository: ScratchRepository) -> str:
     :return: The committed content.
     """
     checkout = repository.clone_notes_branch(
-        repository.project_root.parent / "settings-verify-checkout"
+        destination=repository.project_root.parent / "settings-verify-checkout"
     )
     return (checkout / PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH).read_text(
         encoding="utf-8"
@@ -108,8 +105,12 @@ def settings_on_notes_branch(repository: ScratchRepository) -> str:
 def test_writes_the_branch_settings_when_the_project_has_none(
     settings_repository: ScratchRepository,
 ):
+    """
+    Writes the branch settings when the project has none.
+    """
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
@@ -125,6 +126,9 @@ def test_writes_the_branch_settings_when_the_project_has_none(
 def test_writes_no_settings_when_the_branch_has_none(
     settings_repository: ScratchRepository,
 ):
+    """
+    Writes no settings when the branch has none.
+    """
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
 
     assert result.returncode == 0, result.stderr
@@ -140,12 +144,17 @@ def test_writes_no_settings_when_the_branch_has_none(
 def test_updates_settings_untouched_since_the_last_sync(
     settings_repository: ScratchRepository,
 ):
+    """
+    Updates settings untouched since the last sync.
+    """
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
     )
     run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, UPDATED_PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=UPDATED_PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
@@ -157,13 +166,20 @@ def test_updates_settings_untouched_since_the_last_sync(
 def test_keeps_settings_edited_since_the_last_sync(
     settings_repository: ScratchRepository,
 ):
+    """
+    Keeps settings edited since the last sync.
+    """
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
     )
     run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
-    settings_repository.write(PersonalNotesPath.LOCAL_SETTINGS, LOCALLY_EDITED_SETTINGS)
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=LOCALLY_EDITED_SETTINGS
+    )
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, UPDATED_PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=UPDATED_PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
@@ -179,9 +195,15 @@ def test_keeps_settings_edited_since_the_last_sync(
 def test_keeps_settings_that_were_never_synced(
     settings_repository: ScratchRepository,
 ):
-    settings_repository.write(PersonalNotesPath.LOCAL_SETTINGS, LOCALLY_EDITED_SETTINGS)
+    """
+    Keeps settings that were never synced.
+    """
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=LOCALLY_EDITED_SETTINGS
+    )
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
@@ -194,7 +216,12 @@ def test_keeps_settings_that_were_never_synced(
 
 
 def test_saves_local_settings_to_the_branch(settings_repository: ScratchRepository):
-    settings_repository.write(PersonalNotesPath.LOCAL_SETTINGS, PERSONAL_SETTINGS)
+    """
+    Saves local settings to the branch.
+    """
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=PERSONAL_SETTINGS
+    )
 
     result = run_hook(
         settings_repository, PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name
@@ -207,10 +234,16 @@ def test_saves_local_settings_to_the_branch(settings_repository: ScratchReposito
 def test_saved_settings_are_no_longer_treated_as_local_edits(
     settings_repository: ScratchRepository,
 ):
-    settings_repository.write(PersonalNotesPath.LOCAL_SETTINGS, LOCALLY_EDITED_SETTINGS)
+    """
+    Saved settings are no longer treated as local edits.
+    """
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=LOCALLY_EDITED_SETTINGS
+    )
     run_hook(settings_repository, PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name)
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, UPDATED_PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=UPDATED_PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
@@ -222,6 +255,9 @@ def test_saved_settings_are_no_longer_treated_as_local_edits(
 def test_saving_without_local_settings_fails_with_a_clear_message(
     settings_repository: ScratchRepository,
 ):
+    """
+    Saving without local settings fails with a clear message.
+    """
     result = run_hook(
         settings_repository, PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name
     )
@@ -229,7 +265,7 @@ def test_saving_without_local_settings_fails_with_a_clear_message(
     assert result.returncode == 1
     assert result.stderr.startswith(
         f"No {PersonalNotesPath.LOCAL_SETTINGS.as_posix()} at the project root "
-        f"({BashPath(settings_repository.project_root / PersonalNotesPath.LOCAL_SETTINGS).text})"
+        f"({BashPath(path=settings_repository.project_root / PersonalNotesPath.LOCAL_SETTINGS).text})"
         " - nothing to save.\n"
     )
 
@@ -240,15 +276,19 @@ def test_saving_without_local_settings_fails_with_a_clear_message(
 def test_records_the_settings_stamp_in_the_git_directory(
     settings_repository: ScratchRepository,
 ):
+    """
+    Records the settings stamp in the git directory.
+    """
     settings_repository.update_notes_branch_file(
-        PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
     )
 
     result = run_hook(settings_repository, PluginLocation.SESSION_START_SCRIPT.name)
 
     assert result.returncode == 0, result.stderr
     stamp = settings_repository.git.repository_state_path(
-        RepositoryStateLocation.PERSONAL_SETTINGS_SYNC_STAMP
+        location=RepositoryStateLocation.PERSONAL_SETTINGS_SYNC_STAMP
     )
     assert (
         stamp.read_text(encoding="utf-8").strip()
@@ -261,3 +301,26 @@ def test_records_the_settings_stamp_in_the_git_directory(
         / ProjectLocation.CLAUDE_CODE_DIRECTORY
         / ".personal-settings-sync-hash"
     ).exists()
+
+
+# %% the project's commit hooks
+
+
+def test_the_projects_commit_hooks_do_not_stop_saving_settings(
+    settings_repository: ScratchRepository,
+):
+    """
+    The project's pre-commit checks do not run on the notes branch, which carries none
+    of the files they check.
+    """
+    settings_repository.reject_every_commit()
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=PERSONAL_SETTINGS
+    )
+
+    result = run_hook(
+        settings_repository, PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert settings_on_notes_branch(settings_repository) == PERSONAL_SETTINGS

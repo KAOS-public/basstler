@@ -16,11 +16,13 @@ from pathlib import Path
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.github.constants import GitHubExecutable
+from basstler.github.post import GitHubPost
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import ForkPullRequests
-from basstler.locations import ClaudeCodeVariable, RepositoryStateLocation
+from basstler.locations import ClaudeCodeVariable
+from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.commands import (
     MaintenanceCommand,
     MaintenancePass,
@@ -38,6 +40,7 @@ from basstler_testing.script_runner import PythonModuleRunner
 from basstler_testing.maintenance.fork import (
     MAINTENANCE_MODULE,
     a_stack,
+    client_seeing_a_public_upstream,
     make_configuration,
 )
 from basstler_testing.fork_checkout import ForkCheckout
@@ -46,7 +49,7 @@ from basstler_testing.github.pull_request_samples import PromotionSampleText
 # %% reporting a branch back to its owner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedLabelWrite:
     """
     One label set written to a pull request.
@@ -63,7 +66,7 @@ class RecordedLabelWrite:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedComment:
     """
     One comment posted on a pull request.
@@ -76,11 +79,11 @@ class RecordedComment:
 
     body: str
     """
-    What the comment said.
+    What the comment said, in Markdown.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedDescription:
     """
     One description written to a pull request.
@@ -97,15 +100,10 @@ class RecordedDescription:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingPullRequests(ForkPullRequests):
     """
     Stands in for the fork, recording every write instead of making it.
-
-    The three writes it records were each probed against the live API before this existed
-    - a label replace, an issue comment and a body-only description write all succeed on
-    the credential a session carries - so what is faked here is the network, not the
-    permission.
     """
 
     states: dict[int, str] = dataclasses_field(default_factory=dict)
@@ -157,9 +155,9 @@ class RecordingPullRequests(ForkPullRequests):
             order - the same records reading one of them by number answers with.
         """
         known = {*self.states, *self.descriptions, *self.titles, *self.labels}
-        return [self.pull_request(number) for number in sorted(known)]
+        return [self.pull_request(number=number) for number in sorted(known)]
 
-    def pull_request(self, number: int) -> dict:
+    def pull_request(self, *, number: int) -> dict:
         """
         :param number: The pull request to read.
         :return: The fields the executor reads off one pull request, keyed the way the
@@ -175,38 +173,55 @@ class RecordingPullRequests(ForkPullRequests):
             PullRequestField.LABELS.key: list(self.labels.get(number, [])),
         }
 
-    def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+    def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """
         :param number: The pull request to write.
         :param labels: The complete label set to write.
         """
-        self.label_writes.append(RecordedLabelWrite(number, tuple(labels)))
+        self.label_writes.append(
+            RecordedLabelWrite(pull_request_number=number, labels=tuple(labels))
+        )
 
-    def add_comment(self, number: int, body: str) -> str:
+    def add_comment(self, *, number: int, post: GitHubPost) -> str:
         """
         :param number: The pull request to comment on.
-        :param body: The comment.
+        :param post: The comment.
         :return: A stand-in for the comment's URL.
         """
-        self.comments.append(RecordedComment(number, body))
+        self.comments.append(
+            RecordedComment(pull_request_number=number, body=post.markdown)
+        )
         return f"{PromotionSampleText.COMMENT_LINK_PREFIX}{len(self.comments)}"
 
-    def set_description(self, number: int, body: str) -> None:
+    def comment_bodies(self, *, number: int) -> list[str]:
+        """
+        :param number: The pull request whose comments to read.
+        :return: The Markdown of each comment recorded on it, in order.
+        """
+        return [
+            comment.body
+            for comment in self.comments
+            if comment.pull_request_number == number
+        ]
+
+    def set_description(self, *, number: int, body: str) -> None:
         """
         :param number: The pull request to write.
         :param body: The new description.
         """
-        self.description_writes.append(RecordedDescription(number, body))
+        self.description_writes.append(
+            RecordedDescription(pull_request_number=number, body=body)
+        )
         self.descriptions[number] = body
 
-    def close_pull_request(self, number: int) -> None:
+    def close_pull_request(self, *, number: int) -> None:
         """
         :param number: The pull request to close.
         """
         self.closed.append(number)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestsWatchingTheCaller(RecordingPullRequests):
     """
     Reads the invoking checkout at the one moment a pass is provably mid-restack.
@@ -226,16 +241,16 @@ class PullRequestsWatchingTheCaller(RecordingPullRequests):
     What it had checked out at each write, in order, empty if no write ever came.
     """
 
-    def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+    def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """
         :param number: The pull request to write.
         :param labels: The complete label set to write.
         """
         self.branches_held_while_restacking.append(self.caller.checked_out_branch())
-        super().replace_labels(number, labels)
+        super().replace_labels(number=number, labels=labels)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReportingRefused(RuntimeError):
     """
     Raised instead of writing to the fork, to abandon a pass where it stands.
@@ -248,13 +263,13 @@ class ReportingRefused(RuntimeError):
         return "the fork refused the write"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestsRefusingToReport(RecordingPullRequests):
     """
     A fork whose label writes raise, so a pass dies part-way through a branch.
     """
 
-    def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+    def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """
         :param number: The pull request that would have been written.
         :param labels: The label set that would have been written.
@@ -266,7 +281,7 @@ class PullRequestsRefusingToReport(RecordingPullRequests):
 # %% following up on closed pull requests
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingFollowUp(LandedClosingFollowUp):
     """
     A follow-up to closing that records each call instead of doing any work.
@@ -282,7 +297,7 @@ class RecordingFollowUp(LandedClosingFollowUp):
     The pull requests each call was given, in call order.
     """
 
-    def respond_to_closing(self, closed: Sequence[ClosedAsLanded]) -> str | None:
+    def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
         self.calls.append(tuple(closed))
         return self.outcome
 
@@ -290,7 +305,7 @@ class RecordingFollowUp(LandedClosingFollowUp):
 # %% the command line a caller acts on the exit status of
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AlreadyResolvedPass(MaintenancePass):
     """
     A pass whose stack and fork are handed to it, so a whole run can be performed
@@ -321,8 +336,9 @@ class AlreadyResolvedPass(MaintenancePass):
         return cls(
             configuration=make_configuration(),
             git=checkout.git,
-            board=checkout.project_root / RepositoryStateLocation.BOARD.name,
+            board=checkout.project_root / StackStateLocation.BOARD.name,
             resolved_stack=a_stack(checkout, pull_requests),
+            visibility_reader=client_seeing_a_public_upstream(),
         )
 
     def fresh_stack(self) -> Stack:
@@ -388,12 +404,7 @@ def run_maintenance(
     checkout: ForkCheckout, command: MaintenanceCommand, *flags: str
 ) -> subprocess.CompletedProcess[str]:
     """
-    Invoke the executor as a caller does, so its exit status is exercised.
-
-    The credential is stripped from the environment for every one of these, so no
-    assertion about an exit status can come out differently on a machine that happens to
-    have a token exported. A run that needed one is exactly the case worth asserting
-    about, and it cannot be asserted at all if the ambient environment answers it.
+    Invoke the executor as a caller does, with no credential in its environment.
 
     :param checkout: The checkout to run in.
     :param command: The command to invoke.

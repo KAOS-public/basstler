@@ -4,16 +4,16 @@ A fork pull request's description: what a pass reads out of it and writes into i
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 
 from basstler.github.constants import DescriptionPattern, MaintenanceText
 from basstler.github.repository import HasRepository
+from basstler.regular_expression import Anchor, RegularExpression, Separator
 
 # %% the upstream pull request a description links to
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequestLink(HasRepository):
     """
     A hyperlink to one upstream pull request.
@@ -29,7 +29,7 @@ class UpstreamPullRequestLink(HasRepository):
         """
         The upstream pull request's page on GitHub.
         """
-        return self.repository.pull_request_url(self.number)
+        return self.repository.pull_request_url(number=self.number)
 
     @property
     def markdown(self) -> str:
@@ -42,7 +42,7 @@ class UpstreamPullRequestLink(HasRepository):
 # %% the description
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestDescription:
     """
     A pull request's description, with the session link a pass reads out of it and the
@@ -59,7 +59,7 @@ class PullRequestDescription:
         """
         The first session link the description names, or ``None`` when it names none.
         """
-        return DescriptionPattern.SESSION_LINK.first_in(self.text)
+        return DescriptionPattern.SESSION_LINK.first_in(text=self.text)
 
     @property
     def prose(self) -> str:
@@ -72,16 +72,18 @@ class PullRequestDescription:
         )
         prose = self.text
         for heading in sections:
-            prose = PullRequestDescription(prose).with_section(heading, None)
+            prose = PullRequestDescription(text=prose).add_section(
+                heading=heading, content=None
+            )
         return prose.strip()
 
-    def with_promotion_link(self, url: str) -> str:
+    def add_promotion_link(self, *, url: str) -> str:
         """
         :param url: The link to record.
         :return: The description with *url* as its promotion section, replacing any
             section already there.
         """
-        return self.with_section(MaintenanceText.PROMOTION_HEADING, url)
+        return self.add_section(heading=MaintenanceText.PROMOTION_HEADING, content=url)
 
     @property
     def upstream_link(self) -> str | None:
@@ -90,52 +92,59 @@ class PullRequestDescription:
         request heading, or ``None`` when the description has no such section.
         """
         return DescriptionPattern.LINK_TARGET.first_in(
-            self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING)
+            text=self.section(heading=MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING)
         )
 
-    def with_upstream_link(self, link: UpstreamPullRequestLink | None) -> str:
+    def add_upstream_link(self, *, link: UpstreamPullRequestLink | None) -> str:
         """
         :param link: The upstream pull request to link, ``None`` when there is none.
         :return: The description with *link* as its upstream pull request section,
             replacing any section already there, or without that section when *link*
             is ``None``.
         """
-        return self.with_section(
-            MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING,
-            None if link is None else link.markdown,
+        return self.add_section(
+            heading=MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING,
+            content=None if link is None else link.markdown,
         )
 
-    def section(self, heading: MaintenanceText) -> str | None:
+    def section(self, *, heading: MaintenanceText) -> str | None:
         """
         :param heading: The heading the section opens with.
         :return: The text between *heading* and the next heading, ``None`` when the
             description has no such heading.
         """
-        _, content, _ = self._partition(heading)
+        _, content, _ = self._partition(heading=heading)
         return content
 
-    def with_section(self, heading: MaintenanceText, content: str | None) -> str:
+    def add_section(self, *, heading: MaintenanceText, content: str | None) -> str:
         """
         :param heading: The heading the section opens with.
         :param content: What the section holds, ``None`` to drop the section.
         :return: The description with that section written last, replacing any section
             under *heading* already there.
         """
-        before, _, after = self._partition(heading)
+        before, _, after = self._partition(heading=heading)
         kept = "\n\n".join(part for part in (before.rstrip(), after.strip()) if part)
         if content is None:
             return f"{kept}\n"
         return f"{kept}\n\n{heading}\n\n{content}\n"
 
-    def _partition(self, heading: MaintenanceText) -> tuple[str, str | None, str]:
+    def _partition(self, *, heading: MaintenanceText) -> tuple[str, str | None, str]:
         """
         :param heading: The heading the section opens with, matched only as a whole
             line.
         :return: The text before the section, the section's content (``None`` when the
             description has no such heading), and the text after it.
         """
-        found = re.search(
-            rf"^{re.escape(heading)}[ \t]*$", self.text, flags=re.MULTILINE
+        found = (
+            RegularExpression.sequence(
+                Anchor.LINE_START,
+                heading,
+                Separator.WHITESPACE.zero_or_more(),
+                Anchor.LINE_END,
+            )
+            .compiled()
+            .search(self.text)
         )
         if found is None:
             return self.text, None, ""

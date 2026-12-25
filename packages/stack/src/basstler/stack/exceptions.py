@@ -9,8 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from krrood.exceptions import DataclassException
+
 from basstler.class_property import classproperty
-from basstler.exceptions import DataclassException
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.github.repository import Repository
 from basstler.github.stack_configuration import StackSetting
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 # %% base
 
 
-@dataclass
+@dataclass(kw_only=True)
 class StackError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal the stack commands report, each carrying its own exit status.
@@ -31,7 +32,7 @@ class StackError(CommandFailure, DataclassException, ABC):
 # %% remotes
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ForkRemoteNotFoundError(StackError, LookupError):
     """
     Raised when no remote points at a repository other than the upstream.
@@ -43,7 +44,9 @@ class ForkRemoteNotFoundError(StackError, LookupError):
         return StackExitCode.REMOTES_UNRESOLVED
 
     upstream_repository: Repository
-    """The upstream every candidate turned out to be."""
+    """
+    The upstream every candidate turned out to be.
+    """
 
     def error_message(self) -> str:
         return f"no remote points at a fork: every remote is {self.upstream_repository}"
@@ -55,7 +58,7 @@ class ForkRemoteNotFoundError(StackError, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OwnRemoteNotFoundError(StackError, LookupError):
     """
     Raised when a project naming no upstream has no remote of the name its base is
@@ -86,7 +89,7 @@ class OwnRemoteNotFoundError(StackError, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AmbiguousForkRemoteError(StackError, LookupError):
     """
     Raised when several remotes could each be the fork.
@@ -98,7 +101,9 @@ class AmbiguousForkRemoteError(StackError, LookupError):
         return StackExitCode.REMOTES_UNRESOLVED
 
     candidates: tuple[Remote, ...]
-    """The remotes that are not the upstream, in the order git reported them."""
+    """
+    The remotes that are not the upstream, in the order git reported them.
+    """
 
     def error_message(self) -> str:
         listed = ", ".join(
@@ -113,7 +118,7 @@ class AmbiguousForkRemoteError(StackError, LookupError):
 # %% the board
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BoardUnavailable(StackError, RuntimeError):
     """
     Raised when ``board.json`` is missing.
@@ -139,7 +144,7 @@ class BoardUnavailable(StackError, RuntimeError):
 # %% label writes
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ContradictoryLabelWriteError(StackError, ValueError):
     """
     Raised when one write is asked both to carry a label and to drop it.
@@ -168,7 +173,7 @@ class ContradictoryLabelWriteError(StackError, ValueError):
 # %% promotion links
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PromotionLinkTooLongError(StackError, ValueError):
     """
     Raised when a link cannot fit even with its whole description dropped.
@@ -206,7 +211,7 @@ class PromotionLinkTooLongError(StackError, ValueError):
 # %% scoping
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BaseBranchScopeError(StackError, ValueError):
     """
     Raised when a stack is scoped to the upstream base, which every branch is stacked

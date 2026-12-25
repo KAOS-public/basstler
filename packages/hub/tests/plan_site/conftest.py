@@ -8,16 +8,20 @@ from pathlib import Path
 
 import pytest
 
-from basstler.github.pull_request_state import PullRequestRecord, PullRequestState
+from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference
+from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.plan_site.__main__ import RepositorySite
 from basstler.plan_site.hub import NotesBranch, SiteAddress
+from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
-
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteSampleText
+from basstler_testing.executable_stubs import ExecutableStubDirectory
+from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
+
 from .test_build_site import (
     FIRST_PLAN,
     MERGED_PULL_REQUEST,
@@ -25,9 +29,59 @@ from .test_build_site import (
     OPEN_PULL_REQUEST,
     PLAN_REPOSITORY,
 )
-from .test_hub import publish_notes
+from basstler.text_file import TextFile
+
+# %% reads shared in a process
+
+
+@pytest.fixture(autouse=True)
+def nothing_read_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Leave no test the answer another one's shared read got.
+    """
+    monkeypatch.setattr(SharedRead, "answers", {})
+
 
 # %% recorded pull request state
+
+
+@pytest.fixture
+def home_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    :return: A directory :meth:`Path.home` answers with on every system; setting
+        ``HOME`` does not move it on Windows, which reads ``USERPROFILE``.
+    """
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    return tmp_path
+
+
+@pytest.fixture
+def systemctl_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    :return: Where the stub ``systemctl`` first on ``PATH`` records its calls.
+    """
+    stubs = ExecutableStubDirectory.create(parent=tmp_path)
+    stubs.install(executable_name="systemctl")
+    monkeypatch.setenv("PATH", stubs.ahead_of_inherited_path())
+    log = tmp_path / "systemctl.log"
+    monkeypatch.setenv("STUB_SYSTEMCTL_LOG", str(log))
+    return log
+
+
+@pytest.fixture
+def schtasks_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    :return: Where the stubs ``schtasks`` and ``powershell`` first on ``PATH`` record
+        their calls, in the order they were called.
+    """
+    stubs = ExecutableStubDirectory.create(parent=tmp_path)
+    stubs.install(executable_name="schtasks")
+    stubs.install(executable_name="powershell")
+    monkeypatch.setenv("PATH", stubs.ahead_of_inherited_path())
+    log = tmp_path / "schtasks.log"
+    monkeypatch.setenv("STUB_SCHTASKS_LOG", str(log))
+    monkeypatch.setenv("STUB_POWERSHELL_LOG", str(log))
+    return log
 
 
 @pytest.fixture
@@ -38,16 +92,16 @@ def pull_request_source() -> RecordedPullRequestSource:
     return RecordedPullRequestSource(
         records={
             MERGED_PULL_REQUEST: PullRequestRecord(
-                state=PullRequestState.CLOSED, labels=[GitHubLabel.MERGED.value]
+                state=RestPullRequestState.CLOSED, labels=[GitHubLabel.MERGED.value]
             ),
             OPEN_PULL_REQUEST: PullRequestRecord(
-                state=PullRequestState.OPEN, draft=True
+                state=RestPullRequestState.OPEN, draft=True
             ),
         },
         issue_urls={
             PullRequestReference(
-                PLAN_REPOSITORY, FIRST_PLAN.tracking_issue
-            ): PLAN_REPOSITORY.issue_url(FIRST_PLAN.tracking_issue)
+                repository=PLAN_REPOSITORY, number=FIRST_PLAN.tracking_issue
+            ): PLAN_REPOSITORY.issue_url(number=FIRST_PLAN.tracking_issue)
         },
     )
 
@@ -63,9 +117,9 @@ def dataset_remotes(tmp_path_factory: pytest.TempPathFactory) -> Path:
         remotes,
         NOTES_REPOSITORY,
         {
-            path.relative_to(DatasetLocation.SITE_PLANS.value): path.read_text(
-                encoding="utf-8"
-            )
+            path.relative_to(DatasetLocation.SITE_PLANS.value): TextFile(
+                path=path
+            ).read()
             for path in DatasetLocation.SITE_PLANS.value.rglob("*")
             if path.is_file()
         },
@@ -81,10 +135,10 @@ def dataset_notes(
     The notes branch :func:`dataset_remotes` published, fetched.
     """
     return NotesBranch.fetch(
-        NOTES_REPOSITORY,
-        PersonalNotesSetting.BRANCH.default,
-        str(dataset_remotes),
-        tmp_path_factory.mktemp("scratch"),
+        repository=NOTES_REPOSITORY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(dataset_remotes),
+        scratch=tmp_path_factory.mktemp("scratch"),
     )
 
 
@@ -96,7 +150,7 @@ def site(
     A site over the dataset's plans directory.
     """
     return RepositorySite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         notes=dataset_notes,
     )

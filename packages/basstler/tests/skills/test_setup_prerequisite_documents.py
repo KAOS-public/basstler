@@ -1,14 +1,6 @@
 """
-Contract test over the skill documents that send a session to the setup prerequisite
-check.
-
-The rule they share is stated once, in prerequisite-check.md: a skill whose setup check
-fails runs ``/setup-personal-notes`` rather than asking whether to. A document that
-instructs an offer instead contradicts it, and nothing else catches that - a branch that
-forks the instruction into a new document of its own conflicts with no existing file, so
-the contradiction arrives silently at merge time.
-
-Filesystem only: no network, no credentials, no scratch repository.
+Tests that no skill document contradicts prerequisite-check.md by offering
+``/setup-personal-notes`` instead of running it when the setup check fails.
 """
 
 from __future__ import annotations
@@ -18,7 +10,17 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from basstler.setup.gate import BasstlerSkill
+from basstler.class_property import classproperty
+from basstler.locations import PackageLocation
+from basstler.regular_expression import (
+    Anchor,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
+from basstler.setup import gate
+from basstler.setup.gate import BasstlerSkill, GateOption
 
 from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
 
@@ -56,10 +58,37 @@ class OfferingVerb(StrEnum):
     """
 
 
+class VerbEnding(StrEnum):
+    """
+    The endings an offering verb takes in an instruction.
+    """
+
+    THIRD_PERSON = "s"
+    """
+    As in *offers*.
+    """
+
+    PRESENT_PARTICIPLE = "ing"
+    """
+    As in *offering*.
+    """
+
+
 # %% the documents under test
 
 
-@dataclass(frozen=True)
+class GateGroup(StrEnum):
+    """
+    The part of a gate command read back from its match.
+    """
+
+    SKILL = "skill"
+    """
+    The skill the gate checks for.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SkillDocument:
     """
     One markdown document belonging to a skill, read for the instructions it gives.
@@ -76,7 +105,7 @@ class SkillDocument:
     """
 
     @classmethod
-    def read_from(cls, path: Path) -> SkillDocument:
+    def read_from(cls, *, path: Path) -> SkillDocument:
         """
         Read one document.
 
@@ -102,18 +131,27 @@ class SkillDocument:
     @staticmethod
     def offer_pattern() -> re.Pattern[str]:
         """
-        The instruction shape the no-ask rule replaced: a verb of offering or proposing,
-        governing the setup command directly.
-
-        Deliberately narrow - it is aimed at the sentence that was copied from document to
-        document (``offer `/setup-personal-notes```), not at every possible paraphrase of
-        asking, and it must not fire on prose *about* the rule, which discusses offering
-        and asking at length.
+        An instruction offering or proposing the setup command, such as ``offer
+        `/setup-personal-notes```, which must not match prose about the rule itself.
         """
-        verbs = "|".join(OfferingVerb)
-        command = re.escape(SkillCommand.SETUP_PERSONAL_NOTES)
-        return re.compile(
-            rf"\b(?:{verbs})(?:s|ing)?\s+(?:to\s+run\s+)?`?{command}", re.IGNORECASE
+        to_run = RegularExpression.sequence(
+            "to",
+            Separator.WHITESPACE.one_or_more(),
+            "run",
+            Separator.WHITESPACE.one_or_more(),
+        )
+        return (
+            RegularExpression.sequence(
+                Anchor.WORD_BOUNDARY,
+                RegularExpression.either(*OfferingVerb),
+                RegularExpression.either(*VerbEnding).optional(),
+                Separator.WHITESPACE.one_or_more(),
+                to_run.optional(),
+                RegularExpression.literal(text="`").optional(),
+                SkillCommand.SETUP_PERSONAL_NOTES,
+            )
+            .case_insensitive()
+            .compiled()
         )
 
 
@@ -127,7 +165,7 @@ def skill_documents() -> list[SkillDocument]:
     :return: The documents.
     """
     return [
-        SkillDocument.read_from(path)
+        SkillDocument.read_from(path=path)
         for path in sorted(
             (RepositoryLocation.PLUGIN / SkillDirectory.DIRECTORY).rglob("*.md")
         )
@@ -162,10 +200,27 @@ def test_the_sweep_reads_the_skill_documents_rather_than_nothing() -> None:
 
 # %% each skill gates on its own checks
 
-GATE_COMMAND = re.compile(r"setup\.gate --skill (?P<skill>[a-z-]+)")
-"""
-How a document runs a skill's setup gate, naming the skill.
-"""
+
+class GateCommand:
+    """
+    How a document runs a skill's setup gate.
+    """
+
+    @classproperty
+    def pattern(cls) -> re.Pattern[str]:
+        """
+        The command running the gate, capturing the skill it names, as
+        ``setup.gate --skill plan-create``.
+        """
+        return RegularExpression.sequence(
+            gate.__name__.removeprefix(f"{PackageLocation.DIRECTORY.name}."),
+            Separator.SPACE,
+            GateOption.SKILL,
+            Separator.SPACE,
+            CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
+            .one_or_more()
+            .captured_as(group=GateGroup.SKILL),
+        ).compiled()
 
 
 def gated_skill_names() -> list[str]:
@@ -174,9 +229,9 @@ def gated_skill_names() -> list[str]:
         found.
     """
     return [
-        match["skill"]
+        match[GateGroup.SKILL]
         for document in skill_documents()
-        for match in GATE_COMMAND.finditer(document.text)
+        for match in GateCommand.pattern.finditer(document.text)
     ]
 
 

@@ -17,7 +17,7 @@ set -euo pipefail
 #
 # Resolves the remote/branch exactly like every other hook script here (git
 # config > environment variable > the zero-config default, plus the
-# same-branch-upstream fallback - see fetch_personal_notes_branch in
+# same-branch-upstream fallback - see fetch_notes_to_save in
 # ./resolve-personal-notes-config.sh).
 #
 # Safe to re-run: a no-op (exit 0, nothing pushed) if --destination's content
@@ -69,11 +69,7 @@ case "${DESTINATION_PATH}" in
     ;;
 esac
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 SCRATCH_DIR="$(mktemp -d)"
 # Suffixed with $$ (this process's PID) so two concurrent invocations never
@@ -86,18 +82,18 @@ cleanup() {
 trap cleanup EXIT
 
 git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
 cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
-git -C "${SCRATCH_DIR}" add "${DESTINATION_PATH}"
+git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${ACTIVE_NOTES_REMOTE}')."
+  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
   exit 0
 fi
 
-git -C "${SCRATCH_DIR}" commit --quiet -m "${COMMIT_MESSAGE}"
-git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
+push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 
-echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

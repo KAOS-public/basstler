@@ -1,12 +1,7 @@
 """
 The Actions budget: the rules basstler holds every workflow of a repository to, within
-limits the repository sets.
-
-The workflow files are the only statement of what each workflow does. The repository's
-budget file, a Python module defining :attr:`BudgetDefinition.FUNCTION`, holds only what they cannot
-say: the limits every workflow is held to, and the workflows whose own limits differ. A
-workflow the budget does not name is held to the defaults, so a new workflow needs no
-entry before it is checked.
+limits the repository's budget file sets, a workflow it does not name being held to the
+defaults.
 """
 
 from __future__ import annotations
@@ -22,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from basstler.class_property import classproperty
-from basstler.exceptions import (
+from basstler.github.exceptions import (
     BudgetFileExists,
     BudgetViolation,
     JobTimeoutOverCeiling,
@@ -37,7 +32,15 @@ from basstler.exceptions import (
     UncountableJobs,
 )
 from basstler.github.workflows import ActivityType, Job, TriggerEvent, Workflow
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation
+from basstler.github.locations import GitHubProjectLocation
+from basstler.regular_expression import (
+    Anchor,
+    CharacterSet,
+    RegularExpression,
+    SingleQuoted,
+    Wildcard,
+)
 from basstler.render_common import create_template_environment
 from basstler.text_file import TextFile
 
@@ -69,7 +72,7 @@ class BudgetTemplate(StrEnum):
 # %% the limits one workflow is held to
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowLimits:
     """
     The limits one workflow is held to.
@@ -113,10 +116,26 @@ class WorkflowLimits:
     def repository_pin(cls) -> re.Pattern[str]:
         """
         A condition that runs a job in one named repository only, which a fork never is.
-        """
-        return re.compile(r"^github\.repository == '[^']+'(?: && .*)?$")
 
-    def skips_forks(self, job: Job) -> bool:
+        >>> pattern = WorkflowLimits.repository_pin
+        >>> bool(pattern.fullmatch("github.repository == 'owner/repo'"))
+        True
+        >>> bool(pattern.fullmatch("github.repository != 'owner/repo'"))
+        False
+        """
+        further_condition = RegularExpression.sequence(
+            " && ",
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),
+        )
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            "github.repository == ",
+            SingleQuoted(CharacterSet.any_except("'").one_or_more()),
+            further_condition.optional(),
+            Anchor.LINE_END,
+        ).compiled()
+
+    def skips_forks(self, *, job: Job) -> bool:
         """
         :param job: A first job of a workflow answering ``push``.
         :return: Whether its condition skips a push to a fork: it carries
@@ -136,7 +155,7 @@ class WorkflowLimits:
         """
         return "github.event.label.name"
 
-    def differences_from(self, other: WorkflowLimits) -> dict[str, Any]:
+    def differences_from(self, *, other: WorkflowLimits) -> dict[str, Any]:
         """
         :param other: The limits compared against.
         :return: The limits whose value here differs from the other's, keyed by field
@@ -145,7 +164,7 @@ class WorkflowLimits:
         own, others = dataclasses.asdict(self), dataclasses.asdict(other)
         return {name: value for name, value in own.items() if others[name] != value}
 
-    def fitting(self, workflow: Workflow) -> WorkflowLimits:
+    def fitting(self, *, workflow: Workflow) -> WorkflowLimits:
         """
         :param workflow: A workflow.
         :return: These limits, raised just as far as the workflow needs to keep to them
@@ -158,23 +177,25 @@ class WorkflowLimits:
             job_timeout_minutes=max([self.job_timeout_minutes, *timeouts]),
             jobs_per_push_run=max(self.jobs_per_push_run, jobs or 0),
             skips_push_on_fork=self.skips_push_on_fork
-            and not self._unguarded_fork_pushes(workflow),
+            and not self._unguarded_fork_pushes(workflow=workflow),
         )
 
-    def violations_of(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def violations_of(self, *, workflow: Workflow) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
         :return: Every way it breaks them, in the order the rules are listed here.
         """
         return (
-            *self._schedule_violations(workflow),
-            *self._cancellation_violations(workflow),
-            *self._timeout_violations(workflow),
-            *self._guard_violations(workflow),
-            *self._job_count_violations(workflow),
+            *self._schedule_violations(workflow=workflow),
+            *self._cancellation_violations(workflow=workflow),
+            *self._timeout_violations(workflow=workflow),
+            *self._guard_violations(workflow=workflow),
+            *self._job_count_violations(workflow=workflow),
         )
 
-    def _schedule_violations(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def _schedule_violations(
+        self, *, workflow: Workflow
+    ) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
         :return: The schedule violation, if the workflow runs on one.
@@ -184,7 +205,7 @@ class WorkflowLimits:
         return (ScheduledWorkflow(workflow=workflow.file_name),)
 
     def _cancellation_violations(
-        self, workflow: Workflow
+        self, *, workflow: Workflow
     ) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
@@ -199,7 +220,7 @@ class WorkflowLimits:
             return ()
         return (MissingPullRequestCancellation(workflow=workflow.file_name),)
 
-    def _timeout_violations(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def _timeout_violations(self, *, workflow: Workflow) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
         :return: Runner jobs without a timeout, or with one above the ceiling.
@@ -223,7 +244,7 @@ class WorkflowLimits:
         )
         return (*missing, *over)
 
-    def _unguarded_fork_pushes(self, workflow: Workflow) -> tuple[str, ...]:
+    def _unguarded_fork_pushes(self, *, workflow: Workflow) -> tuple[str, ...]:
         """
         :param workflow: A workflow.
         :return: The first jobs that run on a push to a fork, when the workflow answers
@@ -232,10 +253,12 @@ class WorkflowLimits:
         if TriggerEvent.PUSH not in workflow.events:
             return ()
         return tuple(
-            job.identifier for job in workflow.first_jobs if not self.skips_forks(job)
+            job.identifier
+            for job in workflow.first_jobs
+            if not self.skips_forks(job=job)
         )
 
-    def _guard_violations(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def _guard_violations(self, *, workflow: Workflow) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
         :return: First jobs missing the fork condition or a label check.
@@ -247,7 +270,9 @@ class WorkflowLimits:
                 condition=self.fork_push_condition,
             )
             for job in (
-                self._unguarded_fork_pushes(workflow) if self.skips_push_on_fork else ()
+                self._unguarded_fork_pushes(workflow=workflow)
+                if self.skips_push_on_fork
+                else ()
             )
         )
         answers_labels = any(
@@ -261,7 +286,9 @@ class WorkflowLimits:
         )
         return (*unguarded_push, *unguarded_label)
 
-    def _job_count_violations(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def _job_count_violations(
+        self, *, workflow: Workflow
+    ) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: A workflow held to these limits.
         :return: The violation of a workflow running on every push with more jobs than
@@ -286,7 +313,7 @@ class WorkflowLimits:
 # %% the budget file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionsBudget:
     """
     A repository's budget: the limits every workflow is held to, and the workflows
@@ -307,7 +334,7 @@ class ActionsBudget:
     """
 
     @classmethod
-    def from_file(cls, path: Path) -> ActionsBudget:
+    def from_file(cls, *, path: Path) -> ActionsBudget:
         """
         :param path: A budget file.
         :return: The budget its :attr:`BudgetDefinition.FUNCTION` returns.
@@ -323,14 +350,14 @@ class ActionsBudget:
         :return: The repository's own budget, or basstler's defaults when the repository
             has no budget file.
         """
-        path = PackageLocation.SOURCE_TREE / ProjectLocation.ACTIONS_BUDGET
+        path = PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET
         if not path.exists():
             return cls()
-        return cls.from_file(path)
+        return cls.from_file(path=path)
 
     @classmethod
     def baseline_for(
-        cls, workflows: Iterable[Workflow], defaults: WorkflowLimits
+        cls, *, workflows: Iterable[Workflow], defaults: WorkflowLimits
     ) -> ActionsBudget:
         """
         :param workflows: The workflows the budget is for.
@@ -339,7 +366,8 @@ class ActionsBudget:
             with that limit raised just as far as it needs.
         """
         fitted = {
-            workflow.file_name: defaults.fitting(workflow) for workflow in workflows
+            workflow.file_name: defaults.fitting(workflow=workflow)
+            for workflow in workflows
         }
         return cls(
             defaults=defaults,
@@ -360,22 +388,24 @@ class ActionsBudget:
             for limits in (self.defaults, *self.overrides.values())
         )
 
-    def limits_of(self, file_name: str) -> WorkflowLimits:
+    def limits_of(self, *, file_name: str) -> WorkflowLimits:
         """
         :param file_name: A workflow's file name.
         :return: The limits it is held to.
         """
         return self.overrides.get(file_name, self.defaults)
 
-    def violations_of(self, workflow: Workflow) -> tuple[BudgetViolation, ...]:
+    def violations_of(self, *, workflow: Workflow) -> tuple[BudgetViolation, ...]:
         """
         :param workflow: Any workflow.
         :return: Every way it breaks this budget.
         """
-        return self.limits_of(workflow.file_name).violations_of(workflow)
+        return self.limits_of(file_name=workflow.file_name).violations_of(
+            workflow=workflow
+        )
 
     def overrides_without_workflow(
-        self, workflows: Iterable[Workflow]
+        self, *, workflows: Iterable[Workflow]
     ) -> tuple[OverrideWithoutWorkflow, ...]:
         """
         :param workflows: Every workflow of the repository.
@@ -388,7 +418,7 @@ class ActionsBudget:
             if file_name not in file_names
         )
 
-    def write(self, path: Path) -> None:
+    def write(self, *, path: Path) -> None:
         """
         Write this budget as a new budget file.
 
@@ -398,12 +428,12 @@ class ActionsBudget:
             raise BudgetFileExists(path=path)
         template = create_template_environment().get_template(BudgetTemplate.FILE.value)
         basstler_defaults = WorkflowLimits()
-        TextFile(path).write(
-            template.render(
+        TextFile(path=path).write(
+            text=template.render(
                 function=BudgetDefinition.FUNCTION,
-                defaults=self.defaults.differences_from(basstler_defaults),
+                defaults=self.defaults.differences_from(other=basstler_defaults),
                 overrides={
-                    file_name: limits.differences_from(basstler_defaults)
+                    file_name: limits.differences_from(other=basstler_defaults)
                     for file_name, limits in sorted(self.overrides.items())
                 },
             )
@@ -420,8 +450,8 @@ def main() -> None:
     """
     argparse.ArgumentParser(description=main.__doc__).parse_args()
     ActionsBudget.baseline_for(
-        Workflow.every_workflow_in_the_repository(), WorkflowLimits()
-    ).write(PackageLocation.SOURCE_TREE / ProjectLocation.ACTIONS_BUDGET)
+        workflows=Workflow.every_workflow_in_the_repository(), defaults=WorkflowLimits()
+    ).write(path=PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET)
 
 
 if __name__ == "__main__":

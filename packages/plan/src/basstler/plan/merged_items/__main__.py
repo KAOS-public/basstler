@@ -1,9 +1,8 @@
 """
-Record every item of a plan done whose pull request GitHub reports merged, or do so for
-every plan on the notes branch and push the result.
+Record the items of every plan on the notes branch done whose pull requests GitHub
+reports merged, and push the result.
 
 Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan.merged_items <plan.yaml>
     "${BASSTLER_PYTHON}" -m basstler.plan.merged_items every-plan [--project-root DIRECTORY]
 """
 
@@ -12,18 +11,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from cyclopts import App
-from cyclopts.types import ExistingDirectory, ExistingFile
+from cyclopts.types import ExistingDirectory
 
-from basstler.exit_codes import ExitCode
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
     MergedItemsInEveryPlan,
 )
-from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -33,21 +30,8 @@ This module's logger, which is also what its command prints through.
 
 app = App(help=__doc__)
 """
-The command, which takes the manifest to record the merged items in.
+The command, whose one subcommand records every plan's merged items.
 """
-
-
-@app.default
-def record_merged_items(manifest: ExistingFile) -> ExitCode:
-    """
-    Record the manifest's merged items done, reading their pull requests from GitHub.
-
-    :param manifest: The ``plan.yaml`` to record them in, rewritten in place.
-    :return: The status :meth:`MergedItems.record` ended with.
-    """
-    return MergedItems.record(
-        manifest, GitHubPullRequestSource.from_environment(reads_check_states=False)
-    )
 
 
 @app.command(name=MergedItemsCommand.EVERY_PLAN.value)
@@ -63,10 +47,14 @@ def record_merged_items_in_every_plan(
         keeps moving.
     """
     recording = MergedItemsInEveryPlan(
-        GitHubPullRequestSource.from_environment(reads_check_states=False)
+        pull_request_source=GitHubPullRequestSource.from_environment(
+            reads_check_states=False
+        )
     )
     logger.info(
-        recording.record_on_notes_branch(project_root, push_attempts=push_attempts)
+        recording.record_on_notes_branch(
+            project_root=project_root, push_attempts=push_attempts
+        )
     )
 
 

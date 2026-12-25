@@ -10,10 +10,14 @@ from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
+from basstler.locations import ClaudeCodeVariable
+from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
     GitHubClient,
+    GitHubReader,
 )
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.pull_request import NewPullRequest
@@ -23,14 +27,15 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import NewTokenPage, GitHubAddress, Repository
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.run_listing import ListedRun
+from basstler.github.states import RestPullRequestState
 from basstler.github.token_form import (
     CreateToken,
     SharedToken,
     StoreToken,
     TokenUse,
 )
-from basstler.plan_site import token_storage
-from basstler.plan_site.build_start import CodeFence
+from basstler.plan_site import local_commands, token_storage
+from basstler.plan_site.desktop_launcher import SiteLauncher
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import (
     GitHubCommandLineOption,
@@ -40,7 +45,7 @@ from basstler.plan_site.workflows import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -83,14 +88,14 @@ class UserStep(StrEnum):
     are on - is private, and the build's own credential cannot read it.
     """
 
-    ADD_MERGE_WORKFLOW = "merge the workflow that starts the build on every merge"
+    REMOVE_MERGE_WORKFLOW = "merge the pull request removing the workflow that starts the build on every merge"
     """
-    The merge workflow waits on a branch of its own until its pull request merges into the
-    notes repository's default branch.
+    An earlier release put the merge workflow on the notes repository's default branch;
+    its removal waits on a branch of its own until its pull request merges.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PendingStep:
     """
     One step left to the user, with the command line and the browser steps that take it.
@@ -144,18 +149,18 @@ class PendingStep:
             )
         if self.latest_run is not None:
             lines.append(
-                f"  Latest run, {self.latest_run.outcome}: {self.latest_run.page_url}"
+                f"  Latest run, {self.latest_run.outcome}: {self.latest_run.web_url}"
             )
         if self.line is None:
             lines.append("  GitHub offers no command for this; in the browser:")
         else:
-            command = "\n".join([CodeFence.BASH, self.line, CodeFence.CLOSE])
+            command = CodeBlockLanguage.BASH.fenced(content=self.line)
             lines.extend([textwrap.indent(command, "    "), "  Or in the browser:"])
         lines.append(numbered)
         return "\n".join(lines)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UserSteps:
     """
     The command line and the browser steps for each step left to the user.
@@ -194,14 +199,16 @@ class UserSteps:
         share, ``None`` when it shares none.
         """
         token = SharedToken.from_requested_use(
-            BasstlerProject.name,
-            self.site.token_use([Repository.parse(name) for name in self.registered]),
-            self.shared_uses,
+            name=BasstlerProject.name,
+            requested_use=self.site.token_use(
+                stored_on=[Repository.parse(text=name) for name in self.registered]
+            ),
+            candidate_uses=self.shared_uses,
         )
         return token if len(token.uses) > 1 else None
 
     def pending(
-        self, step: UserStep, latest_run: ListedRun | None = None
+        self, *, step: UserStep, latest_run: ListedRun | None = None
     ) -> PendingStep:
         """
         :param step: The step.
@@ -212,9 +219,9 @@ class UserSteps:
         site = self.site.repository
         steps = {
             UserStep.CREATE_SITE_REPOSITORY: PendingStep(
-                step,
-                f"gh repo create {site.full_name} --public",
-                (
+                step=step,
+                line=f"gh repo create {site.full_name} --public",
+                browser_steps=(
                     f"Open {GitHubAddress.WEB}/new.",
                     f"Set the owner to {site.owner} and the repository name to "
                     f"{site.name}.",
@@ -222,18 +229,18 @@ class UserSteps:
                 ),
             ),
             UserStep.TURN_ON_PAGES: PendingStep(
-                step,
-                f"gh api -X POST {site.api_path}/pages -f build_type=workflow",
-                (
+                step=step,
+                line=f"gh api -X POST {site.api_path}/pages -f build_type=workflow",
+                browser_steps=(
                     f"Open {site.settings_url}/pages.",
                     "Under Build and deployment, set Source to GitHub Actions.",
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
             UserStep.CREATE_TOKEN: PendingStep(
-                step,
-                None,
-                (
+                step=step,
+                line=None,
+                browser_steps=(
                     f"Open {self.site.token_form_url()} - its name, owner "
                     "and Actions write access are filled in. To reuse the token you "
                     "already have for the plan site, open it instead and click "
@@ -243,27 +250,27 @@ class UserSteps:
                     "Click Generate token and copy the token now; GitHub shows it "
                     "once.",
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
             UserStep.STORE_TOKEN: PendingStep(
-                step,
-                self.store_token_command,
-                tuple(
-                    f"Open {Repository.parse(repository).new_actions_secret_url}, "
+                step=step,
+                line=self.store_token_command,
+                browser_steps=tuple(
+                    f"Open {Repository.parse(text=repository).new_actions_secret_url}, "
                     f"set the name to {PlanSiteSecret.TOKEN}, paste the token as the "
                     "secret, then click Add secret."
                     for repository in self.registered
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
         }
         shared = self.shared_token
         if shared is not None:
-            steps |= self.shared_token_steps(shared, latest_run)
+            steps |= self.shared_token_steps(token=shared, latest_run=latest_run)
         return steps[step]
 
     def shared_token_steps(
-        self, token: SharedToken, latest_run: ListedRun | None
+        self, *, token: SharedToken, latest_run: ListedRun | None
     ) -> dict[UserStep, PendingStep]:
         """
         :param token: The token shared with other jobs.
@@ -271,16 +278,19 @@ class UserSteps:
             has not run.
         :return: Creating that token and storing it as every job's secret.
         """
-        creating, storing = CreateToken(token), StoreToken(token)
+        creating, storing = CreateToken(token=token), StoreToken(token=token)
         return {
             UserStep.CREATE_TOKEN: PendingStep(
-                UserStep.CREATE_TOKEN, None, creating.browser_steps, latest_run
+                step=UserStep.CREATE_TOKEN,
+                line=None,
+                browser_steps=creating.browser_steps,
+                latest_run=latest_run,
             ),
             UserStep.STORE_TOKEN: PendingStep(
-                UserStep.STORE_TOKEN,
-                storing.command,
-                storing.browser_steps,
-                latest_run,
+                step=UserStep.STORE_TOKEN,
+                line=storing.command,
+                browser_steps=storing.browser_steps,
+                latest_run=latest_run,
             ),
         }
 
@@ -303,7 +313,42 @@ class UserSteps:
         )
 
 
-@dataclass(frozen=True)
+class LocalSiteRecommendation:
+    """
+    The advice to serve private repositories' plans on the user's own computer.
+    """
+
+    @classproperty
+    def text(cls) -> str:
+        """
+        What publishing says when the site covers a private repository; in a cloud
+        session, whose computer is not the user's, to set it up from their own.
+        """
+        left_out = "the published site leaves private repositories' plans out; "
+        if ClaudeCodeVariable.REMOTE.is_true():
+            return (
+                f"{left_out}a cloud session cannot serve them on your computer, so run "
+                f"`/{SetupPersonalNotesSkill.skill_name}` in Claude Code on your own "
+                "computer, which offers to serve the site there."
+            )
+        return (
+            f"{left_out}to see them, serve the site on your own computer and keep it "
+            f"running with `{cls.install_command}`, then open it from your apps as "
+            f"'{SiteLauncher.listed_name}'."
+        )
+
+    @classproperty
+    def install_command(cls) -> str:
+        """
+        The command that keeps the site served on this computer, with its launcher.
+        """
+        return (
+            f"{sys.executable} -m {local_commands.__name__} "
+            f"{local_commands.LocalSiteCommand.INSTALL_SERVICE}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class PrivateRepositoryAccess:
     """
     The repositories the site's build reads that it may need a read-only token for.
@@ -343,7 +388,7 @@ class PrivateRepositoryAccess:
             "revoked. Give it an expiry and revoke it once the build no longer needs it."
         )
 
-    def holds_back(self, registered: Collection[Repository]) -> bool:
+    def holds_back(self, *, registered: Collection[Repository]) -> bool:
         """
         :param registered: The repositories a registration adds to the site.
         :return: Whether one of them is known to be private and the token known to be
@@ -389,10 +434,10 @@ class PrivateRepositoryAccess:
                 f"not be read: {self.secret_refusal}"
             )
         return PendingStep(
-            UserStep.GIVE_BUILD_READ_ACCESS,
-            f'read -rsp "Token: " token; printf %s "$token" | gh secret set '
+            step=UserStep.GIVE_BUILD_READ_ACCESS,
+            line=f'read -rsp "Token: " token; printf %s "$token" | gh secret set '
             f"{PlanSiteSecret.READ_TOKEN} --repo {site.full_name}",
-            (
+            browser_steps=(
                 *token_steps,
                 f"Open {site.new_actions_secret_url}, set the name to "
                 f"{PlanSiteSecret.READ_TOKEN}, paste the token as the secret, then "
@@ -414,22 +459,41 @@ class PrivateRepositoryAccess:
         )
 
 
-@dataclass(frozen=True)
-class MergeWorkflowProposal(PullRequestOpening):
+@dataclass(frozen=True, kw_only=True)
+class MergeWorkflowRemovalPullRequest(PullRequestOpening):
     """
-    The merge workflow waiting on a branch of its own, for the user to merge into the
-    notes repository's default branch, which refused it.
+    The merge workflow's removal waiting on a branch of its own, for the user to merge
+    into the notes repository's default branch.
     """
 
-    title: str = "Start the plan site build on every merge"
+    title: str = "Stop starting the plan site build on every merge"
     """
-    The title of the pull request proposing it.
+    The title of the pull request proposing it, which :meth:`is_declined` recognises.
+
+    .. warning::
+        Once it is reworded, every removal closed under the old title is proposed again.
+    """
+
+    body: str = (
+        "Plan pages read every pull request's state live, and every push to the notes "
+        "branch rebuilds the plan site, so this workflow is no longer needed. GitHub "
+        "also blocks its `pull_request_target` trigger on public repositories, so it "
+        "fails to start on every pull request."
+    )
+    """
+    Why the workflow goes.
     """
 
     @property
     def opening(self) -> NewPullRequest:
-        """:return: The pull request proposing the workflow, opened ready to merge."""
-        return NewPullRequest(self.base, self.head, self.title, self.body, draft=False)
+        """:return: The pull request proposing the removal, opened ready to merge."""
+        return NewPullRequest(
+            base=self.base,
+            head=self.head,
+            title=self.title,
+            body=self.body,
+            draft=False,
+        )
 
     @property
     def open_pull_requests_path(self) -> str:
@@ -437,41 +501,78 @@ class MergeWorkflowProposal(PullRequestOpening):
         The REST path listing the open pull requests from :attr:`head` into
         :attr:`base`.
         """
-        return PullRequestListState.OPEN.path_between(self)
+        return PullRequestListState.OPEN.path_between(ends=self)
 
-    def pending(self, github: GitHubClient) -> PendingStep:
+    def is_declined(self, *, github: GitHubReader) -> bool:
+        """
+        :param github: What reads pull requests.
+        :return: Whether the last removal proposed was closed without merging.
+
+        .. note::
+            Recognised by :attr:`title`, since an earlier release's pull request adding
+            the workflow came from the same branch, and rebuilding the branch closes it.
+        """
+        newest_first = (
+            RestPullRequestSummary.from_json(data=listed)
+            for listed in github.get(
+                path=PullRequestListState.ALL.path_between(ends=self)
+            )
+        )
+        last_proposed = next(
+            (
+                pull_request
+                for pull_request in newest_first
+                if pull_request.state is RestPullRequestState.OPEN
+                or pull_request.title == self.title
+            ),
+            None,
+        )
+        return (
+            last_proposed is not None
+            and last_proposed.state is RestPullRequestState.CLOSED
+            and not last_proposed.merged
+        )
+
+    def pending(self, *, github: GitHubClient) -> PendingStep:
         """
         :param github: What reads and opens pull requests.
-        :return: The step merging the pull request proposing the workflow, opened unless
+        :return: The step merging the pull request proposing the removal, opened unless
             one already is, or, when it cannot be opened, the step opening and
             merging it, with why it could not be opened.
         """
-        listed = github.get(self.open_pull_requests_path)
+        listed = github.get(path=self.open_pull_requests_path)
         if listed:
-            return self.merging(RestPullRequestSummary.from_json(listed[0]))
-        opened = github.attempt_send(self.opening)
+            return self.merging(
+                pull_request=RestPullRequestSummary.from_json(data=listed[0])
+            )
+        opened = github.attempt_send(write=self.opening)
         if opened.failure is not None:
             return PendingStep(
-                UserStep.ADD_MERGE_WORKFLOW,
-                f"gh pr create --repo {self.base.repository.full_name} "
+                step=UserStep.REMOVE_MERGE_WORKFLOW,
+                line=f"gh pr create --repo {self.base.repository.full_name} "
                 f"--base {self.base.name} --head {self.head.name} --fill, then merge it",
-                (
+                browser_steps=(
                     f"Open {self.compare_url}?expand=1.",
                     "Click Create pull request.",
                     "Merge the pull request.",
                 ),
                 failure=str(opened.failure),
             )
-        return self.merging(RestPullRequestSummary.from_json(opened.body))
+        return self.merging(
+            pull_request=RestPullRequestSummary.from_json(data=opened.body)
+        )
 
     @staticmethod
-    def merging(pull_request: RestPullRequestSummary) -> PendingStep:
+    def merging(*, pull_request: RestPullRequestSummary) -> PendingStep:
         """
-        :param pull_request: The pull request proposing the workflow.
+        :param pull_request: The pull request proposing the removal.
         :return: The step that merges it.
         """
         return PendingStep(
-            UserStep.ADD_MERGE_WORKFLOW,
-            f"gh pr merge {pull_request.page_url} --merge",
-            (f"Open {pull_request.page_url}.", "Click Merge pull request."),
+            step=UserStep.REMOVE_MERGE_WORKFLOW,
+            line=f"gh pr merge {pull_request.web_url} --merge",
+            browser_steps=(
+                f"Open {pull_request.web_url}.",
+                "Click Merge pull request.",
+            ),
         )

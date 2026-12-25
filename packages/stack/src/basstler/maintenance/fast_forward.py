@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.git.commands import GitCommandRunner, ProposedPush
+from basstler.github.client import GitHubAttemptReader
+from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
 
 
@@ -40,6 +42,11 @@ class FastForwardOutcome(StrEnum):
     The fork rejected the push, so it is still behind the upstream.
     """
 
+    REFUSED_WIDER_VISIBILITY = "refused-wider-visibility"
+    """
+    The fork is not known to be as private as the upstream, so nothing was pushed.
+    """
+
 
 class RefusedPushHandling(StrEnum):
     """
@@ -57,7 +64,7 @@ class RefusedPushHandling(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FastForwardReport:
     """
     What the fast-forward did, and to what.
@@ -89,7 +96,7 @@ class FastForwardReport:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkBaseFastForward:
     """
     Moves the fork's copy of a base branch onto a commit the upstream already holds.
@@ -114,6 +121,11 @@ class ForkBaseFastForward:
     The base branch, by the name the upstream and the fork share.
     """
 
+    visibility: PushVisibilityGuard
+    """
+    Stops the push when it would publish the upstream's commits more widely.
+    """
+
     refused_push: RefusedPushHandling
     """
     What the fork rejecting the push does to the caller.
@@ -126,7 +138,7 @@ class ForkBaseFastForward:
         """
         return f"{self.fork_remote}/{self.base_branch}"
 
-    def onto(self, upstream_reference: str) -> FastForwardReport:
+    def onto(self, *, upstream_reference: str) -> FastForwardReport:
         """
         Move the fork's base onto the commit an upstream ref names.
 
@@ -135,29 +147,42 @@ class ForkBaseFastForward:
         :raises GitCommandFailed: If the fork rejects the push and
             :attr:`refused_push` is :attr:`RefusedPushHandling.RAISED`.
         """
-        upstream_commit = self.git.commit_at(upstream_reference)
-        self.git.fetch_branch(self.fork_remote, self.base_branch, self.fork_remote)
-        fork_commit = self.git.commit_or_none(self.fork_reference)
+        upstream_commit = self.git.commit_at(reference=upstream_reference)
+        self.git.fetch_branch(
+            location=self.fork_remote,
+            branch=self.base_branch,
+            tracking_remote=self.fork_remote,
+        )
+        fork_commit = self.git.commit_or_none(reference=self.fork_reference)
 
         if fork_commit == upstream_commit:
             return self.report(
-                FastForwardOutcome.ALREADY_CURRENT, upstream_reference, fork_commit
+                outcome=FastForwardOutcome.ALREADY_CURRENT,
+                upstream_reference=upstream_reference,
+                commit=fork_commit,
             )
         if fork_commit is not None and not self.git.contains(
-            fork_commit, upstream_commit
+            candidate=fork_commit, descendant=upstream_commit
         ):
             return self.report(
-                FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
-                upstream_reference,
-                fork_commit,
+                outcome=FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
+                upstream_reference=upstream_reference,
+                commit=fork_commit,
                 explanation=(
                     f"'{self.fork_reference}' is not contained in "
                     f"'{upstream_reference}', so moving it would discard commits; "
                     f"resolve this by hand rather than forcing"
                 ),
             )
+        if (wider_visibility := self.visibility.refusal()) is not None:
+            return self.report(
+                outcome=FastForwardOutcome.REFUSED_WIDER_VISIBILITY,
+                upstream_reference=upstream_reference,
+                commit=fork_commit,
+                explanation=wider_visibility,
+            )
         pushed = self.git.push(
-            ProposedPush(
+            proposed=ProposedPush(
                 remote=self.fork_remote,
                 refspec=f"{upstream_commit}:refs/heads/{self.base_branch}",
             )
@@ -166,18 +191,25 @@ class ForkBaseFastForward:
             pushed.raise_if_failed()
         if not pushed.succeeded:
             return self.report(
-                FastForwardOutcome.PUSH_REFUSED,
-                upstream_reference,
-                fork_commit,
+                outcome=FastForwardOutcome.PUSH_REFUSED,
+                upstream_reference=upstream_reference,
+                commit=fork_commit,
                 explanation=pushed.error_output,
             )
-        self.git.fetch_branch(self.fork_remote, self.base_branch, self.fork_remote)
+        self.git.fetch_branch(
+            location=self.fork_remote,
+            branch=self.base_branch,
+            tracking_remote=self.fork_remote,
+        )
         return self.report(
-            FastForwardOutcome.PUSHED, upstream_reference, upstream_commit
+            outcome=FastForwardOutcome.PUSHED,
+            upstream_reference=upstream_reference,
+            commit=upstream_commit,
         )
 
     def report(
         self,
+        *,
         outcome: FastForwardOutcome,
         upstream_reference: str,
         commit: str | None,
@@ -191,12 +223,16 @@ class ForkBaseFastForward:
         :return: The report, naming this fast-forward's fork ref.
         """
         return FastForwardReport(
-            outcome, upstream_reference, self.fork_reference, commit, explanation
+            outcome=outcome,
+            upstream_reference=upstream_reference,
+            fork_reference=self.fork_reference,
+            commit=commit,
+            explanation=explanation,
         )
 
 
 def fast_forward(
-    configuration: Configuration, git: GitCommandRunner
+    configuration: Configuration, git: GitCommandRunner, github: GitHubAttemptReader
 ) -> FastForwardReport:
     """
     Fetch the upstream's base, then move the fork's copy of it onto the upstream's tip.
@@ -207,17 +243,25 @@ def fast_forward(
 
     :param configuration: The resolved configuration.
     :param git: The runner to execute through.
+    :param github: How the repositories' visibility is read.
     :return: What was done.
     :raises GitCommandFailed: If the fork rejects the push.
     """
     git.fetch_branch(
-        configuration.upstream_location,
-        configuration.upstream_base,
-        configuration.upstream_remote,
+        location=configuration.upstream_location,
+        branch=configuration.upstream_base,
+        tracking_remote=configuration.upstream_remote,
     ).raise_if_failed()
     return ForkBaseFastForward(
-        git,
-        configuration.fork_remote,
-        configuration.upstream_base,
-        RefusedPushHandling.RAISED,
-    ).onto(f"{configuration.upstream_remote}/{configuration.upstream_base}")
+        git=git,
+        fork_remote=configuration.fork_remote,
+        base_branch=configuration.upstream_base,
+        visibility=PushVisibilityGuard(
+            github=github,
+            source=configuration.upstream_repository or configuration.fork_repository,
+            target=configuration.fork_repository,
+        ),
+        refused_push=RefusedPushHandling.RAISED,
+    ).onto(
+        upstream_reference=f"{configuration.upstream_remote}/{configuration.upstream_base}"
+    )

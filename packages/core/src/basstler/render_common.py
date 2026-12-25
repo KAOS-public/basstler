@@ -19,6 +19,7 @@ import nh3
 
 from basstler.class_property import classproperty
 from basstler.locations import INSTALLED_PACKAGE, ShippedPath
+from basstler.regular_expression import CharacterSet, MarkupTag, RegularExpression
 
 
 class AllowedUrlScheme(StrEnum):
@@ -34,6 +35,22 @@ class AllowedUrlScheme(StrEnum):
     HTTPS = "https"
     """
     Secure web links.
+    """
+
+
+class HeadingTagGroup(StrEnum):
+    """
+    The parts of a heading tag read back from its match.
+    """
+
+    CLOSING_MARK = "closing_mark"
+    """
+    The closing mark, empty for an opening tag.
+    """
+
+    LEVEL = "level"
+    """
+    The heading's level.
     """
 
 
@@ -62,13 +79,25 @@ class HeadingShift(IntEnum):
     @cache
     def tag_pattern() -> re.Pattern[str]:
         """
+        >>> [tag[0] for tag in HeadingShift.tag_pattern().finditer("<h2>Plan</h2>")]
+        ['<h2>', '</h2>']
+
         :return: The pattern matching one opening or closing HTML heading tag, ``<h1>``
-            through ``</h6>``; group 1 is the closing slash, group 2 the level.
+            through ``</h6>``.
         """
-        return re.compile(r"<(/?)h([1-6])>")
+        levels = "".join(
+            str(level) for level in range(1, HeadingShift.DEEPEST_LEVEL + 1)
+        )
+        return MarkupTag(
+            RegularExpression.literal(text="/")
+            .optional()
+            .captured_as(group=HeadingTagGroup.CLOSING_MARK),
+            "h",
+            CharacterSet.any_of(levels).captured_as(group=HeadingTagGroup.LEVEL),
+        ).compiled()
 
     @classmethod
-    def shifted(cls, heading_tag_match: re.Match[str]) -> str:
+    def shifted(cls, *, heading_tag_match: re.Match[str]) -> str:
         """
         Shift one heading tag match down by :attr:`LEVELS`, capped at
         :attr:`DEEPEST_LEVEL`.
@@ -78,30 +107,23 @@ class HeadingShift(IntEnum):
         :param heading_tag_match: A match of :meth:`tag_pattern`.
         :return: The tag with its level shifted.
         """
-        closing_slash, original_level = (
-            heading_tag_match.group(1),
-            int(heading_tag_match.group(2)),
-        )
+        closing_mark = heading_tag_match[HeadingTagGroup.CLOSING_MARK]
+        original_level = int(heading_tag_match[HeadingTagGroup.LEVEL])
         shifted_level = min(original_level + cls.LEVELS, cls.DEEPEST_LEVEL)
-        return f"<{closing_slash}h{shifted_level}>"
+        return f"<{closing_mark}h{shifted_level}>"
 
 
 def create_template_environment() -> jinja2.Environment:
     """
-    Build the Jinja2 environment every template renders through.
-
-    Autoescaping is on for every value substituted into an HTML template - the
-    one deliberately unescaped value either script ever passes in
-    (already-rendered roadmap markdown HTML) is marked with Jinja2's
-    ``| safe`` filter at its point of use in the template itself, rather
-    than disabling escaping globally and trusting every call site to
-    remember to escape by hand. A template of any other format is rendered as
-    written.
+    Build the Jinja2 environment every template renders through, autoescaping every
+    value substituted into an HTML template.
 
     :return: A configured, ready-to-use Jinja2 environment.
     """
     environment = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)),
+        loader=jinja2.FileSystemLoader(
+            INSTALLED_PACKAGE.every(path=ShippedPath.TEMPLATES)
+        ),
         autoescape=jinja2.select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
@@ -134,10 +156,10 @@ class TemplatePage(ABC):
         :param context: The values the template substitutes, by name.
         :return: The page's rendered HTML.
         """
-        return self.render_named_template(self.template, **context)
+        return self.render_named_template(template_name=self.template, **context)
 
     @staticmethod
-    def render_named_template(template_name: str, **context: Any) -> str:
+    def render_named_template(*, template_name: str, **context: Any) -> str:
         """
         :param template_name: The file name of a template in
             :attr:`~basstler.locations.ShippedPath.TEMPLATES` of a distribution.
@@ -150,15 +172,8 @@ class TemplatePage(ABC):
 
 def render_markdown_to_html(markdown_text: str) -> str:
     """
-    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML.
-
-    Delegates to the ``markdown`` library (with its ``tables`` and
-    ``fenced_code`` extensions) rather than a hand-rolled parser, then
-    sanitizes the result with ``nh3`` - the ``markdown`` library passes raw
-    HTML embedded in its source through unchanged, and this function's
-    output is later marked ``| safe`` and embedded directly into a published
-    page, so a ``<script>`` tag or an event-handler attribute in a
-    contributor-authored ``roadmap.md`` must not survive to here.
+    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML, sanitized
+    so no script or event handler in the source survives.
 
     :param markdown_text: The raw markdown source (typically a plan's
         ``roadmap.md``).
@@ -170,7 +185,12 @@ def render_markdown_to_html(markdown_text: str) -> str:
         markdown_text, extensions=["tables", "fenced_code"]
     )
     sanitized_html_text = nh3.clean(html_text, link_rel=None)
-    return HeadingShift.tag_pattern().sub(HeadingShift.shifted, sanitized_html_text)
+    return HeadingShift.tag_pattern().sub(
+        lambda heading_tag_match: HeadingShift.shifted(
+            heading_tag_match=heading_tag_match
+        ),
+        sanitized_html_text,
+    )
 
 
 def sanitize_http_url(url: str | None) -> str | None:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal
 from urllib.parse import urlencode
@@ -14,8 +15,16 @@ from urllib.parse import urlencode
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.github.account import GitHubAccount
 from basstler.github.client import HttpMethod, RepositoryWrite
-from basstler.json_model import JSONModel
+from basstler.github.post import GitHubPost, PostMarkdown
+from basstler.github.web_url import HasWebUrl
+from basstler.json_model import JSONModel, ValidatedJSONModel
+
+MAXIMUM_ISSUES_PER_PAGE = 100
+"""
+The most issues GitHub lists on one page.
+"""
 
 # %% the values an issue's state is written in
 
@@ -27,6 +36,11 @@ class IssueState(StrEnum):
 
     OPEN = "open"
     CLOSED = "closed"
+
+    ALL = "all"
+    """
+    Every issue, open or closed: a listing's filter, never a state to set.
+    """
 
 
 class ClosingReason(StrEnum):
@@ -43,8 +57,7 @@ class ClosingReason(StrEnum):
 # %% an issue as GitHub returns it
 
 
-@dataclass(frozen=True)
-class Issue(JSONModel):
+class Issue(ValidatedJSONModel):
     """
     One issue of a repository.
     """
@@ -54,14 +67,46 @@ class Issue(JSONModel):
     Its number in the repository.
     """
 
-    url: str
+    url: Annotated[str, Field(alias="html_url")]
     """
     Its page on GitHub.
     """
 
-    @classmethod
-    def from_json(cls, data: dict[str, Any]) -> Issue:
-        return cls(data["number"], data["html_url"])
+    title: str
+    """
+    Its title.
+    """
+
+
+class AuthoredIssue(Issue):
+    """
+    One issue of a repository, with who opened it and who it is assigned to.
+    """
+
+    author: Annotated[GitHubAccount, Field(alias="user")]
+    """
+    The account that opened it.
+    """
+
+    assignees: tuple[GitHubAccount, ...]
+    """
+    The accounts it is assigned to.
+    """
+
+    pull_request_links: Annotated[
+        dict[str, Any] | None, Field(alias="pull_request")
+    ] = None
+    """
+    Where its pull request is read from, ``None`` for an issue that is no pull request:
+    the issues API lists pull requests among the issues.
+    """
+
+    def is_assigned_only_to_others(self, *, account: GitHubAccount | None) -> bool:
+        """
+        :param account: The account the ranking is for, ``None`` when it is unknown.
+        :return: Whether the issue has assignees and that account is none of them.
+        """
+        return bool(self.assignees) and account not in self.assignees
 
 
 # %% what is sent to GitHub
@@ -77,9 +122,9 @@ class NewIssue(RepositoryWrite):
     The issue's title.
     """
 
-    body: str
+    body: Annotated[GitHubPost, PostMarkdown()]
     """
-    The issue's description, in Markdown.
+    The issue's description.
     """
 
     labels: list[str]
@@ -112,9 +157,9 @@ class IssueComment(IssueWrite):
     A comment on an issue or pull request, as it is posted.
     """
 
-    body: str
+    body: Annotated[GitHubPost, PostMarkdown()]
     """
-    The comment's Markdown.
+    The comment.
     """
 
     @classproperty
@@ -123,10 +168,55 @@ class IssueComment(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_comments_path(self.number)
+        return self.repository.issue_comments_path(number=self.number)
 
 
-@dataclass(frozen=True)
+class IssueCommentEdit(RepositoryWrite):
+    """
+    A new body for a comment already posted on an issue or pull request.
+    """
+
+    comment: Annotated[int, Field(exclude=True)]
+    """
+    The comment's own number, unique across the repository.
+    """
+
+    body: Annotated[GitHubPost, PostMarkdown()]
+    """
+    The comment's new body.
+    """
+
+    @classproperty
+    def method(cls) -> HttpMethod:
+        return HttpMethod.PATCH
+
+    @property
+    def path(self) -> str:
+        return self.repository.issue_comment_path(comment=self.comment)
+
+
+class ListedIssueComment(HasWebUrl):
+    """
+    One comment of an issue or pull request, as its comment listing describes it.
+    """
+
+    identifier: Annotated[int, Field(alias="id")]
+    """
+    The comment's own number, unique across the repository.
+    """
+
+    body: str
+    """
+    The comment's Markdown.
+    """
+
+    updated_at: datetime
+    """
+    When the comment was posted or last edited.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class PostedIssueComment(JSONModel):
     """
     A comment GitHub has recorded, with who posted it and when.
@@ -148,8 +238,12 @@ class PostedIssueComment(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> PostedIssueComment:
-        return cls(data["body"], data["user"]["login"], data["created_at"])
+    def from_json(cls, *, data: dict[str, Any]) -> PostedIssueComment:
+        return cls(
+            body=data["body"],
+            author_login=data["user"]["login"],
+            created_at=data["created_at"],
+        )
 
     def to_json(self) -> dict[str, Any]:
         """
@@ -189,33 +283,44 @@ class IssueClosing(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_path(self.number)
+        return self.repository.issue_path(number=self.number)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IssueListing:
     """
     The query narrowing a listing of a repository's issues.
     """
 
-    labels: str
+    labels: str | None = None
     """
-    The label every listed issue carries.
+    The label every listed issue carries, ``None`` for issues with any labels.
     """
 
-    state: IssueState
+    state: IssueState = IssueState.OPEN
     """
     The state every listed issue is in.
     """
 
-    per_page: int
+    per_page: int = MAXIMUM_ISSUES_PER_PAGE
     """
     How many issues the listing holds.
+    """
+
+    since: datetime | None = None
+    """
+    The earliest last update a listed issue has, ``None`` for any.
     """
 
     @property
     def query(self) -> str:
         """
-        The listing's query string.
+        The listing's query string, leaving out every filter not set.
         """
-        return urlencode(asdict(self))
+        parameters = {
+            **asdict(self),
+            "since": None if self.since is None else self.since.isoformat(),
+        }
+        return urlencode(
+            {key: value for key, value in parameters.items() if value is not None}
+        )

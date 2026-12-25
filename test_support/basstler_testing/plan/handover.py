@@ -9,11 +9,11 @@ from enum import StrEnum
 import pytest
 
 from basstler.github.repository import Repository
-from basstler.locations import PlanHandoverLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.handover import HandoverPlan, PlanHandover
 from basstler.plan.model import PlanDocument, PlanManifest
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the dataset handover
 
@@ -40,7 +40,7 @@ The branch of :attr:`DatasetLocation.UNRELATED_PROGRESS_NOTE`, which no handed-o
 tracks.
 """
 
-RECEIVERS_FORK = Repository("receiver", "repo")
+RECEIVERS_FORK = Repository(owner="receiver", name="repo")
 """
 The receiver's own fork, which the dataset's plans are not on.
 """
@@ -51,7 +51,7 @@ def plans_repository() -> Repository:
     :return: The repository the dataset's plans are on.
     """
     return PlanManifest.from_file(
-        DatasetLocation.HANDOVER
+        path=DatasetLocation.HANDOVER
         / PlanHandoverLocation.PLANS
         / HandedOverPlan.UPSTREAM
         / PlanDocument.MANIFEST
@@ -63,7 +63,7 @@ def dataset_handover() -> PlanHandover:
     """
     :return: The handover the dataset holds.
     """
-    return PlanHandover.from_directory(DatasetLocation.HANDOVER.value)
+    return PlanHandover.from_directory(directory=DatasetLocation.HANDOVER.value)
 
 
 def plan_named(handover: PlanHandover, identifier: str) -> HandoverPlan:

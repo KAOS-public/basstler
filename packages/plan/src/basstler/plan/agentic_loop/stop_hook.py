@@ -1,45 +1,42 @@
 """
-The hook Claude Code runs when a turn ends: it starts the session a finished stage of an
-agentic loop asked for.
-
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan.agentic_loop.stop_hook
+The turn-end step that starts the session a finished stage of an agentic loop asked for,
+once no other step changes the pull request any more.
 """
 
 from __future__ import annotations
 
-import os
+from dataclasses import dataclass
 from pathlib import Path
 
-from cyclopts import App
-
-from basstler.exit_codes import StackExitCode
+from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import ClaudeCodeVariable
 from basstler.plan.agentic_loop.session_start import SessionStarter
 from basstler.plan.agentic_loop.stage import PendingSession
+from basstler.playbook.turn_end import (
+    ContinuedTurn,
+    EndingTurn,
+    LaterStepsHeld,
+    TurnEndPhase,
+    TurnEndStep,
+)
 
-app = App(help=__doc__)
-"""
-The command, run with the project root as its working directory.
-"""
 
-
-@app.default
-def start_pending_session() -> StackExitCode:
+@dataclass(frozen=True, kw_only=True)
+class NextSessionStartStep(TurnEndStep):
     """
-    Start the session the turn's finished stage recorded, if it recorded one.
-
-    :return: :attr:`StackExitCode.SUCCESS`; a failure to start raises instead.
+    Starts the session the finished stage recorded, if it recorded one; a failure to
+    start raises.
     """
-    git = GitCommandRunner(
-        Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd()))
-    )
-    session = PendingSession(git).take()
-    if session is not None:
-        SessionStarter.for_this_machine(git).start(session)
-    return StackExitCode.SUCCESS
 
+    @classproperty
+    def phase(cls) -> TurnEndPhase:
+        return TurnEndPhase.ACT_ON_PUSHED_WORK
 
-if __name__ == "__main__":
-    app()
+    def run(
+        self, *, project_root: Path, turn: EndingTurn
+    ) -> ContinuedTurn | LaterStepsHeld | None:
+        git = GitCommandRunner(working_directory=project_root)
+        session = PendingSession(git=git).take()
+        if session is None:
+            return None
+        return SessionStarter.for_this_machine(git=git).start(session=session)

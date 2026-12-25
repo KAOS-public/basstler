@@ -6,15 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import basstler.review_triage.stop_hook
 from basstler.class_property import classproperty
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.plugin import (
-    PackageModuleCommand,
-    StopHook,
-)
 from basstler.playbook.skill import Skill
 from basstler.review_triage.command_line import review_triage_app
 from basstler.session_tool import BuiltInTool, SessionTool
@@ -22,7 +17,7 @@ from basstler.session_tool import BuiltInTool, SessionTool
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupReviewTriageSkill(Skill):
     """
     The ``/setup-review-triage`` skill.
@@ -46,7 +41,7 @@ class SetupReviewTriageSkill(Skill):
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -59,14 +54,12 @@ class SetupReviewTriageSkill(Skill):
 
 class ReviewTriageContribution(PackageContribution):
     """
-    The ``basstler review-triage`` commands, their setup skill and the hook that marks
-    files viewed when a turn ends.
+    The ``basstler review-triage`` commands and their setup skill.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(review_triage_app),
+            CommandGroup(app=review_triage_app),
             SetupReviewTriageSkill(),
-            StopHook(PackageModuleCommand(basstler.review_triage.stop_hook)),
         )

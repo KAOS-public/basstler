@@ -12,6 +12,25 @@ from pydantic_core import core_schema
 
 from basstler.json_model import RawValueReader
 
+# %% a pull request's state as REST reports it
+
+
+class RestPullRequestState(StrEnum):
+    """
+    The two states REST reports a pull request in; a merged one reads as closed.
+    """
+
+    OPEN = "open"
+    """
+    Still open.
+    """
+
+    CLOSED = "closed"
+    """
+    Closed, by merging or without.
+    """
+
+
 # %% values named as GitHub spells them
 
 
@@ -22,7 +41,7 @@ class NamedAsGitHub(StrEnum):
     """
 
     @classmethod
-    def from_github_name(cls, spelling: str) -> Self:
+    def from_github_name(cls, *, spelling: str) -> Self:
         """
         :param spelling: A value as GitHub spells it, or a member already.
         :return: The member it names.
@@ -43,7 +62,8 @@ class NamedAsGitHub(StrEnum):
         :return: How pydantic reads a field of this enum: by :meth:`from_github_name`.
         """
         return core_schema.no_info_plain_validator_function(
-            cls.from_github_name, json_schema_input_schema=core_schema.str_schema()
+            lambda spelling: cls.from_github_name(spelling=spelling),
+            json_schema_input_schema=core_schema.str_schema(),
         )
 
 
@@ -78,6 +98,22 @@ class ReviewState(NamedAsGitHub):
     """
 
 
+class ReviewCommentState(StrEnum):
+    """
+    Whether GitHub shows a review comment to anyone but its author.
+    """
+
+    PENDING = "PENDING"
+    """
+    Part of a review that was started but not yet submitted.
+    """
+
+    SUBMITTED = "SUBMITTED"
+    """
+    Posted for everyone who can read the pull request.
+    """
+
+
 class PullRequestState(StrEnum):
     """
     The lifecycle state GitHub reports for a pull request.
@@ -97,8 +133,8 @@ class Conclusion(RawValueReader):
     as its :class:`CheckOutcome`.
     """
 
-    def read(self, value: str | None) -> CheckOutcome:
-        return CheckOutcome.from_conclusion(value)
+    def read(self, *, value: str | None) -> CheckOutcome:
+        return CheckOutcome.from_conclusion(conclusion=value)
 
 
 class CheckOutcome(NamedAsGitHub):
@@ -155,13 +191,13 @@ class CheckOutcome(NamedAsGitHub):
     """
 
     @classmethod
-    def from_conclusion(cls, conclusion: str | None) -> CheckOutcome:
+    def from_conclusion(cls, *, conclusion: str | None) -> CheckOutcome:
         """
         :param conclusion: A check run's or workflow run's conclusion as GitHub spells
             it, ``None`` while it runs.
         :return: The outcome it reads as.
         """
-        return cls.from_github_name(conclusion) if conclusion else cls.PENDING
+        return cls.from_github_name(spelling=conclusion) if conclusion else cls.PENDING
 
     STARTUP_FAILURE = "startup failure"
     """
@@ -238,7 +274,7 @@ class CombinedCheckState(NamedAsGitHub):
         return self in {CombinedCheckState.FAILURE, CombinedCheckState.ERROR}
 
     @classmethod
-    def over(cls, outcomes: list[CheckOutcome]) -> CombinedCheckState:
+    def over(cls, *, outcomes: list[CheckOutcome]) -> CombinedCheckState:
         """
         Compute the verdict GitHub would over a set of checks, for a source that does
         not report one: the worst any single check would give.

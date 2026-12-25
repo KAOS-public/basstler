@@ -4,16 +4,19 @@ The rules every plan of a repository follows, kept on the repository's notes bra
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from functools import reduce
-from pathlib import Path
 from typing import Annotated
 
 import pydantic
-import yaml
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan.exceptions import UnknownRepositoryRuleError
-from basstler.text_file import TextFile
+from basstler.plan.exceptions import (
+    RepeatedRuleIdentifierError,
+    UnknownRepositoryRuleError,
+)
+from basstler.plan.notes_document import NotesDocument
 
 # %% rules
 
@@ -34,7 +37,7 @@ class RepositoryRule(ValidatedJSONModel):
     """
 
 
-class RepositoryRules(ValidatedJSONModel):
+class RepositoryRules(NotesDocument):
     """
     The rules of one repository, in the order its owner wrote them.
     """
@@ -44,6 +47,7 @@ class RepositoryRules(ValidatedJSONModel):
     The rules, each with an id no other holds.
     """
 
+    @called_positionally
     @pydantic.field_validator("rules")
     @classmethod
     def refuse_repeated_identifier(
@@ -51,32 +55,14 @@ class RepositoryRules(ValidatedJSONModel):
     ) -> list[RepositoryRule]:
         """
         :param rules: The rules as read.
-        :raises ValueError: If two rules share an id.
+        :raises RepeatedRuleIdentifierError: If two rules share an id.
         :return: The same rules.
         """
         identifiers = [rule.identifier for rule in rules]
         repeated = sorted({i for i in identifiers if identifiers.count(i) > 1})
         if repeated:
-            raise ValueError(f"rule ids used more than once: {', '.join(repeated)}")
+            raise RepeatedRuleIdentifierError(identifiers=tuple(repeated))
         return rules
-
-    @classmethod
-    def from_yaml(cls, text: str) -> RepositoryRules:
-        """
-        :param text: The rules file's YAML; empty when the repository has none.
-        :raises pydantic.ValidationError: If the YAML does not hold valid rules.
-        :return: The rules it holds.
-        """
-        return cls.from_json(yaml.safe_load(text) or {})
-
-    @classmethod
-    def from_file(cls, path: Path) -> RepositoryRules:
-        """
-        :param path: Where the rules file is, or would be.
-        :raises pydantic.ValidationError: If the file does not hold valid rules.
-        :return: The rules it holds; none if there is no such file.
-        """
-        return cls.from_yaml(TextFile(path).read() if path.exists() else "")
 
     @property
     def identifiers(self) -> tuple[str, ...]:
@@ -85,46 +71,39 @@ class RepositoryRules(ValidatedJSONModel):
         """
         return tuple(rule.identifier for rule in self.rules)
 
-    def render(self) -> str:
-        """
-        :return: The rules file's YAML.
-        """
-        return yaml.safe_dump(
-            self.to_json(),
-            sort_keys=False,
-            allow_unicode=True,
-            width=92,
-        )
-
-    def with_rule(self, rule: RepositoryRule) -> RepositoryRules:
+    def add_rule(self, *, rule: RepositoryRule) -> RepositoryRules:
         """
         :param rule: The rule to add, or to put in place of the one with its id.
         :return: These rules with it, keeping the replaced rule's position.
         """
         if rule.identifier not in self.identifiers:
-            return RepositoryRules([*self.rules, rule])
+            return RepositoryRules(rules=[*self.rules, rule])
         return RepositoryRules(
-            [
+            rules=[
                 rule if held.identifier == rule.identifier else held
                 for held in self.rules
             ]
         )
 
-    def with_rules(self, rules: RepositoryRules) -> RepositoryRules:
+    def add_rules(self, *, rules: RepositoryRules) -> RepositoryRules:
         """
-        :param rules: The rules to set, each as :meth:`with_rule` sets one.
+        :param rules: The rules to set, each as :meth:`add_rule` sets one.
         :return: These rules with all of them, in their order.
         """
-        return reduce(RepositoryRules.with_rule, rules.rules, self)
+        return reduce(
+            lambda merged, rule: merged.add_rule(rule=rule), rules.rules, self
+        )
 
-    def without(self, identifier: str) -> RepositoryRules:
+    def without(self, *, identifier: str) -> RepositoryRules:
         """
         :param identifier: The id of the rule to drop.
         :raises UnknownRepositoryRuleError: If no rule has that id.
         :return: These rules without it.
         """
         if identifier not in self.identifiers:
-            raise UnknownRepositoryRuleError(identifier, self.identifiers)
+            raise UnknownRepositoryRuleError(
+                identifier=identifier, known_identifiers=self.identifiers
+            )
         return RepositoryRules(
-            [rule for rule in self.rules if rule.identifier != identifier]
+            rules=[rule for rule in self.rules if rule.identifier != identifier]
         )

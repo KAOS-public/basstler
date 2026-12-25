@@ -1,0 +1,6 @@
+[console_scripts]
+basstler = basstler.__main__:main
+
+[basstler.example_steps]
+first = basstler.example:FirstStep
+second = basstler.example:SecondStep

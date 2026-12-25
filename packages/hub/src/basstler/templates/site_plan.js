@@ -1,65 +1,13 @@
-function planPageCopyCommand(button, command, succeededLabel, missingLabel) {
-  var originalLabel = button.textContent;
-  var resetTimeoutMilliseconds = 1800;
-
-  function showResult(className, label) {
-    button.classList.remove("action-button-copied", "action-button-failed");
-    button.classList.add(className);
-    button.textContent = label;
-    setTimeout(function () {
-      button.classList.remove(className);
-      button.textContent = originalLabel;
-    }, resetTimeoutMilliseconds);
-  }
-
-  function onCopySucceeded() {
-    showResult("action-button-copied", succeededLabel);
-  }
-
-  function onCopyFailed() {
-    showResult("action-button-failed", "Copy failed");
-  }
-
-  function copyViaTemporaryTextarea() {
-    var textarea = document.createElement("textarea");
-    textarea.value = command;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    var succeeded = false;
-    try {
-      succeeded = document.execCommand("copy");
-    } catch (error) {
-      succeeded = false;
-    }
-    document.body.removeChild(textarea);
-    if (succeeded) {
-      onCopySucceeded();
-    } else {
-      onCopyFailed();
-    }
-  }
-
-  if (command === null) {
-    showResult("action-button-failed", missingLabel);
-  } else if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(command).then(onCopySucceeded, copyViaTemporaryTextarea);
-  } else {
-    copyViaTemporaryTextarea();
-  }
-}
-
 function planPageCopyActionCommand(button) {
   var modelPicker = button.previousElementSibling;
-  var model = modelPicker && modelPicker.classList.contains("model-picker")
-    ? modelPicker.getAttribute("data-model")
-    : "";
-  planPageCopyCommand(
+  var hasModelPicker = modelPicker && modelPicker.classList.contains("model-picker");
+  siteCopyCommand(
     button,
     button.getAttribute("data-action-command"),
-    model ? "Copied - run /model " + model + " first" : "Copied!"
+    hasModelPicker
+      ? "Copied - run /model " + modelPicker.getAttribute("data-model")
+        + " and /effort " + modelPicker.getAttribute("data-effort") + " first"
+      : "Copied!"
   );
 }
 
@@ -82,10 +30,10 @@ function planPageCopyHandoverCommand(button) {
   input.classList.toggle("handover-receiver-invalid", receiver === null);
   if (receiver === null) {
     input.focus();
-    planPageCopyCommand(button, null, "", "Type a GitHub login or owner/repository first");
+    siteCopyCommand(button, null, "", "Type a GitHub login or owner/repository first");
     return;
   }
-  planPageCopyCommand(
+  siteCopyCommand(
     button,
     [
       button.getAttribute("data-handover-command"),
@@ -124,9 +72,14 @@ function planPageHighlightItem(event, link) {
 }
 
 function planPageRevealLocationHash() {
-  if (window.location.hash) {
-    planPageRevealItem(document.getElementById(window.location.hash.slice(1)));
+  var address = new URL(window.location.href);
+  if (!address.hash) {
+    return;
   }
+  // The browser percent-encodes the hash, so each card's anchor is encoded alike.
+  planPageRevealItem(Array.prototype.find.call(document.querySelectorAll(".item"), function (card) {
+    return new URL("#" + card.id, address).hash === address.hash;
+  }));
 }
 
 function planPageCloseModelPickers() {
@@ -154,18 +107,31 @@ function planPageSelectModel(event, optionElement) {
   event.stopPropagation();
   var picker = optionElement.closest(".model-picker");
   var toggleButton = picker.querySelector(".model-picker-toggle");
-  picker.setAttribute("data-model", optionElement.getAttribute("data-value"));
-  toggleButton.textContent = optionElement.textContent + " ▾";
+  picker.setAttribute("data-model", optionElement.getAttribute("data-model"));
+  picker.setAttribute("data-effort", optionElement.getAttribute("data-effort"));
+  toggleButton.textContent =
+    optionElement.querySelector(".model-picker-choice").textContent + " ▾";
   picker.querySelectorAll(".model-picker-option-selected").forEach(function (selected) {
     selected.classList.remove("model-picker-option-selected");
   });
   optionElement.classList.add("model-picker-option-selected");
   planPageCloseModelPickers();
+  toggleButton.focus();
 }
 
 document.addEventListener("click", planPageCloseModelPickers);
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     planPageCloseModelPickers();
+  }
+  if ((event.key !== "Enter" && event.key !== " ") || !event.target.closest(".model-picker")) {
+    return;
+  }
+  if (event.repeat) {
+    // A held key would open the list again right after its choice was picked.
+    event.preventDefault();
+  } else if (event.target.matches(".model-picker-list li")) {
+    event.preventDefault();
+    event.target.click();
   }
 });

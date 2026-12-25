@@ -1,10 +1,7 @@
 """
-Print where on the personal-notes branch this session's git identity is recorded.
-
-The notes repository's owner keeps the identity at :attr:`ProjectLocation.GIT_IDENTITY`.
-Everyone else who shares the notes branch, a collaborator of a team repository, keeps
-one of their own below :attr:`ProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named after
-their GitHub login, so each authors their commits as themselves.
+Print where on the personal-notes branch this session's git identity is recorded: the
+owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
+:attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.git_identity
@@ -16,23 +13,97 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 
 from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
-from basstler.github.client import GitHubAttemptClient, GitHubRestClient
+from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
-from basstler.github.repository_access import GitHubPath
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
+
+UNSET_KEY_STATUS = 1
+"""
+What ``git config --get`` exits with for a key the configuration does not set.
+"""
+
+# %% who a commit is authored by
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitAuthor:
+    """
+    Who git writes as a commit's author, as git itself holds it.
+    """
+
+    name: str
+    """
+    The author's name.
+    """
+
+    email: str
+    """
+    What git takes for the author's address, which need not be an email address.
+    """
+
+    def __str__(self) -> str:
+        """:return: The author as git writes a commit's author."""
+        return f"{self.name} <{self.email}>"
+
+    @classmethod
+    def in_force(cls, *, git: GitCommandRunner) -> CommitAuthor | None:
+        """
+        :param git: The clone a commit would be made in.
+        :return: Who the commit would be authored by, whatever sets it, ``None`` where
+            git cannot tell.
+        """
+        author = git.attempt("var", "GIT_AUTHOR_IDENT")
+        if not author.succeeded:
+            return None
+        # The line ends in when the commit would be made, after the address.
+        name_and_address, _, _ = author.output.rpartition(">")
+        name, _, address = name_and_address.rpartition(" <")
+        return cls(name=name, email=address)
+
+    @classmethod
+    def from_configuration(
+        cls, *, git: GitCommandRunner, configuration: str
+    ) -> CommitAuthor | None:
+        """
+        :param git: Any clone, whose git parses the text.
+        :param configuration: A text in the form of a git configuration file.
+        :return: The author it sets, ``None`` where it lacks a name or an address.
+        :raises GitCommandFailed: If the text has another form.
+        """
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "identity"
+            TextFile(path=file).write(text=f"{configuration}\n")
+            settings = [
+                git.attempt(
+                    "config", GitOption.FILE, file.as_posix(), GitOption.GET, key
+                )
+                for key in ("user.name", "user.email")
+            ]
+        for setting in settings:
+            if setting.exit_status != UNSET_KEY_STATUS:
+                setting.raise_if_failed()
+        name, address = (setting.output for setting in settings)
+        if not name or not address:
+            return None
+        return cls(name=name, email=address)
+
 
 # %% whose identity applies
 
@@ -51,11 +122,12 @@ class GitIdentityRecord:
 
     login: str | None
     """
-    The GitHub login the session's credential belongs to, ``None`` when it is unknown.
+    The GitHub login the session's credential belongs to, ``None`` when it is unknown or
+    there is no notes repository to compare it with.
     """
 
     @classmethod
-    def of_session(
+    def from_session(
         cls,
         *,
         project_root: Path,
@@ -66,17 +138,21 @@ class GitIdentityRecord:
         :param project_root: The clone whose notes settings are read.
         :param environment: The environment the notes settings are read from.
         :param client: Asks GitHub whose credential the session holds.
-        :return: The record for the account the session works as.
+        :return: The record for the account the session works as; GitHub is asked only
+            when the notes are on a GitHub repository, whose owner a login is compared
+            with.
         """
-        git = GitCommandRunner(project_root)
-        notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
-        notes_url = git.configured_remote_url(notes_remote) or notes_remote
-        notes_repository = (
-            Repository.from_remote_url(notes_url)
-            if Repository.names_a_repository(notes_url)
-            else None
-        )
-        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
+        git = GitCommandRunner(working_directory=project_root)
+        notes_remote = PersonalNotesLocation.resolve(
+            project_root=project_root, environment=environment
+        ).remote
+        notes_url = git.configured_remote_url(remote=notes_remote) or notes_remote
+        if not Repository.names_a_repository(url=notes_url):
+            return cls(notes_repository=None, login=None)
+        notes_repository = Repository.from_remote_url(url=notes_url)
+        if not client.has_credential:
+            return cls(notes_repository=notes_repository, login=None)
+        account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]
         )
@@ -101,7 +177,10 @@ class GitIdentityRecord:
         """
         if self.is_owner:
             return PurePosixPath(ProjectLocation.GIT_IDENTITY)
-        return PurePosixPath(ProjectLocation.CONTRIBUTOR_GIT_IDENTITIES) / self.login
+        return (
+            PurePosixPath(PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES)
+            / self.login
+        )
 
 
 # %% the command line
@@ -123,7 +202,7 @@ def print_git_identity_path() -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=project_root, environment=os.environ, client=GitHubRestClient()
     )
     logger.info(str(record.path))

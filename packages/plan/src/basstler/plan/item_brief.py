@@ -1,11 +1,8 @@
 """
 Print the brief a session reads before working one plan item: the plan's header, the
-item's entry, whether each of its dependencies is ready to build on, and the plan's
-standing rules.
+item's entry and live state, its dependencies' readiness and the rules it follows.
 
-Run from the project, whose personal-notes branch it fetches. The dependencies' live
-state is read from GitHub with the token the environment carries; a fork's upstream is
-never read, so it need not be reachable. Prints YAML.
+Run from the project, whose personal-notes branch it fetches. Prints YAML.
 """
 
 from __future__ import annotations
@@ -22,14 +19,16 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from basstler.command_line import plan_item_selection
-from basstler.github.pull_request_source import (
-    GitHubPullRequestSource,
-    PullRequestSource,
-)
 from basstler.plan.check_dependency_readiness import DependencyReadiness
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
-from basstler.plan.model import ExternalDependency, PlanItem, PlanManifest
+from basstler.plan.item_live_state import ItemLiveState, LiveStateSources
+from basstler.plan.other_repository_plans import NotesBranchPlansReader
+from basstler.plan.model import (
+    HasGuidance,
+    PlanItem,
+    PlanManifest,
+)
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.repository_rules_store import RepositoryRulesStore
 from basstler.plan.size_limits import Roadmap
@@ -37,7 +36,7 @@ from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -51,7 +50,7 @@ class ItemSelection(ABC):
     """
 
     @abstractmethod
-    def select(self, manifest: PlanManifest) -> PlanItem:
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
         """
         :param manifest: The plan to choose from.
         :raises ItemNotTrackedError: If the plan has no such item.
@@ -59,7 +58,7 @@ class ItemSelection(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemByIdentifier(ItemSelection):
     """
     The item with a given id.
@@ -70,11 +69,11 @@ class ItemByIdentifier(ItemSelection):
     The item's id.
     """
 
-    def select(self, manifest: PlanManifest) -> PlanItem:
-        return manifest.item_named(self.identifier)
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
+        return manifest.item_named(identifier=self.identifier)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemByBranch(ItemSelection):
     """
     The item worked on a given branch.
@@ -85,8 +84,8 @@ class ItemByBranch(ItemSelection):
     The item's branch.
     """
 
-    def select(self, manifest: PlanManifest) -> PlanItem:
-        return manifest.item_on_branch(self.branch)
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
+        return manifest.item_on_branch(branch=self.branch)
 
 
 # %% the brief
@@ -107,9 +106,9 @@ class ItemBriefKey(StrEnum):
     What to do with the work an item stacked on that was not handed over.
     """
 
-    STANDING_RULES = "standing_rules"
+    SOURCES_GUIDANCE = "sources_guidance"
     """
-    The plan's standing rules, one entry each.
+    What to do with the pages an item's plan names to read while implementing it.
     """
 
     REPOSITORY_RULES = "repository_rules"
@@ -118,7 +117,7 @@ class ItemBriefKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemBrief:
     """
     Everything already known and decided about one plan item.
@@ -134,14 +133,19 @@ class ItemBrief:
     The briefed item.
     """
 
+    live_state: ItemLiveState
+    """
+    What the item's pull request and plan currently say about it.
+    """
+
     dependencies: list[DependencyReadiness]
     """
     One readiness per entry of the item's ``depends_on``, in that order.
     """
 
-    standing_rules: list[str]
+    roadmap: Roadmap
     """
-    The plan's roadmap entries.
+    The plan's standing rules.
     """
 
     repository_rules: RepositoryRules
@@ -152,75 +156,102 @@ class ItemBrief:
     @classmethod
     def read(
         cls,
+        *,
         project_root: Path,
         plan_identifier: str,
         selection: ItemSelection,
-        pull_request_source: PullRequestSource,
+        sources: LiveStateSources,
     ) -> ItemBrief:
         """
-        Read the item's plan off the freshly fetched notes branch and classify its
-        dependencies.
+        Read the item's plan off the freshly fetched notes branch, its live state, and
+        its dependencies' readiness.
 
         :param project_root: The repository whose notes branch holds the plan.
         :param plan_identifier: The plan's id.
         :param selection: Which item to brief.
-        :param pull_request_source: Where the dependencies' live state is read from.
+        :param sources: Where the item's and its dependencies' live state is read from.
         :raises UnknownPlanError: If the notes branch has no such plan.
         :raises ItemNotTrackedError: If the plan has no such item.
         :raises PlanValidationError: If the manifest breaks a rule.
         :return: The brief.
         """
-        documents = PlanDocuments.load(plan_identifier, project_root)
-        manifest = PlanManifest(documents.manifest)
-        item = selection.select(manifest)
-        with tempfile.TemporaryDirectory() as scratch:
-            plan_directory = ProjectCheckout(project_root).check_out_manifests(
-                Path(scratch)
+        documents = PlanDocuments.load(
+            plan_identifier=plan_identifier, project_root=project_root
+        )
+        manifest = PlanManifest(content=documents.manifest)
+        item = selection.select(manifest=manifest)
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            tempfile.TemporaryDirectory() as other_notes,
+        ):
+            plan_directory = NotesBranchPlansReader.plan_directory(
+                plans=ProjectCheckout(project_root=project_root)
+                .check_out_manifests(destination=Path(scratch))
+                .directory,
+                project_root=project_root,
+                scratch=Path(other_notes),
             )
-            PlanValidator(manifest.content, plan_directory).validate()
-            plan = Plan.from_mapping(manifest.content)
-            dependencies = DependencyReadiness.of_item(
-                plan,
-                item.identifier,
-                pull_request_source.live_pull_requests_of(
-                    DependencyResolver(plan, plan_directory).pull_request_references
+            PlanValidator(
+                manifest=manifest.content, plan_directory=plan_directory
+            ).validate()
+            plan = Plan.from_mapping(data=manifest.content)
+            dependencies = DependencyReadiness.from_item(
+                plan=plan,
+                item_identifier=item.identifier,
+                live_pull_requests=sources.pull_requests.live_pull_requests_of(
+                    references=DependencyResolver(
+                        plan=plan, plan_directory=plan_directory
+                    ).pull_request_references
                 ),
-                plan_directory,
+                plan_directory=plan_directory,
             )
         return cls(
             manifest=manifest,
             item=item,
+            live_state=ItemLiveState.read(
+                manifest=manifest, item=item, sources=sources
+            ),
             dependencies=dependencies,
-            standing_rules=Roadmap.from_text(documents.roadmap_text).entries,
+            roadmap=Roadmap.from_text(text=documents.roadmap_text),
             repository_rules=RepositoryRulesStore.from_project_root(
-                project_root
+                project_root=project_root
             ).read_fetched(),
         )
 
+    @property
+    def guided_entries(self) -> dict[ItemBriefKey, list[HasGuidance]]:
+        """
+        Each of the item's lists that comes with guidance, under the key the brief gives
+        that guidance.
+        """
+        return {
+            ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE: [
+                *self.item.external_dependencies
+            ],
+            ItemBriefKey.SOURCES_GUIDANCE: [*self.item.sources],
+        }
+
     def render(self) -> str:
         """
-        :return: The brief as YAML: the item's summary, then its dependencies, the
-            repository's rules and the plan's standing rules.
+        :return: The brief as YAML: the item's summary and live state, then its
+            dependencies, the repository's rules and the plan's standing rules.
         """
         return PlanManifest.summary_text(
-            {
-                **self.manifest.item_header(self.item),
+            summary={
+                **self.manifest.item_header(item=self.item),
+                **self.live_state.to_json(),
                 ItemBriefKey.DEPENDENCIES.value: [
                     dependency.to_json() for dependency in self.dependencies
                 ],
-                **(
-                    {
-                        ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE.value: (
-                            ExternalDependency.guidance
-                        )
-                    }
-                    if self.item.external_dependencies
-                    else {}
-                ),
+                **{
+                    key.value: entries[0].guidance
+                    for key, entries in self.guided_entries.items()
+                    if entries
+                },
                 ItemBriefKey.REPOSITORY_RULES.value: [
                     rule.to_json() for rule in self.repository_rules.rules
                 ],
-                ItemBriefKey.STANDING_RULES.value: self.standing_rules,
+                **self.roadmap.summary,
             }
         )
 
@@ -249,15 +280,15 @@ class ItemBriefOption(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemBriefCommandLine:
     """
     The command a skill runs to brief an item.
     """
 
-    pull_request_source: PullRequestSource
+    sources: LiveStateSources
     """
-    Where the dependencies' live state is read from.
+    Where the item's and its dependencies' live state is read from.
     """
 
     project_root: Path
@@ -297,12 +328,15 @@ class ItemBriefCommandLine:
         :param branch: The item's branch, in place of its id.
         """
         selection = (
-            ItemByBranch(branch)
+            ItemByBranch(branch=branch)
             if branch is not None
-            else ItemByIdentifier(item_identifier)
+            else ItemByIdentifier(identifier=item_identifier)
         )
         item_brief = ItemBrief.read(
-            self.project_root, plan_identifier, selection, self.pull_request_source
+            project_root=self.project_root,
+            plan_identifier=plan_identifier,
+            selection=selection,
+            sources=self.sources,
         )
         logger.info(item_brief.render().rstrip("\n"))
 
@@ -314,8 +348,8 @@ def main() -> int:
     :return: The process exit code.
     """
     ItemBriefCommandLine(
-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),
-        Path.cwd(),
+        sources=LiveStateSources.from_environment(project_root=Path.cwd()),
+        project_root=Path.cwd(),
     ).app(sys.argv[1:], result_action="return_value")
     return 0
 

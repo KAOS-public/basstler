@@ -1,18 +1,19 @@
 """
-The maintenance executor's hand-maintained values.
-
-Everything here is a decision somebody made and may change again - the heading a promotion
-link is written under, the label marking it sent. They are gathered in one module, each
-in the enum of the values it is one of, so changing one is an edit rather than a search
-through whichever module happens to read it.
-
-Values a program derives for itself belong beside the code that derives them, not here.
+The maintenance executor's hand-maintained values, such as the heading a promotion link
+is written under, each in the enum of the values it is one of.
 """
 
 from __future__ import annotations
 
-import re
-from enum import Enum, StrEnum
+from enum import Enum, IntEnum, StrEnum
+
+from basstler.regular_expression import (
+    Anchor,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
 
 
 class GitHubExecutable(StrEnum):
@@ -33,28 +34,77 @@ class GitHubExecutable(StrEnum):
     """
 
 
+class ClaudeCodeSessionLink(StrEnum):
+    """
+    The link to a Claude Code session.
+    """
+
+    URL_PREFIX = "https://claude.ai/code/session_"
+    """
+    Starts the link, before the session's identifier.
+    """
+
+
+class HeadingLevel(IntEnum):
+    """
+    The levels a Markdown heading may have, which is how many markers it starts with.
+    """
+
+    DEEPEST = 6
+    """
+    The most markers a heading may have.
+    """
+
+
 class DescriptionPattern(Enum):
     """
     What the tooling looks for in a pull request description.
     """
 
-    SESSION_LINK = re.compile(r"https://claude\.ai/code/session_[A-Za-z0-9_-]+")
+    SESSION_LINK = RegularExpression.sequence(
+        ClaudeCodeSessionLink.URL_PREFIX,
+        CharacterSet.any_of(
+            CharacterRange.ASCII_ALPHANUMERIC,
+            "_-",
+        ).one_or_more(),
+    ).compiled()
     """
     The session link a pull request description carries, which is the only channel for
     telling a branch's owner that their branch needs them.
+
+    >>> pattern = DescriptionPattern.SESSION_LINK.value
+    >>> pattern.search("Session: https://claude.ai/code/session_01Ab-c.")[0]
+    'https://claude.ai/code/session_01Ab-c'
     """
 
-    HEADING = re.compile(r"^#{1,6} ", re.MULTILINE)
-    """
+    HEADING = RegularExpression.sequence(
+        Anchor.LINE_START,
+        RegularExpression.literal(text="#").repeated(
+            minimum=1, maximum=HeadingLevel.DEEPEST
+        ),
+        Separator.SPACE,
+    ).compiled()
+    r"""
     The start of a Markdown heading line, which ends the section before it.
+
+    >>> DescriptionPattern.HEADING.value.findall("## Done\n#hashtag\n### Next")
+    ['## ', '### ']
     """
 
-    LINK_TARGET = re.compile(r"(?<=\]\()[^)\s]+(?=\))")
+    LINK_TARGET = RegularExpression.sequence(
+        RegularExpression.lookbehind(piece="]("),
+        CharacterSet.any_except(")", Separator.WHITESPACE).one_or_more(),
+        RegularExpression.lookahead(piece=")"),
+    ).compiled()
     """
     The URL a Markdown hyperlink points at.
+
+    >>> pattern = DescriptionPattern.LINK_TARGET.value
+    >>> pattern.findall("[pull request](https://github.com/o/r/pull/1)")
+    ['https://github.com/o/r/pull/1']
     """
 
-    def first_in(self, text: str | None) -> str | None:
+    def first_in(self, *, text: str | None) -> str | None:
         """
         :param text: The text to search, which may be absent.
         :return: The first match, or ``None`` if the text holds none.
@@ -70,10 +120,10 @@ class MaintenanceText(StrEnum):
     Text a maintenance pass writes onto GitHub, and later finds again by.
     """
 
-    CONFLICT_COMMENT_PREFIX = "🔴 MAINTENANCE - NEEDS RESOLUTION:"
+    NEEDS_RESOLUTION_TITLE = "🔴 MAINTENANCE - NEEDS RESOLUTION"
     """
-    Opens the comment a conflict is reported in, so the branch's owner can find every one
-    of them at a glance.
+    Titles the section a branch handed back to its owner is reported under, so the
+    owner can find every one of them at a glance.
     """
 
     MERGE_RESOLUTION = (
@@ -153,7 +203,7 @@ class MergeableState(StrEnum):
     The values GitHub reports as a pull request's ``mergeable_state``.
 
     Only :attr:`DIRTY` means a branch genuinely conflicts with its base; every other one
-    means there are no conflicts, whatever else may be true of it.
+    but :attr:`UNKNOWN` means there are no conflicts, whatever else may be true of it.
     """
 
     DIRTY = "dirty"

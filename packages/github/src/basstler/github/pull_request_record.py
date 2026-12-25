@@ -17,6 +17,7 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState
 
 PullRequestRecord = Mapping[str, Any]
@@ -29,17 +30,17 @@ One pull request as the REST API answers it, before any field is read.
 
 class PullRequestHeadKey(StrEnum):
     """
-    The keys of the object a pull request's head arrives as.
+    The keys of the object a pull request's head or base arrives as.
     """
 
     REFERENCE = "ref"
     """
-    The head branch's name.
+    The branch's name.
     """
 
     HEAD_REPOSITORY = "repo"
     """
-    The repository the head branch lives in, ``null`` once that repository is deleted.
+    The repository the branch lives in, ``null`` once that repository is deleted.
     """
 
     FULL_NAME = "full_name"
@@ -50,6 +51,11 @@ class PullRequestHeadKey(StrEnum):
     COMMIT = "sha"
     """
     The commit the head branch points at.
+    """
+
+    DEFAULT_BRANCH = "default_branch"
+    """
+    A repository's default branch, under :attr:`HEAD_REPOSITORY`.
     """
 
 
@@ -117,15 +123,8 @@ class PullRequestFieldSpecification:
 
 class PullRequestField(PullRequestFieldSpecification, Enum):
     """
-    Every pull-request field this executor reads, and how to read it.
-
-    Each member *is* a specification, so nothing outside this enum knows that ``head``
-    arrives nested while ``draft`` does not, or which fields a board cannot be derived
-    without.
-
-    A member is written as the specification it carries, and :meth:`__init__` unpacks it
-    onto the member itself - so ``PullRequestField.HEAD.key`` reads directly and the
-    member is a :class:`PullRequestFieldSpecification` in its own right.
+    Every pull-request field this executor reads, and how to read it, each member being the
+    :class:`PullRequestFieldSpecification` its value is unpacked into.
     """
 
     def __init__(self, specification: PullRequestFieldSpecification) -> None:
@@ -193,8 +192,22 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
     """
     The logins of the accounts it is assigned to.
     """
+    REQUESTED_REVIEWERS = PullRequestFieldSpecification(
+        key="requested_reviewers", shape=PullRequestFieldShape.ACCOUNT_LOGINS
+    )
+    """
+    The logins of the accounts asked to review it.
+    """
+    ADDITIONS = PullRequestFieldSpecification(key="additions")
+    """
+    How many lines it adds, which a listing leaves out.
+    """
+    DELETIONS = PullRequestFieldSpecification(key="deletions")
+    """
+    How many lines it deletes, which a listing leaves out.
+    """
 
-    def read(self, record: PullRequestRecord, number: int | None = None) -> Any:
+    def read(self, *, record: PullRequestRecord, number: int | None = None) -> Any:
         """
         Read this field out of a fetched pull request.
 
@@ -207,11 +220,13 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
         value = record.get(self.key)
         if value is None:
             if self.required:
-                raise MissingPullRequestFieldError(self, number)
+                raise MissingPullRequestFieldError(
+                    field_name=self, pull_request_number=number
+                )
             return None
         match self.shape:
             case PullRequestFieldShape.BRANCH_REFERENCE:
-                return self._branch_reference(value, number)
+                return self._branch_reference(value=value, number=number)
             case PullRequestFieldShape.LABEL_NAMES:
                 return [
                     label if isinstance(label, str) else str(label["name"])
@@ -222,7 +237,7 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
             case _:
                 return value
 
-    def _branch_reference(self, value: Any, number: int | None) -> str:
+    def _branch_reference(self, *, value: Any, number: int | None) -> str:
         """:param value: The field's value, plain or nested.
         :param number: The pull request being read, named in any rejection.
         :return: The branch it names.
@@ -231,10 +246,10 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
             return value
         if isinstance(value, Mapping) and value.get(PullRequestHeadKey.REFERENCE):
             return str(value[PullRequestHeadKey.REFERENCE])
-        raise MissingPullRequestFieldError(self, number)
+        raise MissingPullRequestFieldError(field_name=self, pull_request_number=number)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingPullRequestFieldError(CommandFailure, ValueError):
     """
     Raised when a fetched pull request omits a field the board is derived from.
@@ -275,7 +290,7 @@ class MissingPullRequestFieldError(CommandFailure, ValueError):
 # %% the pull request's head
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestHead:
     """
     The branch a pull request would merge, where it lives, and the commit it is at.
@@ -298,7 +313,7 @@ class PullRequestHead:
     """
 
     @staticmethod
-    def commit_in(record: PullRequestRecord) -> str | None:
+    def commit_in(*, record: PullRequestRecord) -> str | None:
         """
         :param record: The fetched pull request.
         :return: The commit its head points at, or ``None`` when the record carries no
@@ -309,26 +324,36 @@ class PullRequestHead:
             return None
         return head.get(PullRequestHeadKey.COMMIT)
 
+    def is_on(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether the head is a branch of it.
+        """
+        return (
+            self.repository is not None
+            and Repository.parse(text=self.repository) == repository
+        )
+
     @classmethod
     def numbers_by_branch(
-        cls, records: Iterable[PullRequestRecord], repository: str
+        cls, *, records: Iterable[PullRequestRecord], repository: Repository
     ) -> dict[str, int]:
         """
         :param records: Fetched pull requests.
-        :param repository: The ``owner/name`` of a repository their heads may live in.
+        :param repository: A repository their heads may live in.
         :return: The number of the pull request opened from each branch of *repository*.
         :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
         numbers_by_branch = {}
         for record in records:
-            number = int(PullRequestField.NUMBER.read(record))
-            head = cls.from_record(record, number)
-            if head.repository == repository:
+            number = int(PullRequestField.NUMBER.read(record=record))
+            head = cls.from_record(record=record, number=number)
+            if head.is_on(repository=repository):
                 numbers_by_branch[head.branch] = number
         return numbers_by_branch
 
     @classmethod
-    def from_record(cls, record: PullRequestRecord, number: int) -> PullRequestHead:
+    def from_record(cls, *, record: PullRequestRecord, number: int) -> PullRequestHead:
         """
         :param record: The fetched pull request.
         :param number: The pull request being read, named in any rejection.
@@ -342,10 +367,12 @@ class PullRequestHead:
             or PullRequestHeadKey.HEAD_REPOSITORY not in head
             or not head.get(PullRequestHeadKey.COMMIT)
         ):
-            raise MissingPullRequestFieldError(PullRequestField.HEAD, number)
+            raise MissingPullRequestFieldError(
+                field_name=PullRequestField.HEAD, pull_request_number=number
+            )
         repository = head[PullRequestHeadKey.HEAD_REPOSITORY]
         return cls(
-            branch=PullRequestField.HEAD.read(record, number),
+            branch=PullRequestField.HEAD.read(record=record, number=number),
             repository=(
                 None
                 if repository is None
@@ -364,6 +391,6 @@ class CommitChecks(ABC):
     """
 
     @abstractmethod
-    def check_state(self, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: str) -> CombinedCheckState:
         """:param commit: The commit the checks ran on.
         :return: The verdict over every check run and commit status reported on it."""

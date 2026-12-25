@@ -40,13 +40,13 @@ instead.
 
 {% for plan in handover.plans_in_saving_order %}
 {% set manifest = plan.manifest %}
-<a id="plan-{{ plan.identifier }}"></a>
+<a id="{{ plan.anchor }}"></a>
 ## Plan `{{ plan.identifier }}`: {{ manifest.content.title }}
 
 {{ manifest.description }}
 
 {% if manifest.content.tracking_issue %}
-Tracking issue: [{{ manifest.default_repository.full_name }}#{{ manifest.content.tracking_issue }}]({{ manifest.default_repository.issue_url(manifest.content.tracking_issue) }}).
+Tracking issue: [{{ manifest.default_repository.full_name }}#{{ manifest.content.tracking_issue }}]({{ manifest.default_repository.issue_url(number=manifest.content.tracking_issue) }}).
 Plan files: [`{{ location.PLANS }}/{{ plan.identifier }}`]({{ location.PLANS }}/{{ plan.identifier }}).
 {% else %}
 Plan files: [`{{ location.PLANS }}/{{ plan.identifier }}`]({{ location.PLANS }}/{{ plan.identifier }}).
@@ -65,21 +65,21 @@ None.
 ### `{{ item.identifier }}`: {{ item.content.title }}
 
 - **Status:** {{ item.status.value }}
-{% if item.content.recommended_model %}
-- **Recommended model:** {{ item.content.recommended_model }}
+{% if item.difficulty %}
+- **Difficulty:** {{ item.difficulty.value }}
 {% endif %}
 {% if item.branch %}
 - **Branch:** `{{ item.branch }}`
 {% endif %}
 {% if item.pull_request_number %}
-{% set repository = manifest.repository_of(item) %}
-- **Pull request:** [{{ repository.full_name }}#{{ item.pull_request_number }}]({{ repository.pull_request_url(item.pull_request_number) }})
+{% set repository = manifest.repository_of(item=item) %}
+- **Pull request:** [{{ repository.full_name }}#{{ item.pull_request_number }}]({{ repository.pull_request_url(number=item.pull_request_number) }})
 {% endif %}
 {% if item.branch in handover.progress_notes %}
-- **Progress note:** [`{{ location.PULL_REQUEST_PROGRESS }}/{{ handover.progress_note_path(item.branch) }}`]({{ location.PULL_REQUEST_PROGRESS }}/{{ handover.progress_note_path(item.branch) }})
+- **Progress note:** [`{{ location.PULL_REQUEST_PROGRESS }}/{{ handover.progress_note_path(branch=item.branch) }}`]({{ location.PULL_REQUEST_PROGRESS }}/{{ handover.progress_note_path(branch=item.branch) }})
 {% endif %}
 {% if item.dependencies %}
-- **Depends on:** {% for dependency in item.dependencies %}[`{{ dependency }}`](#{{ plan.item_anchor(reference_text=dependency) }}){{ ", " if not loop.last }}{% endfor %}
+- **Depends on:** {% for dependency in item.dependencies %}[`{{ dependency }}`](#{{ plan.dependency_anchor(reference_text=dependency) }}){{ ", " if not loop.last }}{% endfor %}
 
 {% else %}
 - **Depends on:** nothing

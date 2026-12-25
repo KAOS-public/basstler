@@ -12,16 +12,16 @@ from basstler.github.repository import Repository
 
 # %% the filled-in form
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository the form opens a pull request on.
 """
 
 FORM = PullRequestForm(
-    Branch(REPOSITORY, "main"),
-    Branch(REPOSITORY, "a-branch"),
-    "Add a workflow",
-    "It marks files viewed.",
+    base=Branch(repository=REPOSITORY, name="main"),
+    head=Branch(repository=REPOSITORY, name="a-branch"),
+    title="Add a workflow",
+    body="It marks files viewed.",
 )
 """
 A form for one branch with a short title and description.
@@ -29,6 +29,9 @@ A form for one branch with a short title and description.
 
 
 def test_the_form_fills_in_the_title_and_description():
+    """
+    The form fills in the title and description.
+    """
     query = parse_qs(urlsplit(FORM.link.url).query)
     assert (
         query[PullRequestFormParameter.TITLE],
@@ -37,15 +40,26 @@ def test_the_form_fills_in_the_title_and_description():
 
 
 def test_the_form_compares_the_branch_with_its_base():
+    """
+    The form compares the branch with its base.
+    """
     assert FORM.link.url.startswith(f"{FORM.compare_url}?")
 
 
 def test_a_branch_on_a_fork_is_compared_under_its_owner():
-    fork = Repository("a-forker", REPOSITORY.name)
+    """
+    A branch on a fork is compared under its owner.
+    """
+    fork = Repository(owner="a-forker", name=REPOSITORY.name)
     form = PullRequestForm(
-        FORM.base, Branch(fork, FORM.head.name), FORM.title, FORM.body
+        base=FORM.base,
+        head=Branch(repository=fork, name=FORM.head.name),
+        title=FORM.title,
+        body=FORM.body,
     )
-    assert form.link.url.startswith(f"{REPOSITORY.compare_url(FORM.base, form.head)}?")
+    assert form.link.url.startswith(
+        f"{REPOSITORY.compare_url(base=FORM.base, head=form.head)}?"
+    )
 
 
 # %% shortening the description
@@ -57,17 +71,17 @@ def test_a_shortened_description_keeps_every_character_that_fits():
     character would push the URL over the limit.
     """
     form = PullRequestForm(
-        FORM.base,
-        FORM.head,
-        FORM.title,
-        "a é ✓ " * PullRequestForm.url_character_limit,
+        base=FORM.base,
+        head=FORM.head,
+        title=FORM.title,
+        body="a é ✓ " * PullRequestForm.url_character_limit,
     )
     kept = parse_qs(urlsplit(form.link.url).query)[PullRequestFormParameter.BODY][0]
     kept = kept.removesuffix(PullRequestForm.truncation_marker)
     one_more = PullRequestForm(
-        form.base,
-        form.head,
-        form.title,
-        form.body[: len(kept) + 1] + PullRequestForm.truncation_marker,
+        base=form.base,
+        head=form.head,
+        title=form.title,
+        body=form.body[: len(kept) + 1] + PullRequestForm.truncation_marker,
     )
     assert len(form.link.url) <= PullRequestForm.url_character_limit < len(one_more.url)

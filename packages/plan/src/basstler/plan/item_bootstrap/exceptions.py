@@ -7,8 +7,10 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 
+from krrood.exceptions import DataclassException
+
 from basstler.class_property import classproperty
-from basstler.exceptions import DataclassException
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
 from basstler.locations import PluginLocation
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
@@ -20,14 +22,14 @@ from basstler.plan.model import (
 # %% failures
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BootstrapError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal this tool reports, each carrying its own exit status.
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownPlanError(BootstrapError):
     """
     Raised when the named plan has no manifest on the personal-notes branch.
@@ -58,7 +60,7 @@ class UnknownPlanError(BootstrapError):
         return "Run /plan-create to bootstrap it, or check the plan id for a typo."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownItemError(BootstrapError):
     """
     Raised when the named item is absent from an otherwise resolvable plan.
@@ -89,7 +91,37 @@ class UnknownItemError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
+class ItemInBracketsError(BootstrapError):
+    """
+    Raised when the text to edit is written in brackets or braces, or as no list, not
+    over lines of its own.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.ITEM_IN_BRACKETS
+
+    line_number: int
+    """
+    The line of the manifest that text starts on, counted from one.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"line {self.line_number} of plan.yaml writes items in brackets or braces, "
+            "or not as a list, which cannot be edited in place"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Write each item as '- id: <the id>' with every other field on a line of "
+            "its own, save the plan and run the command again."
+        )
+
+
+@dataclass(kw_only=True)
 class IncompleteNewItemError(BootstrapError):
     """
     Raised when an item that does not exist yet is recorded without the fields needed to
@@ -125,7 +157,7 @@ class IncompleteNewItemError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BranchAlreadyPublishedError(BootstrapError):
     """
     Raised when the branch to open already exists on the remote, which means work is
@@ -147,8 +179,8 @@ class BranchAlreadyPublishedError(BootstrapError):
     """
 
     def error_message(self) -> str:
-        return (
-            f"branch {self.branch!r} already exists on {self.remote!r} - it is already "
+        return CredentialRedaction.from_environment().redacted(
+            text=f"branch {self.branch!r} already exists on {self.remote!r} - it is already "
             "being worked, and republishing it would discard those commits"
         )
 
@@ -159,7 +191,7 @@ class BranchAlreadyPublishedError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestDetailsMissingError(BootstrapError):
     """
     Raised when opening the work must create a pull request but was given nothing to
@@ -189,7 +221,7 @@ class PullRequestDetailsMissingError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestRefusedError(BootstrapError):
     """
     Raised when the remote declines to create the pull request.
@@ -215,7 +247,34 @@ class PullRequestRefusedError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
+class PullRequestUnconfirmedError(BootstrapError):
+    """
+    Raised when the remote does not answer the creation of the pull request, so it may
+    or may not exist.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
+
+    detail: str
+    """
+    What stopped the answer.
+    """
+
+    def error_message(self) -> str:
+        return f"it is not known whether the pull request was created: {self.detail}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "The branch is published. Look on GitHub for a pull request from it, create "
+            "one if there is none, and re-run with --pull-request-number."
+        )
+
+
+@dataclass(kw_only=True)
 class PlanSaveRefusedError(BootstrapError):
     """
     Raised when the plan save rejects the edited documents, so nothing was published.
@@ -241,7 +300,7 @@ class PlanSaveRefusedError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanNotWrittenError(BootstrapError):
     """
     Raised when a save that reported success left the notes branch without the edit.
@@ -275,7 +334,7 @@ class PlanNotWrittenError(BootstrapError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesBranchUnavailableError(BootstrapError):
     """
     Raised when the personal-notes branch cannot be fetched, so there is no plan data to
@@ -297,3 +356,45 @@ class NotesBranchUnavailableError(BootstrapError):
 
     def suggest_correction(self) -> str:
         return f"Run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first."
+
+
+@dataclass(kw_only=True)
+class PlanAddressUnavailableError(DataclassException, LookupError):
+    """
+    Raised when a plan has nowhere to be linked: no page on the plan site, and a notes
+    remote that names no GitHub repository.
+    """
+
+    plan_identifier: str
+    """
+    The plan's id.
+    """
+
+    def error_message(self) -> str:
+        return f"plan {self.plan_identifier!r} has no plan site page and no notes repository on GitHub"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Run /setup-personal-notes, which keeps the notes on a GitHub repository."
+        )
+
+
+@dataclass(kw_only=True)
+class TopLevelKeyMissingError(DataclassException, LookupError):
+    """
+    Raised when a manifest lacks the top-level key a new line is to follow.
+    """
+
+    missing_key: ManifestKey
+    """
+    The key the manifest does not set.
+    """
+
+    def error_message(self) -> str:
+        return f"the manifest sets no top-level {self.missing_key.key}"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Set {self.missing_key.key} in plan.yaml (see "
+            "plugin/skills/plan-create/plan-schema.md) and save the plan first."
+        )

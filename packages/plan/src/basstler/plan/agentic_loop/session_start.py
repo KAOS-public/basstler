@@ -5,25 +5,19 @@ itself, on a computer as a Claude Code process of its own.
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Literal
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.json_model import ValidatedJSONModel
-from basstler.locations import (
-    AgenticLoopLocation,
-    ClaudeCodeVariable,
-    RepositoryStateLocation,
-)
+from basstler.locations import ClaudeCodeVariable
 from basstler.plan.agentic_loop.exceptions import ClaudeCodeMissingError
 from basstler.plan.agentic_loop.stage import NextSession
+from basstler.plan.locations import AgenticLoopLocation, PlanStateLocation
+from basstler.playbook.turn_end import ContinuedTurn
 from basstler.render_common import TemplatePage
 from basstler.session_tool import CloudSessionTool
 
@@ -36,13 +30,15 @@ class SessionStarter(ABC):
     """
 
     @abstractmethod
-    def start(self, session: NextSession) -> None:
+    def start(self, *, session: NextSession) -> ContinuedTurn | None:
         """
         :param session: The session to start.
+        :return: What the finished session still has to do to start it, ``None`` once it
+            is started.
         """
 
     @staticmethod
-    def for_this_machine(git: GitCommandRunner) -> SessionStarter:
+    def for_this_machine(*, git: GitCommandRunner) -> SessionStarter:
         """
         :param git: The checkout the finished session ran in.
         :return: The starter for a cloud session when this one is, else the one for a
@@ -50,40 +46,13 @@ class SessionStarter(ABC):
         """
         if ClaudeCodeVariable.REMOTE.is_true():
             return CloudSessionStarter()
-        return LocalSessionStarter(git)
+        return LocalSessionStarter(git=git)
 
 
 # %% in the cloud
 
 
-class StopDecision(StrEnum):
-    """
-    What a Stop hook decides about the turn ending.
-    """
-
-    BLOCK = "block"
-    """
-    The turn goes on, with the hook's reason as the next instruction.
-    """
-
-
-class StopHookAnswer(ValidatedJSONModel):
-    """
-    What a Stop hook prints to keep the turn going.
-    """
-
-    reason: str
-    """
-    What the session is told to do before it ends its turn.
-    """
-
-    decision: Literal[StopDecision.BLOCK] = StopDecision.BLOCK
-    """
-    The turn goes on.
-    """
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CloudSessionRequest(TemplatePage):
     """
     What a cloud session is told to do to start the loop's next session.
@@ -113,9 +82,8 @@ class CloudSessionStarter(SessionStarter):
     hook cannot call the cloud's session tools.
     """
 
-    def start(self, session: NextSession) -> None:
-        answer = StopHookAnswer(reason=CloudSessionRequest(session).render())
-        sys.stdout.write(json.dumps(answer.to_json()))
+    def start(self, *, session: NextSession) -> ContinuedTurn:
+        return ContinuedTurn(reason=CloudSessionRequest(session=session).render())
 
 
 # %% on this computer
@@ -137,12 +105,12 @@ class ClaudeCodeCommand(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalSessionStarter(SessionStarter):
     """
     Starts the next session as a Claude Code process in the finished session's checkout,
     which outlives the hook and appends what it prints to
-    :attr:`RepositoryStateLocation.AGENTIC_LOOP_LOG`.
+    :attr:`PlanStateLocation.AGENTIC_LOOP_LOG`.
     """
 
     git: GitCommandRunner
@@ -150,14 +118,16 @@ class LocalSessionStarter(SessionStarter):
     The checkout the session runs in.
     """
 
-    def start(self, session: NextSession) -> None:
+    def start(self, *, session: NextSession) -> None:
         """
         :raises ClaudeCodeMissingError: If no Claude Code command is on the search path.
         """
         executable = shutil.which(ClaudeCodeCommand.EXECUTABLE)
         if executable is None:
-            raise ClaudeCodeMissingError(ClaudeCodeCommand.EXECUTABLE)
-        log = self.git.repository_state_path(RepositoryStateLocation.AGENTIC_LOOP_LOG)
+            raise ClaudeCodeMissingError(executable=ClaudeCodeCommand.EXECUTABLE)
+        log = self.git.repository_state_path(
+            location=PlanStateLocation.AGENTIC_LOOP_LOG
+        )
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8") as output:
             subprocess.Popen(

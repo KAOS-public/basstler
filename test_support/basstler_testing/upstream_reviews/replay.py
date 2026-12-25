@@ -1,10 +1,6 @@
 """
 Replaying the recorded GraphQL and REST responses and job logs the upstream-reviews
-suites read.
-
-The reader is exercised against responses captured from a real pull request rather than
-against GitHub, so the suite needs no network access and no upstream pull request of its
-own.
+suites read, captured from a real pull request.
 """
 
 from __future__ import annotations
@@ -19,12 +15,13 @@ from basstler.github.pull_request_models import (
     ReviewThreadsPageResult,
 )
 from basstler.github.repository import HasRepository, Repository
+from basstler.github.rest_models import CheckRunAnnotation
 from basstler.upstream_reviews.clients import (
     GraphQLClient,
-    JobLogReader,
+    JobOutputReader,
 )
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 RECORDED_RESPONSE_DIRECTORY = DatasetLocation.UPSTREAM_REVIEW_RESPONSES.value
 """
@@ -39,7 +36,10 @@ class RecordedResponse(StrEnum):
 
     PULL_REQUEST_PAGE_ONE = "pull_request_page_one"
     PULL_REQUEST_PAGE_TWO = "pull_request_page_two"
+    PULL_REQUEST_CHECKS_PAGE_ONE = "pull_request_checks_page_one"
+    PULL_REQUEST_CHECKS_PAGE_TWO = "pull_request_checks_page_two"
     PULL_REQUEST_WITHOUT_CHECKS = "pull_request_without_checks"
+    PULL_REQUEST_WITH_DRAFTS = "pull_request_with_drafts"
     BRANCH_PULL_REQUESTS = "branch_pull_requests"
     BRANCH_PULL_REQUESTS_FOREIGN_OWNER = "branch_pull_requests_foreign_owner"
     BRANCH_PULL_REQUESTS_NONE = "branch_pull_requests_none"
@@ -50,7 +50,7 @@ class RecordedResponse(StrEnum):
             (RECORDED_RESPONSE_DIRECTORY / f"{self}.json").read_text(encoding="utf-8")
         )
 
-    def recorded(self, upstream: Repository) -> ReviewThreadsPageResult:
+    def recorded(self, *, upstream: Repository) -> ReviewThreadsPageResult:
         """
         Read this pull request page through the same model the production code uses.
 
@@ -60,10 +60,12 @@ class RecordedResponse(StrEnum):
         :param upstream: The repository the page was recorded from.
         :return: The recorded page.
         """
-        return ReviewThreadsPageResult.from_json(self.load(), HasRepository(upstream))
+        return ReviewThreadsPageResult.from_json(
+            data=self.load(), read=HasRepository(repository=upstream)
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedCall:
     """
     One query the reader executed, kept so a test can assert on it.
@@ -80,7 +82,7 @@ class RecordedCall:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReplayingClient(GraphQLClient):
     """
     A client that returns queued responses instead of calling GitHub.
@@ -99,7 +101,7 @@ class ReplayingClient(GraphQLClient):
     Every call the reader executed, oldest first.
     """
 
-    def execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+    def execute(self, *, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         """
         Return the next queued data.
 
@@ -107,7 +109,7 @@ class ReplayingClient(GraphQLClient):
         :param variables: The GraphQL variables, recorded for assertions.
         :return: The next queued data.
         """
-        self.calls.append(RecordedCall(query, variables))
+        self.calls.append(RecordedCall(query=query, variables=variables))
         return self.responses.pop(0)
 
 
@@ -124,8 +126,8 @@ class RecordedJobLog(StrEnum):
         return (RECORDED_RESPONSE_DIRECTORY / f"{self}.log").read_text(encoding="utf-8")
 
 
-@dataclass(frozen=True)
-class RecordedJobLogCall:
+@dataclass(frozen=True, kw_only=True)
+class RecordedFailedJobCall:
     """
     One job log the reader asked for, kept so a test can assert on it.
     """
@@ -141,12 +143,13 @@ class RecordedJobLogCall:
     """
 
 
-@dataclass
-class ReplayingJobLogReader(JobLogReader):
+@dataclass(kw_only=True)
+class ReplayingJobOutputReader(JobOutputReader):
     """
-    A log reader that answers from recorded logs instead of calling GitHub.
+    A failed-job reader that answers from recorded logs and annotations instead of
+    calling GitHub, refusing every job it holds no recording of.
 
-    Records every read, so a test can assert which job the reader went after and in
+    Records every log read, so a test can assert which job the reader went after and in
     which repository.
     """
 
@@ -155,21 +158,28 @@ class ReplayingJobLogReader(JobLogReader):
     The log each job identifier answers with.
     """
 
-    calls: list[RecordedJobLogCall] = field(default_factory=list)
+    annotations: dict[int, list[CheckRunAnnotation]] = field(default_factory=dict)
     """
-    Every read that was asked for, oldest first.
+    The annotations each job identifier answers with.
     """
 
-    def read_job_log(self, repository: Repository, job_identifier: int) -> str:
-        """
-        Answer with the recorded log for *job_identifier*.
+    calls: list[RecordedFailedJobCall] = field(default_factory=list)
+    """
+    Every log read that was asked for, oldest first.
+    """
 
-        :param repository: The repository, recorded for assertions.
-        :param job_identifier: The job whose log to answer with.
-        :return: The recorded log.
-        """
-        self.calls.append(RecordedJobLogCall(repository, job_identifier))
-        return self.logs[job_identifier]
+    def read_job_log(
+        self, *, repository: Repository, job_identifier: int
+    ) -> str | None:
+        self.calls.append(
+            RecordedFailedJobCall(repository=repository, job_identifier=job_identifier)
+        )
+        return self.logs.get(job_identifier)
+
+    def read_check_annotations(
+        self, *, repository: Repository, job_identifier: int
+    ) -> list[CheckRunAnnotation] | None:
+        return self.annotations.get(job_identifier)
 
 
 REST_RESPONSE_DIRECTORY = RECORDED_RESPONSE_DIRECTORY / "rest"
@@ -189,8 +199,11 @@ class RecordedRestResponse(StrEnum):
 
     PULL_REQUEST = "pull_request"
     REVIEWS = "reviews"
+    REVIEWS_WITH_A_DRAFT = "reviews_with_a_draft"
     REVIEW_COMMENTS = "review_comments"
+    REVIEW_COMMENTS_WITH_DRAFTS = "review_comments_with_drafts"
     REVIEW_THREADS = "review_threads"
+    REVIEW_THREADS_WITH_DRAFTS = "review_threads_with_drafts"
     CHECK_RUNS = "check_runs"
     CHECK_RUNS_NONE = "check_runs_none"
     STATUS = "status"
@@ -206,7 +219,7 @@ class RecordedRestResponse(StrEnum):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
     """
     A REST client that answers each path from a recorded response instead of calling
@@ -225,7 +238,7 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
     Every path asked for, oldest first.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         """
         :param path: The REST path, recorded for assertions.
         :return: The response recorded for it.
@@ -233,7 +246,7 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
         self.calls.append(path)
         return self.responses[path]
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         """
         :param path: The REST path, recorded for assertions.
         :return: The pages recorded for it.
@@ -241,9 +254,9 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
         self.calls.append(path)
         return self.responses[path]
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         :param path: The REST path, recorded for assertions.
         :return: The response recorded for it, as an answer that succeeded.
         """
-        return GitHubResponse(self.get(path))
+        return GitHubResponse(body=self.get(path=path))

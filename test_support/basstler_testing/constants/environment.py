@@ -91,6 +91,16 @@ class ConfigurationVariable(StrEnum):
     for.
     """
 
+    INSTALLED_DECLARATIONS_FILE = "BASSTLER_INSTALLED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations the environment holds in full.
+    """
+
+    FAILED_DECLARATIONS_FILE = "BASSTLER_FAILED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations an install failed for, and why.
+    """
+
     INSTALL_LOCK = "BASSTLER_INSTALL_LOCK"
     """
     The directory held while the package's environment is installed into.
@@ -127,6 +137,11 @@ class ConfigurationVariable(StrEnum):
     interpreter.
     """
 
+    PACKAGE_STATE = "BASSTLER_PACKAGE_STATE"
+    """
+    How the last attempt at an install ended.
+    """
+
     INSTALL_MARKER = "BASSTLER_INSTALL_MARKER"
     """
     The file a session start holds its process id in while it installs the package.
@@ -137,9 +152,51 @@ class ConfigurationVariable(StrEnum):
     The ref the personal-notes branch is fetched into.
     """
 
+    CONFIGURED_NOTES_SOURCE = "CONFIGURED_NOTES_SOURCE"
+    """
+    The ref keeping what the configured remote last served of the notes branch.
+    """
+
+    UPSTREAM_NOTES_SOURCES = "UPSTREAM_NOTES_SOURCES"
+    """
+    The directory of the refs keeping what each upstream remote last served of it.
+    """
+
     PULL_REQUEST_PROGRESS_DIRECTORY = "PR_PROGRESS_DIRECTORY"
     """
     The notes branch's directory of progress notes.
+    """
+
+    NOTES_REMOTE = "NOTES_REMOTE"
+    """
+    The remote, or URL, every read and write of the notes branch goes to.
+    """
+
+    NOTES_REMOTE_SOURCE = "NOTES_REMOTE_SOURCE"
+    """
+    Which setting, pointer or default :attr:`NOTES_REMOTE` came from.
+    """
+
+    NOTES_REPOSITORY_POINTER_KEY = "NOTES_REPOSITORY_POINTER_KEY"
+    """
+    The git config key the pointer on origin's notes branch names the notes repository
+    under.
+    """
+
+    NOTES_REPOSITORY_RECORD = "NOTES_REPOSITORY_RECORD"
+    """
+    The file session start records the notes repository origin's pointer names in.
+    """
+
+
+class TemporaryDirectoryVariable(EnvironmentVariable):
+    """
+    The variable that moves where programs make their temporary files.
+    """
+
+    TEMPORARY_DIRECTORY = "TMPDIR"
+    """
+    The directory, read on Linux and macOS.
     """
 
 
@@ -151,11 +208,6 @@ class SearchPathVariable(EnvironmentVariable):
     EXECUTABLE_SEARCH_PATH = "PATH"
     """
     The directories a shell searches for a command.
-    """
-
-    IMPORT_PATH = "PYTHONPATH"
-    """
-    The directories an interpreter searches for imports ahead of its installed packages.
     """
 
 
@@ -172,6 +224,11 @@ class FileMode(IntEnum):
     READ_ONLY_DIRECTORY = 0o555
     """
     A directory everyone can list and enter but no one can add to or delete from.
+    """
+
+    READ_ONLY_FILE = 0o444
+    """
+    A file everyone can read but no one can write to.
     """
 
 
@@ -192,9 +249,62 @@ class InterpreterVariable(StrEnum):
     Variables the Python interpreter reads when it starts.
     """
 
+    STREAM_ENCODING = "PYTHONIOENCODING"
+    """
+    The encoding an interpreter reads and writes its standard streams in.
+    """
+
     HASH_SEED = "PYTHONHASHSEED"
     """
     The seed the interpreter hashes strings with.
+    """
+
+
+class MeanwhileHookVariable(StrEnum):
+    """
+    The variables ``dataset/meanwhile-hook.sh`` reads.
+    """
+
+    WORKTREE = "MEANWHILE_WORKTREE"
+    """
+    The worktree the hook runs its command in.
+    """
+
+    COMMAND = "MEANWHILE_COMMAND"
+    """
+    The git command it runs, its words separated by spaces.
+    """
+
+
+class AnotherSessionStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_with_another_session.sh`` reads.
+    """
+
+    NOTES_BRANCH = "NOTES_BRANCH_OF_ANOTHER_SESSION"
+    """
+    The notes branch the other session fetches from ``origin``.
+    """
+
+    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
+    """
+    The reference every session of the clone fetches it into.
+    """
+
+
+class FailingFetchStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_failing_one_fetch.sh`` reads.
+    """
+
+    FAILING_FETCH = "FAILING_FETCH"
+    """
+    Which fetch from ``origin`` fails, counted from one.
+    """
+
+    FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
+    """
+    The file the stub keeps the number of those fetches in.
     """
 
 
@@ -220,6 +330,17 @@ class ShellExitStatus(IntEnum):
     """
 
 
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
+    """
+
+
 class CheckSetupStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/check_setup_fails.sh`` reads.
@@ -236,9 +357,36 @@ class CheckSetupStubVariable(StrEnum):
     """
 
 
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/old_git.sh`` reads.
+    """
+
+    GIT = "STUB_GIT"
+    """
+    The git each run is handed to.
+    """
+
+
+class InterpreterStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/interpreter_logging_its_runs.sh`` reads.
+    """
+
+    RUN_LOG = "STUB_INTERPRETER_RUN_LOG"
+    """
+    The file each run's arguments are appended to, one line a run.
+    """
+
+    INTERPRETER = "STUB_INTERPRETER"
+    """
+    The interpreter each run is handed to.
+    """
+
+
 class PullRequestStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/merged_items_from_recording.py`` reads.
+    The variables ``dataset/stubs/pull_request_source_from_recording.py`` reads.
     """
 
     RECORDING = "STUB_PULL_REQUESTS"
@@ -248,18 +396,27 @@ class PullRequestStubVariable(StrEnum):
     """
 
 
-class MergeWorkflowRefreshStubVariable(StrEnum):
+class ServiceControllerStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/merge_workflow_refresh_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_MERGE_WORKFLOW_REFRESH_OUTPUT"
-    """
-    The file whose text the stub prints; unset, it prints nothing.
+    The variables ``dataset/stubs/systemctl.sh`` reads.
     """
 
-    FAILURE = "STUB_MERGE_WORKFLOW_REFRESH_FAILURE"
+    CALL_LOG = "STUB_SYSTEMCTL_LOG"
     """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
+    The file each call's arguments are appended to, one line a call.
+    """
+
+    EXIT_CODE = "STUB_SYSTEMCTL_EXIT_CODE"
+    """
+    The status each call exits with; unset, 0.
+    """
+
+    HELD_CALL = "STUB_SYSTEMCTL_HELD_CALL"
+    """
+    The word of the calls that wait, once logged, for :attr:`LET_GO`; unset, none does.
+    """
+
+    LET_GO = "STUB_SYSTEMCTL_LET_GO"
+    """
+    The file whose existence lets the held calls go on.
     """

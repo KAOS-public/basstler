@@ -4,20 +4,22 @@ The reasons the personal-notes setup stops before it finishes.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from krrood.exceptions import DataclassException
+
 from basstler.class_property import classproperty
-from basstler.exceptions import DataclassException
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.github.repository import Repository
 
 if TYPE_CHECKING:
-    from basstler.setup.report import SetupCheck
+    from basstler.setup.report import CheckResult, SetupCheckName
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ForeignNotesRemoteError(CommandFailure, DataclassException, PermissionError):
     """
     Raised when GitHub says the notes remote belongs to somebody other than the caller,
@@ -53,7 +55,7 @@ class ForeignNotesRemoteError(CommandFailure, DataclassException, PermissionErro
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HookScriptFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when a hook script a setup step runs exits with a failure.
@@ -81,7 +83,35 @@ class HookScriptFailedError(CommandFailure, DataclassException, RuntimeError):
         return "its own output above says why; fix that and run the setup again"
 
 
-@dataclass
+@dataclass(kw_only=True)
+class NotesUnreadableError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when the setup cannot tell what the notes remote holds, so neither whether to
+    create the notes nor that they are there.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PersonalNotesSetupExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PersonalNotesSetupExitCode.NOTES_UNREADABLE
+
+    unread: Mapping[SetupCheckName, CheckResult]
+    """
+    What the check of each part of the notes that could not be read says.
+    """
+
+    def error_message(self) -> str:
+        reasons = "".join(
+            f"\n  {check_name}: {result.detail}"
+            for check_name, result in self.unread.items()
+        )
+        return f"could not read the notes, so nothing was set up:{reasons}"
+
+    def suggest_correction(self) -> str:
+        return "set right what the lines above name, then run the setup again"
+
+
+@dataclass(kw_only=True)
 class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when a check-setup.sh run exits with a status that carries no report, or its
@@ -102,7 +132,7 @@ class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     What check-setup.sh printed to its standard error.
     """
-    missing_checks: list[SetupCheck]
+    missing_checks: list[SetupCheckName]
     """
     The requested checks the report has no row for.
     """
@@ -127,7 +157,7 @@ class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
         return "fix what its standard error names, then run the setup again"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownSkillError(CommandFailure, DataclassException, LookupError):
     """
     Raised when the setup gate is asked for a skill it does not gate.
@@ -152,3 +182,29 @@ class UnknownSkillError(CommandFailure, DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return f"name one of: {', '.join(self.gated_skill_names)}"
+
+
+@dataclass(kw_only=True)
+class InstallLockError(DataclassException, OSError):
+    """
+    Raised when an environment's install lock can neither be taken nor found held.
+    """
+
+    directory: Path
+    """
+    The lock.
+    """
+
+    reason: str
+    """
+    What the attempt printed.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the install lock {self.directory.as_posix()} could not be taken: "
+            f"{self.reason}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "make the directory holding it writable"

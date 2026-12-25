@@ -3,7 +3,9 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Marking a draft ready runs what its last draft run left out.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -23,10 +25,24 @@ jobs:
       actions: read
     outputs:
       over_budget: ${{ steps.measure.outputs.over_budget }}
+      requirements_changed: ${{ steps.requirements.outputs.changed }}
+      one_shard: ${{ steps.shards.outputs.one_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: basstler
+          fetch-depth: 2
+
+      # The first parent of a pull request's merge commit is its base. A comparison that
+      # fails writes nothing, which reads as a changed requirement.
+      - name: Look for a changed requirement
+        id: requirements
+        if: github.event_name == 'pull_request'
+        working-directory: basstler
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- uv.lock pyproject.toml 'packages/*/pyproject.toml'; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -38,6 +54,18 @@ jobs:
           python -m pip install uv
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --package basstler --no-dev --project basstler
+
+      # The options are those the shards choose their suites with, below. Without an
+      # answer every shard runs.
+      - name: Look whether one shard is enough
+        id: shards
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        working-directory: basstler
+        run: |
+          one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
+          echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
 
       # A measurement that fails never blocks the tests: no output reads as within budget.
       - name: Measure the last 24 hours of runs against the budget
@@ -55,13 +83,21 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    env:
-      BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       # The base commit is checked out in a worktree to compare its crossings.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # A pull request is checked out merged onto its base as it is now, which may be newer
+      # than the event's base.sha: the merge's first parent is the base it was built on.
+      - name: Find the commit the change is compared against
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_ONTO: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then base_commit="$(git rev-parse HEAD^1)"; else base_commit="$PUSHED_ONTO"; fi
+          echo "BASE_COMMIT=$base_commit" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -85,6 +121,16 @@ jobs:
       - name: Check the formatting
         run: ruff format --check .
 
+      # The formatter exits non-zero when it fails to start or changes the file.
+      - name: Check the docstring formatter runs from the development tools
+        run: python scripts/format_docstrings.py scripts/format_docstrings.py
+
+      - name: Check the docstring formatter leaves a file ruff cannot parse alone
+        run: |
+          unparsable_file="$(mktemp --directory)/unparsable.py"
+          printf 'def unparsable(:\n' > "$unparsable_file"
+          python scripts/format_docstrings.py "$unparsable_file"
+
       # Which files of the pull request need review, in the run's summary.
       - name: Triage the files for review
         if: github.event_name == 'pull_request'
@@ -98,64 +144,82 @@ jobs:
       - name: Fail on a crossing the base does not have
         run: python -m basstler code-rules new-crossings "$BASE_COMMIT"
 
+      # Only the changed lines: code a change does not touch is brought in line when one does.
+      - name: krrood check on the changed lines
+        shell: bash
+        run: scripts/krrood-check.sh --since "$BASE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+
   # Past a daily ceiling a pull request's matrix is skipped, unless it carries the
   # budget-override label. A push to main always runs it, since its pass is what releases.
+  # Each Python runs the suites as the shards of the Linux workflow at once.
   test:
-    name: pytest on Python ${{ matrix.python-version }}
+    name: pytest on Python ${{ matrix.python-version }} (${{ matrix.resolution }} versions)
     needs: usage
     if: >-
       (github.event_name != 'push' || !github.event.repository.fork) &&
       (github.event_name == 'push' ||
       needs.usage.outputs.over_budget != 'true' ||
       contains(github.event.pull_request.labels.*.name, 'budget-override'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
     strategy:
       fail-fast: false
+      # The oldest Python at the lowest version every requirement allows, so a lower
+      # bound the code outgrew fails, and the newest from the lock.
       matrix:
         python-version: ["3.12", "3.13"]
+        include:
+          - python-version: "3.12"
+            resolution: lowest-direct
+          - python-version: "3.13"
+            resolution: locked
+    uses: ./.github/workflows/linux-tests.yml
+    with:
+      python-version: ${{ matrix.python-version }}
+      resolution: ${{ matrix.resolution }}
+      # A draft leaves the lowest versions out until it is marked ready, unless it changes
+      # a requirement or carries the full-tests label.
+      run-shards: >-
+        ${{ matrix.resolution == 'locked'
+        || !github.event.pull_request.draft
+        || contains(github.event.pull_request.labels.*.name, 'full-tests')
+        || needs.usage.outputs.requirements_changed != 'false' }}
+      # Without the basstler suite, one shard stays well within its time limit.
+      one-shard: ${{ needs.usage.outputs.one_shard == 'true' }}
+      # A pull request without the full-tests label runs the suites its changes since the
+      # base can affect; a file no suite is recorded reading runs none, as the user chose.
+      # Anything else runs every suite.
+      selection: >-
+        ${{ github.event_name == 'pull_request'
+        && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        && '--changed-since HEAD^1 --unread-file runs-no-suite' || '' }}
+
+  # The one check to require: it fails unless every shard passed, so a shard that did
+  # not run is never read as a pass. A draft's goes by another name, since it may have
+  # left the lowest versions out.
+  passed:
+    name: >-
+      ${{ github.event.pull_request.draft
+      && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+      && 'Draft tests passed'
+      || 'Tests passed' }}
+    needs: test
+    if: >-
+      always() &&
+      (github.event_name != 'push' || !github.event.repository.fork)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      # The tags give the installed package its release version, which the tests read.
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install uv
-        run: python -m pip install uv
-
-      # Each distribution's tests run in an environment of their own, holding only the
-      # distribution and what its pyproject.toml lists for it and its tests, and all of
-      # them run on any change. The hook tests run python3 from the path, so the
-      # environment's interpreter is put first on it.
-      - name: Run each distribution's tests on its own
+      - name: Fail unless every shard passed
+        env:
+          SHARDS_RESULT: ${{ needs.test.result }}
         run: |
-          failed=""
-          for directory in packages/*/; do
-            part="$(basename "${directory}")"
-            name="$(sed -n 's/^name = "\(.*\)"$/\1/p' "${directory}pyproject.toml" | head -1)"
-            environment="${RUNNER_TEMP}/environments/${part}"
-            echo "::group::${name}"
-            UV_PROJECT_ENVIRONMENT="${environment}" uv sync --frozen --package "${name}" \
-              --python "${{ matrix.python-version }}"
-            if [ -x "${environment}/bin/playwright" ]; then
-              "${environment}/bin/python" -m playwright install --with-deps chromium
-            fi
-            PATH="${environment}/bin:${PATH}" "${environment}/bin/python" -m pytest \
-              "${directory}tests" -n auto || failed="${failed} ${name}"
-            echo "::endgroup::"
-          done
-          if [ -n "${failed}" ]; then
-            echo "Tests failed for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
+          if [ "${SHARDS_RESULT}" != "success" ]; then
+            echo "The test shards finished as: ${SHARDS_RESULT}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1
           fi
 
   # A push to main runs the suite on Windows too, so the release never tags a commit that
-  # fails there; a pull request runs it in its own workflow, for the files it names.
+  # fails there; a pull request runs it from its own workflow, for the distributions its
+  # changes can affect.
   windows:
     name: Windows
     if: >-

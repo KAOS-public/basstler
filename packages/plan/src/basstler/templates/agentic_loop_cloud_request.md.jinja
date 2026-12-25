@@ -1,4 +1,4 @@
-The agentic loop starts the next session on {{ session.repository.full_name }}#{{ session.pull_request }}: {{ session.stage }} round {{ session.review_round }}. Call `{{ create_session_tool }}` once, with:
+The agentic loop starts the next session on {{ session.repository.full_name }}#{{ session.pull_request_number }}: {{ session.stage }} round {{ session.review_round }}. Call `{{ create_session_tool }}` once, with:
 
 - `source_url`: `{{ session.repository.url }}`
 - `source_revision`: `{{ session.branch }}`

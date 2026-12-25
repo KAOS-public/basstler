@@ -23,6 +23,10 @@ content, stored the same way and never merged anywhere:
 | PR progress | Plan, progress and next steps for the current branch's PR | `.claude/personal/pr-progress/<branch>.md` | [`save-pr-progress.sh`](./save-pr-progress.sh) |
 | Plan | A multi-PR initiative's manifest and roadmap | `.claude/personal/plans/<plan-id>/` | [`save-plan.sh`](./save-plan.sh) |
 
+When another session saved the same notes or progress since this one read them, a save merges the two,
+on the branch and in the text you edited. Where both changed the same lines it saves nothing and leaves
+both versions in that text, for you to join before saving again.
+
 The PR-progress section appears on any branch that isn't the default branch, a detached `HEAD`, or
 the notes branch itself, as an empty scaffold even before anything has been saved.
 
@@ -38,7 +42,7 @@ Every run prints a summary of what it found and wrote, so a session never has to
 
 It is safe to re-run: on a clone that's already set up it reports what it found and asks nothing.
 You don't have to run it first either — `/plan-create`, `/plan-item-kickoff`,
-`/plan-item-resolve` and `/add-plan-item` each run it for you if something is missing, without
+`/plan-item-resolve`, `/pull-request-resolve` and `/add-plan-item` each run it for you if something is missing, without
 stopping to ask.
 
 To do the same without a session, one command performs every step the skill would:
@@ -61,7 +65,9 @@ are the hook scripts here, which also work one at a time:
 "${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh" && cat CLAUDE.local.md   # verify
 ```
 
-`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing.
+`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing. It
+answers before the `basstler` package is installed; once it is, `basstler setup check` prints the
+same findings, and says `not checked` where a file cannot be read.
 
 Every session start also gives the `basstler` package an environment of the project's own,
 under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environments` when set), with every
@@ -74,7 +80,7 @@ whether the plugin and the package are one release, and its `environments:` line
 environments of projects that are gone, which it removes.
 
 Every session start prints its own summary, so none of the three things below has to be
-remembered. Its `setup:` line runs `check-setup.sh` and names any check that still needs setup;
+remembered. Its `setup:` line names any check that still needs setup or could not be verified;
 its `plan:` line distinguishes *no plans are tracked here* from *plans exist and no item tracks
 this branch* — the second being the cue to add the item before starting work, not after; its
 `git identity:` line names whose commits this clone will author. All three lines appear only
@@ -90,6 +96,13 @@ once a personal-notes branch exists, so a clone that uses none of this stays sil
 
 Only content between the markers is ever saved. Headers and markers are regenerated every session,
 so editing them has no effect.
+
+Every session start writes `CLAUDE.local.md` anew, also the one after a compaction. When the old file
+may hold unsaved edits - it is neither what the last session start wrote nor what this one writes - a
+copy of it is kept first and the summary's `unsaved edits:` line names it, so an edit you did not save
+can be put back. An edit that is already saved may be copied too, when something else in the file
+changed. The newest 20 copies are kept in this worktree's git directory, under
+`basstler/unsaved-local-instructions/`.
 
 ## Git identity
 
@@ -146,7 +159,7 @@ Or ask Claude — *"save my Claude settings"* — the same way as your notes.
 ## Configuration
 
 Three independent settings, each resolved as **git config**, then **environment variable**, then
-**default**:
+**default** - the remote, before its default, from a pointer on `origin`'s notes branch (below):
 
 | Setting | git config | Environment variable | Default |
 | --- | --- | --- | --- |
@@ -160,6 +173,23 @@ Override only what you need:
   upstream and your fork is a differently-named remote, or isn't a remote at all). Takes a remote
   name (`myfork`) or a raw URL (`https://github.com/<you>/<repo>`); the URL form needs no
   `git remote add` first, so it works in a clone that has never heard of your fork.
+- **Remote, for everyone at once** — when the project's notes live in a separate notes
+  repository, commit a pointer to it on `origin`'s notes branch, at
+  `.claude/personal/notes-repository`:
+
+  ```ini
+  [notes]
+  	repository = https://github.com/<owner>/<notes-repository>
+  ```
+
+  With neither the git config nor the variable set, session start reads it and every notes read
+  and write of the clone goes to that repository - a fresh clone needs no configuration. The
+  pointer is followed one hop: with one naming `origin` itself the notes stay on `origin`, and a
+  notes repository that holds a pointer of its own is reported, never followed. A pointer names a
+  repository by its network address or by a remote of the clone; a path belongs in your own git
+  config or variable. With one that names no repository, or one of `origin`'s name at another
+  address, the notes are read from `origin` and nothing is saved until the pointer is corrected or
+  removed. The session-start summary's `notes repository` line says which happened.
 - **Branch** — when several people share one remote and you don't want to collide on the default.
 - **Path** — rarely needed.
 
@@ -185,8 +215,15 @@ If the resolved remote doesn't have the notes branch, the hook tries one more: t
 currently checked-out branch already tracks. That covers the common case of a fork added under some
 name other than `origin`, with no configuration at all.
 
-Reads use the fallback; `create-personal-notes-branch.sh` never creates there. `save-personal-notes.sh`
-writes back to whichever remote actually served the notes, and the header always names it.
+Reads use the fallback; `create-personal-notes-branch.sh` never creates there. A save writes back to
+whichever remote actually served the notes, and the header always names it.
+
+### Saves go only to the notes repository that is named
+
+Once the git config, the variable or `origin`'s pointer names a remote other than `origin`, every
+save goes there and nowhere else. A save that cannot reach that repository fails, leaves what you
+wrote where it is, names the repository and says how to reach it; the session start says so too. A
+setting that names a remote the clone does not have names no repository, so the fallback serves.
 
 ## Starting from a fresh base
 
@@ -246,6 +283,9 @@ the narrative that doesn't belong in structured data.
   [`packages/plan/src/basstler/plan/item_bootstrap/__main__.py`](../../packages/plan/src/basstler/plan/item_bootstrap/__main__.py), which you can also
   run by hand as `"$BASSTLER_PYTHON" -m basstler.plan.item_bootstrap` — so the
   manifest never says `not started` while the work is underway.
+- Unblock a pull request no plan tracks → `/pull-request-resolve <pull-request-number>`.
+  `/plan-item-resolve` extends it: it follows the same steps and adds the item's plan to
+  what it reads and records.
 - Decide where a new piece of work goes → `/add-plan-item <description>`. It runs the shared scope
   check in [`scope-decision.md`](../skills/add-plan-item/scope-decision.md) — the rule all four plan
   skills defer to for "is this new work, or a change to work already in flight?"
@@ -257,24 +297,18 @@ the narrative that doesn't belong in structured data.
   override at `.claude/personal/plan-item-modes.toml` on the notes branch. What each mode obliges
   the skill to do, and when `auto` still stops to ask →
   [`execution-modes.md`](../skills/plan-item-mode/execution-modes.md).
-- Have finished items reviewed and resolved by sessions of their own → `/plan-item-loop
-  <on|off> [rounds=<n>]`. With the loop on, a kickoff that pushed its implementation starts a
-  `/plan-item-review` session, a review with findings starts a `/plan-item-resolve` session,
-  and a resolve starts the next review, until a review finds nothing or the rounds are used
-  up. The Stop hook [`packages/plan/src/basstler/plan/agentic_loop/stop_hook.py`](../../packages/plan/src/basstler/plan/agentic_loop/stop_hook.py)
-  starts each session: as `claude --print` on a computer, through the session's own
-  `create_session` call in the cloud. How the stages hand over →
-  [`agentic-loop.md`](../skills/plan-item-loop/agentic-loop.md).
 - Recheck one for updates, without rereading it →
   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
+  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
+  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
   requirement specifiers the distributions' `packages/<part>/pyproject.toml` files declare - an
-  installed copy's metadata, outside a checkout - and the interpreter does not have. Those
+  installed copy's metadata, outside a checkout - and the interpreter does not have, or has with
+  other entry points than its `pyproject.toml` declares now. Those
   declarations are the one place a tooling dependency is written down, so no
   script names a distribution of its own: `check-setup.sh` reports what is missing and
   `session-start.sh` installs it, both through the `missing_dependencies` helper in
@@ -306,18 +340,60 @@ Claude Code's own behaviour, not something the hook controls.
 ## Running basstler commands without a prompt
 
 A second `PreToolUse` hook, on `Bash` ([`basstler.plan_site.entry_point_approval`](../../src/basstler/plan_site/entry_point_approval.py)),
-allows `basstler.sh <module> [arguments...]` without asking, however the skill spells the plugin root. A
-command line that chains, pipes, redirects or substitutes anything (`;`, `&&`, `|`, `<`, `>`, `$(...)`,
+allows `basstler.sh <module> [arguments...]` without asking, however the skill spells the plugin root. It may
+follow `cd <directory> &&` (or `;`) and be followed by `; echo "<plain text> $?"`, the status report the setup
+gate's skills append. Anything else chained, piped, redirected or substituted (`;`, `&&`, `|`, `<`, `>`, `$(...)`,
 backticks), any other program, and a script path that is not this plugin's own root, gets no answer, so Claude Code asks as before. As with the attach hook,
 Claude Code's own permission classifier may still have the last word.
 
-## Marking the session's pull request viewed
+## New features among Claude Code's tips
 
-A `Stop` hook ([`basstler.review_triage.stop_hook`](../../src/basstler/review_triage/stop_hook.py))
-runs `basstler review-triage mark-viewed` when a turn ends, for every open pull request whose head commit is the
-tip of a local branch, so the pull requests a resolve or restack pushed are marked as well as the checked-out one.
+A second `SessionStart` hook ([`basstler.setup.feature_tips`](../../packages/notes/src/basstler/setup/feature_tips.py))
+writes a tip for each feature your release declares a hint for, such as `New in basstler 4.13.0: ...`, to
+`~/.local/share/basstler/feature-tips.json`. Once your Claude Code user settings name that file in
+`spinnerTipsOverride.tipsFile` (`/setup-personal-notes` offers it; the `feature_tips` row of `check-setup.sh` says
+whether they do), Claude Code shows the hints among its own spinner tips while it works, each at most once every
+1000 sessions. Nothing is printed at session start. A cloud session's user settings start fresh, so the tips show
+only on your own computer.
+
+## When a turn ends
+
+The one `Stop` hook ([`basstler.playbook.turn_end`](../../packages/core/src/basstler/playbook/turn_end.py))
+runs the playbook's turn-end steps: first those that may change the pull request, then those acting on what is
+pushed. A step that keeps the turn going, or holds the later steps while work it waits for is unfinished, ends the
+run there; the later steps run at a later turn's end.
+
+### Ending a kickoff with its code review
+
+Opening a plan item's work records the code review its pull request is owed
+([`basstler.plan.kickoff_review`](../../packages/plan/src/basstler/plan/kickoff_review.py)), which moves on only by
+what the hook input and git show:
+
+1. At the first turn end where the branch differs from its published base with every tracked change committed and
+   pushed, the step keeps the turn going with `/code-review <effort> --fix <number>`, once. The review runs at the
+   session's own effort (Claude Code's `CLAUDE_EFFORT`), but never below `medium` or above `xhigh`, so a session
+   at `max` effort is reviewed at `xhigh`. A project sets other bounds by replacing the step in its playbook:
+   `DefaultPlaybook().without_components(KickoffReviewStep()).add_components(KickoffReviewStep(ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)))`.
+   A playbook that declares no kickoff review step is still handed the review, at the default bounds.
+2. While an agent runs in the background (the hook input's `background_tasks`), as the review does, the later steps
+   wait. Its result starts a new turn.
+3. At a turn end with no agent running and everything pushed, the review is settled and the later steps run. If the
+   review's fixes are still unpushed, the step keeps the turn going once to push them, and the later steps wait until
+   they are.
+
+### Starting an agentic loop's next session
+
+[`basstler.plan.agentic_loop.stop_hook`](../../packages/plan/src/basstler/plan/agentic_loop/stop_hook.py) starts
+the session a finished stage of an [agentic loop](../skills/plan-item-loop/agentic-loop.md) recorded, once: on a
+computer as a `claude --print` process of its own, in a cloud session by keeping the turn going with the
+`create_session` call to make. A turn that recorded none ends as it would without the step.
+
+### Marking the session's pull request viewed
+
+The last step ([`basstler.review_triage.stop_hook`](../../packages/review-triage/src/basstler/review_triage/stop_hook.py))
+runs `basstler review-triage mark-viewed` for the open pull request of the checked-out branch.
 It does so once for each head commit GitHub reports, recorded under the git directory's `basstler/`, so a turn that
-pushed nothing costs one listing. A branch without an open pull request is left alone, and a marking that fails
+pushed nothing costs one read. A branch without an open pull request is left alone, and a marking that fails
 is reported and tried again at the next turn.
 
 ## Safety
@@ -346,6 +422,8 @@ is reported and tried again at the next turn.
   run `save-personal-settings.sh` yourself.
 - The git identity sync only ever fills a gap: it writes repository-local config, and only when the
   clone has none of its own. Global config is never written.
+- An edited `CLAUDE.local.md` is replaced only once a copy of it is kept; when it cannot be copied, the
+  file is left as it is and the summary says so.
 - `CLAUDE.local.md` and `.claude/settings.local.json` are gitignored; the recheck and settings stamps live
   under the git directory's `basstler/`, so no working tree ever shows them.
 - Always operates on this repo's project root, resolved from the scripts' own location on disk —

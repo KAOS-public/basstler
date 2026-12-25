@@ -6,8 +6,6 @@ its successor when the turn ends.
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from basstler.environment import EnvironmentFlag
@@ -18,11 +16,14 @@ from basstler.plan.agentic_loop.command_line import (
     turn_off,
     turn_on,
 )
-from basstler.plan.agentic_loop.session_start import CloudSessionRequest, StopHookAnswer
+from basstler.plan.agentic_loop.session_start import CloudSessionRequest
 from basstler.plan.agentic_loop.settings import LoopSettings, LoopSettingsStore
 from basstler.plan.agentic_loop.stage import LoopStage, PendingSession
-from basstler.plan.agentic_loop.stop_hook import start_pending_session
+from basstler.plan.agentic_loop.stop_hook import NextSessionStartStep
+from basstler.playbook.turn_end import ContinuedTurn, EndingTurn
 
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plugin_hooks import ending_turn
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import LOOP_PULL_REQUEST, session_on_pull_request
 
@@ -34,19 +35,25 @@ def entered_checkout(
     loop_checkout: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ) -> ScratchRepository:
     """
-    :return: :func:`loop_checkout`, as the project Claude Code names.
+    :return: :func:`loop_checkout`, as the directory the commands run in.
     """
-    monkeypatch.setenv(
-        ClaudeCodeVariable.PROJECT_DIRECTORY, str(loop_checkout.project_root)
-    )
+    monkeypatch.chdir(loop_checkout.project_root)
     return loop_checkout
+
+
+@pytest.fixture
+def quiet_turn() -> EndingTurn:
+    """
+    :return: A turn ending with no agent running in the background.
+    """
+    return ending_turn(DatasetLocation.TURN_AWAITING_NO_SUBAGENT)
 
 
 def pending_session(checkout: ScratchRepository):
     """
     :return: The session the checkout's finished stage recorded, taken.
     """
-    return PendingSession(checkout.git).take()
+    return PendingSession(git=checkout.git).take()
 
 
 # %% the setting
@@ -57,7 +64,9 @@ def test_turning_the_loop_on_pushes_the_rounds(entered_checkout: ScratchReposito
     The setting read back is on, with the rounds asked for.
     """
     turn_on(rounds=5)
-    store = LoopSettingsStore.from_project_root(entered_checkout.project_root)
+    store = LoopSettingsStore.from_project_root(
+        project_root=entered_checkout.project_root
+    )
     assert store.read() == LoopSettings(enabled=True, maximum_review_rounds=5)
 
 
@@ -67,7 +76,9 @@ def test_turning_the_loop_off_keeps_the_rounds(entered_checkout: ScratchReposito
     """
     turn_on(rounds=5)
     turn_off()
-    store = LoopSettingsStore.from_project_root(entered_checkout.project_root)
+    store = LoopSettingsStore.from_project_root(
+        project_root=entered_checkout.project_root
+    )
     assert store.read() == LoopSettings(enabled=False, maximum_review_rounds=5)
 
 
@@ -81,7 +92,7 @@ def test_a_kickoff_with_the_loop_on_records_the_first_review(
     The first review of the checked-out pull request waits for the turn's end.
     """
     turn_on()
-    finish_changes(pull_request=LOOP_PULL_REQUEST.number)
+    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number)
     assert pending_session(entered_checkout) == session_on_pull_request(
         LoopStage.REVIEW, 1
     )
@@ -93,7 +104,7 @@ def test_a_kickoff_with_the_loop_off_records_nothing(
     """
     With no setting, the loop is off and no session waits.
     """
-    finish_changes(pull_request=LOOP_PULL_REQUEST.number)
+    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number)
     assert pending_session(entered_checkout) is None
 
 
@@ -104,7 +115,10 @@ def test_a_review_asked_to_loop_records_its_resolve(
     ``--loop`` starts the resolve though the setting is off.
     """
     finish_review(
-        pull_request=LOOP_PULL_REQUEST.number, review_round=1, findings=2, loop=True
+        pull_request_number=LOOP_PULL_REQUEST.number,
+        review_round=1,
+        findings=2,
+        loop=True,
     )
     assert pending_session(entered_checkout) == session_on_pull_request(
         LoopStage.RESOLVE, 1
@@ -117,32 +131,35 @@ def test_a_review_asked_to_loop_records_its_resolve(
 def test_the_turn_s_end_starts_the_recorded_cloud_session(
     entered_checkout: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    quiet_turn: EndingTurn,
 ):
     """
     The hook asks the cloud session to start the recorded one, and forgets it.
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
     session = session_on_pull_request(LoopStage.REVIEW, 1)
-    PendingSession(entered_checkout.git).record(session)
+    PendingSession(git=entered_checkout.git).record(session=session)
 
-    start_pending_session()
+    answer = NextSessionStartStep().run(
+        project_root=entered_checkout.project_root, turn=quiet_turn
+    )
 
-    answer = StopHookAnswer.from_json(json.loads(capsys.readouterr().out))
-    assert (answer.reason, pending_session(entered_checkout)) == (
-        CloudSessionRequest(session).render(),
+    assert (answer, pending_session(entered_checkout)) == (
+        ContinuedTurn(reason=CloudSessionRequest(session=session).render()),
         None,
     )
 
 
-def test_a_turn_s_end_without_a_recorded_session_prints_nothing(
+def test_a_turn_s_end_without_a_recorded_session_starts_none(
     entered_checkout: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    quiet_turn: EndingTurn,
 ):
     """
     A turn that finished no stage ends as it would without the hook.
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
-    start_pending_session()
-    assert capsys.readouterr().out == ""
+    answer = NextSessionStartStep().run(
+        project_root=entered_checkout.project_root, turn=quiet_turn
+    )
+    assert answer is None

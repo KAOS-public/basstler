@@ -12,11 +12,11 @@ authors = [{name = "Abdelrhman Bassiouny", email = "bido.bassuny@gmail.com"}]
 dynamic = ["version", "dependencies"]
 
 [project.scripts]
-basstler = "basstler.__main__:app"
+basstler = "basstler.__main__:main"
 
 [project.urls]
-"Source" = "https://github.com/KAOS-repositories/basstler"
-"Bug Tracker" = "https://github.com/KAOS-repositories/basstler/issues"
+"Source" = "https://github.com/KAOS-public/basstler"
+"Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
 [tool.hatch.version]
 source = "vcs"
@@ -38,6 +38,7 @@ dependencies = [
     "basstler-plan",
     "basstler-notes",
     "basstler-hub",
+    "basstler-orchestration",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -49,19 +50,39 @@ packages = ["src/basstler"]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
 
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".claude",
+    ".github/workflows",
+    ".gitmodules",
+    "basstler_playbook.py",
+    "docs/examples",
+    "LICENSE",
+    "NOTICE",
+    "packages",
+    "plugin",
+    "README.md",
+    "roadmap.md",
+    "uv.lock",
+]
+
 # What this distribution's tests need besides itself.
 [dependency-groups]
 dev = [
-    "pytest",
-    "pytest-xdist",
+    "pytest>=9.1",
+    "pytest-xdist>=3.5",
     "basstler-build",
     "basstler-core",
     "basstler-git",
     "basstler-github",
     "basstler-hub",
     "basstler-notes",
+    "basstler-orchestration",
     "basstler-packaging",
     "basstler-plan",
+    "basstler-recommender",
     "basstler-reviews",
     "basstler-review-triage",
     "basstler-stack",

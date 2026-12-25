@@ -57,12 +57,12 @@ def _committed_configuration_path(scratch_repository: ScratchRepository) -> Path
     :return: The path :meth:`Configuration.load` should be pointed at.
     """
     path = scratch_repository.install_stack_configuration(
-        DatasetLocation.COMMITTED_DEFAULT_STACK_CONFIGURATION.read_text(
+        content=DatasetLocation.COMMITTED_DEFAULT_STACK_CONFIGURATION.read_text(
             encoding="utf-8"
         )
     )
     scratch_repository.add_remote(
-        RemoteName.UNEXPECTED, StackRepository.FORK.value.clone_url
+        name=RemoteName.UNEXPECTED, url=StackRepository.FORK.value.clone_url
     )
     return path
 
@@ -70,11 +70,14 @@ def _committed_configuration_path(scratch_repository: ScratchRepository) -> Path
 def test_load_configuration_uses_committed_defaults_when_no_personal_notes_branch(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration uses committed defaults when no personal notes branch.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.upstream_remote == RemoteName.UPSTREAM
 
@@ -82,9 +85,12 @@ def test_load_configuration_uses_committed_defaults_when_no_personal_notes_branc
 def test_load_configuration_layers_personal_notes_override_on_top_of_defaults(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration layers personal notes override on top of defaults.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_STACK_CONFIGURATION: a_setting_line(
                 StackSetting.UPSTREAM_REMOTE, RemoteName.PERSONAL_UPSTREAM
             )
@@ -93,7 +99,7 @@ def test_load_configuration_layers_personal_notes_override_on_top_of_defaults(
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.upstream_remote == RemoteName.PERSONAL_UPSTREAM
     assert configuration.upstream_base == StackBranch.BASE  # untouched default
@@ -102,14 +108,17 @@ def test_load_configuration_layers_personal_notes_override_on_top_of_defaults(
 def test_load_configuration_ignores_personal_notes_branch_without_a_stack_file(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration ignores personal notes branch without a stack file.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.publish_notes_branch(
-        {StackSampleText.UNRELATED_FILE: StackSampleText.UNRELATED_CONTENT}
+        files={StackSampleText.UNRELATED_FILE: StackSampleText.UNRELATED_CONTENT}
     )
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.upstream_remote == RemoteName.UPSTREAM
 
@@ -124,9 +133,28 @@ def test_load_configuration_resolves_the_fork_whatever_the_remote_is_called(
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.fork_repository == StackRepository.FORK.value
+    assert configuration.fork_remote == RemoteName.UNEXPECTED
+
+
+def test_load_configuration_never_takes_the_separate_notes_remote_as_the_fork(
+    scratch_repository: ScratchRepository, monkeypatch
+):
+    """
+    A remote added for the notes repository sits beside the fork without making it
+    ambiguous, and is not the fork either.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    scratch_repository.add_remote(
+        name=RemoteName.NOTES, url=StackRepository.NOTES.value.clone_url
+    )
+    scratch_repository.resolve_notes_remote_to(remote=Path(RemoteName.NOTES))
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    configuration = Configuration.load(path=configuration_path)
+
     assert configuration.fork_remote == RemoteName.UNEXPECTED
 
 
@@ -139,10 +167,10 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
     """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.add_remote(
-        RemoteName.THEIRS, StackRepository.SOMEBODY_ELSES_FORK.value.clone_url
+        name=RemoteName.THEIRS, url=StackRepository.SOMEBODY_ELSES_FORK.value.clone_url
     )
     scratch_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_STACK_CONFIGURATION: a_setting_line(
                 StackSetting.FORK_REPOSITORY,
                 StackRepository.SOMEBODY_ELSES_FORK.value,
@@ -152,7 +180,7 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.fork_repository == StackRepository.SOMEBODY_ELSES_FORK.value
     assert configuration.fork_remote == RemoteName.THEIRS
@@ -161,12 +189,21 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
 # %% resolving which remote is the fork
 
 
-def resolve(remote_urls: dict[str, str], fork_repository: Repository | None = None):
+def resolve(
+    remote_urls: dict[str, str],
+    fork_repository: Repository | None = None,
+    notes_repository: Repository | None = None,
+):
+    """
+    :return: The remotes resolved from *remote_urls*, given the fork and notes
+    repositories.
+    """
     return RemoteResolution.resolve(
-        remote_urls,
-        StackRepository.UPSTREAM.value,
-        RemoteName.PREFERRED_UPSTREAM,
-        fork_repository,
+        remote_urls=remote_urls,
+        upstream_repository=StackRepository.UPSTREAM.value,
+        preferred_upstream_name=RemoteName.PREFERRED_UPSTREAM,
+        fork_repository=fork_repository,
+        notes_repository=notes_repository,
     )
 
 
@@ -190,6 +227,9 @@ def test_the_fork_is_the_remote_that_is_not_the_upstream():
 
 
 def test_the_fork_resolves_the_same_when_origin_happens_to_be_the_fork():
+    """
+    The fork resolves the same when origin happens to be the fork.
+    """
     resolution = resolve(
         {
             RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -217,6 +257,9 @@ def test_the_fork_resolves_from_a_checkout_that_has_only_the_fork():
 
 
 def test_a_checkout_without_an_upstream_remote_fetches_the_upstream_by_url():
+    """
+    A checkout without an upstream remote fetches the upstream by url.
+    """
     resolution = resolve(
         {RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url}
     )
@@ -226,6 +269,9 @@ def test_a_checkout_without_an_upstream_remote_fetches_the_upstream_by_url():
 
 
 def test_a_checkout_with_an_upstream_remote_fetches_the_upstream_through_it():
+    """
+    A checkout with an upstream remote fetches the upstream through it.
+    """
     resolution = resolve(
         {
             RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -245,7 +291,43 @@ def test_a_checkout_with_only_the_upstream_is_rejected_rather_than_guessed():
         resolve({RemoteName.ORIGIN: StackRepository.UPSTREAM.value.clone_url})
 
 
+def test_a_separate_notes_repository_is_never_taken_as_the_fork():
+    """
+    A notes repository holds only notes branches, so it is no candidate for the fork
+    even when it is the only remote besides the upstream.
+    """
+    with pytest.raises(ForkRemoteNotFoundError):
+        resolve(
+            {
+                RemoteName.ORIGIN: StackRepository.UPSTREAM.value.clone_url,
+                RemoteName.NOTES: StackRepository.NOTES.value.clone_url,
+            },
+            notes_repository=StackRepository.NOTES.value,
+        )
+
+
+def test_a_separate_notes_repository_does_not_make_the_fork_ambiguous():
+    """
+    A separate notes repository does not make the fork ambiguous.
+    """
+    resolution = resolve(
+        {
+            RemoteName.ORIGIN: StackRepository.UPSTREAM.value.clone_url,
+            RemoteName.MINE: StackRepository.SAME_NAMED_FORK.value.clone_url,
+            RemoteName.NOTES: StackRepository.NOTES.value.clone_url,
+        },
+        notes_repository=StackRepository.NOTES.value,
+    )
+
+    assert resolution.fork == Remote(
+        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
+    )
+
+
 def test_two_possible_forks_are_rejected_rather_than_guessed():
+    """
+    Two possible forks are rejected rather than guessed.
+    """
     with pytest.raises(AmbiguousForkRemoteError):
         resolve(
             {
@@ -256,6 +338,9 @@ def test_two_possible_forks_are_rejected_rather_than_guessed():
 
 
 def test_configuration_disambiguates_two_possible_forks():
+    """
+    Configuration disambiguates two possible forks.
+    """
     resolution = resolve(
         {
             RemoteName.MINE: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -295,7 +380,7 @@ def test_every_setting_is_printed_under_its_own_field_name(capsys):
     """
     make_configuration().print_settings()
 
-    printed = PrintedConfiguration.read(capsys.readouterr().out)
+    printed = PrintedConfiguration.read(output=capsys.readouterr().out)
 
     assert printed == {
         StackSetting.IN_REVIEW_LABEL: StackLabel.IN_REVIEW,
@@ -322,16 +407,17 @@ def test_a_named_fork_is_used_where_inference_would_have_refused_to_guess(
     """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.add_remote(
-        RemoteName.THEIRS, StackRepository.SOMEBODY_ELSES_FORK.value.clone_url
+        name=RemoteName.THEIRS, url=StackRepository.SOMEBODY_ELSES_FORK.value.clone_url
     )
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
     with pytest.raises(AmbiguousForkRemoteError):
-        Configuration.load(configuration_path)
+        Configuration.load(path=configuration_path)
 
     configuration = Configuration.load(
-        configuration_path, fork_repository=StackRepository.SOMEBODY_ELSES_FORK.value
+        path=configuration_path,
+        fork_repository=StackRepository.SOMEBODY_ELSES_FORK.value,
     )
 
     assert configuration.fork_repository == StackRepository.SOMEBODY_ELSES_FORK.value
@@ -346,13 +432,13 @@ def test_a_project_committing_no_stack_file_takes_its_upstream_from_personal_not
     personal-notes layer names it.
     """
     configuration_path = scratch_repository.install_stack_configuration(
-        PackageLocation.STACK_CONFIGURATION.value.read_text(encoding="utf-8")
+        content=PackageLocation.STACK_CONFIGURATION.value.read_text(encoding="utf-8")
     )
     scratch_repository.add_remote(
-        RemoteName.UNEXPECTED, StackRepository.FORK.value.clone_url
+        name=RemoteName.UNEXPECTED, url=StackRepository.FORK.value.clone_url
     )
     scratch_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_STACK_CONFIGURATION: a_setting_line(
                 StackSetting.UPSTREAM_REPOSITORY,
                 StackRepository.DIFFERENT_UPSTREAM.value.full_name,
@@ -362,7 +448,7 @@ def test_a_project_committing_no_stack_file_takes_its_upstream_from_personal_not
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.upstream_repository == StackRepository.DIFFERENT_UPSTREAM.value
 
@@ -376,7 +462,7 @@ def _shipped_configuration_path(scratch_repository: ScratchRepository) -> Path:
     :return: The shipped defaults, which name no upstream, installed into it.
     """
     return scratch_repository.install_stack_configuration(
-        PackageLocation.STACK_CONFIGURATION.value.read_text(encoding="utf-8")
+        content=PackageLocation.STACK_CONFIGURATION.value.read_text(encoding="utf-8")
     )
 
 
@@ -389,12 +475,12 @@ def test_a_project_naming_no_upstream_follows_its_own_remote(
     """
     configuration_path = _shipped_configuration_path(scratch_repository)
     scratch_repository.add_remote(
-        RemoteName.ORIGIN, StackRepository.FORK.value.clone_url
+        name=RemoteName.ORIGIN, url=StackRepository.FORK.value.clone_url
     )
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
-    configuration = Configuration.load(configuration_path)
+    configuration = Configuration.load(path=configuration_path)
 
     assert configuration.upstream_repository is None
     assert configuration.fork_repository == StackRepository.FORK.value
@@ -406,24 +492,32 @@ def test_a_project_naming_no_upstream_follows_its_own_remote(
 def test_a_project_naming_no_upstream_and_lacking_its_own_remote_is_refused(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    A project naming no upstream and lacking its own remote is refused.
+    """
     configuration_path = _shipped_configuration_path(scratch_repository)
-    scratch_repository.add_remote(RemoteName.MINE, StackRepository.FORK.value.clone_url)
+    scratch_repository.add_remote(
+        name=RemoteName.MINE, url=StackRepository.FORK.value.clone_url
+    )
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
     with pytest.raises(OwnRemoteNotFoundError):
-        Configuration.load(configuration_path)
+        Configuration.load(path=configuration_path)
 
 
 def test_a_named_upstream_replaces_the_committed_default(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    A named upstream replaces the committed default.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
 
     configuration = Configuration.load(
-        configuration_path,
+        path=configuration_path,
         upstream_repository=StackRepository.DIFFERENT_UPSTREAM.value,
     )
 

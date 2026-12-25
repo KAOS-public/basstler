@@ -18,6 +18,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 source "${SCRIPT_DIR}/session-start-messages.sh"
+# Limits what one git network command of the package may take in all, so a slow download
+# does not cost the other rows (basstler.git.environment.GitBasstlerVariable.SESSION_WAITS).
+export BASSTLER_SESSION_WAITS=true
 
 # Tell later commands where the plugin is (CLAUDE_ENV_FILE is SessionStart-only). Claude
 # Code can replace the plugin's directory by a renamed sibling (basstler~g2) while the
@@ -40,17 +43,59 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
-# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
-NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
+# Before anything reads the notes: origin's pointer may name where they live.
+follow_notes_repository_pointer
+case "${NOTES_REPOSITORY_POINTER_STATE}" in
+  followed)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
+  names-origin)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
+  unreadable)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
+  *)
+    SUMMARY_NOTES_REPOSITORY="" ;;
+esac
+POINTER_CREDENTIAL_WARNING=""
+if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+  POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
+    "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
+fi
 
-if ! fetch_personal_notes_branch; then
+# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
+RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
+NOTES_NOT_READ="$(notes_line_not_reached)"
+
+NOTES_FETCHED=1
+fetch_personal_notes_branch || NOTES_FETCHED=0
+if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
+  if ! notes_repository_is_reachable; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+  elif [ "${NOTES_FETCHED}" = 1 ]; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+    NOTES_NOT_READ="not found"
+  fi
+fi
+
+if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
-  if [ -n "${NOTES_ACCESS}" ]; then
-    printf 'session-start.sh summary:\n  personal notes:  %s\n    %s\n' \
-      "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+  if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+    printf 'session-start.sh summary:\n'
+    if [ -n "${NOTES_ACCESS}" ]; then
+      printf '  personal notes:  %s\n    %s\n' "${NOTES_NOT_READ}" "${NOTES_ACCESS}"
+    fi
+    if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+      printf '  notes repository: %s\n' \
+        "${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
+    fi
   fi
   exit 0
+fi
+
+# One hop only: a notes repository pointing on again is reported, never followed.
+if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] && named_repository_serves_the_notes \
+    && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -76,6 +121,11 @@ fi
 
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_NOTES="not found"
+if ! named_repository_serves_the_notes; then
+  SUMMARY_NOTES="$(printf '%s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
+fi
+# The remote whose notes this session start reads, whatever a later fetch reads.
+NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
 SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
@@ -107,31 +157,21 @@ ensure_basstler_environment() {
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
+    lock-unavailable)
+      SUMMARY_DEPENDENCIES="$(basstler_package_failure_line)" ;;
     release-not-named)
       SUMMARY_DEPENDENCIES="$(dependencies_line_release_not_named "${PLUGIN_ROOT}")" ;;
     *)
       SUMMARY_DEPENDENCIES="$(dependencies_line_not_checked)" ;;
   esac
+  # An address the package is installed from may hold a credential.
+  SUMMARY_DEPENDENCIES="$(printf '%s' "${SUMMARY_DEPENDENCIES}" | text_without_credentials)"
 }
 
-ensure_basstler_environment
-
-# Whether the hooks and the package they call are one release: an install that
-# failed leaves another release's package in place, which must not go unsaid.
-compare_plugin_and_package_releases
-case "${BASSTLER_RELEASE_STATE}" in
-  checkout)
-    SUMMARY_RELEASE="$(release_line_checkout "${BASSTLER_CHECKOUT}")" ;;
-  matching)
-    SUMMARY_RELEASE="$(release_line_matching "${BASSTLER_PLUGIN_RELEASE}")" ;;
-  mismatched)
-    SUMMARY_RELEASE="$(release_line_mismatched "${BASSTLER_PLUGIN_RELEASE}" \
-      "${BASSTLER_INSTALLED_VERSION}" "$(basstler_package_source)")" ;;
-  not-named)
-    SUMMARY_RELEASE="$(release_line_not_named "${BASSTLER_INSTALLED_VERSION}")" ;;
-  *)
-    SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
-esac
+# Empty where the package is recorded complete: a session-start step then looks into the
+# environment, in the Python that runs the other steps too.
+SUMMARY_DEPENDENCIES=""
+package_is_recorded_complete || ensure_basstler_environment
 
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
@@ -143,21 +183,12 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   } >> "${CLAUDE_ENV_FILE}"
 fi
 
-# Environments whose project is gone are never used again.
-REMOVED_ENVIRONMENTS="$(remove_abandoned_basstler_environments)"
-if [ -z "${REMOVED_ENVIRONMENTS}" ]; then
-  SUMMARY_ENVIRONMENTS="$(environments_line_none_removed)"
-else
-  SUMMARY_ENVIRONMENTS="$(environments_line_removed \
-    "$(printf '%s' "${REMOVED_ENVIRONMENTS}" | paste -s -d ' ' -)")"
-fi
-
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
   [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
   cat <<HEADER >> "${OUTPUT_FILE}"
 <!--
 Personal notes, synced from '${NOTES_BRANCH}' (${NOTES_PATH}) on remote
-'${ACTIVE_NOTES_REMOTE}' by session-start.sh.
+'${SHOWN_NOTES_REMOTE}' by session-start.sh.
 To edit: change the notes between the markers below, then run
   "\${BASSTLER_PLUGIN_ROOT}/hooks/save-personal-notes.sh"
 to push the change back. This header and the markers are regenerated every
@@ -167,10 +198,10 @@ ever saved.
 -->
 <!-- BEGIN-PERSONAL-NOTES -->
 HEADER
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
+  saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
-  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${ACTIVE_NOTES_REMOTE}'"
+  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
   # A notes repository read without being attached still refuses this session's saves.
   if [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
@@ -198,7 +229,7 @@ if [ -n "${PROGRESS_PATH}" ]; then
   cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
 <!--
 PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
-(${PROGRESS_PATH}) on '${ACTIVE_NOTES_REMOTE}'. Holds only the plan, what is
+(${PROGRESS_PATH}) on '${SHOWN_NOTES_REMOTE}'. Holds only the plan, what is
 done and what is next - history belongs in the commits and on the pull
 request; save-pr-progress.sh refuses notes over the limit in
 ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
@@ -207,7 +238,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
 <!-- BEGIN-PR-PROGRESS -->
 PROGRESS_HEADER
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    git show "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+    saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
   else
     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
@@ -287,7 +318,7 @@ mailbox for structural changes yet - edit the manifest directly as usual."
     cat <<PLAN_HEADER >> "${OUTPUT_FILE}"
 <!--
 This branch's item in plan '${PLAN_ID}', read from '${NOTES_BRANCH}'
-(${PLAN_MANIFEST_PATH}) on remote '${ACTIVE_NOTES_REMOTE}' by
+(${PLAN_MANIFEST_PATH}) on remote '${SHOWN_NOTES_REMOTE}' by
 session-start.sh, followed by the plan's standing rules (${PLAN_ROADMAP_PATH}).
 Read-only: editing it here changes nothing. To read another item, run
   "\${BASSTLER_PYTHON}" -m ${PLAN_MANIFEST_TOOLS_MODULE} item <manifest-file> --id <item-id>
@@ -317,60 +348,89 @@ PLAN_HEADER
   fi
 fi
 
-# This session's page on the plan site, from the hub file.
-SUMMARY_HUB="$(hub_line_not_registered "${NOTES_BRANCH}")"
-if SITE_URL="$(recorded_site_url)"; then
-  ITEM_ID=""
-  [ -n "${PLAN_ID}" ] && ITEM_ID="$(item_id_for_branch "${PLAN_ID}" "${CURRENT_BRANCH}")"
-  HUB_POSITION="$(plan_site_page_url "${PLAN_ID}" "${ITEM_ID}")" || HUB_POSITION="${SITE_URL}"
-  SUMMARY_HUB="$(hub_line_registered "${SITE_URL}" "${HUB_POSITION}")"
-  # Said now, so the access a plan save's build needs is in place before the first save.
-  if SITE_ACCESS="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" \
-      check-access 2>/dev/null)" && [ -n "${SITE_ACCESS}" ]; then
-    SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${SITE_ACCESS}")"
+# An old file that is neither what the last session start wrote nor what this one writes
+# may hold edits nobody saved, so a copy is kept, and the newest of them stay. The state is
+# this worktree's own (basstler.locations.WorktreeStateLocation), as the file is.
+UNSAVED_COPIES_KEPT=20
+SUMMARY_UNSAVED_EDITS=""
+if [ "${WROTE_ANYTHING}" = "1" ]; then
+  # Without carriage returns, which an editor may add to every line; read as bytes, since
+  # macOS's tr stops at one that is no UTF-8.
+  hash_of_lines() { LC_ALL=C tr -d '\r' < "$1" | git hash-object --stdin; }
+  WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
+  WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
+  # A file that cannot be read counts as edited: a copy too many loses nothing.
+  NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
+  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
+    OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
+    if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
+        && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
+      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
+      UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
+      if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
+        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
+        KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
+        while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
+          rm -f "${KEPT_COPIES[0]}" || true
+          KEPT_COPIES=("${KEPT_COPIES[@]:1}")
+        done
+      else
+        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_copied "${UNSAVED_COPY}")"
+        WROTE_ANYTHING=0
+      fi
+    fi
   fi
-  # A merge workflow older than this release's starts no build for some pull request
-  # changes, so it is proposed again now and the pull request to merge is said here.
-  if MERGE_WORKFLOW_REFRESH="$("${BASSTLER_PYTHON}" \
-      -m "${PLAN_SITE_MERGE_WORKFLOW_REFRESH_MODULE}" 2>&1)"; then
-    MERGE_WORKFLOW_REFRESH_LINE="${MERGE_WORKFLOW_REFRESH}"
-  else
-    MERGE_WORKFLOW_REFRESH_LINE="$(merge_workflow_refresh_line_failed \
-      "$(printf '%s\n' "${MERGE_WORKFLOW_REFRESH}" | tail -n 1)" \
-      "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_MERGE_WORKFLOW_REFRESH_MODULE}")"
-  fi
-  if [ -n "${MERGE_WORKFLOW_REFRESH_LINE}" ]; then
-    SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${MERGE_WORKFLOW_REFRESH_LINE}")"
+  if [ "${WROTE_ANYTHING}" = "1" ] && ! { mkdir -p "${WORKTREE_STATE}" \
+      && printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"; }; then
+    SUMMARY_UNSAVED_EDITS="${SUMMARY_UNSAVED_EDITS:+${SUMMARY_UNSAVED_EDITS}
+    }$(unsaved_edits_line_not_recorded "${WRITTEN_HASH_FILE}")"
   fi
 fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
+  # What this session read, which a save compares with what another session saved since.
+  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
+  if local_instructions_have_section PERSONAL-NOTES; then
+    local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
+  else
+    git update-ref -d "$(read_notes_reference "${NOTES_PATH}")" || true
+  fi
+  if [ -n "${PROGRESS_PATH}" ]; then
+    local_instructions_section PR-PROGRESS | record_read_notes "${PROGRESS_PATH}" || true
+  fi
 else
   rm -f "${OUTPUT_FILE}"
 fi
 
 # Git identity from the notes branch, only where the clone has no local one: the
-# identity of the account this session works as (git_identity_path).
-GIT_IDENTITY_PATH="$(git_identity_path)"
-if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
-    "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
-elif ! RECORDED_GIT_IDENTITY="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
-    "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
-elif LOCAL_GIT_IDENTITY="$(repository_local_git_identity)"; then
-  IFS=$'\t' read -r LOCAL_NAME LOCAL_EMAIL <<< "${LOCAL_GIT_IDENTITY}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
-    "$(format_git_identity "${LOCAL_NAME}" "${LOCAL_EMAIL}")")"
-else
-  IFS=$'\t' read -r RECORDED_NAME RECORDED_EMAIL <<< "${RECORDED_GIT_IDENTITY}"
-  git config --local user.name "${RECORDED_NAME}"
-  git config --local user.email "${RECORDED_EMAIL}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
-    "${GIT_IDENTITY_PATH}" \
-    "$(format_git_identity "${RECORDED_NAME}" "${RECORDED_EMAIL}")")"
-fi
+# identity of the account this session works as. None is written while the package cannot
+# tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
+# stay in the clone.
+fill_in_git_identity() {
+  local recorded_identity local_identity name email
+  if ! GIT_IDENTITY_PATH="$(git_identity_path_from_package)"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_checked "${GIT_IDENTITY_MODULE}")"
+  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
+      "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
+  elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
+      "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
+  elif local_identity="$(repository_local_git_identity)"; then
+    IFS=$'\t' read -r name email <<< "${local_identity}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
+      "$(format_git_identity "${name}" "${email}")")"
+  else
+    IFS=$'\t' read -r name email <<< "${recorded_identity}"
+    git config --local user.name "${name}"
+    git config --local user.email "${email}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
+      "${GIT_IDENTITY_PATH}" "$(format_git_identity "${name}" "${email}")")"
+  fi
+}
+
+fill_in_git_identity
 
 # Personal settings, copied to .claude/settings.local.json unless edited locally.
 SUMMARY_SETTINGS="none on '${NOTES_BRANCH}' (${PERSONAL_SETTINGS_PATH})"
@@ -385,102 +445,100 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# Default branch, caught up with the upstream this fork tracks: a stale base is
-# invisible from inside the clone. Fast-forward only, never fatal; the
-# checked-out branch moves along only when it has no commits of its own.
-SUMMARY_DEFAULT_BRANCH="$(default_branch_line_not_synced "${DEFAULT_BRANCH_SYNC_MODULE}")"
-if DEFAULT_BRANCH_REPORT="$("${BASSTLER_PYTHON}" -m "${DEFAULT_BRANCH_SYNC_MODULE}" \
-    2>/dev/null)"; then
-  SUMMARY_DEFAULT_BRANCH="${DEFAULT_BRANCH_REPORT}"
-fi
-
-# The fork's upstream-reviews Action, kept at the release this session runs:
-# the run and the session replaying it must run the same package, so every
-# release would otherwise leave it stale. Only a branch already there is
-# touched - installing one is setup's decision. Never fatal.
-SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_read "${NOTES_REMOTE}")"
-if ! SESSION_RELEASE="$(basstler_branch_or_tag)"; then
-  SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_release_not_named)"
-elif ACTION_STATE="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-    --remote "${NOTES_REMOTE}" status --branch-or-tag "${SESSION_RELEASE}" 2>/dev/null)"; then
-  case "${ACTION_STATE}" in
-    missing*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_installed)" ;;
-    current*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_current \
-        "${SESSION_RELEASE}")" ;;
-    stale*)
-      if "${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-          --remote "${NOTES_REMOTE}" install --branch-or-tag "${SESSION_RELEASE}" \
-          > /dev/null 2>&1; then
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_updated \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}")"
-      else
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_update_failed \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}" \
-          "${BASSTLER_PYTHON} -m ${SETUP_STEPS_MODULE} install-upstream-reviews-action --branch-or-tag ${SESSION_RELEASE}")"
-      fi ;;
-  esac
-fi
-
-# Actions usage: the last 24 hours of runs against the budget's daily ceilings, so a
-# workflow nearing its ceiling is seen at the start of a session. Never fatal.
-SUMMARY_ACTIONS_USAGE="$(actions_usage_line_not_checked)"
-if ACTIONS_USAGE_REPORT="$("${BASSTLER_PYTHON}" -m "${ACTIONS_USAGE_MODULE}" \
-    --repository "$(repository_name)" --flagged-only 2>/dev/null)"; then
-  if [ -z "${ACTIONS_USAGE_REPORT}" ]; then
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_within_budget)"
+# The playbook's session-start steps, each printing its own row, given the arguments. The
+# rows printed so far are read by a run that continues theirs. Never fatal: a runner that
+# cannot run leaves those rows, and one saying so, and STEPS_RUN_FAILED set.
+SESSION_START_ROWS=""
+STEPS_RUN_FAILED=""
+run_session_start_steps() {
+  local errors rows
+  errors="$(mktemp)"
+  if rows="$(printf '%s' "${SESSION_START_ROWS}" \
+      | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
+        "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
+    SESSION_START_ROWS="${rows}"
+    STEPS_RUN_FAILED=""
   else
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_flagged "${ACTIONS_USAGE_REPORT}")"
+    STEPS_RUN_FAILED=1
+    rows="$(session_start_rows_not_labelled "steps" "${SESSION_START_ROWS}")"
+    SESSION_START_ROWS="${rows}${rows:+
+}  steps:           $(session_start_steps_line_not_run \
+      "$(tail -n 1 "${errors}")" \
+      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
   fi
-fi
+  rm -f "${errors}"
+}
 
-# Main's tests: the issue the test workflow keeps open while they fail, so a failing
-# default branch is seen at the start of a session. Never fatal.
-SUMMARY_MAIN_TESTS="$(main_tests_line_not_checked)"
-if MAIN_FAILURE_ISSUE="$("${BASSTLER_PYTHON}" -m "${MAIN_FAILURE_MODULE}" show \
-    --repository "$(repository_name)" 2>/dev/null)"; then
-  if [ -z "${MAIN_FAILURE_ISSUE}" ]; then
-    SUMMARY_MAIN_TESTS="$(main_tests_line_passing)"
-  else
-    SUMMARY_MAIN_TESTS="$(main_tests_line_failing "${MAIN_FAILURE_ISSUE}")"
-  fi
+run_session_start_steps
+DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_ROWS}")"
+# The record was wrong, or no step looked: ready the package as if there were none, then
+# do what could not be done without it. The run of the steps is continued where something
+# was installed, and where it failed: another session may have installed what it lacked.
+READIED_PACKAGE=""
+if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
+  ensure_basstler_environment
+  READIED_PACKAGE="${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}"
 fi
-
-# Setup verdict from check-setup.sh, run last so it sees what this run wrote.
-SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
-if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
-  NEEDS_SETUP_ROWS="$(bash "${CHECK_SETUP_SCRIPT}" 2>/dev/null \
-    | awk -F'\t' '$2 == "needs-setup" { printf "    %s: %s\n", $1, $3 }
-                  $2 == "unverified" { printf "    %s (unverified): %s\n", $1, $3 }
-                  $2 == "mismatched" { printf "    %s (mismatched): %s\n", $1, $3 }' || true)"
-  if [ -z "${NEEDS_SETUP_ROWS}" ]; then
-    SUMMARY_SETUP="$(setup_line_ok)"
-  else
-    SUMMARY_SETUP="$(printf '%s\n%s' \
-      "$(setup_line_needs_setup "$(printf '%s\n' "${NEEDS_SETUP_ROWS}" | wc -l | tr -d ' ')")" \
-      "${NEEDS_SETUP_ROWS}")"
-  fi
+# Also where nothing was installed here: another session may have completed the package.
+[ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+case "${READIED_PACKAGE}" in
+  installed* | created* | "current after a failed run")
+    run_session_start_steps --continues-earlier-run ;;
+esac
+if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
+  DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
+fi
+SESSION_START_ROWS="$(session_start_rows_not_labelled "dependencies" "${SESSION_START_ROWS}")"
+# The rows with a place of their own in the summary; the others stay together. The site
+# repository's and the local service's are listed below the plan site's, where it has one.
+PLAN_SITE_ROWS="$(session_start_rows_labelled "plan site" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "plan site" "${SESSION_START_ROWS}")"
+if [ -n "${PLAN_SITE_ROWS}" ]; then
+  for LISTED_LABEL in "site access" "site workflow" "merge workflow" "local service"; do
+    LISTED_LINES="$(session_start_row_as_listed "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
+    PLAN_SITE_ROWS="${PLAN_SITE_ROWS}${LISTED_LINES:+
+${LISTED_LINES}}"
+    SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
+  done
+fi
+DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
+PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+RELEASE_ROW="$(session_start_rows_labelled "release" "${SESSION_START_ROWS}")"
+ENVIRONMENTS_ROW="$(session_start_rows_labelled "environments" "${SESSION_START_ROWS}")"
+SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "release" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "environments" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
+# Never left out: a runner that failed, or one of an older package an install that failed
+# left in place, has no such rows.
+RELEASE_ROW="${RELEASE_ROW:-  release:         $(session_start_step_line_not_checked)}"
+ENVIRONMENTS_ROW="${ENVIRONMENTS_ROW:-  environments:    $(session_start_step_line_not_checked)}"
+if [ -z "${SETUP_ROW}" ]; then
+  SETUP_ROW="  setup:           $(setup_line_not_checked \
+    '"${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"')"
 fi
 
 cat <<SUMMARY
 session-start.sh summary:
-  personal notes:  ${SUMMARY_NOTES}
+  personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
   cited names:     ${SUMMARY_CITED_NAMES}
-  local settings:  ${SUMMARY_SETTINGS}
+  local settings:  ${SUMMARY_SETTINGS}${SUMMARY_UNSAVED_EDITS:+
+  unsaved edits:   ${SUMMARY_UNSAVED_EDITS}}
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
-  recommended models: ${SUMMARY_RECOMMENDED_MODELS}
-  plan site:       ${SUMMARY_HUB}
-  default branch:  ${SUMMARY_DEFAULT_BRANCH}
+  recommended models: ${SUMMARY_RECOMMENDED_MODELS}${PLAN_SITE_ROWS:+
+${PLAN_SITE_ROWS}}${DEFAULT_BRANCH_ROW:+
+${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
-  dependencies:    ${SUMMARY_DEPENDENCIES}
-  release:         ${SUMMARY_RELEASE}
-  environments:    ${SUMMARY_ENVIRONMENTS}
-  reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}
-  Actions usage:   ${SUMMARY_ACTIONS_USAGE}
-  main tests:      ${SUMMARY_MAIN_TESTS}
-  setup:           ${SUMMARY_SETUP}
+${DEPENDENCIES_ROW}
+${RELEASE_ROW}${PLUGIN_UPDATES_ROW:+
+${PLUGIN_UPDATES_ROW}}
+${ENVIRONMENTS_ROW}${SESSION_START_ROWS:+
+${SESSION_START_ROWS}}
+${SETUP_ROW}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)
 SUMMARY

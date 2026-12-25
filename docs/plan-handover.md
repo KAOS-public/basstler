@@ -50,8 +50,18 @@ receiver's fork, named like the plan's repository.
 **As a directory**, for a receiver without a repository you can open a pull request on:
 
 ```bash
-basstler plan-handover export <plan-id> [<plan-id>...] --output <directory>
+basstler plan-handover export <plan-id> [<plan-id>...] --output <directory> [--receiver-login <login>]
 ```
+
+An offer, and an export given `--receiver-login`, records on your notes branch to whom
+each plan was handed over: `--receiver-login`, or else the owner of the receiver's
+repository, with the handover pull request if there is one. The ranking of what to work on
+next leaves those plans out, and so do the counts of the plan site. Each plan's page says
+to whom it was handed over and offers none of its items, and the repository's index hides
+the plan, as it does a deferred one, until its **Show the plans set aside** box is ticked.
+An item of yours depending on a handed-over item is listed as waiting on the receiver
+until your copy records that item done. To follow the receiver's own record instead, name
+the item through the receiver's notes: `<owner>/<name>:<plan-id>/<item-id>`.
 
 Either way the handover holds:
 
@@ -89,8 +99,9 @@ pull request, progress note and the plan's standing rules.
 
 ## 4. Afterwards
 
-Handing over leaves your notes branch as it was. Once the receiver has imported the
-plans into their fork, delete your copies of the underway items' branches:
+Handing over leaves your notes branch as it was, apart from that record. Once the
+receiver has imported the plans into their fork, delete your copies of the underway
+items' branches:
 
 ```bash
 basstler plan-handover delete-branches <plan-id> [<plan-id>...] --receiver-repository <owner>/<repository>

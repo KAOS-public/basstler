@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from basstler.plan_site.cards import (
     DraftRecheckAttribute,
+    ExperimentLabel,
     LiveStateAttribute,
     PlanTimeAttribute,
     PromotionAttribute,
@@ -16,13 +17,15 @@ from basstler.plan_site.cards import (
 )
 from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan_site.chip_tone import ChipTone
+from basstler.plan_site.item_records import ItemRecordField
+from basstler.plan.model import ItemStatus
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.stack.promotability import PromotionBlocker
 
 # %% the vocabulary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanPageVocabulary(LiveStateVocabulary):
     """
     The enumerations a plan page's HTML and its script share, so the page the build
@@ -40,6 +43,23 @@ class PlanPageVocabulary(LiveStateVocabulary):
     """
     The attributes that mark a dependency chip whose draft pull request the script re-
     checks.
+    """
+
+    item_record_field: type[ItemRecordField] = field(
+        default=ItemRecordField, init=False
+    )
+    """
+    The keys of the item records the page re-reads.
+    """
+
+    item_status: type[ItemStatus] = field(default=ItemStatus, init=False)
+    """
+    The statuses an item card shows.
+    """
+
+    experiment_label: type[ExperimentLabel] = field(default=ExperimentLabel, init=False)
+    """
+    What a card or the masthead reads for its part in an experiment.
     """
 
     live_state_attribute: type[LiveStateAttribute] = field(

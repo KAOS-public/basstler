@@ -1,38 +1,55 @@
 """
-The size limits every plan and every pull request's progress notes are held to on save.
+The size limits every plan, item brief and pull request's progress notes are held to.
 """
 
 from __future__ import annotations
 
-import re
 import shutil
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Annotated
 
-from cyclopts import App, Parameter
+from cyclopts import App
 
 from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
-from basstler.plan.dependencies import DependencyReference
-from basstler.plan.model import PlanDocument, PlanItem, PlanManifest
+from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.exceptions import NewPlanWithoutItemsError
+from basstler.plan.manifest_change import ManifestChange
+from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
+from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
 
 # %% the limits
 
+BRIEF_SIZE_LIMIT = 3 * 1024
+"""
+The most bytes an item's brief may print.
+"""
+
+LIVE_STATE_ALLOWANCE = 512
+"""
+The bytes of a brief left for what is read as it is printed: the item's live state, its
+dependencies and the repository's rules.
+"""
+
+ITEM_ENTRY_ALLOWANCE = 1024
+"""
+The bytes of a brief left for the item's entry and its plan's header.
+"""
+
 
 @dataclass(frozen=True)
-class SizeLimit:
+class DocumentSizeLimit:
     """
     The most of one quantity a document may hold.
     """
@@ -48,7 +65,7 @@ class SizeLimit:
     """
 
 
-class Measure(SizeLimit, Enum):
+class DocumentMeasure(DocumentSizeLimit, Enum):
     """
     One quantity a document is measured by, with the most of it a document may hold.
     """
@@ -93,8 +110,24 @@ class Measure(SizeLimit, Enum):
     A pull request's plan, what is done and what is next.
     """
 
+    ITEM_ENTRY_SIZE = (
+        "bytes in an item's entry as its brief prints it",
+        ITEM_ENTRY_ALLOWANCE,
+    )
+    """
+    The item's share of its brief.
+    """
+
+    STANDING_RULES_SIZE = (
+        "bytes in the standing rules as a brief prints them",
+        BRIEF_SIZE_LIMIT - LIVE_STATE_ALLOWANCE - ITEM_ENTRY_ALLOWANCE,
+    )
+    """
+    The standing rules' share of every brief of the plan.
+    """
+
     def violations(
-        self, location: DocumentLocation, measured: int
+        self, *, location: DocumentLocation, measured: int
     ) -> list[SizeViolation]:
         """
         :param location: Where the quantity was counted.
@@ -105,7 +138,7 @@ class Measure(SizeLimit, Enum):
             return []
         return [SizeViolation(measure=self, location=location, measured=measured)]
 
-    def has_room(self, measured: int) -> bool:
+    def has_room(self, *, measured: int) -> bool:
         """
         :param measured: How much is already counted.
         :return: Whether one more would still fit within the limit.
@@ -164,7 +197,7 @@ class DocumentLocation(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WholePartLocation(DocumentLocation):
     """
     A part of a document there is only one of.
@@ -179,7 +212,7 @@ class WholePartLocation(DocumentLocation):
         return self.part
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemLocation(DocumentLocation):
     """
     One of the plan's items.
@@ -194,7 +227,7 @@ class ItemLocation(DocumentLocation):
         return f"{DocumentPart.ITEM} {self.item_identifier!r}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RoadmapEntryLocation(DocumentLocation):
     """
     One of the roadmap's entries.
@@ -209,7 +242,7 @@ class RoadmapEntryLocation(DocumentLocation):
         return f"{DocumentPart.ROADMAP_ENTRY} {self.entry_number}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Violation(Exception, ABC):
     """
     Anything that makes a document refused.
@@ -222,13 +255,13 @@ class Violation(Exception, ABC):
         """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SizeViolation(Violation):
     """
     One measure a document holds more of than its limit allows.
     """
 
-    measure: Measure
+    measure: DocumentMeasure
     """
     What was counted.
     """
@@ -250,7 +283,7 @@ class SizeViolation(Violation):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RoadmapFormatViolation(Violation):
     """
     A roadmap line that is neither the title, an entry, nor an entry's continuation.
@@ -306,7 +339,7 @@ class LimitedDocument(DocumentSummary, Enum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DocumentOverLimitError(CommandFailure):
     """
     Raised when a document breaks one of its limits.
@@ -374,31 +407,76 @@ class MeasuredDocument(ABC):
         """
         violations = self.violations()
         if violations:
-            raise DocumentOverLimitError(self.limited_document, violations)
+            raise DocumentOverLimitError(
+                document=self.limited_document, violations=violations
+            )
 
 
-class RoadmapLine(StrEnum):
+class RoadmapMarker(StrEnum):
+    """
+    What a roadmap line starts with, before its text.
+    """
+
+    TITLE = "# "
+    """
+    Opens the roadmap's heading.
+    """
+
+    ENTRY = "- "
+    """
+    Opens an entry, a Markdown list item.
+    """
+
+    CONTINUATION = "  "
+    """
+    Indents a further line of an entry, below its text.
+    """
+
+
+class RoadmapLine(Enum):
     """
     The shapes a roadmap line may take, as the pattern each one matches.
     """
 
-    TITLE = r"^# \S"
+    TITLE = RegularExpression.sequence(
+        Anchor.LINE_START, RoadmapMarker.TITLE, CharacterClass.NON_WHITESPACE
+    ).compiled()
     """
     The roadmap's one heading, its first line.
+
+    >>> RoadmapLine.TITLE.matches(line="# Roadmap")
+    True
     """
 
-    ENTRY = r"^- \S"
+    ENTRY = RegularExpression.sequence(
+        Anchor.LINE_START, RoadmapMarker.ENTRY, CharacterClass.NON_WHITESPACE
+    ).compiled()
     """
     The first line of an entry.
+
+    >>> RoadmapLine.ENTRY.matches(line="- A rule every item follows.")
+    True
     """
 
-    CONTINUATION = r"^  \S"
+    CONTINUATION = RegularExpression.sequence(
+        Anchor.LINE_START, RoadmapMarker.CONTINUATION, CharacterClass.NON_WHITESPACE
+    ).compiled()
     """
-    A further line of the entry above it.
+    A further line of the entry above it, indented below its text.
+
+    >>> RoadmapLine.CONTINUATION.matches(line="  and goes on here.")
+    True
     """
 
+    def matches(self, *, line: str) -> bool:
+        """
+        :param line: One roadmap line.
+        :return: Whether the line has this shape.
+        """
+        return self.value.match(line) is not None
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class Roadmap:
     """
     A plan's ``roadmap.md``: a title, then the plan's standing rules as a list of
@@ -416,7 +494,7 @@ class Roadmap:
     """
 
     @classmethod
-    def from_text(cls, text: str) -> Roadmap:
+    def from_text(cls, *, text: str) -> Roadmap:
         """
         :param text: The roadmap as written.
         :return: Its entries, and every line that is not part of one.
@@ -426,32 +504,49 @@ class Roadmap:
         for line_number, line in enumerate(text.splitlines(), start=1):
             if not line.strip():
                 continue
-            if line_number == 1 and re.match(RoadmapLine.TITLE, line):
+            if line_number == 1 and RoadmapLine.TITLE.matches(line=line):
                 continue
-            if re.match(RoadmapLine.ENTRY, line):
-                entries.append(line[2:].strip())
-            elif re.match(RoadmapLine.CONTINUATION, line) and entries:
+            if RoadmapLine.ENTRY.matches(line=line):
+                entries.append(line.removeprefix(RoadmapMarker.ENTRY).strip())
+            elif RoadmapLine.CONTINUATION.matches(line=line) and entries:
                 entries[-1] = f"{entries[-1]} {line.strip()}"
             else:
-                format_violations.append(RoadmapFormatViolation(line_number, line))
+                format_violations.append(
+                    RoadmapFormatViolation(line_number=line_number, line=line)
+                )
         return cls(entries=entries, format_violations=format_violations)
+
+    @property
+    def summary(self) -> dict[str, list[str]]:
+        """
+        The entries, as an item's summary holds them.
+        """
+        return {ItemSummaryKey.STANDING_RULES.value: self.entries}
+
+    @property
+    def printed_size(self) -> int:
+        """
+        The bytes :attr:`summary` takes as YAML.
+        """
+        return len(PlanManifest.summary_text(summary=self.summary).encode("utf-8"))
 
     def violations(self) -> list[Violation]:
         """
         :return: Every limit the roadmap breaks.
         """
         violations: list[Violation] = list(self.format_violations)
-        violations += Measure.ROADMAP_ENTRY_COUNT.violations(
-            WholePartLocation(DocumentPart.ROADMAP), len(self.entries)
+        violations += DocumentMeasure.ROADMAP_ENTRY_COUNT.violations(
+            location=WholePartLocation(part=DocumentPart.ROADMAP),
+            measured=len(self.entries),
         )
         for number, entry in enumerate(self.entries, start=1):
-            violations += Measure.ROADMAP_ENTRY_LENGTH.violations(
-                RoadmapEntryLocation(number), len(entry)
+            violations += DocumentMeasure.ROADMAP_ENTRY_LENGTH.violations(
+                location=RoadmapEntryLocation(entry_number=number), measured=len(entry)
             )
         return violations
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Plan(MeasuredDocument):
     """
     A plan's manifest and roadmap, measured together.
@@ -477,7 +572,7 @@ class Plan(MeasuredDocument):
     def limited_document(self) -> LimitedDocument:
         return LimitedDocument.PLAN
 
-    def item_is_changed(self, item: PlanItem) -> bool:
+    def item_is_changed(self, *, item: PlanItem) -> bool:
         """
         :param item: One of this plan's items.
         :return: Whether the save changes it: it is new, or differs from its stored entry.
@@ -486,17 +581,23 @@ class Plan(MeasuredDocument):
             return True
         return item not in self.stored_manifest.items
 
-    def item_violations(self, item: PlanItem) -> list[Violation]:
+    def item_violations(self, *, item: PlanItem) -> list[Violation]:
         """
         :param item: One of this plan's items.
         :return: Every limit the item breaks.
         """
-        location = ItemLocation(item.identifier)
+        location = ItemLocation(item_identifier=item.identifier)
         violations: list[Violation] = []
-        violations += Measure.NOTE_LENGTH.violations(location, len(item.notes))
-        violations += Measure.BLOCKER_COUNT.violations(location, len(item.blockers))
+        violations += DocumentMeasure.NOTE_LENGTH.violations(
+            location=location, measured=len(item.notes)
+        )
+        violations += DocumentMeasure.BLOCKER_COUNT.violations(
+            location=location, measured=len(item.blockers)
+        )
         for blocker in item.blockers:
-            violations += Measure.BLOCKER_LENGTH.violations(location, len(blocker))
+            violations += DocumentMeasure.BLOCKER_LENGTH.violations(
+                location=location, measured=len(blocker)
+            )
         return violations
 
     def manifest_violations(self) -> list[Violation]:
@@ -506,19 +607,38 @@ class Plan(MeasuredDocument):
         """
         manifest = self.manifest
         violations: list[Violation] = []
-        violations += Measure.ITEM_COUNT.violations(
-            WholePartLocation(DocumentPart.PLAN), len(manifest.items)
+        violations += DocumentMeasure.ITEM_COUNT.violations(
+            location=WholePartLocation(part=DocumentPart.PLAN),
+            measured=len(manifest.items),
         )
-        violations += Measure.DESCRIPTION_LENGTH.violations(
-            WholePartLocation(DocumentPart.PLAN_DESCRIPTION), len(manifest.description)
+        violations += DocumentMeasure.DESCRIPTION_LENGTH.violations(
+            location=WholePartLocation(part=DocumentPart.PLAN_DESCRIPTION),
+            measured=len(manifest.description),
         )
         for item in manifest.items:
-            if self.item_is_changed(item):
-                violations += self.item_violations(item)
+            if self.item_is_changed(item=item):
+                violations += self.item_violations(item=item)
         return violations
 
     def violations(self) -> list[Violation]:
         return self.manifest_violations() + self.roadmap.violations()
+
+    def brief_size_violations(self) -> list[Violation]:
+        """
+        :return: Every share of an item's brief the plan takes more of than its limit,
+            except in an item the save leaves unchanged; a plan is never refused for one.
+        """
+        violations = DocumentMeasure.STANDING_RULES_SIZE.violations(
+            location=WholePartLocation(part=DocumentPart.ROADMAP),
+            measured=self.roadmap.printed_size,
+        )
+        for item in self.manifest.items:
+            if self.item_is_changed(item=item):
+                violations += DocumentMeasure.ITEM_ENTRY_SIZE.violations(
+                    location=ItemLocation(item_identifier=item.identifier),
+                    measured=len(self.manifest.item_summary(item=item).encode("utf-8")),
+                )
+        return violations
 
     def warnings(self) -> list[Violation]:
         """
@@ -528,12 +648,12 @@ class Plan(MeasuredDocument):
         return [
             violation
             for item in self.manifest.items
-            if not self.item_is_changed(item)
-            for violation in self.item_violations(item)
+            if not self.item_is_changed(item=item)
+            for violation in self.item_violations(item=item)
         ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProgressNotes(MeasuredDocument):
     """
     A pull request's progress notes.
@@ -545,20 +665,21 @@ class ProgressNotes(MeasuredDocument):
     """
 
     @classmethod
-    def from_file(cls, path: Path) -> ProgressNotes:
+    def from_file(cls, *, path: Path) -> ProgressNotes:
         """
         :param path: A file holding a pull request's progress notes.
         :return: The notes it holds.
         """
-        return cls(TextFile(path).read())
+        return cls(text=TextFile(path=path).read())
 
     @property
     def limited_document(self) -> LimitedDocument:
         return LimitedDocument.PROGRESS_NOTES
 
     def violations(self) -> list[Violation]:
-        return Measure.PROGRESS_LENGTH.violations(
-            WholePartLocation(DocumentPart.PROGRESS_NOTES), len(self.text.strip())
+        return DocumentMeasure.PROGRESS_LENGTH.violations(
+            location=WholePartLocation(part=DocumentPart.PROGRESS_NOTES),
+            measured=len(self.text.strip()),
         )
 
 
@@ -577,11 +698,11 @@ class StagedPlan(StrEnum):
 
     REMOVED = "removed"
     """
-    Every item had landed, so the plan's directory was deleted.
+    No item was left, so the plan's directory was deleted.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanFiles:
     """
     A plan's manifest and roadmap.
@@ -597,72 +718,85 @@ class PlanFiles:
     The plan's ``roadmap.md``.
     """
 
-    def stage(self, destination: PlanFiles) -> StagedPlan:
+    def stage(self, *, destination: PlanFiles) -> StagedPlan:
         """
-        Write the plan, without its landed items, to *destination*; a plan with no
-        items left is finished, and its directory is deleted instead. A manifest with
-        nothing landed is copied unchanged. An item the save leaves as it is already
-        saved at *destination* is not refused for breaking a limit; it is warned about.
+        Write the plan, without its landed items, to *destination*, or delete its directory
+        when no item is left; an item already saved unchanged, and a plan taking too much of an
+        item's brief, are warned about rather than refused.
 
         :param destination: Where the plan is saved; both files share one directory.
         :raises DocumentOverLimitError: If the pruned plan breaks a limit, other than
             in an unchanged item.
+        :raises NewPlanWithoutItemsError: If the plan has no items and was never saved.
         :return: Which of the two happened.
         """
-        original = PlanManifest.from_file(self.manifest)
+        written_text = TextFile(path=self.manifest).read()
+        original = PlanManifest.from_yaml(text=written_text, path=self.manifest)
+        if not original.items and not destination.manifest.exists():
+            raise NewPlanWithoutItemsError(plan_identifier=original.identifier)
         manifest = original.without_landed_items()
         if not manifest.items:
-            DirectoryTree(destination.manifest.parent).remove()
-            self.release_dependents(original, destination)
+            DirectoryTree(root=destination.manifest.parent).remove()
+            self.release_dependents(plan=original, destination=destination)
             return StagedPlan.REMOVED
         stored = (
-            PlanManifest.from_file(destination.manifest)
+            PlanManifest.from_file(path=destination.manifest)
             if destination.manifest.exists()
             else None
         )
         plan = Plan(
-            manifest,
-            Roadmap.from_text(TextFile(self.roadmap).read()),
-            stored,
+            manifest=manifest,
+            roadmap=Roadmap.from_text(text=TextFile(path=self.roadmap).read()),
+            stored_manifest=stored,
         )
         plan.check()
         for warning in plan.warnings():
             logger.warning(
                 f"Saving anyway, as this save leaves it as it was: {warning}"
             )
+        for violation in plan.brief_size_violations():
+            logger.warning(
+                f"Saving anyway, though briefs keep {LIVE_STATE_ALLOWANCE} of their "
+                f"{BRIEF_SIZE_LIMIT} bytes for live state: {violation}"
+            )
         destination.manifest.parent.mkdir(parents=True, exist_ok=True)
         if original.landed_identifiers:
-            manifest.write(destination.manifest)
+            ManifestChange(written_text=written_text, changed_manifest=manifest).write(
+                path=destination.manifest
+            )
         else:
             shutil.copyfile(self.manifest, destination.manifest)
         shutil.copyfile(self.roadmap, destination.roadmap)
-        self.release_dependents(original, destination)
+        self.release_dependents(plan=original, destination=destination)
         return StagedPlan.SAVED
 
-    def release_dependents(self, plan: PlanManifest, destination: PlanFiles) -> None:
+    def release_dependents(self, *, plan: PlanManifest, destination: PlanFiles) -> None:
         """
         Stop every other plan beside *destination* depending on an item of *plan* that
-        has landed, since a landed item is removed from its plan and the entry would
-        no longer resolve.
+        has landed, or on *plan* as a whole once all its items have, since what landed
+        is removed and the entry would no longer resolve.
 
         :param plan: The plan being saved, with its landed items still in it.
         :param destination: Where the plan is saved; its directory's siblings hold the
             other plans.
         """
         landed_references = {
-            DependencyReference(
-                item_identifier=identifier, plan_id=plan.identifier
-            ).text
+            ItemReference(item_identifier=identifier, plan_id=plan.identifier).text
             for identifier in plan.landed_identifiers
         }
+        if plan.landed_identifiers and not plan.without_landed_items().items:
+            landed_references.add(PlanReference(plan_id=plan.identifier).text)
         plans_directory = destination.manifest.parent.parent
         for manifest_path in sorted(plans_directory.glob(f"*/{PlanDocument.MANIFEST}")):
             if manifest_path == destination.manifest:
                 continue
-            dependent = PlanManifest.from_file(manifest_path)
-            released = dependent.without_dependencies(landed_references)
+            written_text = TextFile(path=manifest_path).read()
+            dependent = PlanManifest.from_yaml(text=written_text, path=manifest_path)
+            released = dependent.without_dependencies(identifiers=landed_references)
             if released != dependent:
-                released.write(manifest_path)
+                ManifestChange(
+                    written_text=written_text, changed_manifest=released
+                ).write(path=manifest_path)
 
 
 # %% command line
@@ -673,30 +807,9 @@ class SizeLimitCommand(StrEnum):
     The subcommands this module's command line runs.
     """
 
-    STAGE = "stage"
-    """
-    Write a plan without its landed items, or delete it once all have landed.
-    """
-
     CHECK_PROGRESS = "check-progress"
     """
     Refuse progress notes over their limit.
-    """
-
-
-class SizeLimitOption(StrEnum):
-    """
-    The options this module's command line takes.
-    """
-
-    MANIFEST_DESTINATION = "--manifest-destination"
-    """
-    Where :attr:`SizeLimitCommand.STAGE` writes the manifest.
-    """
-
-    ROADMAP_DESTINATION = "--roadmap-destination"
-    """
-    Where :attr:`SizeLimitCommand.STAGE` writes the roadmap.
     """
 
 
@@ -709,33 +822,6 @@ This module's command line: one command per :class:`SizeLimitCommand`.
 """
 
 
-@size_limits_app.command(name=SizeLimitCommand.STAGE)
-def stage(
-    manifest_path: Path,
-    roadmap_path: Path,
-    /,
-    *,
-    manifest_destination: Annotated[
-        Path, Parameter(name=SizeLimitOption.MANIFEST_DESTINATION)
-    ],
-    roadmap_destination: Annotated[
-        Path, Parameter(name=SizeLimitOption.ROADMAP_DESTINATION)
-    ],
-) -> SizeLimitExitCode:
-    """
-    Write a plan without its landed items, or delete it once all have landed, and print
-    what was left at the destination.
-
-    :param manifest_path: The manifest to stage.
-    :param roadmap_path: The roadmap to stage.
-    :param manifest_destination: Where to write the manifest.
-    :param roadmap_destination: Where to write the roadmap.
-    """
-    source = PlanFiles(manifest_path, roadmap_path)
-    logger.info(source.stage(PlanFiles(manifest_destination, roadmap_destination)))
-    return SizeLimitExitCode.SUCCESS
-
-
 @size_limits_app.command(name=SizeLimitCommand.CHECK_PROGRESS)
 def check_progress(progress_path: Path, /) -> SizeLimitExitCode:
     """
@@ -743,7 +829,7 @@ def check_progress(progress_path: Path, /) -> SizeLimitExitCode:
 
     :param progress_path: The progress notes to check.
     """
-    ProgressNotes.from_file(progress_path).check()
+    ProgressNotes.from_file(path=progress_path).check()
     return SizeLimitExitCode.SUCCESS
 
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.locations import SiteTemplate
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item
 from basstler.text_file import TextFile
@@ -21,5 +21,5 @@ def test_the_site_styles_every_status_css_class(status):
     stylesheet has to know that name.
     """
     item = Item(title="A", branch="a", track="track-1", status=status)
-    stylesheet = TextFile(SiteTemplate.STYLESHEET).read()
+    stylesheet = TextFile(path=SiteTemplate.STYLESHEET).read()
     assert f".item.{item.status_and_drift_css_class} " in stylesheet

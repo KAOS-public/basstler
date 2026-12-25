@@ -6,11 +6,15 @@ from __future__ import annotations
 
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.opening import WorkOpener
+from basstler.plan.work_classification import WorkKind
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
 )
 
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
     EXISTING_ITEM,
@@ -33,8 +37,15 @@ from .bootstrap_scenario import (
 
 
 def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
-    patched = ManifestText.from_text(INDENTLESS_PLAN_MANIFEST).with_item_fields(
-        PLAN_IDENTIFIER, EXISTING_ITEM, opened_item_fields()
+    """
+    Patching an item written indentless reads back the fields it wrote.
+    """
+    patched = ManifestText.from_text(
+        manifest_text=INDENTLESS_PLAN_MANIFEST
+    ).set_item_fields(
+        plan_identifier=PLAN_IDENTIFIER,
+        item_identifier=EXISTING_ITEM,
+        values_by_key=opened_item_fields(),
     )
 
     item = item_named(patched, EXISTING_ITEM)
@@ -44,8 +55,15 @@ def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
 
 
 def test_patching_an_item_written_indentless_leaves_the_other_items_alone():
-    patched = ManifestText.from_text(INDENTLESS_PLAN_MANIFEST).with_item_fields(
-        PLAN_IDENTIFIER, EXISTING_ITEM, opened_item_fields()
+    """
+    Patching an item written indentless leaves the other items alone.
+    """
+    patched = ManifestText.from_text(
+        manifest_text=INDENTLESS_PLAN_MANIFEST
+    ).set_item_fields(
+        plan_identifier=PLAN_IDENTIFIER,
+        item_identifier=EXISTING_ITEM,
+        values_by_key=opened_item_fields(),
     )
 
     assert item_named(patched, SECOND_ITEM) == item_named(
@@ -63,7 +81,7 @@ def test_updating_an_item_whose_dependencies_are_written_out_keeps_the_manifest_
     update_request(
         item_identifier=STACKED_ITEM,
         values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED},
-    ).update(indentless_plan_repository.project_root)
+    ).update(project_root=indentless_plan_repository.project_root)
 
     written = published_items(indentless_plan_repository)[STACKED_ITEM]
     assert written[ManifestKey.STATUS.key] == ItemStatus.BLOCKED
@@ -85,7 +103,7 @@ def test_replacing_written_out_dependencies_replaces_their_entries(
     update_request(
         item_identifier=STACKED_ITEM,
         values_by_key={ManifestKey.DEPENDS_ON: [SECOND_ITEM]},
-    ).update(indentless_plan_repository.project_root)
+    ).update(project_root=indentless_plan_repository.project_root)
 
     written = published_items(indentless_plan_repository)[STACKED_ITEM]
     assert written[ManifestKey.DEPENDS_ON.key] == [SECOND_ITEM]
@@ -94,8 +112,11 @@ def test_replacing_written_out_dependencies_replaces_their_entries(
 def test_opening_an_item_written_indentless_publishes_the_fields_it_wrote(
     indentless_plan_repository: ScratchRepository,
 ):
-    WorkOpener(indentless_plan_repository.project_root).open(
-        open_request(),
+    """
+    Opening an item written indentless publishes the fields it wrote.
+    """
+    WorkOpener(project_root=indentless_plan_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=PULL_REQUEST_NUMBER),
     )
 
@@ -108,15 +129,36 @@ def test_opening_an_item_written_indentless_publishes_the_fields_it_wrote(
 def test_recording_a_new_item_in_an_indentless_plan_publishes_it(
     indentless_plan_repository: ScratchRepository,
 ):
+    """
+    Recording a new item in an indentless plan publishes it.
+    """
     record_request(
         indentless_plan_repository,
         item_identifier=NEW_ITEM,
         title="A brand new item",
         track="a-track",
         status=ItemStatus.NOT_STARTED,
+        kind=WorkKind.FEATURE,
     ).record(project_root=indentless_plan_repository.project_root)
 
     item = published_items(indentless_plan_repository)[NEW_ITEM]
     assert item[ManifestKey.TITLE.key] == "A brand new item"
     assert item[ManifestKey.TRACK.key] == "a-track"
     assert item[ManifestKey.STATUS.key] == ItemStatus.NOT_STARTED
+
+
+# %% entries nested in an item that open as an item does
+
+
+def test_a_source_opening_with_an_id_stays_inside_its_item():
+    """
+    A CSL item in ``sources`` opens with ``- id:``, as an item does, but deeper.
+    """
+    manifest = ManifestText.from_text(
+        manifest_text=TextFile(path=DatasetLocation.PLAN_CITING_SOURCES).read()
+    )
+
+    assert [manifest.lines[start] for start, _ in manifest.item_block_bounds()] == [
+        "  - id: cited-item",
+        "  - id: next-item",
+    ]

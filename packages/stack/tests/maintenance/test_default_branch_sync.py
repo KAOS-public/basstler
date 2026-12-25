@@ -8,50 +8,56 @@ the real ones - no network access involved.
 
 from __future__ import annotations
 
-import pytest
+from pathlib import Path
 
-from basstler.locations import PluginLocation
+from basstler.directory_tree import DirectoryTree
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner
+from basstler.github.client import GitHubAttemptReader
+from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
     BaseOutcome,
+    BaseSource,
     DefaultBranchReport,
     DefaultBranchSync,
 )
 from basstler.maintenance.fast_forward import FastForwardOutcome
+from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.shell_configuration import FetchedBranchReference
+from basstler.stack.settings import Configuration
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ScratchBranch
-from basstler_testing.hooks.session_start_summary import SummaryLine, summary_value
-from basstler_testing.scratch_repository import ScratchRepository
-from .forked_scratch_repository import (
+from basstler_testing.github.path_answering_client import PathAnsweringClient
+from basstler_testing.github.visibility_client import (
+    ForkedRepository,
+    visibility_client,
+)
+from basstler_testing.maintenance.forked_scratch_repository import (
     DEFAULT_BRANCH,
     FORK_REMOTE,
+    FORK_REPOSITORY,
     SESSION_BRANCH,
     SHARED_FILE,
     UPSTREAM_REMOTE,
+    UPSTREAM_REPOSITORY,
     ForkedScratchRepository,
 )
 
 
-@pytest.fixture
-def forked(
-    scratch_repository: ScratchRepository, monkeypatch
-) -> ForkedScratchRepository:
-    """
-    :param scratch_repository: The initialized scratch repository and notes remote.
-    :param monkeypatch: Moves the test into the clone, which the configuration resolves
-        the project from.
-    :return: A fork, its upstream and a clone of it, all at one commit.
-    """
-    monkeypatch.chdir(scratch_repository.project_root)
-    return ForkedScratchRepository.laid_out_in(scratch_repository)
-
-
-def sync(forked: ForkedScratchRepository) -> DefaultBranchReport:
+def sync(
+    forked: ForkedScratchRepository, github: GitHubAttemptReader | None = None
+) -> DefaultBranchReport:
     """
     :param forked: The clone to catch up.
+    :param github: What says which repositories are private, by default one that says
+        the upstream is public.
     :return: What the pass reported.
     """
-    return DefaultBranchSync.catch_up_checkout(forked.repository.project_root)
+    return DefaultBranchSync.catch_up_checkout(
+        project_root=forked.repository.project_root,
+        github=github or visibility_client(public=[UPSTREAM_REPOSITORY]),
+    )
 
 
 # %% catching up
@@ -60,7 +66,10 @@ def sync(forked: ForkedScratchRepository) -> DefaultBranchReport:
 def test_fast_forwards_a_stale_base_and_the_fork_behind_it(
     forked: ForkedScratchRepository,
 ):
-    upstream_tip = forked.advance_upstream(3)
+    """
+    Fast forwards a stale base and the fork behind it.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=3)
 
     report = sync(forked)
 
@@ -74,12 +83,15 @@ def test_fast_forwards_a_stale_base_and_the_fork_behind_it(
 def test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is(
     forked: ForkedScratchRepository,
 ):
-    work_tip = forked.commit_at("HEAD")
-    forked.advance_upstream(2)
+    """
+    Never moves the checked out branch but says how far behind it is.
+    """
+    work_tip = forked.commit_at(reference="HEAD")
+    forked.advance_upstream(commit_count=2)
 
     report = sync(forked)
 
-    assert forked.commit_at("HEAD") == work_tip
+    assert forked.commit_at(reference="HEAD") == work_tip
     assert report.checked_out_branch_behind == 2
     assert str(report.checked_out_branch_behind) in report.render().splitlines()[-1]
 
@@ -87,33 +99,147 @@ def test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is(
 def test_fast_forwards_a_session_branch_with_no_commits_of_its_own(
     forked: ForkedScratchRepository,
 ):
-    upstream_tip = forked.advance_upstream(2)
+    """
+    Fast forwards a session branch with no commits of its own.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=2)
     forked.start_a_session_branch()
 
     report = sync(forked)
 
-    assert forked.commit_at(f"refs/heads/{SESSION_BRANCH}") == upstream_tip
+    assert forked.commit_at(reference=f"refs/heads/{SESSION_BRANCH}") == upstream_tip
     assert report.checked_out_branch == SESSION_BRANCH
     assert report.checked_out_branch_fast_forwarded == 2
     assert report.checked_out_branch_behind == 0
 
 
-def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way(
+def test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding(
     forked: ForkedScratchRepository,
 ):
-    forked.advance_upstream(1)
+    """
+    A tracking ref left at the old tip would count the fast-forwarded commits as
+    unpushed work, though the session made none.
+    """
+    forked.advance_upstream(commit_count=2)
     forked.start_a_session_branch()
-    starting_point = forked.commit_at("HEAD")
-    forked.repository.write(SHARED_FILE, "an uncommitted edit\n")
+    forked.track_the_session_branch_without_publishing_it()
 
     report = sync(forked)
 
-    assert forked.commit_at("HEAD") == starting_point
+    assert report.checked_out_branch_fast_forwarded == 2
+    assert (
+        forked.repository.git.commit_or_none(
+            reference=forked.session_branch_tracking_reference
+        )
+        is None
+    )
+    assert report.dropped_tracking_reference == forked.session_branch_tracking_reference
+
+
+def test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has(
+    forked: ForkedScratchRepository,
+):
+    """
+    A tracking ref the fork backs is the real state of a published branch, so it stays.
+    """
+    forked.advance_upstream(commit_count=2)
+    forked.start_a_session_branch()
+    forked.publish_the_session_branch()
+    published_tip = forked.commit_at(reference=forked.session_branch_tracking_reference)
+
+    report = sync(forked)
+
+    assert report.checked_out_branch_fast_forwarded == 2
+    assert (
+        forked.commit_at(reference=forked.session_branch_tracking_reference)
+        == published_tip
+    )
+    assert report.dropped_tracking_reference == ""
+
+
+def test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own(
+    forked: ForkedScratchRepository,
+):
+    """
+    The ref is the only one naming unpushed work besides the branch itself, so it stays.
+    """
+    forked.advance_upstream(commit_count=1)
+    forked.start_a_session_branch()
+    work = forked.commit_on_the_session_branch()
+    forked.track_the_session_branch_without_publishing_it()
+
+    report = sync(forked)
+
+    assert forked.commit_at(reference=forked.session_branch_tracking_reference) == work
+    assert report.dropped_tracking_reference == ""
+
+
+def test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have(
+    forked: ForkedScratchRepository,
+):
+    """
+    The guard holds on its own, whatever the caller checked before.
+    """
+    forked.start_a_session_branch()
+    work = forked.commit_on_the_session_branch()
+    forked.track_the_session_branch_without_publishing_it()
+    synchronizer = DefaultBranchSync(
+        source=BaseSource.from_configuration(configuration=Configuration.load()),
+        git=forked.repository.git,
+        github=visibility_client(public=[UPSTREAM_REPOSITORY]),
+    )
+
+    dropped = synchronizer.drop_stale_tracking_reference(
+        branch=SESSION_BRANCH,
+        previous_tip=work,
+        base_tip=forked.local_default_branch_tip(),
+    )
+
+    assert dropped == ""
+    assert forked.commit_at(reference=forked.session_branch_tracking_reference) == work
+
+
+def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way(
+    forked: ForkedScratchRepository,
+):
+    """
+    Leaves a session branch alone when its uncommitted changes are in the way.
+    """
+    forked.advance_upstream(commit_count=1)
+    forked.start_a_session_branch()
+    starting_point = forked.commit_at(reference="HEAD")
+    forked.repository.write(relative_path=SHARED_FILE, content="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert forked.commit_at(reference="HEAD") == starting_point
     assert report.checked_out_branch_fast_forwarded == 0
     assert report.checked_out_branch_behind == 1
 
 
+def test_uncommitted_changes_on_a_session_branch_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository,
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    forked.start_a_session_branch()
+    forked.repository.run_git("config", "merge.autostash", "true")
+    edited = TextFile(path=forked.repository.project_root / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.checked_out_branch_fast_forwarded == 0
+    assert report.checked_out_branch_behind == 1
+    assert edited.read() == "an uncommitted edit\n"
+
+
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
+    """
+    Reports a base that already matches.
+    """
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.CURRENT
@@ -128,8 +254,8 @@ def test_catches_the_fork_up_even_when_this_clone_already_is(
     An earlier session moved its clone but its push was refused: every later clone of
     the fork still starts stale unless the fork is judged on its own evidence.
     """
-    upstream_tip = forked.advance_upstream(1)
-    forked.set_local_default_branch_to(upstream_tip)
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    forked.set_local_default_branch_to(commit=upstream_tip)
 
     report = sync(forked)
 
@@ -139,7 +265,10 @@ def test_catches_the_fork_up_even_when_this_clone_already_is(
 
 
 def test_creates_the_base_in_a_clone_that_has_none(forked: ForkedScratchRepository):
-    upstream_tip = forked.advance_upstream(1)
+    """
+    Creates the base in a clone that has none.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
     forked.delete_local_default_branch()
 
     report = sync(forked)
@@ -149,25 +278,34 @@ def test_creates_the_base_in_a_clone_that_has_none(forked: ForkedScratchReposito
 
 
 def test_fast_forwards_a_base_that_is_checked_out(forked: ForkedScratchRepository):
-    upstream_tip = forked.advance_upstream(1)
+    """
+    Fast forwards a base that is checked out.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
     forked.check_out_default_branch()
 
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
-    assert forked.commit_at("HEAD") == upstream_tip
+    assert forked.commit_at(reference="HEAD") == upstream_tip
 
 
 def test_reaches_the_upstream_through_its_remote_when_the_clone_has_one(
     forked: ForkedScratchRepository,
 ):
-    upstream_tip = forked.advance_upstream(1)
+    """
+    Reaches the upstream through its remote when the clone has one.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
     forked.reach_the_upstream_only_through_its_remote()
 
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
-    assert forked.commit_at(f"{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}") == upstream_tip
+    assert (
+        forked.commit_at(reference=f"{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}")
+        == upstream_tip
+    )
 
 
 def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
@@ -178,22 +316,142 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
     :attr:`FetchedBranchReference.PERSONAL_NOTES`, so a fetch of the upstream must not
     take it over.
     """
-    forked.advance_upstream(1)
+    forked.advance_upstream(commit_count=1)
 
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
-    assert forked.commit_at(FetchedBranchReference.PERSONAL_NOTES) == forked.commit_at(
-        f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
-    )
+    assert forked.commit_at(
+        reference=FetchedBranchReference.PERSONAL_NOTES
+    ) == forked.commit_at(reference=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
 
 
 # %% refusing, never forcing
 
 
+def test_a_base_checked_out_in_another_worktree_moves_with_its_files(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The other worktree has nothing to commit afterwards, so a commit made there cannot
+    take the caught-up commits back.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=2)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+
+    report = sync(forked)
+
+    other = GitCommandRunner(working_directory=other_worktree)
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The uncommitted changes and the base both stay as they were.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_uncommitted_changes_in_another_worktree_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    forked.repository.run_git("config", "merge.autostash", "true")
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_a_base_checked_out_in_a_deleted_worktree_is_caught_up(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git still lists a worktree whose directory was deleted by hand.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    DirectoryTree(root=other_worktree).remove()
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+
+
+def test_an_ignored_file_the_upstream_starts_tracking_is_not_overwritten(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git overwrites an ignored file by default, and no commit holds its content.
+    """
+    repository = forked.repository
+    starting_point = forked.local_default_branch_tip()
+    forked.check_out_default_branch()
+    repository.write(relative_path="settings.txt", content="the upstream's\n")
+    repository.commit_everything(message="track the settings")
+    forked.publish_default_branch_to(destination=forked.upstream.url)
+    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    forked.set_local_default_branch_to(commit=starting_point)
+    other_worktree = tmp_path / "other worktree"
+    repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    repository.write(
+        relative_path=ignored_names.stdout.strip(), content="settings.txt\n"
+    )
+    ignored = TextFile(path=other_worktree / "settings.txt")
+    ignored.write(text="only here\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert ignored.read() == "only here\n"
+
+
 def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchRepository):
+    """
+    Leaves a base with commits of its own alone.
+    """
     fork_tip = forked.fork_default_branch_tip()
-    forked.advance_upstream(1)
+    forked.advance_upstream(commit_count=1)
     local_tip = forked.advance_local_default_branch()
 
     report = sync(forked)
@@ -206,10 +464,13 @@ def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchReposi
 def test_leaves_a_checked_out_base_with_uncommitted_changes_alone(
     forked: ForkedScratchRepository,
 ):
-    forked.advance_upstream(1)
+    """
+    Leaves a checked out base with uncommitted changes alone.
+    """
+    forked.advance_upstream(commit_count=1)
     starting_point = forked.local_default_branch_tip()
     forked.check_out_default_branch()
-    forked.repository.write(SHARED_FILE, "an uncommitted edit\n")
+    forked.repository.write(relative_path=SHARED_FILE, content="an uncommitted edit\n")
 
     report = sync(forked)
 
@@ -218,8 +479,11 @@ def test_leaves_a_checked_out_base_with_uncommitted_changes_alone(
 
 
 def test_reports_a_refused_push_to_the_fork(forked: ForkedScratchRepository):
+    """
+    Reports a refused push to the fork.
+    """
     fork_tip = forked.fork_default_branch_tip()
-    upstream_tip = forked.advance_upstream(1)
+    upstream_tip = forked.advance_upstream(commit_count=1)
     forked.refuse_pushes_to_the_fork()
 
     report = sync(forked)
@@ -233,11 +497,14 @@ def test_reports_a_refused_push_to_the_fork(forked: ForkedScratchRepository):
 def test_leaves_a_fork_with_commits_of_its_own_alone(
     forked: ForkedScratchRepository,
 ):
+    """
+    Leaves a fork with commits of its own alone.
+    """
     starting_point = forked.local_default_branch_tip()
     fork_tip = forked.advance_local_default_branch()
-    forked.publish_default_branch_to(FORK_REMOTE)
-    forked.set_local_default_branch_to(starting_point)
-    upstream_tip = forked.advance_upstream(1)
+    forked.publish_default_branch_to(destination=FORK_REMOTE)
+    forked.set_local_default_branch_to(commit=starting_point)
+    upstream_tip = forked.advance_upstream(commit_count=1)
 
     report = sync(forked)
 
@@ -247,6 +514,9 @@ def test_leaves_a_fork_with_commits_of_its_own_alone(
 
 
 def test_reports_an_unreachable_upstream(forked: ForkedScratchRepository):
+    """
+    Reports an unreachable upstream.
+    """
     starting_point = forked.local_default_branch_tip()
     forked.make_the_upstream_unreachable()
 
@@ -263,7 +533,7 @@ def test_follows_its_own_remote_when_no_upstream_is_named(
     A project that is not a fork still goes stale against the repository it was cloned
     from, and its own remote is all there is to catch up with.
     """
-    fork_tip = forked.advance_fork(2)
+    fork_tip = forked.advance_fork(commit_count=2)
     forked.start_a_session_branch()
     forked.forget_the_stack_configuration()
 
@@ -273,12 +543,15 @@ def test_follows_its_own_remote_when_no_upstream_is_named(
     assert report.upstream == forked.fork.repository.full_name
     assert report.fork_fast_forward is None
     assert forked.local_default_branch_tip() == fork_tip
-    assert forked.commit_at("HEAD") == fork_tip
+    assert forked.commit_at(reference="HEAD") == fork_tip
 
 
 def test_reports_a_clone_with_nothing_to_catch_up_with(
     forked: ForkedScratchRepository,
 ):
+    """
+    Reports a clone with nothing to catch up with.
+    """
     forked.forget_the_stack_configuration()
     forked.forget_the_fork_remote()
 
@@ -289,36 +562,156 @@ def test_reports_a_clone_with_nothing_to_catch_up_with(
     assert report.reason != ""
 
 
-# %% the session-start line
+# %% never publishing the base more widely than the upstream
 
 
-def test_session_start_reports_the_catching_up_and_still_starts(
+def a_private_upstream_with(fork: PathAnsweringClient) -> PathAnsweringClient:
+    """
+    :param fork: A client that answers for the fork only.
+    :return: The client with the upstream answered as private beside the fork.
+    """
+    return PathAnsweringClient(
+        answers={
+            **fork.answers,
+            **visibility_client(private=[UPSTREAM_REPOSITORY]).answers,
+        }
+    )
+
+
+def test_refuses_to_publish_a_private_upstream_base_to_a_public_fork(
     forked: ForkedScratchRepository,
 ):
-    repository = forked.repository
-    repository.install_hook_scripts(
-        PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
-        PluginLocation.SESSION_START_MESSAGES_SCRIPT.name,
-        PluginLocation.SESSION_START_SCRIPT.name,
+    """
+    Refuses to publish a private upstream base to a public fork.
+    """
+    fork_tip = forked.fork_default_branch_tip()
+    upstream_tip = forked.advance_upstream(commit_count=1)
+
+    report = sync(
+        forked, a_private_upstream_with(visibility_client(public=[FORK_REPOSITORY]))
     )
-    repository.install_package()
-    repository.install_package_environment()
-    upstream_tip = forked.advance_upstream(2)
 
-    result = repository.run_hook_script(PluginLocation.SESSION_START_SCRIPT.name)
-
-    assert result.returncode == 0, result.stderr
+    assert report.fork_fast_forward is FastForwardOutcome.REFUSED_WIDER_VISIBILITY
+    assert forked.fork_default_branch_tip() == fork_tip
     assert forked.local_default_branch_tip() == upstream_tip
-    line = summary_value(result.stdout, SummaryLine.DEFAULT_BRANCH)
-    assert (
-        line
-        == DefaultBranchReport(
-            BaseOutcome.FAST_FORWARDED,
-            base_branch=DEFAULT_BRANCH,
-            upstream=forked.upstream.repository.full_name,
-            commits_behind=2,
-        ).outcome_line
+
+
+def test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read(
+    forked: ForkedScratchRepository,
+):
+    """
+    Refuses to publish a private upstream base to a fork it cannot read.
+    """
+    fork_tip = forked.fork_default_branch_tip()
+    forked.advance_upstream(commit_count=1)
+
+    report = sync(forked, a_private_upstream_with(visibility_client()))
+
+    assert report.fork_fast_forward is FastForwardOutcome.REFUSED_WIDER_VISIBILITY
+    assert forked.fork_default_branch_tip() == fork_tip
+
+
+def test_publishes_a_private_upstream_base_to_a_private_fork(
+    forked: ForkedScratchRepository,
+):
+    """
+    Publishes a private upstream base to a private fork.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+
+    report = sync(
+        forked, a_private_upstream_with(visibility_client(private=[FORK_REPOSITORY]))
     )
-    assert summary_value(result.stdout, SummaryLine.PLAN_STATE_SHA).startswith(
-        forked.commit_at(f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
+
+    assert report.fork_fast_forward is FastForwardOutcome.PUSHED
+    assert forked.fork_default_branch_tip() == upstream_tip
+
+
+def test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is(
+    forked: ForkedScratchRepository,
+):
+    """
+    Publishes a public upstream base to a fork whatever it is.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+
+    report = sync(forked, visibility_client(public=[UPSTREAM_REPOSITORY]))
+
+    assert report.fork_fast_forward is FastForwardOutcome.PUSHED
+    assert forked.fork_default_branch_tip() == upstream_tip
+
+
+def test_publishes_to_a_fork_that_reports_its_upstream_public(
+    forked: ForkedScratchRepository,
+):
+    """
+    Publishes to a fork that reports its upstream public.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    fork = ForkedRepository(parent=UPSTREAM_REPOSITORY, parent_is_private=False)
+
+    report = sync(forked, visibility_client(forks={FORK_REPOSITORY: fork}))
+
+    assert report.fork_fast_forward is FastForwardOutcome.PUSHED
+    assert forked.fork_default_branch_tip() == upstream_tip
+
+
+def test_refuses_to_publish_to_a_fork_of_another_repository(
+    forked: ForkedScratchRepository,
+):
+    """
+    Refuses to publish to a fork of another repository.
+    """
+    fork_tip = forked.fork_default_branch_tip()
+    forked.advance_upstream(commit_count=1)
+    fork = ForkedRepository(
+        parent=Repository(owner="another-owner", name="a-project"),
+        parent_is_private=False,
     )
+
+    report = sync(forked, visibility_client(forks={FORK_REPOSITORY: fork}))
+
+    assert report.fork_fast_forward is FastForwardOutcome.REFUSED_WIDER_VISIBILITY
+    assert forked.fork_default_branch_tip() == fork_tip
+
+
+def test_catches_the_base_up_but_not_the_fork_when_no_token_is_available(
+    forked: ForkedScratchRepository,
+):
+    """
+    Catches the base up but not the fork when no token is available.
+    """
+    fork_tip = forked.fork_default_branch_tip()
+    upstream_tip = forked.advance_upstream(commit_count=1)
+
+    report = sync(forked, ReaderWithoutCredential())
+
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+    assert report.fork_fast_forward is FastForwardOutcome.REFUSED_WIDER_VISIBILITY
+    assert forked.fork_default_branch_tip() == fork_tip
+
+
+# %% a remote whose URL holds a credential
+
+
+def test_the_report_names_every_remote_without_its_credential():
+    """
+    Whether a remote's URL stopped the pass or is where the base was pushed, the report
+    keeps its address and leaves the token out.
+    """
+    token = "a-token-of-no-known-shape"
+    address = "example.com/owner/project"
+    remote = f"https://user:{token}@{address}"
+    stopped = DefaultBranchReport(
+        outcome=BaseOutcome.NOT_SYNCED, reason=f"cannot read {remote}"
+    ).render()
+    pushed = DefaultBranchReport(
+        outcome=BaseOutcome.FAST_FORWARDED,
+        upstream=remote,
+        fork_remote=remote,
+        fork_fast_forward=FastForwardOutcome.PUSHED,
+    ).render()
+
+    assert (stopped.count(address), pushed.count(address)) == (1, 2)
+    assert token not in stopped + pushed

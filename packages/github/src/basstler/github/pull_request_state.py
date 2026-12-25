@@ -2,33 +2,37 @@
 A pull request's live GitHub state, as ``pr_data.json`` records it, and the state an
 item is classified into from it.
 
-pr_data.json shape: {"<owner>/<repo>": {"<pr_number>": {"state": "open"| "closed",
-"draft": bool, "merged_at": str|null, "labels": [str, ...], "body": str|null}}} - one entry per pull
-request number referenced by any item. A closed entry must carry merged_at explicitly,
-null included; omitting it is rejected rather than read as unmerged. See pr-data-
-fetching.md for how a session should gather it.
+pr-data-fetching.md gives the file's shape and how a session gathers it.
 """
 
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import (
+    GitHubRateLimitReached,
+    GitHubRequestFailed,
+    MalformedPullRequestDataError,
+    MissingMergeTimestampError,
+)
 from basstler.github.pull_request_description import PullRequestDescription
 from basstler.github.pull_request_record import (
     PullRequestField,
     PullRequestHead,
+    PullRequestHeadKey,
 )
 from basstler.github.pull_request_record import (
     PullRequestRecord as PullRequestAPIRecord,
 )
 from basstler.github.repository import Repository
-from basstler.github.states import CombinedCheckState
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 
 # %% classified state
@@ -51,6 +55,7 @@ class LiveState(StrEnum):
     CLOSED_UNMERGED = "closed_unmerged"
     NOT_FOUND = "not_found"
     REPOSITORY_UNREADABLE = "repository_unreadable"
+    NOT_CHECKED = "not_checked"
 
     @property
     def display_label(self) -> str:
@@ -72,10 +77,13 @@ class LiveState(StrEnum):
                 return "Not found on GitHub"
             case LiveState.REPOSITORY_UNREADABLE:
                 return "Repository unreadable"
+            case LiveState.NOT_CHECKED:
+                return "Not checked"
 
     @classmethod
     def classify(
         cls,
+        *,
         pull_request_number: int | None,
         repository: str,
         live_pull_requests: LivePullRequests,
@@ -93,7 +101,12 @@ class LiveState(StrEnum):
         """
         if pull_request_number is None:
             return LiveState.NO_PULL_REQUEST
-        if Repository.parse(repository) in live_pull_requests.read_failures:
+        read_failure = live_pull_requests.read_failures.get(
+            Repository.parse(text=repository)
+        )
+        if isinstance(read_failure, GitHubRateLimitReached):
+            return LiveState.NOT_CHECKED
+        if read_failure is not None:
             return LiveState.REPOSITORY_UNREADABLE
         repository_pull_requests = live_pull_requests.pull_requests_by_repository.get(
             repository, {}
@@ -103,40 +116,23 @@ class LiveState(StrEnum):
             return LiveState.NOT_FOUND
         if pull_request.was_merged:
             return LiveState.MERGED
-        if pull_request.state is PullRequestState.CLOSED:
+        if pull_request.state is RestPullRequestState.CLOSED:
             return LiveState.CLOSED_UNMERGED
         if pull_request.draft:
             return LiveState.OPEN_DRAFT
         return LiveState.OPEN_READY
 
 
-class PullRequestState(StrEnum):
-    """
-    GitHub's own coarse-grained pull request state, as returned by its API.
-    """
-
-    OPEN = "open"
-    CLOSED = "closed"
-
-
 # %% pr_data.json records
 
 
-class MissingMergeTimestampError(ValueError):
-    """
-    Raised when a closed pull request's ``pr_data.json`` entry omits the ``merged_at``
-    key altogether, which leaves no way to tell a merged pull request from one closed
-    unmerged.
-    """
-
-
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestRecord:
     """
     The live GitHub state of one pull request, as gathered by the skill.
     """
 
-    state: PullRequestState
+    state: RestPullRequestState
     """
     GitHub's own coarse-grained state.
     """
@@ -154,19 +150,9 @@ class PullRequestRecord:
 
     labels: list[str] = field(default_factory=list)
     """
-    The pull request's raw GitHub labels, exactly as GitHub reports them.
-
-    Kept as ``list[str]`` rather than ``list[GitHubLabel]``: a real pull request can carry
-    labels this codebase has no reason to know about (other.
-
-    automation's own labels, GitHub's defaults), so this field must tolerate
-    anything - see :attr:`identified_labels` for the subset this codebase
-    actually recognizes. Needed because :attr:`merged_at` alone misses a real
-    case in this repo's history: a pull request merged out-of-band (its
-    branch pushed directly, then the pull request closed by hand rather than
-    through GitHub's merge button) never gets ``merged_at`` set, so the
-    closer manually adds the :attr:`GitHubLabel.MERGED` label to record
-    what actually happened - see :meth:`was_merged`.
+    The pull request's raw GitHub labels, including ones this codebase does not know;
+    :attr:`identified_labels` holds those it recognizes, such as the
+    :attr:`GitHubLabel.MERGED` label :meth:`was_merged` reads.
     """
 
     upstream_link: str | None = None
@@ -197,6 +183,12 @@ class PullRequestRecord:
     The pull request's title, ``None`` when the source it was read from does not say.
     """
 
+    merges_into_default_branch: bool | None = None
+    """
+    Whether :attr:`base` is its repository's default branch rather than another pull
+    request's branch, ``None`` when the source it was read from does not say.
+    """
+
     check_state: CombinedCheckState | None = None
     """
     The verdict over the checks reported on :attr:`head_commit`, ``None`` while they
@@ -216,6 +208,30 @@ class PullRequestRecord:
     it was not read.
     """
 
+    changed_line_count: int | None = None
+    """
+    How many lines the pull request adds and deletes together, ``None`` while they were
+    not read.
+    """
+
+    unresolved_review_thread_count: int | None = None
+    """
+    How many of the pull request's review threads are known not to be resolved, ``None``
+    while it is unknown whether any is.
+    """
+
+    requested_reviewers: list[GitHubAccount] | None = None
+    """
+    The accounts asked to review the pull request, ``None`` when the source it was read
+    from does not say.
+    """
+
+    review_count: int | None = None
+    """
+    How many reviews were submitted on the pull request, ``None`` while they were not
+    read.
+    """
+
     @property
     def identified_labels(self) -> frozenset[GitHubLabel]:
         """The subset of :attr:`labels` that match a known
@@ -229,25 +245,19 @@ class PullRequestRecord:
         )
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> PullRequestRecord:
+    def from_mapping(cls, *, data: dict[str, Any]) -> PullRequestRecord:
         """
-        Build a record from one entry of ``pr_data.json``.
-
-        A closed entry must carry ``merged_at`` explicitly, ``null`` included: a
-        gatherer that never requested the field would otherwise be indistinguishable
-        from GitHub reporting no merge, silently turning every merged pull request into
-        a closed-unmerged one.
+        Build a record from one entry of ``pr_data.json``, whose closed entry must carry
+        ``merged_at``, ``null`` included.
 
         :raises MissingMergeTimestampError: If a closed entry omits ``merged_at``.
         """
-        state = PullRequestState(data[PullRequestField.STATE.key])
+        state = RestPullRequestState(data[PullRequestField.STATE.key])
         if (
-            state is PullRequestState.CLOSED
+            state is RestPullRequestState.CLOSED
             and PullRequestField.MERGED_AT.key not in data
         ):
-            raise MissingMergeTimestampError(
-                "a closed pull request entry must carry merged_at (null included)"
-            )
+            raise MissingMergeTimestampError()
         merged_at = data.get(PullRequestField.MERGED_AT.key)
         return cls(
             state=state,
@@ -255,22 +265,24 @@ class PullRequestRecord:
             merged_at=datetime.fromisoformat(merged_at) if merged_at else None,
             labels=list(data.get(PullRequestField.LABELS.key) or []),
             upstream_link=PullRequestDescription(
-                data.get(PullRequestField.BODY.key) or ""
+                text=data.get(PullRequestField.BODY.key) or ""
             ).upstream_link,
         )
 
     @classmethod
-    def from_api(cls, api_record: PullRequestAPIRecord) -> PullRequestRecord:
+    def from_api(cls, *, api_record: PullRequestAPIRecord) -> PullRequestRecord:
         """
         Read one pull request object as the REST pulls API answers it.
 
         :param api_record: The pull request, as the API describes it.
         :return: The fields the plan site classifies it by.
         """
-        number = PullRequestField.NUMBER.read(api_record)
+        number = PullRequestField.NUMBER.read(record=api_record)
         record = cls.from_mapping(
-            {
-                pull_request_field.key: pull_request_field.read(api_record, number)
+            data={
+                pull_request_field.key: pull_request_field.read(
+                    record=api_record, number=number
+                )
                 for pull_request_field in (
                     PullRequestField.STATE,
                     PullRequestField.DRAFT,
@@ -280,16 +292,54 @@ class PullRequestRecord:
                 )
             }
         )
-        mergeable_state = PullRequestField.MERGEABLE_STATE.read(api_record, number)
+        mergeable_state = PullRequestField.MERGEABLE_STATE.read(
+            record=api_record, number=number
+        )
+        reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(
+            record=api_record, number=number
+        )
+        changed_lines = [
+            PullRequestField.ADDITIONS.read(record=api_record, number=number),
+            PullRequestField.DELETIONS.read(record=api_record, number=number),
+        ]
         return dataclasses.replace(
             record,
             mergeable_state=(
                 None if mergeable_state is None else MergeableState(mergeable_state)
             ),
-            head_commit=PullRequestHead.commit_in(api_record),
-            assignees=PullRequestField.ASSIGNEES.read(api_record, number) or [],
-            base=PullRequestField.BASE.read(api_record, number),
-            title=PullRequestField.TITLE.read(api_record, number),
+            changed_line_count=None if None in changed_lines else sum(changed_lines),
+            head_commit=PullRequestHead.commit_in(record=api_record),
+            assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
+            or [],
+            requested_reviewers=(
+                None
+                if reviewer_logins is None
+                else [GitHubAccount(login=login) for login in reviewer_logins]
+            ),
+            base=PullRequestField.BASE.read(record=api_record, number=number),
+            title=PullRequestField.TITLE.read(record=api_record, number=number),
+            merges_into_default_branch=cls.merges_into_default_branch_of(
+                api_record=api_record
+            ),
+        )
+
+    @staticmethod
+    def merges_into_default_branch_of(
+        *, api_record: PullRequestAPIRecord
+    ) -> bool | None:
+        """
+        :param api_record: The pull request, as the API describes it.
+        :return: Whether its base is its repository's default branch, ``None`` when the
+            record does not describe the base's repository.
+        """
+        base = api_record.get(PullRequestField.BASE.key)
+        if not isinstance(base, Mapping):
+            return None
+        repository = base.get(PullRequestHeadKey.HEAD_REPOSITORY)
+        if not isinstance(repository, Mapping):
+            return None
+        return base.get(PullRequestHeadKey.REFERENCE) == repository.get(
+            PullRequestHeadKey.DEFAULT_BRANCH
         )
 
     @property
@@ -298,7 +348,7 @@ class PullRequestRecord:
         Whether the pull request is open at a known commit whose checks were not read.
         """
         return (
-            self.state is PullRequestState.OPEN
+            self.state is RestPullRequestState.OPEN
             and self.head_commit is not None
             and self.check_state is None
         )
@@ -310,10 +360,27 @@ class PullRequestRecord:
         read.
         """
         return (
-            self.state is PullRequestState.OPEN
+            self.state is RestPullRequestState.OPEN
             and not self.draft
             and self.mergeable_state is None
         )
+
+    def conflicts_with_base(self, *, needs_resolution_label: str) -> bool:
+        """
+        :param needs_resolution_label: The label marking a pull request that conflicts.
+        :return: Whether the pull request conflicts with its base: GitHub's verdict
+            where :attr:`mergeable_state` holds one, the label while it does not.
+        """
+        if self.mergeable_state in (None, MergeableState.UNKNOWN):
+            return needs_resolution_label in self.labels
+        return self.mergeable_state is MergeableState.DIRTY
+
+    @property
+    def is_open(self) -> bool:
+        """
+        Whether the pull request is open, as a draft or out of draft.
+        """
+        return self.state is RestPullRequestState.OPEN
 
     @property
     def was_merged(self) -> bool:
@@ -331,6 +398,7 @@ class PullRequestRecord:
     @classmethod
     def parse_by_repository(
         cls,
+        *,
         raw_pull_request_data: dict[str, Any],
     ) -> PullRequestsByRepository:
         """
@@ -347,36 +415,31 @@ class PullRequestRecord:
         """
         pull_requests_by_repository: PullRequestsByRepository = {}
         for repository, pull_requests in raw_pull_request_data.items():
-            if not Repository.is_full_name(repository) or not isinstance(
+            if not Repository.is_full_name(text=repository) or not isinstance(
                 pull_requests, dict
             ):
                 raise MalformedPullRequestDataError(
-                    f"top-level key {repository!r} does not map an 'owner/repo' to its "
-                    'pull requests: pr_data.json is {"<owner>/<repo>": '
-                    '{"<pr_number>": {...}}}'
+                    repository=repository, entry=pull_requests
                 )
             pull_requests_by_repository[repository] = {}
             for pull_request_number, record in pull_requests.items():
                 if not isinstance(record, dict):
                     raise MalformedPullRequestDataError(
-                        f"{repository}#{pull_request_number}: expected the pull "
-                        f"request's fields, got {record!r}"
+                        repository=repository,
+                        pull_request_number=pull_request_number,
+                        entry=record,
                     )
                 try:
                     pull_requests_by_repository[repository][pull_request_number] = (
-                        PullRequestRecord.from_mapping(record)
+                        PullRequestRecord.from_mapping(data=record)
                     )
                 except (KeyError, ValueError) as error:
                     raise MalformedPullRequestDataError(
-                        f"{repository}#{pull_request_number}: {error}"
+                        repository=repository,
+                        pull_request_number=pull_request_number,
+                        entry=record,
                     ) from error
         return pull_requests_by_repository
-
-
-class MalformedPullRequestDataError(ValueError):
-    """Raised when one entry of ``pr_data.json`` cannot be parsed into a
-    :class:`PullRequestRecord` - a missing or invalid ``state`` field, or an
-    unparsable ``merged_at`` timestamp."""
 
 
 PullRequestsByRepository = dict[str, dict[str, PullRequestRecord]]
@@ -385,7 +448,7 @@ PullRequestsByRepository = dict[str, dict[str, PullRequestRecord]]
 # %% what was read of a plan's repositories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkLineage:
     """
     The repository a fork was forked from, and the default branch of each.
@@ -407,11 +470,11 @@ class ForkLineage:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LivePullRequests:
     """
-    The live state of a plan's pull requests, and the refusal of each repository holding
-    them that the token is not granted.
+    The live state of a plan's pull requests, and why each repository holding them that
+    was not read was not.
     """
 
     pull_requests_by_repository: PullRequestsByRepository = field(default_factory=dict)
@@ -421,8 +484,8 @@ class LivePullRequests:
 
     read_failures: dict[Repository, GitHubRequestFailed] = field(default_factory=dict)
     """
-    The refusal of the token's access to each repository whose pull requests could not
-    be read.
+    The refusal of the token's access, or of any call by the rate limit, for each
+    repository whose pull requests were not read.
     """
 
     fork_lineages: dict[str, ForkLineage] = field(default_factory=dict)

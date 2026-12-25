@@ -28,32 +28,37 @@ class StackRepository(Enum):
     The repositories the stack suites' checkouts and configurations name.
     """
 
-    FORK = Repository("a-fork-owner", "a-fork")
+    FORK = Repository(owner="a-fork-owner", name="a-fork")
     """
     The fork a scratch checkout's remote points at.
     """
 
-    SOMEBODY_ELSES_FORK = Repository("someone-else", "their-fork")
+    SOMEBODY_ELSES_FORK = Repository(owner="someone-else", name="their-fork")
     """
     A fork other than the one the configuration names.
     """
 
-    SAME_NAMED_FORK = Repository("a-fork-owner", "a-project")
+    SAME_NAMED_FORK = Repository(owner="a-fork-owner", name="a-project")
     """
     A fork named like the upstream it was forked from.
     """
 
-    ANOTHER_OWNERS_FORK = Repository("another-owner", "a-project")
+    ANOTHER_OWNERS_FORK = Repository(owner="another-owner", name="a-project")
     """
     A second fork of the upstream, beside :attr:`SAME_NAMED_FORK`.
     """
 
-    UPSTREAM = Repository("an-upstream-owner", "a-project")
+    UPSTREAM = Repository(owner="an-upstream-owner", name="a-project")
     """
     The upstream every fork here is forked from.
     """
 
-    DIFFERENT_UPSTREAM = Repository("a-different-upstream", "a-project")
+    NOTES = Repository(owner="a-fork-owner", name="a-notes")
+    """
+    A separate repository holding only notes branches, never a fork of the upstream.
+    """
+
+    DIFFERENT_UPSTREAM = Repository(owner="a-different-upstream", name="a-project")
     """
     An upstream named on the command line in place of the committed one.
     """
@@ -137,6 +142,7 @@ class StackSampleText(StrEnum):
 
 
 def make_configuration() -> Configuration:
+    """:return: The configuration every stack of the dataset runs on."""
     return Configuration(
         in_review_label=StackLabel.IN_REVIEW,
         rebase_label=StackLabel.REBASE,
@@ -166,6 +172,7 @@ def build(
     merged_into = carried_by or {}
 
     def is_contained_by(candidate: str, container: str) -> bool:
+        """:return: Whether *candidate* lies on *container*'s chain of bases."""
         reached: set[str] = set()
         reachable = [container]
         while reachable:
@@ -184,10 +191,10 @@ def build(
         return False
 
     return Stack.build(
-        make_configuration(),
-        pull_requests,
-        lambda name: name in merged,
-        is_contained_by,
+        configuration=make_configuration(),
+        pull_requests=pull_requests,
+        is_merged=lambda name: name in merged,
+        is_contained_by=is_contained_by,
     )
 
 
@@ -230,9 +237,9 @@ def a_deep_stack_beside_an_independent_branch(
     aside = [(StackBranch.PARSER, StackBranch.BASE)]
     pull_requests = [
         PullRequest(
-            number,
-            name,
-            parent,
+            number=number,
+            head=name,
+            base=parent,
             draft=name not in approved,
             labels=[StackLabel.NEEDS_RESOLUTION] if name in withheld else [],
             upstream_pull_request=(
