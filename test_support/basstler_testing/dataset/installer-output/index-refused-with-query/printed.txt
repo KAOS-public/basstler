@@ -1,0 +1,6 @@
+Using Python 3.13.18 environment at: v1
+error: Failed to fetch: `http://127.0.0.1:1/simple/somepkg/?format=simple`
+  Caused by: error sending request for url (http://127.0.0.1:1/simple/somepkg/?format=simple)
+  Caused by: client error (Connect)
+  Caused by: tcp connect error
+  Caused by: Connection refused (os error 111)

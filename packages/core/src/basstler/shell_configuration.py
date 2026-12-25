@@ -93,6 +93,12 @@ class ShellConfigurationFunction(StrEnum):
     carry the branch.
     """
 
+    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
+    """
+    Prints the id of the plan that tracks the branch it is given, read from the fetched
+    personal-notes branch, and nothing when no plan tracks it.
+    """
+
     RECORDED_GIT_IDENTITY = "recorded_git_identity"
     """
     Prints the commit identity the personal-notes branch records, as its name and email
@@ -181,6 +187,16 @@ class ShellConfigurationFunction(StrEnum):
     """
     Returns once the package is installed and current for the plugin running it,
     installing it first where it is not, and exits the caller when it still cannot run.
+    """
+
+    INSTALLER_ERROR = "installer_error"
+    """
+    Prints on one line the error in what git or uv printed, given as its argument.
+    """
+
+    TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
+    """
+    Prints its standard input with no URL's user name or password.
     """
 
     def run(

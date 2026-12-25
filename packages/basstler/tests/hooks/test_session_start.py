@@ -78,6 +78,7 @@ from basstler.shell_configuration import (
 )
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import (
+    ColourVariable,
     ConfigurationVariable,
     FileMode,
     InterpreterStubVariable,
@@ -1072,6 +1073,61 @@ def test_names_the_missing_item_when_other_plans_are_tracked(
     )
 
 
+@pytest.mark.parametrize(
+    ("tracked_branch", "untracked_branch"),
+    [("7.3", "7.30"), ("012", "12"), ("1e3", "1000")],
+)
+def test_a_branch_equal_only_as_a_number_is_not_the_tracked_one(
+    session_start_repository: ScratchRepository,
+    tracked_branch: str,
+    untracked_branch: str,
+):
+    """
+    A plan is found for the branch the index names, not for another whose name is the
+    same number.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index(
+                {tracked_branch: PLAN_IDENTIFIER}
+            )
+        },
+    )
+
+    found = session_start_repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {untracked_branch}"
+        " && echo separator"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {tracked_branch}"
+    )
+
+    assert found.splitlines() == ["separator", PLAN_IDENTIFIER]
+
+
+def test_a_session_does_not_load_the_plan_of_a_branch_equal_only_as_a_number(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A session on ``7.30`` does not take the plan that tracks ``7.3``.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index({"7.3": PLAN_IDENTIFIER}),
+            MANIFEST_PATH: PLAN_MANIFEST,
+        },
+    )
+    session_start_repository.run_git("checkout", "--quiet", "-b", "7.30")
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.PLAN) == summary_message(
+        SummaryMessage.NO_PLAN_ITEM_TRACKS_BRANCH, "7.30", "1"
+    )
+
+
 def test_reports_the_plan_that_tracks_this_branch(
     session_start_repository: ScratchRepository,
 ):
@@ -1356,9 +1412,7 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
         tracked_plan.manifest,
         tmp_path,
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 
@@ -1406,9 +1460,7 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
             ).read(),
         },
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 
@@ -2203,6 +2255,34 @@ def test_reports_a_failed_install_and_finishes_the_run(
         session_start_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
     ).exists()
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) != ""
+
+
+@pytest.mark.parametrize(
+    "colour", [{}, {ColourVariable.FORCE_COLOUR: "1"}], ids=["plain", "colour forced"]
+)
+def test_a_failed_install_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    colour: Mapping[str, str],
+):
+    """
+    The ``uv`` stub ends its error with a hint, as uv does.
+    """
+    require_the_uninstallable(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+            **colour,
+        },
+    )
+
+    reason = summary_value(result.stdout, SummaryLine.DEPENDENCIES).split(" - ")[1]
+    assert reason.startswith("error: stub uv refused to install ")
+    assert reason.endswith(" Caused by: stub uv was told to fail")
 
 
 def test_names_the_install_lock_it_cannot_make(
@@ -3270,6 +3350,40 @@ def test_reports_an_environment_it_could_not_create_and_finishes_the_run(
     assert (
         session_start_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
     ).exists()
+
+
+@pytest.mark.parametrize(
+    "colour", [{}, {ColourVariable.FORCE_COLOUR: "1"}], ids=["plain", "colour forced"]
+)
+def test_an_environment_not_created_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    colour: Mapping[str, str],
+):
+    """
+    Without the Python basstler needs, uv names it first and ends with a hint.
+    """
+    without_an_environment(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+            **colour,
+        },
+    )
+
+    python_requirement = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.PYTHON_REQUIREMENT
+    )
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ENVIRONMENT_NOT_CREATED,
+        environment_directory(session_start_repository),
+        f"error: stub uv found no interpreter satisfying {python_requirement}",
+        python_requirement,
+    )
 
 
 # %% finding the environment's interpreter

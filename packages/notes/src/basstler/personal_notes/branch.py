@@ -11,6 +11,7 @@ import os
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -276,16 +277,19 @@ class ScratchWorktree:
         :return: A runner for the new worktree.
         """
         self.directory = Path(tempfile.mkdtemp())
-        self.git.run(
-            GitOption.CONFIGURATION,
-            NO_HOOKS,
-            "worktree",
-            "add",
-            GitOption.DETACH,
-            GitOption.QUIET,
-            str(self.directory),
-            self.commit,
-        )
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.push(self)
+            self.git.run(
+                GitOption.CONFIGURATION,
+                NO_HOOKS,
+                "worktree",
+                "add",
+                GitOption.DETACH,
+                GitOption.QUIET,
+                str(self.directory),
+                self.commit,
+            )
+            removal_unless_added.pop_all()
         return replace(self.git, working_directory=self.directory)
 
     def __exit__(

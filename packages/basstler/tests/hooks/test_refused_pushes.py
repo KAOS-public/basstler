@@ -511,6 +511,19 @@ def test_a_remote_with_more_than_the_ssh_user_before_its_host_shows_the_host_alo
     assert shown.strip() == f"ssh://git@{ADDRESS}/a/b@v1 https://***@{ADDRESS}/a/b"
 
 
+def test_a_remote_keeps_its_query(pushing_repository: ScratchRepository):
+    """
+    A link GitHub answers a refused push with opens only whole.
+    """
+    remote = f"https://{ADDRESS}/a/b?format=simple"
+
+    shown = pushing_repository.configuration_output(
+        command=f"remote_without_credentials '{remote}'"
+    )
+
+    assert shown.strip() == remote
+
+
 # %% the project's hooks
 
 

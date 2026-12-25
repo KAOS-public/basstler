@@ -142,6 +142,25 @@ def test_a_scales_choice_is_picked_with_the_keyboard_alone(
     expect(toggle).to_be_focused()
 
 
+def test_leaving_the_choices_with_escape_returns_to_the_button(
+    open_item_actions: Locator,
+):
+    """
+    The choice that had the focus is hidden, so the next key would start over at the top
+    of the page.
+    """
+    keyboard = open_item_actions.page.keyboard
+    toggle = open_item_actions.locator(".model-picker-toggle")
+    toggle.focus()
+    keyboard.press("Enter")
+    keyboard.press("Tab")
+
+    keyboard.press("Escape")
+
+    expect(open_item_actions.locator(".model-picker-open")).to_have_count(0)
+    expect(toggle).to_be_focused()
+
+
 @pytest.mark.parametrize("key", ["Enter", "Space"])
 def test_a_key_held_down_on_a_choice_does_not_open_the_choices_again(
     open_item_actions: Locator, key: str
