@@ -713,22 +713,27 @@ replace_local_instructions_section() {
   rm -f "${replaced}"
 }
 
-# read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
-# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not
-# every path is a ref name.
+# SOURCE_FILE: the file a save takes its text from, empty where that is CLAUDE.local.md.
+SOURCE_FILE=""
+
+# read_notes_reference <path> [<source file>]: prints the ref whose blob is the text of the
+# notes branch's <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Saves
+# from a file have one of their own. Hashed, since not every path is a ref name.
 read_notes_reference() {
   printf 'refs/worktree/basstler/read-notes/%s\n' \
-    "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
+    "$(printf '%s' "${2:+file:}${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
-# read_notes_text <path>: prints that text, and nothing where none is recorded.
+# read_notes_text <path>: prints that text, for the first save from a file the one
+# CLAUDE.local.md was read with. Returns non-zero where none is recorded.
 read_notes_text() {
-  git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null || true
+  git cat-file blob "$(read_notes_reference "$1" "${SOURCE_FILE}")" 2>/dev/null \
+    || git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null
 }
 
 # record_read_notes <path>: records the text on standard input as that text.
 record_read_notes() {
-  git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
+  git update-ref "$(read_notes_reference "$1" "${SOURCE_FILE}")" "$(git hash-object -w --stdin)"
 }
 
 # SESSION_START_REFERENCE: the ref each session start points at a blob of its own once it has
@@ -764,7 +769,9 @@ merge_saved_notes() {
   git cat-file -e "${NOTES_COMMIT}:${path}" 2>/dev/null || return 0
   read_text="$(mktemp)"
   saved_text="$(mktemp)"
-  read_notes_text "${path}" > "${read_text}"
+  reason="another save changed the same lines of '${path}' on '${NOTES_BRANCH}'."
+  read_notes_text "${path}" > "${read_text}" \
+    || reason="'${NOTES_BRANCH}' holds another '${path}', which this worktree has no record of reading."
   saved_notes_text "${NOTES_COMMIT}:${path}" > "${saved_text}"
   if cmp -s "${read_text}" "${saved_text}" || cmp -s "${file}" "${saved_text}"; then
     rm -f "${read_text}" "${saved_text}"
@@ -780,9 +787,6 @@ merge_saved_notes() {
     echo "Nothing was saved: git could not merge '${path}' with what another session saved." >&2
     return 1
   fi
-  reason="another session changed the same lines of '${path}' on '${NOTES_BRANCH}'."
-  git show-ref --verify --quiet "$(read_notes_reference "${path}")" \
-    || reason="'${NOTES_BRANCH}' holds another '${path}', which this worktree has no record of reading."
   "$@" "${file}"
   record_read_notes "${path}" < "${saved_text}"
   rm -f "${read_text}" "${saved_text}"
@@ -792,7 +796,7 @@ merge_saved_notes() {
     echo "remove those lines and save again." >&2
     return 1
   fi
-  echo "Another session changed '${path}' too: its changes are kept, and are now in the text you saved from."
+  echo "Another save changed '${path}' too: its changes are kept, and are now in the text you saved from."
 }
 
 # default_branch_name: prints the repo's actual default branch name, with no

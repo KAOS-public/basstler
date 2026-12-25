@@ -603,6 +603,47 @@ def test_a_second_save_from_a_file_is_no_change_of_another_session(
     assert PROGRESS.saved(two_session_repository) == "- Done.\n"
 
 
+def test_progress_saved_from_a_file_is_not_replaced_unseen_from_the_section(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The section still holds the older progress, so saving it stops where both changed.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, FIRST)
+    PROGRESS.start_session(two_session_repository)
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text="- From the file.\n")
+    from_the_file = PROGRESS.save(
+        two_session_repository, "--source", source.path.as_posix()
+    )
+    PROGRESS.edit(two_session_repository, "- From the section.\n")
+
+    stopped = PROGRESS.save(two_session_repository)
+
+    assert (from_the_file.returncode, stopped.returncode) == (0, 1), stopped.stderr
+    assert PROGRESS.saved(two_session_repository) == source.read()
+
+
+def test_progress_saved_from_the_section_is_not_replaced_unseen_from_an_older_file(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The file is as it was saved before, so what the section added since is kept.
+    """
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text=FIRST)
+    arguments = ("--source", source.path.as_posix())
+    PROGRESS.save(two_session_repository, *arguments)
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST + LAST)
+    PROGRESS.save(two_session_repository)
+
+    saving = PROGRESS.save(two_session_repository, *arguments)
+
+    assert saving.returncode == 0, saving.stderr
+    assert PROGRESS.saved(two_session_repository) == FIRST + LAST
+
+
 # %% progress the session never read
 
 
