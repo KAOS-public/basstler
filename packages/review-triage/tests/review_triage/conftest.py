@@ -15,7 +15,7 @@ import pytest
 
 from basstler.github.client import (
     GitHubAttemptClient,
-    GitHubReader,
+    GitHubFullReader,
     GitHubResponse,
     GitHubWrite,
     GitHubWriter,
@@ -24,6 +24,7 @@ from basstler.github.client import (
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.pull_request_changes import (
     PullRequestChanges,
+    MergeBaseStart,
     PullRequestChangesReader,
 )
 from basstler.github.repository import Repository
@@ -55,7 +56,7 @@ The repository the sample pull request is opened on.
 
 
 @dataclass(frozen=True, kw_only=True)
-class OnePullRequestReader(GitHubReader):
+class OnePullRequestReader(GitHubFullReader):
     """
     Answers every read with one pull request's payload.
     """
@@ -70,6 +71,9 @@ class OnePullRequestReader(GitHubReader):
 
     def get_pages(self, *, path: str) -> list[Any]:
         return [self.payload]
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        return GitHubResponse(body=self.payload)
 
 
 @dataclass(kw_only=True)
@@ -271,7 +275,9 @@ def read_sample(
     payload["body"] = description.read()
     return PullRequestChangesReader(
         git=scratch_repository.git, github=OnePullRequestReader(payload=payload)
-    ).read(repository=SAMPLE_REPOSITORY, number=payload["number"])
+    ).read(
+        repository=SAMPLE_REPOSITORY, number=payload["number"], start=MergeBaseStart()
+    )
 
 
 @pytest.fixture
