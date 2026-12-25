@@ -45,7 +45,7 @@ def test_every_entry_of_the_total_is_accounted_for(trial_page: TrialPage):
     trial_page.load()
 
     expect(trial_page.page.locator("#counts")).to_have_text(
-        "3 shown, 30 further down, 7 hidden: 5 handed over, 2 put off."
+        "3 shown, 30 not shown today, 7 hidden: 5 handed over, 2 put off."
     )
 
 
@@ -105,14 +105,14 @@ def test_a_new_list_waits_for_the_reader(trial_page: TrialPage):
 
     trial_page.database.make_new_list(day=NEXT_DAY)
     trial_page.deliver_changes()
-    trial_page.button(name=ButtonName.DONE).click()
+    trial_page.tap(name=ButtonName.DONE)
     expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
 
     expect(trial_page.titles()).to_have_count(3)
     feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
     assert (feedback["item"], feedback["day"]) == ("rec-a", day)
 
-    trial_page.button(name=ButtonName.NEW_LIST).click()
+    trial_page.tap(name=ButtonName.NEW_LIST)
 
     expect(trial_page.titles()).to_have_text([NEW_TITLE])
     expect(trial_page.button(name=ButtonName.NEW_LIST)).to_be_hidden()
@@ -159,7 +159,7 @@ def test_answers_to_the_earlier_list_stay_undoable(trial_page: TrialPage):
     expect(trial_page.titles()).to_have_text([NEW_TITLE])
     entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
 
-    trial_page.page.get_by_text("Your answers on 4 March (1)").click()
+    trial_page.page.get_by_text("What you said earlier (1)").click()
     earlier = trial_page.page.locator("#earlier-entries li")
     expect(earlier).to_contain_text(entries["rec-a"]["title"])
     earlier.get_by_role("button").click()
@@ -168,6 +168,58 @@ def test_answers_to_the_earlier_list_stay_undoable(trial_page: TrialPage):
     trial_page.wait_for_writes(count=2)
     feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
     assert feedback["undone"]
+
+
+def test_an_answer_to_an_entry_the_list_dropped_stays_undoable(trial_page: TrialPage):
+    """
+    A list remade on the same day may leave out what was already answered.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+    del entries["rec-a"]
+    trial_page.database.the_list()["shown"] = 2
+
+    trial_page.reload()
+    trial_page.page.get_by_text("What you said earlier (1)").click()
+    trial_page.page.locator("#earlier-entries").get_by_role("button").click()
+    trial_page.wait_for_writes(count=2)
+
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert feedback["undone"]
+
+
+def test_a_list_still_being_written_is_not_shown(trial_page: TrialPage):
+    """
+    Fewer entries than the list says it has are not passed off as the list.
+    """
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+    late_entry = entries.pop("rec-c")
+    trial_page.load()
+    expect(
+        trial_page.page.get_by_text("The list is still being written")
+    ).to_be_visible()
+    expect(trial_page.titles()).to_have_count(0)
+
+    entries["rec-c"] = late_entry
+    trial_page.deliver_changes()
+
+    expect(trial_page.titles()).to_have_count(3)
+
+
+def test_a_reworded_entry_does_not_catch_a_tap(trial_page: TrialPage):
+    """
+    A shorter title moves the buttons, so a tap aimed at them before does not count.
+    """
+    trial_page.load()
+    entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
+    entries["rec-a"]["title"] = "Label jars"
+
+    trial_page.deliver_changes()
+    trial_page.button(name=ButtonName.DONE).click()
+
+    assert trial_page.database.write_count == 0
 
 
 def test_an_entry_kept_for_the_next_day_starts_without_an_answer(trial_page: TrialPage):
@@ -179,7 +231,7 @@ def test_an_entry_kept_for_the_next_day_starts_without_an_answer(trial_page: Tri
     expect(trial_page.page.get_by_text("Saved: you did it")).to_be_visible()
     entries = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)
     entries["rec-a"]["day"] = NEXT_DAY
-    trial_page.database.the_list()["day"] = NEXT_DAY
+    trial_page.database.the_list().update(day=NEXT_DAY, shown=1)
 
     trial_page.reload()
 

@@ -101,7 +101,7 @@ class ButtonName(StrEnum):
 
     DISCARD = "Discard"
     """
-    Drop the changes that can never be saved.
+    Give up the changes that failed.
     """
 
     WOULD_HAVE_HELPED = "It would have helped"
@@ -272,7 +272,7 @@ class TrialPage:
         Send the one failed change again and wait for the answer.
         """
         count = self.database.finished_write_count + 1
-        self.button(name=ButtonName.TRY_AGAIN).click()
+        self.tap(name=ButtonName.TRY_AGAIN)
         self.wait_for_writes(count=count)
 
     def wait_until(self, *, condition: Callable[[], bool]) -> None:
@@ -315,6 +315,13 @@ class TrialPage:
         :return: The first visible button on the page called *name*.
         """
         return self.page.get_by_role("button", name=name, exact=True).first
+
+    def tap(self, *, name: ButtonName) -> None:
+        """
+        Tap the first button called *name*, past the moment in which taps are ignored.
+        """
+        self.wait_out_second_tap()
+        self.button(name=name).click()
 
     def field(self, *, label: str) -> Locator:
         """
@@ -370,6 +377,7 @@ class Device:
     def __post_init__(self) -> None:
         expose = self.context.expose_function
         expose("readFakeCollection", lambda name: self.database.read(name))
+        expose("readFakeDocument", lambda path: self.database.read_document(path))
         expose("startFakeWrite", lambda path: self.database.start_write(path))
         expose("areFakeWritesHeld", lambda: self.database.holds_writes)
         expose("finishFakeWrite", lambda *write: self.database.finish_write(*write))

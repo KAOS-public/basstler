@@ -5,12 +5,12 @@ preferences.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from playwright.sync_api import Locator, expect
 
-from .fake_database import Collection, Document
+from .fake_database import Collection, Document, Refusal
 from .trial_page import ButtonName, TrialPage
 
 WRITTEN_AT = "2031-03-04T03:00:0{second}Z"
@@ -130,7 +130,7 @@ def test_a_failed_need_keeps_its_text(trial_page: TrialPage, need: Document):
     What was written is still there to be saved or taken back into the form.
     """
     trial_page.load()
-    trial_page.database.refuses_writes = True
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
     entries = write_need(trial_page, need)
     expect(entries).to_contain_text(["Not saved: "])
     trial_page.wait_out_second_tap()
@@ -140,6 +140,61 @@ def test_a_failed_need_keeps_its_text(trial_page: TrialPage, need: Document):
     expect(entries).to_have_count(0)
     expect(trial_page.page.locator("#need-problem")).to_have_value(need["problem"])
     expect(trial_page.unsaved_bar()).to_be_hidden()
+
+
+def test_a_need_whose_reply_was_lost_stays_one_document(
+    trial_page: TrialPage, need: Document
+):
+    """
+    Taken back and saved again, it replaces what had arrived after all.
+    """
+    trial_page.load()
+    trial_page.database.loses_replies = True
+    entries = write_need(trial_page, need)
+    expect(entries).to_contain_text(["Not saved: "])
+    trial_page.database.loses_replies = False
+    trial_page.wait_out_second_tap()
+
+    entries.get_by_role("button").click()
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    trial_page.wait_out_second_tap()
+    trial_page.page.locator("#need-problem").fill("The oven is slow")
+    trial_page.page.locator("#need-save").click()
+    trial_page.wait_for_writes(count=3)
+
+    stored = trial_page.database.only_document(collection=Collection.NEEDS)
+    assert stored == need | {"problem": "The oven is slow"}
+
+
+def test_a_refused_need_goes_back_into_the_form(trial_page: TrialPage, need: Document):
+    """
+    Giving up the change does not give up the words.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.INVALID_ARGUMENT
+    entries = write_need(trial_page, need)
+    expect(trial_page.unsaved_bar()).to_contain_text("it may not be saved here")
+
+    trial_page.tap(name=ButtonName.DISCARD)
+
+    expect(entries).to_have_count(0)
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    expect(trial_page.page.locator("#need-problem")).to_have_value(need["problem"])
+
+
+def test_yesterdays_need_stays_in_sight(trial_page: TrialPage, need: Document):
+    """
+    One written just before midnight can still be taken back.
+    """
+    yesterday = datetime.now().astimezone() - timedelta(days=1)
+    trial_page.database.documents(collection=Collection.NEEDS)["late"] = need | {
+        "at": yesterday.isoformat()
+    }
+    trial_page.load()
+
+    trial_page.page.get_by_text("What you said earlier (1)").click()
+
+    expect(trial_page.page.locator("#earlier-needs")).to_contain_text(need["problem"])
 
 
 # %% preferences

@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import expect
 
-from .fake_database import Availability, Collection
+from .fake_database import Availability, Collection, FakeDatabase, Refusal
 from .trial_page import ButtonName, Device, TrialPage
 
 ONE_CHANGE = "1 change is not saved"
@@ -21,6 +21,11 @@ SILENCE_MILLISECONDS = 11_000
 Longer than the page waits before it says that the database is slow.
 """
 
+SHORT_WAIT_MILLISECONDS = 500
+"""
+Shorter than the page waits before it tries again by itself.
+"""
+
 # %% refused writes
 
 
@@ -30,13 +35,13 @@ def test_a_failed_answer_is_shown_and_saved_on_the_next_try(trial_page: TrialPag
     sends it again only when told to.
     """
     trial_page.load()
-    trial_page.database.refuses_writes = True
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
     trial_page.button(name=ButtonName.DONE).click()
     expect(trial_page.page.get_by_text("Not saved: ")).to_be_visible()
     expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
     assert trial_page.database.documents(collection=Collection.FEEDBACK) == {}
 
-    trial_page.database.refuses_writes = False
+    trial_page.database.write_refusal = None
     write_count = trial_page.database.write_count
     trial_page.reload()
     expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
@@ -48,24 +53,113 @@ def test_a_failed_answer_is_shown_and_saved_on_the_next_try(trial_page: TrialPag
     assert feedback["action"] == "done"
 
 
-def test_an_answer_undone_before_it_was_saved_is_forgotten(trial_page: TrialPage):
+def test_an_answer_undone_before_it_was_saved_is_never_stored(trial_page: TrialPage):
     """
-    There is nothing left to save, so nothing is asked of the reader.
+    Once the database can be reached, there is nothing left to save or to ask about.
     """
     trial_page.load()
-    trial_page.database.holds_writes = True
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
     trial_page.button(name=ButtonName.DONE).click()
-    trial_page.button(name=ButtonName.UNDO).click()
+    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    trial_page.database.write_refusal = None
 
-    trial_page.database.refuses_writes = True
-    trial_page.database.holds_writes = False
+    trial_page.tap(name=ButtonName.UNDO)
 
     expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
         "aria-pressed", "false"
     )
-    trial_page.page.wait_for_timeout(200)
     expect(trial_page.unsaved_bar()).to_be_hidden()
     assert trial_page.database.documents(collection=Collection.FEEDBACK) == {}
+
+
+def test_an_answer_whose_reply_was_lost_is_undone_in_the_database(
+    trial_page: TrialPage,
+):
+    """
+    The page cannot know that the answer arrived, so its undo is sent as well.
+    """
+    trial_page.load()
+    trial_page.database.loses_replies = True
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    trial_page.database.loses_replies = False
+
+    trial_page.tap(name=ButtonName.UNDO)
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert feedback["undone"]
+
+
+def test_a_failed_change_is_saved_once_the_database_can_be_reached(
+    trial_page: TrialPage,
+):
+    """
+    The reader need not ask for it; the page tries again after a while.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    trial_page.database.write_refusal = None
+
+    trial_page.pass_time(milliseconds=SILENCE_MILLISECONDS)
+    trial_page.wait_for_writes(count=2)
+
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    assert list(trial_page.database.documents(collection=Collection.FEEDBACK))
+
+
+def test_a_failed_change_is_saved_as_soon_as_the_connection_returns(
+    trial_page: TrialPage,
+):
+    """
+    The browser tells that it is online again, so the page need not wait.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.UNAVAILABLE
+    trial_page.device.context.set_offline(True)
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    trial_page.database.write_refusal = None
+
+    trial_page.device.context.set_offline(False)
+    trial_page.page.wait_for_timeout(SHORT_WAIT_MILLISECONDS)
+
+    assert trial_page.database.finished_write_count == 2
+
+
+def test_the_bar_does_not_catch_a_tap_as_it_appears(trial_page: TrialPage):
+    """
+    It lies over the page, so a tap at that moment was aimed at what it covers.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.QUOTA_EXCEEDED
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.unsaved_bar()).to_be_visible()
+
+    trial_page.button(name=ButtonName.DISCARD).click()
+
+    expect(trial_page.unsaved_bar()).to_be_visible()
+
+
+def test_a_full_storage_is_not_asked_again_and_can_be_given_up(trial_page: TrialPage):
+    """
+    No repetition makes room, so only the reader decides.
+    """
+    trial_page.load()
+    trial_page.database.write_refusal = Refusal.QUOTA_EXCEEDED
+    trial_page.button(name=ButtonName.DONE).click()
+    expect(trial_page.page.get_by_text("the storage is full")).to_be_visible()
+
+    trial_page.pass_time(milliseconds=SILENCE_MILLISECONDS)
+    trial_page.tap(name=ButtonName.DISCARD)
+
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
+        "aria-pressed", "false"
+    )
+    assert trial_page.database.write_count == 1
 
 
 def test_a_change_whose_document_is_gone_can_be_discarded(trial_page: TrialPage):
@@ -79,7 +173,9 @@ def test_a_change_whose_document_is_gone_can_be_discarded(trial_page: TrialPage)
     trial_page.page.locator("#preference-entries").get_by_role(
         "button", name="End"
     ).click()
-    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    expect(trial_page.unsaved_bar()).to_contain_text(
+        f"{ONE_CHANGE}. Trying again does not help: "
+    )
     expect(trial_page.button(name=ButtonName.TRY_AGAIN)).to_be_hidden()
 
     trial_page.wait_out_second_tap()
@@ -170,6 +266,75 @@ def test_a_save_whose_reply_was_lost_is_not_asked_about_again(trial_page: TrialP
     expect(trial_page.unsaved_bar()).to_be_hidden()
 
 
+# %% stored answers the page has not read
+
+
+def store_wrong_place(trial_page: TrialPage) -> None:
+    """
+    Store the answer another device gave to the first entry.
+    """
+    day = trial_page.database.the_list()["day"]
+    trial_page.database.documents(collection=Collection.FEEDBACK)[
+        f"{day}:rec-a:wrong_rank"
+    ] = {
+        "item": "rec-a",
+        "day": day,
+        "action": "wrong_rank",
+        "detail": {"should": "lower", "note": "after the lamp"},
+        "at": "2021-03-04T03:00:00Z",
+    }
+
+
+@pytest.mark.parametrize("is_read_from_a_copy", [False, True])
+def test_a_tap_never_empties_an_answer_the_page_could_not_show(
+    trial_page: TrialPage, is_read_from_a_copy: bool
+):
+    """
+    With the answers out of reach, or only in an old copy, the document is read before
+    it is written, and kept waiting while it cannot be read.
+    """
+    store_wrong_place(trial_page)
+    stored = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    if is_read_from_a_copy:
+        trial_page.database.cached_collections = {Collection.FEEDBACK: {}}
+    else:
+        trial_page.database.is_out_of_reach = True
+        trial_page.database.unreadable_collections = {
+            Collection.FEEDBACK: Refusal.UNAVAILABLE
+        }
+    trial_page.load()
+
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    expect(trial_page.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    assert trial_page.database.write_count == 0
+    trial_page.database.cached_collections = {}
+    trial_page.database.is_out_of_reach = False
+    trial_page.try_again()
+
+    expect(trial_page.unsaved_bar()).to_be_hidden()
+    assert trial_page.database.only_document(collection=Collection.FEEDBACK) == stored
+
+
+def test_answers_that_could_not_be_read_are_asked_for_again(trial_page: TrialPage):
+    """
+    A listener that ended before it was set up is replaced by a new one.
+    """
+    store_wrong_place(trial_page)
+    trial_page.database.unreadable_collections = {
+        Collection.FEEDBACK: Refusal.UNAVAILABLE
+    }
+    trial_page.load()
+    expect(trial_page.page.get_by_text("cannot be read. Reload")).to_be_visible()
+
+    trial_page.database.unreadable_collections = {}
+    trial_page.pass_time(milliseconds=30_000)
+
+    expect(trial_page.button(name=ButtonName.WRONG_PLACE)).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    expect(trial_page.page.get_by_text("cannot be read. Reload")).to_have_count(0)
+
+
 # %% two devices and two tabs
 
 
@@ -183,12 +348,13 @@ def test_trying_again_keeps_the_newer_answer_of_another_device(
     phone.button(name=ButtonName.WRONG_PLACE).click()
     phone.button(name=ButtonName.ADD_MORE).click()
     expect(phone.page.get_by_text("Saved: ")).to_be_visible()
-    device.database.refuses_writes = True
+    device.database.write_refusal = Refusal.UNAVAILABLE
     phone.page.get_by_role("button", name="Should be lower").first.click()
     phone.field(label="Note (optional)").fill("after the lamp")
     phone.field(label="Note (optional)").blur()
+    phone.wait_for_writes(count=3)
     expect(phone.unsaved_bar()).to_contain_text(ONE_CHANGE)
-    device.database.refuses_writes = False
+    device.database.write_refusal = None
 
     computer = other_device.new_tab().load()
     computer.button(name=ButtonName.ADD_MORE).click()
@@ -213,7 +379,7 @@ def test_two_tabs_keep_each_others_unsent_text_and_answers(device: Device):
     What one tab stores leaves alone what the other did.
     """
     first_tab, second_tab = device.new_tab().load(), device.new_tab().load()
-    device.database.refuses_writes = True
+    device.database.write_refusal = Refusal.UNAVAILABLE
     first_tab.page.locator("#need-problem").fill("no timer")
     first_tab.button(name=ButtonName.DONE).click()
     expect(first_tab.unsaved_bar()).to_contain_text(ONE_CHANGE)
@@ -282,7 +448,41 @@ def test_a_database_that_cannot_be_read_is_named(trial_page: TrialPage):
     """
     A list that cannot be read must not look like a day without one.
     """
-    trial_page.database.refuses_reads = True
+    trial_page.database.unreadable_collections = dict.fromkeys(
+        Collection, Refusal.REVOKED
+    )
     trial_page.load()
 
     expect(trial_page.page.get_by_text("cannot be read. Reload")).to_be_visible()
+
+
+def test_a_database_that_turns_out_missing_late_is_named(trial_page: TrialPage):
+    """
+    The page can wait a minute before it is told that there is none.
+    """
+    trial_page.database.availability = Availability.SILENT
+    trial_page.load()
+
+    trial_page.database.availability = Availability.MISSING
+    trial_page.pass_time(milliseconds=SILENCE_MILLISECONDS)
+
+    expect(trial_page.page.get_by_text("is not available here")).to_be_visible()
+
+
+def test_a_copy_of_an_earlier_visit_says_so(trial_page: TrialPage):
+    """
+    An old list is not passed off as the newest, and the comparisons tell why they wait.
+    """
+    trial_page.database.cached_collections = FakeDatabase.with_samples().collections
+    trial_page.load()
+    expect(trial_page.titles()).to_have_count(3)
+    notice = trial_page.page.get_by_text("No connection. This is the list from 4 March")
+
+    trial_page.pass_time(milliseconds=SILENCE_MILLISECONDS)
+    expect(notice).to_be_visible()
+    expect(trial_page.page.locator("#pair-empty")).to_contain_text("No connection.")
+
+    trial_page.database.cached_collections = {}
+    trial_page.deliver_changes()
+    expect(notice).to_have_count(0)
+    expect(trial_page.comparison_progress()).to_have_text("1 of 2")

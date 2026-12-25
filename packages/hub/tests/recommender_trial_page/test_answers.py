@@ -91,7 +91,7 @@ def test_a_double_tap_on_undo_takes_back_one_answer(trial_page: TrialPage):
     The answer that moves up under the finger stays.
     """
     trial_page.load()
-    trial_page.button(name=ButtonName.NOT_NOW).click()
+    trial_page.button(name=ButtonName.NEEDED).click()
     trial_page.button(name=ButtonName.DONE).click()
     expect(trial_page.page.get_by_text(SAVED)).to_have_count(2)
     box = trial_page.button(name=ButtonName.UNDO).bounding_box()
@@ -99,7 +99,7 @@ def test_a_double_tap_on_undo_takes_back_one_answer(trial_page: TrialPage):
 
     trial_page.page.mouse.dblclick(box["x"] + 5, box["y"] + 5)
 
-    expect(trial_page.button(name=ButtonName.NOT_NOW)).to_have_attribute(
+    expect(trial_page.button(name=ButtonName.NEEDED)).to_have_attribute(
         "aria-pressed", "false"
     )
     expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
@@ -150,7 +150,7 @@ def test_two_devices_give_one_answer_that_one_undo_takes_back(
             True,
             DOING_LABEL,
             "cooking",
-            {"strength": "was_there", "instead": None, "doing": "cooking"},
+            {"strength": "was_there", "doing": "cooking"},
             id="needed-was-there",
         ),
         pytest.param(
@@ -259,7 +259,6 @@ def test_putting_off_until_tomorrow_saves_the_day_it_ends(trial_page: TrialPage)
     assert feedback["detail"] == {
         "until": "tomorrow",
         "untilDay": (date.today() + timedelta(days=1)).isoformat(),
-        "after": None,
     }
 
 
@@ -287,7 +286,10 @@ def test_typed_text_is_saved_without_a_button(trial_page: TrialPage, is_leaving:
     assert feedback["detail"] == {"doing": "cooking"}
 
 
-def test_leaving_a_field_saves_its_text_at_once(trial_page: TrialPage):
+@pytest.mark.parametrize("is_leaving_the_page", [False, True])
+def test_leaving_a_field_or_the_page_saves_the_text_at_once(
+    trial_page: TrialPage, is_leaving_the_page: bool
+):
     """
     The save does not wait for the pause the page otherwise takes.
     """
@@ -298,9 +300,100 @@ def test_leaving_a_field_saves_its_text_at_once(trial_page: TrialPage):
     trial_page.field(label=DOING_LABEL).fill("cooking")
     expect(waiting).to_be_visible()
 
-    trial_page.field(label=DOING_LABEL).blur()
+    if is_leaving_the_page:
+        trial_page.run(script=PageScript.HIDE)
+    else:
+        trial_page.field(label=DOING_LABEL).blur()
 
     assert waiting.count() == 0
+
+
+def test_typed_text_survives_another_choice(trial_page: TrialPage):
+    """
+    The text is out of sight while the choice does not ask for it, and comes back.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.NEEDED).click()
+    trial_page.button(name=ButtonName.WOULD_HAVE_HELPED).click()
+    instead = trial_page.field(label="What did you do instead? (optional)")
+    instead.fill("guessed")
+    trial_page.button(name=ButtonName.WAS_THERE).click()
+    expect(instead).to_be_hidden()
+
+    trial_page.button(name=ButtonName.WOULD_HAVE_HELPED).click()
+
+    expect(instead).to_have_value("guessed")
+
+
+def test_an_answer_given_again_after_its_undo_keeps_what_was_said(
+    trial_page: TrialPage,
+):
+    """
+    The undo may have been a slip, so the note is there again, and in sight.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.WRONG_PLACE).click()
+    trial_page.button(name=ButtonName.ADD_MORE).click()
+    note = trial_page.field(label="Note (optional)")
+    note.fill("after the lamp")
+    trial_page.button(name=ButtonName.UNDO).click()
+    expect(note).to_be_hidden()
+
+    trial_page.tap(name=ButtonName.WRONG_PLACE)
+
+    expect(note).to_be_visible()
+    expect(note).to_have_value("after the lamp")
+    trial_page.wait_until(
+        condition=lambda: (
+            trial_page.database.only_document(collection=Collection.FEEDBACK)
+            == {
+                "item": "rec-a",
+                "day": trial_page.database.the_list()["day"],
+                "action": "wrong_rank",
+                "detail": {"note": "after the lamp"},
+            }
+        )
+    )
+
+
+def test_having_done_it_replaces_having_put_it_off(trial_page: TrialPage):
+    """
+    An entry cannot be both.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.NOT_NOW).click()
+
+    trial_page.button(name=ButtonName.DONE).click()
+
+    expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    expect(trial_page.button(name=ButtonName.NOT_NOW)).to_have_attribute(
+        "aria-pressed", "false"
+    )
+
+
+def test_an_undo_by_keyboard_leaves_the_focus_at_its_entry(trial_page: TrialPage):
+    """
+    The button is gone, so the entry's title is read out instead.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.DONE).click()
+
+    trial_page.button(name=ButtonName.UNDO).press("Enter")
+
+    expect(trial_page.titles().first).to_be_focused()
+
+
+def test_an_answers_button_names_its_entry(trial_page: TrialPage):
+    """
+    A screen reader hears which of the equal buttons it is on.
+    """
+    trial_page.load()
+
+    for index, title in enumerate(trial_page.titles().all_inner_texts()):
+        button = trial_page.page.get_by_role("button", name=ButtonName.DONE).nth(index)
+        expect(button).to_have_accessible_description(title.replace("\n", " "))
 
 
 def test_text_typed_as_a_new_list_is_shown_is_saved_for_the_old(trial_page: TrialPage):
@@ -315,10 +408,10 @@ def test_text_typed_as_a_new_list_is_shown_is_saved_for_the_old(trial_page: Tria
     trial_page.database.make_new_list(day="2031-03-05")
     trial_page.deliver_changes()
 
-    trial_page.button(name=ButtonName.NEW_LIST).click()
+    trial_page.tap(name=ButtonName.NEW_LIST)
     expect(trial_page.titles()).to_have_count(1)
     trial_page.wait_for_writes(count=2)
-    trial_page.page.get_by_text("Your answers on 4 March (1)").click()
+    trial_page.page.get_by_text("What you said earlier (1)").click()
 
     expect(trial_page.page.locator("#earlier-entries")).to_contain_text("cooking")
     feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)

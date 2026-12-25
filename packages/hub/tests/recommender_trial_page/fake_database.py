@@ -132,6 +132,11 @@ class Refusal(StrEnum):
     The call can never succeed.
     """
 
+    QUOTA_EXCEEDED = "quota_exceeded"
+    """
+    The storage is full.
+    """
+
     REVOKED = "revoked"
     """
     The page lost its access.
@@ -184,14 +189,19 @@ class FakeDatabase:
     How the page asking for the database is answered.
     """
 
-    refuses_reads: bool = False
+    unreadable_collections: dict[Collection, Refusal] = field(default_factory=dict)
     """
-    Whether every collection's listener ends with an error.
+    The collections whose listeners end with an error, and with which.
     """
 
-    refuses_writes: bool = False
+    is_out_of_reach: bool = False
     """
-    Whether every write fails.
+    Whether no single document can be read.
+    """
+
+    write_refusal: Refusal | None = None
+    """
+    What every write is refused with, while they are.
     """
 
     loses_replies: bool = False
@@ -276,7 +286,7 @@ class FakeDatabase:
             "order": 1,
             "title": "Wash the blue teapot",
         }
-        self.the_list()["day"] = day
+        self.the_list().update(day=day, shown=1)
 
     def answer_everything_from(self, *, other: FakeDatabase) -> None:
         """
@@ -298,7 +308,21 @@ class FakeDatabase:
                 self.documents(collection=collection) if cached is None else cached
             ),
             "isFromCache": cached is not None,
-            "refusal": Refusal.REVOKED if self.refuses_reads else None,
+            "refusal": self.unreadable_collections.get(Collection(collection)),
+        }
+
+    def read_document(self, path: str) -> Document:
+        """
+        :param path: The document's collection and identifier.
+        :return: What reading the one document answers.
+        """
+        collection, identifier = path.split("/")
+        cached = self.cached_collections.get(collection)
+        documents = self.documents(collection=collection) if cached is None else cached
+        return {
+            "body": deepcopy(documents.get(identifier)),
+            "isFromCache": cached is not None,
+            "refusal": Refusal.UNAVAILABLE if self.is_out_of_reach else None,
         }
 
     def start_write(self, path: str) -> None:
@@ -321,8 +345,8 @@ class FakeDatabase:
         self.finished_write_count += 1
         collection, identifier = path.split("/")
         documents = self.documents(collection=collection)
-        if self.refuses_writes:
-            return Refusal.UNAVAILABLE
+        if self.write_refusal:
+            return self.write_refusal
         if kind == WriteKind.UPDATE and identifier not in documents:
             return Refusal.INVALID_ARGUMENT
         if kind == WriteKind.DELETE:
