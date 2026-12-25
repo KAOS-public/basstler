@@ -485,7 +485,14 @@ class PlanSitePublication:
         )
         if pending or token is None or not token.response.is_not_found:
             return pending
-        return [user_steps.pending(step=step) for step in steps]
+        warning = (
+            f"{self.dispatch_workflow.notes_repository.full_name} stores no "
+            f"{PlanSiteSecret.TOKEN} itself; one stored there is used instead of one "
+            "its organization stores."
+        )
+        return [
+            replace(user_steps.pending(step=step), warning=warning) for step in steps
+        ]
 
     def token_reading(
         self, *, runs: RunListing

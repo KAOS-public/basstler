@@ -2546,6 +2546,26 @@ def test_a_token_no_longer_stored_is_left_to_the_user_after_a_success(
     ] == steps
 
 
+def test_the_steps_for_a_token_no_longer_stored_say_which_repository_lacks_it(
+    published,
+):
+    """
+    Where the repository's organization stores one, the reader sees why it is asked for.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+    )
+    repository = published.notes_repository
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=repository)
+    runs.refusals[token_path] = refusal_of(token_path, HTTPStatus.NOT_FOUND)
+
+    pending = published.publication(runs=runs).publish().pending
+
+    reason = f"{repository.full_name} stores no {PlanSiteSecret.TOKEN} itself"
+    assert [reason in step.render() for step in pending] == [True, True]
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(
