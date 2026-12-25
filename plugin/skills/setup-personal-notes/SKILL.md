@@ -48,7 +48,7 @@ what each check means.
 On the first run of a session, `package_dependencies` can be `in-progress` and
 `claude_local_md` `needs-setup` only because the session start is still
 installing the package. Tell the user so, wait as the `in-progress` paragraph
-below says, and run the check once more before reading either row as a fault.
+below says, and run the check once more before calling either a fault.
 
 **If it exited 0:** no row is `needs-setup`, `in-progress`, `unverified` or
 `mismatched`.
@@ -56,9 +56,9 @@ List what was found (the remote, branch and path in play, that dependencies
 and `CLAUDE.local.md` are in place, and the `basstler_version` row), then check
 the labels as step 5 describes. Offer the local site if the `plan_site` row
 recommends it (step 8). If the row is `ok`, tell the user everything is set up,
-and which run has not ended when the row names one, and stop. Otherwise the plan site is not publishing: say
-so, run step 8, and never call the clone fully set up. Do not ask anything
-else. Do not re-verify by hand what the script just verified.
+and which run has not ended when the row names one, and stop. Otherwise the plan
+site is not publishing: say so, run step 8, and never call the clone fully set up.
+Ask nothing else, and do not re-verify by hand what the script verified.
 
 **A `mismatched` row** means the plugin's hooks and the package they call are
 not one release, so a hook can pass an option the package does not accept. Tell
@@ -82,9 +82,9 @@ address, and the failing step's error line, then carry on with step 8. When
 those tools cannot read them either, report the row as *not verified*, never as
 set up.
 
-**Otherwise:** work through the `needs-setup` rows in the order printed —
-they're ordered so an earlier fix can be a prerequisite of a later one — using
-the steps below. Skip the step for any check already `ok`.
+**Otherwise:** work through the `needs-setup` rows in the order printed, as a
+later fix can need an earlier one, using the steps below. Skip any check already
+`ok`.
 
 ## 2. `tooling_files` / `session_start_hook` — the plugin is incomplete
 
@@ -94,8 +94,8 @@ session) and re-run. Stop; every later step depends on those files.
 
 ## 3. `claude_local_md_ignored` — CLAUDE.local.md could be committed
 
-The project's `.gitignore` does not ignore `CLAUDE.local.md`, so the notes
-could end up in a commit. Offer to add `CLAUDE.local.md` and
+The project's `.gitignore` does not ignore `CLAUDE.local.md`, so a commit could
+hold the notes. Offer to add `CLAUDE.local.md` and
 `.claude/settings.local.json` to it; ask before changing the tracked file.
 
 ## 4. Ask what only the user can answer
@@ -280,8 +280,7 @@ read every pull request's state live in the browser, so no workflow starts the
 build when a pull request changes state. Where an earlier release put such a
 merge workflow on the default branch, its removal goes on
 `basstler/plan-site-merge`, with a pull request opened for it and a step to
-merge that pull request, so it passes the repository's checks like any other
-change; when GitHub refuses to open it, the step says why and gives the line
+merge it, so it passes the repository's checks; when GitHub refuses to open it, the step says why and gives the line
 that opens it. Closing it unmerged, its title unchanged, means no: the
 removal is not proposed again.
 A fork's default branch is left as its upstream's.
@@ -305,7 +304,7 @@ session's machine, so the command printed there needs only `gh` and bash on the
 user's own computer; the browser steps beside it need neither. Pass the command on
 in its bash block, so it is copied whole. Never ask for the token in the chat, and
 never run the command for the user: it reads the token only from a terminal. To add a repository later, the user clicks Regenerate token on the
-existing token and runs the store command again; no new token is needed. A step
+existing token and runs the store command again. A step
 that follows a run shows that run's address, so the log says why it failed. Pass
 the lines and the browser steps on exactly as printed, never shortened to one of
 the two; once the user has done them, run the command again: it counts a step
@@ -339,15 +338,14 @@ Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) 
 "${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh" $ARGUMENTS || true
 ```
 
-Report what the second run says, not what you expect it to say. If a row is
+Report what the second run says, not what you expect. If a row is
 still `needs-setup` or `unverified`, say which and why. Call the clone set up only when the run exits 0 and `plan_site` is `ok`;
 with `plan_site` `unverified`, say the plan site is *not verified*.
 
 Then tell them what they can now do, briefly: ask for notes edits in any
 session, track a PR's progress, and — if the dependencies installed —
 `/plan-create`, pointing at
-[`example-walkthrough.md`](../plan-create/example-walkthrough.md) for the
-worked example.
+[`example-walkthrough.md`](../plan-create/example-walkthrough.md).
 
 ## What this skill must never do
 
