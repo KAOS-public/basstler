@@ -12,6 +12,7 @@ import yaml
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.branch import Branch
+from basstler.git.commands import GitCommandFailed
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.repository import PullRequestReference, Repository
@@ -142,6 +143,30 @@ def test_opening_an_already_published_branch_is_refused(
         )
     assert refusal.value.branch == NEW_BRANCH
     assert len(opener.requests) == 1
+
+
+def test_opening_from_a_base_that_is_no_branch_publishes_nothing(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A pull request can only be opened against a branch, so a tag given as the base is
+    refused before the item's branch exists.
+    """
+    tag_name = "a-tag"
+    bootstrap_repository.run_git("tag", tag_name)
+    remote_url = str(bootstrap_repository.work_remote_path)
+    branches_before = bootstrap_repository.run_git("ls-remote", remote_url).stdout
+
+    with pytest.raises(GitCommandFailed):
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(base_branch=tag_name),
+            pull_request_opener=RecordingPullRequestOpener(),
+        )
+
+    assert bootstrap_repository.git.local_commit(branch=NEW_BRANCH) is None
+    assert (
+        bootstrap_repository.run_git("ls-remote", remote_url).stdout == branches_before
+    )
 
 
 def test_opening_an_unknown_item_is_refused_before_anything_is_created(

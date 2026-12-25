@@ -183,7 +183,10 @@ class WorkOpener:
         """
         checkout = ProjectCheckout(project_root=self.project_root)
         checkout.run_git(
-            "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
+            "checkout",
+            GitOption.NEW_BRANCH,
+            request.branch,
+            f"{Branch.namespace}/{request.base_branch}",
         )
         checkout.run_git(
             "commit",
