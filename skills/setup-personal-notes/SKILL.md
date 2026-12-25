@@ -229,7 +229,8 @@ with no history in common with the project's branches. The branch holds only a
 README and two short workflow files that call basstler's reusable workflows by
 reference, so it works on a fork of any repository. Run again, it updates that
 workflow to the basstler branch or tag this session's package was installed at,
-which every session start also does once the branch exists.
+which every session start also does once the branch exists, unless it already
+runs a newer release.
 Then tell
 the user the one step left to them, which `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.steps` also
 prints: a fork starts with Actions off, so they enable them once at
