@@ -32,7 +32,7 @@ from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 
 LINE_START_BY_OPTION: dict[StillWantedOption, str] = {
     StillWantedOption.KEEP: "Kept",
-    StillWantedOption.DROP: "Closed, off your list",
+    StillWantedOption.DROP: "Off your list",
 }
 """
 How the line that takes a question's place begins.
@@ -64,6 +64,14 @@ class TaskAnswers:
     """
     How it is taken up.
     """
+
+    @property
+    def has_open_pull_request(self) -> bool:
+        """
+        Whether an open pull request with the work was seen.
+        """
+        task = self.facts.task_of(work=self.work)
+        return task is not None and task.open_pull_request is not None
 
     @property
     def offered(self) -> tuple[AnyOfferedAnswer, ...]:
@@ -124,10 +132,13 @@ class TaskAnswers:
         :param option: One option.
         :return: The answer choosing it.
         """
+        line = f"{LINE_START_BY_OPTION[option.option]}: {self.title}"
+        if option.option is StillWantedOption.DROP and self.has_open_pull_request:
+            line = f"{line}. The pull request stays open."
         return OfferedOption(
             path=path,
             label=option.label,
-            confirmation=f"{LINE_START_BY_OPTION[option.option]}: {self.title}",
+            confirmation=line,
             option=option.option,
         )
 

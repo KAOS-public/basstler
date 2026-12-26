@@ -770,7 +770,8 @@ basstler plan-site serve --private-folder ~/private-ranking
   that is over a day old, ranks, chooses the list and builds the page. The first look takes
   long. If a step fails, the page stays and says which one.
 - **Later** and **Done** store the answer and leave one line with **Undo**, which takes it
-  back. So do the options of a question, such as **Keep it**.
+  back. So do the options of a question: work you **Keep** is not asked about for eight
+  weeks, and work you **Drop** is gone from the page. Nothing is closed on GitHub.
 - On a review, a decision or a reading, **Done** counts that one step only.
 - `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.

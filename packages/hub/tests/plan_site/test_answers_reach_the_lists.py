@@ -22,6 +22,7 @@ from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import ActionLabel, QuietLabel
+from basstler.plan_site.private_ranking_command import write_daily_list
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.goals import Goals, GoalState
 from basstler.recommender.observations import Observations, ObservedWork
@@ -80,6 +81,41 @@ class AnsweredMorning:
         """
         posted = PostedAnswer(answer=identifier, undone=undone)
         assert self.desk.take(posted=posted) is not None
+
+    def see_open_pull_request(
+        self, *, work: PrivateTask, conflicts_with_base: bool = False
+    ) -> None:
+        """
+        :param work: A task whose work gets an open pull request.
+        :param conflicts_with_base: Whether that has to be mended first.
+        """
+        folder = self.morning.private_folder
+        observations = Observations.read_from(folder=folder)
+        observed = ObservedWork(
+            work=work.work,
+            pull_request=SeenPullRequest(
+                repository=Repository(owner="owner", name="repo"),
+                number=9,
+                state=RestPullRequestState.OPEN,
+                read_at=PRESSED_AT,
+                conflicts_with_base=conflicts_with_base,
+            ),
+        )
+        replace(observations, works=(*observations.works, observed)).write_to(
+            folder=folder
+        )
+
+    def show_after_collecting(self) -> PrivateDay:
+        """
+        :return: The day of a new list, which knows the answers so far.
+        """
+        self.collect()
+        write_daily_list(
+            self.morning.settings,
+            recommendations=self.morning.recommendations,
+            output=self.morning.daily_list,
+        )
+        return self.show()
 
     def collect(self) -> AnsweredFiles:
         """
@@ -175,20 +211,8 @@ def test_done_on_an_open_pull_request_counts_one_step_only(
     """
     The figures' plan item goes on, whatever its pull request needed.
     """
-    folder = answered.morning.private_folder
     work = next(task for task in answered.show().today if task.title.count("figure"))
-    observations = Observations.read_from(folder=folder)
-    observed = ObservedWork(
-        work=work.work,
-        pull_request=SeenPullRequest(
-            repository=Repository(owner="owner", name="repo"),
-            number=9,
-            state=RestPullRequestState.OPEN,
-            read_at=PRESSED_AT,
-            conflicts_with_base=conflicts_with_base,
-        ),
-    )
-    replace(observations, works=(*observations.works, observed)).write_to(folder=folder)
+    answered.see_open_pull_request(work=work, conflicts_with_base=conflicts_with_base)
     task = next(shown for shown in answered.show().today if shown.work == work.work)
     assert task.task_kind is task_kind
     answered.press(identifier=identifier_of(task, QuietLabel.DONE))
@@ -197,7 +221,7 @@ def test_done_on_an_open_pull_request_counts_one_step_only(
 
     step = WorkStep(work_name=name_of(task), task_kind=task_kind)
     assert log.last_day_by_step[step] == MONDAY
-    knowledge = OwnerKnowledge.read_from(folder=folder)
+    knowledge = OwnerKnowledge.read_from(folder=answered.morning.private_folder)
     assert name_of(task) not in knowledge.done_day_by_work_name
 
 
@@ -208,7 +232,7 @@ def test_done_on_an_open_pull_request_counts_one_step_only(
     ("label", "set_aside", "still_open_on"),
     [
         (ActionLabel.KEEP, None, MONDAY),
-        (ActionLabel.CLOSE, SetAsideReason.DEFERRED, None),
+        (ActionLabel.DROP, SetAsideReason.DEFERRED, None),
     ],
 )
 def test_an_answered_question_settles_whether_its_work_is_wanted(
@@ -218,7 +242,7 @@ def test_an_answered_question_settles_whether_its_work_is_wanted(
     still_open_on: date | None,
 ):
     """
-    Kept work is open on the day it was answered, closed work is set aside.
+    Kept work is open on the day it was answered, dropped work is set aside.
     """
     asked = answered.show().today[-1]
     answered.press(identifier=identifier_of(asked, label))
@@ -231,6 +255,54 @@ def test_an_answered_question_settles_whether_its_work_is_wanted(
     assert (
         None if correction.set_aside is None else correction.set_aside.reason
     ) is set_aside
+
+
+def test_kept_work_is_not_asked_about_the_next_time(answered: AnsweredMorning):
+    """
+    It stays among the owner's work.
+    """
+    asked = answered.show().today[-1]
+    answered.press(identifier=identifier_of(asked, ActionLabel.KEEP))
+
+    day = answered.show_after_collecting()
+
+    assert asked.work not in {
+        task.work for task in day.today if task.task_kind is TaskKind.ANSWER
+    }
+    assert asked.title in {work.title for work in day.unjudged}
+
+
+def test_dropped_work_is_offered_nowhere_any_more(answered: AnsweredMorning):
+    """
+    Neither as a task nor among the work nobody judged.
+    """
+    asked = answered.show().today[-1]
+    answered.press(identifier=identifier_of(asked, ActionLabel.DROP))
+
+    day = answered.show_after_collecting()
+
+    assert asked.work not in {task.work for task in day.tasks}
+    assert asked.title not in {work.title for work in day.unjudged}
+
+
+@pytest.mark.parametrize(
+    ("has_pull_request", "line_end"),
+    [(False, ""), (True, ". The pull request stays open.")],
+)
+def test_the_line_of_dropped_work_names_the_pull_request_that_stays_open(
+    answered: AnsweredMorning, has_pull_request: bool, line_end: str
+):
+    """
+    Only where there is one, as nothing is closed on GitHub.
+    """
+    asked = answered.show().today[-1]
+    if has_pull_request:
+        answered.see_open_pull_request(work=asked)
+    [shown] = [task for task in answered.show().today if task.work == asked.work]
+
+    [drop] = [answer for answer in shown.answers if answer.label == ActionLabel.DROP]
+
+    assert drop.confirmation == f"Off your list: {shown.title}{line_end}"
 
 
 def test_a_goal_is_aimed_at_once_the_owner_says_so(answered: AnsweredMorning):

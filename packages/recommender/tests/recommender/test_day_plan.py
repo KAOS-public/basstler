@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
 from typing import Any
 
@@ -54,7 +54,13 @@ from basstler.recommender.exceptions import (
     WorkWithoutFocusArea,
 )
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.page_answers import PageAnswers, SentenceAnswer
+from basstler.recommender.page_answers import (
+    PageAnswers,
+    QuestionAnswer,
+    QuestionKind,
+    SentenceAnswer,
+    StillWantedOption,
+)
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgement,
@@ -623,6 +629,31 @@ def test_a_question_that_was_answered_is_not_asked_again():
     knowledge = OwnerKnowledge(page_answers=PageAnswers(sentences=(answer,)))
 
     assert plan_day(*open_tasks(item("planned")), knowledge=knowledge).entries == ()
+
+
+@pytest.mark.parametrize(
+    ("days_since_the_answer", "asked"),
+    [(0, []), (1, []), (55, []), (56, ["planned"])],
+)
+def test_work_the_owner_keeps_is_asked_about_again_after_eight_weeks(
+    days_since_the_answer: int, asked: list[str]
+):
+    """
+    The answer chooses an option and has no sentence.
+    """
+    answer = QuestionAnswer(
+        kind=QuestionKind.STILL_WANTED,
+        title="planned",
+        option=StillWantedOption.KEEP,
+        option_text="Keep it",
+        answered_at=datetime.combine(
+            MONDAY - timedelta(days=days_since_the_answer), time(9), tzinfo=UTC
+        ),
+        work=item_reference("planned"),
+    )
+    knowledge = OwnerKnowledge(page_answers=PageAnswers(questions=(answer,)))
+
+    assert listed(plan_day(*open_tasks(item("planned")), knowledge=knowledge)) == asked
 
 
 def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():

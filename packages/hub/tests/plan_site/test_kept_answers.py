@@ -152,7 +152,7 @@ def test_a_quiet_button_stores_the_button_the_other_page_has(
     ("label", "option"),
     [
         (ActionLabel.KEEP, StillWantedOption.KEEP),
-        (ActionLabel.CLOSE, StillWantedOption.DROP),
+        (ActionLabel.DROP, StillWantedOption.DROP),
     ],
 )
 def test_an_option_of_a_question_stores_the_answer_to_it(

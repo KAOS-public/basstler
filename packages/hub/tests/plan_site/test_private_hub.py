@@ -253,7 +253,7 @@ def test_a_task_can_be_put_off_or_done_where_the_answer_is_kept(
 
     assert answers_offered_by(asked) == [
         ActionLabel.KEEP,
-        ActionLabel.CLOSE,
+        ActionLabel.DROP,
         QuietLabel.LATER,
     ]
     assert others

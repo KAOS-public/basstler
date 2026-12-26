@@ -453,7 +453,7 @@ def test_a_question_offers_its_answers_where_they_are_kept(facts: PageFacts):
     """
     action = action_of(facts, task_named(facts, COURSE_PAGE), is_question=True)
     assert action == QuestionToAnswer()
-    assert action.button_labels == (ActionLabel.KEEP, ActionLabel.CLOSE)
+    assert action.button_labels == (ActionLabel.KEEP, ActionLabel.DROP)
 
 
 def test_a_question_whose_answer_nothing_keeps_is_prepared_by_a_session(

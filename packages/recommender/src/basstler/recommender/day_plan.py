@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 from functools import cached_property
 
@@ -1060,6 +1060,11 @@ class DayPlanner:
     What a list holds that would be empty, ``None`` to leave it empty.
     """
 
+    time_until_asked_again: timedelta = timedelta(weeks=8)
+    """
+    How long the owner is not asked about work they said they still want.
+    """
+
     @property
     def day(self) -> date:
         """
@@ -1367,6 +1372,7 @@ class DayPlanner:
             for task in listable
             if task.is_usefulness_open
             and task.work_name not in answered_names
+            and not self._was_kept_lately(work_name=task.work_name)
             and task.work_name not in draft.last_shown_by_resting_name
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]
@@ -1392,6 +1398,17 @@ class DayPlanner:
                 contributions=self.benefit_order.explain(task=task),
                 question=FindOutQuestion.about(task=task),
             ),
+        )
+
+    def _was_kept_lately(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work.
+        :return: Whether the owner said less than :attr:`time_until_asked_again` ago
+            that they still want it.
+        """
+        wanted_on = self.knowledge.page_answers.last_day_wanted(work_name=work_name)
+        return (
+            wanted_on is not None and self.day - wanted_on < self.time_until_asked_again
         )
 
     def _areas_short_of_least_share(

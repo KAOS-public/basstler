@@ -42,7 +42,7 @@ class ActionLabel(StrEnum):
     """
 
     KEEP = "Keep it"
-    CLOSE = "Close it"
+    DROP = "Drop it"
     PLAN = "Plan it"
     PREPARE = "Prepare it"
     DRAFT = "Draft it"
@@ -161,7 +161,7 @@ class QuestionToAnswer(TaskAction):
 
     options: tuple[AnswerOption, ...] = (
         AnswerOption(option=StillWantedOption.KEEP, label=ActionLabel.KEEP),
-        AnswerOption(option=StillWantedOption.DROP, label=ActionLabel.CLOSE),
+        AnswerOption(option=StillWantedOption.DROP, label=ActionLabel.DROP),
     )
     """
     What can be answered.
