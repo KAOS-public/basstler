@@ -1129,6 +1129,9 @@ class GitCommandRunner:
         """
         Merge two commits into a new commit, keeping the merge's conflicts in its files.
 
+        .. warning:: Never publish it: its author is whom :data:`UNPUBLISHED_COMMIT_IDENTITY`
+            names, not the user, unless the environment names one.
+
         :param first: The merge's first parent.
         :param second: Its second parent.
         :param message: The commit message.
@@ -1147,7 +1150,8 @@ class GitCommandRunner:
         if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
             merge.raise_if_failed()
         tree, *conflicted_paths = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
-        merge_commit = self.run(
+        runner = replace(self, settings=(*self.settings, *UNPUBLISHED_COMMIT_IDENTITY))
+        merge_commit = runner.run(
             "commit-tree",
             tree,
             GitOption.PARENT,
@@ -1510,6 +1514,16 @@ class TransientGitSetting:
         quoted = f"{self.key}={self.value}".replace("'", r"'\''")
         before = environment.get(GitVariable.CONFIGURATION_PARAMETERS, "")
         return {GitVariable.CONFIGURATION_PARAMETERS: f"{before} '{quoted}'".lstrip()}
+
+
+UNPUBLISHED_COMMIT_IDENTITY = (
+    TransientGitSetting(key="user.name", value="basstler"),
+    TransientGitSetting(key="user.email", value="basstler"),
+)
+"""
+Who commits what never leaves the clone, so that making it needs no identity of the
+user's.
+"""
 
 
 # %% commit trailers
