@@ -19,12 +19,12 @@ from basstler.review_triage.referents import (
     ModuleNames,
     PropertyAccessor,
     ReceivingDecorator,
-    Referent,
 )
 from basstler.review_triage.renames import (
     BindingRename,
     ClassAttribute,
     ModuleMember,
+    Referent,
 )
 from basstler.review_triage.source_positions import SourcePositions, TextEdit
 
@@ -333,8 +333,8 @@ class OccurrenceSearch(ast.NodeVisitor):
                 return None
             if receiver is not None and receiver.parameter_name == name:
                 return ClassInstance(owner=receiver.owner)
-            return self.resolver.imported_referent(
-                names=self.names, binding=bindings[0]
+            return bindings[0].imported_referent(
+                names=self.names, resolver=self.resolver
             )
         return self.resolver.top_level_referent(names=self.names, name=name)
 
@@ -374,9 +374,11 @@ class OccurrenceSearch(ast.NodeVisitor):
             )
         if isinstance(node.value, ast.Call):
             return None
-        return self.resolver.attribute_referent(
-            value=self.expression_referent(expression=node.value),
-            attribute_name=node.attr,
+        value = self.expression_referent(expression=node.value)
+        if value is None:
+            return None
+        return value.attribute_referent(
+            attribute_name=node.attr, resolver=self.resolver
         )
 
     def is_super_call(self, *, expression: ast.expr) -> bool:

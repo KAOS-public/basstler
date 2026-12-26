@@ -12,6 +12,7 @@ import importlib.util
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
@@ -19,23 +20,14 @@ from basstler.review_triage.name_scopes import ImportedMember, NameScope
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
-    ClassAttribute,
     ModuleMember,
+    Referent,
 )
 
+if TYPE_CHECKING:
+    from basstler.review_triage.member_resolver import MemberResolver
+
 # %% what a name refers to
-
-
-@dataclass(frozen=True, kw_only=True)
-class ModuleObject:
-    """
-    A module, as a name or an attribute refers to it.
-    """
-
-    module: str
-    """
-    The module's dotted path.
-    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -67,7 +59,19 @@ class StandardLibraryMember:
 
 
 @dataclass(frozen=True, kw_only=True)
-class ClassInstance:
+class StandardLibraryReferent(StandardLibraryMember, Referent):
+    """
+    A member of the standard library, as a name or an attribute refers to it.
+    """
+
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ClassInstance(Referent):
     """
     The receiver of a method of a module's top-level class: an instance of the class, or
     the class itself in a class method.
@@ -78,13 +82,12 @@ class ClassInstance:
     The class whose method receives it.
     """
 
-
-Referent = (
-    ModuleMember | ModuleObject | ClassAttribute | ClassInstance | StandardLibraryMember
-)
-"""
-What a name or an attribute is proven to refer to.
-"""
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return resolver.attribute_owner(
+            member=self.owner, attribute_name=attribute_name
+        )
 
 
 class StandardLibraryModule(StrEnum):

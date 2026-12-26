@@ -10,11 +10,12 @@ from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from functools import cached_property
 from enum import StrEnum
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 from krrood.patterns.called_positionally import called_positionally
+from krrood.patterns.interface import Interface
 
 from basstler.regular_expression import (
     Anchor,
@@ -25,6 +26,7 @@ from basstler.regular_expression import (
 )
 
 if TYPE_CHECKING:
+    from basstler.review_triage.member_resolver import MemberResolver
     from basstler.review_triage.rename_sources import RenameSource
 
 # %% one rename
@@ -71,8 +73,43 @@ class Rename:
         return False
 
 
+class Referent(Interface):
+    """
+    What a name or an attribute is proven to refer to.
+    """
+
+    @abstractmethod
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        """
+        :param attribute_name: The name of an attribute read from this referent.
+        :param resolver: Proves what the commit's names refer to.
+        :return: What the attribute refers to, ``None`` when it is not proven.
+        """
+
+
 @dataclass(frozen=True, kw_only=True)
-class ModuleMember:
+class ModuleObject(Referent):
+    """
+    A module, as a name or an attribute refers to it.
+    """
+
+    module: str
+    """
+    The module's dotted path.
+    """
+
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return resolver.module_attribute_referent(
+            module=self.module, attribute_name=attribute_name
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModuleMember(Referent):
     """
     A name a module binds at its top level, such as a class it defines.
     """
@@ -87,9 +124,14 @@ class ModuleMember:
     The name the module binds.
     """
 
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return resolver.attribute_owner(member=self, attribute_name=attribute_name)
+
 
 @dataclass(frozen=True, kw_only=True)
-class ClassAttribute:
+class ClassAttribute(Referent):
     """
     A method or attribute a module's top-level class defines.
     """
@@ -103,6 +145,11 @@ class ClassAttribute:
     """
     The attribute's name.
     """
+
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)

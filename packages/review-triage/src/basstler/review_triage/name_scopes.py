@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from krrood.patterns.interface import Interface
@@ -20,7 +21,16 @@ from basstler.review_triage.python_source import (
     SequenceClass,
     SpecialImportName,
 )
-from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.review_triage.renames import (
+    DOTTED_NAME_SEPARATOR,
+    ModuleMember,
+    ModuleObject,
+    Referent,
+)
+
+if TYPE_CHECKING:
+    from basstler.review_triage.member_resolver import MemberResolver
+    from basstler.review_triage.referents import ModuleNames
 
 
 class CodeField(StrEnum):
@@ -189,6 +199,22 @@ class NameBinding(Interface):
         defines.
         """
 
+    @abstractmethod
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        """
+        :param names: The module holding the binding.
+        :param resolver: Proves what the commit's names refer to.
+        :param followed: The members whose imports are being followed.
+        :return: What the binding imports the name as, ``None`` when it imports
+            nothing.
+        """
+
 
 @dataclass(frozen=True, kw_only=True)
 class AssignedValue(NameBinding):
@@ -204,6 +230,15 @@ class AssignedValue(NameBinding):
     @classproperty
     def defines_own_member(cls) -> bool:
         return True
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -221,6 +256,15 @@ class IteratedElement(NameBinding):
     def defines_own_member(cls) -> bool:
         return False
 
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
 
 @dataclass(frozen=True, kw_only=True)
 class DeclaredType(NameBinding):
@@ -237,6 +281,15 @@ class DeclaredType(NameBinding):
     @classproperty
     def defines_own_member(cls) -> bool:
         return True
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -262,6 +315,15 @@ class ImportedDefinition(DefinitionReference):
     def defines_own_member(cls) -> bool:
         return False
 
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
 
 @dataclass(frozen=True, kw_only=True)
 class ImportedMember(ImportedDefinition):
@@ -273,6 +335,23 @@ class ImportedMember(ImportedDefinition):
     """
     The import statement binding it, whose module may be relative.
     """
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        """
+        The member its statement imports, unlike
+        :meth:`ImportedDefinition.imported_referent`.
+        """
+        return resolver.member_referent(
+            module=names.source.imported_module(node=self.statement),
+            member_name=self.defined_name,
+            followed=followed,
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -290,6 +369,15 @@ class ImportedModule(NameBinding):
     def defines_own_member(cls) -> bool:
         return False
 
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return ModuleObject(module=self.module)
+
 
 @dataclass(frozen=True, kw_only=True)
 class LocalDefinition(DefinitionReference):
@@ -302,6 +390,15 @@ class LocalDefinition(DefinitionReference):
     def defines_own_member(cls) -> bool:
         return True
 
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
 
 @dataclass(frozen=True, kw_only=True)
 class UnknownValue(NameBinding):
@@ -312,6 +409,15 @@ class UnknownValue(NameBinding):
     @classproperty
     def defines_own_member(cls) -> bool:
         return False
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 # %% scopes

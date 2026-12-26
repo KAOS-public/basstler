@@ -13,26 +13,21 @@ from functools import cached_property
 from pathlib import PurePosixPath
 
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
-from basstler.review_triage.name_scopes import (
-    ImportedMember,
-    ImportedModule,
-    NameBinding,
-)
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import (
-    ClassInstance,
     ClassStatement,
     InheritanceBuiltin,
     ModuleNames,
-    ModuleObject,
-    Referent,
     StandardLibraryMember,
+    StandardLibraryReferent,
     StandardLibraryModule,
 )
 from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
     ClassAttribute,
     ModuleMember,
+    ModuleObject,
+    Referent,
 )
 
 # %% resolving names across the commit
@@ -114,7 +109,7 @@ class MemberResolver:
         """
         member = ModuleMember(module=module, member_name=member_name)
         if self.is_standard_library(module=module):
-            return StandardLibraryMember(module=module, member_name=member_name)
+            return StandardLibraryReferent(module=module, member_name=member_name)
         names = self.names_of(module=module)
         if names is None or member in followed:
             return None
@@ -158,7 +153,7 @@ class MemberResolver:
             if is_submodule:
                 return ModuleObject(module=submodule)
             if hasattr(builtins, name):
-                return StandardLibraryMember(
+                return StandardLibraryReferent(
                     module=StandardLibraryModule.BUILTINS, member_name=name
                 )
             return None
@@ -167,7 +162,7 @@ class MemberResolver:
         if len(bindings) == 1 and bindings[0].defines_own_member:
             return ModuleMember(module=names.module, member_name=name)
         referents = {
-            self.imported_referent(names=names, binding=binding, followed=followed)
+            binding.imported_referent(names=names, resolver=self, followed=followed)
             for binding in bindings
         }
         return referents.pop() if len(referents) == 1 else None
@@ -197,29 +192,6 @@ class MemberResolver:
             for star in names.scope.star_imports
         )
 
-    def imported_referent(
-        self,
-        *,
-        names: ModuleNames,
-        binding: NameBinding,
-        followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        """
-        :param names: The module holding the binding.
-        :param binding: How one of its scopes binds a name.
-        :param followed: The members whose imports are being followed.
-        :return: What the import binds the name to, ``None`` for any other binding.
-        """
-        if isinstance(binding, ImportedModule):
-            return ModuleObject(module=binding.module)
-        if isinstance(binding, ImportedMember):
-            return self.member_referent(
-                module=names.source.imported_module(node=binding.statement),
-                member_name=binding.defined_name,
-                followed=followed,
-            )
-        return None
-
     def module_expression_referent(
         self, *, names: ModuleNames, expression: ast.expr
     ) -> Referent | None:
@@ -240,34 +212,24 @@ class MemberResolver:
             return self.top_level_referent(names=names, name=expression.id)
         if not isinstance(expression, ast.Attribute):
             return None
-        return self.attribute_referent(
-            value=self.module_expression_referent(
-                names=names, expression=expression.value
-            ),
-            attribute_name=expression.attr,
+        value = self.module_expression_referent(
+            names=names, expression=expression.value
         )
+        if value is None:
+            return None
+        return value.attribute_referent(attribute_name=expression.attr, resolver=self)
 
-    def attribute_referent(
-        self, *, value: Referent | None, attribute_name: str
+    def module_attribute_referent(
+        self, *, module: str, attribute_name: str
     ) -> Referent | None:
         """
-        :param value: What an attribute is read from.
-        :param attribute_name: The attribute's name.
+        :param module: The dotted path of a module.
+        :param attribute_name: The name of an attribute read from it.
         :return: What the attribute refers to, ``None`` when it is not proven.
         """
-        if isinstance(value, ModuleObject):
-            if self.is_standard_library(module=value.module):
-                return StandardLibraryMember(
-                    module=value.module, member_name=attribute_name
-                )
-            return self.member_referent(module=value.module, member_name=attribute_name)
-        if isinstance(value, ClassInstance):
-            return self.attribute_owner(
-                member=value.owner, attribute_name=attribute_name
-            )
-        if isinstance(value, ModuleMember):
-            return self.attribute_owner(member=value, attribute_name=attribute_name)
-        return None
+        if self.is_standard_library(module=module):
+            return StandardLibraryReferent(module=module, member_name=attribute_name)
+        return self.member_referent(module=module, member_name=attribute_name)
 
     # %%% classes
 
