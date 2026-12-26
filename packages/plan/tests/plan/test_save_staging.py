@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import shutil
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -24,6 +25,7 @@ from basstler.plan.exceptions import (
     UnknownStatus,
 )
 from basstler.plan.manifest_tools import BranchIndex
+from basstler.plan.merge import ItemPart, ManifestFieldPart, PlanVersion
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -36,6 +38,7 @@ from basstler.plan.size_limits import StagedPlan
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.concurrent_edits import retitled
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -246,10 +249,9 @@ def retitle(plan_directory: Path) -> None:
     """
     Give the plan in *plan_directory* another title.
     """
-    manifest = PlanManifest.from_file(path=plan_directory / PlanDocument.MANIFEST)
-    PlanManifest(
-        content={**manifest.content, ManifestKey.TITLE.key: "A plan with a new title"}
-    ).write(path=plan_directory / PlanDocument.MANIFEST)
+    retitled(PlanVersion.from_directory(directory=plan_directory)).write(
+        directory=plan_directory
+    )
 
 
 def add_standing_rule(plan_directory: Path) -> None:
@@ -324,6 +326,147 @@ def test_a_save_that_finishes_every_item_of_a_plan_the_session_edited_removes_it
     edit(save.destination.manifest.parent)
 
     assert save.stage() is StagedPlan.REMOVED
+
+
+def test_a_save_names_a_field_taken_out_of_the_plan_it_would_remove(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    A field the saved plan no longer has changed as much as one with another value.
+    """
+    save = finishing_save(plan, tmp_path)
+    plan.manifest.remove_field(key=ManifestKey.TRACKING_ISSUE).write(
+        path=save.destination.manifest
+    )
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        save.stage()
+
+    assert refusal.value.parts == (
+        ManifestFieldPart(key=ManifestKey.TRACKING_ISSUE.key),
+    )
+
+
+def test_a_refused_removal_does_not_say_who_changed_the_plan(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    A title the session itself saved, and then finished the plan without, is named as
+    changed and not as another writer's.
+    """
+    save = finishing_save(plan, tmp_path)
+    retitle(save.destination.manifest.parent)
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        save.stage()
+
+    assert refusal.value.parts == (ManifestFieldPart(key=ManifestKey.TITLE.key),)
+    assert "writer" not in str(refusal.value)
+
+
+# %% an item that merged after another writer changed it
+
+
+@dataclass(frozen=True, kw_only=True)
+class MergedItemSave:
+    """
+    A save that finishes every item of a plan but one, whose pull request has just
+    merged.
+    """
+
+    save: PlanSave
+    """
+    The save.
+    """
+
+    merged_item: PlanItem
+    """
+    The item that merged, as the session read it.
+    """
+
+    @classmethod
+    def from_plan(cls, *, plan: LandedItemsPlan, directory: Path) -> MergedItemSave:
+        """
+        :param plan: The plan as the session read it.
+        :param directory: An empty directory to hold the save.
+        :return: The save, in which the item in progress has merged.
+        """
+        reference = plan.pull_request_of_item_with_status(status=ItemStatus.IN_PROGRESS)
+        merged_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+        save = replace(
+            finishing_save(plan, directory),
+            pull_request_source=RecordedPullRequestSource(records={reference: MERGED}),
+        )
+        plan.manifest.mark_items_done(
+            identifiers={item.identifier for item in plan.manifest.items}
+            - {merged_item.identifier}
+        ).write(path=save.session / PlanDocument.MANIFEST)
+        return cls(save=save, merged_item=merged_item)
+
+    def change_merged_item(self, *, key: ManifestKey, value: Any) -> None:
+        """
+        Have another writer save a new value of one field of the merged item.
+
+        :param key: The field.
+        :param value: Its new value.
+        """
+        path = self.save.destination.manifest
+        PlanManifest.from_file(path=path).set_item_field(
+            identifiers={self.merged_item.identifier}, key=key, value=value
+        ).write(path=path)
+
+
+def test_a_save_names_an_edit_of_a_merged_item_of_the_plan_it_would_remove(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    What another writer noted on an item just before it merged is not lost without a
+    word.
+    """
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
+    merged_item_save.change_merged_item(key=ManifestKey.NOTES, value="Tell the users.")
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        merged_item_save.save.stage()
+
+    edited = ItemPart(item_identifier=merged_item_save.merged_item.identifier)
+    assert refusal.value.parts == (edited,)
+
+
+def test_a_save_names_an_item_added_since_the_read_that_has_merged(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    The session never saw the item another writer added, so its notes are not removed
+    without a word.
+    """
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
+    added = merged_item_save.merged_item
+    for plan_directory in (merged_item_save.save.read, merged_item_save.save.session):
+        path = plan_directory / PlanDocument.MANIFEST
+        manifest = PlanManifest.from_file(path=path)
+        manifest.set_items(
+            items=[
+                item for item in manifest.items if item.identifier != added.identifier
+            ]
+        ).write(path=path)
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        merged_item_save.save.stage()
+
+    assert refusal.value.parts == (ItemPart(item_identifier=added.identifier),)
+
+
+def test_a_dependency_dropped_from_a_merged_item_does_not_keep_its_plan(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    A save drops the dependencies that landed by itself, so nobody's edit is lost.
+    """
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
+    merged_item_save.change_merged_item(key=ManifestKey.DEPENDS_ON, value=[])
+
+    assert merged_item_save.save.stage() is StagedPlan.REMOVED
 
 
 def test_a_save_from_a_checkout_of_another_repository_writes_nothing(

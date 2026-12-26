@@ -252,8 +252,8 @@ class ManifestToolsExitCode(ExitCode):
 
     CHANGED_SINCE_READ = 3
     """
-    Another writer changed a part of the plan the session also changed, or removed the
-    plan, since the session read it.
+    Since the session read the plan, a part the session also changed was changed, the
+    plan was removed, or what the save would remove with the plan was changed.
     """
 
     MERGE_DISAGREES = 4

@@ -384,6 +384,78 @@ def test_an_edit_to_either_of_two_items_with_an_empty_id_is_saved(edited_positio
     assert result.manifest_content == session.manifest_content
 
 
+# %% dependencies that changed since the plan was read
+
+
+@pytest.mark.parametrize(
+    ("read", "latest", "is_edited"),
+    [
+        (["one"], [], False),
+        (["one", "two"], ["two", "one"], False),
+        (["one"], ["one", "three"], True),
+        (["one"], ["three"], True),
+    ],
+)
+def test_only_an_added_dependency_is_an_edit_of_an_item(
+    read: list[str], latest: list[str], is_edited: bool
+):
+    """
+    A save takes dependencies off by itself as they land, and never adds one.
+    """
+    read_plan, latest_plan = (
+        set_item_fields(read_version(), SECOND_ITEM, {ManifestKey.DEPENDS_ON: value})
+        for value in (read, latest)
+    )
+
+    edits = PlanMerge(
+        read=read_plan, session=read_plan, latest=latest_plan
+    ).edits_since_read
+
+    assert edits == ((ItemPart(item_identifier=SECOND_ITEM),) if is_edited else ())
+
+
+# %% items added or dropped since the plan was read
+
+
+def test_an_item_added_since_the_plan_was_read_is_an_edit():
+    """
+    Neither the plan as read nor the session's edit of it holds the item.
+    """
+    read = read_version()
+    latest = add_new_item(read)
+    (added,) = latest.items_by_identifier.keys() - read.items_by_identifier.keys()
+
+    edits = PlanMerge(read=read, session=read, latest=latest).edits_since_read
+
+    assert edits == (ItemPart(item_identifier=added),)
+
+
+def test_an_item_the_session_added_itself_is_no_edit():
+    """
+    The session's own item, saved since it read the plan, is not lost unseen.
+    """
+    session = add_new_item(read_version())
+
+    edits = PlanMerge(
+        read=read_version(), session=session, latest=session
+    ).edits_since_read
+
+    assert edits == ()
+
+
+def test_an_item_dropped_since_the_plan_was_read_is_no_edit():
+    """
+    A save drops an item by itself once its work lands.
+    """
+    read = read_version()
+
+    edits = PlanMerge(
+        read=read, session=read, latest=without_item(read, SECOND_ITEM)
+    ).edits_since_read
+
+    assert edits == ()
+
+
 # %% edits to the same part
 
 

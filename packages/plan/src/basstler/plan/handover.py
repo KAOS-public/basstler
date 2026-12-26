@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import shlex
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
@@ -135,15 +135,10 @@ class HandoverPlan:
                     if reference.plan_id in left_out_plans
                     for plan in [left_out_plans[reference.plan_id]]
                 }
-            ).content
+            )
             for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_sessions(self) -> HandoverPlan:
         """
@@ -151,34 +146,17 @@ class HandoverPlan:
             a session can open it.
         """
         items = [
-            {
-                key: value
-                for key, value in item.content.items()
-                if key != ManifestKey.SESSION.key
-            }
-            for item in self.manifest.items
+            item.remove_field(key=ManifestKey.SESSION) for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_handover_record(self) -> HandoverPlan:
         """
         :return: This plan without its :class:`HandoverRecord`, which marks only the
             sender's copy.
         """
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={
-                    key: value
-                    for key, value in self.manifest.content.items()
-                    if key != ManifestKey.HANDED_OVER.key
-                }
-            ),
-            roadmap_text=self.roadmap_text,
+        return replace(
+            self, manifest=self.manifest.remove_field(key=ManifestKey.HANDED_OVER)
         )
 
     def moved_to_repository(self, *, repository: Repository) -> HandoverPlan:
@@ -192,31 +170,20 @@ class HandoverPlan:
         if repository == self.manifest.default_repository:
             return self
         items = [
-            {
-                **item.content,
-                ManifestKey.REPOSITORY.key: self.manifest.repository_of(
-                    item=item
-                ).full_name,
-            }
+            item.set_field(
+                key=ManifestKey.REPOSITORY,
+                value=self.manifest.repository_of(item=item).full_name,
+            )
             if item.branch or item.pull_request_number is not None
-            else item.content
+            else item
             for item in self.manifest.items
         ]
-        content = {
-            key: value
-            for key, value in self.manifest.content.items()
-            if key != ManifestKey.TRACKING_ISSUE.key
-        }
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={
-                    **content,
-                    ManifestKey.DEFAULT_REPOSITORY.key: repository.full_name,
-                    ManifestKey.ITEMS.key: items,
-                }
-            ),
-            roadmap_text=self.roadmap_text,
+        manifest = (
+            self.manifest.remove_field(key=ManifestKey.TRACKING_ISSUE)
+            .set_field(key=ManifestKey.DEFAULT_REPOSITORY, value=repository.full_name)
+            .set_items(items=items)
         )
+        return replace(self, manifest=manifest)
 
     def record_pull_requests(self, *, numbers: Mapping[str, int]) -> HandoverPlan:
         """
@@ -225,24 +192,14 @@ class HandoverPlan:
         :return: This plan with each of those items naming its pull request there.
         """
         items = [
-            {
-                **{
-                    key: value
-                    for key, value in item.content.items()
-                    if key != ManifestKey.REPOSITORY.key
-                },
-                ManifestKey.PULL_REQUEST_NUMBER.key: numbers[item.identifier],
-            }
+            item.remove_field(key=ManifestKey.REPOSITORY).set_field(
+                key=ManifestKey.PULL_REQUEST_NUMBER, value=numbers[item.identifier]
+            )
             if item.identifier in numbers
-            else item.content
+            else item
             for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     @property
     def anchor(self) -> str:
@@ -657,11 +614,8 @@ class PlanHandover:
             )
             manifest = PlanManifest.from_yaml(text=documents.manifest_text)
             documents.save(
-                manifest_text=PlanManifest(
-                    content={
-                        **manifest.content,
-                        ManifestKey.HANDED_OVER.key: record.manifest_entry,
-                    }
+                manifest_text=manifest.set_field(
+                    key=ManifestKey.HANDED_OVER, value=record.manifest_entry
                 ).text,
                 roadmap_text=documents.roadmap_text,
                 project_root=project_root,

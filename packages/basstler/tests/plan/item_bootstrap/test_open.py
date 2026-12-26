@@ -30,11 +30,13 @@ from basstler.plan.item_bootstrap.opening import (
     GitHubPullRequestOpener,
     WorkOpener,
 )
+from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanDocument,
+    PlanItem,
     PlanManifest,
 )
 
@@ -456,6 +458,31 @@ def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
             **{written_key.key: value for written_key, value in fields.items()},
         }
     }
+
+
+def test_opening_an_item_again_that_has_just_merged_reports_it_removed(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    Nothing on the item changes, so the save succeeds, and it drops the item.
+    """
+    item = PlanItem(content=item_named(PLAN_MANIFEST, SECOND_ITEM))
+    repository_with_a_merged_dependency.run_git(
+        "push", "origin", f"HEAD:refs/heads/{item.branch}"
+    )
+
+    report = WorkOpener(
+        project_root=repository_with_a_merged_dependency.project_root
+    ).open(
+        request=open_request(
+            item_identifier=SECOND_ITEM,
+            branch=item.branch,
+            session_url=item.content[ManifestKey.SESSION.key],
+            pull_request_number=item.pull_request_number,
+        )
+    )
+
+    assert report.removal is LandedRemoval.ITEM
 
 
 def test_an_edit_of_an_item_that_has_just_merged_is_refused(

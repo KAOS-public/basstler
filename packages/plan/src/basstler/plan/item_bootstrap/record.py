@@ -12,7 +12,7 @@ from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.item_bootstrap.documents import PlanDocuments
 from basstler.plan.item_bootstrap.exceptions import IncompleteNewItemError
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.item_bootstrap.sources_to_add import HasSourcesToAdd
 from basstler.plan.model import (
     ItemIndentation,
@@ -207,6 +207,9 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             created_item=created_item,
+            removal=LandedRemoval.from_saved_plan(
+                saved=saved, item_identifier=self.item_identifier
+            ),
             depends_on=(
                 tuple(PlanItem(content=saved_item).dependencies)
                 if self.depends_on is not None and saved_item is not None
