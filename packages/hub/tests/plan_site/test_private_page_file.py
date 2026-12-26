@@ -92,6 +92,23 @@ def test_its_buttons_copy_in_the_file_too(
     assert browser_page.get_by_text(first.action.pasting_hint).is_visible()
 
 
+def test_two_pages_from_the_same_files_and_time_are_the_same(
+    morning: PrivateMorning, tmp_path: Path
+):
+    """
+    Also with work that no page shows.
+    """
+    idea = morning.add_idea_without_a_page()
+    outputs = (tmp_path / "first.html", tmp_path / "second.html")
+    for output in outputs:
+        write_page(morning, output)
+
+    first, second = (TextFile(path=output).read() for output in outputs)
+
+    assert first == second
+    assert f"<li>{idea.title}</li>" in first
+
+
 @pytest.mark.parametrize("marker", [SiteFile.NO_JEKYLL, SiteFile.DIGEST])
 def test_a_site_never_gets_the_page(
     morning: PrivateMorning, tmp_path: Path, marker: SiteFile

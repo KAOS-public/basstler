@@ -15,7 +15,14 @@ from basstler.plan_site.private_ranking_command import (
     PrivateRankingSettings,
     write_daily_list,
 )
+from basstler.recommender.outside_work import (
+    OutsideWork,
+    OutsideWorks,
+    OutsideWorkState,
+)
 from basstler.recommender.short_texts import ShortTexts
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_task import TaskKind
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
 
@@ -60,6 +67,22 @@ class PrivateMorning:
             output=morning.daily_list,
         )
         return morning
+
+    def add_idea_without_a_page(self) -> OutsideWork:
+        """
+        :return: Work nobody judged and no page shows, now among the person's files.
+        """
+        idea = OutsideWork(
+            work=WorkReferenceText().read(
+                value="example/kitchen:menu/new-soup", read=None
+            ),
+            title="A new soup",
+            focus_area_name="household",
+            task_kind=TaskKind.BUILD,
+            state=OutsideWorkState.IDEA,
+        )
+        OutsideWorks(items=(idea,)).write_to(folder=self.private_folder)
+        return idea
 
     @property
     def recommendations(self) -> Path:

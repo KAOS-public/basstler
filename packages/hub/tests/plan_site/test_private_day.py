@@ -196,6 +196,18 @@ def test_work_nobody_judged_stands_apart(day: PrivateDay):
     assert [named.title for named in day.unjudged] == ["Print the weekly timetable"]
 
 
+def test_unjudged_work_without_a_page_is_named_by_its_title(morning: PrivateMorning):
+    """
+    The other has a page to open.
+    """
+    idea = morning.add_idea_without_a_page()
+
+    unjudged = {work.title: work.url for work in morning.day.unjudged}
+
+    assert unjudged[idea.title] is None
+    assert unjudged["Print the weekly timetable"] is not None
+
+
 def test_the_area_with_the_largest_least_share_leads(morning: PrivateMorning):
     """
     The thesis has a least share, the tools only a most share: the first leads and the

@@ -8,6 +8,7 @@ from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Self
 
 from pydantic import AwareDatetime
 
@@ -24,11 +25,10 @@ from basstler.plan_site.private_day.offered_answers import OfferedAnswer
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
-from basstler.recommender.page_documents import NamedWork
 from basstler.recommender.priority_policy import WeeklyTarget
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
 from basstler.recommender.wording import SentenceStart
-from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 
 # %% what the page shows
 
@@ -47,6 +47,34 @@ class AreaTasks(ValidatedJSONModel):
     """
     The tasks, the one that helps most first.
     """
+
+
+class UnjudgedWork(ValidatedJSONModel):
+    """
+    Ready work of which nobody said whom it helps.
+    """
+
+    title: str
+    """
+    What it is.
+    """
+
+    url: str | None
+    """
+    The first page that shows it, ``None`` when none does.
+    """
+
+    @classmethod
+    def of_work(cls, *, work: WorkReference, links: WorkLinks) -> Self:
+        """
+        :param work: A piece of work.
+        :param links: The links of the morning's work.
+        :return: It with the first of its links, under that link's own title.
+        """
+        link = next(iter(links.links_of(work=work)), None)
+        if link is None:
+            return cls(title=links.title_of(work=work), url=None)
+        return cls(title=link.title, url=link.url)
 
 
 class PrivateDay(ValidatedJSONModel):
@@ -87,7 +115,7 @@ class PrivateDay(ValidatedJSONModel):
     largest least share first.
     """
 
-    unjudged: tuple[NamedWork, ...]
+    unjudged: tuple[UnjudgedWork, ...]
     """
     The ready work nobody judged.
     """
@@ -205,7 +233,7 @@ class PrivateDayMaker:
                 tasks=[task for task in others if task.is_worth_listing]
             ),
             unjudged=tuple(
-                links.named(work=task.work_reference)
+                UnjudgedWork.of_work(work=task.work_reference, links=links)
                 for task in others
                 if task.is_usefulness_open
             ),
