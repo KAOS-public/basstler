@@ -8,6 +8,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 import pytest
@@ -19,29 +20,69 @@ from basstler_testing.constants.environment import (
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.script_runner import BashScriptRunner
+from basstler.text_file import TextFile
 
 # %% an installed triage
 
-PINNED_COMMIT = "0123456789abcdef0123456789abcdef01234567"
-"""
-A basstler commit, given in full so the script looks nothing up.
-"""
 
-REPOSITORY = "owner/name"
-"""
-The repository the pull requests under test are opened on.
-"""
+class BasstlerCommit(StrEnum):
+    """
+    The basstler commits the script is pinned to.
+    """
 
-PULL_REQUEST_NUMBER = "12"
-"""
-The number of the pull request under test.
-"""
+    PINNED = "0123456789abcdef0123456789abcdef01234567"
+    """
+    A basstler commit, given in full so the script looks nothing up.
+    """
+
+
+class TriagedPullRequest(StrEnum):
+    """
+    The pull request under test, as the script is given it.
+    """
+
+    REPOSITORY = "owner/name"
+    """
+    The repository the pull request is opened on.
+    """
+
+    NUMBER = "12"
+    """
+    The number of the pull request.
+    """
+
+
+class ReviewTriageScriptOption(StrEnum):
+    """
+    The options of ``scripts/review-triage.sh``.
+    """
+
+    MARK_VIEWED = "--mark-viewed"
+    """
+    Also mark the mechanical files viewed.
+    """
+
+    VERBOSE = "--verbose"
+    """
+    Also print basstler's installation and the whole triage.
+    """
+
+
+class MarkViewedOption(StrEnum):
+    """
+    The options of ``basstler review-triage mark-viewed`` the script passes on.
+    """
+
+    SUMMARY_ONLY = "--summary-only"
+    """
+    Print only the triage's summary.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
 class InstalledTriage:
     """
-    The script's home with basstler already installed at :data:`PINNED_COMMIT`, its
+    The script's home with basstler installed at :attr:`BasstlerCommit.PINNED`, its
     interpreter replaced by one recording what it is asked to run.
     """
 
@@ -66,8 +107,10 @@ class InstalledTriage:
         interpreter.parent.mkdir(parents=True)
         shutil.copy(DatasetLocation.RECORDING_PYTHON_STUB, interpreter)
         interpreter.chmod(FileMode.EXECUTABLE)
-        (environment / ".basstler-commit").write_text(f"{PINNED_COMMIT}\n")
-        return cls(environment.parent, parent / "python-calls.log")
+        TextFile(path=environment / ".basstler-commit").write(
+            text=f"{BasstlerCommit.PINNED}\n"
+        )
+        return cls(home=environment.parent, call_log=parent / "python-calls.log")
 
     def run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         """
@@ -81,7 +124,7 @@ class InstalledTriage:
             *arguments,
             **{
                 ReviewTriageScriptVariable.HOME: str(self.home),
-                ReviewTriageScriptVariable.REFERENCE: PINNED_COMMIT,
+                ReviewTriageScriptVariable.REFERENCE: BasstlerCommit.PINNED,
                 RecordingPythonStubVariable.CALL_LOG: str(self.call_log),
             },
         )
@@ -107,7 +150,7 @@ class InstalledTriage:
         return subprocess.run(
             ["git", "-C", str(self.clone(repository)), "remote", "get-url", "origin"],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             check=True,
         ).stdout.strip()
 
@@ -127,19 +170,28 @@ def installed_triage(tmp_path: Path) -> InstalledTriage:
 @pytest.mark.parametrize(
     "pull_request",
     [
-        f"https://github.com/{REPOSITORY}/pull/{PULL_REQUEST_NUMBER}",
-        f"https://github.com/{REPOSITORY}/pull/{PULL_REQUEST_NUMBER}/files",
-        f"{REPOSITORY}#{PULL_REQUEST_NUMBER}",
+        f"https://github.com/{TriagedPullRequest.REPOSITORY}/pull/{TriagedPullRequest.NUMBER}",
+        f"https://github.com/{TriagedPullRequest.REPOSITORY}/pull/{TriagedPullRequest.NUMBER}/files",
+        f"{TriagedPullRequest.REPOSITORY}#{TriagedPullRequest.NUMBER}",
     ],
 )
 def test_a_single_argument_naming_the_pull_request_triages_it(
     tmp_path: Path, pull_request: str
 ) -> None:
+    """
+    A pull request URL or ``owner/name#number`` runs the same as repository and number.
+    """
     by_repository_and_number = InstalledTriage.create(tmp_path / "separate")
-    by_repository_and_number.run(REPOSITORY, PULL_REQUEST_NUMBER, "--mark-viewed")
+    by_repository_and_number.run(
+        TriagedPullRequest.REPOSITORY,
+        TriagedPullRequest.NUMBER,
+        ReviewTriageScriptOption.MARK_VIEWED,
+    )
     by_single_argument = InstalledTriage.create(tmp_path / "single")
 
-    completed = by_single_argument.run(pull_request, "--mark-viewed")
+    completed = by_single_argument.run(
+        pull_request, ReviewTriageScriptOption.MARK_VIEWED
+    )
 
     assert completed.returncode == 0, completed.stderr
     assert (
@@ -151,47 +203,63 @@ def test_a_single_argument_naming_the_pull_request_triages_it(
 def test_a_repository_without_a_number_asks_for_its_open_pull_requests(
     installed_triage: InstalledTriage,
 ) -> None:
-    completed = installed_triage.run(REPOSITORY)
+    """
+    A repository alone has basstler list its open pull requests.
+    """
+    completed = installed_triage.run(TriagedPullRequest.REPOSITORY)
 
     assert completed.returncode == 0, completed.stderr
-    assert installed_triage.recorded_arguments() == ["-", REPOSITORY]
+    assert installed_triage.recorded_arguments() == ["-", TriagedPullRequest.REPOSITORY]
 
 
 # %% how much is printed
-
-SUMMARY_ONLY_OPTION = "--summary-only"
-"""
-The option of ``basstler review-triage mark-viewed`` printing only the triage's summary.
-"""
 
 
 def test_marking_viewed_prints_only_the_summary_by_default(
     installed_triage: InstalledTriage,
 ) -> None:
-    completed = installed_triage.run(REPOSITORY, PULL_REQUEST_NUMBER, "--mark-viewed")
+    """
+    Marking files viewed passes on :attr:`MarkViewedOption.SUMMARY_ONLY`.
+    """
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY,
+        TriagedPullRequest.NUMBER,
+        ReviewTriageScriptOption.MARK_VIEWED,
+    )
 
     assert completed.returncode == 0, completed.stderr
-    assert SUMMARY_ONLY_OPTION in installed_triage.recorded_arguments()
+    assert MarkViewedOption.SUMMARY_ONLY in installed_triage.recorded_arguments()
 
 
 def test_marking_viewed_verbosely_prints_the_whole_triage(
     installed_triage: InstalledTriage,
 ) -> None:
+    """
+    Marking files viewed verbosely prints the whole triage.
+    """
     completed = installed_triage.run(
-        REPOSITORY, PULL_REQUEST_NUMBER, "--mark-viewed", "--verbose"
+        TriagedPullRequest.REPOSITORY,
+        TriagedPullRequest.NUMBER,
+        ReviewTriageScriptOption.MARK_VIEWED,
+        ReviewTriageScriptOption.VERBOSE,
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert SUMMARY_ONLY_OPTION not in installed_triage.recorded_arguments()
+    assert MarkViewedOption.SUMMARY_ONLY not in installed_triage.recorded_arguments()
 
 
 def test_a_report_is_printed_whole_without_verbose(
     installed_triage: InstalledTriage,
 ) -> None:
-    completed = installed_triage.run(REPOSITORY, PULL_REQUEST_NUMBER)
+    """
+    A report without marking files viewed is printed whole.
+    """
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY, TriagedPullRequest.NUMBER
+    )
 
     assert completed.returncode == 0, completed.stderr
-    assert SUMMARY_ONLY_OPTION not in installed_triage.recorded_arguments()
+    assert MarkViewedOption.SUMMARY_ONLY not in installed_triage.recorded_arguments()
 
 
 # %% the clone's origin
@@ -200,18 +268,26 @@ def test_a_report_is_printed_whole_without_verbose(
 def test_the_clone_names_the_repository_as_its_origin(
     installed_triage: InstalledTriage,
 ) -> None:
-    completed = installed_triage.run(REPOSITORY, PULL_REQUEST_NUMBER)
+    """
+    A fresh clone's ``origin`` is the repository's GitHub URL.
+    """
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY, TriagedPullRequest.NUMBER
+    )
 
     assert completed.returncode == 0, completed.stderr
-    assert installed_triage.origin_url(REPOSITORY) == (
-        f"https://github.com/{REPOSITORY}.git"
+    assert installed_triage.origin_url(TriagedPullRequest.REPOSITORY) == (
+        f"https://github.com/{TriagedPullRequest.REPOSITORY}.git"
     )
 
 
 def test_a_clone_with_another_origin_is_pointed_at_the_repository(
     installed_triage: InstalledTriage,
 ) -> None:
-    clone = installed_triage.clone(REPOSITORY)
+    """
+    An existing clone with another ``origin`` is pointed at the repository.
+    """
+    clone = installed_triage.clone(TriagedPullRequest.REPOSITORY)
     clone.mkdir(parents=True)
     subprocess.run(["git", "-C", str(clone), "init", "--quiet"], check=True)
     subprocess.run(
@@ -219,9 +295,11 @@ def test_a_clone_with_another_origin_is_pointed_at_the_repository(
         check=True,
     )
 
-    completed = installed_triage.run(REPOSITORY, PULL_REQUEST_NUMBER)
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY, TriagedPullRequest.NUMBER
+    )
 
     assert completed.returncode == 0, completed.stderr
-    assert installed_triage.origin_url(REPOSITORY) == (
-        f"https://github.com/{REPOSITORY}.git"
+    assert installed_triage.origin_url(TriagedPullRequest.REPOSITORY) == (
+        f"https://github.com/{TriagedPullRequest.REPOSITORY}.git"
     )
