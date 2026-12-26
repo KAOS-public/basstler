@@ -9,8 +9,8 @@ import secrets
 import socket
 from dataclasses import dataclass, field
 from datetime import timedelta
-from functools import partial
 from enum import StrEnum
+from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -41,13 +41,13 @@ from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
 from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.release_notice import ReleaseNotice
-from basstler.setup.plugin_updates import PluginSource
 from basstler.plan_site.release_update import (
     PluginUpdateCommand,
     ReleaseUpdate,
     UpdateState,
 )
 from basstler.render_common import TemplatePage
+from basstler.setup.plugin_updates import PluginSource
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
@@ -396,9 +396,12 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
     @override
     def end_headers(self) -> None:
         """
-        Forbid caching, so a page is never older than the build.
+        Forbid caching, so a page is never older than the build, and framing, so no
+        other site can have its reader press a button here.
         """
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         super().end_headers()
 
     @override

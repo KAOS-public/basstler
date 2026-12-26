@@ -118,14 +118,14 @@ class PrivateDay(ValidatedJSONModel):
         )
 
     @property
-    def offered_answers(self) -> Iterator[OfferedAnswer]:
+    def answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
         """
-        Every answer the page has a button for.
+        The answers the page has buttons for, those about one thing together.
         """
         for task in self.tasks:
-            yield from task.answers
+            yield task.answers
         if self.goal_question is not None:
-            yield from self.goal_question.answers
+            yield self.goal_question.answers
 
     @property
     def other_task_count(self) -> int:

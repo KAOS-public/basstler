@@ -27,6 +27,7 @@ from basstler.github.client import (
     PageParameter,
 )
 from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter, PullRequestListState
 from basstler.plan_site.local_server import (
@@ -34,7 +35,6 @@ from basstler.plan_site.local_server import (
     LocalSiteServer,
     ReleaseUpdateField,
 )
-from basstler.github.release_version import ReleaseVersion
 from basstler.plan_site.local_site import (
     LocalBuildAttribute,
     LocalBuildStateField,
@@ -105,6 +105,33 @@ def request(
     body = response.read().decode()
     connection.close()
     return HTTPStatus(response.status), body, response.headers
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/"),
+        ("GET", "/no-such-page"),
+        ("GET", LocalSiteServer.build_state_path),
+        ("HEAD", "/"),
+        ("POST", "/"),
+        ("POST", LocalSiteServer.private_answers_path),
+    ],
+)
+def test_no_other_page_can_frame_an_answer_of_the_server(
+    server: LocalSiteServer, method: str, path: str
+):
+    """
+    Another site could else have its reader press the buttons of the page in its frame.
+    """
+    server.site.refresh()
+    connection = http.client.HTTPConnection(*server.server_address)
+    connection.request(method, path)
+    headers = connection.getresponse().headers
+    connection.close()
+
+    assert headers["X-Frame-Options"] == "DENY"
+    assert headers["Content-Security-Policy"] == "frame-ancestors 'none'"
 
 
 def test_the_server_listens_on_the_loopback_address_only(server: LocalSiteServer):

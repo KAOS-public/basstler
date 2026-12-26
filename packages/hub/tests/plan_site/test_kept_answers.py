@@ -6,6 +6,7 @@ refused.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -344,6 +345,129 @@ def test_only_answers_that_hold_stand(day: PrivateDay, desk: AnswerDesk):
     assert desk.standing_answers == (
         StandingAnswer(answer=second.identifier, line=second.confirmation),
     )
+
+
+def test_an_answer_given_again_keeps_the_time_it_was_first_given(
+    day: PrivateDay, place: PrivateDayFolder, desk: AnswerDesk
+):
+    """
+    And says when it changed, as the other page does.
+    """
+    answer = answer_reading(day.today[0], QuietLabel.DONE)
+    desk.take(posted=PostedAnswer(answer=answer.identifier))
+
+    desk.take(posted=PostedAnswer(answer=answer.identifier))
+
+    stored = place.read_answer(path=answer.path, kind=FeedbackDocument)
+    assert (stored.at, stored.changed_at) == (
+        PRESSED_AT,
+        PRESSED_AT + timedelta(minutes=1),
+    )
+
+
+# %% two tabs
+
+
+@pytest.mark.parametrize(
+    ("first_label", "last_label"),
+    [
+        (QuietLabel.LATER, QuietLabel.DONE),
+        (QuietLabel.DONE, QuietLabel.LATER),
+    ],
+)
+def test_a_task_answered_twice_holds_only_the_last_answer(
+    day: PrivateDay,
+    place: PrivateDayFolder,
+    desk: AnswerDesk,
+    first_label: QuietLabel,
+    last_label: QuietLabel,
+):
+    """
+    The earlier one, given in another tab, is stored as taken back.
+    """
+    first, last = (
+        answer_reading(day.today[0], label) for label in (first_label, last_label)
+    )
+    desk.take(posted=PostedAnswer(answer=first.identifier))
+
+    desk.take(posted=PostedAnswer(answer=last.identifier))
+
+    [standing] = desk.standing_answers
+    assert standing.answer == last.identifier
+    assert place.read_answer(path=first.path, kind=FeedbackDocument).undone
+
+
+def test_an_answered_question_that_is_put_off_after_all_is_only_put_off(
+    day: PrivateDay, desk: AnswerDesk
+):
+    """
+    Later is stored elsewhere than the answer to the question.
+    """
+    keep, later = (
+        answer_reading(question_of(day), label)
+        for label in (ActionLabel.KEEP, QuietLabel.LATER)
+    )
+    desk.take(posted=PostedAnswer(answer=keep.identifier))
+
+    desk.take(posted=PostedAnswer(answer=later.identifier))
+
+    [standing] = desk.standing_answers
+    assert standing.answer == later.identifier
+
+
+def test_undo_never_takes_back_the_answer_of_another_tab(
+    day: PrivateDay, desk: AnswerDesk
+):
+    """
+    Both answers to a question are stored in one document.
+    """
+    question = question_of(day)
+    [keep, drop] = [
+        answer for answer in question.answers if isinstance(answer, OfferedOption)
+    ]
+    for answer in (keep, drop):
+        desk.take(posted=PostedAnswer(answer=answer.identifier))
+
+    refused = desk.take(posted=PostedAnswer(answer=keep.identifier, undone=True))
+
+    assert refused is None
+    [standing] = desk.standing_answers
+    assert standing.answer == drop.identifier
+
+
+def test_an_answer_is_taken_back_only_once(
+    day: PrivateDay, place: PrivateDayFolder, desk: AnswerDesk
+):
+    """
+    A second Undo changes nothing.
+    """
+    answer = answer_reading(day.today[0], QuietLabel.LATER)
+    undo = PostedAnswer(answer=answer.identifier, undone=True)
+    desk.take(posted=PostedAnswer(answer=answer.identifier))
+    desk.take(posted=undo)
+    stored = place.read_answer(path=answer.path, kind=FeedbackDocument)
+
+    assert desk.take(posted=undo) is None
+    assert place.read_answer(path=answer.path, kind=FeedbackDocument) == stored
+
+
+def test_answers_to_one_task_at_the_same_instant_are_all_taken(
+    day: PrivateDay, desk: AnswerDesk
+):
+    """
+    From four tabs pressing the same button again and again.
+    """
+    answer = answer_reading(day.today[0], QuietLabel.LATER)
+
+    with ThreadPoolExecutor(max_workers=4) as tabs:
+        lines = list(
+            tabs.map(
+                lambda _: desk.take(posted=PostedAnswer(answer=answer.identifier)),
+                range(100),
+            )
+        )
+
+    assert lines == [answer.confirmation] * 100
 
 
 # %% refusing

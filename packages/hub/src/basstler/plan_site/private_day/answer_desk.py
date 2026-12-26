@@ -4,8 +4,9 @@ Taking the owner's answers to their own day.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated
@@ -15,6 +16,7 @@ from pydantic import Field
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.private_day.offered_answers import GivenAnswer, OfferedAnswer
 from basstler.plan_site.private_day.private_place import PrivateDayPlace
+from basstler.recommender.page_documents import HasAnswerTimes
 
 # %% what a page posts
 
@@ -95,6 +97,13 @@ class AnswerDesk:
     Tells the current time.
     """
 
+    lock: threading.Lock = field(
+        default_factory=threading.Lock, init=False, compare=False, repr=False
+    )
+    """
+    Held while an answer is taken, so that two at once do not mix.
+    """
+
     @property
     def standing_answers(self) -> tuple[StandingAnswer, ...]:
         """
@@ -102,57 +111,102 @@ class AnswerDesk:
         """
         return tuple(
             StandingAnswer(answer=offered.identifier, line=offered.confirmation)
-            for offered in self._offered_answers()
-            if (
-                stored := self.place.read_answer(
-                    path=offered.path, kind=offered.document_kind
-                )
-            )
-            is not None
-            and not stored.undone
-            and offered.is_given_by(document=stored)
+            for group in self._answer_groups()
+            for offered in group
+            if self._standing_document(offered=offered) is not None
         )
 
     def take(self, *, posted: PostedAnswer) -> str | None:
         """
         :param posted: A press of a button.
         :return: The line to show once the answer is stored, ``None`` when the day does
-            not offer it, it lacks something or there is nothing to take back.
+            not offer it, it lacks something or is not there to take back.
         """
-        offered = next(
-            (
-                offered
-                for offered in self._offered_answers()
-                if offered.identifier == posted.answer
-            ),
-            None,
+        with self.lock:
+            found = next(
+                (
+                    (offered, group)
+                    for group in self._answer_groups()
+                    for offered in group
+                    if offered.identifier == posted.answer
+                ),
+                None,
+            )
+            if found is None:
+                return None
+            offered, group = found
+            is_taken = (
+                self._take_back(offered=offered)
+                if posted.undone
+                else self._keep(offered=offered, posted=posted, group=group)
+            )
+            return offered.confirmation if is_taken else None
+
+    def _take_back(self, *, offered: OfferedAnswer) -> bool:
+        """
+        Store that an answer was taken back.
+
+        :param offered: The answer.
+        :return: Whether it was the one that held.
+        """
+        standing = self._standing_document(offered=offered)
+        if standing is None:
+            return False
+        self.place.keep_answer(
+            path=offered.path,
+            answer=replace(standing, undone=True, changed_at=self.clock()),
         )
-        if offered is None:
-            return None
+        return True
+
+    def _keep(
+        self,
+        *,
+        offered: OfferedAnswer,
+        posted: PostedAnswer,
+        group: tuple[OfferedAnswer, ...],
+    ) -> bool:
+        """
+        Store an answer in place of every other one about the same thing.
+
+        :param offered: The answer.
+        :param posted: What was given with it.
+        :param group: Every answer about that.
+        :return: Whether all it needs was given.
+        """
         now = self.clock()
         earlier = self.place.read_answer(path=offered.path, kind=offered.document_kind)
-        if posted.undone:
-            if earlier is None:
-                return None
-            answer = replace(earlier, undone=True, changed_at=now)
-        else:
-            given = GivenAnswer(
-                given_on=now.astimezone().date(),
-                at=now if earlier is None else earlier.at,
-                changed_at=None if earlier is None else now,
-                sentence=posted.sentence,
-                day=posted.day if isinstance(posted.day, date) else None,
-            )
-            if not offered.is_complete_with(given=given):
-                return None
-            answer = offered.document_of(given=given)
-        self.place.keep_answer(path=offered.path, answer=answer)
-        return offered.confirmation
+        given = GivenAnswer(
+            given_on=now.astimezone().date(),
+            at=now if earlier is None else earlier.at,
+            changed_at=None if earlier is None else now,
+            sentence=posted.sentence,
+            day=posted.day if isinstance(posted.day, date) else None,
+        )
+        if not offered.is_complete_with(given=given):
+            return False
+        self.place.keep_answer(
+            path=offered.path, answer=offered.document_of(given=given)
+        )
+        for other in group:
+            if other.path != offered.path:
+                self._take_back(offered=other)
+        return True
 
-    def _offered_answers(self) -> Iterator[OfferedAnswer]:
+    def _standing_document(self, *, offered: OfferedAnswer) -> HasAnswerTimes | None:
         """
-        :return: Every answer of the day, none before the first.
+        :param offered: An answer of the day.
+        :return: What it is stored as, ``None`` when it does not hold.
+        """
+        stored = self.place.read_answer(path=offered.path, kind=offered.document_kind)
+        if stored is None or stored.undone or not offered.is_given_by(document=stored):
+            return None
+        return stored
+
+    def _answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
+        """
+        :return: The answers of the day, those about one thing together; none before
+            the first day.
         """
         day = self.place.read_day()
         if day is not None:
-            yield from day.offered_answers
+            yield from day.answer_groups
