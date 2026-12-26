@@ -192,10 +192,20 @@ class PrivateTaskMaker:
         named = replace(shown, title=BeginningOfText(words=title, most_words=room).text)
         if not self.are_answers_kept:
             return named
-        answers = TaskAnswers(
-            facts=self.facts, work=named.work, title=named.title, action=action
+        return replace(named, answers=self.answers_of(task=named).offered)
+
+    def answers_of(self, *, task: PrivateTask) -> TaskAnswers:
+        """
+        :param task: A task as the page shows it.
+        :return: What the owner can answer about it.
+        """
+        return TaskAnswers(
+            facts=self.facts,
+            work=task.work,
+            title=task.title,
+            full_title=task.full_title,
+            action=task.action,
         )
-        return replace(named, answers=answers.offered)
 
     def _repository_of(self, *, task: AssessedTask) -> Repository | None:
         """

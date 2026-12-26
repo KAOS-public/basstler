@@ -32,6 +32,7 @@ from basstler.plan_site.desktop_launcher import (
 from basstler.environment import UserDirectoryVariable
 from basstler.plan_site.exceptions import LocalSitePortTaken
 from basstler.plan_site.local_build import LocalBuildOption, SubprocessSiteBuild
+from basstler.plan_site.local_morning import MorningSiteBuild
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation
@@ -207,20 +208,18 @@ class ServeSettings(CheckoutRegistry):
         folder = self.private_folder.absolute().as_posix()
         return (*self.selection_options(), ServeOption.PRIVATE_FOLDER, folder)
 
-    def build_run_by(self, *, module_name: str) -> SubprocessSiteBuild:
+    def command_of(self, *, module_name: str) -> tuple[str, ...]:
         """
         :param module_name: A module whose command builds the site.
-        :return: The build it does for the server on :attr:`port`.
+        :return: That command, building for the server on :attr:`port`.
         """
-        return SubprocessSiteBuild(
-            command=(
-                sys.executable,
-                "-m",
-                module_name,
-                LocalBuildOption.SITE_URL,
-                LocalSiteServer.url_on_port(port=self.port),
-                *self.build_options(),
-            )
+        return (
+            sys.executable,
+            "-m",
+            module_name,
+            LocalBuildOption.SITE_URL,
+            LocalSiteServer.url_on_port(port=self.port),
+            *self.build_options(),
         )
 
     @property
@@ -228,16 +227,20 @@ class ServeSettings(CheckoutRegistry):
         """
         What builds the site when it is stale.
         """
-        return self.build_run_by(module_name=local_build.__name__)
+        return SubprocessSiteBuild(
+            command=self.command_of(module_name=local_build.__name__)
+        )
 
     @property
-    def requested_build(self) -> SubprocessSiteBuild | None:
+    def requested_build(self) -> MorningSiteBuild | None:
         """
         What Refresh runs, ``None`` where it only builds the site.
         """
         if self.private_folder is None:
             return None
-        return self.build_run_by(module_name=local_morning.__name__)
+        return MorningSiteBuild(
+            command=self.command_of(module_name=local_morning.__name__)
+        )
 
     @property
     def answer_desk(self) -> AnswerDesk | None:

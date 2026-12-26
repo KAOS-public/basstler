@@ -60,6 +60,11 @@ class TaskAnswers:
     What the page calls it.
     """
 
+    full_title: str
+    """
+    What it is, in all its words.
+    """
+
     action: TaskAction
     """
     How it is taken up.
@@ -102,7 +107,7 @@ class TaskAnswers:
             day=self.facts.day,
             order=1,
             kind=QuestionKind.STILL_WANTED,
-            title=self.title,
+            title=self.full_title,
             text="Do you still want this?",
             options=tuple(
                 QuestionOption(key=option.option, text=option.label)

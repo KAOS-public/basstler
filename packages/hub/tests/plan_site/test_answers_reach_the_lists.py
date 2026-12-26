@@ -61,18 +61,16 @@ class AnsweredMorning:
         """
         :return: The day, made and kept as the page is made.
         """
-        kept = KeptDay.made_from(
-            files=DayFiles(
-                daily_list=self.morning.daily_list,
-                recommendations=self.morning.recommendations,
-                private_folder=self.morning.private_folder,
-                policy=self.morning.settings.policy,
-                made_at=PRESSED_AT,
-                export=self.place.read_documents(),
-            )
+        files = DayFiles(
+            daily_list=self.morning.daily_list,
+            recommendations=self.morning.recommendations,
+            private_folder=self.morning.private_folder,
+            policy=self.morning.settings.policy,
+            made_at=PRESSED_AT,
+            export=self.place.read_documents(),
         )
-        kept.keep_in(place=self.place)
-        return kept.private_day
+        KeptDay(files=files).keep_in(place=self.place)
+        return files.private_day
 
     def press(self, *, identifier: str, undone: bool = False) -> None:
         """
@@ -371,9 +369,9 @@ def test_an_answer_the_new_day_still_offers_is_there_once(answered: AnsweredMorn
     later = identifier_of(answered.show().today[0], QuietLabel.LATER)
     answered.press(identifier=later)
 
-    day = answered.show()
+    answered.show()
 
-    assert day.answered_earlier == ()
+    assert answered.place.read_day().answered_earlier == ()
     assert [standing.answer for standing in answered.desk.standing_answers] == [later]
 
 

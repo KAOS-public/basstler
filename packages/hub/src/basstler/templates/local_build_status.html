@@ -48,7 +48,11 @@
   <pre role="alert" class="local-build-failure">The update to basstler {{ release_update.release }} failed:
 {{ release_update.failure }}</pre>
 {% endif %}
-{% if failure %}
+{% if refresh_failure %}
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.REFRESH_FAILURE }}>The last refresh failed:
+{{ refresh_failure }}</pre>
+{% endif %}
+{% if failure and failure != refresh_failure %}
   <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
 {% endif %}

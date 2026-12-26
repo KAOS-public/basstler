@@ -770,7 +770,7 @@ basstler plan-site serve --private-folder ~/private-ranking
   counts. `install-service` takes the same option.
 - **Refresh** makes the day: it collects your answers, looks at the state of the work when
   that is over a day old, ranks, chooses the list and builds the page. The first look takes
-  long. If a step fails, the page stays and says which one.
+  long. If a step fails, the page stays and says which one until the next refresh.
 - **Later** and **Done** store the answer and leave one line with **Undo**, which takes it
   back. So do the options of a question: work you **Keep** is not asked about for eight
   weeks, and work you **Drop** is gone from the page. Nothing is closed on GitHub.

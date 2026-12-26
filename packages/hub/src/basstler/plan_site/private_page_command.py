@@ -84,6 +84,11 @@ class PrivatePage(TemplatePage):
                 raise PrivatePageInSite(file=file, site_folder=folder)
         file.parent.mkdir(parents=True, exist_ok=True)
         TextFile(path=file).write(text=self.render())
+        day = self.private_day_panel.private_day
+        logger.info(
+            f"{len(day.today)} today and {day.other_task_count} more, "
+            f"in {file.as_posix()}"
+        )
 
 
 # %% the command
@@ -136,7 +141,3 @@ def write_private_page(
         private_day_panel=PrivateDayPanel(private_day=day),
         recommendations=Recommendations.read_from(file=recommendations),
     ).write_to(file=output)
-    logger.info(
-        f"{len(day.today)} today and {day.other_task_count} more, "
-        f"in {output.as_posix()}"
-    )

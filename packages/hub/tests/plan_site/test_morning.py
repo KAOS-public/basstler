@@ -6,13 +6,16 @@ that a second run on the same data changes nothing.
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import Repository
@@ -21,11 +24,14 @@ from basstler.plan.dependencies import ItemReference
 from basstler.plan.model import PlanDocument
 from basstler.plan_site import local_build, local_morning
 from basstler.plan_site.__main__ import SiteFile
-from basstler.plan_site.exceptions import MorningStep, MorningStepFailed
+from basstler.plan_site.daily_page.facts import PageFacts
+from basstler.plan_site.exceptions import RegistryFileMissing
 from basstler.plan_site.hub import PlanHub, SiteAddress
+from basstler.plan_site.local_build import SubprocessSiteBuild
+from basstler.plan_site.local_morning import MorningSiteBuild
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocation
-from basstler.plan_site.morning import Morning
+from basstler.plan_site.morning import Morning, MorningStep
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
 from basstler.plan_site.private_day.private_day import PrivateDay
@@ -33,6 +39,7 @@ from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.task_actions import QuietLabel
 from basstler.plan_site.recommender_command import recommender_app
+from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.extra_work import ExtraWork
 from basstler.recommender.locations import (
     PrivateInputFile,
@@ -380,29 +387,43 @@ def leave_out_hub_file(garden: GardenMorning) -> None:
 
 
 @pytest.mark.parametrize(
-    ("break_something", "step"),
+    ("break_something", "error_type", "step"),
     [
-        (write_broken(PrivateInputFile.SNOOZED), MorningStep.COLLECT_ANSWERS),
-        (leave_out_hub_file, MorningStep.LOOK_AT_STATE),
-        (write_broken(PrivateInputFile.WEIGHTS), MorningStep.CHOOSE_LIST),
-        (write_broken(PrivateInputFile.SHORT_TEXTS), MorningStep.MAKE_PAGE),
+        (
+            write_broken(PrivateInputFile.SNOOZED),
+            ValidationError,
+            MorningStep.COLLECT_ANSWERS,
+        ),
+        (leave_out_hub_file, RegistryFileMissing, MorningStep.LOOK_AT_STATE),
+        (
+            write_broken(PrivateInputFile.WEIGHTS),
+            ValidationError,
+            MorningStep.CHOOSE_LIST,
+        ),
+        (
+            write_broken(PrivateInputFile.SHORT_TEXTS),
+            ValidationError,
+            MorningStep.MAKE_PAGE,
+        ),
     ],
     ids=["a broken answer file", "no hub file", "broken weights", "broken texts"],
 )
-def test_a_morning_stops_at_the_first_step_that_fails_and_names_it(
+def test_a_morning_stops_at_the_first_step_that_fails_which_it_named(
     garden: GardenMorning,
+    capsys: pytest.CaptureFixture[str],
     break_something: Callable[[GardenMorning], None],
+    error_type: type[Exception],
     step: MorningStep,
 ):
     """
-    No day is made then.
+    The step's own error goes through, and no day is made.
     """
     break_something(garden)
 
-    with pytest.raises(MorningStepFailed) as failed:
+    with pytest.raises(error_type):
         garden.morning.run()
 
-    assert failed.value.step is step
+    assert MorningStep.last_begun_in(output=capsys.readouterr().out) is step
     assert garden.place.read_day() is None
 
 
@@ -413,10 +434,10 @@ def test_a_missing_private_folder_is_named_and_not_made(garden: GardenMorning):
     garden.publish()
     mistyped = garden.folder / "mistyped"
 
-    with pytest.raises(MorningStepFailed) as failed:
+    with pytest.raises(PrivateFolderMissing) as missing:
         replace(garden.morning, place=PrivateDayFolder(private_folder=mistyped)).run()
 
-    assert mistyped.as_posix() in str(failed.value)
+    assert missing.value.folder == mistyped
     assert not mistyped.exists()
 
 
@@ -460,6 +481,34 @@ def test_the_terminal_command_writes_the_day_as_one_file(
     assert published_garden.place.read_day() is not None
 
 
+def test_the_terminal_command_reads_the_mornings_files_once(
+    published_garden: GardenMorning, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The day that is kept and the file come from one reading.
+    """
+    readings = []
+    read_files = PageFacts.from_files
+
+    def counted_reading(**files: Any) -> PageFacts:
+        """
+        :param files: What the facts are read from.
+        :return: The facts.
+        """
+        readings.append(files)
+        return read_files(**files)
+
+    monkeypatch.setattr(PageFacts, "from_files", counted_reading)
+    output = published_garden.folder / "day.html"
+
+    recommender_app(
+        ["morning", *published_garden.options, "--output", output.as_posix()],
+        result_action="return_value",
+    )
+
+    assert len(readings) == 1
+
+
 def test_the_terminal_command_writes_the_same_file_again(
     published_garden: GardenMorning,
 ):
@@ -479,6 +528,42 @@ def test_the_terminal_command_writes_the_same_file_again(
         pages.append(TextFile(path=output).read())
 
     assert pages[0] == pages[1]
+
+
+def test_a_refresh_that_fails_names_the_step_that_was_under_way(
+    published_garden: GardenMorning,
+):
+    """
+    Before the error itself.
+    """
+    broken = published_garden.place.private_folder / PrivateInputFile.SNOOZED
+    TextFile(path=broken).write(text="[")
+    refresh = MorningSiteBuild(
+        command=(
+            *(sys.executable, "-m", local_morning.__name__),
+            *published_garden.options,
+            *SITE_OPTIONS,
+        )
+    )
+
+    first_line, *reason = refresh.build(
+        output=published_garden.site_directory
+    ).splitlines()
+
+    assert first_line == f"{MorningStep.COLLECT_ANSWERS} failed:"
+    assert reason
+
+
+def test_a_refresh_that_never_began_a_step_reports_only_its_error(tmp_path: Path):
+    """
+    Such as options the command does not know.
+    """
+    refresh = MorningSiteBuild(
+        command=(sys.executable, "-m", "basstler.no_such_module")
+    )
+    build = SubprocessSiteBuild(command=refresh.command)
+
+    assert refresh.build(output=tmp_path) == build.build(output=tmp_path)
 
 
 def test_a_refresh_of_the_local_site_makes_the_day_anew(

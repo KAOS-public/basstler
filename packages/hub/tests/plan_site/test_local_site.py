@@ -334,6 +334,26 @@ def test_a_refresh_asked_for_that_fails_keeps_the_last_page_and_says_why(
     )
 
 
+def test_why_a_refresh_failed_is_known_until_the_next_one(
+    morning_site: LocalSite, morning_build: NumberedBuild, held_rebuilds: HeldRebuilds
+):
+    """
+    An ordinary build that succeeds meanwhile did not make the day.
+    """
+    morning_site.refresh()
+    morning_build.failure = "Ranking the work failed"
+    morning_site.refresh_on_request()
+    held_rebuilds.run()
+    morning_site.refresh_in_background()
+    held_rebuilds.run()
+
+    after_a_rebuild = (morning_site.failure, morning_site.refresh_failure)
+    morning_site.refresh_on_request()
+
+    assert after_a_rebuild == (None, morning_build.failure)
+    assert morning_site.refresh_failure is None
+
+
 # %% a failed build
 
 

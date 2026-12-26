@@ -612,6 +612,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             ),
             served_build=state.served_build,
             failure=state.failure,
+            refresh_failure=site.refresh_failure,
             rebuilding=state.rebuilding,
             makes_day_anew=site.requested_build is not None,
             build_state_path=LocalSiteServer.build_state_path,

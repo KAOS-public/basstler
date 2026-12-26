@@ -713,3 +713,29 @@ def test_a_refresh_that_fails_says_what_failed_and_keeps_the_day(
         failing.failure
     )
     expect(card_of(page, day.today[0])).to_be_visible()
+
+
+def test_a_refresh_that_failed_is_named_once_until_the_next_one(
+    server: LocalSiteServer,
+    open_site: Callable[[], Page],
+    held_refreshes: HeldRebuilds,
+):
+    """
+    Also on the page of an ordinary build after it.
+    """
+    failing = NumberedBuild(failure="Ranking the work failed: no answer")
+    server.site.requested_build = failing
+    server.site.refresh_on_request()
+    held_refreshes.run()
+
+    page = open_site()
+    expect(page.get_by_text(failing.failure)).to_have_count(1)
+    server.site.refresh()
+    page = open_site()
+
+    expect(page.locator(f"[{LocalBuildAttribute.REFRESH_FAILURE}]")).to_contain_text(
+        failing.failure
+    )
+    press_refresh_of_the_day(page)
+    expect(page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")).to_be_visible()
+    expect(page.get_by_text(failing.failure)).to_have_count(0)

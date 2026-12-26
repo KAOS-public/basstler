@@ -477,41 +477,6 @@ class ListedWorkUnknown(DataclassException, LookupError):
         )
 
 
-class MorningStep(StrEnum):
-    """
-    The steps of the run that makes the owner's day, in order.
-    """
-
-    COLLECT_ANSWERS = "Collecting your answers"
-    LOOK_AT_STATE = "Looking at the state of the work"
-    RANK_WORK = "Ranking the work"
-    CHOOSE_LIST = "Choosing the day's list"
-    MAKE_PAGE = "Making the page"
-
-
-@dataclass(kw_only=True)
-class MorningStepFailed(DataclassException):
-    """
-    Raised when a step of a morning fails, so none after it ran.
-    """
-
-    step: MorningStep
-    """
-    The step.
-    """
-
-    reason: Exception
-    """
-    Why it failed.
-    """
-
-    def error_message(self) -> str:
-        return f"{self.step} failed: {self.reason}"
-
-    def suggest_correction(self) -> str:
-        return "run it again once that is corrected; the page is still the one before"
-
-
 @dataclass(kw_only=True)
 class PrivatePageInSite(DataclassException, FileExistsError):
     """

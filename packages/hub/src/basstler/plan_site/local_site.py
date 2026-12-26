@@ -60,6 +60,11 @@ class LocalBuildAttribute(StrEnum):
     On the alert saying why the build before the one a page waits for failed.
     """
 
+    REFRESH_FAILURE = "data-refresh-failure"
+    """
+    On the alert saying why the last build somebody asked for failed.
+    """
+
     REBUILD_FAILURE = "data-rebuild-failure"
     """
     On the hidden alert a page fills with why the rebuild it waited for failed.
@@ -241,6 +246,12 @@ class LocalSite:
     Why the last build failed, ``None`` when it succeeded.
     """
 
+    refresh_failure: str | None = field(default=None, init=False)
+    """
+    Why the last :attr:`requested_build` failed, ``None`` when it succeeded and once
+    another one is asked for.
+    """
+
     attempted_at: datetime | None = field(default=None, init=False)
     """
     When the last build was started.
@@ -362,6 +373,7 @@ class LocalSite:
         """
         with self.state_lock:
             self.is_request_open = self.requested_build is not None
+            self.refresh_failure = None
         self.refresh_in_background()
 
     def rebuild(self) -> None:
@@ -388,7 +400,10 @@ class LocalSite:
         self.attempted_at = self.clock()
         self.attempts += 1
         output = self.directory / RecordedBuild.directory_name(number=self.attempts)
-        self.failure = self.take_next_build().build(output=output)
+        next_build = self.take_next_build()
+        self.failure = next_build.build(output=output)
+        if next_build is self.requested_build:
+            self.refresh_failure = self.failure
         if self.failure is not None:
             DirectoryTree(root=output).remove()
             return

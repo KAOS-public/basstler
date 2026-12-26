@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
-from types import TracebackType
+from typing import Self
 
 from basstler.plan_site.__main__ import HubSite, SiteFile
-from basstler.plan_site.exceptions import MorningStep, MorningStepFailed
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_build import build_local_site, pull_requests_as_viewer
 from basstler.plan_site.local_repositories import RepositorySelection
@@ -38,34 +38,39 @@ This module's logger, which names each step as it starts.
 # %% one step
 
 
-@dataclass(frozen=True, kw_only=True)
-class StepUnderWay:
+class MorningStep(StrEnum):
     """
-    The time a step runs, which an error ends by naming the step.
-    """
-
-    step: MorningStep
-    """
-    The step.
+    The steps of the run that makes the owner's day, in order.
     """
 
-    def __enter__(self) -> None:
-        """
-        Say that the step starts.
-        """
-        logger.info(f"{self.step}...")
+    COLLECT_ANSWERS = "Collecting your answers"
+    LOOK_AT_STATE = "Looking at the state of the work"
+    RANK_WORK = "Ranking the work"
+    CHOOSE_LIST = "Choosing the day's list"
+    MAKE_PAGE = "Making the page"
 
-    def __exit__(
-        self,
-        error_type: type[BaseException] | None,
-        error: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
+    @property
+    def announcement(self) -> str:
         """
-        :raises MorningStepFailed: If the step raised an error.
+        The line saying that the step begins.
         """
-        if isinstance(error, Exception):
-            raise MorningStepFailed(step=self.step, reason=error) from error
+        return f"{self}..."
+
+    def begin(self) -> None:
+        """
+        Say that the step begins, so that an error after it is known to be its own.
+        """
+        logger.info(self.announcement)
+
+    @classmethod
+    def last_begun_in(cls, *, output: str) -> Self | None:
+        """
+        :param output: What a run printed.
+        :return: The step it was at when it ended, ``None`` before the first.
+        """
+        steps = {step.announcement: step for step in cls}
+        begun = [steps[line] for line in output.splitlines() if line in steps]
+        return begun[-1] if begun else None
 
 
 # %% the run
@@ -107,23 +112,24 @@ class Morning:
     How old the last look at the state may be before the run looks again.
     """
 
-    def run(self) -> None:
+    def run(self) -> DayFiles:
         """
         Collect the answers, look at the state when it is old, rank, choose the day's
-        list, and show the day on the site's hub page.
+        list, and show the day on the site's hub page. An error ends the run at the step
+        it named last.
 
-        :raises MorningStepFailed: If a step fails, and then no later one runs.
+        :return: What the day was made from.
         """
-        with StepUnderWay(step=MorningStep.COLLECT_ANSWERS):
-            self._collect_answers()
-        with StepUnderWay(step=MorningStep.LOOK_AT_STATE):
-            self._look_at_state()
-        with StepUnderWay(step=MorningStep.RANK_WORK):
-            site = self._build_site()
-        with StepUnderWay(step=MorningStep.CHOOSE_LIST):
-            self._choose_list()
-        with StepUnderWay(step=MorningStep.MAKE_PAGE):
-            self._show_day(site=site)
+        MorningStep.COLLECT_ANSWERS.begin()
+        self._collect_answers()
+        MorningStep.LOOK_AT_STATE.begin()
+        self._look_at_state()
+        MorningStep.RANK_WORK.begin()
+        site = self._build_site()
+        MorningStep.CHOOSE_LIST.begin()
+        self._choose_list()
+        MorningStep.MAKE_PAGE.begin()
+        return self._show_day(site=site)
 
     @cached_property
     def settings(self) -> MorningSettings:
@@ -220,22 +226,22 @@ class Morning:
             output=self.place.list_file,
         )
 
-    def _show_day(self, *, site: HubSite) -> None:
+    def _show_day(self, *, site: HubSite) -> DayFiles:
         """
         Make the day, keep it in the private folder and show it on the hub page.
 
         :param site: The site as built.
+        :return: What the day was made from.
         """
-        kept = KeptDay.made_from(
-            files=DayFiles(
-                daily_list=self.place.list_file,
-                recommendations=self.recommendations,
-                private_folder=self.place.private_folder,
-                policy=self.policy_file,
-                made_at=self.made_at,
-                time_zone=self.settings.time_zone,
-                export=self.place.read_documents(),
-            )
+        files = DayFiles(
+            daily_list=self.place.list_file,
+            recommendations=self.recommendations,
+            private_folder=self.place.private_folder,
+            policy=self.policy_file,
+            made_at=self.made_at,
+            time_zone=self.settings.time_zone,
+            export=self.place.read_documents(),
         )
-        kept.keep_in(place=self.place)
-        site.show_private_day(output=self.site_directory, private_day=kept.private_day)
+        KeptDay(files=files).keep_in(place=self.place)
+        site.show_private_day(output=self.site_directory, private_day=files.private_day)
+        return files

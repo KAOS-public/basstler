@@ -14,12 +14,10 @@ from zoneinfo import ZoneInfo
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.questions_section import QuestionSubject
 from basstler.plan_site.private_day.answer_desk import AnswerDesk
-from basstler.plan_site.private_day.goal_question import GoalQuestionMaker
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import QuestionToAnswer
-from basstler.plan_site.private_day.task_answers import TaskAnswers
 from basstler.plan_site.private_ranking_command import PrivateRankingSettings
 from basstler.recommender.page_document import PageDocumentPath
 from basstler.recommender.page_documents import QuestionDocument
@@ -94,13 +92,12 @@ class DayFiles:
             export=self.export,
         )
 
-    @property
-    def private_day(self) -> PrivateDay:
+    @cached_property
+    def day_maker(self) -> PrivateDayMaker:
         """
-        The day, which can be answered where answers are kept.
+        What makes the day, which can be answered where answers are kept.
 
         :raises ShortTextOverLimit: If a written text is too long for the page.
-        :raises ListedWorkUnknown: If the list was made from other files.
         """
         settings = PrivateRankingSettings(
             private_folder=self.private_folder, policy=self.policy, day=self.facts.day
@@ -110,7 +107,23 @@ class DayFiles:
             benefit_order=settings.order_catalogue().benefit_order,
             short_texts=ShortTexts.read_from(folder=self.private_folder),
             are_answers_kept=self.export is not None,
-        ).private_day
+        )
+
+    @cached_property
+    def private_day(self) -> PrivateDay:
+        """
+        The day.
+
+        :raises ListedWorkUnknown: If the list was made from other files.
+        """
+        return self.day_maker.private_day
+
+    @property
+    def day_without_answers(self) -> PrivateDay:
+        """
+        The day for a page that nothing keeps an answer to.
+        """
+        return replace(self.day_maker, are_answers_kept=False).private_day
 
 
 # %% the day as it is kept
@@ -122,23 +135,10 @@ class KeptDay:
     A day with everything a later reading of its answers needs.
     """
 
-    facts: PageFacts
+    files: DayFiles
     """
-    What it was made from.
+    What it is made from.
     """
-
-    private_day: PrivateDay
-    """
-    The day.
-    """
-
-    @classmethod
-    def made_from(cls, *, files: DayFiles) -> KeptDay:
-        """
-        :param files: What a morning left.
-        :return: Its day.
-        """
-        return cls(facts=files.facts, private_day=files.private_day)
 
     def keep_in(self, *, place: PrivateDayFolder) -> None:
         """
@@ -153,7 +153,7 @@ class KeptDay:
         earlier = ShownDays.read_from(folder=place.private_folder)
         self._noted_in(earlier=earlier).write_to(folder=place.private_folder)
         shown_before = place.read_day()
-        day = self.private_day
+        day = self.files.private_day
         if shown_before is not None and shown_before.day == day.day:
             day = day.following(answered=AnswerDesk(place=place).answered_groups)
         place.write_day(day=day)
@@ -170,21 +170,16 @@ class KeptDay:
         """
         The question about a goal, none on a day without one.
         """
-        asked = GoalQuestionMaker(facts=self.facts).asked
+        asked = self.files.day_maker.goal_question_maker.asked
         return {} if asked is None else dict([asked])
 
     def _task_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
         """
         :return: The question of each task that asks whether it is still wanted.
         """
-        for task in self.private_day.tasks:
+        for task in self.files.private_day.tasks:
             if isinstance(task.action, QuestionToAnswer):
-                answers = TaskAnswers(
-                    facts=self.facts,
-                    work=task.work,
-                    title=task.full_title,
-                    action=task.action,
-                )
+                answers = self.files.day_maker.task_maker.answers_of(task=task)
                 yield (
                     answers.question_path,
                     answers.question_document(question=task.action),
@@ -195,10 +190,10 @@ class KeptDay:
         :param earlier: What was shown before, on this day too.
         :return: It with everything the day shows.
         """
-        day = self.private_day.day
+        day = self.files.private_day.day
         before = next((shown for shown in earlier.days if shown.day == day), None)
         shown = before or ShownDay(day=day)
-        works = (*shown.works, *(task.work for task in self.private_day.today))
+        works = (*shown.works, *(task.work for task in self.files.private_day.today))
         names = (
             QuestionSubject.of_document(document=question).text
             for question in self._goal_questions.values()
@@ -208,7 +203,10 @@ class KeptDay:
             entries=ShownEntry.latest_among(
                 documents=(
                     *earlier.entries,
-                    *(self._entry_of(task=task) for task in self.private_day.tasks),
+                    *(
+                        self._entry_of(task=task)
+                        for task in self.files.private_day.tasks
+                    ),
                 )
             ),
             questions=ShownQuestion.latest_among(
@@ -233,10 +231,10 @@ class KeptDay:
         :param task: A task of the day.
         :return: What an answer to it needs.
         """
-        assessed = self.facts.task_of(work=task.work)
+        assessed = self.files.facts.task_of(work=task.work)
         return ShownEntry(
-            identifier=self.facts.entry_path_of(work=task.work).identifier,
-            last_day=self.private_day.day,
+            identifier=self.files.facts.entry_path_of(work=task.work).identifier,
+            last_day=self.files.private_day.day,
             title=task.full_title,
             work=task.work,
             task_kind=task.task_kind,

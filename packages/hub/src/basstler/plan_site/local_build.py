@@ -128,6 +128,13 @@ class SubprocessSiteBuild(SiteBuild):
         )
         if completed.returncode == 0:
             return None
+        return self.failure_of(completed=completed)
+
+    def failure_of(self, *, completed: subprocess.CompletedProcess[str]) -> str:
+        """
+        :param completed: A build that failed.
+        :return: What the server says of it.
+        """
         return "\n".join(completed.stderr.splitlines()[-self.reported_lines :])
 
 

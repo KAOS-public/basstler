@@ -10,15 +10,37 @@ Usage:
 
 from __future__ import annotations
 
+import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from cyclopts import App
 
-from basstler.plan_site.local_build import LocalBuildSettings
-from basstler.plan_site.morning import Morning
+from basstler.plan_site.local_build import LocalBuildSettings, SubprocessSiteBuild
+from basstler.plan_site.morning import Morning, MorningStep
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
+
+# %% run by the server
+
+
+@dataclass(frozen=True, kw_only=True)
+class MorningSiteBuild(SubprocessSiteBuild):
+    """
+    Runs this module's command, whose output says which step it is at.
+    """
+
+    def failure_of(self, *, completed: subprocess.CompletedProcess[str]) -> str:
+        """
+        :meth:`SubprocessSiteBuild.failure_of`, after the step the run was at.
+        """
+        reason = super().failure_of(completed=completed)
+        step = MorningStep.last_begun_in(output=completed.stdout)
+        return reason if step is None else f"{step} failed:\n{reason}"
+
+
+# %% the command
 
 app = App(help=__doc__)
 """
@@ -35,7 +57,6 @@ def make_day(
 
     :param output: The directory to write the site into.
     :param private_folder: The folder with the owner's private inputs.
-    :raises MorningStepFailed: If a step fails, and then no later one runs.
     """
     Morning(
         place=PrivateDayFolder(private_folder=private_folder),

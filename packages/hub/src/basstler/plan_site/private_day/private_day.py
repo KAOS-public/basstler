@@ -8,6 +8,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date
+from functools import cached_property
 from typing import Self
 
 from pydantic import AwareDatetime
@@ -272,14 +273,19 @@ class PrivateDayMaker:
             are_answers_kept=self.are_answers_kept,
             snooze_days=self.facts.snooze_days,
             goal_question=(
-                GoalQuestionMaker(facts=self.facts, limits=self.limits).question
-                if self.are_answers_kept
-                else None
+                self.goal_question_maker.question if self.are_answers_kept else None
             ),
         )
 
-    @property
-    def _task_maker(self) -> PrivateTaskMaker:
+    @cached_property
+    def goal_question_maker(self) -> GoalQuestionMaker:
+        """
+        What picks the question about a goal.
+        """
+        return GoalQuestionMaker(facts=self.facts, limits=self.limits)
+
+    @cached_property
+    def task_maker(self) -> PrivateTaskMaker:
         """
         What says each task in few words.
         """
@@ -310,7 +316,7 @@ class PrivateDayMaker:
         :param task: What is known of its work.
         :return: The entry as the page shows it.
         """
-        return self._task_maker.task_from(
+        return self.task_maker.task_from(
             task=task, is_question=entry.question is not None, goal=entry.goal
         )
 
@@ -328,7 +334,7 @@ class PrivateDayMaker:
                     words=self.facts.areas.word_of(area_name=area_name)
                 ).text,
                 tasks=tuple(
-                    self._task_maker.task_from(task=task) for task in by_area[area_name]
+                    self.task_maker.task_from(task=task) for task in by_area[area_name]
                 ),
             )
             for area_name in self._area_order

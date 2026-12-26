@@ -13,14 +13,15 @@ from cyclopts import App
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan_site.checkout_registry import CheckoutRegistry
-from basstler.plan_site.exceptions import MorningStep
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.morning import Morning, StepUnderWay
+from basstler.plan_site.morning import Morning
+from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
-from basstler.plan_site.private_page_command import write_private_page
+from basstler.plan_site.private_page_command import PrivatePage
+from basstler.plan_site.recommendations import Recommendations
 
 morning_app = App(name="morning")
 """
@@ -43,7 +44,7 @@ def make_day(
     Make your day in one run: collect your answers, look at the state of the work when
     that is over a day old, rank, choose the list, and write the page as one file.
 
-    A run stops at the first step that fails and names it.
+    A run names each step as it begins and stops at the first that fails.
 
     :param private_folder: The folder with your private inputs.
     :param output: The page to write, which is private; see ``hub-page``.
@@ -57,7 +58,7 @@ def make_day(
     :param made_at: The moment of the run, by default now.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryUnreadableError: If the registry cannot be read.
-    :raises MorningStepFailed: If a step fails, and then no later one runs.
+    :raises PrivatePageInSite: If the page would be inside a built site.
     """
     registry = registry or CheckoutRegistry.registry_of_working_directory()
     if site_url is None:
@@ -76,14 +77,8 @@ def make_day(
             site_directory=Path(scratch) / "site",
             made_at=made_at or datetime.now(tz=UTC),
         )
-        morning.run()
-        with StepUnderWay(step=MorningStep.MAKE_PAGE):
-            write_private_page(
-                daily_list=morning.place.list_file,
-                recommendations=morning.recommendations,
-                private_folder=private_folder,
-                policy=morning.policy_file,
-                output=output,
-                time_zone=morning.settings.time_zone.key,
-                made_at=morning.made_at,
-            )
+        files = morning.run()
+        PrivatePage(
+            private_day_panel=PrivateDayPanel(private_day=files.day_without_answers),
+            recommendations=Recommendations.read_from(file=files.recommendations),
+        ).write_to(file=output)

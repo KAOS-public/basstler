@@ -720,7 +720,6 @@ class HubSite(SiteSection[SiteSummary]):
             self.hub_page, private_day_panel=PrivateDayPanel(private_day=private_day)
         )
         self.write_page(directory=output, html=self.hub_page.render())
-        SiteDigest(site_directory=output).write()
 
     def prepare_repository(
         self, *, repository: Repository, scratch: Path, listed: ListedRepositoryPlans
