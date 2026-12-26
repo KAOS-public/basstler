@@ -1,6 +1,6 @@
 {
   "number": 728,
-  "read_at": "2026-12-26T20:22:06.350927Z",
+  "read_at": "2026-12-26T20:59:35.749876Z",
   "threads": {
     "5057793993": {
       "id": "5057793993",
@@ -98,9 +98,9 @@
     "5057794002": {
       "id": "5057794002",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/plan/tests/plan/item_bootstrap/test_manifest_text.py",
-      "line": 307,
+      "line": null,
       "comments": [
         {
           "databaseId": 5057794002,
@@ -204,7 +204,7 @@
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/plan/src/basstler/plan/merge.py",
-      "line": 325,
+      "line": 315,
       "comments": [
         {
           "databaseId": 5057794013,
