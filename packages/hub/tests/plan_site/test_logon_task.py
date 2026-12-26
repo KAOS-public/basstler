@@ -215,6 +215,23 @@ def test_a_refusing_task_scheduler_stops_the_installation(
         service.install()
 
 
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_task_the_task_scheduler_refused_to_register_can_be_uninstalled(
+    service: LogonTaskService, schtasks_log: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A refused installation leaves its files, and no task for ``schtasks`` to delete.
+    """
+    monkeypatch.setenv("STUB_SCHTASKS_EXIT_CODE", "1")
+    with pytest.raises(UserServiceInstallError):
+        service.install()
+
+    service.uninstall()
+
+    assert service.installed_command() is None
+    assert not service.definition_path.exists()
+
+
 def test_a_computer_without_the_task_scheduler_is_told_so(
     service: LogonTaskService, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):

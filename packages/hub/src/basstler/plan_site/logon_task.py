@@ -329,13 +329,15 @@ class LogonTaskService(UserService):
         )
 
     def ending_steps(self) -> tuple[ProgramCall, ...]:
+        named = (ScheduledTaskWord.TASK_NAME, self.task_name)
+        query = self.controller_call(ScheduledTaskWord.QUERY, *named)
+        # A refused registration leaves the files of a task there is none of to delete.
+        if query.run().returncode != 0:
+            return (self.ending_call(),)
         return (
             self.ending_call(),
             self.controller_call(
-                ScheduledTaskWord.DELETE,
-                ScheduledTaskWord.TASK_NAME,
-                self.task_name,
-                ScheduledTaskWord.WITHOUT_ASKING,
+                ScheduledTaskWord.DELETE, *named, ScheduledTaskWord.WITHOUT_ASKING
             ),
         )
 
