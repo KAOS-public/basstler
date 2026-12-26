@@ -1,13 +1,13 @@
 {
   "number": 487,
-  "read_at": "2026-12-26T14:07:06.573371Z",
+  "read_at": "2026-12-26T14:12:45.934345Z",
   "threads": {
     "5060853543": {
       "id": "5060853543",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
-      "line": 50,
+      "line": null,
       "comments": [
         {
           "databaseId": 5060853543,
@@ -25,9 +25,9 @@
     "5060857868": {
       "id": "5060857868",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
-      "line": 511,
+      "line": null,
       "comments": [
         {
           "databaseId": 5060857868,
@@ -45,9 +45,9 @@
     "5060859929": {
       "id": "5060859929",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/calls.py",
-      "line": 43,
+      "line": null,
       "comments": [
         {
           "databaseId": 5060859929,
@@ -85,9 +85,9 @@
     "5060868636": {
       "id": "5060868636",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
-      "line": 77,
+      "line": null,
       "comments": [
         {
           "databaseId": 5060868636,
@@ -105,9 +105,9 @@
     "5060875075": {
       "id": "5060875075",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/keyword_arguments.py",
-      "line": 510,
+      "line": null,
       "comments": [
         {
           "databaseId": 5060875075,
