@@ -6,7 +6,7 @@ the shares of a week.
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -27,9 +27,24 @@ from basstler.recommender.owner_settings import (
     ShareCounts,
     ShareCountsSetting,
 )
+from basstler.recommender.page_answers import (
+    NotNeededAnswer,
+    PageAnswers,
+    QuestionAnswer,
+    QuestionKind,
+    StillWantedOption,
+)
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.phd_problem import FinishedParts
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
-from basstler.recommender.private_inputs import SetAsideReason, WorkDone, WorkLog
+from basstler.recommender.private_inputs import (
+    Correction,
+    Corrections,
+    SetAsideReason,
+    SettingAside,
+    WorkDone,
+    WorkLog,
+)
 from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
@@ -532,6 +547,189 @@ def test_a_review_a_list_asked_for_counts_as_listed_on_the_day_it_was_sent(
         reviewed=review(knowledge=seen_with(works=(menu,), days=(day,))),
         counts=ShareCounts.MY_TIME,
     ) == {sent.day: ("thesis", points)}
+
+
+@pytest.mark.parametrize(
+    ("days_listed", "days_counted"),
+    [
+        ((21,), (21,)),
+        ((21, 22), (21, 23)),
+        ((21, 22, 23), (21, 23)),
+        ((20, 21), (21,)),
+    ],
+)
+def test_a_review_a_list_asked_for_counts_once_each_time_it_was_listed(
+    days_listed: tuple[int, ...], days_counted: tuple[int, ...]
+):
+    """
+    Three commits were reviewed, on the 21st, the 23rd and the 24th.
+    """
+    [sent] = KNOWLEDGE.observations.sent_reviews
+    asked = seen_with(
+        works=(),
+        days=tuple(
+            listing(
+                work=sent.pull_request,
+                day=date(2030, 1, day_of_month),
+                task_kind=TaskKind.REVIEW,
+            )
+            for day_of_month in days_listed
+        ),
+    )
+    knowledge = replace(
+        asked,
+        observations=replace(
+            asked.observations,
+            sent_reviews=tuple(
+                replace(sent, day=date(2030, 1, day_of_month))
+                for day_of_month in (21, 23, 24)
+            ),
+        ),
+    )
+
+    assert points_of(
+        origin=CountOrigin.REVIEW,
+        reviewed=review(knowledge=knowledge),
+        counts=ShareCounts.MY_TIME,
+    ) == {date(2030, 1, day_of_month): ("thesis", 5) for day_of_month in days_counted}
+
+
+# %% work that was given up
+
+
+def dropped_on(*, day: date, work: WorkReference) -> OwnerKnowledge:
+    """
+    :param day: A day.
+    :param work: A piece of work.
+    :return: The inputs of an owner who said then that they do not want it.
+    """
+    path = PageDocumentPath(
+        collection=PageCollection.QUESTION_ANSWERS, identifier="asked"
+    )
+    return replace(
+        KNOWLEDGE,
+        corrections=Corrections(
+            corrections=(
+                Correction(
+                    work=work,
+                    page_answer=path,
+                    set_aside=SettingAside(
+                        reason=SetAsideReason.DEFERRED, explanation="Not wanted."
+                    ),
+                ),
+            )
+        ),
+        page_answers=PageAnswers(
+            questions=(
+                QuestionAnswer(
+                    kind=QuestionKind.STILL_WANTED,
+                    title="Draw the figures",
+                    option=StillWantedOption.DROP,
+                    option_text="Drop",
+                    answered_at=datetime(day.year, day.month, day.day, 9, tzinfo=UTC),
+                    work=work,
+                    page_answer=path,
+                ),
+            )
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("day_dropped", "is_counted"),
+    [(date(2030, 1, 22), False), (date(2030, 1, 24), True)],
+    ids=["before the merge", "after the merge"],
+)
+def test_dropped_work_that_is_merged_later_counts_nothing(
+    day_dropped: date, is_counted: bool
+):
+    """
+    It was merged on the 23rd.
+    """
+    figures = observed(title="Draw the figures by a script")
+    listed = seen_with(works=(figures,), days=(listing(work=figures.work),))
+    dropped = dropped_on(day=day_dropped, work=figures.work)
+    knowledge = replace(
+        listed, corrections=dropped.corrections, page_answers=dropped.page_answers
+    )
+
+    assert points_from_lists(knowledge=knowledge) == (
+        {date(2030, 1, 23): ("thesis", 5)} if is_counted else {}
+    )
+
+
+def test_work_the_owner_went_on_without_counts_nothing_when_it_is_merged_later():
+    """
+    They said so on the page the day before.
+    """
+    figures = observed(title="Draw the figures by a script")
+    knowledge = replace(
+        seen_with(works=(figures,), days=(listing(work=figures.work),)),
+        page_answers=PageAnswers(
+            not_needed=(
+                NotNeededAnswer(
+                    work=figures.work,
+                    day=date(2030, 1, 22),
+                    words="Not needed.",
+                    page_answer=PageDocumentPath(
+                        collection=PageCollection.FEEDBACK, identifier="given"
+                    ),
+                ),
+            )
+        ),
+    )
+
+    assert points_from_lists(knowledge=knowledge) == {}
+
+
+@pytest.mark.parametrize(
+    ("reason", "is_counted"),
+    [
+        (SetAsideReason.HANDED_OVER, False),
+        (SetAsideReason.NOT_MINE, False),
+        (SetAsideReason.DONE_ELSEWHERE, True),
+    ],
+)
+def test_merged_work_a_correction_gives_to_somebody_else_counts_nothing(
+    reason: SetAsideReason, is_counted: bool
+):
+    """
+    A correction written by hand names no day.
+    """
+    figures = observed(title="Draw the figures by a script")
+    correction = Correction(
+        work=figures.work,
+        set_aside=SettingAside(reason=reason, explanation="Somebody said so."),
+    )
+    knowledge = replace(
+        seen_with(works=(figures,), days=(listing(work=figures.work),)),
+        corrections=Corrections(corrections=(correction,)),
+    )
+
+    assert points_from_lists(knowledge=knowledge) == (
+        {date(2030, 1, 23): ("thesis", 5)} if is_counted else {}
+    )
+
+
+@pytest.mark.parametrize(
+    ("day_set_aside", "is_counted"),
+    [(date(2030, 1, 22), False), (date(2030, 1, 23), True)],
+    ids=["before the merge", "on the day of the merge"],
+)
+def test_work_its_plan_handed_over_counts_nothing_when_it_is_merged_later(
+    day_set_aside: date, is_counted: bool
+):
+    """
+    Also once the plan recorded it finished.
+    """
+    figures = replace(
+        observed(title="Draw the figures by a script"), set_aside_on=day_set_aside
+    )
+    knowledge = seen_with(works=(figures,), days=(listing(work=figures.work),))
+
+    assert points_from_lists(knowledge=knowledge) == (
+        {date(2030, 1, 23): ("thesis", 5)} if is_counted else {}
+    )
 
 
 def test_finished_work_of_a_list_is_no_second_landed_piece():

@@ -624,6 +624,13 @@ class SetAsideReason(StrEnum):
     HANDED_OVER = "handed_over"
     FINISHED = "finished"
 
+    @property
+    def is_done(self) -> bool:
+        """
+        Whether the work was done.
+        """
+        return self in (self.DONE_ELSEWHERE, self.FINISHED)
+
 
 class SettingAside(PolicySection):
     """

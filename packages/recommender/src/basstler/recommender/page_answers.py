@@ -411,6 +411,23 @@ class PageAnswers(
             default=None,
         )
 
+    def last_day_dropped(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The last day the owner said they do not want it, ``None`` when they
+            never did.
+        """
+        return max(
+            (
+                answer.answered_at.date()
+                for answer in self.questions
+                if (answer.kind, answer.option)
+                == (QuestionKind.STILL_WANTED, StillWantedOption.DROP)
+                and answer.work_name == work_name
+            ),
+            default=None,
+        )
+
     def last_day_answered_about(self, *, work_name: str) -> date | None:
         """
         :param work_name: A piece of work, its name in lower case.

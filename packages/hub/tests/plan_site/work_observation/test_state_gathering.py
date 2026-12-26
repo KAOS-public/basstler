@@ -151,6 +151,32 @@ def test_an_item_is_blocked_by_its_status_or_by_what_blocks_it(
     assert observed.is_blocked == is_blocked
 
 
+def test_the_day_a_plan_was_handed_over_stays_known_once_its_work_is_finished(
+    observed_world: ObservedWorld,
+):
+    """
+    So that a later merge is not taken for the owner's work.
+    """
+    receiver = {"handed_over": {"receiver_login": "colleague"}}
+    days = []
+    for plan, made_at in (
+        (plan_of(finishing()), LOOK - timedelta(days=1)),
+        (plan_of(finishing(), **receiver), LOOK),
+        (
+            plan_of(finishing(status=ItemStatus.DONE.value), **receiver),
+            LOOK + timedelta(days=1),
+        ),
+    ):
+        observed_world.notes.save_plans(plan, day=PLANNED_DAY)
+        observed = observed_world.observed(
+            item_identifier="paint-door", made_at=made_at
+        )
+        days.append(observed.set_aside_on)
+
+    assert observed.end.state is SetAsideReason.FINISHED
+    assert days == [None, LOOK.date(), LOOK.date()]
+
+
 def test_every_item_of_a_plan_handed_over_is_handed_over(
     observed_world: ObservedWorld,
 ):
@@ -1579,6 +1605,51 @@ def test_a_review_of_comments_alone_is_the_owners_when_they_typed_one(
     source.review_comments[FORK] = (
         replace(comment_on(number=7, body=body), review_identifier=review.identifier),
     )
+
+    observed = review_listing_world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.is_review_sent is is_sent
+
+
+def test_a_review_that_only_answers_in_existing_threads_is_no_review(
+    review_listing_world: ObservedWorld,
+):
+    """
+    Nobody looked at the change to say that a proposal is fine.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = review_listing_world.pull_requests
+    review = review_of(state=ReviewState.COMMENTED)
+    source.reviews[reference] = [review]
+    source.review_comments[FORK] = (
+        replace(
+            comment_on(number=7, body="Sounds good"),
+            review_identifier=review.identifier,
+            answered_comment=12,
+        ),
+    )
+
+    observed = review_listing_world.observed(item_identifier="paint-door")
+
+    assert not observed.pull_request.is_review_sent
+
+
+@pytest.mark.parametrize("state", [ReviewState.APPROVED, ReviewState.CHANGES_REQUESTED])
+@pytest.mark.parametrize(
+    ("body", "is_sent"),
+    [("Nice red.", True), ("Important: the red is wrong.", False)],
+    ids=["typed by the owner", "posted by an assistant"],
+)
+def test_a_verdict_with_words_is_the_owners_when_they_typed_them(
+    state: ReviewState, body: str, is_sent: bool, review_listing_world: ObservedWorld
+):
+    """
+    An assistant can send a verdict under their account too.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    review_listing_world.pull_requests.reviews[reference] = [
+        review_of(state=state, body=body)
+    ]
 
     observed = review_listing_world.observed(item_identifier="paint-door")
 

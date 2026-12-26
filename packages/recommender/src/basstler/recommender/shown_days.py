@@ -5,7 +5,7 @@ What the page showed the owner day by day, and what rests because they passed it
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cached_property
@@ -14,6 +14,7 @@ from typing import Annotated, Self
 from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.noted_work import CountedPiece, CountOrigin
 from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.page_document import PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -25,6 +26,7 @@ from basstler.recommender.private_inputs import (
     CalendarDayText,
     HasWorkReference,
     PrivateInputs,
+    WorkDone,
 )
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_reference import (
@@ -133,6 +135,28 @@ class ListedTask(NamedPolicyEntry, HasWorkReference):
     @property
     def distinguishing_name(self) -> str:
         return self.work_name
+
+    def pieces_done(
+        self, *, day: date, origin: CountOrigin, text: str | None
+    ) -> Iterator[CountedPiece]:
+        """
+        :param day: The day it was done.
+        :param origin: What says so.
+        :param text: What it was, ``None`` when nothing says.
+        :return: Its points for each area.
+        """
+        for area_name, points in self.points_by_area.items():
+            yield CountedPiece(
+                done=WorkDone(
+                    focus_area_name=area_name,
+                    day=day,
+                    points=points,
+                    task_kind=self.task_kind,
+                    work=self.work,
+                ),
+                origin=origin,
+                text=text,
+            )
 
 
 class ShownDay(NamedPolicyEntry):
@@ -433,19 +457,24 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
         work_names: Iterable[str],
         until: date,
         task_kind: TaskKind | None = None,
+        after: date | None = None,
     ) -> ListedTask | None:
         """
         :param work_names: The names of a piece of work in lower case.
         :param until: The last day of a list that matters.
         :param task_kind: The only step that matters, ``None`` for any.
+        :param after: The day whose lists and all before do not matter, ``None`` for
+            none.
         :return: The task as last listed, a step that ends the work before one that
-            leaves it open; ``None`` when no list held it.
+            leaves it open; ``None`` when no such list held it.
         """
         listed = [
             (not task.task_kind.leaves_work_open, day, task)
             for name in work_names
             for day, task in self._task_by_day_by_work_name.get(name, {}).items()
-            if day <= until and task_kind in (None, task.task_kind)
+            if day <= until
+            and (after is None or day > after)
+            and task_kind in (None, task.task_kind)
         ]
         if not listed:
             return None

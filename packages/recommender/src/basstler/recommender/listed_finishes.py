@@ -12,7 +12,8 @@ from functools import cached_property
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.noted_work import CountedPiece, CountOrigin
 from basstler.recommender.observations import ObservationCertainty, ObservedWork
-from basstler.recommender.private_inputs import SetAsideReason, WorkDone, WorkStep
+from basstler.recommender.outside_work import OutsideWorkState
+from basstler.recommender.private_inputs import SetAsideReason, WorkStep
 from basstler.recommender.shown_days import ListedTask
 from basstler.recommender.work_task import TaskKind
 
@@ -45,18 +46,9 @@ class ListedFinish:
         """
         Its points for each area.
         """
-        for area_name, points in self.task.points_by_area.items():
-            yield CountedPiece(
-                done=WorkDone(
-                    focus_area_name=area_name,
-                    day=self.day,
-                    points=points,
-                    task_kind=self.task.task_kind,
-                    work=self.task.work,
-                ),
-                origin=CountOrigin.LISTED,
-                text=self.work.title,
-            )
+        return self.task.pieces_done(
+            day=self.day, origin=CountOrigin.LISTED, text=self.work.title
+        )
 
 
 # %% all of them
@@ -81,7 +73,7 @@ class ListedFinishes:
         finish_by_task_name: dict[str, ListedFinish] = {}
         for work in self.knowledge.observations.works:
             day = self._day_finished(work=work)
-            if day is None:
+            if day is None or self._was_given_up_before(day=day, work=work):
                 continue
             task = self.knowledge.shown.last_listed(work_names=work.names, until=day)
             if task is None or self._is_counted_already(task=task, work=work):
@@ -111,6 +103,34 @@ class ListedFinishes:
             is_closed = seen is not None and not seen.is_open
             return end.seen_at if is_closed else None
         return None if end.state is SetAsideReason.SUPERSEDED else end.seen_at
+
+    def _was_given_up_before(self, *, day: date, work: ObservedWork) -> bool:
+        """
+        :param day: The day it was finished.
+        :param work: What was seen of a piece of work.
+        :return: Whether the owner dropped it or somebody else took it over earlier; when
+            nothing says since when, it is taken to be earlier.
+        """
+        if work.set_aside_on is not None and work.set_aside_on < day:
+            return True
+        for name in work.names:
+            not_needed = self.knowledge.not_needed_by_work_name.get(name)
+            if not_needed is not None and not_needed.day < day:
+                return True
+            outside = self.knowledge.outside_works.by_work_name.get(name)
+            if outside is not None and outside.state is OutsideWorkState.HANDED_OVER:
+                return True
+            correction = self.knowledge.correction_by_work_name.get(name)
+            if (
+                correction is None
+                or correction.set_aside is None
+                or correction.set_aside.reason.is_done
+            ):
+                continue
+            dropped_on = self.knowledge.page_answers.last_day_dropped(work_name=name)
+            if dropped_on is None or dropped_on < day:
+                return True
+        return False
 
     def _is_counted_already(self, *, task: ListedTask, work: ObservedWork) -> bool:
         """

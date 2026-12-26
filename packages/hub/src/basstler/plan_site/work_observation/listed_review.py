@@ -35,7 +35,7 @@ class ListedReview:
     Each review they sent since, the oldest first.
     """
 
-    def is_of(self, *, commit: GitCommit | None) -> bool:
+    def covers_commit(self, *, commit: GitCommit | None) -> bool:
         """
         :param commit: The newest commit, ``None`` when nothing says.
         :return: Whether they reviewed that one.
@@ -79,7 +79,7 @@ class SubmittedReviews:
     Tells what an assistant posted.
     """
 
-    def since(
+    def read_listed_review(
         self, *, reference: PullRequestReference, first_listed: date
     ) -> ListedReview:
         """
@@ -111,19 +111,20 @@ class SubmittedReviews:
         """
         :param reviews: Reviews sent under the account.
         :param reference: Their pull request.
-        :return: The identifier of each that has a verdict, or words the owner typed;
-            the comments are asked for only when nothing else says.
+        :return: The identifier of each that is a verdict alone, has words the owner
+            typed, or begins a thread they typed; the comments are asked for only when
+            nothing else says.
         """
         unclear = False
         for review in reviews:
-            if review.state is not ReviewState.COMMENTED or self.rule.is_typed_text(
-                text=review.body or ""
-            ):
+            text = (review.body or "").strip()
+            is_verdict_alone = not text and review.state is not ReviewState.COMMENTED
+            if is_verdict_alone or self.rule.is_typed_text(text=text):
                 yield review.identifier
             else:
                 unclear = True
         if not unclear:
             return
         for comment in self.source.review_comments_of(reference=reference):
-            if self.rule.is_typed(comment=comment):
+            if comment.answered_comment is None and self.rule.is_typed(comment=comment):
                 yield comment.review_identifier

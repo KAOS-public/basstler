@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
 from typing import Annotated
 
 import pydantic
@@ -141,6 +142,13 @@ class OutsideWorks(
     """
     Each piece of it once.
     """
+
+    @cached_property
+    def by_work_name(self) -> dict[str, OutsideWork]:
+        """
+        Each piece of it by its name in lower case.
+        """
+        return {work.work_name: work for work in self.items}
 
     @property
     def pull_request_urls(self) -> frozenset[str]:

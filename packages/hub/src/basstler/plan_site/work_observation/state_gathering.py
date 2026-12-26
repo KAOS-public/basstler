@@ -868,7 +868,7 @@ class StateGathering:
                 )
             )
             if record.is_open or last_day >= first_day:
-                listed[reference] = submitted.since(
+                listed[reference] = submitted.read_listed_review(
                     reference=reference, first_listed=min(days)
                 )
         return listed
@@ -1149,6 +1149,11 @@ class StateGathering:
                 else None
             ),
             end=end,
+            set_aside_on=(
+                None
+                if piece.plan.set_aside_of(item=piece.item) is None
+                else self.look.made_at.date()
+            ),
             dates=tuple(
                 replace(named, url=page_url)
                 for named in sorted(
@@ -1212,7 +1217,7 @@ class StateGathering:
             is_review_sent=(
                 record.is_open
                 and listed_review is not None
-                and listed_review.is_of(commit=head_commit)
+                and listed_review.covers_commit(commit=head_commit)
             ),
             open_thread_count=(
                 record.unresolved_review_thread_count if record.is_open else 0
@@ -1483,9 +1488,13 @@ class StateGathering:
             pull_request = before.pull_request
         if is_source_unread and before.last_real_change is not None:
             last_changes.append(before.last_real_change)
+        set_aside_on = work.set_aside_on
+        if set_aside_on is not None and before.set_aside_on is not None:
+            set_aside_on = before.set_aside_on
         return replace(
             work,
             end=end,
+            set_aside_on=set_aside_on,
             pull_request=pull_request,
             last_real_change=max(last_changes),
         )

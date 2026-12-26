@@ -221,6 +221,12 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The strongest sign that it is over, ``None`` without any.
     """
 
+    set_aside_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The first day its plan was seen to defer it or to be handed over, ``None`` while it
+    is neither.
+    """
+
     dates: tuple[ObservedDate, ...] = ()
     """
     The days it names, the earliest first.
