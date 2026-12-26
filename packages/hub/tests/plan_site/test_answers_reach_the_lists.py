@@ -322,6 +322,74 @@ def test_a_goal_is_aimed_at_once_the_owner_says_so(answered: AnsweredMorning):
     assert answered.show().goal_question is None
 
 
+# %% after a refresh
+
+
+def test_an_answer_can_be_taken_back_after_the_day_was_made_anew(
+    answered: AnsweredMorning,
+):
+    """
+    Though the new day has no such task, also after a second refresh.
+    """
+    task = answered.show().today[0]
+    later = identifier_of(task, QuietLabel.LATER)
+    answered.press(identifier=later)
+    for _ in range(2):
+        day = answered.show_after_collecting()
+        assert task.work not in {shown.work for shown in day.tasks}
+        assert [standing.answer for standing in answered.desk.standing_answers] == [
+            later
+        ]
+
+    answered.press(identifier=later, undone=True)
+
+    assert answered.desk.standing_answers == ()
+    day = answered.show_after_collecting()
+    assert task.work in {shown.work for shown in day.tasks}
+
+
+def test_a_page_from_before_a_refresh_can_still_change_its_answer(
+    answered: AnsweredMorning,
+):
+    """
+    Only the last answer about the task holds.
+    """
+    task = answered.show().today[0]
+    later, done = (identifier_of(task, label) for label in QuietLabel)
+    answered.press(identifier=later)
+    answered.show_after_collecting()
+
+    answered.press(identifier=done)
+
+    assert [standing.answer for standing in answered.desk.standing_answers] == [done]
+
+
+def test_an_answer_the_new_day_still_offers_is_there_once(answered: AnsweredMorning):
+    """
+    The day was made anew without collecting it.
+    """
+    later = identifier_of(answered.show().today[0], QuietLabel.LATER)
+    answered.press(identifier=later)
+
+    day = answered.show()
+
+    assert day.answered_earlier == ()
+    assert [standing.answer for standing in answered.desk.standing_answers] == [later]
+
+
+def test_the_answers_of_the_day_before_are_gone(answered: AnsweredMorning):
+    """
+    They can be taken back until their day ends.
+    """
+    day = answered.show()
+    answered.press(identifier=identifier_of(day.today[0], QuietLabel.LATER))
+    answered.place.write_day(day=replace(day, day=MONDAY - timedelta(days=1)))
+
+    answered.show_after_collecting()
+
+    assert answered.desk.standing_answers == ()
+
+
 # %% beside the other page
 
 

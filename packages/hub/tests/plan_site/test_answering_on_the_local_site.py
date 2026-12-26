@@ -8,7 +8,7 @@ from __future__ import annotations
 import http.client
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlencode
@@ -17,6 +17,7 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.hub_page import SiteStylesheet
 from basstler.plan_site.local_server import LocalSiteServer, ReleaseUpdateField
 from basstler.plan_site.local_site import (
@@ -34,6 +35,7 @@ from basstler.plan_site.private_day.offered_answers import OfferedOption
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import (
     NOT_SAVED_TEXT,
+    TAKEN_BACK_TEXT,
     PrivateDayAttribute,
 )
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -43,7 +45,6 @@ from basstler.plan_site.private_day.task_actions import (
     AnsweringLabel,
     QuietLabel,
 )
-from basstler.plan_site.recommendations import RankingPanelAttribute
 from basstler.recommender.page_answers import GoalCannotBeMetOption
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -496,6 +497,138 @@ def test_only_the_hub_page_learns_of_the_answers(
     )
 
 
+# %% what the day says of itself
+
+
+def test_the_day_is_named_and_says_once_it_is_over(
+    open_site: Callable[[], Page], browser_page: Page
+):
+    """
+    Also on a page that stays open past midnight.
+    """
+    browser_page.clock.install(
+        time=datetime(MONDAY.year, MONDAY.month, MONDAY.day, 23, 50)
+    )
+    page = open_site()
+    line = page.get_by_text("This list is from 21 January. Press Refresh.")
+    expect(page.get_by_role("heading", name="Today, 21 January")).to_be_visible()
+    expect(line).to_be_hidden()
+
+    page.clock.run_for(timedelta(minutes=15) // timedelta(milliseconds=1))
+
+    expect(line).to_be_visible()
+
+
+def test_the_page_says_when_its_own_day_was_ranked(
+    open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
+):
+    """
+    The ranking of a later build beside it is neither named nor offered.
+    """
+    ranked_at = day.ranked_at - timedelta(days=2)
+    place.write_day(day=replace(day, ranked_at=ranked_at))
+
+    page = open_site()
+
+    expect(
+        page.locator(f".ranking-strip time[{PlanTimeAttribute.REFRESHED}]")
+    ).to_have_attribute("datetime", ranked_at.isoformat())
+
+
+def test_there_is_one_refresh_and_no_error_on_the_page(
+    open_site: Callable[[], Page], browser_page: Page
+):
+    """
+    The one that makes the day.
+    """
+    errors = []
+    browser_page.on("pageerror", lambda error: errors.append(error.message))
+
+    page = open_site()
+    page.wait_for_load_state("networkidle")
+
+    expect(page.get_by_role("button", name="Refresh")).to_have_count(1)
+    assert errors == []
+
+
+# %% what was answered before a refresh
+
+
+@pytest.fixture
+def day_after_later(
+    server: LocalSiteServer, day: PrivateDay, place: PrivateDayFolder
+) -> PrivateDay:
+    """
+    The served day, made anew without the first task, which was put off before.
+    """
+    first, *others = day.today
+    [later] = [offer for offer in first.answers if offer.label == QuietLabel.LATER]
+    server.answer_desk.take(posted=PostedAnswer(answer=later.identifier))
+    renewed = replace(day, today=tuple(others), answered_earlier=(first.answers,))
+    place.write_day(day=renewed)
+    return renewed
+
+
+@pytest.mark.parametrize("width", [PHONE_WIDTH, 1280])
+def test_an_answer_from_before_a_refresh_is_folded_with_undo(
+    day_after_later: PrivateDay,
+    day: PrivateDay,
+    open_site: Callable[[], Page],
+    place: PrivateDayFolder,
+    width: int,
+):
+    """
+    The fold goes with its last answer.
+    """
+    task = day.today[0]
+    page = open_site()
+    page.set_viewport_size({"width": width, "height": 900})
+    line = page.get_by_text(line_of(task, QuietLabel.LATER))
+    expect(line).to_be_hidden()
+
+    page.get_by_text("Answered today: 1").click()
+    expect(line).to_be_visible()
+    assert page.evaluate(TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read())
+    if width == PHONE_WIDTH:
+        assert page.evaluate(TextFile(path=LOW_TARGETS).read()) == []
+    page.get_by_role("button", name=AnsweringLabel.UNDO).click()
+
+    expect(line).to_have_count(0)
+    expect(page.get_by_text("Answered today")).to_be_hidden()
+    expect(page.get_by_text(TAKEN_BACK_TEXT)).to_be_visible()
+    assert place.read_answer(
+        path=path_of(task, QuietLabel.LATER), kind=FeedbackDocument
+    ).undone
+
+
+def test_nothing_is_folded_without_an_earlier_answer(
+    open_site: Callable[[], Page], day: PrivateDay
+):
+    """
+    An answer to what the page still shows stays in its place.
+    """
+    page = open_site()
+    card_of(page, day.today[0]).get_by_role("button", name=QuietLabel.LATER).click()
+    expect(page.get_by_role("button", name=AnsweringLabel.UNDO)).to_be_visible()
+
+    expect(page.get_by_text("Answered today")).to_be_hidden()
+
+
+def test_the_fold_goes_when_the_day_ends(
+    day_after_later: PrivateDay, open_site: Callable[[], Page], browser_page: Page
+):
+    """
+    Its answers belong to that day.
+    """
+    after = MONDAY + timedelta(days=1)
+    browser_page.clock.install(time=datetime(after.year, after.month, after.day, 1))
+
+    page = open_site()
+
+    expect(page.get_by_text("This list is from 21 January")).to_be_visible()
+    expect(page.get_by_text("Answered today")).to_be_hidden()
+
+
 # %% making the day anew
 
 
@@ -530,9 +663,9 @@ def held_refreshes(server: LocalSiteServer) -> HeldRebuilds:
 
 def press_refresh_of_the_day(page: Page) -> None:
     """
-    :param page: A page showing a day, whose own Refresh is pressed.
+    :param page: A page showing a day, whose one Refresh is pressed.
     """
-    page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
+    page.get_by_role("button", name="Refresh").click()
 
 
 def test_refresh_says_so_and_then_shows_the_new_day(

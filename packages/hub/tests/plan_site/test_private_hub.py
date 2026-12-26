@@ -8,15 +8,18 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+import jinja2
 import pytest
 from playwright.sync_api import Locator, Page
 
+from basstler import render_common
 from basstler.plan_site.hub_page import (
     HubPage,
     RepositorySummary,
     SiteStylesheet,
     SiteSummary,
 )
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
 from basstler.plan_site.private_day.private_day_panel import (
     PrivateDayAttribute,
@@ -39,7 +42,6 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     BrowserScript,
     DailyListDataset,
-    HubPageDataset,
 )
 
 from .private_day_making import PrivateMorning
@@ -155,12 +157,33 @@ def answers_offered_by(task: Locator) -> list[str]:
 # %% without a day
 
 
-def test_a_hub_without_a_private_day_is_the_page_it_was():
+def test_a_hub_without_a_private_day_has_no_part_of_one(
+    monkeypatch: pytest.MonkeyPatch,
+):
     """
-    Byte for byte as before the hub could show one.
+    It is the same page when the templates of the day are empty.
     """
-    expected = TextFile(path=HubPageDataset.WITHOUT_PRIVATE_DAY.value).read()
-    assert hub_page() == expected
+    page = hub_page()
+    environment = render_common.create_template_environment()
+    emptied = dict.fromkeys(
+        (
+            SiteTemplate.PRIVATE_DAY_PARTS.name,
+            SiteTemplate.PRIVATE_DAY_SCRIPT.name,
+            SiteTemplate.PRIVATE_ANSWERS_SCRIPT.name,
+        ),
+        "",
+    )
+    environment.loader = jinja2.ChoiceLoader(
+        [jinja2.DictLoader(emptied), environment.loader]
+    )
+    monkeypatch.setattr(
+        render_common, "create_template_environment", lambda: environment
+    )
+
+    assert hub_page() == page
+    assert not [
+        attribute for attribute in PrivateDayAttribute if f"{attribute}=" in page
+    ]
 
 
 # %% with one

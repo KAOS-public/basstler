@@ -76,7 +76,8 @@
 {# The day: the task to do now, then the others. #}
 {% macro private_today(private_day) %}
   <aside class="today" aria-labelledby="today-heading">
-    <h2 id="today-heading">Today</h2>
+    <h2 id="today-heading">Today, {{ private_day.day_text }}</h2>
+    <p hidden class="old-day" role="status" {{ private_day_attribute.LIST_DAY }}="{{ private_day.day }}">This list is from {{ private_day.day_text }}.{% if private_day.are_answers_kept %} Press Refresh.{% endif %}</p>
     <p class="meta-line mono">{{ private_day.points }} / {{ private_day.most_points }} points</p>
     {% if private_day.today %}
     <section class="do-now" aria-label="Do this now">
@@ -92,6 +93,13 @@
     {% endif %}
     {% if private_day.goal_question %}
 {{ goal_question(private_day.goal_question) }}
+    {% endif %}
+    {% if private_day.are_answers_kept %}
+    <details hidden class="answered-today" {{ private_day_attribute.ANSWERED_TODAY }}>
+      <summary></summary>
+      <ul></ul>
+    </details>
+    <p class="taken-back" role="status" {{ private_day_attribute.TAKEN_BACK }}></p>
     {% endif %}
   </aside>
 {% endmacro %}

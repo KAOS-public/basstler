@@ -5,8 +5,8 @@ The owner's own day and everything else they could do, in the order of what help
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterator
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Self
 
@@ -21,13 +21,16 @@ from basstler.plan_site.private_day.goal_question import (
     GoalQuestion,
     GoalQuestionMaker,
 )
-from basstler.plan_site.private_day.offered_answers import OfferedAnswer
+from basstler.plan_site.private_day.offered_answers import (
+    AnyOfferedAnswer,
+    OfferedAnswer,
+)
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.priority_policy import WeeklyTarget
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
-from basstler.recommender.wording import SentenceStart
+from basstler.recommender.wording import PlainDay, SentenceStart
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 
 # %% what the page shows
@@ -135,6 +138,19 @@ class PrivateDay(ValidatedJSONModel):
     What is asked about a goal, ``None`` for nothing or where no answer is kept.
     """
 
+    answered_earlier: tuple[tuple[AnyOfferedAnswer, ...], ...] = ()
+    """
+    The answers that an earlier page of the same day offered and this one does not,
+    those about one thing together, one of them given.
+    """
+
+    @property
+    def day_text(self) -> str:
+        """
+        The day as a reader names it.
+        """
+        return PlainDay(named_day=self.day, day=self.day).text
+
     @property
     def tasks(self) -> tuple[PrivateTask, ...]:
         """
@@ -148,12 +164,28 @@ class PrivateDay(ValidatedJSONModel):
     @property
     def answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
         """
-        The answers the page has buttons for, those about one thing together.
+        The answers that can be given or taken back, those about one thing together.
         """
         for task in self.tasks:
             yield task.answers
         if self.goal_question is not None:
             yield self.goal_question.answers
+        yield from self.answered_earlier
+
+    def following(self, *, answered: Iterable[tuple[OfferedAnswer, ...]]) -> Self:
+        """
+        :param answered: The answers an earlier page of the same day offered about each
+            thing that was answered.
+        :return: The day, with those of them it does not offer itself.
+        """
+        offered = {
+            answer.identifier for group in self.answer_groups for answer in group
+        }
+        left_over = (
+            tuple(answer for answer in group if answer.identifier not in offered)
+            for group in answered
+        )
+        return replace(self, answered_earlier=tuple(filter(None, left_over)))
 
     @property
     def other_task_count(self) -> int:

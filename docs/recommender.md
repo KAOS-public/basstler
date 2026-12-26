@@ -774,6 +774,9 @@ basstler plan-site serve --private-folder ~/private-ranking
 - **Later** and **Done** store the answer and leave one line with **Undo**, which takes it
   back. So do the options of a question: work you **Keep** is not asked about for eight
   weeks, and work you **Drop** is gone from the page. Nothing is closed on GitHub.
+- After a refresh, **Answered today** under the day's tasks holds the answers to what the
+  page no longer shows, each with **Undo**, until the day ends.
+- The page names the day of its list, and says so once that day is over.
 - On a review, a decision or a reading, **Done** counts that one step only.
 - `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.

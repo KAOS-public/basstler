@@ -15,7 +15,7 @@
   <header class="masthead">
     <p class="eyebrow">Plan Hub</p>
     <h1>What to work on next</h1>
-{{ ranking_strip(recommendations, can_refresh=false) }}
+{{ ranking_strip(recommendations, private_day_panel.private_day.ranked_at, can_refresh=false) }}
   </header>
   <div class="hub-layout">
 {{ private_today(private_day_panel.private_day) }}

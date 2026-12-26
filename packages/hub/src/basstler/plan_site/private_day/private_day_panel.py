@@ -51,10 +51,30 @@ class PrivateDayAttribute(StrEnum):
     On the line of an answer that was given already, naming the answer.
     """
 
+    LIST_DAY = "data-list-day"
+    """
+    On the line saying that the list is an old one, holding the day of the list.
+    """
+
+    ANSWERED_TODAY = "data-answered-today"
+    """
+    On the fold of the answers whose tasks the page no longer shows.
+    """
+
+    TAKEN_BACK = "data-taken-back"
+    """
+    On the line saying that an answer of that fold was taken back.
+    """
+
 
 NOT_SAVED_TEXT = "Not saved. Reload the page and try again."
 """
 What a task says when its answer was not stored.
+"""
+
+TAKEN_BACK_TEXT = "Taken back. Press Refresh to see it again."
+"""
+What the page says once an answer to a task it no longer shows was taken back.
 """
 
 
@@ -85,6 +105,7 @@ class PrivateDayPanel:
             "answering_label": AnsweringLabel,
             "answer_need": AnswerNeed,
             "not_saved_text": NOT_SAVED_TEXT,
+            "taken_back_text": TAKEN_BACK_TEXT,
             "posted_answer_field": PostedAnswerField,
             "private_day_script_template": SiteTemplate.PRIVATE_DAY_SCRIPT.name,
             "private_answers_script_template": (

@@ -144,4 +144,6 @@ function siteShowChosenDay() {
 window.addEventListener("hashchange", siteShowHubTabOfAddress);
 siteShowHubTabOfAddress();
 siteShowChosenDay();
+{% if not private_day_panel %}
 siteOfferNewerRanking();
+{% endif %}

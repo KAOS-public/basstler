@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.questions_section import QuestionSubject
+from basstler.plan_site.private_day.answer_desk import AnswerDesk
 from basstler.plan_site.private_day.goal_question import GoalQuestionMaker
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -143,13 +144,19 @@ class KeptDay:
         """
         Store the day and its questions, and note what it shows.
 
+        What was answered on an earlier page of the same day can still be taken back.
+
         :param place: The owner's private folder.
         """
         for path, question in self._questions.items():
             place.write_question(path=path, question=question)
         earlier = ShownDays.read_from(folder=place.private_folder)
         self._noted_in(earlier=earlier).write_to(folder=place.private_folder)
-        place.write_day(day=self.private_day)
+        shown_before = place.read_day()
+        day = self.private_day
+        if shown_before is not None and shown_before.day == day.day:
+            day = day.following(answered=AnswerDesk(place=place).answered_groups)
+        place.write_day(day=day)
 
     @cached_property
     def _questions(self) -> dict[PageDocumentPath, QuestionDocument]:

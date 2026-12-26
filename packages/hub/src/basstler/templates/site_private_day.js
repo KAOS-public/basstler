@@ -5,14 +5,14 @@ function siteCopyForSession(button) {
   hint.textContent = hint.getAttribute("{{ private_day_attribute.PASTING_HINT }}");
 }
 
-// The locally served site makes the day anew; the page then comes back by itself.
-function siteRefreshPrivateDay(button) {
-  var form = document.querySelector("[{{ vocabulary.local_build_attribute.REBUILD_FORM }}]");
-  if (!form) {
-    siteWaitForNewerRanking(button);
-    return;
-  }
-  button.disabled = true;
-  siteShowRankingStatus("Refreshing\u2026");
-  form.submit();
+function siteDayIsOver() {
+  var day = document.querySelector("[{{ private_day_attribute.LIST_DAY }}]").getAttribute("{{ private_day_attribute.LIST_DAY }}");
+  return Date.now() >= new Date(day + "T24:00:00").getTime();
 }
+
+function siteShowWhetherDayIsOver() {
+  document.querySelector("[{{ private_day_attribute.LIST_DAY }}]").hidden = !siteDayIsOver();
+}
+
+siteShowWhetherDayIsOver();
+setInterval(siteShowWhetherDayIsOver, 60000);

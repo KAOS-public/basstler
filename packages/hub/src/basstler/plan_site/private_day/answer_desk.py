@@ -111,9 +111,23 @@ class AnswerDesk:
         """
         return tuple(
             StandingAnswer(answer=offered.identifier, line=offered.confirmation)
-            for group in self._answer_groups()
+            for group in self.answered_groups
             for offered in group
             if self._standing_document(offered=offered) is not None
+        )
+
+    @property
+    def answered_groups(self) -> tuple[tuple[OfferedAnswer, ...], ...]:
+        """
+        The answers the day offers about each thing one of them was given to.
+        """
+        return tuple(
+            group
+            for group in self._answer_groups()
+            if any(
+                self._standing_document(offered=offered) is not None
+                for offered in group
+            )
         )
 
     def take(self, *, posted: PostedAnswer) -> str | None:

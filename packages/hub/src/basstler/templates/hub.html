@@ -25,7 +25,11 @@
   {% endif %}
 {{ progress_line(site) }}
   {% if ranking_panel %}
-{{ ranking_strip(ranking_panel.recommendations, refresh_function="siteRefreshPrivateDay" if private_day_panel else "siteWaitForNewerRanking") }}
+{% if private_day_panel %}
+{{ ranking_strip(ranking_panel.recommendations, private_day_panel.private_day.ranked_at, can_refresh=false) }}
+{% else %}
+{{ ranking_strip(ranking_panel.recommendations, ranking_panel.recommendations.built_at) }}
+{% endif %}
   {% endif %}
   </header>
 

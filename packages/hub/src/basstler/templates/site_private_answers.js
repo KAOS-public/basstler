@@ -39,9 +39,8 @@ function siteForgetProblem(shown) {
   }
 }
 
-// Shows one line with Undo in place of what was answered.
-function siteGiveWay(card, answer, line) {
-  siteForgetProblem(card);
+// One line with Undo, for an answer that holds.
+function siteAnsweredLine(answer, line, whenTakenBack) {
   var answered = document.createElement("p");
   answered.className = "answered-line";
   answered.setAttribute("role", "status");
@@ -55,15 +54,46 @@ function siteGiveWay(card, answer, line) {
     undo.disabled = true;
     siteSendAnswer(answer, { "{{ posted_answer_field.UNDONE }}": "true" }).then(function () {
       answered.remove();
-      card.hidden = false;
+      whenTakenBack();
     }, function () {
       undo.disabled = false;
       siteShowNotSaved(answered);
     });
   });
   answered.append(words, undo);
+  return answered;
+}
+
+// Shows one line with Undo in place of what was answered.
+function siteGiveWay(card, answer, line) {
+  siteForgetProblem(card);
+  card.after(siteAnsweredLine(answer, line, function () {
+    card.hidden = false;
+  }));
   card.hidden = true;
-  card.after(answered);
+}
+
+function siteAnsweredToday() {
+  return document.querySelector("[{{ private_day_attribute.ANSWERED_TODAY }}]");
+}
+
+// Counts the folded answers, and hides the fold without any and once the day is over.
+function siteCountAnsweredToday() {
+  var fold = siteAnsweredToday();
+  var count = fold.querySelectorAll("li").length;
+  fold.querySelector("summary").textContent = "Answered today: " + count;
+  fold.hidden = !count || siteDayIsOver();
+}
+
+// Folds an answer whose task the day no longer shows.
+function siteFoldAnswer(answer, line) {
+  var entry = document.createElement("li");
+  entry.append(siteAnsweredLine(answer, line, function () {
+    entry.remove();
+    siteCountAnsweredToday();
+    document.querySelector("[{{ private_day_attribute.TAKEN_BACK }}]").textContent = {{ taken_back_text | tojson }};
+  }));
+  siteAnsweredToday().querySelector("ul").append(entry);
 }
 
 function siteAnswer(pressed, answer, details) {
@@ -115,11 +145,14 @@ function siteShowStandingAnswers() {
     var answer = standing.getAttribute("{{ private_day_attribute.STANDING_ANSWER }}");
     var button = siteElementAbout("{{ private_day_attribute.ANSWER }}", answer);
     standing.remove();
-    // A page served while the day is made anew may lack what a newer day offers.
     if (button) {
       siteGiveWay(button.closest("article"), answer, standing.textContent);
+    } else {
+      siteFoldAnswer(answer, standing.textContent);
     }
   });
+  siteCountAnsweredToday();
 }
 
 siteShowStandingAnswers();
+setInterval(siteCountAnsweredToday, 60000);

@@ -5,7 +5,7 @@ written into a site.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -90,6 +90,24 @@ def test_its_buttons_copy_in_the_file_too(
 
     assert browser_page.evaluate("window.copiedTexts") == [first.action.copied_text]
     assert browser_page.get_by_text(first.action.pasting_hint).is_visible()
+
+
+def test_the_file_says_when_its_day_is_over(
+    browser_page: Page, morning: PrivateMorning, tmp_path: Path
+):
+    """
+    It has no Refresh to name.
+    """
+    output = tmp_path / "day.html"
+    write_page(morning, output)
+    after = MONDAY + timedelta(days=1)
+    browser_page.clock.install(time=datetime(after.year, after.month, after.day, 7))
+
+    browser_page.goto(output.as_uri())
+
+    assert browser_page.get_by_text("This list is from").inner_text() == (
+        "This list is from 21 January."
+    )
 
 
 def test_two_pages_from_the_same_files_and_time_are_the_same(
