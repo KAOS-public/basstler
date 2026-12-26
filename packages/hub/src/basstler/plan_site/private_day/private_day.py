@@ -18,6 +18,7 @@ from basstler.plan_site.exceptions import ListedWorkUnknown
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
+from basstler.recommender.owner_settings import SnoozeDays
 from basstler.recommender.page_documents import NamedWork
 from basstler.recommender.priority_policy import WeeklyTarget
 from basstler.recommender.short_texts import FoldedTaskLimits
@@ -86,6 +87,16 @@ class PrivateDay(ValidatedJSONModel):
     The ready work nobody judged.
     """
 
+    are_answers_kept: bool
+    """
+    Whether anything keeps what the owner answers, so that the page may ask.
+    """
+
+    snooze_days: int
+    """
+    For how many days a task is put off.
+    """
+
     @property
     def other_task_count(self) -> int:
         """
@@ -116,6 +127,11 @@ class PrivateDayMaker:
     limits: FoldedTaskLimits = field(default_factory=FoldedTaskLimits)
     """
     How many words a task shows.
+    """
+
+    are_answers_kept: bool = False
+    """
+    Whether anything keeps what the owner answers.
     """
 
     @property
@@ -158,6 +174,8 @@ class PrivateDayMaker:
                 for task in others
                 if task.is_usefulness_open
             ),
+            are_answers_kept=self.are_answers_kept,
+            snooze_days=self.facts.knowledge.settings.in_effect(kind=SnoozeDays).value,
         )
 
     @property
@@ -165,7 +183,11 @@ class PrivateDayMaker:
         """
         What says each task in few words.
         """
-        return PrivateTaskMaker(facts=self.facts, limits=self.limits)
+        return PrivateTaskMaker(
+            facts=self.facts,
+            limits=self.limits,
+            are_answers_kept=self.are_answers_kept,
+        )
 
     def _task_of(self, *, entry: DailyListEntry) -> AssessedTask:
         """
@@ -187,7 +209,7 @@ class PrivateDayMaker:
         :return: The entry as the page shows it.
         """
         return self._task_maker.task_from(
-            task=task, question=entry.question, goal=entry.goal
+            task=task, is_question=entry.question is not None, goal=entry.goal
         )
 
     def _by_area(self, *, tasks: list[AssessedTask]) -> tuple[AreaTasks, ...]:

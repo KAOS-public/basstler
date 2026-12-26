@@ -79,6 +79,26 @@ class SentenceStart:
 
 
 @dataclass(frozen=True, kw_only=True)
+class FullSentence:
+    """
+    Words that stand as a sentence of their own.
+    """
+
+    words: str
+    """
+    The words, at least one.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Them with a full stop, unless they end in a mark of their own.
+        """
+        full_stop = "" if self.words.endswith((".", "?", "!")) else "."
+        return f"{self.words}{full_stop}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class QuotedWords:
     """
     The beginning of a longer text, in quotation marks.

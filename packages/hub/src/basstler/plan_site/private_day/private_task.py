@@ -6,64 +6,32 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from basstler.github.repository import Repository
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_list import ListedGoal
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     AnyTaskAction,
-    QuestionToAnswer,
+    QuietLabel,
     TaskAtHand,
 )
 from basstler.recommender.assessed_task import AssessedTask
-from basstler.recommender.day_plan import FindOutQuestion
-from basstler.recommender.new_ideas import BASIS_WORDS, BENEFICIARY_WORDS
+from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_words import PLAIN_SIZES
-from basstler.recommender.private_inputs import (
-    Beneficiary,
-    BenefitJudgement,
-    BenefitSize,
-    EvidenceBasis,
-)
+from basstler.recommender.private_inputs import BenefitSize
 from basstler.recommender.short_texts import FoldedTaskLimits
-from basstler.recommender.wording import BeginningOfText, CountedNoun, SentenceStart
-from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
+from basstler.recommender.wording import BeginningOfText, CountedNoun
+from basstler.recommender.work_reference import (
+    ExtraWorkReference,
+    IssueReference,
+    WorkNamedInFile,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.recommender.work_task import TaskKind
-
-# %% whom it helps
-
-
-class JudgedHelp(ValidatedJSONModel):
-    """
-    How much a task helps one part of the owner's life.
-    """
-
-    beneficiary: Beneficiary
-    """
-    Whom it helps.
-    """
-
-    size: BenefitSize
-    """
-    How much.
-    """
-
-    basis: EvidenceBasis
-    """
-    What that rests on.
-    """
-
-    @property
-    def text(self) -> str:
-        """
-        Such as ``your PhD a little (this is an opinion)``.
-        """
-        return (
-            f"{BENEFICIARY_WORDS[self.beneficiary]} {PLAIN_SIZES[self.size]} "
-            f"({BASIS_WORDS[self.basis]})"
-        )
-
 
 # %% the task
 
@@ -113,27 +81,19 @@ class PrivateTask(ValidatedJSONModel):
     How it is taken up.
     """
 
-    helps: tuple[JudgedHelp, ...]
-    """
-    Whom it helps, the one it helps most first.
-    """
-
-    counter_argument: str | None
-    """
-    What speaks against it, ``None`` when nothing was written down.
-    """
-
-    first_step: str
-    """
-    What to do first.
-    """
-
     @property
     def written_name(self) -> str:
         """
         The work as a private file names it.
         """
         return WorkReferenceText().write(owned=self.work)
+
+    @property
+    def kind_text(self) -> str:
+        """
+        What the owner does, empty for building, which most tasks are.
+        """
+        return "" if self.task_kind is TaskKind.BUILD else self.task_kind.capitalize()
 
 
 # %% making one
@@ -155,61 +115,89 @@ class PrivateTaskMaker:
     How many words a task shows.
     """
 
+    are_answers_kept: bool = False
+    """
+    Whether anything keeps what the owner answers.
+    """
+
     def task_from(
         self,
         *,
         task: AssessedTask,
-        question: FindOutQuestion | None = None,
+        is_question: bool = False,
         goal: ListedGoal | None = None,
     ) -> PrivateTask:
         """
         :param task: What is known of a task.
-        :param question: What to find out about it first, ``None`` to work on it.
+        :param is_question: Whether the owner is only asked if it is still wanted.
         :param goal: How what it is a step of stands, ``None`` without any.
         :return: The task as the page shows it.
         """
         at_hand = TaskAtHand(
             task=task,
-            question=question,
+            is_question=is_question,
             links=WorkLinks(facts=self.facts).links_of(work=task.work_reference),
+            repository=self._repository_of(task=task),
         )
-        action = at_hand.action
+        action = at_hand.action_where(are_answers_kept=self.are_answers_kept)
         state = TaskState(at_hand=at_hand, day=self.facts.day, goal=goal).chip
         size_text = self._size_text_of(task=task)
-        benefits = self._benefits_of(task=task)
-        reason = self._reason_from(benefits=benefits)
-        shown_beside = (size_text, state.text, reason, *action.button_labels)
+        reason = self._reason_of(task=task)
         return PrivateTask(
             work=task.work_reference,
-            title=self._title_beside(title=task.plain_title, others=shown_beside),
+            title=self._title_beside(
+                title=task.plain_title,
+                others=(size_text, state.text, reason, *action.button_labels),
+            ),
             full_title=task.plain_title,
-            task_kind=TaskKind.ANSWER if question else task.task_kind,
+            task_kind=TaskKind.ANSWER if is_question else task.task_kind,
             size_text=size_text,
             state=state,
             reason=reason,
             action=action,
-            helps=tuple(
-                JudgedHelp(
-                    beneficiary=benefit.beneficiary,
-                    size=benefit.size,
-                    basis=benefit.basis,
-                )
-                for benefit in benefits
-            ),
-            counter_argument=next(
-                (benefit.counter_argument for benefit in benefits), None
-            ),
-            first_step=self._first_step_of(task=task, action=action),
         )
+
+    def _repository_of(self, *, task: AssessedTask) -> Repository | None:
+        """
+        :param task: A task.
+        :return: The repository it belongs to: its own, else the one its page is in.
+        """
+        own_repository = self._named_repository_of(work=task.work_reference)
+        if own_repository is not None or task.start.url is None:
+            return own_repository
+        address = f"{task.start.url}/"
+        return next(
+            (
+                repository
+                for other in self.facts.tasks
+                if (repository := self._named_repository_of(work=other.work_reference))
+                and f"/{repository.full_name}/" in address
+            ),
+            None,
+        )
+
+    @staticmethod
+    def _named_repository_of(*, work: WorkReference) -> Repository | None:
+        """
+        :param work: A piece of work.
+        :return: The repository its name begins with, ``None`` when it has none.
+        """
+        match work:
+            case ItemReference():
+                return work.notes_repository
+            case IssueReference():
+                return work.repository
+            case ExtraWorkReference():
+                return None
 
     def _title_beside(self, *, title: str, others: tuple[str, ...]) -> str:
         """
         :param title: What the task is.
-        :param others: What else it shows, apart from its kind and the button opening
-            the rest, which are one word each.
+        :param others: What else it shows, apart from its kind and the quiet buttons,
+            which are one word each.
         :return: As much of the title as there is room for.
         """
-        taken = 2 + sum(len(text.split()) for text in others)
+        taken = 1 + len(QuietLabel) + sum(len(text.split()) for text in others)
         return BeginningOfText(
             words=title, most_words=self.limits.most_words - taken
         ).text
@@ -230,45 +218,24 @@ class PrivateTaskMaker:
         return CountedNoun(count=hours, singular="hour").text
 
     @staticmethod
-    def _benefits_of(*, task: AssessedTask) -> tuple[BenefitJudgement, ...]:
+    def _reason_of(*, task: AssessedTask) -> str:
         """
         :param task: A task.
-        :return: What it was judged to help, the most helped first.
+        :return: Why it is worth doing: whom it helps most.
         """
         sizes = tuple(BenefitSize)
-        return tuple(
-            sorted(
-                (
-                    benefit
-                    for benefit in task.benefits
-                    if benefit.size is not BenefitSize.NONE
-                ),
-                key=lambda benefit: sizes.index(benefit.size),
-            )
+        most_helped = min(
+            (
+                benefit
+                for benefit in task.benefits
+                if benefit.size is not BenefitSize.NONE
+            ),
+            key=lambda benefit: sizes.index(benefit.size),
+            default=None,
         )
-
-    @staticmethod
-    def _reason_from(*, benefits: tuple[BenefitJudgement, ...]) -> str:
-        """
-        :param benefits: What a task was judged to help, the most helped first.
-        :return: Why it is worth doing.
-        """
-        if not benefits:
+        if most_helped is None:
             return "Nobody knows yet whom it helps."
-        most_helped = benefits[0]
         return (
             f"Helps {BENEFICIARY_WORDS[most_helped.beneficiary]} "
             f"{PLAIN_SIZES[most_helped.size]}."
         )
-
-    @staticmethod
-    def _first_step_of(*, task: AssessedTask, action: AnyTaskAction) -> str:
-        """
-        :param task: A task.
-        :param action: How it is taken up.
-        :return: What to do first: the question where one is asked, else what is written
-            down, else what the action says.
-        """
-        if isinstance(action, QuestionToAnswer) or task.start.text is None:
-            return action.first_step
-        return SentenceStart(words=task.start.text).text

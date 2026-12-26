@@ -12,16 +12,25 @@ from typing import Annotated, Literal, Self
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.github.repository import Repository
+from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.contribution import AddPlanItemSkill
-from basstler.plan_site.cards import ResolveLabel, StartLabel
+from basstler.plan.dependencies import ItemReference
+from basstler.plan_site.cards import (
+    ResolveAction,
+    ResolveLabel,
+    StartLabel,
+    StartNowAction,
+)
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.published_task import PublishedTask
 from basstler.playbook.skill import SkillInvocation
 from basstler.recommender.assessed_task import AssessedTask
-from basstler.recommender.day_plan import FindOutQuestion
 from basstler.recommender.page_answers import StillWantedOption
 from basstler.recommender.page_documents import LinkKind, PageLink
+from basstler.recommender.wording import FullSentence
+from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind
 
 # %% what a button reads
@@ -35,15 +44,19 @@ class ActionLabel(StrEnum):
     KEEP = "Keep it"
     CLOSE = "Close it"
     PLAN = "Plan it"
+    PREPARE = "Prepare it"
+    DRAFT = "Draft it"
     REVIEW = "Review"
-    DECIDE = "Decide"
     READ = "Read"
-    ANSWER = "Answer"
-    OPEN = "Open"
-    YOURS = "yours"
+
+
+class QuietLabel(StrEnum):
     """
-    Not a button but the mark of work only the owner can do.
+    What the buttons beside every action read, which take a task out of sight.
     """
+
+    LATER = "Later"
+    DONE = "Done"
 
 
 # %% giving an issue its place
@@ -82,27 +95,38 @@ class TaskAction(ValidatedJSONModel, ABC):
     One way to take a task up.
     """
 
-    @classmethod
-    @abstractmethod
-    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
-        """
-        :param at_hand: A task.
-        :return: The action for it, ``None`` when this is no way to take it up.
-        """
-
     @property
     @abstractmethod
     def button_labels(self) -> tuple[str, ...]:
         """
-        What its buttons read, or the mark standing in their place.
+        What its buttons read.
+        """
+
+
+class OfferedAction(TaskAction, ABC):
+    """
+    An action that some tasks to work on offer.
+    """
+
+    label: str
+    """
+    What its button reads.
+    """
+
+    @classmethod
+    @abstractmethod
+    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
+        """
+        :param at_hand: A task to work on.
+        :return: The action for it, ``None`` when this is no way to take it up.
         """
 
     @property
-    @abstractmethod
-    def first_step(self) -> str:
-        """
-        What to do first where nothing says more, in one sentence.
-        """
+    def button_labels(self) -> tuple[str, ...]:
+        return (self.label,)
+
+
+# %% answering
 
 
 class AnswerOption(ValidatedJSONModel):
@@ -126,11 +150,6 @@ class QuestionToAnswer(TaskAction):
     Answering whether the work is still wanted.
     """
 
-    question: FindOutQuestion
-    """
-    What is asked.
-    """
-
     options: tuple[AnswerOption, ...] = (
         AnswerOption(option=StillWantedOption.KEEP, label=ActionLabel.KEEP),
         AnswerOption(option=StillWantedOption.DROP, label=ActionLabel.CLOSE),
@@ -144,44 +163,76 @@ class QuestionToAnswer(TaskAction):
     Tells the action's shape apart in a file.
     """
 
-    @classmethod
-    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
-        if at_hand.question is None:
-            return None
-        return cls(question=at_hand.question)
-
     @property
     def button_labels(self) -> tuple[str, ...]:
         return tuple(option.label for option in self.options)
 
+
+# %% opening a page
+
+LABEL_BY_OPENED_KIND: dict[TaskKind, ActionLabel] = {
+    TaskKind.REVIEW: ActionLabel.REVIEW,
+    TaskKind.READ: ActionLabel.READ,
+}
+"""
+What the button opening a task's page reads, for the kinds the owner does there.
+"""
+
+
+class PageToOpen(OfferedAction):
+    """
+    Opening the page the task is done on.
+    """
+
+    url: str
+    """
+    The page.
+    """
+
+    kind: Literal["page"] = "page"
+    """
+    Tells the action's shape apart in a file.
+    """
+
+    @classmethod
+    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
+        label = LABEL_BY_OPENED_KIND.get(at_hand.task.task_kind)
+        if label is None or at_hand.url is None:
+            return None
+        return cls(label=label, url=at_hand.url)
+
+
+# %% telling a session
+
+
+class TextToPaste(OfferedAction, ABC):
+    """
+    Copying a text that tells a session what to do.
+    """
+
+    copied_text: str
+    """
+    The text.
+    """
+
+    repository: Annotated[Repository | None, RepositoryFullName()] = None
+    """
+    The repository whose session it is for, ``None`` when any will do.
+    """
+
     @property
-    def first_step(self) -> str:
-        return self.question
+    def pasting_hint(self) -> str:
+        """
+        Where the text goes.
+        """
+        if self.repository is None:
+            return "Paste it in any session."
+        return f"Paste it in a {self.repository.name} session."
 
 
-class CommandAction(TaskAction, ABC):
+class WorkCommand(TextToPaste):
     """
-    Copying a command to paste into a session.
-    """
-
-    label: str
-    """
-    What its button reads.
-    """
-
-    command: str
-    """
-    The command.
-    """
-
-    @property
-    def button_labels(self) -> tuple[str, ...]:
-        return (self.label,)
-
-
-class WorkCommand(CommandAction):
-    """
-    Copying the command that starts the work or settles what holds it.
+    The command the work itself says starts it or settles what holds it.
     """
 
     kind: Literal["work"] = "work"
@@ -194,7 +245,11 @@ class WorkCommand(CommandAction):
         command = at_hand.task.start.command
         if command is None:
             return None
-        return cls(label=cls._label_of(task=at_hand.task), command=command)
+        return cls(
+            label=cls._label_of(task=at_hand.task),
+            copied_text=command,
+            repository=at_hand.repository,
+        )
 
     @staticmethod
     def _label_of(*, task: AssessedTask) -> str:
@@ -213,14 +268,41 @@ class WorkCommand(CommandAction):
             else ResolveLabel.RESOLVE
         )
 
-    @property
-    def first_step(self) -> str:
-        return "Paste the command into a session."
 
-
-class PlanningCommand(CommandAction):
+class PlanItemCommand(TextToPaste):
     """
-    Copying the command that gives an issue its place in a plan.
+    The command for an item of a plan the ranking does not cover.
+    """
+
+    kind: Literal["item"] = "item"
+    """
+    Tells the action's shape apart in a file.
+    """
+
+    @classmethod
+    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
+        item = at_hand.task.work_reference
+        if not isinstance(item, ItemReference) or (
+            at_hand.task.task_kind is TaskKind.DECIDE
+        ):
+            return None
+        is_begun = at_hand.task.state is WorkState.HALF_FINISHED
+        action_type = ResolveAction if is_begun else StartNowAction
+        action = action_type(
+            label=ResolveLabel.RESUME if is_begun else StartLabel.START_NOW,
+            plan_id=item.plan_id,
+            item_identifier=item.item_identifier,
+        )
+        return cls(
+            label=action.label,
+            copied_text=action.command,
+            repository=at_hand.repository,
+        )
+
+
+class PlanningCommand(TextToPaste):
+    """
+    The command that gives an issue its place in a plan.
     """
 
     kind: Literal["planning"] = "planning"
@@ -236,98 +318,113 @@ class PlanningCommand(CommandAction):
         addition = PlanItemAddition(
             title=at_hand.task.plain_title, page_url=first_link.url
         )
-        return cls(label=ActionLabel.PLAN, command=addition.command_line)
-
-    @property
-    def first_step(self) -> str:
-        return "Paste the command: it finds the right plan."
-
-
-LABEL_BY_OPENED_KIND: dict[TaskKind, ActionLabel] = {
-    TaskKind.REVIEW: ActionLabel.REVIEW,
-    TaskKind.DECIDE: ActionLabel.DECIDE,
-    TaskKind.READ: ActionLabel.READ,
-    TaskKind.ANSWER: ActionLabel.ANSWER,
-    TaskKind.BUILD: ActionLabel.OPEN,
-}
-"""
-What the button opening a task's page reads, for the kinds of task done there.
-"""
+        return cls(
+            label=ActionLabel.PLAN,
+            copied_text=addition.command_line,
+            repository=at_hand.repository,
+        )
 
 
-class PageToOpen(TaskAction):
+# %% telling a session in plain words
+
+
+class SessionRequest(StrEnum):
     """
-    Opening the page the task is done on.
+    How a request to a session begins.
     """
 
-    label: str
-    """
-    What its button reads.
-    """
-
-    url: str
-    """
-    The page.
-    """
-
-    kind: Literal["page"] = "page"
-    """
-    Tells the action's shape apart in a file.
-    """
-
-    @classmethod
-    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
-        label = LABEL_BY_OPENED_KIND.get(at_hand.task.task_kind)
-        url = PageSection.shown_url(url=at_hand.task.start.url)
-        if label is None or url is None:
-            return None
-        return cls(label=label, url=url)
-
-    @property
-    def button_labels(self) -> tuple[str, ...]:
-        return (self.label,)
-
-    @property
-    def first_step(self) -> str:
-        return "Open the page."
+    DO = "Do this for me"
+    PREPARE = "Prepare this decision for me"
 
 
-class OwnersOwnWork(TaskAction):
+class SessionReply(StrEnum):
     """
-    Work no button starts, because only the owner can do it.
-    """
-
-    mark: ActionLabel = ActionLabel.YOURS
-    """
-    What stands in place of a button.
+    What a request asks a session to come back with.
     """
 
-    kind: Literal["own"] = "own"
+    RESULT = "Show me the result and what it rests on. Ask me only what I must decide."
+    OPTIONS = (
+        "Show me the options, recommend one, and ask me before anything is posted."
+    )
+
+
+class SessionPrompt(TextToPaste):
+    """
+    What a session is told where no command covers the work.
+    """
+
+    kind: Literal["prompt"] = "prompt"
     """
     Tells the action's shape apart in a file.
     """
 
     @classmethod
-    def offered_for(cls, *, at_hand: TaskAtHand) -> Self | None:
-        return cls()
+    def offered_for(cls, *, at_hand: TaskAtHand) -> Self:
+        task_kind = at_hand.task.task_kind
+        if at_hand.is_question or task_kind in (TaskKind.DECIDE, TaskKind.ANSWER):
+            return cls._asking(
+                at_hand=at_hand,
+                label=ActionLabel.PREPARE,
+                request=SessionRequest.PREPARE,
+                reply=SessionReply.OPTIONS,
+            )
+        return cls._asking(
+            at_hand=at_hand,
+            label=(
+                ActionLabel.DRAFT
+                if task_kind is TaskKind.WRITE
+                else StartLabel.START_NOW
+            ),
+            request=SessionRequest.DO,
+            reply=SessionReply.RESULT,
+        )
 
-    @property
-    def button_labels(self) -> tuple[str, ...]:
-        return (self.mark,)
-
-    @property
-    def first_step(self) -> str:
-        return "Not written down yet."
+    @classmethod
+    def _asking(
+        cls,
+        *,
+        at_hand: TaskAtHand,
+        label: str,
+        request: SessionRequest,
+        reply: SessionReply,
+    ) -> Self:
+        """
+        :param at_hand: A task.
+        :param label: What the button reads.
+        :param request: How the text begins.
+        :param reply: How it ends.
+        :return: The text, with the task's title, first step and page between the two.
+        """
+        first_step = (
+            "Is it still wanted?" if at_hand.is_question else at_hand.task.start.text
+        )
+        parts = (
+            f"{request}: {FullSentence(words=at_hand.task.plain_title).text}",
+            FullSentence(words=first_step).text if first_step else None,
+            at_hand.url,
+            reply,
+        )
+        return cls(
+            label=label,
+            copied_text=" ".join(part for part in parts if part),
+            repository=at_hand.repository,
+        )
 
 
 # %% choosing one
 
+AnyOfferedAction = (
+    WorkCommand | PageToOpen | PlanItemCommand | PlanningCommand | SessionPrompt
+)
+"""
+Every way to take up a task to work on, the first that is offered being its action.
+"""
+
 AnyTaskAction = Annotated[
-    QuestionToAnswer | WorkCommand | PlanningCommand | PageToOpen | OwnersOwnWork,
-    Field(discriminator="kind"),
+    QuestionToAnswer | AnyOfferedAction, Field(discriminator="kind")
 ]
 """
-Every action, the first that is offered for a task taking it up.
+Every action a task can have.
 """
 
 
@@ -347,18 +444,37 @@ class TaskAtHand:
     Each page that shows its work.
     """
 
-    question: FindOutQuestion | None = None
+    repository: Repository | None = None
     """
-    What to find out about it first, ``None`` for a task to work on.
+    The repository it belongs to, ``None`` when none is known.
+    """
+
+    is_question: bool = False
+    """
+    Whether the owner is asked if the work is still wanted, instead of doing it.
     """
 
     @property
-    def action(self) -> AnyTaskAction:
+    def url(self) -> str | None:
         """
-        The first action offered for it.
+        The page it starts on, ``None`` when the owner can open none.
         """
+        return PageSection.shown_url(url=self.task.start.url)
+
+    def action_where(self, *, are_answers_kept: bool) -> AnyTaskAction:
+        """
+        :param are_answers_kept: Whether anything keeps what the owner answers.
+        :return: How it is taken up. A question whose answer nothing would keep is
+            prepared by a session.
+        """
+        if self.is_question:
+            return (
+                QuestionToAnswer()
+                if are_answers_kept
+                else SessionPrompt.offered_for(at_hand=self)
+            )
         return next(
             action
-            for kind in ValidatedJSONModel.nested_models(annotation=AnyTaskAction)
+            for kind in ValidatedJSONModel.nested_models(annotation=AnyOfferedAction)
             if (action := kind.offered_for(at_hand=self)) is not None
         )

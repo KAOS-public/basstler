@@ -12,31 +12,43 @@ from pathlib import Path
 
 import pytest
 
+from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan_site.cards import ResolveLabel, StartLabel
 from basstler.plan_site.chip_tone import ChipTone
 from basstler.plan_site.daily_page.facts import PageFacts
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.plan_site.exceptions import ListedWorkUnknown
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     ActionLabel,
-    OwnersOwnWork,
+    AnyTaskAction,
     PageToOpen,
+    PlanItemCommand,
     PlanningCommand,
     QuestionToAnswer,
+    QuietLabel,
+    SessionPrompt,
+    SessionReply,
     TaskAtHand,
     WorkCommand,
 )
 from basstler.recommender.assessed_task import AssessedTask
-from basstler.recommender.day_plan import FindOutQuestion
+from basstler.recommender.extra_work import ExtraWorkTask
+from basstler.recommender.outside_work import (
+    OutsideWork,
+    OutsideWorkState,
+    OutsideWorkTask,
+)
 from basstler.recommender.page_words import PHD_WORD
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.short_texts import FoldedTaskLimits
 from basstler.recommender.work_reference import WorkReferenceText
-from basstler.recommender.work_task import TaskKind
+from basstler.recommender.work_state import WorkState
+from basstler.recommender.work_task import TaskKind, WorkStart
 
 from .private_day_making import MONDAY, PrivateMorning
 
@@ -48,6 +60,11 @@ A plan item nobody began.
 COURSE_PAGE = "owner/repo:teaching/course-page"
 """
 A plan item with an open pull request nobody judged.
+"""
+
+READING = "extra:read-survey"
+"""
+Something to read, in no plan and no issue.
 """
 
 CALENDAR = "owner/repo#4"
@@ -100,18 +117,33 @@ def task_named(facts: PageFacts, name: str) -> AssessedTask:
     return facts.task_of(work=WorkReferenceText().read(value=name, read=None))
 
 
+def assessed_again(facts: PageFacts, entity: ExtraWorkTask) -> AssessedTask:
+    """
+    :param facts: What a morning knows.
+    :param entity: Work no plan holds, changed.
+    :return: What is known of it now.
+    """
+    knowledge = replace(
+        facts.knowledge,
+        extra_work=replace(facts.knowledge.extra_work, works=(entity.extra,)),
+    )
+    [again] = knowledge.assess(tasks=(entity,), policy=facts.settled_policy, day=MONDAY)
+    return again
+
+
 def folded(task: PrivateTask) -> list[str]:
     """
     :param task: A task of the page.
-    :return: Every word it shows before it is opened, the button opening it left out.
+    :return: Every word it shows, the quiet buttons included.
     """
     texts = (
-        task.task_kind,
+        task.kind_text,
         task.size_text,
         task.title,
         task.state.text,
         task.reason,
         *task.action.button_labels,
+        *QuietLabel,
     )
     return [word for text in texts for word in text.split()]
 
@@ -247,13 +279,25 @@ def test_the_day_reads_back_from_what_it_is_written_as(day: PrivateDay):
 # %% how a task is taken up
 
 
+def action_of(facts: PageFacts, task: AssessedTask, **known: object) -> AnyTaskAction:
+    """
+    :param facts: What a morning knows.
+    :param task: A task.
+    :param known: What else is known of it.
+    :return: How it is taken up where answers are kept.
+    """
+    links = WorkLinks(facts=facts).links_of(work=task.work_reference)
+    at_hand = TaskAtHand(task=task, links=links, **known)
+    return at_hand.action_where(are_answers_kept=True)
+
+
 def test_an_item_nobody_began_is_started_with_its_own_command(facts: PageFacts):
     """
     The label is the one on its card.
     """
-    task = task_named(facts, FIGURES)
-    assert TaskAtHand(task=task, links=()).action == WorkCommand(
-        label=StartLabel.START_NOW, command="/plan-item-kickoff thesis figure-script"
+    assert action_of(facts, task_named(facts, FIGURES)) == WorkCommand(
+        label=StartLabel.START_NOW,
+        copied_text="/plan-item-kickoff thesis figure-script",
     )
 
 
@@ -273,14 +317,47 @@ def test_a_held_pull_request_is_resolved_for_its_item_or_by_its_number(
     failing = replace(OPEN_PULL_REQUEST, checks=CombinedCheckState.FAILURE)
     task = replace(task_named(facts, name), open_pull_request=failing)
 
-    action = TaskAtHand(task=task, links=()).action
-    assert isinstance(action, WorkCommand)
-    assert (action.command, action.label) == (command, ResolveLabel.RESOLVE)
+    assert action_of(facts, task) == WorkCommand(
+        label=ResolveLabel.RESOLVE, copied_text=command
+    )
+
+
+@pytest.mark.parametrize(
+    ("state", "label", "command"),
+    [
+        (WorkState.IDEA, StartLabel.START_NOW, "/plan-item-kickoff menu new-soup"),
+        (
+            WorkState.HALF_FINISHED,
+            ResolveLabel.RESUME,
+            "/plan-item-resolve menu new-soup",
+        ),
+    ],
+)
+def test_an_item_the_ranking_does_not_cover_has_the_command_of_its_plan(
+    facts: PageFacts, state: WorkState, label: str, command: str
+):
+    """
+    A plan of another repository, whose item nobody began or somebody did.
+    """
+    soup = WorkReferenceText().read(value="example/kitchen:menu/new-soup", read=None)
+    work = OutsideWork(
+        work=soup,
+        title="A new soup",
+        focus_area_name="household",
+        task_kind=TaskKind.BUILD,
+        state=OutsideWorkState.IDEA,
+    )
+    task = replace(
+        task_named(facts, READING),
+        associated_object=OutsideWorkTask(work=work),
+        state=state,
+    )
+    assert action_of(facts, task) == PlanItemCommand(label=label, copied_text=command)
 
 
 def test_an_issue_is_given_its_place_in_a_plan(day: PrivateDay):
     """
-    With its title and its address.
+    With its title and its address, in a session of its repository.
     """
     [calendar] = [
         task
@@ -290,10 +367,11 @@ def test_an_issue_is_given_its_place_in_a_plan(day: PrivateDay):
     ]
     assert calendar.action == PlanningCommand(
         label=ActionLabel.PLAN,
-        command=(
+        copied_text=(
             "/add-plan-item Calendar export loses an appointment "
             "https://github.com/owner/repo/issues/4"
         ),
+        repository=Repository.parse(text="owner/repo"),
     )
 
 
@@ -302,7 +380,7 @@ def test_a_review_opens_the_pull_request(facts: PageFacts):
     Nothing holds it, so it waits to be read.
     """
     task = replace(task_named(facts, COURSE_PAGE), open_pull_request=OPEN_PULL_REQUEST)
-    assert TaskAtHand(task=task, links=()).action == PageToOpen(
+    assert action_of(facts, task) == PageToOpen(
         label=ActionLabel.REVIEW, url=OPEN_PULL_REQUEST.reference.url
     )
 
@@ -317,21 +395,78 @@ def test_something_to_read_opens_its_summary(day: PrivateDay):
     )
 
 
-def test_a_question_offers_its_answers(day: PrivateDay):
+def test_a_decision_is_prepared_by_a_session(day: PrivateDay):
+    """
+    No command covers it, so the button copies what to do in plain words.
+    """
+    [first, *_] = day.today
+    assert first.action == SessionPrompt(
+        label=ActionLabel.PREPARE,
+        copied_text=(
+            "Prepare this decision for me: "
+            "Choose the experiments the evaluation chapter reports. "
+            "Write down the three questions the chapter answers. "
+            f"{SessionReply.OPTIONS}"
+        ),
+    )
+    assert first.action.pasting_hint == "Paste it in any session."
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "label"),
+    [
+        (TaskKind.EXPERIMENT, StartLabel.START_NOW),
+        (TaskKind.WRITE, ActionLabel.DRAFT),
+        (TaskKind.BUILD, StartLabel.START_NOW),
+    ],
+)
+def test_other_work_without_a_command_is_done_by_a_session(
+    morning: PrivateMorning, task_kind: TaskKind, label: str
+):
+    """
+    Work on the page of an issue, whose repository the session belongs to.
+    """
+    facts = morning.facts
+    entity = task_named(facts, READING).root_persistent_entity
+    start = WorkStart(
+        text="Sketch the soup", url="https://github.com/owner/repo/issues/9"
+    )
+    extra = replace(entity.extra, task_kind=task_kind, start=start, summary_url=None)
+    task = assessed_again(facts=facts, entity=replace(entity, extra=extra))
+    action = PrivateTaskMaker(facts=facts).task_from(task=task).action
+
+    assert action == SessionPrompt(
+        label=label,
+        copied_text=(
+            "Do this for me: Read the survey on simulator benchmarks. "
+            "Sketch the soup. https://github.com/owner/repo/issues/9 "
+            f"{SessionReply.RESULT}"
+        ),
+        repository=Repository.parse(text="owner/repo"),
+    )
+    assert action.pasting_hint == "Paste it in a repo session."
+
+
+def test_a_question_offers_its_answers_where_they_are_kept(facts: PageFacts):
     """
     Before anything else the work could offer.
     """
+    action = action_of(facts, task_named(facts, COURSE_PAGE), is_question=True)
+    assert action == QuestionToAnswer()
+    assert action.button_labels == (ActionLabel.KEEP, ActionLabel.CLOSE)
+
+
+def test_a_question_whose_answer_nothing_keeps_is_prepared_by_a_session(
+    day: PrivateDay,
+):
+    """
+    So no button of the page does nothing.
+    """
     [asked] = [task for task in day.today if task.task_kind is TaskKind.ANSWER]
-    assert asked.action == QuestionToAnswer(question=FindOutQuestion.STARTED)
-    assert asked.action.button_labels == (ActionLabel.KEEP, ActionLabel.CLOSE)
-
-
-def test_work_only_the_owner_can_do_is_marked_and_has_no_command(day: PrivateDay):
-    """
-    Choosing the experiments happens on paper.
-    """
-    [first, *_] = day.today
-    assert first.action == OwnersOwnWork(mark=ActionLabel.YOURS)
+    assert not day.are_answers_kept
+    assert isinstance(asked.action, SessionPrompt)
+    assert asked.action.label == ActionLabel.PREPARE
+    assert "Is it still wanted?" in asked.action.copied_text
 
 
 # %% how a task stands
@@ -440,7 +575,8 @@ def test_every_folded_task_fits_the_limit(facts: PageFacts):
     for task in facts.tasks:
         correction = replace(task.correction, plain_title=long_title)
         shown = maker.task_from(task=replace(task, correction=correction))
-        assert len(folded(shown)) + 1 == limits.most_words
+        is_kind_shown = shown.task_kind is not TaskKind.BUILD
+        assert len(folded(shown)) == limits.most_words - 1 + is_kind_shown
         assert shown.title.endswith("\u2026")
         assert shown.full_title == long_title
 
@@ -463,28 +599,14 @@ def test_a_reason_nobody_wrote_says_whom_the_work_helps(
     assert shown.reason == reason
 
 
-def test_the_strongest_help_leads(facts: PageFacts):
+def test_the_strongest_help_is_the_reason(facts: PageFacts):
     """
-    The build helps the tools a lot and research somewhat; what speaks against the
-    first is shown.
+    The build helps the tools a lot and research somewhat.
     """
     task = task_named(facts, "owner/repo:toolbox/faster-build")
-    shown = PrivateTaskMaker(facts=facts).task_from(task=task)
-
-    assert [help_.text for help_ in shown.helps] == [
-        "your tools a lot (this was met more than once)",
-        "other people's research somewhat (this was met once)",
-    ]
-    assert shown.counter_argument == "A faster computer would do the same."
-
-
-def test_a_first_step_that_is_written_down_is_shown(day: PrivateDay):
-    """
-    Else the action says what to do.
-    """
-    [first, second, *_] = day.today
-    assert first.first_step == "Write down the three questions the chapter answers."
-    assert second.first_step == second.action.first_step
+    assert PrivateTaskMaker(facts=facts).task_from(task=task).reason == (
+        "Helps your tools a lot."
+    )
 
 
 @pytest.mark.parametrize(
@@ -497,12 +619,7 @@ def test_a_time_is_given_in_whole_hours_where_it_is_one(
     Choosing the experiments with another estimate.
     """
     facts = morning.facts
-    task = task_named(facts, "extra:choose-experiments")
-    entity = task.root_persistent_entity
+    entity = task_named(facts, "extra:choose-experiments").root_persistent_entity
     timed = replace(entity, extra=replace(entity.extra, minutes=minutes))
-    knowledge = replace(
-        facts.knowledge,
-        extra_work=replace(facts.knowledge.extra_work, works=(timed.extra,)),
-    )
-    [again] = knowledge.assess(tasks=(timed,), policy=facts.settled_policy, day=MONDAY)
+    again = assessed_again(facts=facts, entity=timed)
     assert PrivateTaskMaker(facts=facts).task_from(task=again).size_text == size_text
