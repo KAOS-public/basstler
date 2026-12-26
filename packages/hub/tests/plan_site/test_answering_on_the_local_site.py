@@ -1,0 +1,486 @@
+"""
+Tests for answering the owner's own day on the locally served site: what a press stores
+and shows, that it can be taken back, and that only the site's own page may answer.
+"""
+
+from __future__ import annotations
+
+import http.client
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, replace
+from datetime import timedelta
+from http import HTTPStatus
+from pathlib import Path
+from urllib.parse import urlencode
+
+import pytest
+from playwright.sync_api import Locator, Page, expect
+
+from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.hub_page import SiteStylesheet
+from basstler.plan_site.local_server import LocalSiteServer, ReleaseUpdateField
+from basstler.plan_site.local_site import LocalSite, SiteBuild
+from basstler.plan_site.private_day.answer_desk import (
+    AnswerDesk,
+    PostedAnswer,
+    PostedAnswerField,
+)
+from basstler.plan_site.private_day.goal_question import ANSWER_LABELS, GoalQuestion
+from basstler.plan_site.private_day.offered_answers import OfferedOption
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.plan_site.private_day.private_day_panel import (
+    NOT_SAVED_TEXT,
+    PrivateDayAttribute,
+)
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.private_task import PrivateTask
+from basstler.plan_site.private_day.task_actions import (
+    ActionLabel,
+    AnsweringLabel,
+    QuietLabel,
+)
+from basstler.recommender.page_answers import GoalCannotBeMetOption
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_documents import (
+    AnswerNeed,
+    FeedbackDocument,
+    QuestionAnswerDocument,
+)
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import BrowserScript
+
+from .private_day_making import MONDAY, PrivateMorning
+from .test_local_server import answering, request
+from .test_local_site import SettableClock, run_at_once
+from .test_private_hub import (
+    LOW_TARGETS,
+    PHONE_WIDTH,
+    hub_page,
+    show_recommended,
+)
+
+GOAL_QUESTION = ".goal-question"
+"""
+What finds the question about a goal.
+"""
+
+OTHER_PAGE = "repository"
+"""
+The folder of a page beside the hub's.
+"""
+
+
+@dataclass(kw_only=True)
+class DayBuild(SiteBuild):
+    """
+    Writes a hub page showing the day a folder holds, and a page beside it.
+    """
+
+    place: PrivateDayFolder
+    """
+    The folder.
+    """
+
+    def build(self, *, output: Path) -> None:
+        other_page = output / OTHER_PAGE
+        other_page.mkdir(parents=True)
+        for file, text in (
+            (output / SiteFile.PAGE, hub_page(self.place.read_day())),
+            (output / "site.css", SiteStylesheet().render()),
+            (other_page / SiteFile.PAGE, "<body>a repository</body>"),
+        ):
+            TextFile(path=file).write(text=text)
+
+
+@pytest.fixture
+def day(tmp_path: Path) -> PrivateDay:
+    """
+    An invented person's day.
+    """
+    return PrivateMorning.in_folder(folder=tmp_path).day_with_answers
+
+
+@pytest.fixture
+def place(tmp_path: Path, day: PrivateDay) -> PrivateDayFolder:
+    """
+    Their private folder, holding the day.
+    """
+    place = PrivateDayFolder(private_folder=tmp_path / "private")
+    place.write_day(day=day)
+    return place
+
+
+@pytest.fixture
+def server(place: PrivateDayFolder, tmp_path: Path) -> Iterator[LocalSiteServer]:
+    """
+    The served site, keeping their answers.
+    """
+    server = LocalSiteServer(
+        site=LocalSite(
+            site_build=DayBuild(place=place),
+            directory=tmp_path / "builds",
+            clock=SettableClock(),
+            start_rebuild=run_at_once,
+        ),
+        port=0,
+        answer_desk=AnswerDesk(place=place),
+    )
+    with answering(server):
+        yield server
+
+
+@pytest.fixture
+def open_site(server: LocalSiteServer, browser_page: Page) -> Callable[[], Page]:
+    """
+    Opens the hub page in a browser.
+    """
+    browser_page.route(f"{server.url}**", lambda route: route.continue_())
+
+    def open_hub() -> Page:
+        """
+        :return: The page, as the server sends it now.
+        """
+        browser_page.goto(server.url)
+        return browser_page
+
+    return open_hub
+
+
+def card_of(page: Page, task: PrivateTask) -> Locator:
+    """
+    :param page: A page showing a day.
+    :param task: A task of it.
+    :return: The task there.
+    """
+    return page.locator(f'[{PrivateDayAttribute.WORK}="{task.written_name}"]')
+
+
+def path_of(task: PrivateTask, label: str) -> PageDocumentPath:
+    """
+    :param task: A task.
+    :param label: What one of its buttons reads.
+    :return: The document it stores.
+    """
+    [path] = [answer.path for answer in task.answers if answer.label == label]
+    return path
+
+
+def line_of(task: PrivateTask, label: str) -> str:
+    """
+    :param task: A task.
+    :param label: What one of its buttons reads.
+    :return: The line that takes the task's place.
+    """
+    [line] = [answer.confirmation for answer in task.answers if answer.label == label]
+    return line
+
+
+# %% pressing a button
+
+
+@pytest.mark.parametrize("label", list(QuietLabel))
+def test_a_task_gives_way_to_one_line_once_the_answer_is_stored(
+    open_site: Callable[[], Page],
+    day: PrivateDay,
+    place: PrivateDayFolder,
+    label: QuietLabel,
+):
+    """
+    The line says what became of it.
+    """
+    page = open_site()
+    task = day.today[0]
+    card = card_of(page, task)
+
+    card.get_by_role("button", name=label, exact=True).click()
+
+    expect(page.get_by_text(line_of(task, label))).to_be_visible()
+    expect(card).to_be_hidden()
+    stored = place.read_answer(path=path_of(task, label), kind=FeedbackDocument)
+    assert stored is not None
+    assert not stored.undone
+
+
+def test_undo_takes_the_answer_back_and_shows_the_task_again(
+    open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
+):
+    """
+    The line is gone.
+    """
+    page = open_site()
+    task = day.today[0]
+    card = card_of(page, task)
+    card.get_by_role("button", name=QuietLabel.LATER).click()
+
+    page.get_by_role("button", name=AnsweringLabel.UNDO).click()
+
+    expect(card).to_be_visible()
+    expect(page.get_by_text(line_of(task, QuietLabel.LATER))).to_have_count(0)
+    stored = place.read_answer(
+        path=path_of(task, QuietLabel.LATER), kind=FeedbackDocument
+    )
+    assert stored.undone
+
+
+def test_a_task_of_an_area_can_be_put_off_too(
+    open_site: Callable[[], Page], day: PrivateDay
+):
+    """
+    On the Recommended tab.
+    """
+    page = open_site()
+    show_recommended(page)
+    task = day.other_tasks[0].tasks[0]
+
+    card_of(page, task).get_by_role("button", name=QuietLabel.LATER).click()
+
+    expect(page.get_by_text(line_of(task, QuietLabel.LATER))).to_be_visible()
+
+
+def test_an_option_of_a_question_is_stored(
+    open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
+):
+    """
+    Its work is kept.
+    """
+    page = open_site()
+    task = day.today[-1]
+
+    card_of(page, task).get_by_role("button", name=ActionLabel.KEEP).click()
+
+    expect(page.get_by_text(line_of(task, ActionLabel.KEEP))).to_be_visible()
+    assert (
+        place.read_answer(
+            path=path_of(task, ActionLabel.KEEP), kind=QuestionAnswerDocument
+        )
+        is not None
+    )
+
+
+def test_a_page_opened_again_still_shows_the_line(
+    open_site: Callable[[], Page], day: PrivateDay
+):
+    """
+    With Undo.
+    """
+    task = day.today[0]
+    page = open_site()
+    card_of(page, task).get_by_role("button", name=QuietLabel.LATER).click()
+    expect(page.get_by_role("button", name=AnsweringLabel.UNDO)).to_be_visible()
+
+    open_site()
+
+    expect(page.get_by_text(line_of(task, QuietLabel.LATER))).to_be_visible()
+    expect(card_of(page, task)).to_be_hidden()
+    page.get_by_role("button", name=AnsweringLabel.UNDO).click()
+    expect(card_of(page, task)).to_be_visible()
+
+
+def test_a_task_stays_when_the_server_refuses_the_answer(
+    open_site: Callable[[], Page],
+    day: PrivateDay,
+    place: PrivateDayFolder,
+):
+    """
+    A newer day no longer offers it; one short line says so.
+    """
+    page = open_site()
+    task = day.today[0]
+    place.write_day(day=replace(day, today=day.today[1:]))
+    card = card_of(page, task)
+
+    card.get_by_role("button", name=QuietLabel.LATER).click()
+
+    expect(card.get_by_role("alert")).to_have_text(NOT_SAVED_TEXT)
+    expect(card).to_be_visible()
+
+
+# %% a question about a goal
+
+
+def test_a_goals_question_is_answered_with_a_press(
+    open_site: Callable[[], Page], day: PrivateDay
+):
+    """
+    It gives way as a task does.
+    """
+    page = open_site()
+    asked = page.locator(GOAL_QUESTION)
+    expect(asked).to_contain_text(day.goal_question.title)
+    [yes, *_] = day.goal_question.answers
+
+    asked.get_by_role("button", name=yes.label).click()
+
+    expect(page.get_by_text(yes.confirmation)).to_be_visible()
+    expect(asked).to_be_hidden()
+
+
+@pytest.mark.parametrize(
+    ("option", "need", "given"),
+    [
+        (GoalCannotBeMetOption.LEAVE_OUT, AnswerNeed.SENTENCE, "the last chapter"),
+        (
+            GoalCannotBeMetOption.OTHER_DAY,
+            AnswerNeed.DAY,
+            (MONDAY + timedelta(days=30)).isoformat(),
+        ),
+    ],
+)
+def test_an_answer_that_needs_more_asks_for_it_first(
+    open_site: Callable[[], Page],
+    day: PrivateDay,
+    place: PrivateDayFolder,
+    option: GoalCannotBeMetOption,
+    need: AnswerNeed,
+    given: str,
+):
+    """
+    A sentence or a day.
+    """
+    path = PageDocumentPath(
+        collection=PageCollection.QUESTION_ANSWERS, identifier="goal--exam"
+    )
+    answer = OfferedOption(
+        path=path,
+        label=ANSWER_LABELS[option],
+        confirmation="Saved: the exam",
+        explanation="What to change",
+        option=option,
+        needs=need,
+    )
+    question = GoalQuestion(title="the exam", text="What gives?", answers=(answer,))
+    place.write_day(day=replace(day, goal_question=question))
+    page = open_site()
+    asked = page.locator(GOAL_QUESTION)
+    asked.get_by_role("button", name=answer.label).click()
+    expect(asked).to_be_visible()
+
+    asked.get_by_label(answer.explanation).fill(given)
+    asked.get_by_role("button", name=AnsweringLabel.SAVE).click()
+
+    expect(page.get_by_text(answer.confirmation)).to_be_visible()
+    stored = place.read_answer(path=path, kind=QuestionAnswerDocument)
+    assert given == (stored.note if need is AnswerNeed.SENTENCE else f"{stored.day}")
+
+
+# %% how it looks
+
+
+@pytest.mark.parametrize("width", [PHONE_WIDTH, 1280])
+def test_a_line_fits_a_phone_and_can_be_pressed(
+    open_site: Callable[[], Page], day: PrivateDay, width: int
+):
+    """
+    Undo is as high as every other button.
+    """
+    page = open_site()
+    page.set_viewport_size({"width": width, "height": 900})
+    card_of(page, day.today[0]).get_by_role("button", name=QuietLabel.LATER).click()
+    expect(page.get_by_role("button", name=AnsweringLabel.UNDO)).to_be_visible()
+
+    assert page.evaluate(TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read())
+    if width == PHONE_WIDTH:
+        assert page.evaluate(TextFile(path=LOW_TARGETS).read()) == []
+
+
+# %% who may answer
+
+
+def post_answer(
+    server: LocalSiteServer, answer: str, token: str, origin: str | None
+) -> tuple[HTTPStatus, str]:
+    """
+    :param server: A server.
+    :param answer: The answer posted.
+    :param token: The token posted with it.
+    :param origin: The page the post says it came from, ``None`` for none.
+    :return: The status and the body of the answer to it.
+    """
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if origin is not None:
+        headers["Origin"] = origin
+    connection = http.client.HTTPConnection(*server.server_address)
+    connection.request(
+        "POST",
+        LocalSiteServer.private_answers_path,
+        body=urlencode(
+            {ReleaseUpdateField.TOKEN: token, PostedAnswerField.ANSWER: answer}
+        ),
+        headers=headers,
+    )
+    response = connection.getresponse()
+    body = response.read().decode()
+    connection.close()
+    return HTTPStatus(response.status), body
+
+
+def test_an_answer_from_the_page_is_answered_with_its_line(
+    server: LocalSiteServer, day: PrivateDay
+):
+    """
+    As plain text.
+    """
+    answer = day.today[0].answers[0]
+
+    assert post_answer(
+        server, answer.identifier, server.form_token, server.url.rstrip("/")
+    ) == (HTTPStatus.OK, answer.confirmation)
+
+
+@pytest.mark.parametrize(
+    ("token", "origin"),
+    [("forged", "own"), ("own", None), ("own", "http://elsewhere.example")],
+)
+def test_an_answer_not_from_the_page_is_refused(
+    server: LocalSiteServer,
+    place: PrivateDayFolder,
+    day: PrivateDay,
+    token: str,
+    origin: str | None,
+):
+    """
+    And nothing is stored.
+    """
+    answer = day.today[0].answers[0]
+    status, _ = post_answer(
+        server,
+        answer.identifier,
+        server.form_token if token == "own" else token,
+        server.url.rstrip("/") if origin == "own" else origin,
+    )
+
+    assert status == HTTPStatus.FORBIDDEN
+    assert place.read_answer(path=answer.path, kind=FeedbackDocument) is None
+
+
+def test_a_server_without_a_private_folder_takes_no_answer(
+    server: LocalSiteServer, day: PrivateDay
+):
+    """
+    There is nothing to keep it.
+    """
+    server.answer_desk = None
+    status, _ = post_answer(
+        server,
+        day.today[0].answers[0].identifier,
+        server.form_token,
+        server.url.rstrip("/"),
+    )
+    assert status == HTTPStatus.NOT_FOUND
+
+
+def test_only_the_hub_page_learns_of_the_answers(
+    server: LocalSiteServer, day: PrivateDay
+):
+    """
+    No other page of the site holds a private title.
+    """
+    answer = day.today[0].answers[0]
+    server.answer_desk.take(posted=PostedAnswer(answer=answer.identifier))
+
+    assert PrivateDayAttribute.STANDING_ANSWER in request(server)[1]
+    assert (
+        PrivateDayAttribute.STANDING_ANSWER
+        not in (request(server, path=f"/{OTHER_PAGE}/")[1])
+    )

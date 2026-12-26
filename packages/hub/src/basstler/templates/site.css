@@ -314,6 +314,13 @@ a.chip:hover { border-color: currentColor; }
 .private-hub .action-button { display: inline-flex; align-items: center; font-size: 0.8rem; padding: 0.2rem 0.7rem; }
 .quiet-button { font: inherit; font-size: 0.8rem; cursor: pointer; background: none; border: 0; padding: 0.2rem 0.4rem; color: var(--text-muted); }
 .quiet-button:hover { color: var(--text); }
+.goal-question { border-top: 1px solid var(--border); margin-top: var(--space-4); padding-top: var(--space-4); }
+.private-task[hidden], .answer-details[hidden] { display: none; }
+.answer-details { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.86rem; }
+.answer-details label { flex: 1 1 14rem; }
+.answer-details input { display: block; box-sizing: border-box; width: 100%; min-height: 36px; font: inherit; }
+.answered-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+.answer-problem { flex-basis: 100%; margin: 0; font-size: 0.86rem; color: var(--bad); }
 .private-hub .recommended-tasks { gap: var(--space-4); }
 .private-hub .recommended-tasks > li + li { border-top: 1px solid var(--border); padding-top: var(--space-4); }
 .show-all { margin: var(--space-4) 0 0; }
@@ -326,7 +333,7 @@ a.chip:hover { border-color: currentColor; }
   .hub-main .private-task > .pasting-hint { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
-  .private-hub .action-button, .quiet-button, .state-link, .private-hub .hub-tabs a { min-height: 40px; font-size: 0.86rem; }
+  .private-hub .action-button, .local-build-status button, .quiet-button, .state-link, .private-hub .hub-tabs a { min-height: 40px; font-size: 0.86rem; }
   .private-hub .hub-tabs a { display: inline-flex; align-items: center; gap: 0.4rem; }
   .private-hub .recommended-tasks { padding-left: var(--space-4); }
   .private-task .task-line { min-height: 40px; margin: -4px 0 -6px; }

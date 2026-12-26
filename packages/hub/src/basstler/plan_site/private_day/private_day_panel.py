@@ -9,8 +9,10 @@ from enum import StrEnum
 from typing import Any
 
 from basstler.plan_site.locations import SiteTemplate
+from basstler.plan_site.private_day.answer_desk import PostedAnswerField
 from basstler.plan_site.private_day.private_day import PrivateDay
-from basstler.plan_site.private_day.task_actions import QuietLabel
+from basstler.plan_site.private_day.task_actions import AnsweringLabel
+from basstler.recommender.page_documents import AnswerNeed
 
 
 class PrivateDayAttribute(StrEnum):
@@ -30,8 +32,30 @@ class PrivateDayAttribute(StrEnum):
 
     ANSWER = "data-answer"
     """
-    On a button that answers something about the task, naming the answer.
+    On a button that answers something, naming the answer.
     """
+
+    ANSWER_DETAILS = "data-answer-details"
+    """
+    On the form for what an answer needs, naming the answer.
+    """
+
+    ANSWERS_FORM = "data-answers-form"
+    """
+    On the hidden form the local server adds to the page, which every answer is posted
+    with.
+    """
+
+    STANDING_ANSWER = "data-standing-answer"
+    """
+    On the line of an answer that was given already, naming the answer.
+    """
+
+
+NOT_SAVED_TEXT = "Not saved. Reload the page and try again."
+"""
+What a task says when its answer was not stored.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -58,6 +82,12 @@ class PrivateDayPanel:
         return {
             "private_day_panel": self,
             "private_day_attribute": PrivateDayAttribute,
-            "quiet_label": QuietLabel,
+            "answering_label": AnsweringLabel,
+            "answer_need": AnswerNeed,
+            "not_saved_text": NOT_SAVED_TEXT,
+            "posted_answer_field": PostedAnswerField,
             "private_day_script_template": SiteTemplate.PRIVATE_DAY_SCRIPT.name,
+            "private_answers_script_template": (
+                SiteTemplate.PRIVATE_ANSWERS_SCRIPT.name
+            ),
         }

@@ -43,12 +43,12 @@
 {% endmacro %}
 
 {# Work in progress against the policy's limit, when the ranking was built, and, where the page can ask for one, the button that waits for a newer one. #}
-{% macro ranking_strip(recommendations, can_refresh=true) %}
+{% macro ranking_strip(recommendations, can_refresh=true, refresh_function="siteWaitForNewerRanking") %}
   <div class="status-strip ranking-strip">
     <span class="stat{% if recommendations.is_over_awaiting_review_limit %} stat-over-limit{% endif %}"><strong>{{ recommendations.awaiting_review_count }} / {{ recommendations.awaiting_review_limit }}</strong>awaiting review</span>
     <span class="stat">Ranked <time {{ vocabulary.plan_time_attribute.REFRESHED }} datetime="{{ recommendations.built_at.isoformat() }}">{{ recommendations.built_at.strftime("%Y-%m-%d %H:%M %Z") }}</time></span>
     {% if can_refresh %}
-    <button type="button" class="action-button" {{ vocabulary.ranking_panel_attribute.REFRESH }} onclick="siteWaitForNewerRanking(this)">Refresh</button>
+    <button type="button" class="action-button" {{ vocabulary.ranking_panel_attribute.REFRESH }} onclick="{{ refresh_function }}(this)">Refresh</button>
     <span class="ranking-status" role="status" {{ vocabulary.ranking_panel_attribute.STATUS }}></span>
     {% endif %}
   </div>

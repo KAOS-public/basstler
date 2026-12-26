@@ -59,6 +59,15 @@ class QuietLabel(StrEnum):
     DONE = "Done"
 
 
+class AnsweringLabel(StrEnum):
+    """
+    What the buttons around an answer read.
+    """
+
+    SAVE = "Save"
+    UNDO = "Undo"
+
+
 # %% giving an issue its place
 
 

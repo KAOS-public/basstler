@@ -32,5 +32,8 @@
 <script>
 {% include copy_command_script_template %}
 {% include private_day_script_template %}
+{% if private_day_panel.private_day.are_answers_kept %}
+{% include private_answers_script_template %}
+{% endif %}
 </script>
 {% endblock %}

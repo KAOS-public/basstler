@@ -72,11 +72,26 @@ class SiteTemplate(PathEnumeration):
     The owner's own day: tasks in a few words, each with one action.
     """
 
+    PRIVATE_ANSWERS = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "private_answers.html"
+    )
+    """
+    What the local server adds to the hub page where it keeps the owner's answers: the
+    form each is posted with, and the answers that hold already.
+    """
+
     PRIVATE_DAY_SCRIPT = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "site_private_day.js"
     )
     """
     The script that copies what a session is told and says where to paste it.
+    """
+
+    PRIVATE_ANSWERS_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_private_answers.js"
+    )
+    """
+    The script that sends what the owner answers and shows one line in its place.
     """
 
     PRIVATE_PAGE = INSTALLED_PACKAGE.shipped(

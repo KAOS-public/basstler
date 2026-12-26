@@ -38,6 +38,8 @@ from basstler.plan_site.local_site import (
     LocalSite,
 )
 from basstler.plan_site.locations import SiteTemplate
+from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
+from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.setup.plugin_updates import PluginSource
 from basstler.plan_site.release_update import (
@@ -54,7 +56,7 @@ from basstler.text_file import TextFile
 
 class ReleaseUpdateField(StrEnum):
     """
-    The fields the page's Update button posts.
+    The fields the page's Update button posts, the first of them every form of the page.
     """
 
     TOKEN = "token"
@@ -140,6 +142,11 @@ class LocalSiteServer(ThreadingHTTPServer):
     are read from.
     """
 
+    answer_desk: AnswerDesk | None = None
+    """
+    What takes the owner's answers to their own day, ``None`` where nothing keeps them.
+    """
+
     form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
     """
     The secret the pages this server sends post back, so no other site can post to it.
@@ -194,6 +201,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path the page's Update button posts to.
         """
         return "/release-update"
+
+    @classproperty
+    def private_answers_path(cls) -> str:
+        """
+        The path an answer of the owner is posted to.
+        """
+        return "/private-answers"
 
     @classmethod
     def api_root_under(cls, *, site_url: str) -> str:
@@ -450,6 +464,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if urlsplit(self.path).path == LocalSiteServer.release_update_path:
             self.start_release_update(origin=origin)
             return
+        if urlsplit(self.path).path == LocalSiteServer.private_answers_path:
+            self.take_private_answer(origin=origin)
+            return
         self.server.site.refresh_in_background()
         self.send_back_to(page=self.path)
 
@@ -466,16 +483,50 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if update is None or newer is None:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
+        posted = self.fields_posted_by_page(origin=origin)
+        if posted is None:
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
+        update.start(release=newer)
+        self.send_back_to(page=posted.get(ReleaseUpdateField.PAGE, "/"))
+
+    def take_private_answer(self, *, origin: str | None) -> None:
+        """
+        Store an answer of the owner, if the post carries the server's token, and answer
+        with the line to show then; a conflict when the day does not take it.
+
+        :param origin: As :meth:`start_release_update` takes it.
+        """
+        desk = self.server.answer_desk
+        if desk is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        posted = self.fields_posted_by_page(origin=origin)
+        if posted is None:
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
+        line = desk.take(posted=PostedAnswer.from_json(data=posted))
+        if line is None:
+            self.send_error(HTTPStatus.CONFLICT)
+            return
+        self.send_text(
+            status=HTTPStatus.OK, content_type="text/plain; charset=utf-8", text=line
+        )
+
+    def fields_posted_by_page(self, *, origin: str | None) -> dict[str, str] | None:
+        """
+        :param origin: As :meth:`start_release_update` takes it.
+        :return: What the form of a page posts, ``None`` when the post names no origin
+            or lacks the server's token.
+        """
         length = int(self.headers.get("Content-Length") or 0)
         posted = dict(parse_qsl(self.rfile.read(length).decode()))
         token = posted.get(ReleaseUpdateField.TOKEN, "").encode()
         if origin is None or not secrets.compare_digest(
             token, self.server.form_token.encode()
         ):
-            self.send_error(HTTPStatus.FORBIDDEN)
-            return
-        update.start(release=newer)
-        self.send_back_to(page=posted.get(ReleaseUpdateField.PAGE, "/"))
+            return None
+        return posted
 
     def send_back_to(self, *, page: str) -> None:
         """
@@ -536,12 +587,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         """
         :param body: What to answer with, written as JSON.
         """
-        encoded = json.dumps(body).encode()
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(encoded)))
-        self.end_headers()
-        self.wfile.write(encoded)
+        self.send_text(
+            status=HTTPStatus.OK, content_type="application/json", text=json.dumps(body)
+        )
 
     def send_page(
         self, *, status: HTTPStatus, page: str, state: LocalBuildState
@@ -579,11 +627,41 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
-        encoded = (
-            BuiltPage(markup=page).add_build_status(build_status=build_status).encode()
+        self.send_text(
+            status=status,
+            content_type="text/html; charset=utf-8",
+            text=BuiltPage(markup=page).add_build_status(
+                build_status=f"{build_status}{self.private_answers_markup()}"
+            ),
         )
+
+    def private_answers_markup(self) -> str:
+        """
+        :return: What the hub page posts the owner's answers with, empty for any other
+            page and where nothing keeps them.
+        """
+        desk = self.server.answer_desk
+        path = urlsplit(self.path).path
+        if desk is None or path not in ("/", f"/{SiteFile.PAGE.as_posix()}"):
+            return ""
+        return TemplatePage.render_named_template(
+            template_name=SiteTemplate.PRIVATE_ANSWERS.name,
+            answers_path=LocalSiteServer.private_answers_path,
+            standing_answers=desk.standing_answers,
+            form_token=self.server.form_token,
+            update_field=ReleaseUpdateField,
+            private_day_attribute=PrivateDayAttribute,
+        )
+
+    def send_text(self, *, status: HTTPStatus, content_type: str, text: str) -> None:
+        """
+        :param status: The answer's status.
+        :param content_type: What kind of text it is.
+        :param text: The text.
+        """
+        encoded = text.encode()
         self.send_response(status)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
