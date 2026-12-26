@@ -35,6 +35,7 @@ from basstler.plan_site.local_commands import (
 )
 from basstler.github.release_version import ReleaseVersion
 from basstler.plan_site.logon_task import LogonTaskService, ScheduledTaskWord
+from basstler.plan_site.release_update import ServiceEnvironment
 from basstler.plan_site.user_service import SystemctlWord, SystemdUserService
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.hub import PlanHub
@@ -43,6 +44,7 @@ from basstler.plan_site.locations import (
     SiteProjectLocation,
     UserServiceLocation,
 )
+from basstler.setup.environment import SetupBasstlerVariable
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
@@ -365,10 +367,80 @@ def test_uninstalling_with_no_service_installed_stops_nothing(
     monkeypatch.setenv(
         UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
     )
+    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
 
     uninstall_service()
 
     assert not systemctl_log.exists()
+
+
+@pytest.fixture
+def installed_service(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> SystemdUserService:
+    """
+    :return: The service, installed with its launcher for a user whose directories are
+        under *tmp_path*.
+    """
+    for directory in (
+        UserDirectoryVariable.CONFIGURATION_HOME,
+        UserDirectoryVariable.DATA_HOME,
+        UserDirectoryVariable.CACHE_HOME,
+    ):
+        monkeypatch.setenv(directory.variable, str(tmp_path / directory.name))
+    monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
+    monkeypatch.chdir(tmp_path)
+    install_service(settings=ServeSettings(port=free_port()))
+    return SystemdUserService.installed_for_current_user()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_service_deleted_by_hand_leaves_no_launcher(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The launcher goes, and the user is told that nothing was stopped.
+    """
+    launcher = DesktopLauncher.from_current_user(url="")
+    installed_service.unit_path.unlink()
+
+    uninstall_service()
+
+    assert not launcher.entry_path.exists()
+    assert launcher.entry_path.as_posix() in capsys.readouterr().out
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_unit_edited_by_hand_can_be_uninstalled(
+    installed_service: SystemdUserService,
+):
+    """
+    Removing a service needs nothing its unit says.
+    """
+    unit = TextFile(path=installed_service.unit_path)
+    edited = unit.read().replace("Environment=", 'Environment="A=1" ')
+    unit.write(text=edited.replace(f'"{ServeOption.PORT}"', '"--unknown"'))
+
+    uninstall_service()
+
+    assert not installed_service.unit_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_only_what_is_left_is_named_as_left(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The environment updates went into is there, and no build ever was.
+    """
+    environment = ServiceEnvironment.from_current_user().directory
+    environment.mkdir(parents=True)
+
+    uninstall_service()
+
+    printed = capsys.readouterr().out
+    assert environment.as_posix() in printed
+    assert LocalBuildLocation.BUILDS.as_posix() not in printed
 
 
 # %% following the plugin's release

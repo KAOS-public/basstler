@@ -40,7 +40,11 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation
 from basstler.plan_site.release_notice import ReleaseNotice
-from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
+from basstler.plan_site.release_update import (
+    ReleaseInstaller,
+    ReleaseUpdate,
+    ServiceEnvironment,
+)
 from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
@@ -504,24 +508,42 @@ def install_service(
 def uninstall_service() -> None:
     """
     Stop the installed service, now and at every login, and remove it and its launcher
-    from the desktop's apps.
+    from the desktop's apps, naming what is left for the user to delete.
 
     :raises UserServiceRemovalError: If the service's controller refuses to stop it.
     """
     desktop = Desktop.from_this_computer()
-    service = desktop.service_kind.installed_for_current_user()
-    if service is None:
-        logger.info("The plan site is not installed as a service; nothing to remove.")
-        return
-    settings = ServeSettings.from_service_command(command=service.command)
-    service.uninstall()
-    url = LocalSiteServer.url_on_port(port=settings.port)
-    desktop.launcher_kind.from_current_user(url=url).uninstall()
-    logger.info(
-        f"Removed the service; {url} is no longer served. Its last build is still in "
-        f"{settings.builds_directory().as_posix()}, private repositories' plans "
-        f"included, for you to delete."
+    # Found by its place alone, so a definition edited by hand is removed too.
+    settings = ServeSettings()
+    service = desktop.service_kind.from_current_user(command=settings.service_command())
+    launcher = desktop.launcher_kind.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
     )
+    if any(file.is_file() for file in service.definition_files):
+        service.uninstall()
+        logger.info("Removed the service.")
+    elif launcher.entry_path.is_file():
+        logger.info(
+            f"Removed the launcher {launcher.entry_path.as_posix()} alone: the files "
+            "defining the service were already gone, so nothing was stopped. If the "
+            f"site is still served, run {LocalSiteCommand.INSTALL_SERVICE}, then this "
+            "command again."
+        )
+    else:
+        logger.info("The plan site is not installed as a service; nothing to remove.")
+    launcher.uninstall()
+    for left_over, directory in (
+        (
+            "The site's builds, private repositories' plans included,",
+            settings.builds_directory().parent,
+        ),
+        (
+            "The environment the site's updates were installed into",
+            ServiceEnvironment.from_current_user().directory,
+        ),
+    ):
+        if directory.is_dir():
+            logger.info(f"{left_over} can be deleted: {directory.as_posix()}")
 
 
 @plan_site_app.command(name=LocalSiteCommand.UPDATE_SERVICE)
