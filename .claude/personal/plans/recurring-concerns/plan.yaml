@@ -127,7 +127,7 @@ items:
   recommended_model: sonnet
   kind: feature
   notes: 'A landed criterion covers its concern. A later comment of that concern is an escape,
-    fed to agentic-loops/loop-metrics'' escape rate; a concern whose criterion keeps missing
+    fed to plan-run/run-metrics'' escape rate; a concern whose criterion keeps missing
     it is reopened and reported again. Tests on sample records and pull request merges. The
     escape rate is defined in research/agent-loops section 5.
 
