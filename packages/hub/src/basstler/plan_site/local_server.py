@@ -467,7 +467,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if urlsplit(self.path).path == LocalSiteServer.private_answers_path:
             self.take_private_answer(origin=origin)
             return
-        self.server.site.refresh_in_background()
+        self.server.site.refresh_on_request()
         self.send_back_to(page=self.path)
 
     def start_release_update(self, *, origin: str | None) -> None:
@@ -610,6 +610,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             served_build=state.served_build,
             failure=state.failure,
             rebuilding=state.rebuilding,
+            makes_day_anew=site.requested_build is not None,
             build_state_path=LocalSiteServer.build_state_path,
             poll_milliseconds=round(
                 self.server.rebuild_poll_interval / timedelta(milliseconds=1)

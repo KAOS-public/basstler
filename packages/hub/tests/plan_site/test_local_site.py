@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -250,6 +250,88 @@ def test_a_refresh_while_rebuilding_starts_no_second_rebuild(
     held_site.refresh_in_background()
 
     assert len(held_rebuilds.held) == 1
+
+
+# %% a refresh the reader asks for
+
+
+@pytest.fixture
+def morning_build() -> NumberedBuild:
+    """
+    What a refresh somebody asks for runs, starting to count far from the other build.
+    """
+    return NumberedBuild(runs=100)
+
+
+@pytest.fixture
+def morning_site(held_site: LocalSite, morning_build: NumberedBuild) -> LocalSite:
+    """
+    :func:`held_site`, where a refresh somebody asks for does more than a stale view.
+    """
+    return replace(held_site, requested_build=morning_build)
+
+
+def test_only_a_refresh_asked_for_runs_the_requested_build(
+    morning_site: LocalSite, held_rebuilds: HeldRebuilds, clock: SettableClock
+):
+    """
+    A stale view goes on with the ordinary build afterwards.
+    """
+    morning_site.refresh_on_request()
+    held_rebuilds.run()
+    after_request = page_of(morning_site)
+    clock.now += morning_site.stale_after + timedelta(seconds=1)
+    morning_site.refresh_if_stale()
+    held_rebuilds.run()
+
+    assert (after_request, page_of(morning_site)) == ("build 101", "build 1")
+
+
+def test_a_refresh_asked_for_during_an_ordinary_rebuild_runs_after_it(
+    morning_site: LocalSite, held_rebuilds: HeldRebuilds
+):
+    """
+    The site never reads as done in between, so a waiting page goes on waiting.
+    """
+    morning_site.refresh_in_background()
+    first = held_rebuilds.held.pop()
+
+    class RequestingBuild(NumberedBuild):
+        """
+        A build during which the reader presses Refresh.
+        """
+
+        def build(self, *, output: Path) -> str | None:
+            morning_site.refresh_on_request()
+            return super().build(output=output)
+
+    morning_site.site_build = RequestingBuild()
+    first()
+    in_between = (page_of(morning_site), morning_site.rebuilding)
+    held_rebuilds.run()
+
+    assert in_between == ("build 1", True)
+    assert (page_of(morning_site), morning_site.rebuilding) == ("build 101", False)
+
+
+def test_a_refresh_asked_for_that_fails_keeps_the_last_page_and_says_why(
+    morning_site: LocalSite,
+    morning_build: NumberedBuild,
+    held_rebuilds: HeldRebuilds,
+):
+    """
+    As any other build that fails.
+    """
+    morning_site.refresh()
+    morning_build.failure = "Ranking the work failed"
+
+    morning_site.refresh_on_request()
+    held_rebuilds.run()
+
+    assert (page_of(morning_site), morning_site.failure) == (
+        "build 1",
+        morning_build.failure,
+    )
 
 
 # %% a failed build

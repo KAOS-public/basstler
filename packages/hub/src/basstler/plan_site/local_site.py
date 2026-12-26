@@ -202,6 +202,11 @@ class LocalSite:
     Where each build gets a directory of its own, kept across restarts.
     """
 
+    requested_build: SiteBuild | None = None
+    """
+    What builds the site when somebody asks for it, ``None`` for :attr:`site_build`.
+    """
+
     stale_after: timedelta = timedelta(minutes=5)
     """
     How old the last attempt to build may be before a view builds again.
@@ -249,6 +254,11 @@ class LocalSite:
     rebuilding: bool = field(default=False, init=False)
     """
     Whether a rebuild started by :meth:`refresh_in_background` is still running.
+    """
+
+    is_request_open: bool = field(default=False, init=False)
+    """
+    Whether somebody asked for a build that did not start yet.
     """
 
     state_lock: threading.Lock = field(default_factory=threading.Lock, init=False)
@@ -345,6 +355,15 @@ class LocalSite:
             self.idle.clear()
         self.start_rebuild(self.rebuild)
 
+    def refresh_on_request(self) -> None:
+        """
+        :meth:`refresh_in_background` with :attr:`requested_build`, after the rebuild
+        that is running when there is one.
+        """
+        with self.state_lock:
+            self.is_request_open = self.requested_build is not None
+        self.refresh_in_background()
+
     def rebuild(self) -> None:
         """
         :meth:`refresh`, then mark the rebuild :meth:`refresh_in_background` started as
@@ -369,7 +388,7 @@ class LocalSite:
         self.attempted_at = self.clock()
         self.attempts += 1
         output = self.directory / RecordedBuild.directory_name(number=self.attempts)
-        self.failure = self.site_build.build(output=output)
+        self.failure = self.take_next_build().build(output=output)
         if self.failure is not None:
             DirectoryTree(root=output).remove()
             return
@@ -380,6 +399,16 @@ class LocalSite:
         )
         # The previous build stays for requests still reading it.
         self.remove_builds_except(previous, self.current)
+
+    def take_next_build(self) -> SiteBuild:
+        """
+        :return: What the next build is made by, which answers an open request.
+        """
+        with self.state_lock:
+            is_requested, self.is_request_open = self.is_request_open, False
+        if is_requested and self.requested_build is not None:
+            return self.requested_build
+        return self.site_build
 
     def remove_builds_except(self, *kept: Path | None) -> None:
         """
@@ -415,13 +444,18 @@ class BackgroundRebuild:
         traceback: TracebackType | None,
     ) -> bool:
         """
-        Mark the rebuild finished, with the error that ended it as the site's failure.
+        Mark the rebuild finished, with the error that ended it as the site's failure,
+        and start the one asked for meanwhile.
 
         :return: ``False``, so the error still reaches the caller.
         """
-        with self.site.state_lock:
+        site = self.site
+        with site.state_lock:
             if error is not None:
-                self.site.failure = str(error)
-            self.site.rebuilding = False
-            self.site.idle.set()
+                site.failure = str(error)
+            site.rebuilding = site.is_request_open
+            if not site.rebuilding:
+                site.idle.set()
+                return False
+        site.start_rebuild(site.rebuild)
         return False

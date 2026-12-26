@@ -17,7 +17,7 @@
   <button type="submit">Refresh</button>
   <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}</span>
 {% if rebuilding %}
-  <span {{ local_build_attribute.REBUILDING_NOTE }}>Rebuilding; this page reloads once it is done</span>
+  <span {{ local_build_attribute.REBUILDING_NOTE }}>{% if makes_day_anew %}Refreshing… This page{% else %}Rebuilding; this page{% endif %} reloads once it is done</span>
 {% endif %}
 {% set session_plugin = release_notice.session_plugin if release_notice else None %}
 {% set plugin_behind_site = release_notice.plugin_behind(release=release_notice.served_release) if release_notice else None %}

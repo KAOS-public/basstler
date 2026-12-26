@@ -19,7 +19,11 @@ from playwright.sync_api import Locator, Page, expect
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.hub_page import SiteStylesheet
 from basstler.plan_site.local_server import LocalSiteServer, ReleaseUpdateField
-from basstler.plan_site.local_site import LocalSite, SiteBuild
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalSite,
+    SiteBuild,
+)
 from basstler.plan_site.private_day.answer_desk import (
     AnswerDesk,
     PostedAnswer,
@@ -39,6 +43,7 @@ from basstler.plan_site.private_day.task_actions import (
     AnsweringLabel,
     QuietLabel,
 )
+from basstler.plan_site.recommendations import RankingPanelAttribute
 from basstler.recommender.page_answers import GoalCannotBeMetOption
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -52,7 +57,12 @@ from basstler_testing.constants.paths import BrowserScript
 
 from .private_day_making import MONDAY, PrivateMorning
 from .test_local_server import answering, request
-from .test_local_site import SettableClock, run_at_once
+from .test_local_site import (
+    HeldRebuilds,
+    NumberedBuild,
+    SettableClock,
+    run_at_once,
+)
 from .test_private_hub import (
     LOW_TARGETS,
     PHONE_WIDTH,
@@ -484,3 +494,89 @@ def test_only_the_hub_page_learns_of_the_answers(
         PrivateDayAttribute.STANDING_ANSWER
         not in (request(server, path=f"/{OTHER_PAGE}/")[1])
     )
+
+
+# %% making the day anew
+
+
+@dataclass(kw_only=True)
+class NextDayBuild(DayBuild):
+    """
+    Makes a new day before it writes the page, as a refresh of the site does.
+    """
+
+    next_day: PrivateDay
+    """
+    The day it makes.
+    """
+
+    def build(self, *, output: Path) -> None:
+        self.place.write_day(day=self.next_day)
+        super().build(output=output)
+
+
+@pytest.fixture
+def held_refreshes(server: LocalSiteServer) -> HeldRebuilds:
+    """
+    The rebuilds of :func:`server` once its first page is built, which its waiting pages
+    ask about often.
+    """
+    server.site.refresh()
+    held = HeldRebuilds()
+    server.site.start_rebuild = held
+    server.rebuild_poll_interval = timedelta(milliseconds=50)
+    return held
+
+
+def press_refresh_of_the_day(page: Page) -> None:
+    """
+    :param page: A page showing a day, whose own Refresh is pressed.
+    """
+    page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
+
+
+def test_refresh_says_so_and_then_shows_the_new_day(
+    server: LocalSiteServer,
+    open_site: Callable[[], Page],
+    day: PrivateDay,
+    place: PrivateDayFolder,
+    held_refreshes: HeldRebuilds,
+):
+    """
+    Nobody has to reload the page.
+    """
+    server.site.requested_build = NextDayBuild(
+        place=place, next_day=replace(day, today=day.today[1:])
+    )
+    page = open_site()
+
+    press_refresh_of_the_day(page)
+
+    note = page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    expect(note).to_contain_text("Refreshing\N{HORIZONTAL ELLIPSIS}")
+    held_refreshes.run()
+    expect(card_of(page, day.today[0])).to_have_count(0)
+    expect(card_of(page, day.today[1])).to_be_visible()
+
+
+def test_a_refresh_that_fails_says_what_failed_and_keeps_the_day(
+    server: LocalSiteServer,
+    open_site: Callable[[], Page],
+    day: PrivateDay,
+    held_refreshes: HeldRebuilds,
+):
+    """
+    The day before stays.
+    """
+    failing = NumberedBuild(failure="Ranking the work failed: no answer")
+    server.site.requested_build = failing
+    page = open_site()
+
+    press_refresh_of_the_day(page)
+    expect(page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")).to_be_visible()
+    held_refreshes.run()
+
+    expect(page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")).to_contain_text(
+        failing.failure
+    )
+    expect(card_of(page, day.today[0])).to_be_visible()
