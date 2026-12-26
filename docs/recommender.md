@@ -218,6 +218,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 |---|---|
 | `problems.json` | Problems you met, each with its dated occurrences. |
 | `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. The page shows you the reasons and counter arguments, so they say "you"; one that says "the owner" is refused. |
+| `short-texts.json` | A short `title` and `reason` for a piece of `work`, the day they were `written_on` and what they were `written_from`; see [the short page](#the-short-page). |
 | `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. `is_experiment_of_submitted_paper` marks an experiment for a paper you sent in already; the setting `paper_experiments` gives its area. `entry_id` names the entry somebody wrote on the page by hand about it, so an answer to that entry is about the work, whose own entry takes its place. |
 | `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | What you answered "I did it" about, day by day. Only `collect-answers` writes it; merged work and reviews are counted without it. |
@@ -740,6 +741,36 @@ An empty document is one that a device was about to write: read it as no answer.
 says "recommended value, not confirmed" until its document says `confirmed` or a value was
 tapped. Once the document is confirmed with the tapped value, there is no undo left, only
 another choice.
+
+### The short page
+
+One page with your day and everything else that is ready, in few words. Each task has one
+button.
+
+```bash
+basstler recommender hub-page --daily-list list.json --recommendations recommendations.json \
+  --private-folder private --policy _priorities.yaml --time-zone Europe/Berlin \
+  --output day.html
+```
+
+Open `day.html` on any device; it needs no server and no network. It is private: the
+command refuses to write it inside a built site, and no published page holds any of it.
+
+The button copies a command or a request, and a line says in which session to paste it. A
+review and a reading open their page.
+
+A task shows at most 25 words, its reason at most 8. `short-texts.json` holds the short
+titles and reasons:
+
+```json
+{"texts": [{"work": "owner/repo:garden/raised-beds", "title": "Build the raised beds",
+            "reason": "The seedlings need them in April.", "written_on": "2030-01-20",
+            "written_from": "Raised beds along the wall\ndaily_work, some: The soil is too wet."}]}
+```
+
+`written_from` is the title of the work, then a line `beneficiary, size: reason` for each
+of its judgements. Once either changes, the text is no longer used and a rule makes one. A
+reason over 8 words, or a title and reason over 17 together, is refused, naming the work.
 
 ## Experimental: learning from the work so far
 
