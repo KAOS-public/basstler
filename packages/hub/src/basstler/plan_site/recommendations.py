@@ -429,7 +429,19 @@ class Recommendations(ValidatedJSONModel):
                 if is_held_back
                 else f"   {task.command or task.page_url}",
             ]
+        if self.slots_without_source:
+            lines.append(self.missing_sources_notice)
         return "\n".join(lines)
+
+    @property
+    def missing_sources_notice(self) -> str:
+        """
+        What is said of :attr:`slots_without_source`.
+        """
+        return (
+            "The policy gives slots to task sources the ranking does not have yet: "
+            f"{', '.join(self.slots_without_source)}."
+        )
 
     @property
     def held_by_blocker(self) -> tuple[WaitingWork, ...]:

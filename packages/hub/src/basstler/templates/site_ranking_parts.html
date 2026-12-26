@@ -103,7 +103,7 @@
 {{ day_queue(day, recommendations, loop.first) }}
     {% endfor %}
     {% if recommendations.slots_without_source %}
-    <p class="next-reason">The policy gives slots to task sources the ranking does not have yet: {{ recommendations.slots_without_source | join(", ") }}.</p>
+    <p class="next-reason">{{ recommendations.missing_sources_notice }}</p>
     {% endif %}
   </aside>
 {% endmacro %}

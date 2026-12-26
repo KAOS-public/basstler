@@ -511,6 +511,16 @@ def test_an_unreadable_registry_says_how_to_log_in(tmp_path: Path):
     assert GitHubCommand.LOG_IN in refused.value.suggest_correction()
 
 
+def test_a_slot_no_task_source_fills_is_said(recommendations: Recommendations):
+    """
+    As the hub says it, so a short day is no surprise.
+    """
+    ranking = dataclasses.replace(recommendations, slots_without_source=("reading",))
+
+    assert ranking.missing_sources_notice in ranking.text_of(day=ranking.diverse_day)
+    assert "reading" in ranking.missing_sources_notice
+
+
 # %% the registry's policy
 
 
