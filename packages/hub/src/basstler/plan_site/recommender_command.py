@@ -278,6 +278,7 @@ def print_next_tasks(
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryFileMissing: If the registry's notes hold no hub file.
     :raises RankingUnreadable: If the registry's site gives no ranking.
+    :raises pydantic.ValidationError: If its ranking is one another release wrote.
     """
     recommendations = PublishedRanking(registry=named_registry(registry)).read(
         remote_root=remote_root

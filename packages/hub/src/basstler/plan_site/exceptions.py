@@ -361,7 +361,10 @@ class RankingUnreadable(DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         if self.failure is None:
-            return "publish the plan site with /setup-personal-notes"
+            return (
+                "publish the plan site with /setup-personal-notes; a site served on "
+                "your own computer shows its ranking with `basstler plan-site open`"
+            )
         return (
             "check that the site is published, and that its registry's notes hold a "
             "priority policy: a site ranks only by one"

@@ -51,6 +51,7 @@ from basstler.plan_site.exceptions import RankingUnreadable
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
+from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import BuiltPage
 from basstler.plan_site.local_site import LocalBuildAttribute
@@ -361,6 +362,18 @@ def test_a_day_without_a_task_says_why(
     day = dataclasses.replace(ranking.diverse_day, tasks=())
 
     assert sentence in ranking.text_of(day=day)
+
+
+def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
+    """
+    A private repository's ranking is only on a site served on the owner's computer.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=None)
+
+    with pytest.raises(RankingUnreadable) as refused:
+        PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert LocalSiteCommand.OPEN in refused.value.suggest_correction()
 
 
 @pytest.mark.parametrize(
