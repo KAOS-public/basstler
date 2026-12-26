@@ -25,7 +25,7 @@ from basstler.plan.exceptions import (
     UnknownStatus,
 )
 from basstler.plan.manifest_tools import BranchIndex
-from basstler.plan.merge import ItemPart, ManifestFieldPart
+from basstler.plan.merge import ItemPart, ManifestFieldPart, PlanVersion
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -38,6 +38,7 @@ from basstler.plan.size_limits import StagedPlan
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.concurrent_edits import retitled
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -248,10 +249,9 @@ def retitle(plan_directory: Path) -> None:
     """
     Give the plan in *plan_directory* another title.
     """
-    manifest = PlanManifest.from_file(path=plan_directory / PlanDocument.MANIFEST)
-    PlanManifest(
-        content={**manifest.content, ManifestKey.TITLE.key: "A plan with a new title"}
-    ).write(path=plan_directory / PlanDocument.MANIFEST)
+    retitled(PlanVersion.from_directory(directory=plan_directory)).write(
+        directory=plan_directory
+    )
 
 
 def add_standing_rule(plan_directory: Path) -> None:
@@ -260,20 +260,6 @@ def add_standing_rule(plan_directory: Path) -> None:
     """
     roadmap = TextFile(path=plan_directory / PlanDocument.ROADMAP)
     roadmap.write(text=f"{roadmap.read()}- One more rule.\n")
-
-
-def remove_tracking_issue(plan_directory: Path) -> None:
-    """
-    Take the tracking issue out of the plan in *plan_directory*.
-    """
-    manifest = PlanManifest.from_file(path=plan_directory / PlanDocument.MANIFEST)
-    PlanManifest(
-        content={
-            key: value
-            for key, value in manifest.content.items()
-            if key != ManifestKey.TRACKING_ISSUE.key
-        }
-    ).write(path=plan_directory / PlanDocument.MANIFEST)
 
 
 def finishing_save(plan: LandedItemsPlan, directory: Path) -> PlanSave:
@@ -349,7 +335,9 @@ def test_a_save_names_a_field_taken_out_of_the_plan_it_would_remove(
     A field the saved plan no longer has changed as much as one with another value.
     """
     save = finishing_save(plan, tmp_path)
-    remove_tracking_issue(save.destination.manifest.parent)
+    plan.manifest.without_field(key=ManifestKey.TRACKING_ISSUE).write(
+        path=save.destination.manifest
+    )
 
     with pytest.raises(PlanEditedSinceReadError) as refusal:
         save.stage()
@@ -464,20 +452,10 @@ class MergedItemSave:
         :param key: The field.
         :param value: Its new value.
         """
-        manifest = PlanManifest.from_file(path=self.save.destination.manifest)
-        PlanManifest(
-            content={
-                **manifest.content,
-                ManifestKey.ITEMS.key: [
-                    (
-                        {**item.content, key.key: value}
-                        if item == self.merged_item
-                        else item.content
-                    )
-                    for item in manifest.items
-                ],
-            }
-        ).write(path=self.save.destination.manifest)
+        path = self.save.destination.manifest
+        PlanManifest.from_file(path=path).with_item_field(
+            identifiers={self.merged_item.identifier}, key=key, value=value
+        ).write(path=path)
 
 
 def test_a_save_names_an_edit_of_a_merged_item_of_the_plan_it_would_remove(
@@ -497,6 +475,30 @@ def test_a_save_names_an_edit_of_a_merged_item_of_the_plan_it_would_remove(
 
     edited = ItemPart(item_identifier=merged_item_save.merged_item.identifier)
     assert (refusal.value.parts, refusal.value.comments) == ((edited,), ())
+
+
+def test_a_save_names_an_item_added_since_the_read_that_has_merged(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    The session never saw the item another writer added, so its notes are not removed
+    without a word.
+    """
+    merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
+    added = merged_item_save.merged_item
+    for plan_directory in (merged_item_save.save.read, merged_item_save.save.session):
+        path = plan_directory / PlanDocument.MANIFEST
+        manifest = PlanManifest.from_file(path=path)
+        manifest.with_items(
+            items=[
+                item for item in manifest.items if item.identifier != added.identifier
+            ]
+        ).write(path=path)
+
+    with pytest.raises(PlanEditedSinceReadError) as refusal:
+        merged_item_save.save.stage()
+
+    assert refusal.value.parts == (ItemPart(item_identifier=added.identifier),)
 
 
 def test_a_dependency_dropped_from_a_merged_item_does_not_keep_its_plan(

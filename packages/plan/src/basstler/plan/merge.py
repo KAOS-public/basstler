@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
@@ -81,6 +82,16 @@ class PlanVersion:
             manifest_text=texts[PlanDocument.MANIFEST],
             roadmap_text=texts[PlanDocument.ROADMAP],
         )
+
+    def copy_with_edited_manifest(
+        self, *, edit: Callable[[ManifestText], str]
+    ) -> PlanVersion:
+        """
+        :param edit: What to change in the manifest, returning its new text.
+        :return: A copy of this version with the manifest edited.
+        """
+        manifest = ManifestText.from_text(manifest_text=self.manifest_text)
+        return replace(self, manifest_text=edit(manifest))
 
     def write(self, *, directory: Path) -> None:
         """
@@ -250,11 +261,10 @@ class ManifestFieldPart(PlanPart):
         onto_section = onto_text.top_level_section(key=self.key)
         if onto_section is None:
             onto_section = (len(onto_text.lines), len(onto_text.lines))
-        return PlanVersion(
-            manifest_text=onto_text.replace_lines(
+        return onto.copy_with_edited_manifest(
+            edit=lambda manifest: manifest.replace_lines(
                 bounds=onto_section, replacement=section_lines
-            ),
-            roadmap_text=onto.roadmap_text,
+            )
         )
 
 
@@ -305,17 +315,19 @@ class ItemPart(PlanPart):
 
     def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
         """
-        :meth:`PlanPart.is_edited`, where an item either version lacks and dependencies
-        that went away are no edit: a save drops both as work lands.
+        :meth:`PlanPart.is_edited`, where an item and dependencies that went away are no
+        edit: a save drops both as work lands.
         """
+        old, new = self.value_in(version=before), self.value_in(version=after)
+        if old is Absence.ABSENT or new is Absence.ABSENT:
+            return new is not Absence.ABSENT
         changed = self.changed_fields(before=before, after=after)
         if changed != (ManifestKey.DEPENDS_ON.key,):
             return bool(changed)
-        old, new = (
-            PlanItem(content=self.value_in(version=version)).dependencies
-            for version in (before, after)
-        )
-        return not {*new} <= {*old}
+        added = {*PlanItem(content=new).dependencies} - {
+            *PlanItem(content=old).dependencies
+        }
+        return bool(added)
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         session_text = ManifestText.from_text(manifest_text=session.manifest_text)
@@ -325,24 +337,25 @@ class ItemPart(PlanPart):
         onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
         if session_block is None:
-            manifest_text = ManifestText.from_text(
-                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
-            ).write_out_empty_items()
-            return PlanVersion(
-                manifest_text=manifest_text, roadmap_text=onto.roadmap_text
-            )
+            return onto.copy_with_edited_manifest(
+                edit=lambda manifest: manifest.replace_lines(
+                    bounds=onto_block, replacement=[]
+                )
+            ).copy_with_edited_manifest(edit=ManifestText.write_out_empty_items)
         item_lines = session_text.item_lines(
             block=session_block,
             indentation=onto_text.item_indentation(block=onto_block),
         )
         if onto_block is None:
             block = "\n".join(item_lines).rstrip("\n") + "\n"
-            manifest_text = onto_text.add_item(block=block)
-        else:
-            manifest_text = onto_text.replace_lines(
+            return onto.copy_with_edited_manifest(
+                edit=lambda manifest: manifest.add_item(block=block)
+            )
+        return onto.copy_with_edited_manifest(
+            edit=lambda manifest: manifest.replace_lines(
                 bounds=onto_block, replacement=item_lines
             )
-        return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -369,9 +382,7 @@ class RoadmapPart(PlanPart):
         return version.roadmap_text.strip()
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
-        return PlanVersion(
-            manifest_text=onto.manifest_text, roadmap_text=session.roadmap_text
-        )
+        return replace(onto, roadmap_text=session.roadmap_text)
 
 
 # %% merging
