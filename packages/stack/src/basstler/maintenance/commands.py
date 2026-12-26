@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.class_property import classproperty
 from basstler.command_line import Command
@@ -50,7 +51,6 @@ from basstler.maintenance.upstream_review_refreshes import (
     UpstreamReviewRefreshSelection,
 )
 from basstler.stack.commit_move import (
-    BranchAncestry,
     CommitMoveAction,
     CommitMoveChecks,
     ProposedCommitMove,
@@ -143,6 +143,7 @@ class MaintenancePass:
         :return: The upstream's open pull requests opened from the fork's branches, read
             the way :attr:`upstream_read` names; none for a project with no upstream.
         :raises ActionUnavailable: If that is the fork's Action and it cannot answer.
+        :raises GitCommandFailed: If the fork, which holds its answers, cannot be read.
         """
         fork = self.configuration.fork_repository
         if not self.configuration.has_upstream:
@@ -472,14 +473,11 @@ class PushCommand(MaintenanceCommand):
         git = maintenance.git
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
+        # Named in full, so a tag of the same name is not published.
+        reference = f"{Branch.namespace}/{branch}"
         fork_remote = stack.configuration.fork_remote
-        ancestry = BranchAncestry(configuration=stack.configuration, git=git)
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch=branch,
-            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
-                candidate=candidate, descendant=descendant
-            ),
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=git, checked_out_branch=branch
         )
         verdict = checks.print_verdict(
             move=ProposedCommitMove(
@@ -492,7 +490,9 @@ class PushCommand(MaintenanceCommand):
         if verdict is not StackExitCode.SUCCESS:
             return verdict
         git.push(
-            proposed=ProposedPush(remote=fork_remote, refspec=f"{branch}:{branch}")
+            proposed=ProposedPush(
+                remote=fork_remote, refspec=f"{reference}:{reference}"
+            )
         ).raise_if_failed()
         logger.info(f"pushed {branch} to {fork_remote}/{branch}")
         MaintenanceReport(

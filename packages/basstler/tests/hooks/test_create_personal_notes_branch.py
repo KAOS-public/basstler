@@ -79,6 +79,27 @@ def test_a_branch_whose_name_ends_in_the_notes_branch_s_is_no_notes_branch(
     assert result.returncode == 0, result.stderr
 
 
+def test_the_branch_is_published_where_a_tag_has_its_name(
+    branch_creation_repository: ScratchRepository,
+) -> None:
+    """
+    The branch is named in full, which no tag can be taken for.
+    """
+    branch_creation_repository.run_git("tag", ScratchBranch.PERSONAL_NOTES)
+
+    result = branch_creation_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+    published = branch_creation_repository.run_git(
+        "for-each-ref",
+        "--format=%(refname)",
+        cwd=branch_creation_repository.notes_remote_path,
+    ).stdout.splitlines()
+    assert published == [f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"]
+
+
 # %% the project's commit hooks
 
 

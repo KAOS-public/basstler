@@ -19,6 +19,7 @@ from basstler.stack.model import PullRequest
 from basstler.stack.report import MergeVerdict, StackReport
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.script_runner import PythonModuleRunner
 from .dataset import StackRepository, build
@@ -213,6 +214,22 @@ def test_a_conflicting_branch_names_every_conflicting_path(
     assert result.returncode == StackExitCode.MERGE_CONFLICTS
     assert report["verdict"] == MergeVerdict.CONFLICTS
     assert report["conflicting_paths"] == [shared_file]
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_conflicting_branch_names_every_conflicting_path_with_an_old_git(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Git before 2.38 merges only in a working tree.
+    """
+    shared_file = conflicting_feature(fork_checkout)
+
+    result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
+
+    assert result.returncode == StackExitCode.MERGE_CONFLICTS
+    assert json.loads(result.stdout)["conflicting_paths"] == [shared_file]
 
 
 def test_a_conflicting_path_beyond_ascii_is_named_as_it_is(fork_checkout: ForkCheckout):

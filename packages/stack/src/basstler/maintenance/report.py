@@ -274,6 +274,11 @@ class MaintenanceReport:
                 or ""
             )
             logger.info(f"{outcome.branch}\t{outcome.outcome}\t{detail}")
+            if outcome.unmoved_local_copy is not None:
+                logger.info(
+                    f"{outcome.branch}\tlocal-copy-left\t"
+                    f"{outcome.unmoved_local_copy.explanation}"
+                )
 
     def print_promotions(self) -> None:
         """

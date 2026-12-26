@@ -86,6 +86,11 @@ class GitOption(StrEnum):
     Prints the directory every worktree of the repository shares.
     """
 
+    RECURSIVE_STRATEGY = "--strategy=recursive"
+    """
+    Merges by the content of both sides, in the one way every git has a name for.
+    """
+
     CONFIGURATION = "-c"
     """
     Sets the next argument's ``key=value`` for this one command; goes before the
@@ -188,6 +193,11 @@ class GitOption(StrEnum):
     Matches the pattern as text, not as a regular expression.
     """
 
+    FORK_POINT = "--fork-point"
+    """
+    Finds the commit something was started from among those a reference has been at.
+    """
+
     FORCE = "--force"
     """
     Overrides the safety check the command makes by default.
@@ -245,7 +255,7 @@ class GitOption(StrEnum):
 
     LIST = "--list"
     """
-    Lists the tags instead of creating one.
+    Lists the tags, or the settings, instead of changing one.
     """
 
     LITERAL_PATHS = "--literal-pathspecs"
@@ -288,6 +298,11 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_COMMIT = "--no-commit"
+    """
+    Merges without recording the merge.
+    """
+
     NO_COLUMNS = "--no-column"
     """
     Lists one name per line.
@@ -306,6 +321,11 @@ class GitOption(StrEnum):
     NO_EDIT = "--no-edit"
     """
     Takes the generated commit message without opening an editor.
+    """
+
+    NO_FAST_FORWARD = "--no-ff"
+    """
+    Merges even where moving to the merged commit would do.
     """
 
     NO_EXTERNAL_DIFF = "--no-ext-diff"
@@ -352,12 +372,6 @@ class GitOption(StrEnum):
     NO_TAGS = "--no-tags"
     """
     Fetches no tags beside the references named.
-    """
-
-    NO_UPDATE_REFERENCES = "--no-update-refs"
-    """
-    Moves no other branch pointing into the rebased commits, whatever the configuration
-    says.
     """
 
     RECEIVE_PACK_REFUSING_A_CHECKED_OUT_BRANCH = (
@@ -513,11 +527,6 @@ class GitOption(StrEnum):
     Lists only renamed files.
     """
 
-    RESET_BRANCH = "-B"
-    """
-    Creates the branch named next, or resets it when it exists, and checks it out.
-    """
-
     REVERSE = "--reverse"
     """
     Lists the oldest commit first.
@@ -627,3 +636,16 @@ class GitOption(StrEnum):
         :return: The option and its value as one argument.
         """
         return f"{self}={value}"
+
+
+class GitCommandSetting(StrEnum):
+    """
+    The settings :attr:`GitOption.CONFIGURATION` puts in force for one command, each a
+    ``key=value``.
+    """
+
+    REBASE_MOVES_NO_OTHER_BRANCH = "rebase.updateRefs=false"
+    """
+    Leaves every other branch pointing into the rebased commits where it is; unlike the
+    option for it, taken without a word by a git that never moves them.
+    """

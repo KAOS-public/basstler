@@ -42,7 +42,12 @@ from basstler.affected_tests import (
     print_whether_one_shard_fits,
     run_suites,
 )
-from basstler.environment import EnvironmentFlag, GitHubActionsVariable, PythonVariable
+from basstler.environment import (
+    EnvironmentFlag,
+    GitCheckoutVariable,
+    GitHubActionsVariable,
+    PythonVariable,
+)
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
@@ -1678,3 +1683,20 @@ def test_a_revision_git_cannot_read_lists_no_files(tmp_path: Path):
     Outside a repository, the selection cannot tell what changed.
     """
     assert SuiteSelection.changed_files_since(revision="HEAD^1", root=tmp_path) is None
+
+
+def test_the_files_changed_are_the_named_repository_s(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another repository named by git's environment is not asked.
+    """
+    identity = ("-c", "user.name=a", "-c", "user.email=a@b")
+    for words in (
+        ("init", "--quiet"),
+        (*identity, "commit", "--quiet", "--allow-empty", "-m", "first"),
+    ):
+        subprocess.run(["git", *words], cwd=tmp_path, check=True)
+    monkeypatch.setenv(GitCheckoutVariable.DIRECTORY, str(tmp_path / "another"))
+
+    assert SuiteSelection.changed_files_since(revision="HEAD", root=tmp_path) == ()

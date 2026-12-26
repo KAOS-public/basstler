@@ -545,6 +545,7 @@ dependencies = [
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "basstler-github" },
+    { name = "basstler-rules" },
     { name = "cyclopts" },
     { name = "pydantic" },
 ]
@@ -554,6 +555,7 @@ dev = [
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "basstler-github" },
+    { name = "basstler-rules" },
     { name = "pytest" },
     { name = "pytest-xdist" },
 ]
@@ -563,6 +565,7 @@ requires-dist = [
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-rules", editable = "packages/rules" },
     { name = "cyclopts", specifier = ">=5.3" },
     { name = "pydantic", specifier = ">=2.12" },
 ]
@@ -572,6 +575,7 @@ dev = [
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-rules", editable = "packages/rules" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
 ]

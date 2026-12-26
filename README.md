@@ -132,6 +132,10 @@ with the interpreter and each module named once in
 `plugin/hooks/resolve-personal-notes-config.sh`. A session finds that file through
 `BASSTLER_PLUGIN_ROOT`, which the plugin's session start exports.
 
+CI tests the commands with the git of GitHub's Ubuntu and Windows images, and they were
+tried by hand with git 2.30.2, the one of Debian 11, where `basstler stack check` answers
+`UNKNOWN` for every branch, as with any git before 2.38.
+
 ## Developing it
 
 ```bash

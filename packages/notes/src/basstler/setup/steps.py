@@ -33,6 +33,8 @@ from basstler.github.stack_configuration import StackSetting
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.personal_notes.access import NotesRepositoryAccess
+from basstler.personal_notes.branch import NotesToSave
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.setup_steps import (
     RepositoryCheckout,
@@ -430,21 +432,33 @@ class PersonalUpstream(HasRepository):
         """
         :param project_root: The clone to fetch the personal-notes branch from.
         :return: The personal ``stack.toml`` on that branch, empty when there is none.
+        :raises PersonalNotesWriteRefusedError: If the branch the writer would push to
+            cannot be read.
         """
-        branch = PersonalNotesBranch.from_clone(
-            git=GitCommandRunner(working_directory=project_root),
-            environment=os.environ,
+        git = GitCommandRunner(working_directory=project_root)
+        fetch = NotesToSave(
+            branch=PersonalNotesBranch.from_clone(git=git, environment=os.environ)
+        ).attempt_fetch()
+        if fetch.refusal is not None:
+            missing_access = NotesRepositoryAccess.missing_in_this_session(
+                project_root=project_root, retry_command="this command again"
+            )
+            raise PersonalNotesWriteRefusedError(
+                detail=missing_access or f"{fetch.refusal}"
+            )
+        settings = git.read_file_at(
+            commit=fetch.notes.commit,
+            path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
         )
-        if branch.fetch_if_present() is None:
-            return ""
-        return branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
+        return settings or ""
 
     def save(self, *, project_root: Path) -> None:
         """
         Push the personal ``stack.toml`` naming this upstream to the notes branch.
 
         :param project_root: The clone to save from.
-        :raises PersonalNotesWriteRefusedError: If the writer would not push it.
+        :raises PersonalNotesWriteRefusedError: If the settings it has to keep cannot be
+            read, or the writer would not push it.
         """
         with tempfile.TemporaryDirectory() as scratch_directory:
             scratch_file = Path(scratch_directory) / "stack.toml"

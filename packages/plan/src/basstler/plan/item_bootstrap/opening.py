@@ -31,6 +31,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
     PullRequestUnconfirmedError,
+    UnknownBaseBranchError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.report import BootstrapReport
@@ -180,10 +181,16 @@ class WorkOpener:
         a commit its base does not have.
 
         :param request: The work being opened.
+        :raises UnknownBaseBranchError: If this clone has no branch of the base's name.
         """
         checkout = ProjectCheckout(project_root=self.project_root)
+        base_reference = f"{Branch.namespace}/{request.base_branch}"
+        if not checkout.attempt_git(
+            "show-ref", GitOption.VERIFY, GitOption.QUIET, base_reference
+        ).succeeded:
+            raise UnknownBaseBranchError(base_branch=request.base_branch)
         checkout.run_git(
-            "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
+            "checkout", GitOption.NEW_BRANCH, request.branch, base_reference
         )
         checkout.run_git(
             "commit",
@@ -192,12 +199,13 @@ class WorkOpener:
             GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
+        branch_reference = f"{Branch.namespace}/{request.branch}"
         checkout.run_git(
             "push",
             GitOption.SET_UPSTREAM,
             GitOption.END_OF_OPTIONS,
             self.remote,
-            request.branch,
+            f"{branch_reference}:{branch_reference}",
         )
 
     def open(
@@ -219,6 +227,8 @@ class WorkOpener:
         :raises PullRequestDetailsMissingError: If it must create a pull request but was
             given nothing to create one from.
         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
+        :raises UnknownBaseBranchError: If it must create the branch and this clone has
+            no branch of the base's name.
         :raises PullRequestRefusedError: If the pull request could not be created.
         :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
         :raises PlanSaveRefusedError: If the edited plan breaks a rule or a size limit.

@@ -11,6 +11,7 @@ from cyclopts import App
 from cyclopts.types import ExistingFile
 
 from basstler.exit_codes import ExitCode
+from basstler.personal_notes.branch import NotesWriteOutcome
 from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 from basstler.plan.repository_rules_store import RepositoryRulesStore
 from basstler.standard_streams import StandardStreamHandler
@@ -68,11 +69,9 @@ def set_rule(identifier: str, text: str) -> RepositoryRulesExitCode:
     :param identifier: The rule's short name.
     :param text: What the rule says.
     """
-    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
-    store.write(
-        document=store.read().add_rule(
-            rule=RepositoryRule(identifier=identifier, text=text)
-        ),
+    rule = RepositoryRule(identifier=identifier, text=text)
+    RepositoryRulesStore.from_project_root(project_root=Path.cwd()).update(
+        change=lambda rules: rules.add_rule(rule=rule),
         message=f"Set repository rule {identifier}",
     )
     return RepositoryRulesExitCode.SUCCESS
@@ -88,9 +87,8 @@ def import_rules(file: ExistingFile) -> RepositoryRulesExitCode:
         pushed.
     """
     imported = RepositoryRules.from_file(path=file)
-    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
-    store.write(
-        document=store.read().add_rules(rules=imported),
+    RepositoryRulesStore.from_project_root(project_root=Path.cwd()).update(
+        change=lambda rules: rules.add_rules(rules=imported),
         message=f"Set repository rules {', '.join(imported.identifiers)}",
     )
     return RepositoryRulesExitCode.SUCCESS
@@ -103,13 +101,15 @@ def remove_rule(identifier: str) -> RepositoryRulesExitCode:
 
     :param identifier: The id of the rule to remove.
     """
-    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
-    rules = store.read()
-    if identifier not in rules.identifiers:
-        logger.error(f"the repository has no rule {identifier!r}")
-        return RepositoryRulesExitCode.UNKNOWN_RULE
-    store.write(
-        document=rules.without(identifier=identifier),
+    outcome = RepositoryRulesStore.from_project_root(project_root=Path.cwd()).update(
+        change=lambda rules: (
+            rules.without(identifier=identifier)
+            if identifier in rules.identifiers
+            else rules
+        ),
         message=f"Remove repository rule {identifier}",
     )
+    if outcome is NotesWriteOutcome.UNCHANGED:
+        logger.error(f"the repository has no rule {identifier!r}")
+        return RepositoryRulesExitCode.UNKNOWN_RULE
     return RepositoryRulesExitCode.SUCCESS

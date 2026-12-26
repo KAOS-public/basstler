@@ -14,12 +14,8 @@ from pathlib import Path
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
-from basstler.git.commands import (
-    GitCommandFailed,
-    GitCommandRunner,
-    GitMergeTreeExitCode,
-    GitOutputMarker,
-)
+from basstler.git.commands import GitCommandRunner
+from basstler.git.trial_merge import TrialMerge
 from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict
@@ -163,29 +159,15 @@ class MergeProbe:
                 first=ProbedReference.BASE, second=ProbedReference.HEAD
             ):
                 raise SharedHistoryIncomplete(base=self.base, head=self.head)
-        merge = git.attempt(
-            GitArgument.MERGE_TREE,
-            GitOption.WRITE_TREE,
-            GitOption.NAME_ONLY,
-            GitOption.NO_MESSAGES,
-            GitOption.NUL_TERMINATED,
-            ProbedReference.BASE,
-            ProbedReference.HEAD,
-        )
-        if merge.exit_status not in set(GitMergeTreeExitCode):
-            raise GitCommandFailed(
-                status=merge.exit_status,
-                detail=merge.error_output,
-                arguments=merge.arguments,
-            )
-        clean = merge.exit_status == GitMergeTreeExitCode.SUCCESS
-        _, *conflicting = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
+        merge = TrialMerge(
+            git=git, base=ProbedReference.BASE, head=ProbedReference.HEAD
+        ).result()
         return MergeProbeResult(
             base_location=self.base_location,
             base_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.BASE),
             head_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.HEAD),
-            verdict=MergeVerdict.CLEAN if clean else MergeVerdict.CONFLICTS,
-            conflicting_paths=tuple(sorted({path for path in conflicting if path})),
+            verdict=MergeVerdict.CLEAN if merge.is_clean else MergeVerdict.CONFLICTS,
+            conflicting_paths=merge.conflicting_paths,
         )
 
     def fetch_branches(self, *options: GitOption, git: GitCommandRunner) -> None:

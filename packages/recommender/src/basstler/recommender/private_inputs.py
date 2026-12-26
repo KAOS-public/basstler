@@ -1225,7 +1225,7 @@ class DescribedIssue(Issue):
         """
         return PlanTrackingPost.opens_with_marker(
             markdown=self.body.lstrip()
-        ) or self.title.startswith(NewPlanTrackingIssue.title_opening)
+        ) or self.title.startswith(NewPlanTrackingIssue.title_start)
 
 
 class DescribedIssues(

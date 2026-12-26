@@ -1168,7 +1168,7 @@ def test_an_issue_a_plan_is_tracked_in_is_no_work():
     """
     issue = replace(
         RecordedIssues.read().unassigned,
-        title=f"{NewPlanTrackingIssue.title_opening} thesis",
+        title=f"{NewPlanTrackingIssue.title_start}thesis",
     )
     plan = plan_day(*open_tasks(issues=(issue,)), knowledge=OwnerKnowledge())
 

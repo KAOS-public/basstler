@@ -13,7 +13,7 @@ import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -22,11 +22,11 @@ from cyclopts import App, Parameter
 
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.branch import Branch
-from basstler.exit_codes import CommandFailure
+from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.login_lending import GitHubLoginLendingRunner
-from basstler.github.actions_settings import ActionsSecretRead
+from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.client import (
@@ -36,11 +36,14 @@ from basstler.github.client import (
 )
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
+from basstler.github.repository_resources import ResourceReading
 from basstler.github.run_listing import RunListing
 from basstler.locations import (
     ClaudeCodeVariable,
     ProjectLocation,
 )
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.personal_notes.branch import NotesToSave
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -75,7 +78,6 @@ from basstler.regular_expression import (
     Separator,
 )
 from basstler.setup.steps import resolve_repository
-from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 from basstler.git.command_options import GitOption
@@ -294,6 +296,49 @@ class PlanSitePublication:
     asking them to allow it.
     """
 
+    @classmethod
+    def from_notes(
+        cls,
+        *,
+        notes: PersonalNotesBranch,
+        branch_or_tag: str,
+        site: SiteRepository | None,
+        mark_viewed_on: Repository | None = None,
+    ) -> PlanSitePublication:
+        """
+        :param notes: The notes branch to publish.
+        :param branch_or_tag: The basstler branch or release tag the site's build runs.
+        :param site: The site it is published on, ``None`` for its owner's default one.
+        :param mark_viewed_on: The repository whose pull requests' files the notes
+            repository's Actions also mark viewed, with one token for that and the build
+            where the owners match.
+        :return: Publishing the notes' repository on that site.
+        :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+        """
+        notes_remote = notes.location.remote
+        notes_repository = resolve_repository(notes.git.working_directory, notes_remote)
+        if notes_repository is None:
+            raise NotesRepositoryUnresolvedError(notes_remote=notes_remote)
+        return cls(
+            git=notes.git,
+            notes_remote=notes_remote,
+            dispatch_workflow=DispatchWorkflow(
+                notes_repository=notes_repository,
+                notes_branch=notes.location.branch,
+                site=site
+                or SiteRepository.default_for(notes_repository=notes_repository),
+            ),
+            site_workflow=SiteWorkflow(
+                branch_or_tag=branch_or_tag, registry=notes_repository
+            ),
+            github=GitHubRestClient(retry_policy=cls.github_retry_policy),
+            remote_root=GitHubAddress.clone_root_for(
+                remote_url=GitHubRemote(git=notes.git, location=notes_remote).url
+            ),
+            in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
+            mark_viewed_on=mark_viewed_on,
+        )
+
     def notes_branch_of(self, *, repository: Repository) -> RemoteBranch[GitHubRemote]:
         """
         :param repository: A repository the site publishes.
@@ -363,6 +408,7 @@ class PlanSitePublication:
         Write every file publishing needs, then re-check the steps left to the user.
 
         :return: What was written and what is left.
+        :raises GitCommandFailed: If what a repository already holds cannot be read.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         site = self.dispatch_workflow.site
@@ -372,7 +418,7 @@ class PlanSitePublication:
         )
         site_branch = self.site_branch()
         existing = (
-            site_branch.read_latest(path=SiteWorkflow.location) if site_branch else None
+            site_branch.read_file(path=SiteWorkflow.location) if site_branch else None
         )
         site_workflow = (
             replace(
@@ -456,32 +502,61 @@ class PlanSitePublication:
             )
         else:
             report.pending.extend(
-                user_steps.pending_until_success(
-                    steps=[UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN],
-                    runs=notes_runs,
-                    workflow=DispatchWorkflow.location,
-                    repository=notes_repository,
-                    not_before=self.token_updated_at(runs=notes_runs),
-                )
+                self.pending_token_steps(user_steps=user_steps, runs=notes_runs)
             )
         if removal is not None:
             report.pending.append(removal)
         return report
 
-    def token_updated_at(self, *, runs: RunListing) -> datetime | None:
+    def pending_token_steps(
+        self, *, user_steps: UserSteps, runs: RunListing
+    ) -> list[PendingStep]:
+        """
+        :param user_steps: The steps left to the user.
+        :param runs: The notes branch's runs.
+        :return: The steps creating and storing the token that starts the build, or
+            waiting for the run that tells whether it works, and none once it does.
+        """
+        token = self.token_reading(runs=runs)
+        steps = [UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN]
+        pending = user_steps.pending_until_success(
+            steps=steps,
+            runs=runs,
+            workflow=DispatchWorkflow.location,
+            repository=self.dispatch_workflow.notes_repository,
+            not_before=None
+            if token is None or token.resource is None
+            else token.resource.updated_at,
+        )
+        if pending or token is None or not token.response.is_not_found:
+            return pending
+        warning = (
+            f"{self.dispatch_workflow.notes_repository.full_name} stores no "
+            f"{PlanSiteSecret.TOKEN} itself; one stored there is used instead of one "
+            "its organization stores."
+        )
+        return [
+            replace(user_steps.pending(step=step), warning=warning) for step in steps
+        ]
+
+    def token_reading(
+        self, *, runs: RunListing
+    ) -> ResourceReading[StoredSecretMetadata[PlanSiteSecret]] | None:
         """
         :param runs: The notes branch's runs.
-        :return: When the token that starts the build was last stored; ``None`` when the
-            latest run decides whatever token it used, or GitHub does not say.
+        :return: GitHub's answer on the stored token that starts the build, ``None``
+            when the latest run or no run decides whatever token it used.
         """
         workflow = DispatchWorkflow.location
-        if runs.deciding_run(workflow=workflow) == runs.latest(workflow=workflow):
+        if runs.deciding_run(workflow=workflow) in (
+            None,
+            runs.latest(workflow=workflow),
+        ):
             return None
-        stored = ActionsSecretRead(
+        return ActionsSecretRead(
             repository=self.dispatch_workflow.notes_repository,
             secret=PlanSiteSecret.TOKEN,
         ).attempt(client=self.github)
-        return None if stored.resource is None else stored.resource.updated_at
 
     def set_up_mark_viewed(
         self,
@@ -609,9 +684,10 @@ class PlanSitePublication:
         :param registered: The repositories the registration adds.
         :return: Those, followed by every other repository the site's build reads,
             each once.
+        :raises GitCommandFailed: If the registry's hub file cannot be read.
         """
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(
+            text=self.notes_branch_of(repository=registry).read_file(
                 path=SiteProjectLocation.PLAN_HUB
             )
         )
@@ -642,15 +718,25 @@ class PlanSitePublication:
         """
         :param notes_repositories: The repositories whose notes branches hold plans.
         :return: Those, and every repository their plans' pull requests are on, each
-            once.
+            once. The plans of a repository that cannot be read are warned about.
+        :raises GitCommandFailed: If a repository that answered stops answering.
         """
-        manifests = [
-            PlanManifest.from_yaml(text=text)
-            for repository in notes_repositories
-            for text in self.notes_branch_of(repository=repository).read_every_latest(
-                directory=ProjectLocation.PLANS, file_name=PlanDocument.MANIFEST
+        manifests = []
+        for repository in notes_repositories:
+            notes_branch = self.notes_branch_of(repository=repository)
+            listing = notes_branch.listing_attempt()
+            if not listing.succeeded:
+                logger.warning(
+                    f"Whether the plans of {repository.full_name} name a private "
+                    f"repository could not be checked: {listing.error_output}"
+                )
+                continue
+            manifests.extend(
+                PlanManifest.from_yaml(text=text)
+                for text in notes_branch.read_every_latest(
+                    directory=ProjectLocation.PLANS, file_name=PlanDocument.MANIFEST
+                )
             )
-        ]
         return list(
             dict.fromkeys(
                 [
@@ -856,11 +942,12 @@ class PlanSitePublication:
         :param registry: The repository whose notes hold the complete hub file.
         :param report: Where to record the writes.
         :return: The hub file as written.
+        :raises GitCommandFailed: If the registry's hub file cannot be read.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         path = SiteProjectLocation.PLAN_HUB.as_posix()
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(path=path)
+            text=self.notes_branch_of(repository=registry).read_file(path=path)
         )
         if hub is None:
             hub = PlanHub(registry=registry.full_name)
@@ -914,59 +1001,32 @@ The command.
 """
 
 
-def clone_publication(
-    branch_or_tag: str,
-    site_repository: str | None = None,
-    mark_viewed_on: str | None = None,
-) -> PlanSitePublication:
+def notes_of_this_clone() -> PersonalNotesBranch:
+    """
+    :return: The notes branch of the session's project, with where it is kept resolved.
+    """
+    return PersonalNotesBranch.from_clone(
+        git=GitHubLoginLendingRunner(
+            working_directory=Path(
+                os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+            )
+        ),
+        environment=os.environ,
+    )
+
+
+def clone_publication(branch_or_tag: str, site_repository: str) -> PlanSitePublication:
     """
     :param branch_or_tag: The basstler branch or release tag the site's build runs.
     :param site_repository: The ``owner/name`` repository that builds and serves the
-        site, the one the notes branch records when not given.
-    :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
-        the notes repository's Actions also mark viewed, with one token for that and
-        the build where the owners match.
-    :return: Publishing this clone's notes repository on its site.
+        site.
+    :return: Publishing this clone's notes repository on that site.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
     """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-    )
-    notes_remote = PersonalNotesSetting.REMOTE.resolve(
-        project_root=project_root, environment=os.environ
-    )
-    notes_repository = resolve_repository(project_root, notes_remote)
-    if notes_repository is None:
-        raise NotesRepositoryUnresolvedError(notes_remote=notes_remote)
-    git = GitHubLoginLendingRunner(working_directory=project_root)
-    notes_branch = RemoteBranch(
-        repository=GitHubRemote(git=git, location=notes_remote),
-        name=PersonalNotesSetting.BRANCH.resolve(
-            project_root=project_root, environment=os.environ
-        ),
-    )
-    site = (
-        SiteRepository.recorded_on(notes_branch=notes_branch)
-        if site_repository is None
-        else SiteRepository(repository=Repository.parse(text=site_repository))
-    ) or SiteRepository.default_for(notes_repository=notes_repository)
-    return PlanSitePublication(
-        git=git,
-        notes_remote=notes_remote,
-        dispatch_workflow=DispatchWorkflow(
-            notes_repository=notes_repository, notes_branch=notes_branch.name, site=site
-        ),
-        site_workflow=SiteWorkflow(
-            branch_or_tag=branch_or_tag, registry=notes_repository
-        ),
-        github=GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),
-        remote_root=GitHubAddress.clone_root_for(
-            remote_url=notes_branch.repository.url
-        ),
-        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
-        mark_viewed_on=Repository.parse(text=mark_viewed_on)
-        if mark_viewed_on
-        else None,
+    return PlanSitePublication.from_notes(
+        notes=notes_of_this_clone(),
+        branch_or_tag=branch_or_tag,
+        site=SiteRepository(repository=Repository.parse(text=site_repository)),
     )
 
 
@@ -992,10 +1052,33 @@ def publish(
     :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
         the notes repository's Actions also mark viewed, with one token for that and
         the build where the owners match.
-    :return: The status :meth:`PlanSitePublication.run` ends with.
+    :return: The status :meth:`PlanSitePublication.run` ends with, or
+        :attr:`StackExitCode.GITHUB_REQUEST_FAILED` where the notes cannot be read or
+        published to.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
     """
-    return clone_publication(branch_or_tag, site_repository, mark_viewed_on).run()
+    notes = notes_of_this_clone()
+    fetch = NotesToSave(branch=notes).attempt_fetch_from(remote=notes.location.remote)
+    if fetch.refusal is not None:
+        logger.error(f"{fetch.refusal}")
+        return StackExitCode.GITHUB_REQUEST_FAILED
+    site = None
+    if site_repository is not None:
+        site = SiteRepository(repository=Repository.parse(text=site_repository))
+    elif fetch.notes is not None:
+        site = SiteRepository.recorded_in(
+            read_file=lambda path: notes.git.read_file_at(
+                commit=fetch.notes.commit, path=path
+            )
+        )
+    return PlanSitePublication.from_notes(
+        notes=notes,
+        branch_or_tag=branch_or_tag,
+        site=site,
+        mark_viewed_on=Repository.parse(text=mark_viewed_on)
+        if mark_viewed_on
+        else None,
+    ).run()
 
 
 if __name__ == "__main__":

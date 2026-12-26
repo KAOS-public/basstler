@@ -20,14 +20,19 @@ from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
+from basstler.environment import GitCheckoutVariable
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
-from basstler.git.command_options import GitOption
+from basstler.git.command_options import GitCommandSetting, GitOption
 from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
-from basstler.git.locations import CommitScratchFile, CommonDirectoryFile
+from basstler.git.locations import (
+    CommitScratchFile,
+    CommonDirectoryFile,
+    WorktreeStateFile,
+)
 from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
@@ -72,7 +77,7 @@ class GitOutputMarker(StrEnum):
 
 class GitMergeTreeExitCode(ExitCode):
     """
-    What ``git merge-tree`` exits with.
+    What ``git merge-tree`` exits with, and ``git merge`` where it merges or conflicts.
     """
 
     SUCCESS = 0
@@ -83,6 +88,11 @@ class GitMergeTreeExitCode(ExitCode):
     CONFLICT = 1
     """
     The merge conflicts in at least one file.
+    """
+
+    USAGE = 129
+    """
+    This git, older than 2.38, merges no commits without a working tree.
     """
 
 
@@ -103,6 +113,37 @@ class GitFileMode(StrEnum):
 
 
 # %% running git
+
+
+class GitSubcommand(StrEnum):
+    """
+    The git subcommands that read a repository without talking to a remote.
+    """
+
+    GREP = "grep"
+    """
+    Searches the files of a commit for a pattern.
+    """
+
+    LOG = "log"
+    """
+    Lists commits.
+    """
+
+    LIST_TREE = "ls-tree"
+    """
+    Lists the files of a commit.
+    """
+
+    REVISION_PARSE = "rev-parse"
+    """
+    Resolves a reference, or reports where the repository is.
+    """
+
+    SHOW = "show"
+    """
+    Prints an object, such as a file at a commit.
+    """
 
 
 class RemoteSubcommand(StrEnum):
@@ -401,7 +442,7 @@ class ProposedPush:
         published_commit: GitCommit | None = None,
     ) -> ProposedPush:
         """
-        Build the push that publishes a restacked branch.
+        Build the push that publishes what is checked out as a restacked branch.
 
         :param remote: The remote to publish to: the fork's.
         :param branch: The branch to publish.
@@ -417,16 +458,15 @@ class ProposedPush:
         rewrites_history = (
             strategy is IntegrationStrategy.REBASE or replaces_superseded_merges
         )
-        push = cls(remote=remote, refspec=f"{branch}:{branch}")
+        reference = f"refs/heads/{branch}"
+        push = cls(remote=remote, refspec=f"HEAD:{reference}")
         if not rewrites_history:
             return push
         if published_commit is None:
             return replace(push, lease=PushLease())
         return replace(
             push,
-            lease=CommitLease(
-                reference=f"refs/heads/{branch}", commit=published_commit
-            ),
+            lease=CommitLease(reference=reference, commit=published_commit),
         )
 
 
@@ -456,6 +496,11 @@ class GitCommandRunner:
     """
     How long a command talking to a remote may take in all, however much it is sent,
     before it is stopped, ``None`` for no limit.
+    """
+
+    settings: tuple[TransientGitSetting, ...] = ()
+    """
+    The settings in force for every command, taking precedence over the configuration.
     """
 
     @classmethod
@@ -568,6 +613,19 @@ class GitCommandRunner:
             error_output=reason,
         )
 
+    def _inherited_environment(self, *, arguments: tuple[str, ...]) -> dict[str, str]:
+        """
+        :param arguments: The git subcommand and its arguments.
+        :return: What :meth:`GitCheckoutVariable.environment_in` gives the command; one
+            on worktrees works with the index each of them has of its own.
+        """
+        variables = GitCheckoutVariable.environment_in(
+            working_directory=self.working_directory
+        )
+        if self._subcommand(arguments=arguments) == "worktree":
+            variables.pop(GitCheckoutVariable.INDEX_FILE, None)
+        return variables
+
     def _start(
         self,
         *arguments: str,
@@ -587,6 +645,9 @@ class GitCommandRunner:
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command.
         """
+        variables = {**self._inherited_environment(arguments=arguments), **environment}
+        for setting in self.settings:
+            variables |= setting.variables(environment=variables)
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
@@ -594,7 +655,7 @@ class GitCommandRunner:
             stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
-            env={**os.environ, **environment},
+            env=variables,
             pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )
@@ -650,7 +711,12 @@ class GitCommandRunner:
         )
 
     def fetch_branch(
-        self, *, location: str, branch: str, tracking_remote: str
+        self,
+        *,
+        location: str,
+        branch: str,
+        tracking_remote: str,
+        options: tuple[GitOption, ...] = (),
     ) -> GitCommandResult:
         """
         Fetch one branch into its tracking ref, leaving ``FETCH_HEAD`` alone.
@@ -658,24 +724,29 @@ class GitCommandRunner:
         :param location: The remote name or URL to fetch from.
         :param branch: The branch to fetch.
         :param tracking_remote: The remote whose tracking refs the branch is kept under.
+        :param options: What else git is told about the fetch.
         :return: The finished fetch, whose failure is an expected outcome.
         """
         return self.attempt(
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            *options,
             GitOption.END_OF_OPTIONS,
             location,
             self.tracking_refspec(branch=branch, remote=tracking_remote),
         )
 
-    def fetch_tracked_branches(self, *branches: str, remote: str) -> None:
+    def fetch_tracked_branches(
+        self, *branches: str, remote: str, options: tuple[GitOption, ...] = ()
+    ) -> None:
         """
         Refresh the tracking refs of a remote's branches, also of those a plain fetch
         leaves out in a clone made to follow only some.
 
         :param branches: The branches to fetch.
         :param remote: The remote's name.
+        :param options: What else git is told about the fetch.
         """
         self.fetch(
             *(
@@ -683,6 +754,7 @@ class GitCommandRunner:
                 for branch in branches
             ),
             remote=remote,
+            options=options,
         )
 
     @staticmethod
@@ -743,19 +815,6 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(self, *, branch: str, commit: str | None) -> None:
-        """
-        Put this checkout's own copy of a branch back where it was.
-
-        :param branch: The branch to restore.
-        :param commit: Where it was, or ``None`` to have no copy of it.
-        """
-        reference = f"refs/heads/{branch}"
-        if commit is None:
-            self.run("update-ref", GitOption.DELETE_REFERENCE, reference)
-            return
-        self.run("update-ref", reference, commit)
-
     def move_branch(self, *, branch: str, reference: str) -> GitCommandResult:
         """
         Point a branch at a commit where git allows it.
@@ -763,7 +822,7 @@ class GitCommandRunner:
         :param branch: The branch to move, created when there is none.
         :param reference: The reference naming the commit to point it at.
         :return: What git answered: from version 2.38 on it refuses while a worktree, this
-            checkout included, has the branch checked out or is rebasing or bisecting it.
+            checkout included, uses the branch, as :meth:`worktrees_using` says.
         """
         return self.attempt(
             "branch",
@@ -1031,43 +1090,83 @@ class GitCommandRunner:
         )
         return not beyond
 
-    def checkout(self, *, branch: str, start_point: str) -> None:
+    def check_out_detached(self, *, reference: str) -> None:
         """
-        Put a branch at a starting point and check it out.
+        Check a commit out with no branch, so that nothing done there moves one.
 
-        :param branch: The branch to move and check out.
-        :param start_point: What to point it at.
+        :param reference: The reference naming the commit.
         """
-        self.run(
-            "checkout", GitOption.QUIET, GitOption.RESET_BRANCH, branch, start_point
-        )
+        self.run("checkout", GitOption.QUIET, GitOption.DETACH, reference)
 
     def checked_out_branch(self) -> str:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
+    def _listed_worktrees(self) -> dict[Path, list[str]]:
+        """
+        :return: What git lists of every worktree by its directory, the repository's own
+            first, whether or not it is still there.
+        """
+        listed = self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n")
+        return {
+            Path(location.removeprefix("worktree ")): attributes
+            for location, *attributes in (worktree.split("\n") for worktree in listed)
+        }
+
     def worktree_holding(self, *, branch: str) -> Path | None:
         """
         :param branch: A branch name.
-        :return: The first of :meth:`worktrees_holding`, ``None`` when there is none.
+        :return: The first worktree that is still there and has the branch checked out,
+            this checkout included, ``None`` when there is none.
         """
-        return next(iter(self.worktrees_holding(branch=branch)), None)
-
-    def worktrees_holding(self, *, branch: str) -> tuple[Path, ...]:
-        """
-        :param branch: A branch name.
-        :return: The directory of every worktree, this checkout included, that has the
-            branch checked out and is still there.
-        """
-        holding = []
-        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
-            location, *attributes = worktree.splitlines()
-            directory = Path(location.removeprefix("worktree "))
+        for directory, attributes in self._listed_worktrees().items():
             if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
                 directory=directory
             ):
-                holding.append(directory)
-        return tuple(holding)
+                return directory
+        return None
+
+    def worktrees_using(self, *, branch: str) -> tuple[Path, ...]:
+        """
+        :param branch: A branch name.
+        :return: The directory of every worktree, this checkout included, that has the
+            branch checked out, or is rebasing or bisecting it; also of one out of
+            reach, as on a disk that is not mounted.
+        """
+        listed = self._listed_worktrees()
+        git_directories = {next(iter(listed)): self.common_directory()}
+        for link in self.common_directory().glob("worktrees/*/gitdir"):
+            linked = Path(link.parent, os.fsdecode(link.read_bytes()).rstrip("\n"))
+            git_directories[linked.parent] = link.parent
+        using = {
+            directory.resolve()
+            for directory, attributes in listed.items()
+            if f"branch refs/heads/{branch}" in attributes
+        } | {
+            directory.resolve()
+            for directory, git_directory in git_directories.items()
+            if self._is_changing(git_directory=git_directory, branch=branch)
+        }
+        return tuple(sorted(using))
+
+    @staticmethod
+    def _is_changing(*, git_directory: Path, branch: str) -> bool:
+        """
+        :param git_directory: A worktree's own git directory.
+        :param branch: A branch name.
+        :return: Whether the worktree is rebasing or bisecting the branch.
+        """
+        # A branch's name may hold bytes that are not UTF-8.
+        names = {
+            name.encode(UTF_8, errors="surrogateescape")
+            for name in (branch, f"refs/heads/{branch}")
+        }
+        state_files = (git_directory / state for state in WorktreeStateFile)
+        return any(
+            not names.isdisjoint(state_file.read_bytes().splitlines())
+            for state_file in state_files
+            if state_file.is_file()
+        )
 
     def is_worktree(self, *, directory: Path) -> bool:
         """
@@ -1082,7 +1181,7 @@ class GitCommandRunner:
             "rev-parse", GitOption.TOP_LEVEL, GitOption.COMMON_GIT_DIRECTORY
         )
         return found.succeeded and [
-            Path(directory, line).resolve() for line in found.output.splitlines()
+            Path(directory, line).resolve() for line in found.output.split("\n")
         ] == [directory.resolve(), self.common_directory()]
 
     def tracks(self, *, file: Path) -> bool:
@@ -1128,10 +1227,20 @@ class GitCommandRunner:
         )
 
     def rebase(self, *, reference: str) -> GitCommandResult:
-        """:param reference: The reference to rebase onto.
+        """
+        Rebase what is checked out, moving no other branch along whatever the
+        configuration says.
+
+        :param reference: The reference to rebase onto.
         :return: The finished rebase, whose failure is a conflict only when it left
-            unmerged paths behind."""
-        return self.attempt("rebase", reference)
+            unmerged paths behind.
+        """
+        return self.attempt(
+            GitOption.CONFIGURATION,
+            GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
+            "rebase",
+            reference,
+        )
 
     def abandon(self, *, strategy: IntegrationStrategy) -> None:
         """
@@ -1174,6 +1283,15 @@ class GitCommandRunner:
             proposed.remote,
             proposed.refspec,
         )
+
+    def has_been_at(self, *, reference: str, commit: str) -> bool:
+        """
+        :param reference: A reference whose moves this repository records.
+        :param commit: The object hash of a commit.
+        :return: Whether the reference is at that commit or was at it before.
+        """
+        found = self.attempt("merge-base", GitOption.FORK_POINT, reference, commit)
+        return found.succeeded and found.output == commit
 
     def contains(self, *, candidate: str, descendant: str) -> bool:
         """:param candidate: The reference that may be contained.

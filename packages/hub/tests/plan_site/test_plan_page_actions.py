@@ -167,6 +167,29 @@ def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
     assert card.pending_start_action is None
 
 
+@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
+def test_action_is_resolve_for_a_not_started_item_with_an_open_pull_request(
+    dependency_status: ItemStatus,
+):
+    """
+    Its work is under way whatever its manifest says, so nothing offers to start it.
+    """
+    page = make_renderer(
+        [
+            item("a", dependency_status),
+            item("b", ItemStatus.NOT_STARTED, pull_request_number=1, depends_on=["a"]),
+        ],
+        pull_requests_by_repository={
+            PLAN_UNDER_TEST_REPOSITORY: {
+                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+            }
+        },
+    ).render()
+    card = page.cards_by_identifier["b"]
+    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.pending_start_action is None
+
+
 def test_action_is_resume_for_an_in_progress_item():
     """
     An in-progress item gets the resolve command, labelled Resume.

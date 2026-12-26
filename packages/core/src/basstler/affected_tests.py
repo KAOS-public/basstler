@@ -31,6 +31,7 @@ from cyclopts import App
 
 from basstler.environment import (
     EnvironmentFlag,
+    GitCheckoutVariable,
     GitHubActionsVariable,
     OperatingSystemVariable,
     PythonVariable,
@@ -910,6 +911,7 @@ class SuiteSelection:
                 f"{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}",
             ),
             cwd=root,
+            env=GitCheckoutVariable.environment_in(working_directory=root),
             capture_output=True,
             encoding="utf-8",
         )

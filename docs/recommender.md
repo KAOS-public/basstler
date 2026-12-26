@@ -24,7 +24,7 @@ thing to do is a task, and a task source draws it:
 |---|---|
 | `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. The first stage that applies is the task. |
 | `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
-| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
+| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out, also once the plan is gone: its title starts with `[plan-tracking] `. It ranks as a `bug`. |
 
 A pull request only needs merging when it merges into its repository's default branch, is
 out of draft, its checks passed, every review thread is resolved and no reviewer is asked
@@ -47,7 +47,7 @@ assigned only to other accounts. An item set aside is neither a task nor waiting
 counted as waiting on another: a deferred item, and every item of a plan handed over to
 someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
 that depends on handed-over work not done yet waits on its receiver, linking the handover
-pull request where there is one. A blocked item without an open pull request whose
+pull request where there is one, else its own card. A blocked item without an open pull request whose
 dependencies are all ready is held by its blocker alone: it is listed apart, with what the
 blocker says, since that can be your own decision.
 

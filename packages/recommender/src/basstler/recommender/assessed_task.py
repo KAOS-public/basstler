@@ -488,7 +488,7 @@ class AssessedTask(Role[JudgedTask]):
             return self.issue.tracks_plan
         return isinstance(
             self.work_reference, IssueReference
-        ) and self.title.startswith(NewPlanTrackingIssue.title_opening)
+        ) and self.title.startswith(NewPlanTrackingIssue.title_start)
 
     @property
     def set_aside_reason(self) -> SetAsideReason | None:

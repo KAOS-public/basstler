@@ -245,6 +245,33 @@ def test_dropping_landed_items_adds_to_the_items_landed_before():
     )
 
 
+def test_a_landed_item_the_last_save_still_held_is_counted():
+    """
+    The item landed since that save, so no save has counted it.
+    """
+    manifest = landed_plan(landed_item_count=3)
+
+    assert (
+        manifest.without_landed_items(stored_manifest=manifest)
+        == manifest.without_landed_items()
+    )
+
+
+@pytest.mark.parametrize("count_so_far", [{}, {"landed_item_count": 3}])
+def test_a_landed_item_the_last_save_no_longer_held_is_dropped_uncounted(
+    count_so_far: dict[str, int],
+):
+    """
+    An earlier save dropped the item and counted it then.
+    """
+    manifest = landed_plan(**count_so_far)
+    stored = PlanManifest(
+        content=minimal_plan(items=[manifest_item("open")], **count_so_far)
+    )
+
+    assert manifest.without_landed_items(stored_manifest=stored) == stored
+
+
 def test_a_plan_with_nothing_landed_is_left_as_it_is():
     """
     A plan with nothing landed is left as it is.

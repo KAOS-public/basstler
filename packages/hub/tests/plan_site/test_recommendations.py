@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from http import HTTPMethod, HTTPStatus
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -31,7 +32,12 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
-from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
+from basstler.plan.model import (
+    HandoverRecord,
+    ItemStatus,
+    ManifestKey,
+    PlanDocument,
+)
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
@@ -485,6 +491,70 @@ def test_the_days_point_budget_is_the_policys(recommendations: Recommendations):
     assert (
         recommendations.maximum_point_budget_for_the_day
         == policy.daily_queue.maximum_point_budget_for_the_day
+    )
+
+
+@pytest.mark.parametrize(
+    ("changed_plan", "plan_fields", "item_fields", "reason"),
+    [
+        pytest.param(
+            SitePlan.SECOND,
+            {},
+            {
+                ManifestKey.DEPENDS_ON.key: [],
+                ManifestKey.BLOCKERS.key: ["Which of the two layouts to keep."],
+            },
+            WaitingReason.BLOCKER,
+            id="held by a blocker",
+        ),
+        pytest.param(
+            SitePlan.FIRST,
+            {
+                ManifestKey.HANDED_OVER.key: HandoverRecord(
+                    receiver_login="receiver"
+                ).manifest_entry
+            },
+            {},
+            WaitingReason.HANDED_OVER,
+            id="waiting on work handed over without a pull request",
+        ),
+    ],
+)
+def test_a_plan_item_that_waits_links_its_card(
+    changed_plan: SitePlan,
+    plan_fields: dict[str, Any],
+    item_fields: dict[str, Any],
+    reason: WaitingReason,
+    tmp_path: Path,
+    pull_request_source: RecordedPullRequestSource,
+):
+    """
+    The second plan's one item depends on the first plan's open item, unless its fields
+    say otherwise.
+    """
+    plans = dataset_plans()
+    manifest_path = Path(changed_plan) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(plans[manifest_path]) | plan_fields
+    for item in manifest[ManifestKey.ITEMS.key]:
+        item.update(item_fields)
+    plans[manifest_path] = yaml.safe_dump(manifest)
+    [waiting_item] = yaml.safe_load(
+        plans[Path(SitePlan.SECOND) / PlanDocument.MANIFEST]
+    )[ManifestKey.ITEMS.key]
+    site = hub_site_over(
+        publish_registry(tmp_path / "remotes", plans), pull_request_source
+    )
+    site.build(output=tmp_path / "site")
+
+    [waiting] = published_recommendations(tmp_path / "site").waiting
+
+    assert (waiting.reason, waiting.page_url) == (
+        reason,
+        site.address.item_url(
+            repository=NOTES_REPOSITORY,
+            plan_identifier=SitePlan.SECOND,
+            item_identifier=waiting_item[ManifestKey.IDENTIFIER.key],
+        ),
     )
 
 

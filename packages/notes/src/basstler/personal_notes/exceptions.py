@@ -33,7 +33,7 @@ class NotesRepositoryNotSavedToError(DataclassException, RuntimeError, ABC):
     def suggest_correction(self) -> str:
         return (
             f"run {PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
-            f"reads the notes from there or says how to reach it, then save again"
+            f"reads the notes from there or says how to reach it, then run this command again"
         )
 
 
@@ -46,7 +46,7 @@ class NotesRepositoryNotReachedError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was saved: the notes repository '{self.remote}' cannot be "
+                f"nothing was written: the notes repository '{self.remote}' cannot be "
                 f"reached, and notes are saved nowhere else"
             )
         )
@@ -67,7 +67,7 @@ class NotesNotStoredError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was saved: '{self.remote}' has the notes branch, but this "
+                f"nothing was written: '{self.remote}' has the notes branch, but this "
                 f"clone could not store it in '{self.git_directory.as_posix()}'"
             )
         )
@@ -77,7 +77,9 @@ class NotesNotStoredError(NotesRepositoryNotSavedToError):
         Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a git
         directory that does not take what is fetched.
         """
-        return "make that directory writable, with space left, then save again"
+        return (
+            "make that directory writable, with space left, then run this command again"
+        )
 
 
 @dataclass(kw_only=True)
@@ -90,7 +92,7 @@ class PointerNotFollowedError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was saved: the notes are kept in '{self.remote}', which the "
+                f"nothing was written: the notes are kept in '{self.remote}', which the "
                 f"pointer on this repository's notes branch names and this clone does not "
                 f"follow yet"
             )
@@ -104,7 +106,7 @@ class PointerNotFollowedError(NotesRepositoryNotSavedToError):
         return CredentialRedaction.from_environment().redacted(
             text=(
                 f"run 'git config {PersonalNotesSetting.REMOTE.git_config_key} "
-                f"{self.remote}', then save again"
+                f"{self.remote}', then run this command again"
             )
         )
 
@@ -119,7 +121,7 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was saved: the pointer "
+                f"nothing was written: the pointer "
                 f"'{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}' on "
                 f"'{self.remote}' names no repository under the key this package "
                 f"reads, or that same repository at another address"
@@ -131,18 +133,61 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
         Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a pointer
         no session start can follow.
         """
-        return "correct the pointer or remove it, then save again"
+        return "correct the pointer or remove it, then run this command again"
 
 
 @dataclass(kw_only=True)
-class NotesPushRejectedError(DataclassException, RuntimeError):
+class NotesPushFailedError(DataclassException, RuntimeError, ABC):
     """
-    Raised when the remote rejected every push of a write to the personal-notes branch.
+    Raised when git reports a push of a write to the personal-notes branch as failed.
     """
 
     branch: str
     """
     The personal-notes branch pushed to.
+    """
+
+
+@dataclass(kw_only=True)
+class NotesPushUnconfirmedError(NotesPushFailedError):
+    """
+    Raised when it cannot be checked after such a push whether it arrived all the same.
+    """
+
+    remote: str
+    """
+    The remote or URL pushed to, which a message shows only through
+    :class:`~basstler.credential_redaction.CredentialRedaction`.
+    """
+
+    commit: str
+    """
+    The commit pushed.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"it is not known whether the change was saved: git reported the push to "
+                f"'{self.branch}' on '{self.remote}' as failed, and it could not be "
+                f"checked whether it arrived"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"once 'git fetch {self.remote} {self.branch}' works, look for commit "
+                f"{self.commit} in 'git log FETCH_HEAD': if it is there, the change was "
+                f"saved; if not, run this command again"
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class NotesPushRejectedError(NotesPushFailedError):
+    """
+    Raised when the remote rejected every push of a write to the personal-notes branch.
     """
 
     attempts: int
