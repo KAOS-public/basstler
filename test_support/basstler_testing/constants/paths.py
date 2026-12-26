@@ -1661,6 +1661,11 @@ class NestedMainWorkSnippet(PathEnumeration):
     Conditions that hold code and are not reported.
     """
 
+    COMMENTED_FOR_TOOLS = DIRECTORY / "commented-for-tools.py"
+    """
+    Conditions the fix leaves to a person.
+    """
+
 
 class CodeModificationSnippet(PathEnumeration):
     """
