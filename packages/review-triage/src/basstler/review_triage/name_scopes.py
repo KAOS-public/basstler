@@ -5,6 +5,7 @@ The names each scope of a Python file binds, and what each binding gives them.
 from __future__ import annotations
 
 import ast
+from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -181,12 +182,12 @@ class NameBinding(Interface):
     """
 
     @classproperty
+    @abstractmethod
     def defines_own_member(cls) -> bool:
         """
         Whether the binding makes a module's top-level name a member the module itself
         defines.
         """
-        return False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -202,9 +203,6 @@ class AssignedValue(NameBinding):
 
     @classproperty
     def defines_own_member(cls) -> bool:
-        """
-        Always, unlike :attr:`NameBinding.defines_own_member`.
-        """
         return True
 
 
@@ -218,6 +216,10 @@ class IteratedElement(NameBinding):
     """
     The expression iterated over.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -234,9 +236,6 @@ class DeclaredType(NameBinding):
 
     @classproperty
     def defines_own_member(cls) -> bool:
-        """
-        Always, unlike :attr:`NameBinding.defines_own_member`.
-        """
         return True
 
 
@@ -258,6 +257,10 @@ class ImportedDefinition(DefinitionReference):
     An import of a module's member: the name refers to a definition of the commit found
     by its name.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -283,6 +286,10 @@ class ImportedModule(NameBinding):
     The dotted path of the module the name refers to.
     """
 
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
+
 
 @dataclass(frozen=True, kw_only=True)
 class LocalDefinition(DefinitionReference):
@@ -293,9 +300,6 @@ class LocalDefinition(DefinitionReference):
 
     @classproperty
     def defines_own_member(cls) -> bool:
-        """
-        Always, unlike :attr:`NameBinding.defines_own_member`.
-        """
         return True
 
 
@@ -304,6 +308,10 @@ class UnknownValue(NameBinding):
     """
     Any other binding: what the name refers to is not followed.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
 
 
 # %% scopes
