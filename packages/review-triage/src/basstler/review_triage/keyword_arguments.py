@@ -231,9 +231,6 @@ class KeywordConversion(Finding):
         return UnprovenBinding.SEVERAL_DEFINITIONS
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: those of the call's target.
-        """
         return self.target.in_base(renames=renames).looked_up_names()
 
 
@@ -256,6 +253,9 @@ class KeywordOnlyDefinition(Finding):
         instead of binding it to another parameter.
         """
         return None
+
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return frozenset()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -292,9 +292,6 @@ class AddedDecorator(Finding):
         return UnprovenDecorator(line=self.line, decorator=self.name)
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: the decorator's name.
-        """
         return frozenset({renames.original_identifier(identifier=self.name)})
 
 
@@ -327,7 +324,9 @@ class ArgumentsPassedByKeyword(DifferenceRule):
         return (ast.Call,)
 
     @classmethod
-    def matches(cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:
+    def matches_node(
+        cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher
+    ) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
         new_keywords = head.keywords[: len(moved)]
@@ -383,7 +382,7 @@ class ParametersMadeKeywordOnly(DifferenceRule):
         return (ast.arguments,)
 
     @classmethod
-    def matches(
+    def matches_node(
         cls, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
     ) -> bool:
         kept = len(head.args)
@@ -424,7 +423,7 @@ class DefinitionDecorators(DifferenceRule):
         return (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
     @classmethod
-    def matches(
+    def matches_node(
         cls,
         *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
@@ -433,16 +432,22 @@ class DefinitionDecorators(DifferenceRule):
     ) -> bool:
         if isinstance(base, ast.ClassDef):
             matcher.enclosing_classes.append(base.name)
-            fields_match = matcher.matches_fields(
-                base=base, head=head, skipped=frozenset({"decorator_list"})
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.enclosing_classes.pop()
         else:
             matcher.parameter_types.append(
                 PythonSource.annotated_parameters(function=base)
             )
-            fields_match = matcher.matches_fields(
-                base=base, head=head, skipped=frozenset({"decorator_list"})
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.parameter_types.pop()
         return fields_match and cls.matches_decorators(
