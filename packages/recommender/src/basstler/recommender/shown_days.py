@@ -500,6 +500,21 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
         )
         return min((day for day in days if after is None or day > after), default=None)
 
+    def names_asked_on(self, *, day: date) -> tuple[str, ...]:
+        """
+        :param day: A day.
+        :return: The name in lower case of each piece of work its list only asked about,
+            the first one asked leading.
+        """
+        return tuple(
+            name
+            for shown in self.days
+            if shown.day == day
+            for work in shown.works
+            if (name := WorkReferenceText().caseless_name_of(reference=work))
+            not in {task.work_name for task in shown.tasks}
+        )
+
     def days_of_question(self, *, name: str, before: date) -> tuple[date, ...]:
         """
         :param name: The name of a question.

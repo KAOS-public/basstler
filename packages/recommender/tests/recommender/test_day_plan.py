@@ -76,13 +76,19 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
+from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
 from basstler.recommender.work_order import (
     OrderStrategy,
     PlacingReason,
     SmallestFirstOrder,
     WorkOrder,
 )
-from basstler.recommender.work_task import WaitingReason, WaitingWork, WorkTask
+from basstler.recommender.work_task import (
+    TaskKind,
+    WaitingReason,
+    WaitingWork,
+    WorkTask,
+)
 
 from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID, manifest_item
 
@@ -628,6 +634,65 @@ def test_a_question_that_was_answered_is_not_asked_again():
     knowledge = OwnerKnowledge(page_answers=PageAnswers(sentences=(answer,)))
 
     assert plan_day(*open_tasks(item("planned")), knowledge=knowledge).entries == ()
+
+
+def asked_on(*, day: date) -> ShownDays:
+    """
+    :param day: A day.
+    :return: That its page gave the owner one item to do and asked about another.
+    """
+    known, asked = (item_reference(name) for name in ("known", "asked"))
+    return ShownDays(
+        days=(
+            ShownDay(
+                day=day,
+                works=(known, asked),
+                tasks=(
+                    ListedTask(work=known, task_kind=TaskKind.BUILD, points_by_area={}),
+                ),
+            ),
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("shown", "sentences", "is_open", "question"),
+    [
+        (asked_on(day=MONDAY), (), True, "asked"),
+        (asked_on(day=MONDAY - timedelta(days=1)), (), True, "another"),
+        (
+            asked_on(day=MONDAY),
+            (SentenceAnswer(work=item_reference("asked"), day=MONDAY, words="Me."),),
+            True,
+            "another",
+        ),
+        (asked_on(day=MONDAY), (), False, "another"),
+    ],
+    ids=("asked today", "asked yesterday", "answered", "its work ended"),
+)
+def test_the_question_of_the_day_stays_until_it_is_answered(
+    shown: ShownDays,
+    sentences: tuple[SentenceAnswer, ...],
+    is_open: bool,
+    question: str,
+):
+    """
+    Although other work comes first among what nobody judged, and points done since then
+    filled the area.
+    """
+    items = [item("another", area="teaching"), item("asked", area="tooling")]
+    plan = plan_day(
+        *open_tasks(*(items if is_open else items[:1])),
+        knowledge=OwnerKnowledge(
+            page_answers=PageAnswers(sentences=sentences),
+            shown=shown,
+            work_log=WorkLog(
+                work_done=(WorkDone(focus_area_name="tooling", day=MONDAY, points=9),)
+            ),
+        ),
+    )
+
+    assert listed(plan) == [question]
 
 
 @pytest.mark.parametrize(

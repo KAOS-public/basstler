@@ -295,7 +295,8 @@ as the middle of the sized work does. A size the policy does not have is refused
 beneficiaries is not listed. Work not judged at all, or only as no help to some of them,
 is never ordered: one such task a day is listed last, with a question that would settle
 whether it helps. It is one with a near deadline if there is any, then one of the area
-whose least share is furthest out of reach.
+whose least share is furthest out of reach. The same work is asked about for the whole day,
+until you answer or the work ends.
 The published ranking names no focus area, so an area comes only from your corrections.
 
 The findings name what the list cannot do:

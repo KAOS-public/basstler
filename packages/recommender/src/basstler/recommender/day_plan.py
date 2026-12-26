@@ -1381,21 +1381,32 @@ class DayPlanner:
         :param draft: The filled list.
         :param short_areas: The areas missing points of their least share, the one with
             the most of them out of reach first.
-        :return: The one question of the day, about a task of unknown benefit in an area
-            below its most share: of the nearest deadline, else of the area whose least
-            share is furthest out of reach, else of any; none without such a task, and
-            none the owner has answered.
+        :return: The one question of the day, about a task of unknown benefit the owner
+            has not answered about: the one the day asked about already, else in an area
+            below its most share one of the nearest deadline, else of the area whose
+            least share is furthest out of reach, else any; none without such a task.
         """
         answered_names = {
             answer.work_name for answer in self.knowledge.page_answers.sentences
         }
-        askable = [
-            task
+        unanswered = {
+            task.work_name: task
             for task in listable
             if task.is_usefulness_open
             and task.work_name not in answered_names
             and not self._was_kept_lately(work_name=task.work_name)
-            and task.work_name not in draft.last_shown_by_resting_name
+        }
+        for name in self.knowledge.shown.names_asked_on(day=self.day):
+            if name in unanswered:
+                return (
+                    self._question_about(
+                        task=unanswered[name], placed_because=PlacingReason.ASKED_TODAY
+                    ),
+                )
+        askable = [
+            task
+            for name, task in unanswered.items()
+            if name not in draft.last_shown_by_resting_name
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]
         tasks_out_of_reach = (
@@ -1410,16 +1421,29 @@ class DayPlanner:
             return ()
         task, *others = self.benefit_order.arrange(tasks=candidates)
         return (
-            DayPlanEntry(
+            self._question_about(
                 task=task,
-                proposed_by=self.benefit_order.strategy,
-                listed_because=ListingReason.FIND_OUT,
                 placed_because=self.benefit_order.placing_reason_of(
                     task=task, others=others
                 ),
-                contributions=self.benefit_order.explain(task=task),
-                question=FindOutQuestion.about(task=task),
             ),
+        )
+
+    def _question_about(
+        self, *, task: AssessedTask, placed_because: PlacingReason
+    ) -> DayPlanEntry:
+        """
+        :param task: A task of unknown benefit.
+        :param placed_because: What put it before the others.
+        :return: The question about it.
+        """
+        return DayPlanEntry(
+            task=task,
+            proposed_by=self.benefit_order.strategy,
+            listed_because=ListingReason.FIND_OUT,
+            placed_because=placed_because,
+            contributions=self.benefit_order.explain(task=task),
+            question=FindOutQuestion.about(task=task),
         )
 
     def _was_kept_lately(self, *, work_name: str) -> bool:
