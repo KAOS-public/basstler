@@ -262,6 +262,13 @@ class ExtraWorkTask(WorkTask):
     def starts_new_work(cls) -> bool:
         return True
 
+    @classproperty
+    def has_visible_end(cls) -> bool:
+        """
+        :attr:`WorkTask.has_visible_end`: no page shows it, whatever kind of work it is.
+        """
+        return False
+
     @property
     def task_kind(self) -> TaskKind:
         """

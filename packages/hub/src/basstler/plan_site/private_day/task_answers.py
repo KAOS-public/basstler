@@ -5,12 +5,15 @@ What the owner can answer about one task of their own day.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import timedelta
+from functools import cached_property
 
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.questions_section import QuestionSubject
 from basstler.plan_site.private_day.offered_answers import (
     AnyOfferedAnswer,
+    OfferedAnswer,
     OfferedFeedback,
     OfferedOption,
 )
@@ -20,23 +23,18 @@ from basstler.plan_site.private_day.task_actions import (
     QuietLabel,
     TaskAction,
 )
+from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.day_plan import DayPlanner
 from basstler.recommender.page_answers import QuestionKind, StillWantedOption
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
+    AnswerNeed,
     FeedbackAction,
     QuestionDocument,
     QuestionOption,
 )
 from basstler.recommender.wording import CountedNoun
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
-
-LINE_START_BY_OPTION: dict[StillWantedOption, str] = {
-    StillWantedOption.KEEP: "Kept",
-    StillWantedOption.DROP: "Off your list",
-}
-"""
-How the line that takes a question's place begins.
-"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -55,9 +53,9 @@ class TaskAnswers:
     The task's work.
     """
 
-    title: str
+    heading: str
     """
-    What the page calls it.
+    What the page calls it, or asks about it.
     """
 
     full_title: str
@@ -70,13 +68,12 @@ class TaskAnswers:
     How it is taken up.
     """
 
-    @property
-    def has_open_pull_request(self) -> bool:
+    @cached_property
+    def assessed(self) -> AssessedTask | None:
         """
-        Whether an open pull request with the work was seen.
+        What is known of it, ``None`` for what fills a list that would be empty.
         """
-        task = self.facts.task_of(work=self.work)
-        return task is not None and task.open_pull_request is not None
+        return self.facts.task_of(work=self.work)
 
     @property
     def offered(self) -> tuple[AnyOfferedAnswer, ...]:
@@ -85,6 +82,8 @@ class TaskAnswers:
         """
         if isinstance(self.action, QuestionToAnswer):
             return (*self._options_of(question=self.action), self._later())
+        if self.assessed is not None and self.assessed.has_visible_end:
+            return (self._later(),)
         return (self._later(), self._done())
 
     @property
@@ -137,15 +136,57 @@ class TaskAnswers:
         :param option: One option.
         :return: The answer choosing it.
         """
-        line = f"{LINE_START_BY_OPTION[option.option]}: {self.title}"
-        if option.option is StillWantedOption.DROP and self.has_open_pull_request:
-            line = f"{line}. The pull request stays open."
         return OfferedOption(
             path=path,
             label=option.label,
-            confirmation=line,
+            confirmation=OfferedAnswer.line_about(
+                title=self.heading,
+                outcome=(
+                    self._outcome_of_dropping
+                    if option.option is StillWantedOption.DROP
+                    else self._outcome_of_keeping
+                ),
+            ),
             option=option.option,
         )
+
+    @property
+    def _outcome_of_keeping(self) -> str:
+        """
+        What the page does once the owner still wants it.
+        """
+        weeks = CountedNoun(
+            count=DayPlanner.time_until_asked_again // timedelta(weeks=1),
+            singular="week",
+        )
+        return f"Kept. You are not asked again for {weeks.text}."
+
+    @property
+    def _outcome_of_dropping(self) -> str:
+        """
+        What the page does once the owner wants it no more, and what it leaves alone.
+        """
+        dropped = "Dropped from your list."
+        if self.assessed is None or self.assessed.open_pull_request is None:
+            return dropped
+        number = self.assessed.open_pull_request.number
+        return f"{dropped} #{number} stays open on GitHub."
+
+    @property
+    def _outcome_of_finishing(self) -> str:
+        """
+        What the page does once the owner did it, and what it counts.
+        """
+        points_by_area = {} if self.assessed is None else self.assessed.points_by_area
+        if not points_by_area:
+            return "Off your list. It counts for no area."
+        points = CountedNoun(count=self.assessed.points_for_each_area, singular="point")
+        counts = "counts" if points.count == 1 else "count"
+        areas = " and ".join(
+            f"for your {self.facts.areas.word_of(area_name=area_name)}"
+            for area_name in points_by_area
+        )
+        return f"Off your list. {points.text} {counts} {areas} from the next Refresh."
 
     def _later(self) -> OfferedFeedback:
         """
@@ -155,26 +196,30 @@ class TaskAnswers:
         return self._feedback(
             label=QuietLabel.LATER,
             action=FeedbackAction.NOT_NOW,
-            line_start=f"Hidden for {days}",
+            outcome=f"Hidden for {days}.",
         )
 
     def _done(self) -> OfferedFeedback:
         """
         :return: Saying that the task was done.
         """
-        return self._feedback(
-            label=QuietLabel.DONE,
-            action=FeedbackAction.DONE,
-            line_start="Done, off your list",
+        return replace(
+            self._feedback(
+                label=QuietLabel.DONE,
+                action=FeedbackAction.DONE,
+                outcome=self._outcome_of_finishing,
+            ),
+            explanation="What came of it? A link or one sentence.",
+            needs=AnswerNeed.SENTENCE,
         )
 
     def _feedback(
-        self, *, label: QuietLabel, action: FeedbackAction, line_start: str
+        self, *, label: QuietLabel, action: FeedbackAction, outcome: str
     ) -> OfferedFeedback:
         """
         :param label: What the button reads.
         :param action: What it says of the task.
-        :param line_start: How the line in place of the task begins.
+        :param outcome: What it does, in sentences.
         :return: The answer.
         """
         item = self.facts.entry_path_of(work=self.work).identifier
@@ -184,7 +229,7 @@ class TaskAnswers:
                 identifier=f"{self.facts.day}--{item}--{action}",
             ),
             label=label,
-            confirmation=f"{line_start}: {self.title}",
+            confirmation=OfferedAnswer.line_about(title=self.heading, outcome=outcome),
             item=item,
             day=self.facts.day,
             action=action,

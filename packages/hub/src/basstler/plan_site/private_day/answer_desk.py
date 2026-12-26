@@ -110,10 +110,12 @@ class AnswerDesk:
         Each answer to the day that holds.
         """
         return tuple(
-            StandingAnswer(answer=offered.identifier, line=offered.confirmation)
+            StandingAnswer(
+                answer=offered.identifier, line=offered.line_of(document=document)
+            )
             for group in self.answered_groups
             for offered in group
-            if self._standing_document(offered=offered) is not None
+            if (document := self._standing_document(offered=offered)) is not None
         )
 
     @property
@@ -149,12 +151,11 @@ class AnswerDesk:
             if found is None:
                 return None
             offered, group = found
-            is_taken = (
-                self._take_back(offered=offered)
-                if posted.undone
-                else self._keep(offered=offered, posted=posted, group=group)
-            )
-            return offered.confirmation if is_taken else None
+            if posted.undone:
+                is_taken_back = self._take_back(offered=offered)
+                return offered.confirmation if is_taken_back else None
+            kept = self._keep(offered=offered, posted=posted, group=group)
+            return None if kept is None else offered.line_of(document=kept)
 
     def _take_back(self, *, offered: OfferedAnswer) -> bool:
         """
@@ -178,14 +179,14 @@ class AnswerDesk:
         offered: OfferedAnswer,
         posted: PostedAnswer,
         group: tuple[OfferedAnswer, ...],
-    ) -> bool:
+    ) -> HasAnswerTimes | None:
         """
         Store an answer in place of every other one about the same thing.
 
         :param offered: The answer.
         :param posted: What was given with it.
         :param group: Every answer about that.
-        :return: Whether all it needs was given.
+        :return: What is stored, ``None`` when it needs more than was given.
         """
         now = self.clock()
         earlier = self.place.read_answer(path=offered.path, kind=offered.document_kind)
@@ -197,14 +198,13 @@ class AnswerDesk:
             day=posted.day if isinstance(posted.day, date) else None,
         )
         if not offered.is_complete_with(given=given):
-            return False
-        self.place.keep_answer(
-            path=offered.path, answer=offered.document_of(given=given)
-        )
+            return None
+        document = offered.document_of(given=given)
+        self.place.keep_answer(path=offered.path, answer=document)
         for other in group:
             if other.path != offered.path:
                 self._take_back(offered=other)
-        return True
+        return document
 
     def _standing_document(self, *, offered: OfferedAnswer) -> HasAnswerTimes | None:
         """

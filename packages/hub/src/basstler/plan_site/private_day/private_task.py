@@ -12,7 +12,10 @@ from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_list import ListedGoal
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.work_links import WorkLinks
-from basstler.plan_site.private_day.offered_answers import AnyOfferedAnswer
+from basstler.plan_site.private_day.offered_answers import (
+    AnyOfferedAnswer,
+    QuestionHeading,
+)
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     AnyTaskAction,
@@ -34,6 +37,11 @@ from basstler.recommender.work_reference import (
     WorkReferenceText,
 )
 from basstler.recommender.work_task import TaskKind
+
+NOBODY_KNOWS = "Nobody knows yet whom it helps."
+"""
+Why a task is shown that was never judged, and why one is asked about.
+"""
 
 # %% the task
 
@@ -97,16 +105,37 @@ class PrivateTask(ValidatedJSONModel):
         return WorkReferenceText().write(owned=self.work)
 
     @property
+    def is_question(self) -> bool:
+        """
+        Whether it only asks if the work is still wanted.
+        """
+        return self.task_kind is TaskKind.ANSWER
+
+    @property
+    def heading(self) -> str:
+        """
+        :attr:`title`, or the question about it, which can be read alone.
+        """
+        if not self.is_question:
+            return self.title
+        return QuestionHeading(choice="Keep or drop", subject=self.title).text
+
+    @property
     def kind_text(self) -> str:
         """
-        What the owner does, empty for building, which most tasks are.
+        What the owner does, empty for building, which most tasks are; a question is a
+        decision, whatever the work is.
         """
-        return "" if self.task_kind is TaskKind.BUILD else self.task_kind.capitalize()
+        if self.task_kind is TaskKind.BUILD:
+            return ""
+        shown_kind = TaskKind.DECIDE if self.is_question else self.task_kind
+        return shown_kind.capitalize()
 
     @property
     def word_count_beside_title(self) -> int:
         """
-        How many words it shows besides its title, every button there can be included.
+        How many words it shows besides :attr:`title`, every button there can be
+        included.
         """
         texts = (
             self.kind_text,
@@ -116,7 +145,8 @@ class PrivateTask(ValidatedJSONModel):
             *self.action.button_labels,
             *QuietLabel,
         )
-        return sum(len(text.split()) for text in texts)
+        words_around_title = len(self.heading.split()) - len(self.title.split())
+        return words_around_title + sum(len(text.split()) for text in texts)
 
 
 # %% making one
@@ -178,6 +208,8 @@ class PrivateTaskMaker:
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
+        if is_question:
+            reason = NOBODY_KNOWS
         shown = PrivateTask(
             work=task.work_reference,
             title=title,
@@ -202,7 +234,7 @@ class PrivateTaskMaker:
         return TaskAnswers(
             facts=self.facts,
             work=task.work,
-            title=task.title,
+            heading=task.heading,
             full_title=task.full_title,
             action=task.action,
         )
@@ -272,7 +304,7 @@ class PrivateTaskMaker:
             default=None,
         )
         if most_helped is None:
-            return "Nobody knows yet whom it helps."
+            return NOBODY_KNOWS
         return (
             f"Helps {BENEFICIARY_WORDS[most_helped.beneficiary]} "
             f"{PLAIN_SIZES[most_helped.size]}."

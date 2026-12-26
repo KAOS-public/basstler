@@ -16,15 +16,9 @@
 {% endfor %}
 {% endmacro %}
 
-{# The question about a goal, and what some of its answers need. #}
-{% macro goal_question(question) %}
-      <article class="private-task goal-question">
-        <h3>{{ question.title }}</h3>
-        <p class="task-reason">{{ question.text }}</p>
-        <div class="task-actions">
-{{ answer_buttons(question.answers) }}
-        </div>
-        {% for answer in question.answers if answer.needs %}
+{# What some answers need, each asked for once its button is pressed. #}
+{% macro answer_forms(answers) %}
+        {% for answer in answers if answer.needs %}
         <form hidden class="answer-details" {{ private_day_attribute.ANSWER_DETAILS }}="{{ answer.identifier }}" onsubmit="siteSendDetails(event)">
           <label>{{ answer.explanation }}
           {% if answer.needs == answer_need.DAY %}
@@ -36,13 +30,24 @@
           <button type="submit" class="action-button">{{ answering_label.SAVE }}</button>
         </form>
         {% endfor %}
+{% endmacro %}
+
+{# The question about a goal. #}
+{% macro goal_question(question) %}
+      <article class="private-task goal-question">
+        <h3>{{ question.heading }}</h3>
+        <p class="task-reason">{{ question.text }}</p>
+        <div class="task-actions">
+{{ answer_buttons(question.answers) }}
+        </div>
+{{ answer_forms(question.answers) }}
       </article>
 {% endmacro %}
 
 {# One task: what it is, what it takes, how it stands, why, and its action. #}
 {% macro private_task(task) %}
       <article class="recommended-task private-task" {{ private_day_attribute.WORK }}="{{ task.written_name }}">
-        <h3{% if task.full_title != task.title %} title="{{ task.full_title }}"{% endif %}>{{ task.title }}</h3>
+        <h3{% if task.full_title != task.title %} title="{{ task.full_title }}"{% endif %}>{{ task.heading }}</h3>
         <div class="task-line">
           <span>{{ [task.kind_text, task.size_text] | select | join(" · ") }}</span>
           {% if task.state.url %}
@@ -56,6 +61,7 @@
 {{ task_action(task.action) }}
 {{ answer_buttons(task.answers) }}
         </div>
+{{ answer_forms(task.answers) }}
         {% if task.action.pasting_hint %}
         <p class="pasting-hint" role="status" {{ private_day_attribute.PASTING_HINT }}="{{ task.action.pasting_hint }}"></p>
         {% endif %}

@@ -234,6 +234,50 @@ def test_undo_takes_the_answer_back_and_shows_the_task_again(
     assert stored.undone
 
 
+def test_done_asks_what_came_of_it_first(
+    open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
+):
+    """
+    Nothing is stored before it is written; then the line shows it.
+    """
+    page = open_site()
+    task = day.today[0]
+    card = card_of(page, task)
+    [done] = [answer for answer in task.answers if answer.label == QuietLabel.DONE]
+
+    card.get_by_role("button", name=QuietLabel.DONE).click()
+    asked = card.get_by_label("What came of it? A link or one sentence.")
+    expect(asked).to_be_focused()
+    card.get_by_role("button", name=AnsweringLabel.SAVE).click()
+    expect(card).to_be_visible()
+    assert place.read_answer(path=done.path, kind=FeedbackDocument) is None
+
+    asked.fill("Four of the five work.")
+    card.get_by_role("button", name=AnsweringLabel.SAVE).click()
+
+    expect(page.get_by_text(done.confirmation)).to_contain_text(
+        "\u201cFour of the five work.\u201d"
+    )
+    expect(card).to_be_hidden()
+    stored = place.read_answer(path=done.path, kind=FeedbackDocument)
+    assert stored.detail.note == "Four of the five work."
+
+
+def test_a_question_is_shown_as_its_two_answers(
+    open_site: Callable[[], Page], day: PrivateDay
+):
+    """
+    About work and about a goal.
+    """
+    page = open_site()
+    asked = day.today[-1]
+
+    expect(card_of(page, asked).get_by_role("heading")).to_have_text(asked.heading)
+    expect(page.locator(GOAL_QUESTION).get_by_role("heading")).to_have_text(
+        day.goal_question.heading
+    )
+
+
 def test_a_task_of_an_area_can_be_put_off_too(
     open_site: Callable[[], Page], day: PrivateDay
 ):

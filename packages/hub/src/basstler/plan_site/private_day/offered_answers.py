@@ -5,7 +5,7 @@ What the owner can answer on their own day, and the document each answer is stor
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -17,11 +17,45 @@ from basstler.recommender.page_document import PageDocumentNamed
 from basstler.recommender.page_documents import (
     AnswerNeed,
     FeedbackAction,
+    FeedbackDetail,
     FeedbackDocument,
     HasAnswerTimes,
     PageDay,
     QuestionAnswerDocument,
 )
+from basstler.recommender.wording import FullDay
+
+CHOSEN_DAY = "{day}"
+"""
+Stands in a line for the day the owner chose.
+"""
+
+# %% how a question is headed
+
+
+@dataclass(frozen=True, kw_only=True)
+class QuestionHeading:
+    """
+    The title of a question, which says what there is to choose.
+    """
+
+    choice: str
+    """
+    The answers, as a question without its mark.
+    """
+
+    subject: str
+    """
+    What it is about.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        The choice, then the subject between quotation marks.
+        """
+        return f"{self.choice}: \u201c{self.subject}\u201d?"
+
 
 # %% what the owner gives
 
@@ -78,8 +112,28 @@ class OfferedAnswer(ValidatedJSONModel, ABC):
 
     confirmation: str
     """
-    The line that takes the place of what was answered.
+    The line that takes the place of what was answered, with :data:`CHOSEN_DAY` where
+    the day the owner chose is named.
     """
+
+    explanation: str = field(default="", kw_only=True)
+    """
+    What choosing it means, in more words than the button has, or what it asks for.
+    """
+
+    needs: AnswerNeed | None = field(default=None, kw_only=True)
+    """
+    What has to be given with it, ``None`` for nothing.
+    """
+
+    @staticmethod
+    def line_about(*, title: str, outcome: str) -> str:
+        """
+        :param title: What the page calls what was answered.
+        :param outcome: What the answer does, in sentences.
+        :return: The line saying both.
+        """
+        return f"{title}{' ' if title.endswith('?') else ': '}{outcome}"
 
     @classproperty
     @abstractmethod
@@ -95,12 +149,17 @@ class OfferedAnswer(ValidatedJSONModel, ABC):
         The answer's own name among all of a day.
         """
 
-    @abstractmethod
     def is_complete_with(self, *, given: GivenAnswer) -> bool:
         """
         :param given: What the owner gives.
         :return: Whether that is all the answer needs.
         """
+        match self.needs:
+            case AnswerNeed.DAY:
+                return given.day is not None and given.day >= given.given_on
+            case AnswerNeed.SENTENCE:
+                return bool((given.sentence or "").strip())
+        return True
 
     @abstractmethod
     def document_of(self, *, given: GivenAnswer) -> HasAnswerTimes:
@@ -115,6 +174,22 @@ class OfferedAnswer(ValidatedJSONModel, ABC):
         :param document: A stored document that was not taken back.
         :return: Whether it holds this answer.
         """
+
+    @abstractmethod
+    def line_of(self, *, document: HasAnswerTimes) -> str:
+        """
+        :param document: A stored document that holds this answer.
+        :return: :attr:`confirmation` with what the owner gave.
+        """
+
+    @staticmethod
+    def _with_sentence(*, line: str, sentence: str | None) -> str:
+        """
+        :param line: A line.
+        :param sentence: What the owner wrote, ``None`` for nothing.
+        :return: The line with their words, as they are where they wrote none.
+        """
+        return f"{line} \u201c{sentence.strip()}\u201d" if sentence else line
 
 
 class OfferedFeedback(OfferedAnswer):
@@ -150,20 +225,23 @@ class OfferedFeedback(OfferedAnswer):
     def identifier(self) -> str:
         return self.path.text
 
-    def is_complete_with(self, *, given: GivenAnswer) -> bool:
-        return True
-
     def document_of(self, *, given: GivenAnswer) -> FeedbackDocument:
         return FeedbackDocument(
             item=self.item,
             day=self.day,
             action=self.action,
+            detail=FeedbackDetail(note=given.sentence),
             at=given.at,
             changed_at=given.changed_at,
         )
 
     def is_given_by(self, *, document: HasAnswerTimes) -> bool:
         return True
+
+    def line_of(self, *, document: FeedbackDocument) -> str:
+        return self._with_sentence(
+            line=self.confirmation, sentence=document.detail.note
+        )
 
 
 class OfferedOption(OfferedAnswer):
@@ -174,16 +252,6 @@ class OfferedOption(OfferedAnswer):
     option: str
     """
     The option, as the question names it.
-    """
-
-    explanation: str = ""
-    """
-    What choosing it means, in more words than the button has.
-    """
-
-    needs: AnswerNeed | None = None
-    """
-    What has to be given with it, ``None`` for nothing.
     """
 
     kind: Literal["option"] = "option"
@@ -199,14 +267,6 @@ class OfferedOption(OfferedAnswer):
     def identifier(self) -> str:
         return f"{self.path.text}/{self.option}"
 
-    def is_complete_with(self, *, given: GivenAnswer) -> bool:
-        match self.needs:
-            case AnswerNeed.DAY:
-                return given.day is not None and given.day >= given.given_on
-            case AnswerNeed.SENTENCE:
-                return bool((given.sentence or "").strip())
-        return True
-
     def document_of(self, *, given: GivenAnswer) -> QuestionAnswerDocument:
         return QuestionAnswerDocument(
             option=self.option,
@@ -221,6 +281,12 @@ class OfferedOption(OfferedAnswer):
             isinstance(document, QuestionAnswerDocument)
             and document.option == self.option
         )
+
+    def line_of(self, *, document: QuestionAnswerDocument) -> str:
+        line = self.confirmation
+        if document.day is not None:
+            line = line.replace(CHOSEN_DAY, FullDay(day=document.day).text)
+        return self._with_sentence(line=line, sentence=document.note)
 
 
 AnyOfferedAnswer = Annotated[

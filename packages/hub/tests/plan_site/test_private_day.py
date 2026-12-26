@@ -468,6 +468,37 @@ def test_a_question_offers_its_answers_where_they_are_kept(facts: PageFacts):
     assert action.button_labels == (ActionLabel.KEEP, ActionLabel.DROP)
 
 
+def test_a_question_can_be_read_alone(facts: PageFacts):
+    """
+    Its title names both answers, its kind is a decision, and its reason says what
+    nobody knows, whatever was written about the work.
+    """
+    task = task_named(facts, FIGURES)
+    maker = PrivateTaskMaker(facts=facts)
+    asked = maker.task_from(task=task, is_question=True)
+
+    assert asked.heading == f"Keep or drop: \u201c{asked.title}\u201d?"
+    assert asked.kind_text == "Decide"
+    assert asked.reason == "Nobody knows yet whom it helps."
+    shown = maker.task_from(task=task)
+    assert (shown.heading, shown.kind_text) == (shown.title, "")
+
+
+def test_the_title_of_a_question_leaves_room_for_the_rest(facts: PageFacts):
+    """
+    With the words around it the task shows no more than any other.
+    """
+    task = task_named(facts, FIGURES)
+    long_title = " ".join(["Sort", *["another"] * 40, "drawer"])
+    correction = replace(task.correction, plain_title=long_title)
+    asked = PrivateTaskMaker(facts=facts).task_from(
+        task=replace(task, correction=correction), is_question=True
+    )
+
+    words = [word for word in folded(asked) if word not in asked.title.split()]
+    assert len(words) + len(asked.heading.split()) == FoldedTaskLimits().most_words
+
+
 def test_a_question_whose_answer_nothing_keeps_is_prepared_by_a_session(
     day: PrivateDay,
 ):

@@ -41,8 +41,8 @@ class ActionLabel(StrEnum):
     What the buttons read that no plan item's card has.
     """
 
-    KEEP = "Keep it"
-    DROP = "Drop it"
+    KEEP = "Keep"
+    DROP = "Drop"
     PLAN = "Plan it"
     PREPARE = "Prepare it"
     DRAFT = "Draft it"

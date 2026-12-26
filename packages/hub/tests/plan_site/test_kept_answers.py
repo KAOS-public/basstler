@@ -20,6 +20,7 @@ from basstler.plan_site.private_day.answer_desk import (
 )
 from basstler.plan_site.private_day.goal_question import (
     ANSWER_LABELS,
+    ANSWER_LINES,
     QUESTION_WORDS,
     GoalQuestion,
 )
@@ -289,6 +290,171 @@ def test_a_day_chosen_for_a_goal_is_stored_with_the_answer(
     )
     [standing] = desk.standing_answers
     assert standing.answer == answer.identifier
+
+
+# %% done, where nothing else can show it
+
+SENTENCE = "Four of the five experiments work."
+"""
+What the owner says came of a decision.
+"""
+
+
+def done_of(day: PrivateDay) -> OfferedAnswer:
+    """
+    :param day: A day.
+    :return: The answer that its decision was made.
+    """
+    return answer_reading(day.today[0], QuietLabel.DONE)
+
+
+def test_only_work_no_page_shows_as_finished_offers_done(day: PrivateDay):
+    """
+    A decision and a reading of no plan; a plan says itself when its item is done, and a
+    question is answered.
+    """
+    offering = {
+        task.written_name
+        for task in day.today
+        if QuietLabel.DONE in [answer.label for answer in task.answers]
+    }
+
+    assert offering == {"extra:choose-experiments", "extra:read-survey"}
+    assert all(answer_reading(task, QuietLabel.LATER) is not None for task in day.today)
+
+
+def test_done_keeps_what_came_of_it(
+    day: PrivateDay, place: PrivateDayFolder, desk: AnswerDesk
+):
+    """
+    The line shows it too, also when the page is opened again.
+    """
+    done = done_of(day)
+
+    line = desk.take(posted=PostedAnswer(answer=done.identifier, sentence=SENTENCE))
+
+    stored = place.read_answer(path=done.path, kind=FeedbackDocument)
+    assert (stored.action, stored.detail.note) == (FeedbackAction.DONE, SENTENCE)
+    assert line == f"{done.confirmation} \u201c{SENTENCE}\u201d"
+    assert desk.standing_answers == (StandingAnswer(answer=done.identifier, line=line),)
+
+
+@pytest.mark.parametrize("sentence", [None, "", "  "])
+def test_done_without_a_sentence_stores_nothing(
+    day: PrivateDay, place: PrivateDayFolder, desk: AnswerDesk, sentence: str | None
+):
+    """
+    Nobody could tell later what came of the work.
+    """
+    done = done_of(day)
+
+    assert (
+        desk.take(posted=PostedAnswer(answer=done.identifier, sentence=sentence))
+        is None
+    )
+    assert place.read_answer(path=done.path, kind=FeedbackDocument) is None
+
+
+def test_done_stored_without_a_sentence_before_still_holds(
+    day: PrivateDay, place: PrivateDayFolder, desk: AnswerDesk
+):
+    """
+    The button did not ask for one then.
+    """
+    done = done_of(day)
+    place.keep_answer(
+        path=done.path,
+        answer=FeedbackDocument(
+            item=done.item, day=MONDAY, action=FeedbackAction.DONE, at=PRESSED_AT
+        ),
+    )
+
+    assert desk.standing_answers == (
+        StandingAnswer(answer=done.identifier, line=done.confirmation),
+    )
+
+
+def test_the_line_of_done_says_when_the_points_count(day: PrivateDay):
+    """
+    A decision and a reading of one point each.
+    """
+    assert [
+        answer.confirmation
+        for task in day.today
+        for answer in task.answers
+        if answer.label == QuietLabel.DONE
+    ] == [
+        f"{task.title}: Off your list. 1 point counts for your PhD from the next Refresh."
+        for task in day.today
+        if task.written_name in ("extra:choose-experiments", "extra:read-survey")
+    ]
+
+
+# %% what the answers to a question do
+
+
+def test_the_lines_of_a_question_about_work_say_what_happens(day: PrivateDay):
+    """
+    No pull request is open that could stay so.
+    """
+    asked = question_of(day)
+
+    assert {answer.label: answer.confirmation for answer in asked.answers} == {
+        label: f"{asked.heading} {line}"
+        for label, line in (
+            (ActionLabel.KEEP, "Kept. You are not asked again for 8 weeks."),
+            (ActionLabel.DROP, "Dropped from your list."),
+            (QuietLabel.LATER, f"Hidden for {day.snooze_days} days."),
+        )
+    }
+
+
+@pytest.mark.parametrize(
+    ("option", "line"),
+    [
+        (DecisionOption.YES, "Its work can come on your list from the next Refresh."),
+        (DecisionOption.NO, "Dropped. Its work stays off your list."),
+        (DecisionOption.LATER, "You are asked again in four weeks. Its work waits."),
+    ],
+)
+def test_the_line_of_an_undecided_goal_says_what_the_answer_did(
+    day: PrivateDay, option: DecisionOption, line: str
+):
+    """
+    After the question itself, which can be read alone.
+    """
+    question = day.goal_question
+    [answer] = [answer for answer in question.answers if answer.option == option]
+
+    assert question.heading == "Do it or drop it: \u201ca second course\u201d?"
+    assert answer.confirmation == f"{question.heading} {line}"
+
+
+def test_the_line_names_the_day_that_was_chosen(
+    giving_way: dict[str, OfferedOption], place: PrivateDayFolder, desk: AnswerDesk
+):
+    """
+    And of words that were asked for, the words.
+    """
+    day = place.read_day()
+    answers = tuple(
+        replace(answer, confirmation=f"The exam: {ANSWER_LINES[answer.option]}")
+        for answer in day.goal_question.answers
+    )
+    place.write_day(
+        day=replace(day, goal_question=replace(day.goal_question, answers=answers))
+    )
+    leave_out, other_day = answers
+
+    assert desk.take(
+        posted=PostedAnswer(answer=other_day.identifier, day=date(2030, 3, 5))
+    ) == ("The exam: The last day is now 5 March 2030. The next Refresh uses it.")
+    assert desk.take(
+        posted=PostedAnswer(answer=leave_out.identifier, sentence="The cake.")
+    ) == (
+        "The exam: Your words are kept. No work left your list yet. "
+        "\u201cThe cake.\u201d"
+    )
 
 
 # %% taking one back

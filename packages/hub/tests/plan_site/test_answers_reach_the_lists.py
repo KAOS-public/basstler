@@ -223,6 +223,29 @@ def test_done_on_an_open_pull_request_counts_one_step_only(
     assert name_of(task) not in knowledge.done_day_by_work_name
 
 
+def test_what_came_of_a_decision_counts_once_with_its_points(
+    answered: AnsweredMorning,
+):
+    """
+    From the next Refresh, as the line says; the work leaves the list.
+    """
+    task = answered.show().today[0]
+    done = PostedAnswer(
+        answer=identifier_of(task, QuietLabel.DONE), sentence="Four of the five."
+    )
+    assert answered.desk.take(posted=done) is not None
+
+    day = answered.show_after_collecting()
+
+    log = AnsweredFiles.read_from(folder=answered.morning.private_folder).work_log
+    assert [
+        (work.focus_area_name, work.points)
+        for work in log.work_done
+        if work.page_answer is not None
+    ] == [("thesis", 1)]
+    assert task.work not in {shown.work for shown in day.tasks}
+
+
 # %% questions
 
 
@@ -301,6 +324,23 @@ def test_the_line_of_dropped_work_names_the_pull_request_that_stays_open(
     [drop] = [answer for answer in shown.answers if answer.label == ActionLabel.DROP]
 
     assert drop.confirmation == f"Off your list: {shown.title}{line_end}"
+
+
+def test_the_line_of_dropped_work_names_what_stays_open_on_github(
+    answered: AnsweredMorning,
+):
+    """
+    By the number of its pull request.
+    """
+    asked = answered.show().today[-1]
+    answered.see_open_pull_request(work=asked)
+    [shown] = [task for task in answered.show().today if task.work == asked.work]
+
+    [drop] = [answer for answer in shown.answers if answer.label == ActionLabel.DROP]
+
+    assert drop.confirmation == (
+        f"{shown.heading} Dropped from your list. #9 stays open on GitHub."
+    )
 
 
 def test_a_goal_is_aimed_at_once_the_owner_says_so(answered: AnsweredMorning):

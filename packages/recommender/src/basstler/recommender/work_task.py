@@ -357,6 +357,14 @@ class WorkTask(HyphenatedClassName, ABC):
         Whether the task begins work, rather than moving on work a pull request holds.
         """
 
+    @classproperty
+    def has_visible_end(cls) -> bool:
+        """
+        Whether a plan or GitHub shows when the work is over, so that the owner need not
+        say it.
+        """
+        return True
+
     @property
     def task_kind(self) -> TaskKind:
         """
