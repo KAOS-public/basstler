@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 # %% base
 
 
-@dataclass
+@dataclass(kw_only=True)
 class StackError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal the stack commands report, each carrying its own exit status.
@@ -32,7 +32,7 @@ class StackError(CommandFailure, DataclassException, ABC):
 # %% remotes
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ForkRemoteNotFoundError(StackError, LookupError):
     """
     Raised when no remote points at a repository other than the upstream.
@@ -44,7 +44,9 @@ class ForkRemoteNotFoundError(StackError, LookupError):
         return StackExitCode.REMOTES_UNRESOLVED
 
     upstream_repository: Repository
-    """The upstream every candidate turned out to be."""
+    """
+    The upstream every candidate turned out to be.
+    """
 
     def error_message(self) -> str:
         return f"no remote points at a fork: every remote is {self.upstream_repository}"
@@ -56,7 +58,7 @@ class ForkRemoteNotFoundError(StackError, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OwnRemoteNotFoundError(StackError, LookupError):
     """
     Raised when a project naming no upstream has no remote of the name its base is
@@ -87,7 +89,7 @@ class OwnRemoteNotFoundError(StackError, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AmbiguousForkRemoteError(StackError, LookupError):
     """
     Raised when several remotes could each be the fork.
@@ -99,7 +101,9 @@ class AmbiguousForkRemoteError(StackError, LookupError):
         return StackExitCode.REMOTES_UNRESOLVED
 
     candidates: tuple[Remote, ...]
-    """The remotes that are not the upstream, in the order git reported them."""
+    """
+    The remotes that are not the upstream, in the order git reported them.
+    """
 
     def error_message(self) -> str:
         listed = ", ".join(
@@ -111,10 +115,74 @@ class AmbiguousForkRemoteError(StackError, LookupError):
         return f"Set {StackSetting.FORK_REPOSITORY} in stack.toml to say which."
 
 
+# %% the history
+
+
+@dataclass(kw_only=True)
+class SharedHistoryIncomplete(StackError, RuntimeError):
+    """
+    Raised when neither the clone nor the remote is known to hold the last commit two
+    branches share, without which a merge of them would start from the wrong one.
+    """
+
+    @classproperty
+    def exit_code(cls) -> StackExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return StackExitCode.HISTORY_INCOMPLETE
+
+    base: str
+    """
+    The branch merged into.
+    """
+    head: str
+    """
+    The branch merged.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"whether '{self.head}' merges into '{self.base}' is not known: the last "
+            f"commit they share may be missing here and on the remote"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Fetch both branches from a repository that holds their whole history."
+
+
+@dataclass(kw_only=True)
+class HistoryCutOff(StackError, RuntimeError):
+    """
+    Raised when a shallow clone lacks the history that would tell what a reference
+    contains.
+    """
+
+    @classproperty
+    def exit_code(cls) -> StackExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return StackExitCode.HISTORY_INCOMPLETE
+
+    references: tuple[str, ...]
+    """
+    The references whose history is cut off.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "this clone holds only the latest part of the history of "
+            f"{', '.join(self.references)}, so whether it contains another branch is not known"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Get the rest with 'git fetch --unshallow <remote> <branch>' from a "
+            "repository that holds the whole history."
+        )
+
+
 # %% the board
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BoardUnavailable(StackError, RuntimeError):
     """
     Raised when ``board.json`` is missing.
@@ -140,7 +208,7 @@ class BoardUnavailable(StackError, RuntimeError):
 # %% label writes
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ContradictoryLabelWriteError(StackError, ValueError):
     """
     Raised when one write is asked both to carry a label and to drop it.
@@ -169,7 +237,7 @@ class ContradictoryLabelWriteError(StackError, ValueError):
 # %% promotion links
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PromotionLinkTooLongError(StackError, ValueError):
     """
     Raised when a link cannot fit even with its whole description dropped.
@@ -207,7 +275,7 @@ class PromotionLinkTooLongError(StackError, ValueError):
 # %% scoping
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BaseBranchScopeError(StackError, ValueError):
     """
     Raised when a stack is scoped to the upstream base, which every branch is stacked

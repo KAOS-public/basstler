@@ -7,7 +7,6 @@ from __future__ import annotations
 import difflib
 import tokenize
 from dataclasses import dataclass
-from functools import cache
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_changes import PullRequestChanges
@@ -19,7 +18,7 @@ from basstler.review_triage.renames import Rename, RenameCandidates, RenameDecis
 # %% detection
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDetection(RenameSource):
     """
     Detects a rename as an identifier the diff consistently replaces by another, where
@@ -31,28 +30,28 @@ class RenameDetection(RenameSource):
     def label(cls) -> str:
         return "diff"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         candidates = RenameCandidates()
         for change in changes.files:
-            if PythonComparison().applies_to(change):
+            if PythonComparison.applies(change=change):
                 self.collect(
-                    PythonSource(change.base_text),
-                    PythonSource(change.head_text),
-                    candidates,
+                    base=PythonSource(text=change.base_text),
+                    head=PythonSource(text=change.head_text),
+                    candidates=candidates,
                 )
         base = changes.commits.base_tree
         head = changes.commits.head_tree
         return RenameDecisions(
-            tuple(
-                Rename(old, new, self)
+            accepted=tuple(
+                Rename(old=old, new=new, found_by=self)
                 for old, new in sorted(candidates.consistent().items())
-                if not head.mentions(old) and not base.mentions(new)
+                if not head.mentions(word=old) and not base.mentions(word=new)
             )
         )
 
     @staticmethod
     def collect(
-        base: PythonSource, head: PythonSource, candidates: RenameCandidates
+        *, base: PythonSource, head: PythonSource, candidates: RenameCandidates
     ) -> None:
         """
         Add each identifier the head version puts in place of another to *candidates*.
@@ -67,35 +66,18 @@ class RenameDetection(RenameSource):
         for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
             if tag == "replace":
                 RenameDetection.collect_tokens(
-                    base.tokens_on_lines(base_start + 1, base_end + 1),
-                    head.tokens_on_lines(head_start + 1, head_end + 1),
-                    candidates,
+                    base_tokens=base.tokens_on_lines(
+                        first=base_start + 1, end=base_end + 1
+                    ),
+                    head_tokens=head.tokens_on_lines(
+                        first=head_start + 1, end=head_end + 1
+                    ),
+                    candidates=candidates,
                 )
-
-    @staticmethod
-    @cache
-    def file_candidates(base: PythonSource, head: PythonSource) -> RenameCandidates:
-        """
-        :param base: The file's base version.
-        :param head: The file's head version.
-        :return: Each identifier the head version puts in place of another; not to be
-            modified, as it is kept for the next call.
-        """
-        candidates = RenameCandidates()
-        lines = difflib.SequenceMatcher(
-            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
-        )
-        for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
-            if tag == "replace":
-                RenameDetection.collect_tokens(
-                    base.tokens_on_lines(base_start + 1, base_end + 1),
-                    head.tokens_on_lines(head_start + 1, head_end + 1),
-                    candidates,
-                )
-        return candidates
 
     @staticmethod
     def collect_tokens(
+        *,
         base_tokens: tuple[tokenize.TokenInfo, ...],
         head_tokens: tuple[tokenize.TokenInfo, ...],
         candidates: RenameCandidates,
@@ -122,6 +104,6 @@ class RenameDetection(RenameSource):
                 strict=True,
             ):
                 if PythonSource.is_identifier(
-                    base_token
-                ) and PythonSource.is_identifier(head_token):
-                    candidates.add(base_token.string, head_token.string)
+                    token=base_token
+                ) and PythonSource.is_identifier(token=head_token):
+                    candidates.add(old=base_token.string, new=head_token.string)

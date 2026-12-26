@@ -53,7 +53,9 @@ def a_repository_reporting(
         the check runs spanning more than one page.
     """
     client = RecordedGitHubClient()
-    repository = GitHubRepository(PullRequestHeadRepository.FORK.value, client)
+    repository = GitHubRepository(
+        repository=PullRequestHeadRepository.FORK.value, client=client
+    )
     client.pages = {
         commit_report_path(repository, CommitReport.CHECK_RUNS): check_runs.load(),
         commit_report_path(repository, CommitReport.STATUS): status.load(),
@@ -65,20 +67,52 @@ def a_repository_reporting(
 
 
 def test_the_verdict_covers_every_page_of_check_runs_and_the_commit_statuses():
+    """
+    The verdict covers every page of check runs and the commit statuses.
+    """
     repository = a_repository_reporting(
         RecordedRestResponse.CHECK_RUNS, RecordedRestResponse.STATUS
     )
-    expected = make_reader(pull_request_responses()).read_current_state(NUMBER).checks
+    expected = (
+        make_reader(pull_request_responses())
+        .read_current_state(pull_request_number=NUMBER)
+        .checks
+    )
 
-    assert repository.check_state(HEAD_SHA) is expected.state
+    assert repository.check_state(commit=HEAD_SHA) is expected.state
 
 
 def test_a_commit_nothing_reported_on_is_not_reported():
+    """
+    A commit nothing reported on is not reported.
+    """
     repository = a_repository_reporting(
         RecordedRestResponse.CHECK_RUNS_NONE, RecordedRestResponse.STATUS_NONE
     )
 
-    assert repository.check_state(HEAD_SHA) is CombinedCheckState.NOT_REPORTED
+    assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.NOT_REPORTED
+
+
+def test_a_commit_whose_every_check_was_skipped_or_neutral_is_not_reported():
+    """
+    Checks that tested nothing say no more than a commit nothing reported on.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS_NONE_TESTED, RecordedRestResponse.STATUS_NONE
+    )
+
+    assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.NOT_REPORTED
+
+
+def test_a_failed_status_beside_skipped_checks_is_reported():
+    """
+    One status that says how the commit did counts, whatever the checks beside it.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS_NONE_TESTED, RecordedRestResponse.STATUS
+    )
+
+    assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.ERROR
 
 
 # %% route types
@@ -96,6 +130,9 @@ def test_a_route_is_not_an_operating_system_path(
 
 
 def test_a_commit_report_is_listed_below_the_commit_with_slashes():
-    assert GitHubRepository._commit_report(HEAD_SHA, CommitReport.CHECK_RUNS) == (
-        f"/commits/{HEAD_SHA}/check-runs"
-    )
+    """
+    A commit report is listed below the commit with slashes.
+    """
+    assert GitHubRepository._commit_report(
+        commit=HEAD_SHA, report=CommitReport.CHECK_RUNS
+    ) == (f"/commits/{HEAD_SHA}/check-runs")

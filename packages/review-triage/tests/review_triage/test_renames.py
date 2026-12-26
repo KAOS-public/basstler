@@ -6,24 +6,30 @@ from __future__ import annotations
 
 import pytest
 
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
+from basstler.review_triage.renames import (
+    DottedPath,
+    Rename,
+    RenameDecisions,
+    RenameMap,
+)
 
 
 # %% combining sources
 
-DETECTED = Rename("old_name", "new_name", RenameDetection())
+DETECTED = Rename(old="old_name", new="new_name", found_by=RenameDetection())
 """
 A rename an earlier source finds.
 """
 
-DECLARED = Rename("old_name", "newer_name", DescriptionDeclaration())
+DECLARED = Rename(old="old_name", new="newer_name", found_by=DescriptionDeclaration())
 """
 A later source's rename of the same identifier.
 """
 
-OTHER = Rename("other", "renamed_other", RenameDetection())
+OTHER = Rename(old="other", new="renamed_other", found_by=RenameDetection())
 """
 A rename of another identifier.
 """
@@ -35,7 +41,10 @@ def test_a_later_source_outranks_an_earlier_one():
     identifier.
     """
     renames = RenameMap.from_decisions(
-        [RenameDecisions((DETECTED, OTHER)), RenameDecisions((DECLARED,))]
+        decisions=[
+            RenameDecisions(accepted=(DETECTED, OTHER)),
+            RenameDecisions(accepted=(DECLARED,)),
+        ]
     )
     assert renames.renames == (DECLARED, OTHER)
 
@@ -45,8 +54,8 @@ def test_a_rejection_drops_an_earlier_source_rename():
     A rejection removes the rename an earlier source found.
     """
     renames = RenameMap.from_decisions(
-        [
-            RenameDecisions((DETECTED, OTHER)),
+        decisions=[
+            RenameDecisions(accepted=(DETECTED, OTHER)),
             RenameDecisions(rejected=frozenset({"old_name"})),
         ]
     )
@@ -60,9 +69,10 @@ def test_every_renamed_component_of_a_dotted_identifier_is_replaced():
     """
     Each renamed component of a dotted path is replaced.
     """
-    renames = RenameMap((DETECTED,))
+    renames = RenameMap(renames=(DETECTED,))
     assert (
-        renames.renamed_identifier("package.old_name.size") == "package.new_name.size"
+        renames.renamed_identifier(identifier="package.old_name.size")
+        == "package.new_name.size"
     )
 
 
@@ -70,8 +80,11 @@ def test_prose_is_renamed_only_at_whole_words():
     """
     An identifier inside a longer word is left alone.
     """
-    renames = RenameMap((DETECTED,))
-    assert renames.renamed_prose("old_name, not old_names") == "new_name, not old_names"
+    renames = RenameMap(renames=(DETECTED,))
+    assert (
+        renames.renamed_prose(text="old_name, not old_names")
+        == "new_name, not old_names"
+    )
 
 
 def test_renames_swapping_two_identifiers_apply_together():
@@ -79,12 +92,12 @@ def test_renames_swapping_two_identifiers_apply_together():
     Renames apply simultaneously, so two identifiers can swap.
     """
     renames = RenameMap(
-        (
-            Rename("first", "second", RenameDetection()),
-            Rename("second", "first", RenameDetection()),
+        renames=(
+            Rename(old="first", new="second", found_by=RenameDetection()),
+            Rename(old="second", new="first", found_by=RenameDetection()),
         )
     )
-    assert renames.renamed_prose("first then second") == "second then first"
+    assert renames.renamed_prose(text="first then second") == "second then first"
 
 
 def test_a_moved_module_path_is_replaced_as_a_prefix():
@@ -92,9 +105,13 @@ def test_a_moved_module_path_is_replaced_as_a_prefix():
     A renamed dotted module path is replaced where an identifier starts with it, and
     only there.
     """
-    renames = RenameMap((Rename("package.old", "package.new.old", "file move"),))
+    renames = RenameMap(
+        renames=(
+            Rename(old="package.old", new="package.new.old", found_by="file move"),
+        )
+    )
     assert [
-        renames.renamed_identifier(identifier)
+        renames.renamed_identifier(identifier=identifier)
         for identifier in ("package.old.Member", "package.older", "other.package.old")
     ] == ["package.new.old.Member", "package.older", "other.package.old"]
 
@@ -103,34 +120,58 @@ def test_an_original_identifier_is_found_from_its_replacement():
     """
     The identifier the base commit used is found from the one replacing it.
     """
-    assert RenameMap((DETECTED,)).original_identifier(DETECTED.new) == DETECTED.old
+    assert (
+        RenameMap(renames=(DETECTED,)).original_identifier(identifier=DETECTED.new)
+        == DETECTED.old
+    )
 
 
 # %% file paths
 
-MOVED_FILE = Rename(
-    "repository.py", "storage/repository.py", "file path move", is_file_path=True
-)
-"""
-A moved file's path from the first directory the move changes.
-"""
+
+class FileMoveRename(Rename, DataclassInstanceEnum):
+    """
+    The renames of file paths the tests apply.
+    """
+
+    MOVED_FILE = Rename(
+        old="repository.py",
+        new="storage/repository.py",
+        found_by="file path move",
+        is_file_path=True,
+    )
+    """
+    A moved file's path from the first directory the move changes.
+    """
 
 
 def test_a_file_path_is_renamed_where_it_stands_whole():
-    renames = RenameMap((MOVED_FILE,))
-    assert renames.renamed_prose("see `repository.py`.") == (
+    """
+    A file path is renamed where it stands whole.
+    """
+    renames = RenameMap(renames=(FileMoveRename.MOVED_FILE,))
+    assert renames.renamed_prose(text="see `repository.py`.") == (
         "see `storage/repository.py`."
     )
 
 
 def test_a_file_path_is_not_renamed_as_the_end_of_a_longer_path():
-    renames = RenameMap((MOVED_FILE,))
-    assert renames.renamed_prose("see other/repository.py") == "see other/repository.py"
+    """
+    A file path is not renamed as the end of a longer path.
+    """
+    renames = RenameMap(renames=(FileMoveRename.MOVED_FILE,))
+    assert (
+        renames.renamed_prose(text="see other/repository.py")
+        == "see other/repository.py"
+    )
 
 
 def test_a_file_path_is_not_a_module_prefix():
-    renames = RenameMap((MOVED_FILE,))
-    assert renames.renamed_identifier("repository.py") == "repository.py"
+    """
+    A file path is not a module prefix.
+    """
+    renames = RenameMap(renames=(FileMoveRename.MOVED_FILE,))
+    assert renames.renamed_identifier(identifier="repository.py") == "repository.py"
 
 
 # %% the old identifiers found in prose
@@ -153,4 +194,32 @@ def test_an_old_identifier_is_replaced_only_where_it_is_a_whole_word(
     """
     Each prose is listed beside the text it becomes.
     """
-    assert RenameMap((DETECTED, OTHER)).renamed_prose(prose) == renamed
+    assert RenameMap(renames=(DETECTED, OTHER)).renamed_prose(text=prose) == renamed
+
+
+# %% dotted paths
+
+
+def test_a_dotted_path_reads_back_as_the_text_it_was_parsed_from() -> None:
+    """
+    A dotted path reads back as the text it was parsed from.
+    """
+    assert DottedPath.parse(text="package.module.Name").text == "package.module.Name"
+
+
+def test_a_dotted_paths_parent_holds_its_last_name() -> None:
+    """
+    A dotted path's parent holds its last name.
+    """
+    assert DottedPath.parse(text="package.module.Name").parent == DottedPath(
+        names=("package", "module")
+    )
+
+
+def test_a_member_of_a_dotted_path_follows_it() -> None:
+    """
+    A member of a dotted path follows it.
+    """
+    assert DottedPath(names=("package", "module")).member(name="Name") == DottedPath(
+        names=("package", "module", "Name")
+    )

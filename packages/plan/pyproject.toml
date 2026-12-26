@@ -20,6 +20,11 @@ dynamic = ["version", "dependencies"]
 [project.entry-points."basstler.contributions"]
 basstler-plan = "basstler.plan.contribution:PlanContribution"
 
+# The steps this distribution adds to that moment of a turn's end:
+# `basstler.playbook.contribution` loads this group.
+[project.entry-points."basstler.turn_end.change_the_work"]
+kickoff-review = "basstler.plan.kickoff_review:KickoffReviewStep"
+
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"
@@ -49,6 +54,17 @@ packages = ["src/basstler"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    "basstler_playbook.py",
+    "packages",
+    "plugin/hooks",
+    "README.md",
+    "uv.lock",
+]
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

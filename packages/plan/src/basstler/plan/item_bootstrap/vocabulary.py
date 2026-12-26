@@ -106,7 +106,7 @@ class ManifestLinePattern(Enum):
     True
     """
 
-    def matches(self, line: str) -> bool:
+    def matches(self, *, line: str) -> bool:
         """
         :param line: One manifest line.
         :return: Whether this pattern matches at the line's start.
@@ -152,6 +152,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     The branch is already on the remote, so opening the work would adopt someone's.
     """
 
+    UNKNOWN_BASE_BRANCH = 15
+    """
+    This clone has no branch of the base's name to create the work's branch from.
+    """
+
     PULL_REQUEST_DETAILS_MISSING = 7
     """
     Neither an existing pull request number nor the title and body to create one.
@@ -160,6 +165,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     PULL_REQUEST_REFUSED = 8
     """
     GitHub rejected the creation; its own message says why.
+    """
+
+    PULL_REQUEST_UNCONFIRMED = 14
+    """
+    GitHub did not answer the creation, so the pull request may or may not exist.
     """
 
     PLAN_SAVE_REFUSED = 9
@@ -183,6 +193,12 @@ class PlanItemBootstrapExitCode(ExitCode):
     PLAN_NOT_WRITTEN = 12
     """
     The save reported success, but the notes branch does not carry the edit.
+    """
+
+    ITEM_IN_BRACKETS = 13
+    """
+    The manifest writes the item, or its whole list of items, in brackets or braces,
+    which no edit reaches into.
     """
 
 
@@ -230,6 +246,11 @@ class ReportKey(StrEnum):
     PULL_REQUEST_URL = "pull_request_url"
     """
     Where an opened pull request lives.
+    """
+
+    BLOCKER_COUNT = "blocker_count"
+    """
+    How many blockers the item carries once they are written.
     """
 
     NOTE_PARAGRAPHS = "note_paragraphs"
@@ -291,4 +312,4 @@ class BlockScalarStyle(StrEnum):
         """
         if self is BlockScalarStyle.LITERAL:
             return Prose.paragraph_break
-        return RegularExpression.literal("\n").one_or_more().compiled()
+        return RegularExpression.literal(text="\n").one_or_more().compiled()

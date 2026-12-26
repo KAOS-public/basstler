@@ -13,8 +13,9 @@ import json
 import os
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
+from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -25,8 +26,8 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.component import PlaybookComponent
-from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.hook_step import HookStep, HookStepGroup, HookStepSource
+from basstler.playbook.playbook import PlaybookFile
 
 # %% what Claude Code sends
 
@@ -108,7 +109,7 @@ class ContinuedTurn(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LaterStepsHeld:
     """
     A step's answer that lets the turn end but leaves the steps after it for a later
@@ -119,24 +120,25 @@ class LaterStepsHeld:
 # %% the steps
 
 
-class TurnEndPhase(IntEnum):
+class TurnEndPhase(Enum):
     """
-    When in a turn's end a step runs, in the order the phases run.
+    When in a turn's end a step runs, in the order the phases run, each valued with the
+    group its steps are registered under.
     """
 
-    CHANGE_THE_WORK = 1
+    CHANGE_THE_WORK = HookStepGroup.TURN_END_CHANGE_THE_WORK
     """
     A step that may change the pull request, such as reviewing and fixing it.
     """
 
-    ACT_ON_PUSHED_WORK = 2
+    ACT_ON_PUSHED_WORK = HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK
     """
     A step acting on what is pushed, which runs only once no earlier step changes it.
     """
 
 
-@dataclass(frozen=True)
-class TurnEndStep(PlaybookComponent, ABC):
+@dataclass(frozen=True, kw_only=True)
+class TurnEndStep(HookStep, ABC):
     """
     One thing a playbook does when a turn ends.
     """
@@ -148,9 +150,13 @@ class TurnEndStep(PlaybookComponent, ABC):
         When in the turn's end the step runs.
         """
 
+    @classproperty
+    def group(cls) -> HookStepGroup:
+        return cls.phase.value
+
     @abstractmethod
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
         """
         :param project_root: The checkout the session works in.
@@ -160,27 +166,27 @@ class TurnEndStep(PlaybookComponent, ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TurnEnd:
     """
     The turn-end steps of a playbook.
     """
 
-    playbook: Playbook
+    playbook: HookStepSource
     """
-    The playbook whose steps run.
+    The playbook whose steps run, or what stands for it without the rest of it.
     """
 
     @property
-    def ordered_steps(self) -> list[TurnEndStep]:
+    def ordered_steps(self) -> Iterator[TurnEndStep]:
         """
-        The steps by phase, in playbook order within one.
+        The steps by phase, in playbook order within one, each read once it is asked
+        for.
         """
-        return sorted(
-            self.playbook.components_of(TurnEndStep), key=lambda step: step.phase
-        )
+        for phase in TurnEndPhase:
+            yield from self.playbook.steps_in_group(kind=TurnEndStep, group=phase.value)
 
-    def run(self, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
+    def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
         """
         Run :attr:`ordered_steps` up to the first that keeps the turn going or holds the
         later steps; those run at a later turn's end.
@@ -190,7 +196,7 @@ class TurnEnd:
         :return: What keeps the turn going, ``None`` when the turn ends.
         """
         for step in self.ordered_steps:
-            answer = step.run(project_root, turn)
+            answer = step.run(project_root=project_root, turn=turn)
             if isinstance(answer, LaterStepsHeld):
                 return None
             if answer is not None:
@@ -213,11 +219,13 @@ def end_turn() -> StackExitCode:
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
-    turn = EndingTurn.from_json(json.loads(sys.stdin.read()))
+    turn = EndingTurn.from_json(data=json.loads(sys.stdin.read()))
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    continued = TurnEnd(PlaybookFile(project_root).read()).run(project_root, turn)
+    continued = TurnEnd(
+        playbook=PlaybookFile(project_root=project_root).hook_steps()
+    ).run(project_root=project_root, turn=turn)
     if continued is not None:
         sys.stdout.write(json.dumps(continued.to_json()))
     return StackExitCode.SUCCESS

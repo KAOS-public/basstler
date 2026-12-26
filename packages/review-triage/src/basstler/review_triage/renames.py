@@ -13,6 +13,8 @@ from functools import cached_property
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from krrood.patterns.called_positionally import called_positionally
+
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -27,7 +29,7 @@ if TYPE_CHECKING:
 # %% one rename
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Rename:
     """
     One identifier, or one dotted module path, replaced by another wherever it occurs.
@@ -54,7 +56,7 @@ class Rename:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleMember:
     """
     A name a module binds at its top level, such as a class it defines.
@@ -71,7 +73,7 @@ class ModuleMember:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClassAttribute:
     """
     A method or attribute a module's top-level class defines.
@@ -88,7 +90,7 @@ class ClassAttribute:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BindingRename(Rename, ABC):
     """
     A definition given a new name, by its qualified path: it renames only the
@@ -116,13 +118,13 @@ class BindingRename(Rename, ABC):
         """
         return self.new.rpartition(DOTTED_NAME_SEPARATOR)[2]
 
-    def is_rejected_by(self, rejected: str) -> bool:
+    def is_rejected_by(self, *, rejected: str) -> bool:
         """
         :meth:`Rename.is_rejected_by`, also when the definition's old name is rejected.
         """
         return rejected in (self.old, self.old_name)
 
-    def is_repeated_in(self, renames: dict[str, Rename]) -> bool:
+    def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
         """
         :meth:`Rename.is_repeated_in`: whether the definition's old name is renamed to
         its new name everywhere.
@@ -131,7 +133,7 @@ class BindingRename(Rename, ABC):
         return word is not None and word.new == self.new_name
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDecisions:
     """
     What one rename source decides: renames it accepts and old identifiers it rejects.
@@ -154,6 +156,47 @@ DOTTED_NAME_SEPARATOR = "."
 """
 What separates the components of a dotted module or attribute path.
 """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DottedPath:
+    """
+    The dotted path of a module, or of a definition within its module.
+    """
+
+    names: tuple[str, ...]
+    """
+    The names along the path, the outermost first.
+    """
+
+    @classmethod
+    def parse(cls, *, text: str) -> DottedPath:
+        """
+        :param text: The path as Python writes it.
+        :return: The path.
+        """
+        return cls(names=tuple(text.split(DOTTED_NAME_SEPARATOR)))
+
+    @property
+    def text(self) -> str:
+        """
+        The path as Python writes it.
+        """
+        return DOTTED_NAME_SEPARATOR.join(self.names)
+
+    @property
+    def parent(self) -> DottedPath:
+        """
+        The path of what defines the last name.
+        """
+        return DottedPath(names=self.names[:-1])
+
+    def member(self, *, name: str) -> DottedPath:
+        """
+        :param name: A name defined in what this path leads to.
+        :return: The path of that name.
+        """
+        return DottedPath(names=(*self.names, name))
 
 
 class ImportLineGroup(StrEnum):
@@ -182,31 +225,7 @@ class ImportLineGroup(StrEnum):
     """
 
 
-BLANKS = CharacterSet.any_of(Separator.SPACE_OR_TAB)
-"""
-A space or a tab.
-"""
-
-IMPORT_LINE = RegularExpression.sequence(
-    Anchor.LINE_START,
-    RegularExpression.sequence(
-        BLANKS.zero_or_more(), "from", BLANKS.one_or_more()
-    ).captured_as(ImportLineGroup.LEAD),
-    CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
-    .one_or_more()
-    .captured_as(ImportLineGroup.MODULE),
-    RegularExpression.sequence(
-        BLANKS.one_or_more(), "import", BLANKS.one_or_more()
-    ).captured_as(ImportLineGroup.MIDDLE),
-    CharacterClass.WORD_CHARACTER.one_or_more().captured_as(ImportLineGroup.NAME),
-)
-"""
-Matches the start of an import statement in prose, such as a documentation code block,
-up to the first name it imports.
-"""
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameMap:
     """
     The renames applied together, each identifier mapped to at most one replacement.
@@ -218,7 +237,7 @@ class RenameMap:
     """
 
     @classmethod
-    def from_decisions(cls, decisions: Iterable[RenameDecisions]) -> RenameMap:
+    def from_decisions(cls, *, decisions: Iterable[RenameDecisions]) -> RenameMap:
         """
         :param decisions: The decisions of each rename source, a later source's
             outranking an earlier one's.
@@ -229,7 +248,7 @@ class RenameMap:
             for old in decision.rejected:
                 renames.pop(old, None)
             renames |= {rename.old: rename for rename in decision.accepted}
-        return cls(tuple(renames[old] for old in sorted(renames)))
+        return cls(renames=tuple(renames[old] for old in sorted(renames)))
 
     @cached_property
     def identifier_renames(self) -> tuple[Rename, ...]:
@@ -264,7 +283,7 @@ class RenameMap:
             return None
         return RegularExpression.either(
             *(
-                self.whole_word_pattern(rename)
+                self.whole_word_pattern(rename=rename)
                 for rename in sorted(
                     self.renames, key=lambda rename: len(rename.old), reverse=True
                 )
@@ -279,21 +298,21 @@ class RenameMap:
         return None if self.old_identifiers is None else self.old_identifiers.compiled()
 
     @staticmethod
-    def whole_word_pattern(rename: Rename) -> RegularExpression:
+    def whole_word_pattern(*, rename: Rename) -> RegularExpression:
         """
         :param rename: A rename.
         :return: What matches its old side only where it stands whole; a file path
             never as the end of a longer path.
         """
         if not rename.is_file_path:
-            return RegularExpression.whole_word(rename.old)
+            return RegularExpression.whole_word(text=rename.old)
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
             ),
             rename.old,
             RegularExpression.negative_lookahead(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
             ),
         )
 
@@ -314,7 +333,7 @@ class RenameMap:
             )
         )
 
-    def renamed_identifier(self, identifier: str) -> str:
+    def renamed_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name, or a dotted path of names.
         :return: It with its longest renamed module prefix replaced, then every
@@ -333,25 +352,7 @@ class RenameMap:
             for component in identifier.split(DOTTED_NAME_SEPARATOR)
         )
 
-    def identifier_renamed(self, identifier: str) -> str:
-        """
-        :param identifier: A name, or a dotted path of names.
-        :return: :meth:`renamed_identifier`, worked out anew.
-        """
-        prefix = ""
-        for module in self.renamed_modules:
-            if identifier == module or identifier.startswith(
-                module + DOTTED_NAME_SEPARATOR
-            ):
-                prefix = self.replacements[module]
-                identifier = identifier.removeprefix(module)
-                break
-        return prefix + DOTTED_NAME_SEPARATOR.join(
-            self.replacements.get(component, component)
-            for component in identifier.split(DOTTED_NAME_SEPARATOR)
-        )
-
-    def original_identifier(self, identifier: str) -> str:
+    def original_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name the head commit uses.
         :return: The name the base commit used in its place.
@@ -369,9 +370,34 @@ class RenameMap:
         """
         if self.old_identifiers is None:
             return None
-        return RegularExpression.either(IMPORT_LINE, self.old_identifiers).compiled()
+        return RegularExpression.either(
+            self.import_line_pattern(), self.old_identifiers
+        ).compiled()
 
-    def renamed_prose(self, text: str) -> str:
+    @classmethod
+    def import_line_pattern(cls) -> RegularExpression:
+        """
+        :return: Matches the start of an import statement in prose, such as a
+            documentation code block, up to the first name it imports.
+        """
+        blanks = CharacterSet.any_of(Separator.SPACE_OR_TAB)
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            RegularExpression.sequence(
+                blanks.zero_or_more(), "from", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.LEAD),
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
+            .one_or_more()
+            .captured_as(group=ImportLineGroup.MODULE),
+            RegularExpression.sequence(
+                blanks.one_or_more(), "import", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.MIDDLE),
+            CharacterClass.WORD_CHARACTER.one_or_more().captured_as(
+                group=ImportLineGroup.NAME
+            ),
+        )
+
+    def renamed_prose(self, *, text: str) -> str:
         """
         :param text: Prose, such as a docstring, a comment or a documentation file.
         :return: It with every old identifier occurring as a whole word replaced, and
@@ -381,6 +407,7 @@ class RenameMap:
             return text
         return self.prose_pattern.sub(self.renamed_match, text)
 
+    @called_positionally
     def renamed_match(self, match: re.Match[str]) -> str:
         """
         :param match: An import statement's start or an old identifier in prose.
@@ -389,7 +416,7 @@ class RenameMap:
         if match[ImportLineGroup.MODULE] is None:
             return self.replacements[match.group()]
         module, _, name = self.renamed_identifier(
-            f"{match[ImportLineGroup.MODULE]}{DOTTED_NAME_SEPARATOR}"
+            identifier=f"{match[ImportLineGroup.MODULE]}{DOTTED_NAME_SEPARATOR}"
             f"{match[ImportLineGroup.NAME]}"
         ).rpartition(DOTTED_NAME_SEPARATOR)
         return (
@@ -401,7 +428,7 @@ class RenameMap:
 # %% candidate renames found in a diff
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RenameCandidates:
     """
     Identifier substitutions seen in a pull request's diff, kept only while every one
@@ -413,7 +440,7 @@ class RenameCandidates:
     Every new identifier each old identifier was seen replaced by.
     """
 
-    def add(self, old: str, new: str) -> None:
+    def add(self, *, old: str, new: str) -> None:
         """
         Record that *old* was replaced by *new* at one place.
 

@@ -29,7 +29,7 @@ from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -56,7 +56,7 @@ class RecommenderExitCode(ExitCode):
 # %% a hub's policy
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HubPriorityPolicy:
     """
     The priority policy the plans of one plan hub's repositories are ranked by.
@@ -74,7 +74,7 @@ class HubPriorityPolicy:
 
     @classmethod
     def from_registry(
-        cls, registry: Repository | None, remote_root: str = GitHubAddress.WEB
+        cls, *, registry: Repository | None, remote_root: str = GitHubAddress.WEB
     ) -> HubPriorityPolicy:
         """
         :param registry: The repository whose notes hold the policy and the hub file,
@@ -88,21 +88,27 @@ class HubPriorityPolicy:
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
         :return: The registry's policy beside its hub file.
         """
-        registry = registry or ServeSettings.registry_of_checkout(Path.cwd())
+        registry = registry or ServeSettings.registry_of_checkout(
+            project_root=Path.cwd()
+        )
         if registry is None:
-            raise NoRegistryNamed(Path.cwd())
-        policy = HubSite.read_priority_policy(registry, remote_root)
+            raise NoRegistryNamed(working_directory=Path.cwd())
+        policy = HubSite.read_priority_policy(
+            registry=registry, remote_root=remote_root
+        )
         if policy is None:
             raise RegistryFileMissing(
-                registry, RecommenderProjectLocation.PRIORITY_POLICY
+                registry=registry, path=RecommenderProjectLocation.PRIORITY_POLICY
             )
-        hub = PlanHub.from_registry(registry, remote_root)
+        hub = PlanHub.from_registry(registry=registry, remote_root=remote_root)
         if hub is None:
-            raise RegistryFileMissing(registry, SiteProjectLocation.PLAN_HUB)
-        return cls(hub, policy)
+            raise RegistryFileMissing(
+                registry=registry, path=SiteProjectLocation.PLAN_HUB
+            )
+        return cls(hub=hub, policy=policy)
 
     def undeclared_focus_for_hub_plans(
-        self, remote_root: str = GitHubAddress.WEB
+        self, *, remote_root: str = GitHubAddress.WEB
     ) -> dict[str, tuple[UnknownManifestValue, ...]]:
         """
         :param remote_root: Where repositories are fetched from.
@@ -114,24 +120,24 @@ class HubPriorityPolicy:
         with tempfile.TemporaryDirectory() as scratch:
             fetched = [
                 NotesBranch.fetch(
-                    Repository.parse(listed),
-                    self.hub.notes_branch,
-                    remote_root,
-                    Path(scratch) / str(position),
+                    repository=listed,
+                    branch=self.hub.notes_branch,
+                    remote_root=remote_root,
+                    scratch=Path(scratch) / str(position),
                 )
-                for position, listed in enumerate(self.hub.repositories)
+                for position, listed in enumerate(self.hub.listed_repositories)
             ]
             return {
                 plan_path: found
                 for notes in fetched
                 if notes is not None
                 for plan_path, found in self.undeclared_focus_for_notes_branch_plans(
-                    notes
+                    notes=notes
                 ).items()
             }
 
     def undeclared_focus_for_notes_branch_plans(
-        self, notes: NotesBranch
+        self, *, notes: NotesBranch
     ) -> dict[str, tuple[UnknownManifestValue, ...]]:
         """
         :param notes: One repository's fetched notes branch.
@@ -139,14 +145,18 @@ class HubPriorityPolicy:
         :return: As :meth:`undeclared_focus_for_hub_plans`, for that repository's plans.
         """
         plans_directory = notes.check_out_plans()
-        plan_directory = PlanDirectory(plans_directory)
+        plan_directory = PlanDirectory(directory=plans_directory)
         undeclared: dict[str, tuple[UnknownManifestValue, ...]] = {}
-        for source in PlanSource.every_plan_in(plans_directory):
+        for source in PlanSource.every_plan_in(plans_directory=plans_directory):
             plan_path = f"{notes.repository}/{source.directory_name}"
-            if PlanValidator(source.manifest, plan_directory).problems:
+            if PlanValidator(
+                manifest=source.manifest, plan_directory=plan_directory
+            ).problems:
                 logger.warning(f"{plan_path} is not checked: it is not valid.")
                 continue
-            found = self.policy.undeclared_focus_of(Plan.from_mapping(source.manifest))
+            found = self.policy.undeclared_focus_of(
+                plan=Plan.from_mapping(data=source.manifest)
+            )
             if found:
                 undeclared[plan_path] = found
         return undeclared
@@ -205,7 +215,9 @@ def show_policy(
     :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    hub_policy = HubPriorityPolicy.from_registry(registry, remote_root)
+    hub_policy = HubPriorityPolicy.from_registry(
+        registry=registry, remote_root=remote_root
+    )
     logger.info(hub_policy.policy.render().rstrip("\n"))
     return RecommenderExitCode.SUCCESS
 
@@ -226,9 +238,12 @@ def check_focus(
     :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    hub_policy = HubPriorityPolicy.from_registry(registry, remote_root)
+    hub_policy = HubPriorityPolicy.from_registry(
+        registry=registry, remote_root=remote_root
+    )
     return report_undeclared_focus(
-        hub_policy.undeclared_focus_for_hub_plans(remote_root), hub_policy.policy
+        hub_policy.undeclared_focus_for_hub_plans(remote_root=remote_root),
+        hub_policy.policy,
     )
 
 
@@ -242,9 +257,9 @@ def check_plan_focus(manifest: Path, policy: Path) -> RecommenderExitCode:
     :param policy: The priority policy file to check the plan against.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    priority_policy = PriorityPolicy.from_yaml(TextFile(policy).read())
-    plan = Plan.from_mapping(yaml.safe_load(TextFile(manifest).read()))
-    undeclared = priority_policy.undeclared_focus_of(plan)
+    priority_policy = PriorityPolicy.from_yaml(text=TextFile(path=policy).read())
+    plan = Plan.from_mapping(data=yaml.safe_load(TextFile(path=manifest).read()))
+    undeclared = priority_policy.undeclared_focus_of(plan=plan)
     return report_undeclared_focus(
         {plan.id: undeclared} if undeclared else {}, priority_policy
     )

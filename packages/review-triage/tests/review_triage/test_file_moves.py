@@ -33,12 +33,15 @@ def module_move(scratch_repository: ScratchRepository) -> PullRequestChanges:
 def test_a_moved_file_is_a_rename_of_its_path_below_the_shared_directories(
     module_move: PullRequestChanges,
 ):
-    assert FileMoveDetection().decisions(module_move) == RenameDecisions(
-        (
+    """
+    A moved file is a rename of its path below the shared directories.
+    """
+    assert FileMoveDetection().decisions(changes=module_move) == RenameDecisions(
+        accepted=(
             Rename(
-                "repository.py",
-                "storage/repository.py",
-                FileMoveDetection(),
+                old="repository.py",
+                new="storage/repository.py",
+                found_by=FileMoveDetection(),
                 is_file_path=True,
             ),
         )
@@ -55,6 +58,9 @@ def test_a_moved_file_is_a_rename_of_its_path_below_the_shared_directories(
 def test_the_shared_leading_directories_are_left_out(
     old: str, new: str, differing: tuple[str, str]
 ):
+    """
+    The shared leading directories are left out.
+    """
     assert FileMoveDetection.differing_paths(
-        PurePosixPath(old), PurePosixPath(new)
+        old=PurePosixPath(old), new=PurePosixPath(new)
     ) == tuple(map(PurePosixPath, differing))

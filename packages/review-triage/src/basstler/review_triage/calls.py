@@ -81,7 +81,7 @@ The comprehensions giving one element each, with the class of what they make.
 # %% where a call is made
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CallScope:
     """
     What the code around a call tells about the names it uses.
@@ -128,7 +128,9 @@ class CallTarget(ABC):
     """
 
     @abstractmethod
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
         """
         :param reader: Reads the base commit's signatures.
         :return: The signature of each definition the call may reach, ``None`` for
@@ -136,7 +138,7 @@ class CallTarget(ABC):
         """
 
     @abstractmethod
-    def in_base(self, renames: RenameMap) -> CallTarget:
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
         """
         :param renames: The renames the pull request makes throughout.
         :return: This target with every name the base commit spells differently.
@@ -149,7 +151,7 @@ class CallTarget(ABC):
         """
         return frozenset()
 
-    def known_by_name_only(self, reader: SignatureReader) -> bool:
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
         :param reader: Reads the base commit's signatures.
         :return: Whether every definition of the callee's name may be reached, for want
@@ -158,7 +160,7 @@ class CallTarget(ABC):
         return False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamedTarget(CallTarget):
     """
     A callee known by its name alone: every definition of the name may be reached.
@@ -169,14 +171,18 @@ class NamedTarget(CallTarget):
     The last name of the called expression.
     """
 
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
         if self.callee.startswith("__"):
             return []
-        definitions = reader.definitions.definitions_of(self.callee)
-        return list(map(reader.signature_of, definitions))
+        definitions = reader.definitions.definitions_of(name=self.callee)
+        return [
+            reader.signature_of(definition=definition) for definition in definitions
+        ]
 
-    def in_base(self, renames: RenameMap) -> CallTarget:
-        return replace(self, callee=renames.original_identifier(self.callee))
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
+        return replace(self, callee=renames.original_identifier(identifier=self.callee))
 
     def looked_up_names(self) -> frozenset[str]:
         """
@@ -184,7 +190,7 @@ class NamedTarget(CallTarget):
         """
         return frozenset({self.callee})
 
-    def known_by_name_only(self, reader: SignatureReader) -> bool:
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
         :meth:`CallTarget.known_by_name_only`: always.
         """
@@ -208,7 +214,7 @@ class ClassReach(Enum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MethodTarget(CallTarget):
     """
     A method of an object of a known class, or of a subclass of it.
@@ -229,31 +235,33 @@ class MethodTarget(CallTarget):
     Which related classes may define the method reached.
     """
 
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
         index = reader.definitions
         lower = [
-            *index.classes_named(self.class_name),
-            *index.subclasses_of(self.class_name),
+            *index.classes_named(name=self.class_name),
+            *index.subclasses_of(name=self.class_name),
         ]
-        upper = index.ancestors_of(lower)
+        upper = index.ancestors_of(classes=lower)
         classes = [*lower, *upper]
         if self.reach is ClassReach.ANCESTORS:
             classes = [definition for definition in upper if definition not in lower]
         return [
-            reader.method_signature(definition, self.callee)
+            reader.method_signature(definition=definition, name=self.callee)
             for definition in classes
-            if reader.defines(definition, self.callee)
+            if reader.defines(definition=definition, name=self.callee)
         ]
 
-    def in_base(self, renames: RenameMap) -> CallTarget:
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
             self,
-            callee=renames.original_identifier(self.callee),
-            class_name=renames.original_identifier(self.class_name),
+            callee=renames.original_identifier(identifier=self.callee),
+            class_name=renames.original_identifier(identifier=self.class_name),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClassTarget(CallTarget):
     """
     A class of a known name, or a subclass of it, called to make an instance.
@@ -264,19 +272,23 @@ class ClassTarget(CallTarget):
     The class's name.
     """
 
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
         index = reader.definitions
         classes: list[ClassDefinition] = [
-            *index.classes_named(self.class_name),
-            *index.subclasses_of(self.class_name),
+            *index.classes_named(name=self.class_name),
+            *index.subclasses_of(name=self.class_name),
         ]
-        return list(map(reader.signature_of, classes))
+        return [reader.signature_of(definition=definition) for definition in classes]
 
-    def in_base(self, renames: RenameMap) -> CallTarget:
-        return replace(self, class_name=renames.original_identifier(self.class_name))
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
+        return replace(
+            self, class_name=renames.original_identifier(identifier=self.class_name)
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AttributeMethodTarget(CallTarget):
     """
     A method of an attribute of ``self``: of the class the enclosing class declares it
@@ -298,29 +310,40 @@ class AttributeMethodTarget(CallTarget):
     The attribute's name.
     """
 
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
-        declared = reader.attribute_class(self.owner_class, self.attribute)
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
+        declared = reader.attribute_class(
+            class_name=self.owner_class, attribute=self.attribute
+        )
         if declared is None:
-            return NamedTarget(self.callee).reachable_signatures(reader)
-        return MethodTarget(self.callee, declared).reachable_signatures(reader)
+            return NamedTarget(callee=self.callee).reachable_signatures(reader=reader)
+        return MethodTarget(
+            callee=self.callee, class_name=declared
+        ).reachable_signatures(reader=reader)
 
-    def in_base(self, renames: RenameMap) -> CallTarget:
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
             self,
-            callee=renames.original_identifier(self.callee),
-            owner_class=renames.original_identifier(self.owner_class),
-            attribute=renames.original_identifier(self.attribute),
+            callee=renames.original_identifier(identifier=self.callee),
+            owner_class=renames.original_identifier(identifier=self.owner_class),
+            attribute=renames.original_identifier(identifier=self.attribute),
         )
 
-    def known_by_name_only(self, reader: SignatureReader) -> bool:
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
         :meth:`CallTarget.known_by_name_only`: when no class is declared for the
         attribute.
         """
-        return reader.attribute_class(self.owner_class, self.attribute) is None
+        return (
+            reader.attribute_class(
+                class_name=self.owner_class, attribute=self.attribute
+            )
+            is None
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InferredMethodTarget(CallTarget):
     """
     A method of a receiver whose class an inference finds, found by name when it finds
@@ -352,28 +375,37 @@ class InferredMethodTarget(CallTarget):
     The renames from the names the receiver is spelled with to the base commit's.
     """
 
-    def receiver_class(self, reader: SignatureReader) -> str | None:
+    def receiver_class(self, *, reader: SignatureReader) -> str | None:
         """
         :param reader: Reads the base commit's signatures.
         :return: The base commit's name of the receiver's class, ``None`` when it is
             not found or the base commit defines no class of that name.
         """
         found = self.inference.receiver_class(
-            self.receiver, self.scope, reader, self.renames
+            receiver=self.receiver,
+            scope=self.scope,
+            reader=reader,
+            renames=self.renames,
         )
-        if found is None or not reader.definitions.classes_named(found):
+        if found is None or not reader.definitions.classes_named(name=found):
             return None
         return found
 
-    def reachable_signatures(self, reader: SignatureReader) -> list[Signature | None]:
-        owner = self.receiver_class(reader)
+    def reachable_signatures(
+        self, *, reader: SignatureReader
+    ) -> list[Signature | None]:
+        owner = self.receiver_class(reader=reader)
         if owner is None:
-            return NamedTarget(self.callee).reachable_signatures(reader)
-        return MethodTarget(self.callee, owner).reachable_signatures(reader)
+            return NamedTarget(callee=self.callee).reachable_signatures(reader=reader)
+        return MethodTarget(callee=self.callee, class_name=owner).reachable_signatures(
+            reader=reader
+        )
 
-    def in_base(self, renames: RenameMap) -> CallTarget:
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
-            self, callee=renames.original_identifier(self.callee), renames=renames
+            self,
+            callee=renames.original_identifier(identifier=self.callee),
+            renames=renames,
         )
 
     def looked_up_names(self) -> frozenset[str]:
@@ -382,11 +414,11 @@ class InferredMethodTarget(CallTarget):
         """
         return frozenset({self.callee})
 
-    def known_by_name_only(self, reader: SignatureReader) -> bool:
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
         :meth:`CallTarget.known_by_name_only`: when the receiver's class is not found.
         """
-        return self.receiver_class(reader) is None
+        return self.receiver_class(reader=reader) is None
 
 
 # %% receiver classes
@@ -400,6 +432,7 @@ class ReceiverInference(ABC):
     @abstractmethod
     def receiver_class(
         self,
+        *,
         receiver: ast.expr,
         scope: CallScope,
         reader: SignatureReader,
@@ -416,7 +449,7 @@ class ReceiverInference(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AnnotationInference(ReceiverInference):
     """
     Follows the receiver through the bindings of the names it uses, the classes and
@@ -426,18 +459,21 @@ class AnnotationInference(ReceiverInference):
 
     def receiver_class(
         self,
+        *,
         receiver: ast.expr,
         scope: CallScope,
         reader: SignatureReader,
         renames: RenameMap,
     ) -> str | None:
-        found = ReceiverWalk(scope, reader, renames).type_of(receiver, frozenset())
+        found = ReceiverWalk(scope=scope, reader=reader, renames=renames).type_of(
+            expression=receiver, followed=frozenset()
+        )
         if found is None or found.class_name == CLASS_OBJECT:
             return None
         return found.class_name
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReceiverWalk:
     """
     One search of :class:`AnnotationInference` for what the expressions of one scope
@@ -460,7 +496,7 @@ class ReceiverWalk:
     """
 
     def type_of(
-        self, expression: ast.expr, followed: frozenset[NameBinding]
+        self, *, expression: ast.expr, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param expression: An expression in the scope.
@@ -469,32 +505,35 @@ class ReceiverWalk:
             ``None`` when not found.
         """
         if isinstance(expression, ast.Name):
-            return self.name_type(expression.id, followed)
+            return self.name_type(name=expression.id, followed=followed)
         if isinstance(expression, ast.Call):
-            return self.returned_type(expression, followed)
+            return self.returned_type(call=expression, followed=followed)
         if isinstance(expression, ast.Attribute):
-            owner = self.type_of(expression.value, followed)
+            owner = self.type_of(expression=expression.value, followed=followed)
             if owner is None or owner.arguments:
                 return None
             return self.reader.attribute_type(
-                owner.class_name, self.renames.original_identifier(expression.attr)
+                class_name=owner.class_name,
+                attribute=self.renames.original_identifier(identifier=expression.attr),
             )
         if isinstance(expression, ast.Subscript):
-            return self.indexed_type(expression, followed)
+            return self.indexed_type(subscript=expression, followed=followed)
         if type(expression) in COMPREHENSION_CLASSES:
-            walk = self.within(NameScope.opened_by(expression))
+            walk = self.within(scope=NameScope.opened_by(node=expression))
             return AnnotatedType(
-                COMPREHENSION_CLASSES[type(expression)],
-                (walk.type_of(expression.elt, followed),),
+                class_name=COMPREHENSION_CLASSES[type(expression)],
+                arguments=(walk.type_of(expression=expression.elt, followed=followed),),
             )
         if isinstance(expression, ast.IfExp):
             return self.agreed_type(
-                self.type_of(branch, followed)
-                for branch in (expression.body, expression.orelse)
+                found=(
+                    self.type_of(expression=branch, followed=followed)
+                    for branch in (expression.body, expression.orelse)
+                )
             )
         return None
 
-    def within(self, scope: NameScope) -> ReceiverWalk:
+    def within(self, *, scope: NameScope) -> ReceiverWalk:
         """
         :param scope: A scope nested in the innermost one, such as a comprehension's.
         :return: This search for the expressions of that scope.
@@ -504,6 +543,7 @@ class ReceiverWalk:
 
     @staticmethod
     def agreed_type(
+        *,
         found: Iterable[AnnotatedType | None],
     ) -> AnnotatedType | None:
         """
@@ -517,7 +557,7 @@ class ReceiverWalk:
 
     # %%% names
 
-    def visible_bindings(self, name: str) -> tuple[NameBinding, ...] | None:
+    def visible_bindings(self, *, name: str) -> tuple[NameBinding, ...] | None:
         """
         :param name: A name the innermost scope uses.
         :return: Every binding of it in the scope it is found in, with every import of
@@ -535,11 +575,11 @@ class ReceiverWalk:
             if name in scope.bindings:
                 return scope.bindings[name] + imported
         if not imported and imports.imports_everything:
-            return (ImportedDefinition(name),)
+            return (ImportedDefinition(defined_name=name),)
         return imported
 
     def name_type(
-        self, name: str, followed: frozenset[NameBinding]
+        self, *, name: str, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param name: A name the innermost scope uses.
@@ -548,17 +588,22 @@ class ReceiverWalk:
         """
         if name == ReceiverName.INSTANCE and self.scope.enclosing_class is not None:
             return AnnotatedType(
-                self.renames.original_identifier(self.scope.enclosing_class)
+                class_name=self.renames.original_identifier(
+                    identifier=self.scope.enclosing_class
+                )
             )
-        bindings = self.visible_bindings(name)
+        bindings = self.visible_bindings(name=name)
         if not bindings or followed & set(bindings):
             return None
         return self.agreed_type(
-            self.binding_type(binding, followed | {binding}) for binding in bindings
+            found=(
+                self.binding_type(binding=binding, followed=followed | {binding})
+                for binding in bindings
+            )
         )
 
     def binding_type(
-        self, binding: NameBinding, followed: frozenset[NameBinding]
+        self, *, binding: NameBinding, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param binding: A binding of a name.
@@ -567,40 +612,44 @@ class ReceiverWalk:
         :return: What the value it gives the name is.
         """
         if isinstance(binding, AssignedValue):
-            return self.type_of(binding.value, followed)
+            return self.type_of(expression=binding.value, followed=followed)
         if isinstance(binding, IteratedElement):
-            iterated = self.type_of(binding.iterable, followed)
-            return self.element_type(iterated)
+            iterated = self.type_of(expression=binding.iterable, followed=followed)
+            return self.element_type(iterated=iterated)
         if isinstance(binding, DeclaredType):
-            declared = AnnotatedType.from_annotation(binding.annotation)
-            return None if declared is None else declared.in_base(self.renames)
+            declared = AnnotatedType.from_annotation(annotation=binding.annotation)
+            return None if declared is None else declared.in_base(renames=self.renames)
         if isinstance(binding, DefinitionReference):
-            definitions = self.referenced_definitions(binding)
+            definitions = self.referenced_definitions(binding=binding)
             if not definitions or not all(
                 isinstance(definition, ClassDefinition) for definition in definitions
             ):
                 return None
             name = definitions[0].name
-            return AnnotatedType(CLASS_OBJECT, (AnnotatedType(name),))
+            return AnnotatedType(
+                class_name=CLASS_OBJECT, arguments=(AnnotatedType(class_name=name),)
+            )
         return None
 
     def referenced_definitions(
-        self, binding: DefinitionReference
+        self, *, binding: DefinitionReference
     ) -> tuple[Definition, ...]:
         """
         :param binding: A binding of a name to a definition.
         :return: Every definition the name may refer to: those of the file for a
             ``class`` or ``def`` statement, those of the commit otherwise.
         """
-        name = self.renames.original_identifier(binding.defined_name)
+        name = self.renames.original_identifier(identifier=binding.defined_name)
         index = self.reader.definitions
         if isinstance(binding, LocalDefinition):
             index = self.scope.file_definitions
-        return index.definitions_of(name)
+        return index.definitions_of(name=name)
 
     # %%% containers
 
-    def standard_container(self, value: AnnotatedType | None) -> AnnotatedType | None:
+    def standard_container(
+        self, *, value: AnnotatedType | None
+    ) -> AnnotatedType | None:
         """
         :param value: What a value is.
         :return: It when it is a standard container declaring what it holds, and the
@@ -608,27 +657,29 @@ class ReceiverWalk:
         """
         if value is None or value.container_kind is None:
             return None
-        if self.reader.definitions.classes_named(value.class_name):
+        if self.reader.definitions.classes_named(name=value.class_name):
             return None
         return value
 
-    def element_type(self, iterated: AnnotatedType | None) -> AnnotatedType | None:
+    def element_type(self, *, iterated: AnnotatedType | None) -> AnnotatedType | None:
         """
         :param iterated: What a value iterated over is.
         :return: What each element it gives is.
         """
-        container = self.standard_container(iterated)
+        container = self.standard_container(value=iterated)
         return None if container is None else container.element
 
     def indexed_type(
-        self, subscript: ast.Subscript, followed: frozenset[NameBinding]
+        self, *, subscript: ast.Subscript, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param subscript: An indexing or slicing in the scope.
         :param followed: The bindings whose values the search is inside of.
         :return: What it gives.
         """
-        container = self.standard_container(self.type_of(subscript.value, followed))
+        container = self.standard_container(
+            value=self.type_of(expression=subscript.value, followed=followed)
+        )
         if container is None:
             return None
         if not isinstance(subscript.slice, ast.Slice):
@@ -640,7 +691,7 @@ class ReceiverWalk:
     # %%% calls
 
     def returned_type(
-        self, call: ast.Call, followed: frozenset[NameBinding]
+        self, *, call: ast.Call, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param call: A call in the scope.
@@ -649,27 +700,32 @@ class ReceiverWalk:
         """
         function = call.func
         if isinstance(function, ast.Attribute):
-            owner = self.type_of(function.value, followed)
+            owner = self.type_of(expression=function.value, followed=followed)
             if owner is None:
                 return None
-            method = self.renames.original_identifier(function.attr)
-            return self.method_result(owner, method, call)
+            method = self.renames.original_identifier(identifier=function.attr)
+            return self.method_result(owner=owner, method=method, call=call)
         if isinstance(function, ast.Name):
-            bindings = self.visible_bindings(function.id)
+            bindings = self.visible_bindings(name=function.id)
             if bindings == ():
-                return self.builtin_result(function.id, call, followed)
-            functions = self.referenced_functions(bindings)
+                return self.builtin_result(
+                    name=function.id, call=call, followed=followed
+                )
+            functions = self.referenced_functions(bindings=bindings)
             if functions:
                 return self.agreed_type(
-                    self.function_return(called, call, None) for called in functions
+                    found=(
+                        self.function_return(function=called, call=call, receiver=None)
+                        for called in functions
+                    )
                 )
-        callee = self.type_of(function, followed)
+        callee = self.type_of(expression=function, followed=followed)
         if callee is None or callee.class_name != CLASS_OBJECT:
             return None
         return callee.arguments[0]
 
     def referenced_functions(
-        self, bindings: tuple[NameBinding, ...] | None
+        self, *, bindings: tuple[NameBinding, ...] | None
     ) -> list[FunctionDefinition]:
         """
         :param bindings: The bindings of a called name.
@@ -683,7 +739,7 @@ class ReceiverWalk:
             return []
         candidates = [
             definition
-            for definition in self.referenced_definitions(binding)
+            for definition in self.referenced_definitions(binding=binding)
             if isinstance(definition, ClassDefinition) or definition.owner is None
         ]
         functions = [
@@ -694,7 +750,7 @@ class ReceiverWalk:
         return functions if len(functions) == len(candidates) else []
 
     def builtin_result(
-        self, name: str, call: ast.Call, followed: frozenset[NameBinding]
+        self, *, name: str, call: ast.Call, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
         :param name: The builtin function called.
@@ -705,15 +761,17 @@ class ReceiverWalk:
         """
         if not call.args:
             return None
-        element = self.element_type(self.type_of(call.args[0], followed))
+        element = self.element_type(
+            iterated=self.type_of(expression=call.args[0], followed=followed)
+        )
         if name == NEXT_BUILTIN:
             return element
         if name not in COLLECTING_BUILTINS:
             return None
-        return AnnotatedType(COLLECTING_BUILTINS[name], (element,))
+        return AnnotatedType(class_name=COLLECTING_BUILTINS[name], arguments=(element,))
 
     def method_result(
-        self, owner: AnnotatedType, method: str, call: ast.Call
+        self, *, owner: AnnotatedType, method: str, call: ast.Call
     ) -> AnnotatedType | None:
         """
         :param owner: What the receiver of a method call is.
@@ -721,30 +779,37 @@ class ReceiverWalk:
         :param call: The call.
         :return: What the method returns.
         """
-        container = self.standard_container(owner)
+        container = self.standard_container(value=owner)
         if container is not None:
-            return container.method_result(method)
+            return container.method_result(method=method)
         receiver = owner
         if owner.class_name == CLASS_OBJECT:
             receiver = owner.arguments[0] if len(owner.arguments) == 1 else None
         if receiver is None:
             return None
         index = self.reader.definitions
-        classes = list(index.classes_named(receiver.class_name))
+        classes = list(index.classes_named(name=receiver.class_name))
         methods = [
             found
-            for definition in [*classes, *index.ancestors_of(classes)]
-            if (found := definition.method(method)) is not None
+            for definition in [*classes, *index.ancestors_of(classes=classes)]
+            if (found := definition.method(name=method)) is not None
         ]
         if not methods:
             return None
         return self.agreed_type(
-            self.function_return(found, call, AnnotatedType(receiver.class_name))
-            for found in methods
+            found=(
+                self.function_return(
+                    function=found,
+                    call=call,
+                    receiver=AnnotatedType(class_name=receiver.class_name),
+                )
+                for found in methods
+            )
         )
 
     def function_return(
         self,
+        *,
         function: FunctionDefinition,
         call: ast.Call,
         receiver: AnnotatedType | None,
@@ -757,7 +822,7 @@ class ReceiverWalk:
         """
         parameter = function.class_argument_parameter
         if parameter is None:
-            if function.return_type == AnnotatedType(SELF_TYPE):
+            if function.return_type == AnnotatedType(class_name=SELF_TYPE):
                 return receiver
             return function.return_type
         argument = next(
@@ -765,7 +830,8 @@ class ReceiverWalk:
                 keyword.value
                 for keyword in call.keywords
                 if keyword.arg is not None
-                and self.renames.original_identifier(keyword.arg) == parameter
+                and self.renames.original_identifier(identifier=keyword.arg)
+                == parameter
             ),
             None,
         )
@@ -776,10 +842,12 @@ class ReceiverWalk:
                 argument = call.args[position]
         if not isinstance(argument, (ast.Name, ast.Attribute)):
             return None
-        name = self.renames.original_identifier(PythonSource.referenced_name(argument))
-        if not self.reader.definitions.classes_named(name):
+        name = self.renames.original_identifier(
+            identifier=PythonSource.referenced_name(expression=argument)
+        )
+        if not self.reader.definitions.classes_named(name=name):
             return None
-        return AnnotatedType(name)
+        return AnnotatedType(class_name=name)
 
 
 # %% resolutions
@@ -791,7 +859,7 @@ class CalleeResolution(ABC):
     """
 
     @abstractmethod
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         """
         :param function: The called expression of a call.
         :param scope: What the code around the call tells.
@@ -800,28 +868,28 @@ class CalleeResolution(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OwnClass(CalleeResolution):
     """
     ``cls(...)``: the enclosing class or one inheriting from it.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not (isinstance(function, ast.Name) and function.id == ReceiverName.CLASS):
             return None
         if scope.enclosing_class is None:
             return None
-        return ClassTarget(scope.enclosing_class)
+        return ClassTarget(class_name=scope.enclosing_class)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstanceMethod(CalleeResolution):
     """
     ``self.method(...)`` or ``cls.method(...)``: a method of the enclosing class's
     hierarchy.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not (
             isinstance(function, ast.Attribute)
             and isinstance(function.value, ast.Name)
@@ -829,16 +897,16 @@ class InstanceMethod(CalleeResolution):
             and scope.enclosing_class is not None
         ):
             return None
-        return MethodTarget(function.attr, scope.enclosing_class)
+        return MethodTarget(callee=function.attr, class_name=scope.enclosing_class)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ParentMethod(CalleeResolution):
     """
     ``super().method(...)``: a method of a class the enclosing class inherits from.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not (
             isinstance(function, ast.Attribute)
             and isinstance(function.value, ast.Call)
@@ -848,17 +916,21 @@ class ParentMethod(CalleeResolution):
             and scope.enclosing_class is not None
         ):
             return None
-        return MethodTarget(function.attr, scope.enclosing_class, ClassReach.ANCESTORS)
+        return MethodTarget(
+            callee=function.attr,
+            class_name=scope.enclosing_class,
+            reach=ClassReach.ANCESTORS,
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AttributeMethod(CalleeResolution):
     """
     ``self.attribute.method(...)``: a method of the class the enclosing class declares
     the attribute to hold.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not (
             isinstance(function, ast.Attribute)
             and isinstance(function.value, ast.Attribute)
@@ -868,28 +940,32 @@ class AttributeMethod(CalleeResolution):
         ):
             return None
         return AttributeMethodTarget(
-            function.attr, scope.enclosing_class, function.value.attr
+            callee=function.attr,
+            owner_class=scope.enclosing_class,
+            attribute=function.value.attr,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ParameterMethod(CalleeResolution):
     """
     ``parameter.method(...)``: a method of the class the enclosing function annotates
     the parameter with.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not (
             isinstance(function, ast.Attribute)
             and isinstance(function.value, ast.Name)
             and function.value.id in scope.parameter_types
         ):
             return None
-        return MethodTarget(function.attr, scope.parameter_types[function.value.id])
+        return MethodTarget(
+            callee=function.attr, class_name=scope.parameter_types[function.value.id]
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InferredReceiverMethod(CalleeResolution):
     """
     ``receiver.method(...)``: a method of the class an inference finds the receiver to
@@ -901,25 +977,28 @@ class InferredReceiverMethod(CalleeResolution):
     Finds the receiver's class.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if not isinstance(function, ast.Attribute):
             return None
         return InferredMethodTarget(
-            function.attr, function.value, scope, self.inference
+            callee=function.attr,
+            receiver=function.value,
+            scope=scope,
+            inference=self.inference,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamedCallee(CalleeResolution):
     """
     Any other call: every definition of the called name may be reached.
     """
 
-    def target(self, function: ast.expr, scope: CallScope) -> CallTarget | None:
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
         if isinstance(function, ast.Name):
-            return NamedTarget(function.id)
+            return NamedTarget(callee=function.id)
         if isinstance(function, ast.Attribute):
-            return NamedTarget(function.attr)
+            return NamedTarget(callee=function.attr)
         return None
 
 

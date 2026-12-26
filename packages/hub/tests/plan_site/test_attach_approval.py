@@ -12,26 +12,26 @@ from pathlib import Path
 import pytest
 
 from basstler.github.repository import Repository
+from basstler_testing.constants.stack import RemoteName
 from basstler.session_tool import BuiltInTool, CloudSessionTool
 import basstler.plan_site.attach_approval
 from basstler.playbook.plugin import PackageModuleCommand
-from basstler.locations import BasstlerVariable, PluginLocation
+from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
+from basstler.playbook.tool_call import PermissionDecision, ToolCallAnswer
 from basstler.plan_site.attach_approval import (
-    AttachAnswer,
     AttachArguments,
-    PermissionDecision,
     PlanRepositories,
     ToolCall,
 )
 
 # %% the repositories
 
-SITE = Repository("an-owner", "plans-site")
+SITE = Repository(owner="an-owner", name="plans-site")
 """
 The repository that builds and serves the plan site.
 """
 
-NOTES = Repository("an-owner", "plans-notes")
+NOTES = Repository(owner="an-owner", name="plans-notes")
 """
 The repository holding the personal-notes branch.
 """
@@ -61,9 +61,38 @@ def test_attaching_a_plan_repository_is_allowed(repository: Repository):
     """
     Attaching the site or the notes repository is allowed without a prompt.
     """
-    answer = PLANS.permit(attach(repository))
+    answer = PLANS.permit(call=attach(repository))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
+
+
+def test_the_notes_repository_is_allowed_while_it_cannot_be_reached_yet(
+    fork_checkout, tmp_path, monkeypatch
+):
+    """
+    A session attaches the notes repository to reach it, so notes that cannot be read
+    yet still name it.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    unreachable = tmp_path / "github.com" / NOTES.owner / f"{NOTES.name}.git"
+    fork_checkout.run_git("remote", "set-url", RemoteName.ORIGIN, unreachable.as_uri())
+
+    assert PlanRepositories.from_clone(
+        project_root=fork_checkout.project_root
+    ) == PlanRepositories(site=None, notes=NOTES)
+
+
+def test_the_site_is_left_out_when_the_notes_stop_answering(notes_answering_once):
+    """
+    The notes are read once, so none of the reads of them ends the hook.
+    """
+    repositories = PlanRepositories.from_clone(
+        project_root=notes_answering_once.project_root
+    )
+
+    assert repositories.site is None
 
 
 def test_the_answer_is_written_under_the_keys_claude_code_reads():
@@ -71,11 +100,11 @@ def test_the_answer_is_written_under_the_keys_claude_code_reads():
     The decision is written under ``hookSpecificOutput``, with the event and decision
     spelled as Claude Code reads them.
     """
-    answer = PLANS.permit(attach(SITE))
+    answer = PLANS.permit(call=attach(SITE))
 
     written = answer.to_json()["hookSpecificOutput"]
-    assert written["hookEventName"] == answer.allowed.event
-    assert written["permissionDecision"] == answer.allowed.decision
+    assert written["hookEventName"] == answer.permission.event
+    assert written["permissionDecision"] == answer.permission.decision
     assert SITE.full_name in written["permissionDecisionReason"]
 
 
@@ -83,9 +112,9 @@ def test_an_answer_reads_back_as_written():
     """
     What the hook prints parses back into the same answer.
     """
-    answer = PLANS.permit(attach(NOTES))
+    answer = PLANS.permit(call=attach(NOTES))
 
-    assert AttachAnswer.from_json(answer.to_json()) == answer
+    assert ToolCallAnswer.from_json(data=answer.to_json()) == answer
 
 
 def test_the_owner_s_letter_case_does_not_matter():
@@ -93,9 +122,9 @@ def test_the_owner_s_letter_case_does_not_matter():
     GitHub names repositories regardless of letter case, so a differently cased name is
     the same repository.
     """
-    shouted = Repository(SITE.owner.upper(), SITE.name.upper())
+    shouted = Repository(owner=SITE.owner.upper(), name=SITE.name.upper())
 
-    assert PLANS.permit(attach(shouted)) is not None
+    assert PLANS.permit(call=attach(shouted)) is not None
 
 
 # %% leaving the decision alone
@@ -105,28 +134,34 @@ def test_another_repository_is_left_to_the_normal_permission_flow():
     """
     A repository that holds no plans gets no answer, so the user is asked as before.
     """
-    assert PLANS.permit(attach(Repository("an-owner", "something-else"))) is None
+    assert (
+        PLANS.permit(call=attach(Repository(owner="an-owner", name="something-else")))
+        is None
+    )
 
 
 def test_the_same_name_under_another_owner_is_left_alone():
     """
     A repository is the owner and the name together.
     """
-    assert PLANS.permit(attach(Repository("someone-else", SITE.name))) is None
+    assert (
+        PLANS.permit(call=attach(Repository(owner="someone-else", name=SITE.name)))
+        is None
+    )
 
 
 def test_another_tool_is_left_alone():
     """
     Only the attach tool is allowed, whatever its input names.
     """
-    assert PLANS.permit(attach(SITE, tool=BuiltInTool.ASK_USER)) is None
+    assert PLANS.permit(call=attach(SITE, tool=BuiltInTool.ASK_USER)) is None
 
 
 def test_a_user_with_no_recorded_repositories_is_never_allowed_anything():
     """
     With no site and no notes repository recorded, nothing matches.
     """
-    assert PlanRepositories(site=None, notes=None).permit(attach(SITE)) is None
+    assert PlanRepositories(site=None, notes=None).permit(call=attach(SITE)) is None
 
 
 # %% registering the hook

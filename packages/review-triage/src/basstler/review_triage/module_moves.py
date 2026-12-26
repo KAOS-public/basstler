@@ -4,9 +4,11 @@ Finding the modules a pull request moves, as renames of their dotted paths.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 
 from basstler.class_property import classproperty
-from basstler.review_triage.commit_tree import MODULE_SUFFIX, CommitModules
+from basstler.review_triage.commit_tree import CommitModules
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -14,10 +16,12 @@ from basstler.review_triage.renames import (
     Rename,
     RenameDecisions,
 )
+from basstler.locations import FileSuffix
 
 # %% detection
 
 
+@dataclass(frozen=True, kw_only=True)
 class ModuleMoveDetection(RenameSource):
     """
     Detects a moved module file as a rename of its dotted path, where the old path is
@@ -28,26 +32,36 @@ class ModuleMoveDetection(RenameSource):
     """
 
     @classproperty
+    def finds_moves(cls) -> bool:
+        """
+        :meth:`RenameSource.finds_moves`: a moved file or definition leaves no name to
+        judge.
+        """
+        return True
+
+    @classproperty
     def label(cls) -> str:
         return "file move"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
-        base = CommitModules(changes.commits.base_tree)
-        head = CommitModules(changes.commits.head_tree)
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
+        base = CommitModules(tree=changes.commits.base_tree)
+        head = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
         for change in changes.files:
             if change.previous_path is None or {
                 change.previous_path.suffix,
                 change.path.suffix,
-            } != {MODULE_SUFFIX}:
+            } != {FileSuffix.PYTHON}:
                 continue
-            old = base.module_path(change.previous_path)
-            new = head.module_path(change.path)
+            old = base.module_path(path=change.previous_path)
+            new = head.module_path(path=change.path)
             if (
                 old != new
                 and DOTTED_NAME_SEPARATOR in old
-                and not head.tree.mentions(old)
-                and not base.tree.mentions(new)
+                and not head.tree.mentions(word=old)
+                and not base.tree.mentions(word=new)
             ):
-                renames.append(Rename(old, new, self))
-        return RenameDecisions(tuple(sorted(renames, key=lambda rename: rename.old)))
+                renames.append(Rename(old=old, new=new, found_by=self))
+        return RenameDecisions(
+            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+        )

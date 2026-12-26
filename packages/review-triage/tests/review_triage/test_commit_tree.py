@@ -13,6 +13,7 @@ from basstler.review_triage.definitions import DefinitionIndex
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler.text_file import TextFile
 
 BASE_CLASS = "Shape"
 """
@@ -26,10 +27,14 @@ def class_headers(scratch_repository: ScratchRepository) -> CommitModules:
     :return: The modules of a commit holding the class header dataset.
     """
     for module in DatasetLocation.CLASS_HEADERS.iterdir():
-        scratch_repository.write(module.name, module.read_text(encoding="utf-8"))
-    scratch_repository.commit_everything("Add the classes")
+        scratch_repository.write(
+            relative_path=module.name, content=TextFile(path=module).read()
+        )
+    scratch_repository.commit_everything(message="Add the classes")
     git = scratch_repository.git
-    return CommitModules(CommitTree(git, git.commit_at("HEAD")))
+    return CommitModules(
+        tree=CommitTree(git=git, commit=git.commit_at(reference="HEAD"))
+    )
 
 
 # %% the classes inheriting from a class
@@ -44,7 +49,7 @@ def test_the_files_subclassing_a_class_are_those_naming_it_among_their_bases(
     """
     commit = class_headers.tree.commit
 
-    found = class_headers.files_subclassing(BASE_CLASS)
+    found = class_headers.files_subclassing(name=BASE_CLASS)
 
     assert set(found) == {f"{commit}:circle.py", f"{commit}:square.py"}
 
@@ -54,6 +59,6 @@ def test_every_subclass_of_a_commit_is_found(class_headers: CommitModules):
     The classes of a commit inheriting from a class are found wherever their bases are
     written.
     """
-    found = DefinitionIndex(class_headers).subclasses_of(BASE_CLASS)
+    found = DefinitionIndex(search=class_headers).subclasses_of(name=BASE_CLASS)
 
     assert {definition.name for definition in found} == {"Circle", "Square"}

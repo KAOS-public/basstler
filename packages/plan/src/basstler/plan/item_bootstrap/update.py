@@ -22,7 +22,7 @@ from basstler.plan.model import (
 # %% updating an item
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedNote:
     """
     The note an item's manifest entry carries, as YAML read it back.
@@ -38,7 +38,7 @@ class RecordedNote:
     How the note is written in the manifest, which decides how its paragraphs read back.
     """
 
-    def extended_by(self, addition: str) -> str:
+    def extended_by(self, *, addition: str) -> str:
         """
         The note with *addition* as a further paragraph, its paragraphs separated by
         blank lines as :class:`basstler.plan.model.Prose` reads them.
@@ -57,7 +57,7 @@ class RecordedNote:
         return "\n\n".join(paragraphs)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemUpdateRequest(HasSourcesToAdd):
     """
     What updating one item needs: which item, and which fields to set on it.
@@ -83,7 +83,7 @@ class ItemUpdateRequest(HasSourcesToAdd):
     A further paragraph for the item's recorded note, rather than a replacement for it.
     """
 
-    def update(self, project_root: Path) -> BootstrapReport:
+    def update(self, *, project_root: Path) -> BootstrapReport:
         """
         Set the item's fields and push the manifest, leaving the roadmap alone.
 
@@ -92,35 +92,53 @@ class ItemUpdateRequest(HasSourcesToAdd):
         :raises UnknownItemError: If the plan tracks no item of that id.
         :return: What was written.
         """
-        documents = PlanDocuments.load(self.plan_identifier, project_root)
-        manifest = ManifestText.from_text(documents.manifest_text)
+        documents = PlanDocuments.load(
+            plan_identifier=self.plan_identifier, project_root=project_root
+        )
+        manifest = ManifestText.from_text(manifest_text=documents.manifest_text)
         values_by_key = {
             **self.values_by_key,
-            **PlanItem(documents.item(self.item_identifier)).values_adding_sources(
-                self.sources_to_add
-            ),
+            **PlanItem(
+                content=documents.item(item_identifier=self.item_identifier)
+            ).values_adding_sources(added=self.sources_to_add),
         }
         if self.notes_to_append is not None:
             recorded = RecordedNote(
-                text=documents.item(self.item_identifier).get(ManifestKey.NOTES.key),
+                text=documents.item(item_identifier=self.item_identifier).get(
+                    ManifestKey.NOTES.key
+                ),
                 style=manifest.block_scalar_style(
-                    self.plan_identifier, self.item_identifier, ManifestKey.NOTES
+                    plan_identifier=self.plan_identifier,
+                    item_identifier=self.item_identifier,
+                    manifest_key=ManifestKey.NOTES,
                 ),
             )
             values_by_key[ManifestKey.NOTES] = recorded.extended_by(
-                self.notes_to_append
+                addition=self.notes_to_append
             )
-        manifest_text = manifest.with_item_fields(
-            self.plan_identifier, self.item_identifier, values_by_key
+        manifest_text = manifest.set_item_fields(
+            plan_identifier=self.plan_identifier,
+            item_identifier=self.item_identifier,
+            values_by_key=values_by_key,
         )
-        documents.save(manifest_text, documents.roadmap_text, project_root)
+        saved = documents.save(
+            manifest_text=manifest_text,
+            roadmap_text=documents.roadmap_text,
+            project_root=project_root,
+        )
         written_note = values_by_key.get(ManifestKey.NOTES)
+        saved_item = saved.items_by_identifier.get(self.item_identifier)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             note_paragraphs=(
-                len(Prose(written_note).paragraphs)
+                len(Prose(text=written_note).paragraphs)
                 if written_note is not None
+                else None
+            ),
+            blocker_count=(
+                len(PlanItem(content=saved_item).blockers)
+                if ManifestKey.BLOCKERS in values_by_key and saved_item is not None
                 else None
             ),
         )

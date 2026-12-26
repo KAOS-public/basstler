@@ -6,11 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
-from typing import TYPE_CHECKING
+from pathlib import Path, PurePath
+from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandResult
@@ -19,12 +20,13 @@ from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import GitHubAddress, Repository
 
 if TYPE_CHECKING:
+    from basstler.plan_site.hub import HubFileKey
     from basstler.plan_site.site_read import SiteReadFix
 
 # %% publishing the site
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesRepositoryUnresolvedError(DataclassException, LookupError):
     """
     Raised when the notes remote names no GitHub repository, so there is nothing to
@@ -37,7 +39,9 @@ class NotesRepositoryUnresolvedError(DataclassException, LookupError):
     """
 
     def error_message(self) -> str:
-        return f"the notes remote '{self.notes_remote}' names no GitHub repository"
+        return CredentialRedaction.from_environment().redacted(
+            text=f"the notes remote '{self.notes_remote}' names no GitHub repository"
+        )
 
     def suggest_correction(self) -> str:
         return (
@@ -45,7 +49,7 @@ class NotesRepositoryUnresolvedError(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteRepositoryUnreachableError(CommandFailure, DataclassException):
     """
     Raised when GitHub refuses to show the site repository, so whether it exists, and
@@ -61,7 +65,6 @@ class SiteRepositoryUnreachableError(CommandFailure, DataclassException):
     """
     The repository that builds and serves the plan site.
     """
-
     refusal: GitHubCallFailed
     """
     Why GitHub would not show it.
@@ -97,7 +100,7 @@ class PushRefusal(StrEnum):
     """
 
     @classmethod
-    def read_from(cls, error_output: str) -> PushRefusal | None:
+    def read_from(cls, *, error_output: str) -> PushRefusal | None:
         """
         :param error_output: What git printed refusing a push.
         :return: The refusal it reports, ``None`` when it reports none of these.
@@ -134,7 +137,7 @@ class PublicationPushRefusedError(GitCommandFailed):
 
     @classmethod
     def from_push(
-        cls, push: GitCommandResult, notes_remote: str, notes_repository: Repository
+        cls, *, push: GitCommandResult, notes_remote: str, notes_repository: Repository
     ) -> PublicationPushRefusedError:
         """
         :param push: The refused push.
@@ -155,7 +158,7 @@ class PublicationPushRefusedError(GitCommandFailed):
         """
         Why the push was refused, ``None`` when git does not say.
         """
-        return PushRefusal.read_from(self.detail)
+        return PushRefusal.read_from(error_output=self.detail)
 
     def suggest_correction(self) -> str:
         """
@@ -164,9 +167,9 @@ class PublicationPushRefusedError(GitCommandFailed):
         """
         refusals = [self.refusal] if self.refusal else list(PushRefusal)
         fixes = " or ".join(f"`{refusal.fix}`" for refusal in refusals)
-        ssh_url = self.notes_repository.clone_url_under(GitHubAddress.SSH)
-        return (
-            f"run {fixes}, or reach GitHub over SSH: point the notes remote "
+        ssh_url = self.notes_repository.clone_url_under(root=GitHubAddress.SSH)
+        return CredentialRedaction.from_environment().redacted(
+            text=f"run {fixes}, or reach GitHub over SSH: point the notes remote "
             f"'{self.notes_remote}' at {ssh_url}, and publication pushes every "
             "repository over SSH"
         )
@@ -175,7 +178,7 @@ class PublicationPushRefusedError(GitCommandFailed):
 # %% reading the hub file
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RegistryUnreadableError(DataclassException):
     """
     Raised when the registry's notes branch cannot be fetched, so the site cannot know
@@ -209,7 +212,7 @@ class RegistryUnreadableError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NoRegistryNamed(DataclassException, LookupError):
     """
     Raised when a command is given no registry and the checkout it runs in names none.
@@ -227,7 +230,84 @@ class NoRegistryNamed(DataclassException, LookupError):
         return "name the registry with --registry <owner>/<repository>"
 
 
-@dataclass
+@dataclass(kw_only=True)
+class MissingHubFileKeyError(DataclassException, KeyError):
+    """
+    Raised when a hub file lacks a key it cannot be read without.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    key: HubFileKey
+    """
+    The key it lacks.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.hub_path.as_posix()} has no '{self.key}'"
+
+    def suggest_correction(self) -> str:
+        return f"add '{self.key}' to it on the notes branch"
+
+
+@dataclass(kw_only=True)
+class MalformedHubEntryError(DataclassException, ValueError):
+    """
+    Raised when a hub file lists something that is no repository.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    entry: Any
+    """
+    What it lists, as its YAML reads.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=f"{self.hub_path.as_posix()} lists {self.entry!r}, which is no repository"
+        )
+
+    def suggest_correction(self) -> str:
+        return "write it as 'owner/name' on the notes branch, or remove it"
+
+
+@dataclass(kw_only=True)
+class MalformedHubListError(DataclassException, ValueError):
+    """
+    Raised when a hub file's repositories are written as something else than a list.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    listed: Any
+    """
+    What it holds in place of the list, as its YAML reads.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=f"{self.hub_path.as_posix()} holds {self.listed!r} where it lists its "
+            "repositories, which is no list"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "write each repository on a line of its own as '- owner/name' on the notes "
+            "branch"
+        )
+
+
+@dataclass(kw_only=True)
 class RegistryFileMissing(DataclassException, LookupError):
     """
     Raised when the registry's notes lack a file a command needs.
@@ -250,7 +330,7 @@ class RegistryFileMissing(DataclassException, LookupError):
         return f"save {self.path.name} to the notes branch of {self.registry}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlansCheckoutFailedError(DataclassException):
     """
     Raised when a fetched notes branch's plans cannot be written out, so publishing the
@@ -277,7 +357,7 @@ class PlansCheckoutFailedError(DataclassException):
 # %% storing the token
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanSiteUnrecordedError(DataclassException, LookupError):
     """
     Raised when the notes branch records no plan site, so a token has no build to start.
@@ -295,7 +375,7 @@ class PlanSiteUnrecordedError(DataclassException, LookupError):
         return "set the plan site up with /setup-personal-notes"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanSiteTokenNotEnteredError(DataclassException, ValueError):
     """
     Raised when no token was typed at the hidden terminal prompt that asks for it.
@@ -329,7 +409,7 @@ class PlanSiteTokenNotEnteredError(DataclassException, ValueError):
 # %% serving the site on this computer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UserServiceInstallError(DataclassException):
     """
     Raised when the plan site's user service cannot be installed.
@@ -350,7 +430,7 @@ class UserServiceInstallError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LocalSitePortTaken(DataclassException):
     """
     Raised when the port the local plan site is to be served on is already taken.

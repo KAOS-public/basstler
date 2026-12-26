@@ -63,7 +63,7 @@ def build_local_site(
     :param priority_policy: The policy to rank what to work on next by, ``None`` to
         rank nothing.
     """
-    hub = selection.hub(github or GitHubRestClient(), address.site_url)
+    hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
     HubSite(
         address=address,
         pull_request_source=pull_request_source,
@@ -71,10 +71,10 @@ def build_local_site(
         publication_scope=EveryRepository(),
         remote_root=selection.remote_root,
         priority_policy=priority_policy,
-    ).build(output)
+    ).build(output=output)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SubprocessSiteBuild(SiteBuild):
     """
     Builds the site in a process of its own, with ``gh``'s login lent to its git, so a
@@ -91,11 +91,11 @@ class SubprocessSiteBuild(SiteBuild):
     How many lines from the end of a failed build's error output are reported.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         lent = TransientGitSetting(
-            f"credential.{GitHubAddress.WEB}.helper",
-            GitHubLoginLendingRunner.credential_helper,
-        ).variables(os.environ)
+            key=f"credential.{GitHubAddress.WEB}.helper",
+            value=GitHubLoginLendingRunner.credential_helper,
+        ).variables(environment=os.environ)
         completed = subprocess.run(
             [*self.command, LocalBuildOption.OUTPUT, str(output)],
             capture_output=True,
@@ -137,7 +137,10 @@ def build(
     ranks = priority_policy is not None
     build_local_site(
         selection,
-        SiteAddress(site_url, LocalSiteServer.api_root_under(site_url)),
+        SiteAddress(
+            site_url=site_url,
+            api_root=LocalSiteServer.api_root_under(site_url=site_url),
+        ),
         GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
             reads_changed_line_counts=ranks,

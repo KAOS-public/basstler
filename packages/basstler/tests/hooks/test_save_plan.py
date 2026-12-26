@@ -16,7 +16,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from basstler.plan.exceptions import PlanInAnotherRepository, UnknownManifestValue
+from basstler.plan.exceptions import (
+    ItemWithoutIdentifier,
+    PlanInAnotherRepository,
+    UnknownManifestValue,
+)
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
@@ -28,6 +32,7 @@ from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.merge import PlanVersion
 import basstler.github
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.work_classification import WorkKind
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
 from basstler.recommender.locations import RecommenderProjectLocation
@@ -62,6 +67,8 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
+    version_with_items,
+    without_a_name,
 )
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
@@ -112,18 +119,18 @@ def save_plan_repository(scratch_repository: ScratchRepository) -> ScratchReposi
     )
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
-        build_start, DatasetLocation.BUILD_START_STUB
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
     )
     scratch_repository.replace_package_module(
-        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
-    scratch_repository.serve_origin_as(dataset_plan_repository().clone_url)
+    scratch_repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
     return scratch_repository
 
 
@@ -138,7 +145,7 @@ def run_save_plan(
     :return: The finished subprocess.
     """
     return repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name, *arguments
+        *arguments, script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name
     )
 
 
@@ -169,9 +176,9 @@ def test_refuses_when_a_declared_dependency_is_not_installed(
     """
     declaration_file(save_plan_repository).write_text(
         ProjectDeclaration(
-            name=ProjectDeclaration.of_this_package().name,
+            name=ProjectDeclaration.from_this_package().name,
             dependencies=(UNINSTALLABLE_REQUIREMENT,),
-        ).as_toml(),
+        ).to_toml(),
         encoding="utf-8",
     )
 
@@ -209,11 +216,12 @@ def test_refuses_a_manifest_the_plan_site_would_reject(
     Nothing reaches the notes branch that the plan site could not then be built from.
     """
     manifest_path = save_plan_repository.write(
-        PlanDocument.MANIFEST,
-        DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.read_text(encoding="utf-8"),
+        relative_path=PlanDocument.MANIFEST,
+        content=DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.read_text(encoding="utf-8"),
     )
     roadmap_path = save_plan_repository.write(
-        PlanDocument.ROADMAP, DatasetLocation.ROADMAP.read_text(encoding="utf-8")
+        relative_path=PlanDocument.ROADMAP,
+        content=DatasetLocation.ROADMAP.read_text(encoding="utf-8"),
     )
 
     result = run_save_plan(
@@ -227,7 +235,7 @@ def test_refuses_a_manifest_the_plan_site_would_reject(
 
     assert result.returncode == 1
     verify_checkout = save_plan_repository.clone_notes_branch(
-        save_plan_repository.project_root.parent / "verify-checkout"
+        destination=save_plan_repository.project_root.parent / "verify-checkout"
     )
     assert not (
         verify_checkout / ProjectLocation.PLANS / DatasetPlan.IDENTIFIER
@@ -254,7 +262,7 @@ def test_saves_a_plan_to_notes_in_a_separate_repository(
     Notes kept in a repository of their own take the plan of the project they are for.
     """
     save_plan_repository.serve_notes_remote_as(
-        Repository("notes-owner", "project-notes").clone_url
+        clone_url=Repository(owner="notes-owner", name="project-notes").clone_url
     )
 
     result = save_dataset_plan(save_plan_repository)
@@ -274,7 +282,7 @@ def test_refuses_to_save_to_a_notes_repository_this_session_cannot_reach(
     before anything is pushed.
     """
     save_plan_repository.replace_package_module(
-        access, DatasetLocation.NOTES_ACCESS_STUB
+        module=access, stand_in=DatasetLocation.NOTES_ACCESS_STUB
     )
 
     result = save_dataset_plan(save_plan_repository)
@@ -293,17 +301,17 @@ def test_refuses_a_plan_for_another_repository(
     A plan is saved only from a checkout of the repository its work is for, so a save
     from any other checkout is refused before anything is pushed.
     """
-    checkout_repository = Repository("another-owner", "another-repository")
-    save_plan_repository.serve_origin_as(checkout_repository.clone_url)
+    checkout_repository = Repository(owner="another-owner", name="another-repository")
+    save_plan_repository.serve_origin_as(clone_url=checkout_repository.clone_url)
 
     result = save_dataset_plan(save_plan_repository)
 
     assert result.returncode == 1
     assert (
         PlanInAnotherRepository(
-            DatasetPlan.IDENTIFIER.value,
-            dataset_plan_repository(),
-            checkout_repository,
+            plan_identifier=DatasetPlan.IDENTIFIER.value,
+            default_repository=dataset_plan_repository(),
+            checkout_repository=checkout_repository,
         ).error_message()
         in result.stderr
     )
@@ -361,15 +369,19 @@ def save_depending_on(
         DatasetLocation.PLANS.value / FixturePlanId.OTHER / PlanDocument.MANIFEST
     )
     repository.update_notes_branch_file(
-        ProjectLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST,
-        other_plan_manifest.read_text(encoding="utf-8"),
+        relative_path=ProjectLocation.PLANS
+        / FixturePlanId.OTHER
+        / PlanDocument.MANIFEST,
+        content=other_plan_manifest.read_text(encoding="utf-8"),
     )
     manifest = yaml.safe_load(DatasetLocation.PLAN.read_text(encoding="utf-8"))
     manifest[ManifestKey.ITEMS.key][0][ManifestKey.DEPENDS_ON.key] = [dependency_text]
-    manifest_path = repository.write(PlanDocument.MANIFEST, yaml.safe_dump(manifest))
+    manifest_path = repository.write(
+        relative_path=PlanDocument.MANIFEST, content=yaml.safe_dump(manifest)
+    )
     roadmap_path = repository.write(
-        PlanDocument.ROADMAP,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8"),
+        relative_path=PlanDocument.ROADMAP,
+        content=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8"),
     )
     return run_save_plan(
         repository,
@@ -384,6 +396,7 @@ def save_depending_on(
 def test_saves_a_manifest_naming_an_item_of_a_plan_on_the_notes_branch(
     save_plan_repository: ScratchRepository,
 ):
+    """Saves a manifest naming an item of a plan on the notes branch."""
     result = save_depending_on(
         save_plan_repository, foreign_reference(ForeignItemId.READY)
     )
@@ -395,6 +408,7 @@ def test_saves_a_manifest_naming_an_item_of_a_plan_on_the_notes_branch(
 def test_refuses_a_manifest_naming_a_plan_the_notes_branch_lacks(
     save_plan_repository: ScratchRepository,
 ):
+    """Refuses a manifest naming a plan the notes branch lacks."""
     result = save_depending_on(
         save_plan_repository,
         foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT),
@@ -410,8 +424,10 @@ def test_refuses_a_manifest_naming_a_plan_the_notes_branch_lacks(
 
 
 def test_manifest_without_roadmap_fails(save_plan_repository: ScratchRepository):
+    """Manifest without roadmap fails."""
     manifest_path = save_plan_repository.write(
-        PlanDocument.MANIFEST, DatasetLocation.PLAN.read_text(encoding="utf-8")
+        relative_path=PlanDocument.MANIFEST,
+        content=DatasetLocation.PLAN.read_text(encoding="utf-8"),
     )
     result = run_save_plan(
         save_plan_repository,
@@ -426,8 +442,10 @@ def test_manifest_without_roadmap_fails(save_plan_repository: ScratchRepository)
 
 
 def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository):
+    """Roadmap without manifest fails."""
     roadmap_path = save_plan_repository.write(
-        PlanDocument.ROADMAP, DatasetLocation.ROADMAP.read_text(encoding="utf-8")
+        relative_path=PlanDocument.ROADMAP,
+        content=DatasetLocation.ROADMAP.read_text(encoding="utf-8"),
     )
     result = run_save_plan(
         save_plan_repository,
@@ -447,9 +465,10 @@ def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository)
 def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     save_plan_repository: ScratchRepository,
 ):
+    """Saves the manifest and roadmap extracted from claude local md markers."""
     save_plan_repository.write(
-        PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
-        f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
+        content=f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
         f"{DatasetLocation.PLAN.read_text(encoding='utf-8')}"
         "<!-- END-PLAN-MANIFEST -->\n"
         f"<!-- BEGIN-PLAN-ROADMAP: {DatasetPlan.IDENTIFIER} -->\n"
@@ -463,7 +482,7 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     assert str(save_plan_repository.notes_remote_path) in result.stdout
 
     verify_checkout = save_plan_repository.clone_notes_branch(
-        save_plan_repository.project_root.parent / "verify-checkout"
+        destination=save_plan_repository.project_root.parent / "verify-checkout"
     )
     plan_directory = verify_checkout / ProjectLocation.PLANS / DatasetPlan.IDENTIFIER
     saved_manifest = (plan_directory / PlanDocument.MANIFEST).read_text(
@@ -479,11 +498,58 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     assert branch_index == f"item-a-branch\t{DatasetPlan.IDENTIFIER}\n"
 
 
+def write_plan_sections(
+    repository: ScratchRepository,
+    manifest: Path = DatasetLocation.PLAN.value,
+    roadmap: Path = DatasetLocation.ROADMAP.value,
+) -> None:
+    """
+    Write a plan's manifest and roadmap sections into the project's ``CLAUDE.local.md``.
+
+    :param repository: A fixture-built scratch repository.
+    :param manifest: The file holding the plan's manifest.
+    :param roadmap: The file holding its roadmap.
+    """
+    plan_identifier = PlanManifest.from_file(path=manifest).identifier
+    repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
+        content=f"<!-- BEGIN-PLAN-MANIFEST: {plan_identifier} -->\n"
+        f"{TextFile(path=manifest).read()}"
+        "<!-- END-PLAN-MANIFEST -->\n"
+        f"<!-- BEGIN-PLAN-ROADMAP: {plan_identifier} -->\n"
+        f"{TextFile(path=roadmap).read()}"
+        "<!-- END-PLAN-ROADMAP -->\n",
+    )
+
+
+def test_a_save_does_not_take_the_plan_of_a_branch_equal_only_as_a_number(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    A save on ``7.30`` that names no plan is refused when only ``7.3`` is tracked.
+    """
+    save_plan_repository.update_notes_branch_file(
+        relative_path=PersonalNotesPath.BRANCH_INDEX.value,
+        content=f"7.3\t{DatasetPlan.IDENTIFIER}\n",
+    )
+    write_plan_sections(save_plan_repository)
+    save_plan_repository.run_git("checkout", "--quiet", "-b", "7.30")
+
+    result = run_save_plan(save_plan_repository)
+
+    assert result.returncode == 1
+    assert not saved_plan_directory(
+        save_plan_repository, DatasetPlan.IDENTIFIER
+    ).exists()
+
+
 def test_missing_marker_pair_fails_with_a_clear_message(
     save_plan_repository: ScratchRepository,
 ):
+    """Missing marker pair fails with a clear message."""
     save_plan_repository.write(
-        PersonalNotesPath.LOCAL_INSTRUCTIONS.value, "no markers here\n"
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
+        content="no markers here\n",
     )
     result = run_save_plan(save_plan_repository, DatasetPlan.IDENTIFIER)
     assert result.returncode == 1
@@ -511,7 +577,7 @@ def save_from_files_arguments(manifest: Path, roadmap: Path) -> list[str]:
     :return: The arguments saving a manifest and roadmap read from files.
     """
     return [
-        PlanManifest.from_file(manifest).identifier,
+        PlanManifest.from_file(path=manifest).identifier,
         PlanSavingOption.MANIFEST,
         str(manifest),
         PlanSavingOption.ROADMAP,
@@ -523,20 +589,46 @@ def saved_plan_directory(repository: ScratchRepository, plan_identifier: str) ->
     """
     :return: The plan's directory in a fresh clone of the notes branch.
     """
-    checkout = repository.clone_notes_branch(repository.project_root.parent / "verify")
+    checkout = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "verify"
+    )
     return checkout / ProjectLocation.PLANS / plan_identifier
 
 
 def test_a_save_drops_the_landed_items(save_plan_repository: ScratchRepository):
+    """A save drops the landed items."""
     result = save_from_files(
         save_plan_repository,
         DatasetLocation.PLAN_WITH_LANDED_ITEMS,
         DatasetLocation.ROADMAP_OF_STANDING_RULES,
     )
     assert result.returncode == 0, result.stderr
-    manifest = PlanManifest.from_file(DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
     saved = PlanManifest.from_file(
-        saved_plan_directory(save_plan_repository, manifest.identifier)
+        path=saved_plan_directory(save_plan_repository, manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert saved == manifest.without_landed_items()
+
+
+def test_saving_the_same_plan_again_counts_its_landed_items_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    The items landed once, however often the session saves the files that hold them.
+    """
+    files = (
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    first = save_from_files(save_plan_repository, *files)
+
+    again = save_from_files(save_plan_repository, *files)
+
+    assert (first.returncode, again.returncode) == (0, 0), first.stderr + again.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, manifest.identifier)
         / PlanDocument.MANIFEST
     )
     assert saved == manifest.without_landed_items()
@@ -549,30 +641,66 @@ def test_a_save_drops_an_item_github_reports_merged(
     A save records an item done whose pull request merged, and so drops it.
     """
     plan = LandedItemsPlan.read()
-    in_progress = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    in_progress = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_from_files_arguments(
             DatasetLocation.PLAN_WITH_LANDED_ITEMS,
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
         ),
         **{
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 0, result.stderr
     saved = PlanManifest.from_file(
-        saved_plan_directory(save_plan_repository, plan.manifest.identifier)
+        path=saved_plan_directory(save_plan_repository, plan.manifest.identifier)
         / PlanDocument.MANIFEST
     )
     assert (
         saved
-        == plan.manifest.with_items_done(
-            {in_progress.identifier}
+        == plan.manifest.mark_items_done(
+            identifiers={in_progress.identifier}
+        ).without_landed_items()
+    )
+
+
+def test_saves_of_the_same_plan_sections_count_a_merged_item_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    A session's ``CLAUDE.local.md`` goes on holding the items its first save dropped.
+    """
+    plan = LandedItemsPlan.read()
+    in_progress = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    write_plan_sections(
+        save_plan_repository,
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    saves = [
+        save_plan_repository.run_hook_script(
+            plan.manifest.identifier,
+            **{
+                PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
+            },
+            script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+        )
+        for _ in range(3)
+    ]
+
+    assert [save.returncode for save in saves] == [0, 0, 0], saves[-1].stderr
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, plan.manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert (
+        saved
+        == plan.manifest.mark_items_done(
+            identifiers={in_progress.identifier}
         ).without_landed_items()
     )
 
@@ -586,17 +714,17 @@ def test_a_save_whose_pull_requests_could_not_be_read_saves_the_plan_unchanged(
     plan = LandedItemsPlan.read()
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_from_files_arguments(
             DatasetLocation.PLAN_WITH_LANDED_ITEMS,
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
         ),
         **{PullRequestStubVariable.RECORDING: str(tmp_path / "no-recording.json")},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 0, result.stderr
     saved = PlanManifest.from_file(
-        saved_plan_directory(save_plan_repository, plan.manifest.identifier)
+        path=saved_plan_directory(save_plan_repository, plan.manifest.identifier)
         / PlanDocument.MANIFEST
     )
     assert saved == plan.manifest.without_landed_items()
@@ -608,10 +736,12 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
     """
     A save names the page the plan site publishes the plan on.
     """
-    save_plan_repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
+    save_plan_repository.serve_notes_remote_as(
+        clone_url=SiteRepository.NOTES.value.clone_url
+    )
     save_plan_repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB,
-        PlanHub(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
             registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),
@@ -624,8 +754,8 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
     )
 
     assert result.returncode == 0, result.stderr
-    page_url = SiteAddress(SiteSampleText.SITE_URL.value).plan_url(
-        SiteRepository.NOTES.value, DatasetPlan.IDENTIFIER
+    page_url = SiteAddress(site_url=SiteSampleText.SITE_URL.value).plan_url(
+        repository=SiteRepository.NOTES.value, plan_identifier=DatasetPlan.IDENTIFIER
     )
     assert result.stdout.splitlines()[-1].endswith(page_url)
 
@@ -642,8 +772,8 @@ def test_a_save_names_the_items_depending_on_a_deferred_item(
     """
     waiting = DeferredDependencyPlan.WAITING
     save_plan_repository.update_notes_branch_file(
-        ProjectLocation.PLANS / waiting / PlanDocument.MANIFEST,
-        TextFile(waiting.manifest).read(),
+        relative_path=ProjectLocation.PLANS / waiting / PlanDocument.MANIFEST,
+        content=TextFile(path=waiting.manifest).read(),
     )
     deferring = DeferredDependencyPlan.DEFERRING
 
@@ -655,7 +785,7 @@ def test_a_save_names_the_items_depending_on_a_deferred_item(
 
     assert result.returncode == 0, result.stderr
     report = DeferredDependencyReport(
-        deferring.plan, deferred_dependency_plan_directory()
+        plan=deferring.plan, plan_directory=deferred_dependency_plan_directory()
     )
     assert report.text in result.stdout
 
@@ -665,8 +795,8 @@ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchReposito
     A save to a repository the plan site lists starts the site's build itself.
     """
     save_plan_repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB,
-        PlanHub(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
             registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),
@@ -682,6 +812,33 @@ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchReposito
     assert build_start.__name__ in result.stdout.splitlines()
 
 
+def test_a_save_names_the_command_that_starts_a_build_that_failed(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Saving again starts no build, as it has no changes, so the save names what does.
+    """
+    save_plan_repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.FAILING_BUILD_START_STUB
+    )
+    save_plan_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
+            registry=str(SiteRepository.NOTES.value),
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text(),
+    )
+
+    result = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert build_start.BUILD_START_COMMAND in result.stdout
+
+
 def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     save_plan_repository: ScratchRepository,
 ):
@@ -691,8 +848,10 @@ def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     error on, rather than saying no site lists the repository.
     """
     save_plan_repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB,
-        yaml.safe_dump({HubFileKey.SITE_URL.value: SiteSampleText.SITE_URL.value}),
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=yaml.safe_dump(
+            {HubFileKey.SITE_URL.value: SiteSampleText.SITE_URL.value}
+        ),
     )
 
     result = save_from_files(
@@ -714,12 +873,14 @@ def test_a_save_warns_of_a_focus_the_notes_policy_does_not_declare(
     declare, which the save names and saves all the same.
     """
     save_plan_repository.update_notes_branch_file(
-        RecommenderProjectLocation.PRIORITY_POLICY,
-        TextFile(PriorityPolicyFile.EVERY_SECTION.value).read(),
+        relative_path=RecommenderProjectLocation.PRIORITY_POLICY,
+        content=TextFile(path=PriorityPolicyFile.EVERY_SECTION.value).read(),
     )
-    plan = PlanManifest.from_file(DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
+    plan = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
     undeclared = UnknownManifestValue(
-        ManifestKey.FOCUS, plan.content[ManifestKey.FOCUS.key][0], None
+        key=ManifestKey.FOCUS,
+        value=plan.content[ManifestKey.FOCUS.key][0],
+        item_identifier=None,
     )
 
     result = save_from_files(
@@ -733,7 +894,7 @@ def test_a_save_warns_of_a_focus_the_notes_policy_does_not_declare(
         f"{plan.identifier}: {undeclared.error_message()}" in result.stderr.splitlines()
     )
     saved = PlanManifest.from_file(
-        saved_plan_directory(save_plan_repository, plan.identifier)
+        path=saved_plan_directory(save_plan_repository, plan.identifier)
         / PlanDocument.MANIFEST
     )
     assert saved.content[ManifestKey.FOCUS.key] == plan.content[ManifestKey.FOCUS.key]
@@ -745,9 +906,11 @@ def test_a_save_to_notes_without_a_policy_checks_no_focus(
     """
     With no policy on the notes branch nothing declares focus areas, so none is named.
     """
-    plan = PlanManifest.from_file(DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
+    plan = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
     undeclared = UnknownManifestValue(
-        ManifestKey.FOCUS, plan.content[ManifestKey.FOCUS.key][0], None
+        key=ManifestKey.FOCUS,
+        value=plan.content[ManifestKey.FOCUS.key][0],
+        item_identifier=None,
     )
 
     result = save_from_files(
@@ -763,15 +926,18 @@ def test_a_save_to_notes_without_a_policy_checks_no_focus(
 def test_a_plan_with_every_item_landed_is_removed(
     save_plan_repository: ScratchRepository,
 ):
-    plan_identifier = PlanManifest.from_file(DatasetLocation.PLAN_ALL_LANDED).identifier
+    """A plan with every item landed is removed."""
+    plan_identifier = PlanManifest.from_file(
+        path=DatasetLocation.PLAN_ALL_LANDED
+    ).identifier
     plan_directory = ProjectLocation.PLANS / plan_identifier
     save_plan_repository.update_notes_branch_file(
-        plan_directory / PlanDocument.MANIFEST,
-        DatasetLocation.PLAN_ALL_LANDED.read_text(encoding="utf-8"),
+        relative_path=plan_directory / PlanDocument.MANIFEST,
+        content=DatasetLocation.PLAN_ALL_LANDED.read_text(encoding="utf-8"),
     )
     save_plan_repository.update_notes_branch_file(
-        plan_directory / PlanDocument.ROADMAP,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8"),
+        relative_path=plan_directory / PlanDocument.ROADMAP,
+        content=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8"),
     )
 
     result = save_from_files(
@@ -784,9 +950,37 @@ def test_a_plan_with_every_item_landed_is_removed(
     assert not saved_plan_directory(save_plan_repository, plan_identifier).exists()
 
 
+def test_a_plan_whose_last_item_was_taken_out_is_not_said_to_have_landed(
+    save_plan_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A plan is removed with its last item, whether that landed or was dropped.
+    """
+    saved = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    assert saved.returncode == 0, saved.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    without_items = tmp_path / PlanDocument.MANIFEST
+    PlanManifest(content={**manifest.content, ManifestKey.ITEMS.key: []}).write(
+        path=without_items
+    )
+
+    result = save_from_files(
+        save_plan_repository, without_items, DatasetLocation.ROADMAP_OF_STANDING_RULES
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not saved_plan_directory(save_plan_repository, manifest.identifier).exists()
+    assert "landed" not in result.stdout
+
+
 def test_a_roadmap_with_a_dated_section_is_refused(
     save_plan_repository: ScratchRepository,
 ):
+    """A roadmap with a dated section is refused."""
     result = save_from_files(
         save_plan_repository,
         DatasetLocation.PLAN_WITH_LANDED_ITEMS,
@@ -795,8 +989,70 @@ def test_a_roadmap_with_a_dated_section_is_refused(
     assert result.returncode == 1
     assert not saved_plan_directory(
         save_plan_repository,
-        PlanManifest.from_file(DatasetLocation.PLAN_WITH_LANDED_ITEMS).identifier,
+        PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS).identifier,
     ).exists()
+
+
+# %% a plan saved with an item that has neither an id nor a branch
+
+
+def publish_and_save(
+    repository: ScratchRepository, saved: PlanVersion, session: PlanVersion
+) -> subprocess.CompletedProcess[str]:
+    """
+    :param repository: A fixture-built scratch repository.
+    :param saved: The fixture plan as the notes branch already holds it.
+    :param session: The plan as the session wrote it.
+    :return: The finished save of *session*.
+    """
+    for document, text in (
+        (PlanDocument.MANIFEST, saved.manifest_text),
+        (PlanDocument.ROADMAP, saved.roadmap_text),
+    ):
+        repository.update_notes_branch_file(
+            relative_path=plan_path(document), content=text
+        )
+    return save_version(repository, session)
+
+
+def test_a_plan_saved_with_a_nameless_item_is_refused_until_the_item_is_named(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Saving such a plan again, even unchanged, names the item and the way out.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+
+    result = publish_and_save(save_plan_repository, saved, saved)
+
+    problem = ItemWithoutIdentifier(
+        plan_identifier=PLAN_IDENTIFIER,
+        position=2,
+        title=second[ManifestKey.TITLE.key],
+    )
+    assert result.returncode == 1
+    assert problem.error_message() in result.stderr
+    assert problem.suggest_correction() in result.stderr
+
+
+@pytest.mark.parametrize("is_removed", [False, True])
+def test_a_plan_saved_with_a_nameless_item_is_saved_once_the_item_is_named_or_removed(
+    save_plan_repository: ScratchRepository, is_removed: bool
+):
+    """
+    What the refusal of such a plan suggests, or removing the item, ends the refusal.
+    """
+    first, second = read_version().items_by_identifier.values()
+    named = {**second, ManifestKey.KIND.key: WorkKind.FEATURE.value}
+    saved = version_with_items([first, without_a_name(named)])
+    session = version_with_items([first] if is_removed else [first, named])
+
+    result = publish_and_save(save_plan_repository, saved, session)
+
+    assert result.returncode == 0, result.stderr
+    published = published_version(save_plan_repository)
+    assert published.manifest_content == session.manifest_content
 
 
 # %% saving alongside another writer
@@ -817,7 +1073,7 @@ def plan_path(document: PlanDocument) -> str:
     """
     :return: Where the fixture plan keeps *document* on the notes branch.
     """
-    return document.path_within_notes_branch(PLAN_IDENTIFIER)
+    return document.path_within_notes_branch(plan_identifier=PLAN_IDENTIFIER)
 
 
 @pytest.fixture
@@ -830,10 +1086,10 @@ def plan_read_at(save_plan_repository: ScratchRepository) -> str:
     """
     version = read_version()
     save_plan_repository.update_notes_branch_file(
-        plan_path(PlanDocument.MANIFEST), version.manifest_text
+        relative_path=plan_path(PlanDocument.MANIFEST), content=version.manifest_text
     )
     save_plan_repository.update_notes_branch_file(
-        plan_path(PlanDocument.ROADMAP), version.roadmap_text
+        relative_path=plan_path(PlanDocument.ROADMAP), content=version.roadmap_text
     )
     return notes_branch_tip(save_plan_repository)
 
@@ -850,9 +1106,9 @@ def save_arguments(
     :param options: Further options to pass.
     :return: The arguments that save it.
     """
-    repository.serve_origin_as(PLAN_REPOSITORY.clone_url)
+    repository.serve_origin_as(clone_url=PLAN_REPOSITORY.clone_url)
     directory = repository.project_root / "session-plan"
-    version.write(directory)
+    version.write(directory=directory)
     return (
         PLAN_IDENTIFIER,
         PlanSavingOption.MANIFEST,
@@ -881,7 +1137,9 @@ def published_version(repository: ScratchRepository) -> PlanVersion:
     """
     :return: The fixture plan as the notes remote now holds it.
     """
-    return PlanVersion.from_directory(saved_plan_directory(repository, PLAN_IDENTIFIER))
+    return PlanVersion.from_directory(
+        directory=saved_plan_directory(repository, PLAN_IDENTIFIER)
+    )
 
 
 def prepare_concurrent_writer(
@@ -897,7 +1155,9 @@ def prepare_concurrent_writer(
         first write; ``None`` for writes that change nothing.
     :return: The clone's path, for the run's environment.
     """
-    writer = repository.clone_notes_branch(repository.project_root.parent / "writer")
+    writer = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "writer"
+    )
     for setting, value in (
         ("user.name", "Another Writer"),
         ("user.email", "another-writer@example.invalid"),
@@ -919,9 +1179,10 @@ def prepare_concurrent_writer(
 def test_a_save_keeps_another_writer_s_edit_to_another_item(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save keeps another writer s edit to another item."""
     latest = deferred(read_version(), SECOND_ITEM)
     save_plan_repository.update_notes_branch_file(
-        plan_path(PlanDocument.MANIFEST), latest.manifest_text
+        relative_path=plan_path(PlanDocument.MANIFEST), content=latest.manifest_text
     )
 
     result = save_version(
@@ -938,9 +1199,10 @@ def test_a_save_keeps_another_writer_s_edit_to_another_item(
 def test_a_save_refuses_an_item_another_writer_changed_since_the_read(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save refuses an item another writer changed since the read."""
     latest = deferred(read_version(), FIRST_ITEM)
     save_plan_repository.update_notes_branch_file(
-        plan_path(PlanDocument.MANIFEST), latest.manifest_text
+        relative_path=plan_path(PlanDocument.MANIFEST), content=latest.manifest_text
     )
 
     result = save_version(
@@ -957,11 +1219,11 @@ def test_a_save_refuses_an_item_another_writer_changed_since_the_read(
 def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A rejected push is retried onto the other writer s save."""
     latest = deferred(read_version(), SECOND_ITEM)
     writer = prepare_concurrent_writer(save_plan_repository, writes=1, version=latest)
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(
             save_plan_repository,
             blocked(read_version(), FIRST_ITEM),
@@ -969,22 +1231,55 @@ def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
             plan_read_at,
         ),
         **{ConcurrentWriterVariable.CHECKOUT: writer},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 0, result.stderr
     assert published_version(save_plan_repository) == blocked(latest, FIRST_ITEM)
 
 
+def test_a_retried_save_counts_an_item_dropped_before_only_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Neither attempt counts the item an earlier save already dropped and counted.
+    """
+    files = (
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    first = save_from_files(save_plan_repository, *files)
+    writer = prepare_concurrent_writer(save_plan_repository, writes=1)
+
+    retried = save_plan_repository.run_hook_script(
+        *save_from_files_arguments(
+            DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+            DatasetLocation.BRIEF_ROADMAP,
+        ),
+        **{ConcurrentWriterVariable.CHECKOUT: writer},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+    )
+
+    assert (first.returncode, retried.returncode) == (0, 0), retried.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert saved == manifest.without_landed_items()
+
+
 def test_a_save_without_its_read_point_still_retries_a_rejected_push(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save without its read point still retries a rejected push."""
     writer = prepare_concurrent_writer(save_plan_repository, writes=1)
     session = blocked(read_version(), FIRST_ITEM)
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(save_plan_repository, session),
         **{ConcurrentWriterVariable.CHECKOUT: writer},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 0, result.stderr
@@ -994,11 +1289,11 @@ def test_a_save_without_its_read_point_still_retries_a_rejected_push(
 def test_a_save_stops_after_its_attempts(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save stops after its attempts."""
     attempts = 2
     writer = prepare_concurrent_writer(save_plan_repository, writes=attempts)
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(
             save_plan_repository,
             blocked(read_version(), FIRST_ITEM),
@@ -1008,6 +1303,7 @@ def test_a_save_stops_after_its_attempts(
             str(attempts),
         ),
         **{ConcurrentWriterVariable.CHECKOUT: writer},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 1
@@ -1058,7 +1354,6 @@ def test_a_save_starts_python_exactly_as_often_as_budgeted(
     run_log = tmp_path / "interpreter-runs"
 
     result = save_plan_repository.run_hook_script(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_from_files_arguments(
             DatasetLocation.PLAN.value, DatasetLocation.ROADMAP.value
         ),
@@ -1067,8 +1362,9 @@ def test_a_save_starts_python_exactly_as_often_as_budgeted(
             InterpreterStubVariable.RUN_LOG: str(run_log),
             InterpreterStubVariable.INTERPRETER: sys.executable,
         },
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
 
     assert result.returncode == 0, result.stderr
-    runs = TextFile(run_log).read().splitlines()
+    runs = TextFile(path=run_log).read().splitlines()
     assert len(runs) == SAVE_PLAN_PYTHON_STARTS, runs

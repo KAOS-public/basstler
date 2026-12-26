@@ -7,17 +7,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.pull_request_state import (
     ForkLineage,
     LivePullRequests,
     LiveState,
     PullRequestRecord,
 )
-from basstler.github.repository import (
-    PullRequestReference,
-    Repository,
-)
+from basstler.github.repository import Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -44,7 +41,7 @@ from basstler.stack.promotion_link import PromotionLink, PromotionTarget
 # %% the classifier
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemClassifier(HasPublishedPlanPages):
     """
     Fills in every item's live state, pull request and drift, shows an item whose pull
@@ -81,131 +78,154 @@ class ItemClassifier(HasPublishedPlanPages):
 
         :return: Each item's card, by item id.
         """
-        self.dependencies.classify_live_states(self.live_pull_requests)
+        self.dependencies.classify_live_states(
+            live_pull_requests=self.live_pull_requests
+        )
         for item in self.plan.items:
-            self._classify_pull_request(item)
+            self._classify_pull_request(item=item)
         cards = {}
         for item in self.plan.items:
             card = ItemCard(
                 item=item,
                 dependency_chips=[
-                    DependencyChip.of(dependency, self.published_plan_pages)
-                    for dependency in self.dependencies.dependencies_of(item)
+                    DependencyChip.from_dependency(
+                        dependency=dependency,
+                        published_plan_pages=self.published_plan_pages,
+                    )
+                    for dependency in self.dependencies.dependencies_of(item=item)
                 ],
-                action=self._action_for(item),
-                promotion=self._promotion_for(item),
-                set_aside=self.plan.set_aside_of(item),
+                action=self._action_for(item=item),
+                promotion=self._promotion_for(item=item),
+                set_aside=self.plan.set_aside_of(item=item),
             )
-            card.pending_start_action = self._pending_start_action_for(card)
+            card.pending_start_action = self._pending_start_action_for(card=card)
             cards[item.identifier] = card
         return cards
 
-    def _classify_pull_request(self, item: Item) -> None:
+    def _classify_pull_request(self, *, item: Item) -> None:
         """
         Fill in what one item's own pull request decides about it.
         """
         if item.live_state is LiveState.MERGED:
             item.status = ItemStatus.DONE
-        item.pull_request_record = self._pull_request_record_of(item)
-        if item.pull_request_number is not None:
-            item.pull_request_reference = PullRequestReference(
-                self.plan.repository_of(item), item.pull_request_number
-            )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
-        item.drift_description = self._drift_description_of(item)
-        if item.live_state is LiveState.REPOSITORY_UNREADABLE:
-            repository = self.plan.repository_of(item)
+            item.pull_request_record.is_listed_upstream = self._is_listed_upstream(
+                item=item
+            )
+        item.drift_description = (
+            None
+            if self.plan.handover_record is not None
+            else self._drift_description_of(item=item)
+        )
+        if item.live_state in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
+            repository = self.plan.repository_of(item=item)
             item.access_warning = self.access_warning_of(
-                repository, self.live_pull_requests.read_failures[repository]
+                repository=repository,
+                refusal=self.live_pull_requests.read_failures[repository],
             )
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
-            and self.plan.set_aside_of(item) is None
+            and self.plan.set_aside_of(item=item) is None
         )
 
-    def _promotion_for(self, item: Item) -> PromotionButton | None:
+    def _is_listed_upstream(self, *, item: Item) -> bool | None:
+        """
+        :return: :attr:`PullRequestRecord.is_listed_upstream` of the item's pull
+            request.
+        """
+        repository = self.plan.repository_of(item=item)
+        if repository in self.live_pull_requests.forks_with_unread_upstream:
+            return None
+        return item.branch in self.live_pull_requests.upstream_pull_requests.get(
+            repository, {}
+        )
+
+    def _promotion_for(self, *, item: Item) -> PromotionButton | None:
         """
         :return: The button promoting the item's open pull request to the upstream of
-            the fork it is in, ``None`` when it is not open in a fork.
+            the fork it is in, ``None`` when it is not open in a fork or its plan was
+            handed over.
         """
-        lineage = self.live_pull_requests.fork_lineages.get(
-            self.plan.repository_of(item).full_name
-        )
+        if self.plan.handover_record is not None:
+            return None
+        fork = self.plan.repository_of(item=item)
+        lineage = self.live_pull_requests.fork_lineages.get(fork)
         record = item.pull_request_record
         if lineage is None or record is None or not item.has_open_pull_request:
             return None
-        blockers = self._readiness_of(item, record, lineage).blockers
-        fork = self.plan.repository_of(item)
-        link = PromotionLink.for_target(
-            PromotionTarget(
+        blockers = self._readiness_of(
+            item=item, record=record, lineage=lineage
+        ).blockers
+        link = PromotionLink.from_target(
+            target=PromotionTarget(
                 upstream_base=Branch(
-                    lineage.upstream_repository, lineage.upstream_default_branch
+                    repository=lineage.upstream_repository,
+                    name=lineage.upstream_default_branch,
                 ),
                 fork=fork,
             ),
-            item.branch,
-            record.title or item.title,
-            PromotionSummary().upstream_description(
-                fork.pull_request_url(item.pull_request_number)
+            branch=item.branch,
+            title=record.title or item.title,
+            body=PromotionSummary().upstream_description(
+                fork_pull_request_url=fork.pull_request_url(
+                    number=item.pull_request_number
+                )
             ),
         )
-        return PromotionButton(lineage.upstream_repository, link.url, blockers)
+        return PromotionButton(
+            upstream_repository=lineage.upstream_repository,
+            form_url=link.url,
+            blockers=blockers,
+        )
 
     def _readiness_of(
-        self, item: Item, record: PullRequestRecord, lineage: ForkLineage
+        self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
     ) -> PromotionReadiness:
         """
-        :return: What decides whether the item's pull request may be promoted; an open
-            upstream pull request is found from its description's link or from the
-            upstream's own listing.
+        :return: What decides whether the item's pull request may be promoted.
         """
-        upstream_pull_requests = self.live_pull_requests.upstream_pull_requests.get(
-            self.plan.repository_of(item).full_name, {}
-        )
         return PromotionReadiness(
             status=BranchStatus.derive(
                 draft=record.draft,
                 merged=record.was_merged,
-                in_review=record.upstream_link is not None
-                or item.branch in upstream_pull_requests,
+                in_review=record.is_under_review_upstream is True,
             ),
-            parent_landed=self._base_has_landed(record, lineage),
-            withheld=record.conflicts_with_base(self.needs_resolution_label),
+            parent_landed=self._base_has_landed(
+                item=item, record=record, lineage=lineage
+            ),
+            withheld=record.conflicts_with_base(
+                needs_resolution_label=self.needs_resolution_label
+            ),
             checks_failed=record.check_state is not None and record.check_state.failed,
         )
 
-    def _base_has_landed(self, record: PullRequestRecord, lineage: ForkLineage) -> bool:
+    def _base_has_landed(
+        self, *, item: Item, record: PullRequestRecord, lineage: ForkLineage
+    ) -> bool:
         """
-        :return: Whether the branch a pull request is stacked on is a default branch, or
-            the branch of a plan item that has merged.
+        :return: Whether the branch the item's pull request is stacked on is a default
+            branch, or the branch of a plan item that has merged in the same repository
+            or in the upstream it contributes to.
         """
+        repositories = (self.plan.repository_of(item=item), lineage.upstream_repository)
         return record.base in (
             lineage.fork_default_branch,
             lineage.upstream_default_branch,
         ) or any(
-            candidate.branch == record.base and candidate.live_state is LiveState.MERGED
+            candidate.branch == record.base
+            and candidate.live_state is LiveState.MERGED
+            and self.plan.repository_of(item=candidate) in repositories
             for candidate in self.plan.items
         )
 
-    def _pull_request_record_of(self, item: Item) -> PullRequestRecord | None:
-        """
-        One item's live pull request, or ``None`` if it has none or GitHub returned
-        none.
-        """
-        if item.pull_request_number is None:
-            return None
-        repository_pull_requests = (
-            self.live_pull_requests.pull_requests_by_repository.get(
-                self.plan.repository_of(item).full_name, {}
-            )
-        )
-        return repository_pull_requests.get(str(item.pull_request_number))
-
-    def _action_for(self, item: Item) -> PlanItemAction | None:
+    def _action_for(self, *, item: Item) -> PlanItemAction | None:
         """
         One item's action button: none for an item of a plan handed over, whose receiver
-        acts on it, for a done item, or for a not-started item until its dependencies
+        acts on it, for a done item, or for an item free to start until its dependencies
         are ready to build on.
         """
         if self.plan.handover_record is not None:
@@ -213,11 +233,11 @@ class ItemClassifier(HasPublishedPlanPages):
         match item.status:
             case ItemStatus.DONE:
                 return None
-            case ItemStatus.NOT_STARTED:
-                if not self.dependencies.dependencies_are_ready(item):
+            case ItemStatus.NOT_STARTED if item.is_free_to_start:
+                if not self.dependencies.dependencies_are_ready(item=item):
                     return None
-                return self._start_action_for(item)
-            case ItemStatus.BLOCKED:
+                return self._start_action_for(item=item)
+            case ItemStatus.NOT_STARTED | ItemStatus.BLOCKED:
                 label = ResolveLabel.RESOLVE
             case ItemStatus.IN_PROGRESS:
                 label = ResolveLabel.RESUME
@@ -230,7 +250,7 @@ class ItemClassifier(HasPublishedPlanPages):
             difficulty=item.difficulty,
         )
 
-    def _start_action_for(self, item: Item) -> StartNowAction:
+    def _start_action_for(self, *, item: Item) -> StartNowAction:
         """
         Build the action that starts one not-started item.
         """
@@ -241,7 +261,7 @@ class ItemClassifier(HasPublishedPlanPages):
             difficulty=item.difficulty,
         )
 
-    def _pending_start_action_for(self, card: ItemCard) -> StartNowAction | None:
+    def _pending_start_action_for(self, *, card: ItemCard) -> StartNowAction | None:
         """
         Build the start action of a not-started item that only open draft dependencies
         hold back, or ``None`` for any other item and for every item set aside.
@@ -258,23 +278,30 @@ class ItemClassifier(HasPublishedPlanPages):
             for chip in card.dependency_chips
         ):
             return None
-        return self._start_action_for(card.item)
+        return self._start_action_for(item=card.item)
 
     @staticmethod
-    def access_warning_of(repository: Repository, refusal: GitHubRequestFailed) -> str:
+    def access_warning_of(
+        *, repository: Repository, refusal: GitHubRequestFailed
+    ) -> str:
         """
-        :param repository: The repository the token is not granted.
+        :param repository: The repository that was not read.
         :param refusal: GitHub's refusal of its read.
         :return: What an item on it shows: that its live state is missing, why, and how
-            to grant the build's read token access.
+            to grant the build's read token access, or when to build again.
         """
+        if isinstance(refusal, GitHubRateLimitReached):
+            return (
+                "this item shows no live state: "
+                f"{refusal.describe_unread_repository(repository=repository)}"
+            )
         return (
             f"the build cannot read {repository}, so this item shows no live state: "
             f"{refusal.error_message()}; {PlanSiteSecret.private_repository_correction}"
         )
 
     @staticmethod
-    def _drift_description_of(item: Item) -> str | None:
+    def _drift_description_of(*, item: Item) -> str | None:
         """
         Why one item's status disagrees with its live state, or ``None`` if it agrees.
         """
@@ -283,6 +310,11 @@ class ItemClassifier(HasPublishedPlanPages):
                 return f"pull request #{item.pull_request_number} not found on GitHub"
             case ((LiveState.OPEN_DRAFT | LiveState.OPEN_READY), ItemStatus.DONE):
                 return f"marked done, but pull request #{item.pull_request_number} is still open"
+            case (
+                (LiveState.OPEN_DRAFT | LiveState.OPEN_READY),
+                ItemStatus.NOT_STARTED,
+            ):
+                return f"marked not started, but pull request #{item.pull_request_number} is open"
             case LiveState.CLOSED_UNMERGED, (
                 ItemStatus.IN_PROGRESS | ItemStatus.BLOCKED
             ):

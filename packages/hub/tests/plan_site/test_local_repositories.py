@@ -14,6 +14,7 @@ import pytest
 
 from basstler.github.client import GitHubResponse, GitHubWrite, GitHubWriter
 from basstler.github.repository import Repository
+from basstler.plan_site.exceptions import MalformedHubEntryError
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.local_repositories import (
     PlanRepositoryDiscovery,
@@ -28,13 +29,13 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.text_file import TextFile
 
-PRIVATE_NOTES = Repository("owner", "private-notes")
-TEAM_NOTES = Repository("an-organization", "team-notes")
+PRIVATE_NOTES = Repository(owner="owner", name="private-notes")
+TEAM_NOTES = Repository(owner="an-organization", name="team-notes")
 
 # %% GitHub answering the repository listing
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PagedAnswers(GitHubWriter):
     """
     Answers each write with the next recorded response.
@@ -50,9 +51,9 @@ class PagedAnswers(GitHubWriter):
     Every write sent.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
-        return GitHubResponse(next(self.answers))
+        return GitHubResponse(body=next(self.answers))
 
 
 @pytest.fixture
@@ -62,9 +63,9 @@ def github() -> PagedAnswers:
         one organization with one page of repositories.
     """
     return PagedAnswers(
-        iter(
+        answers=iter(
             [
-                json.loads(TextFile(path).read())
+                json.loads(TextFile(path=path).read())
                 for path in (
                     DatasetLocation.REPOSITORIES_WITH_PLANS_FIRST_PAGE,
                     DatasetLocation.REPOSITORIES_WITH_PLANS_LAST_PAGE,
@@ -81,7 +82,9 @@ def test_discovery_finds_every_repository_whose_notes_hold_plans(github: PagedAn
     Only the repositories whose notes branch holds a plans directory are found, the
     viewer's own across pages and then each organization's.
     """
-    discovery = PlanRepositoryDiscovery(github, PersonalNotesSetting.BRANCH.default)
+    discovery = PlanRepositoryDiscovery(
+        github=github, notes_branch=PersonalNotesSetting.BRANCH.default
+    )
 
     assert discovery.repositories() == [
         SiteRepository.NOTES.value,
@@ -94,7 +97,9 @@ def test_discovery_asks_for_the_next_page_by_its_cursor(github: PagedAnswers):
     """
     Each page after the first is asked for with the cursor the previous page ended at.
     """
-    PlanRepositoryDiscovery(github, PersonalNotesSetting.BRANCH.default).repositories()
+    PlanRepositoryDiscovery(
+        github=github, notes_branch=PersonalNotesSetting.BRANCH.default
+    ).repositories()
 
     first, second, *_ = [write.to_json()["variables"] for write in github.writes]
     assert (first["cursor"], second["cursor"]) == (None, "second-page")
@@ -110,7 +115,9 @@ def test_discovery_lists_each_organizations_repositories_by_its_login(
     Each organization the viewer is a member of is listed by its own login, so a
     member's view of every other organization's forks is never listed.
     """
-    PlanRepositoryDiscovery(github, PersonalNotesSetting.BRANCH.default).repositories()
+    PlanRepositoryDiscovery(
+        github=github, notes_branch=PersonalNotesSetting.BRANCH.default
+    ).repositories()
 
     organization_repositories = github.writes[-1].to_json()["variables"]
     assert organization_repositories["organization"] == TEAM_NOTES.owner
@@ -122,9 +129,9 @@ def test_an_organization_refusing_the_viewers_credential_is_left_out():
     own repositories, not the whole site.
     """
     github = PagedAnswers(
-        iter(
+        answers=iter(
             [
-                json.loads(TextFile(path).read())
+                json.loads(TextFile(path=path).read())
                 for path in (
                     DatasetLocation.REPOSITORIES_WITH_PLANS_FIRST_PAGE,
                     DatasetLocation.REPOSITORIES_WITH_PLANS_LAST_PAGE,
@@ -135,7 +142,9 @@ def test_an_organization_refusing_the_viewers_credential_is_left_out():
         )
     )
 
-    discovery = PlanRepositoryDiscovery(github, PersonalNotesSetting.BRANCH.default)
+    discovery = PlanRepositoryDiscovery(
+        github=github, notes_branch=PersonalNotesSetting.BRANCH.default
+    )
 
     assert discovery.repositories() == [SiteRepository.NOTES.value, PRIVATE_NOTES]
 
@@ -181,7 +190,7 @@ def test_the_selection_is_the_discovered_repositories_and_the_hubs(
         registry=SiteRepository.NOTES.value, remote_root=str(registry_remotes)
     )
 
-    hub = selection.hub(github, SiteSampleText.SITE_URL.value)
+    hub = selection.hub(github=github, site_url=SiteSampleText.SITE_URL.value)
 
     assert hub.repositories == [
         str(SiteRepository.NOTES.value),
@@ -192,11 +201,30 @@ def test_the_selection_is_the_discovered_repositories_and_the_hubs(
     assert hub.site_url == SiteSampleText.SITE_URL.value
 
 
+def test_an_entry_of_the_hub_that_names_no_repository_ends_the_selection(
+    github: PagedAnswers, tmp_path: Path
+):
+    """
+    A site without that repository would look complete.
+    """
+    registry = SiteRepository.NOTES.value
+    hub = PlanHub(registry=str(registry), repositories=["oops"])
+    publish_notes(
+        tmp_path, registry, {Path(SiteProjectLocation.PLAN_HUB.name): hub.to_text()}
+    )
+    selection = RepositorySelection(registry=registry, remote_root=str(tmp_path))
+
+    with pytest.raises(MalformedHubEntryError):
+        selection.hub(github=github, site_url=SiteSampleText.SITE_URL.value)
+
+
 def test_without_a_registry_the_selection_is_what_is_discovered(github: PagedAnswers):
     """
     With no registry, the site shows the discovered repositories alone.
     """
-    hub = RepositorySelection().hub(github, SiteSampleText.SITE_URL.value)
+    hub = RepositorySelection().hub(
+        github=github, site_url=SiteSampleText.SITE_URL.value
+    )
 
     assert hub.repositories == [
         str(SiteRepository.NOTES.value),
@@ -210,10 +238,25 @@ def test_naming_repositories_narrows_the_site_to_them_without_listing_any():
     Named repositories are the whole site, and the viewer's repositories are never
     listed.
     """
-    github = PagedAnswers(iter([]))
+    github = PagedAnswers(answers=iter([]))
 
     hub = RepositorySelection(narrowed_to=(PRIVATE_NOTES,)).hub(
-        github, SiteSampleText.SITE_URL.value
+        github=github, site_url=SiteSampleText.SITE_URL.value
     )
 
     assert (hub.repositories, github.writes) == ([str(PRIVATE_NOTES)], [])
+
+
+def test_a_repository_named_in_two_spellings_is_selected_once():
+    """
+    GitHub ignores the letter case of a repository's name, so the site shows it once, as
+    it is spelled first.
+    """
+    other_spelling = Repository.parse(text=PRIVATE_NOTES.full_name.upper())
+
+    hub = RepositorySelection(narrowed_to=(PRIVATE_NOTES, other_spelling)).hub(
+        github=PagedAnswers(answers=iter([])),
+        site_url=SiteSampleText.SITE_URL.value,
+    )
+
+    assert hub.repositories == [PRIVATE_NOTES.full_name]

@@ -30,7 +30,7 @@ from basstler.render_common import TemplatePage, render_markdown_to_html
 # %% the rendered page
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RenderedPlanPage:
     """
     What rendering one plan's page produces.
@@ -138,6 +138,9 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
         return SiteTemplate.PLAN.name
 
     def __post_init__(self) -> None:
+        """
+        Resolve the plan's dependencies once, for every card on the page.
+        """
         self.dependencies = DependencyResolver(
             plan=self.plan, plan_directory=self.plan_directory
         )
@@ -146,21 +149,21 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
         """
         :return: The rendered page, and the plan's state it shows.
         """
-        item_records = PlanItemRecords.from_plan(self.plan)
+        item_records = PlanItemRecords.from_plan(plan=self.plan)
         cards_by_identifier = ItemClassifier(
             plan=self.plan,
             live_pull_requests=self.live_pull_requests,
             dependencies=self.dependencies,
             published_plan_pages=self.published_plan_pages,
         ).classify()
-        next_steps = NextSteps.of_plan(self.plan, self.dependencies)
-        overview = PlanOverview.of_plan(self.plan, next_steps)
+        next_steps = NextSteps.from_plan(plan=self.plan, dependencies=self.dependencies)
+        overview = PlanOverview.from_plan(plan=self.plan, next_steps=next_steps)
         handover_button = HandoverButton(
             plan_identifiers=(
                 self.plan.id,
                 *self.dependencies.collect_plans_depended_on(),
             ),
-            plan_repository=Repository.parse(self.plan.default_repository),
+            plan_repository=Repository.parse(text=self.plan.default_repository),
         )
         html = self.render_template(
             stylesheet_url=self.stylesheet_url,
@@ -168,7 +171,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
             recheck_script_template=SiteTemplate.PLAN_PULL_REQUEST_RECHECK_SCRIPT.name,
-            vocabulary=PlanPageVocabulary(self.api_root),
+            vocabulary=PlanPageVocabulary(api_root=self.api_root),
             plan=self.plan,
             header=self.header,
             item_statuses=list(ItemStatus),
@@ -176,6 +179,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             drift_items=self.plan.drifted_items,
             ready_to_start=next_steps.ready_to_start,
             blocker_maybe_cleared=next_steps.blocker_maybe_cleared,
+            held_by_blocker=next_steps.held_by_blocker,
             ready_to_review=next_steps.ready_to_review,
             roadmap_html=render_markdown_to_html(self.roadmap_text),
             repository_rules=self.repository_rules.rules,
@@ -207,7 +211,9 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             WaveSection(
                 wave=wave,
                 tracks=[
-                    TrackSection.of_track(track, items_by_track.get(track.id, []))
+                    TrackSection.from_track(
+                        track=track, track_items=items_by_track.get(track.id, [])
+                    )
                     for track in self.plan.tracks
                     if track.wave == wave.id
                 ],

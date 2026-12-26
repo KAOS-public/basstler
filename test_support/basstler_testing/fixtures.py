@@ -25,12 +25,13 @@ os.environ["BASSTLER_PLUGIN_ROOT"] = str(Path(__file__).resolve().parents[2] / "
 from basstler.bash import Bash
 from basstler.environment import UserDirectoryVariable
 
-from .constants.environment import (
+from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    GitStubVariable,
     InterpreterName,
     SearchPathVariable,
 )
-from .executable_stubs import ExecutableStubDirectory
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 
 # %% the package's environment, as CI has it
 
@@ -45,8 +46,10 @@ def python3_directory(tmp_path_factory: pytest.TempPathFactory) -> Path | None:
     interpreter_directory = Path(sys.executable).parent
     if shutil.which(InterpreterName.PYTHON3, path=str(interpreter_directory)):
         return None
-    stubs = ExecutableStubDirectory.create(tmp_path_factory.mktemp("suite-interpreter"))
-    stubs.install(InterpreterName.PYTHON3)
+    stubs = ExecutableStubDirectory.create(
+        parent=tmp_path_factory.mktemp("suite-interpreter")
+    )
+    stubs.install(executable_name=InterpreterName.PYTHON3)
     return stubs.path
 
 
@@ -56,11 +59,7 @@ def package_environment_of_the_suite(
 ) -> None:
     """
     Give every test an empty package home, user directories of its own and the suite's
-    interpreter as ``python3``.
-
-    A hook then runs the package this suite imports, as in CI, and never reads or
-    removes the package environments, systemd units or desktop entries of the machine
-    running the suite.
+    interpreter as ``python3``, so a hook never touches the machine's own.
 
     :param tmp_path: pytest's per-test temporary directory.
     :param monkeypatch: Sets the variables for this test only.
@@ -97,11 +96,14 @@ def running_shell_process_id() -> Iterator[int]:
     :return: The id of a bash process that stays alive until the test ends.
     """
     process = subprocess.Popen(
-        Bash.locate(os.environ).command("-c", 'printf "%s\n" "$$"; exec sleep 600'),
+        Bash.locate(environment=os.environ).command(
+            "-c", 'printf "%s\n" "$$"; exec sleep 600'
+        ),
         stdout=subprocess.PIPE,
         encoding="utf-8",
     )
-    assert process.stdout is not None
+    if process.stdout is None:
+        pytest.fail("the sleeping shell has no standard output to read its id from")
     yield int(process.stdout.readline())
     process.kill()
     process.wait()
@@ -120,4 +122,25 @@ def stub_bin(tmp_path: Path) -> ExecutableStubDirectory:
     :param tmp_path: pytest's per-test temporary directory.
     :return: The stub directory.
     """
-    return ExecutableStubDirectory.create(tmp_path)
+    return ExecutableStubDirectory.create(parent=tmp_path)
+
+
+@pytest.fixture
+def old_git(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Make the git this process and the ones it starts find answer as git 2.30 does.
+
+    :param tmp_path_factory: Makes the directory the stub is in.
+    :param monkeypatch: What sets the environment.
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.fail("there is no git on PATH for the stub to hand its runs to")
+    stubs = ExecutableStubDirectory.create(parent=tmp_path_factory.mktemp("old-git"))
+    stubs.install(executable_name="git", stub_name="old_git")
+    monkeypatch.setenv(GitStubVariable.GIT, git)
+    monkeypatch.setenv(
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH, stubs.ahead_of_inherited_path()
+    )
