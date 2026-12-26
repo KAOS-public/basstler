@@ -126,3 +126,30 @@ def test_a_site_never_gets_the_page(
 
     assert refused.value == PrivatePageInSite(file=output, site_folder=site_folder)
     assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("link", "target", "output"),
+    [
+        ("notes", "site/owner", "notes/day.html"),
+        ("day.html", "site/day.html", "day.html"),
+        ("site/day.html", "day.html", "site/day.html"),
+    ],
+    ids=["a folder of the site", "a file of the site", "a link in the site"],
+)
+def test_a_link_leads_no_page_into_a_site(
+    morning: PrivateMorning, tmp_path: Path, link: str, target: str, output: str
+):
+    """
+    Neither the file nor its folder may stand for a place in one.
+    """
+    site_folder = tmp_path / "site"
+    (site_folder / "owner").mkdir(parents=True)
+    TextFile(path=site_folder / SiteFile.NO_JEKYLL).write(text="")
+    (tmp_path / link).symlink_to(tmp_path / target)
+
+    with pytest.raises(PrivatePageInSite) as refused:
+        write_page(morning, tmp_path / output)
+
+    assert refused.value.site_folder == site_folder
+    assert not (tmp_path / output).is_file()

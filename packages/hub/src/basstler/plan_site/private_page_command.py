@@ -73,9 +73,10 @@ class PrivatePage(TemplatePage):
     def write_to(self, *, file: Path) -> None:
         """
         :param file: The file to write, replaced if it is there.
-        :raises PrivatePageInSite: If a site was built into a folder around it.
+        :raises PrivatePageInSite: If a site was built into a folder around it, or
+            around what it is a link to.
         """
-        for folder in file.absolute().parents:
+        for folder in (*file.absolute().parents, *file.resolve().parents):
             if any(
                 (folder / marker).exists()
                 for marker in (SiteFile.NO_JEKYLL, SiteFile.DIGEST)

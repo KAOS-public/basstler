@@ -757,6 +757,8 @@ basstler recommender hub-page --daily-list list.json --recommendations recommend
 
 Open `day.html` on any device; it needs no server and no network. It is private: the
 command refuses to write it inside a built site, and no published page holds any of it.
+Never build a site into a folder that already holds this page: nothing stops that build,
+and a deploy would publish the page with it.
 
 On your own computer the plan site shows the same day and keeps your answers:
 
