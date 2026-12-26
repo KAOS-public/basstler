@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from basstler.class_property import classproperty
-from basstler.review_triage.calls import CallScope
+from basstler.review_triage.call_scope import CallScope
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.name_scopes import NameScope
