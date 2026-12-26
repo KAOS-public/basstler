@@ -1,10 +1,10 @@
 {
   "number": 487,
-  "read_at": "2026-12-26T14:12:45.934345Z",
+  "read_at": "2026-12-26T15:49:20.321407Z",
   "threads": {
     "5060853543": {
       "id": "5060853543",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
       "line": null,
@@ -24,7 +24,7 @@
     },
     "5060857868": {
       "id": "5060857868",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
       "line": null,
@@ -44,7 +44,7 @@
     },
     "5060859929": {
       "id": "5060859929",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/calls.py",
       "line": null,
@@ -84,7 +84,7 @@
     },
     "5060868636": {
       "id": "5060868636",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
       "line": null,
@@ -104,7 +104,7 @@
     },
     "5060875075": {
       "id": "5060875075",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/keyword_arguments.py",
       "line": null,
@@ -124,7 +124,7 @@
     },
     "5060878224": {
       "id": "5060878224",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/markdown_document.py",
       "line": 1,
