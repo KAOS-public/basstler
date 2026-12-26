@@ -5,12 +5,15 @@ triage.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+
+from basstler.class_property import classproperty
 
 from basstler.text_file import TextFile
 
@@ -52,17 +55,65 @@ from .samples import DescriptionSample, ModuleNameKeptSample, PullRequestSample
 
 # %% renames
 
-MECHANICAL_KINDS = {
-    PurePosixPath("caller.py"): frozenset(
-        {MechanicalChange.IMPORTS, MechanicalChange.RENAME}
-    ),
-    PurePosixPath("helpers.py"): frozenset({MechanicalChange.RENAME}),
-    PurePosixPath("notes.md"): frozenset({MechanicalChange.RENAME}),
-    PurePosixPath("package/constants.py"): frozenset({MechanicalChange.MOVE}),
-}
-"""
-What each mechanical file of the sample pull request changes.
-"""
+
+@dataclass(frozen=True, kw_only=True)
+class ExpectedMechanicalFile:
+    """
+    A file the triage finds mechanical, with the kinds of change it consists of.
+    """
+
+    path: PurePosixPath
+    """
+    The file's path in the head commit.
+    """
+
+    kinds: frozenset[MechanicalChange]
+    """
+    The kinds of change the file consists of.
+    """
+
+
+class SampleMechanicalFile(ExpectedMechanicalFile, DataclassInstanceEnum):
+    """
+    The mechanical files of the sample pull request, in the order the triage lists them.
+    """
+
+    CALLER = ExpectedMechanicalFile(
+        path=PurePosixPath("caller.py"),
+        kinds=frozenset({MechanicalChange.IMPORTS, MechanicalChange.RENAME}),
+    )
+    """
+    Imports and calls the renamed function.
+    """
+
+    HELPERS = ExpectedMechanicalFile(
+        path=PurePosixPath("helpers.py"), kinds=frozenset({MechanicalChange.RENAME})
+    )
+    """
+    Defines the renamed function.
+    """
+
+    NOTES = ExpectedMechanicalFile(
+        path=PurePosixPath("notes.md"), kinds=frozenset({MechanicalChange.RENAME})
+    )
+    """
+    Mentions the renamed function.
+    """
+
+    CONSTANTS = ExpectedMechanicalFile(
+        path=PurePosixPath("package/constants.py"),
+        kinds=frozenset({MechanicalChange.MOVE}),
+    )
+    """
+    The module moved into a package.
+    """
+
+    @classproperty
+    def kinds_by_path(cls) -> dict[PurePosixPath, frozenset[MechanicalChange]]:
+        """
+        The kinds of change of each file, by its path.
+        """
+        return {file.path: file.kinds for file in cls}
 
 
 def mechanical_kinds(triage: TriageOutcome) -> dict[PurePosixPath, frozenset]:
@@ -133,7 +184,7 @@ def test_the_files_changed_only_mechanically_are_found(
     The renamed, imported and moved files are mechanical, each with its kinds.
     """
     assert mechanical_kinds(PullRequestTriager().triage(changes=sample_changes)) == (
-        MECHANICAL_KINDS
+        SampleMechanicalFile.kinds_by_path
     )
 
 
@@ -200,7 +251,10 @@ def test_a_rename_declared_by_argument_is_applied(
             ),
         ),
     )
-    assert mechanical_kinds(triager.triage(changes=sample_changes)) == MECHANICAL_KINDS
+    assert (
+        mechanical_kinds(triager.triage(changes=sample_changes))
+        == SampleMechanicalFile.kinds_by_path
+    )
 
 
 # %% outputs
@@ -233,7 +287,7 @@ def test_each_mechanical_file_is_marked_viewed(sample_changes: PullRequestChange
                 pullRequestId=triage.pull_request.node_identifier, path=path
             ).to_json(),
         )
-        for path in MECHANICAL_KINDS
+        for path in SampleMechanicalFile.kinds_by_path
     ]
 
 
@@ -279,7 +333,7 @@ def test_a_file_github_does_not_list_is_not_marked_viewed(
     a file whose move GitHub pairs and git does not, is left out of the marking.
     """
     triage = PullRequestTriager().triage(changes=sample_changes)
-    unlisted, *listed = MECHANICAL_KINDS
+    unlisted, *listed = SampleMechanicalFile.kinds_by_path
     writer = FileListingWriter(
         head_commit=triage.pull_request.head.commit, pages=(tuple(listed),)
     )
@@ -297,7 +351,7 @@ def test_a_file_on_a_later_page_is_marked_viewed(sample_changes: PullRequestChan
         pages=tuple((file.change.path,) for file in triage.files),
     )
     ViewedMarking(github=writer).publish(outcome=triage)
-    assert writer.marked_paths == list(MECHANICAL_KINDS)
+    assert writer.marked_paths == list(SampleMechanicalFile.kinds_by_path)
 
 
 def test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked(

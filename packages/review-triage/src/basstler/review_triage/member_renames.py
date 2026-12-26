@@ -16,7 +16,7 @@ from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import RegularExpression, Separator
 from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.name_scopes import (
-    COMPREHENSION_TYPES,
+    Comprehension,
     NameScope,
     UnknownValue,
 )
@@ -317,7 +317,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         if isinstance(node, ast.AsyncFunctionDef):
             self.visit_FunctionDef(node)
             return
-        if not isinstance(node, COMPREHENSION_TYPES):
+        if not isinstance(node, Comprehension.node_types):
             super().generic_visit(node)
             return
         self.scopes.append(NameScope.opened_by(node=node))

@@ -135,12 +135,6 @@ class FileSample(StrEnum):
         )
 
 
-SIGNATURE_DEFINITIONS = DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
-"""
-The file whose definitions the signature suite reads.
-"""
-
-
 # %% pull request descriptions
 
 
@@ -412,4 +406,64 @@ class ReviewTriageDataset(PathEnumeration):
     RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
     """
     The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
+    """
+
+    SIGNATURE_DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
+    )
+    """
+    The file whose definitions the signature suite reads.
+    """
+
+
+class MarkdownSample(PathEnumeration):
+    """
+    The versions of a Markdown document with python code blocks, and the definitions
+    their code blocks call.
+    """
+
+    BASE = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "base.md"
+    """
+    The base version.
+    """
+
+    HEAD = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head.md"
+    """
+    A head version passing the code blocks' arguments by keyword.
+    """
+
+    HEAD_SWAPPED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-swapped.md"
+    )
+    """
+    A head version naming other parameters than the ones the call bound its arguments
+    to.
+    """
+
+    HEAD_PROSE_CHANGED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-prose-changed.md"
+    )
+    """
+    A head version rewording the prose.
+    """
+
+    HEAD_UNPARSABLE = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-unparsable.md"
+    )
+    """
+    A head version whose code block does not parse.
+    """
+
+    HEAD_BLOCK_ADDED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-block-added.md"
+    )
+    """
+    A head version adding a code block.
+    """
+
+    DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "definitions.py"
+    )
+    """
+    The definitions the code blocks call.
     """

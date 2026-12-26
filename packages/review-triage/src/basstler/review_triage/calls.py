@@ -11,6 +11,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+
 from basstler.review_triage.definitions import (
     ClassDefinition,
     Definition,
@@ -20,6 +22,7 @@ from basstler.review_triage.definitions import (
 )
 from basstler.review_triage.name_scopes import (
     AssignedValue,
+    Comprehension,
     DeclaredType,
     DefinitionReference,
     ImportedDefinition,
@@ -30,53 +33,92 @@ from basstler.review_triage.name_scopes import (
 )
 from basstler.review_triage.python_source import (
     AnnotatedType,
+    AnnotationName,
     ContainerKind,
     PythonSource,
+    SequenceClass,
 )
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import (
-    STATIC_METHOD,
     Signature,
+    SignaturePreservingDecorator,
     SignatureReader,
 )
 
-SELF_TYPE = "Self"
-"""
-The typing name of the class of the instance or class a method is called on.
-"""
 
-CLASS_OBJECT = "type"
-"""
-The class of every class, ``type[X]`` declaring the class ``X`` itself.
-"""
+@dataclass(frozen=True, kw_only=True)
+class IteratingFunction:
+    """
+    A builtin function iterating over its first argument.
+    """
 
-NEXT_BUILTIN = "next"
-"""
-The builtin returning the next element of an iterator.
-"""
+    function_name: str
+    """
+    The function's name.
+    """
 
-COLLECTING_BUILTINS: dict[str, str] = {
-    "list": "list",
-    "sorted": "list",
-    "tuple": "tuple",
-    "set": "set",
-    "frozenset": "frozenset",
-    "iter": "Iterator",
-    "reversed": "Iterator",
-}
-"""
-The builtins returning the elements of their first argument in a container, with the
-class of that container.
-"""
+    container_class: SequenceClass | None
+    """
+    The class of the container it returns the elements in, ``None`` for a function
+    returning one element.
+    """
 
-COMPREHENSION_CLASSES: dict[type[ast.expr], str] = {
-    ast.ListComp: "list",
-    ast.SetComp: "set",
-    ast.GeneratorExp: "Generator",
-}
-"""
-The comprehensions giving one element each, with the class of what they make.
-"""
+
+class IteratingBuiltin(IteratingFunction, DataclassInstanceEnum):
+    """
+    The builtin functions whose result the elements of their first argument declare.
+    """
+
+    NEXT = IteratingFunction(function_name="next", container_class=None)
+    """
+    Returns the next element of an iterator.
+    """
+
+    LIST = IteratingFunction(function_name="list", container_class=SequenceClass.LIST)
+    """
+    Returns the elements in a list.
+    """
+
+    SORTED = IteratingFunction(
+        function_name="sorted", container_class=SequenceClass.LIST
+    )
+    """
+    Returns the elements sorted, in a list.
+    """
+
+    TUPLE = IteratingFunction(
+        function_name="tuple", container_class=SequenceClass.TUPLE
+    )
+    """
+    Returns the elements in a tuple.
+    """
+
+    SET = IteratingFunction(function_name="set", container_class=SequenceClass.SET)
+    """
+    Returns the elements in a set.
+    """
+
+    FROZENSET = IteratingFunction(
+        function_name="frozenset", container_class=SequenceClass.FROZENSET
+    )
+    """
+    Returns the elements in a frozenset.
+    """
+
+    ITERATOR = IteratingFunction(
+        function_name="iter", container_class=SequenceClass.ITERATOR
+    )
+    """
+    Returns an iterator over the elements.
+    """
+
+    REVERSED = IteratingFunction(
+        function_name="reversed", container_class=SequenceClass.ITERATOR
+    )
+    """
+    Returns an iterator over the elements, last first.
+    """
+
 
 # %% where a call is made
 
@@ -472,7 +514,7 @@ class AnnotationInference(ReceiverInference):
         found = ReceiverWalk(scope=scope, reader=reader, renames=renames).type_of(
             expression=receiver, followed=frozenset()
         )
-        if found is None or found.class_name == CLASS_OBJECT:
+        if found is None or found.class_name == AnnotationName.CLASS_OBJECT:
             return None
         return found.class_name
 
@@ -522,10 +564,14 @@ class ReceiverWalk:
             )
         if isinstance(expression, ast.Subscript):
             return self.indexed_type(subscript=expression, followed=followed)
-        if type(expression) in COMPREHENSION_CLASSES:
+        comprehension = Comprehension.from_node(node=expression)
+        if (
+            comprehension is not None
+            and comprehension.result_class in ContainerKind.SEQUENCE.class_names
+        ):
             walk = self.within(scope=NameScope.opened_by(node=expression))
             return AnnotatedType(
-                class_name=COMPREHENSION_CLASSES[type(expression)],
+                class_name=comprehension.result_class,
                 arguments=(walk.type_of(expression=expression.elt, followed=followed),),
             )
         if isinstance(expression, ast.IfExp):
@@ -631,7 +677,8 @@ class ReceiverWalk:
                 return None
             name = definitions[0].name
             return AnnotatedType(
-                class_name=CLASS_OBJECT, arguments=(AnnotatedType(class_name=name),)
+                class_name=AnnotationName.CLASS_OBJECT,
+                arguments=(AnnotatedType(class_name=name),),
             )
         return None
 
@@ -724,7 +771,7 @@ class ReceiverWalk:
                     )
                 )
         callee = self.type_of(expression=function, followed=followed)
-        if callee is None or callee.class_name != CLASS_OBJECT:
+        if callee is None or callee.class_name != AnnotationName.CLASS_OBJECT:
             return None
         return callee.arguments[0]
 
@@ -768,11 +815,15 @@ class ReceiverWalk:
         element = self.element_type(
             iterated=self.type_of(expression=call.args[0], followed=followed)
         )
-        if name == NEXT_BUILTIN:
-            return element
-        if name not in COLLECTING_BUILTINS:
+        builtin = next(
+            (builtin for builtin in IteratingBuiltin if builtin.function_name == name),
+            None,
+        )
+        if builtin is None:
             return None
-        return AnnotatedType(class_name=COLLECTING_BUILTINS[name], arguments=(element,))
+        if builtin.container_class is None:
+            return element
+        return AnnotatedType(class_name=builtin.container_class, arguments=(element,))
 
     def method_result(
         self, *, owner: AnnotatedType, method: str, call: ast.Call
@@ -787,7 +838,7 @@ class ReceiverWalk:
         if container is not None:
             return container.method_result(method=method)
         receiver = owner
-        if owner.class_name == CLASS_OBJECT:
+        if owner.class_name == AnnotationName.CLASS_OBJECT:
             receiver = owner.arguments[0] if len(owner.arguments) == 1 else None
         index = self.reader.definitions
         if receiver is None or not index.reads_hierarchy_of(name=receiver.class_name):
@@ -826,7 +877,7 @@ class ReceiverWalk:
         """
         parameter = function.class_argument_parameter
         if parameter is None:
-            if function.return_type == AnnotatedType(class_name=SELF_TYPE):
+            if function.return_type == AnnotatedType(class_name=AnnotationName.SELF):
                 return receiver
             return function.return_type
         argument = next(
@@ -839,7 +890,10 @@ class ReceiverWalk:
             ),
             None,
         )
-        bound = function.owner is not None and STATIC_METHOD not in function.decorators
+        bound = (
+            function.owner is not None
+            and SignaturePreservingDecorator.STATIC_METHOD not in function.decorators
+        )
         if argument is None and parameter in function.parameters:
             position = function.parameters.index(parameter) - int(bound)
             if 0 <= position < len(call.args):
@@ -1004,17 +1058,3 @@ class NamedCallee(CalleeResolution):
         if isinstance(function, ast.Attribute):
             return NamedTarget(callee=function.attr)
         return None
-
-
-CALLEE_RESOLUTIONS: tuple[CalleeResolution, ...] = (
-    OwnClass(),
-    InstanceMethod(),
-    ParentMethod(),
-    AttributeMethod(),
-    ParameterMethod(),
-    InferredReceiverMethod(),
-    NamedCallee(),
-)
-"""
-The built-in resolutions, the first giving a call a target deciding it.
-"""

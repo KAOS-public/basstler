@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import builtins
 from dataclasses import dataclass
+from enum import StrEnum
 
 from basstler.review_triage.definitions import (
     ClassDefinition,
+    DataclassName,
     DataclassField,
     Definition,
     DefinitionIndex,
@@ -19,44 +21,94 @@ from basstler.review_triage.python_source import AnnotatedType
 
 # %% names the reading recognises
 
-INITIALIZER = "__init__"
-"""
-The method a call of a class passes its arguments to.
-"""
 
-STATIC_METHOD = "staticmethod"
-"""
-The decorator of a method that takes no instance or class as first parameter.
-"""
+class SpecialMethodName(StrEnum):
+    """
+    The names of the methods Python calls on its own.
+    """
 
-ARGUMENTLESS_BASES = frozenset({"object", "ABC", "Generic", "Protocol"})
-"""
-Base classes that add neither fields nor initializer parameters.
-"""
+    INITIALIZER = "__init__"
+    """
+    The method a call of a class passes its arguments to.
+    """
 
-BUILTIN_CLASSES = frozenset(
-    name for name, value in vars(builtins).items() if isinstance(value, type)
-)
-"""
-The classes Python provides without an import, none of them a dataclass.
-"""
 
-SIGNATURE_PRESERVING_DECORATORS = frozenset(
-    {
-        "abstractmethod",
-        "cache",
-        "classmethod",
-        "dataclass",
-        "final",
-        "lru_cache",
-        "override",
-        STATIC_METHOD,
-        "total_ordering",
-    }
-)
-"""
-The decorators known to leave the parameters of what they decorate as written.
-"""
+class ArgumentlessBase(StrEnum):
+    """
+    Base classes that add neither fields nor initializer parameters.
+    """
+
+    OBJECT = "object"
+    """
+    The base of every class.
+    """
+
+    ABSTRACT_BASE_CLASS = "ABC"
+    """
+    The helper base making a class abstract.
+    """
+
+    GENERIC = "Generic"
+    """
+    The base declaring a class's type parameters.
+    """
+
+    PROTOCOL = "Protocol"
+    """
+    The base making a class a structural interface.
+    """
+
+
+class SignaturePreservingDecorator(StrEnum):
+    """
+    The decorators known to leave the parameters of what they decorate as written.
+    """
+
+    ABSTRACT_METHOD = "abstractmethod"
+    """
+    Marks a method abstract.
+    """
+
+    CACHE = "cache"
+    """
+    Keeps every result of a function.
+    """
+
+    CLASS_METHOD = "classmethod"
+    """
+    Passes a method its class as first argument.
+    """
+
+    DATACLASS = DataclassName.DECORATOR
+    """
+    Generates a class's initializer from its fields.
+    """
+
+    FINAL = "final"
+    """
+    Forbids overriding or subclassing.
+    """
+
+    LEAST_RECENTLY_USED_CACHE = "lru_cache"
+    """
+    Keeps the most recent results of a function.
+    """
+
+    OVERRIDE = "override"
+    """
+    Marks a method as overriding one of a base class.
+    """
+
+    STATIC_METHOD = "staticmethod"
+    """
+    Makes a method take no instance or class as first parameter.
+    """
+
+    TOTAL_ORDERING = "total_ordering"
+    """
+    Fills in the comparison methods a class leaves out.
+    """
+
 
 # %% one signature
 
@@ -111,7 +163,7 @@ class DecoratorPolicy:
     Decides which decorated definitions are read as written.
     """
 
-    signature_preserving: frozenset[str] = SIGNATURE_PRESERVING_DECORATORS
+    signature_preserving: frozenset[str] = frozenset(SignaturePreservingDecorator)
     """
     The names of the decorators known to keep what they decorate callable as written.
     """
@@ -163,7 +215,10 @@ class SignatureReader:
         :param definition: A function or method.
         :return: Its signature, without the instance or class a method is bound to.
         """
-        if definition.owner is None or STATIC_METHOD in definition.decorators:
+        if (
+            definition.owner is None
+            or SignaturePreservingDecorator.STATIC_METHOD in definition.decorators
+        ):
             return Signature(
                 parameters=definition.parameters,
                 positional_only=definition.positional_only,
@@ -182,7 +237,7 @@ class SignatureReader:
         :param definition: A class.
         :return: The signature of calling it, ``None`` when it cannot be read.
         """
-        initializer = definition.method(name=INITIALIZER)
+        initializer = definition.method(name=SpecialMethodName.INITIALIZER)
         if initializer is not None:
             return self.signature_of(definition=initializer)
         if definition.customized:
@@ -275,7 +330,7 @@ class SignatureReader:
             initializer.
         """
         return definition.method(name=name) is not None or (
-            name == INITIALIZER and definition.is_dataclass
+            name == SpecialMethodName.INITIALIZER and definition.is_dataclass
         )
 
     # %%% dataclass fields
@@ -309,13 +364,13 @@ class SignatureReader:
         """
         :param name: The name of a base class.
         :param visited: The classes whose fields are being read.
-        :return: The fields every class of that name agrees on, ``None`` when they
-            disagree or cannot be read.
+        :return: The fields every class of that name agrees on, none for a builtin
+            class, which is no dataclass, ``None`` when they disagree or cannot be read.
         """
         if name in visited:
             return None
         definitions = self.definitions.definitions_of(name=name)
-        if not definitions and name in BUILTIN_CLASSES:
+        if not definitions and isinstance(vars(builtins).get(name), type):
             return ()
         if not definitions or not all(
             isinstance(definition, ClassDefinition)
@@ -340,6 +395,4 @@ class SignatureReader:
         """
         if None in definition.bases:
             return None
-        return tuple(
-            base for base in definition.bases if base not in ARGUMENTLESS_BASES
-        )
+        return tuple(base for base in definition.bases if base not in ArgumentlessBase)
