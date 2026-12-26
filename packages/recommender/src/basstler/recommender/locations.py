@@ -92,6 +92,11 @@ class PrivateInputFile(PathEnumeration):
     The work no plan holds, such as a decision to take.
     """
 
+    SHORT_TEXTS = Path("short-texts.json")
+    """
+    The few words the owner's page shows of a piece of work.
+    """
+
     OUTSIDE_WORK = Path("outside-work.json")
     """
     The work of repositories no ranking covers.

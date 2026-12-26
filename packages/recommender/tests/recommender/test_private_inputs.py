@@ -52,6 +52,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.work_task import IssueTask
+from basstler.recommender.short_texts import ShortTexts
 
 from basstler_testing.constants.paths import DailyListDataset
 
@@ -71,6 +72,7 @@ INPUT_KINDS = (
     Commitments,
     Verdicts,
     PhdProblem,
+    ShortTexts,
 )
 """
 Every kind of private input.

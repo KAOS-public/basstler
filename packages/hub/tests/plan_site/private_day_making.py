@@ -15,6 +15,7 @@ from basstler.plan_site.private_ranking_command import (
     PrivateRankingSettings,
     write_daily_list,
 )
+from basstler.recommender.short_texts import ShortTexts
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
 
@@ -93,6 +94,13 @@ class PrivateMorning:
         )
 
     @property
+    def short_texts(self) -> ShortTexts:
+        """
+        What was written in few words.
+        """
+        return ShortTexts.read_from(folder=self.private_folder)
+
+    @property
     def day(self) -> PrivateDay:
         """
         The person's day.
@@ -100,4 +108,5 @@ class PrivateMorning:
         return PrivateDayMaker(
             facts=self.facts,
             benefit_order=self.settings.order_catalogue().benefit_order,
+            short_texts=self.short_texts,
         ).private_day

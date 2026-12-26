@@ -623,3 +623,35 @@ def test_a_time_is_given_in_whole_hours_where_it_is_one(
     timed = replace(entity, extra=replace(entity.extra, minutes=minutes))
     again = assessed_again(facts=facts, entity=timed)
     assert PrivateTaskMaker(facts=facts).task_from(task=again).size_text == size_text
+
+
+# %% what was written for it
+
+
+def test_a_task_shows_the_short_texts_written_for_it(morning: PrivateMorning):
+    """
+    The full title stays with it.
+    """
+    [written] = morning.short_texts.texts
+    task = morning.facts.task_of(work=written.work)
+    maker = PrivateTaskMaker(facts=morning.facts, short_texts=morning.short_texts)
+    shown = maker.task_from(task=task)
+
+    assert (shown.title, shown.reason) == (written.title, written.reason)
+    assert shown.full_title == task.plain_title
+
+
+def test_a_text_whose_source_has_changed_is_not_shown(morning: PrivateMorning):
+    """
+    The build was judged anew since.
+    """
+    [written] = morning.short_texts.texts
+    task = morning.facts.task_of(work=written.work)
+    [first, *others] = task.benefits
+    judged_anew = replace(first, reason="The new computer is fast enough.")
+    changed = replace(task, benefits=(judged_anew, *others))
+    maker = PrivateTaskMaker(facts=morning.facts, short_texts=morning.short_texts)
+
+    assert maker.task_from(task=changed) == (
+        PrivateTaskMaker(facts=morning.facts).task_from(task=changed)
+    )

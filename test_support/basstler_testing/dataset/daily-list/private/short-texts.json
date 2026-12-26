@@ -1,0 +1,11 @@
+{
+  "texts": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "title": "Make the build fast",
+      "reason": "It takes ten times too long.",
+      "written_on": "2030-01-20",
+      "written_from": "Cache the simulator's build\ntools, lot: A cached build takes a tenth of the time.\nresearch, some: An experiment had to wait for the build."
+    }
+  ]
+}

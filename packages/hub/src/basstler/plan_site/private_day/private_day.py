@@ -21,7 +21,7 @@ from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.owner_settings import SnoozeDays
 from basstler.recommender.page_documents import NamedWork
 from basstler.recommender.priority_policy import WeeklyTarget
-from basstler.recommender.short_texts import FoldedTaskLimits
+from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
 from basstler.recommender.wording import SentenceStart
 from basstler.recommender.work_reference import WorkReferenceText
 
@@ -129,6 +129,11 @@ class PrivateDayMaker:
     How many words a task shows.
     """
 
+    short_texts: ShortTexts = field(default_factory=ShortTexts)
+    """
+    What was written in few words, the rules' own words where nothing was.
+    """
+
     are_answers_kept: bool = False
     """
     Whether anything keeps what the owner answers.
@@ -186,6 +191,7 @@ class PrivateDayMaker:
         return PrivateTaskMaker(
             facts=self.facts,
             limits=self.limits,
+            short_texts=self.short_texts,
             are_answers_kept=self.are_answers_kept,
         )
 

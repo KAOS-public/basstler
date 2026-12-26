@@ -1527,6 +1527,38 @@ class PrivateFolderMissing(DataclassException, NotADirectoryError):
 
 
 @dataclass(kw_only=True)
+class ShortTextOverLimit(PolicyViolation):
+    """
+    Raised when a text written for the owner's page has more words than it has room for.
+    """
+
+    work_name: str
+    """
+    The work it is about, as the file names it.
+    """
+
+    text: str
+    """
+    The text.
+    """
+
+    most_words: int
+    """
+    The most words it may have.
+    """
+
+    def error_message(self) -> str:
+        word_count = len(self.text.split())
+        return (
+            f"the short text of {self.work_name} has {word_count} words, and there is "
+            f"room for {self.most_words}: {self.text}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "write it shorter, or delete it and a rule makes one"
+
+
+@dataclass(kw_only=True)
 class QuestionsAlreadyDrawn(DataclassException, FileExistsError):
     """
     Raised when questions would be drawn over earlier ones, whose answers could then no

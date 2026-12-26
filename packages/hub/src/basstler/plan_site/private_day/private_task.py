@@ -22,7 +22,7 @@ from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.private_inputs import BenefitSize
-from basstler.recommender.short_texts import FoldedTaskLimits
+from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
 from basstler.recommender.wording import BeginningOfText, CountedNoun
 from basstler.recommender.work_reference import (
     ExtraWorkReference,
@@ -115,6 +115,11 @@ class PrivateTaskMaker:
     How many words a task shows.
     """
 
+    short_texts: ShortTexts = field(default_factory=ShortTexts)
+    """
+    What was written in few words, the rules' own words where nothing was.
+    """
+
     are_answers_kept: bool = False
     """
     Whether anything keeps what the owner answers.
@@ -142,11 +147,13 @@ class PrivateTaskMaker:
         action = at_hand.action_where(are_answers_kept=self.are_answers_kept)
         state = TaskState(at_hand=at_hand, day=self.facts.day, goal=goal).chip
         size_text = self._size_text_of(task=task)
-        reason = self._reason_of(task=task)
+        written = self.short_texts.text_for(task=task)
+        title = task.plain_title if written is None else written.title
+        reason = self._reason_of(task=task) if written is None else written.reason
         return PrivateTask(
             work=task.work_reference,
             title=self._title_beside(
-                title=task.plain_title,
+                title=title,
                 others=(size_text, state.text, reason, *action.button_labels),
             ),
             full_title=task.plain_title,
