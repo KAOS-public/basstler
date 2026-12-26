@@ -18,6 +18,7 @@ from enum import StrEnum
 from functools import cache, cached_property
 
 from krrood.bounds import Bounds
+from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.git.commit_range import FileVersions
@@ -359,7 +360,8 @@ class ContainerShape:
 
     class_names: frozenset[str]
     """
-    The names of the containers' classes and typing aliases.
+    The names of the containers' classes and typing aliases, krrood's collections of
+    the kind among them.
     """
 
     type_argument_count: int
@@ -380,7 +382,11 @@ class ContainerKind(ContainerShape, DataclassInstanceEnum):
     """
 
     SEQUENCE = ContainerShape(
-        class_names=frozenset(SequenceClass),
+        class_names=frozenset(SequenceClass)
+        | {
+            collection_class.__name__
+            for collection_class in CollectionKind.ELEMENT_SEQUENCE.value
+        },
         type_argument_count=1,
         item_methods=frozenset({ContainerMethod.POP, ContainerMethod.POP_LEFT}),
     )
@@ -389,7 +395,11 @@ class ContainerKind(ContainerShape, DataclassInstanceEnum):
     """
 
     MAPPING = ContainerShape(
-        class_names=frozenset(MappingClass),
+        class_names=frozenset(MappingClass)
+        | {
+            collection_class.__name__
+            for collection_class in CollectionKind.MAPPING.value
+        },
         type_argument_count=2,
         item_methods=frozenset(
             {ContainerMethod.GET, ContainerMethod.POP, ContainerMethod.SET_DEFAULT}
