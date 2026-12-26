@@ -13,8 +13,8 @@ About 150 open pull requests across the fork and basstler. New plans add to the 
   [work-recommender/item-end-states](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/work-recommender/#item-item-end-states) · [work-recommender/backlog-reduction](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/work-recommender/#item-backlog-reduction)
 - [ ] **Finish the in-flight code-rule-fixes drafts**. #227, #228, #270, #271 and #245. They are the base of knowledge-actions: rule fixes and code modifications become its first recipes.
   [code-rule-fixes/directory-and-bash-fixes](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/code-rule-fixes/#item-directory-and-bash-fixes) · [code-rule-fixes/portability-fixes](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/code-rule-fixes/#item-portability-fixes) · [code-rule-fixes/rule-fix-triage](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/code-rule-fixes/#item-rule-fix-triage) · [code-rule-fixes/action-plan-triage](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/code-rule-fixes/#item-action-plan-triage) · [code-rule-fixes/symbol-rename-actions](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/code-rule-fixes/#item-symbol-rename-actions)
-- [ ] **Land the review-resolve loop and run it once end to end**. The loop that reviews and fixes an item until the review finds nothing; every later item goes through it.
-  [agentic-loops/review-resolve-loop](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/agentic-loops/#item-review-resolve-loop) · [agentic-loops/loop-end-to-end](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/agentic-loops/#item-loop-end-to-end)
+- [ ] **Give orchestrated runs their guards**. A list of the checks a pull request changes, and a limit on pull requests waiting for review; the automatic loop (#315) was closed. Both items wait for the verdict of the running experiment.
+  [plan-run/protected-changes](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/plan-run/#item-protected-changes) · [plan-run/run-limits](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/plan-run/#item-run-limits)
 - [ ] **Set the working rules: a limit on your open pull requests, and models routed by item**. Start no new item while more of your own pull requests wait for review than the limit you choose. Opus items stay with you; sonnet and haiku items can go to colleagues' sessions on their own accounts.
 
 ## 2. Run the cheap experiments
@@ -40,7 +40,7 @@ Each answers whether something is worth building before weeks go into it. Build 
 
 ## 3. Build the foundations, one reviewed item at a time
 
-Everything later proves things on these, so their mistakes spread. Each goes through the review loop before the next starts.
+Everything later proves things on these, so their mistakes spread. Each is reviewed before the next starts.
 
 - [ ] **basstler depends on krrood-core instead of copying it, and EQL loses verbalization's libraries**. Unblocked now that krrood-core 26.11 is on PyPI. The second part keeps EQL light for the tools that only query.
   [basstler-package/basstler-krrood-dependency](https://abdelrhmanbassiouny.github.io/stack-board/KAOS-public/basstler/basstler-package/#item-basstler-krrood-dependency) · [krrood-light-core/eql-verbalization-extra](https://abdelrhmanbassiouny.github.io/stack-board/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/krrood-light-core/#item-eql-verbalization-extra)
