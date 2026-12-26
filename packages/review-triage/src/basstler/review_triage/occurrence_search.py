@@ -49,6 +49,30 @@ class MethodReceiver:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class SearchedScope:
+    """
+    A scope enclosing the node the search visits, with the class or method receiver it
+    belongs to.
+    """
+
+    scope: NameScope
+    """
+    The names the scope binds.
+    """
+
+    class_owner: ModuleMember | None = None
+    """
+    The class whose body the scope is, for a top-level class of the module.
+    """
+
+    receiver: MethodReceiver | None = None
+    """
+    The receiver of the method whose body the scope is, for a method of
+    :attr:`class_owner`'s class.
+    """
+
+
 @dataclass(kw_only=True)
 class OccurrenceSearch(ast.NodeVisitor):
     """
@@ -77,21 +101,9 @@ class OccurrenceSearch(ast.NodeVisitor):
     The file's positions.
     """
 
-    scopes: list[NameScope] = field(default_factory=list)
+    scopes: list[SearchedScope] = field(default_factory=list)
     """
     The scopes enclosing the node visited, outermost first.
-    """
-
-    class_bodies: dict[int, ModuleMember] = field(default_factory=dict)
-    """
-    The class of each class body among :attr:`scopes`, by the scope's identity, for the
-    module's top-level classes.
-    """
-
-    receivers: dict[int, MethodReceiver] = field(default_factory=dict)
-    """
-    The receiver of each method among :attr:`scopes`, by the scope's identity, for the
-    methods of :attr:`class_bodies`.
     """
 
     edits: list[TextEdit] = field(default_factory=list)
@@ -104,7 +116,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :return: The occurrences proven to refer to a renamed definition, each with its
             new name.
         """
-        self.scopes = [self.names.scope]
+        self.scopes = [SearchedScope(scope=self.names.scope)]
         for statement in self.names.source.tree.body:
             self.visit(statement)
         return self.edits
@@ -121,10 +133,10 @@ class OccurrenceSearch(ast.NodeVisitor):
         outer = [*node.decorator_list, node.args]
         if node.returns is not None:
             outer.append(node.returns)
-        body = NameScope.opened_by(node=node)
-        receiver = self.method_receiver(node=node)
-        if receiver is not None:
-            self.receivers[id(body)] = receiver
+        body = SearchedScope(
+            scope=NameScope.opened_by(node=node),
+            receiver=self.method_receiver(node=node),
+        )
         self.visit_definition(node, outer, body)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
@@ -134,13 +146,15 @@ class OccurrenceSearch(ast.NodeVisitor):
 
         :param node: The class.
         """
-        body = NameScope.opened_by(node=node)
         owner = ModuleMember(module=self.names.module, member_name=node.name)
-        if (
+        is_top_level_class = (
             len(self.scopes) == 1
             and self.resolver.class_definition(member=owner) is not None
-        ):
-            self.class_bodies[id(body)] = owner
+        )
+        body = SearchedScope(
+            scope=NameScope.opened_by(node=node),
+            class_owner=owner if is_top_level_class else None,
+        )
         self.visit_definition(
             node, [*node.decorator_list, *node.bases, *node.keywords], body
         )
@@ -149,7 +163,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         self,
         node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         outer: list[ast.AST],
-        body: NameScope,
+        body: SearchedScope,
     ) -> None:
         """
         :param node: A function or class.
@@ -159,10 +173,12 @@ class OccurrenceSearch(ast.NodeVisitor):
         self.found(
             name=node.name, offset=self.positions.definition_name_offset(node=node)
         )
-        type_parameters = NameScope(
-            bindings={
-                parameter.name: (UnknownValue(),) for parameter in node.type_params
-            }
+        type_parameters = SearchedScope(
+            scope=NameScope(
+                bindings={
+                    parameter.name: (UnknownValue(),) for parameter in node.type_params
+                }
+            )
         )
         self.scopes.append(type_parameters)
         for part in outer:
@@ -171,8 +187,6 @@ class OccurrenceSearch(ast.NodeVisitor):
         for statement in node.body:
             self.visit(statement)
         del self.scopes[-2:]
-        self.class_bodies.pop(id(body), None)
-        self.receivers.pop(id(body), None)
 
     def visit_Lambda(self, node: ast.Lambda) -> None:
         """
@@ -181,7 +195,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :param node: The lambda.
         """
         self.visit(node.args)
-        self.scopes.append(NameScope.opened_by(node=node))
+        self.scopes.append(SearchedScope(scope=NameScope.opened_by(node=node)))
         self.visit(node.body)
         self.scopes.pop()
 
@@ -198,7 +212,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         if not isinstance(node, Comprehension.node_types):
             super().generic_visit(node)
             return
-        self.scopes.append(NameScope.opened_by(node=node))
+        self.scopes.append(SearchedScope(scope=NameScope.opened_by(node=node)))
         super().generic_visit(node)
         self.scopes.pop()
 
@@ -210,7 +224,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :return: Its receiver, when it is a method of a top-level class whose
             decorators all leave its first parameter the instance or the class.
         """
-        owner = self.class_bodies.get(id(self.scopes[-1]))
+        owner = self.scopes[-1].class_owner
         parameters = (*node.args.posonlyargs, *node.args.args)
         if owner is None or not parameters:
             return None
@@ -318,17 +332,16 @@ class OccurrenceSearch(ast.NodeVisitor):
         :param name: A name the current scope uses.
         :return: What it refers to, ``None`` when it is not proven.
         """
-        for depth, scope in enumerate(reversed(self.scopes)):
+        for depth, searched in enumerate(reversed(self.scopes)):
+            scope = searched.scope
             if (scope.class_body and depth > 0) or name not in scope.bindings:
                 continue
-            if scope is self.scopes[0]:
+            if searched is self.scopes[0]:
                 break
-            if id(scope) in self.class_bodies:
-                return self.class_body_referent(
-                    owner=self.class_bodies[id(scope)], name=name
-                )
+            if searched.class_owner is not None:
+                return self.class_body_referent(owner=searched.class_owner, name=name)
             bindings = scope.bindings[name]
-            receiver = self.receivers.get(id(scope))
+            receiver = searched.receiver
             if len(bindings) != 1:
                 return None
             if receiver is not None and receiver.parameter_name == name:
@@ -367,7 +380,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :param node: An attribute.
         :return: What it refers to, ``None`` when it is not proven.
         """
-        receiver = self.receivers.get(id(self.scopes[-1]))
+        receiver = self.scopes[-1].receiver
         if receiver is not None and self.is_super_call(expression=node.value):
             return self.resolver.inherited_attribute_owner(
                 member=receiver.owner, attribute_name=node.attr
