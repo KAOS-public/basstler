@@ -8,7 +8,8 @@ from __future__ import annotations
 import ast
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from functools import cached_property
+
+from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_scope import CallScope
@@ -58,9 +59,10 @@ class Finding(ABC):
 # %% rules
 
 
-class DifferenceRule(ABC):
+class DifferenceRule(SpecificityRule, ABC):
     """
-    Compares the nodes of some types, allowing a particular difference between them.
+    Compares the nodes of some types, allowing a particular difference between them; the
+    most specific rule naming a node's type compares the node.
     """
 
     @classproperty
@@ -70,8 +72,17 @@ class DifferenceRule(ABC):
         The types of the nodes this rule compares.
         """
 
+    @classmethod
+    def applies(cls, *, node_type: type[ast.AST]) -> bool:
+        """
+        :param node_type: The type of a node of the base tree.
+        :return: Whether it is one of :attr:`node_types`.
+        """
+        return node_type in cls.node_types
+
+    @classmethod
     @abstractmethod
-    def matches(self, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher) -> bool:
+    def matches(cls, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher) -> bool:
         """
         :param base: A node of the base tree of one of :attr:`node_types`.
         :param head: The node of the same type at the same place in the head tree.
@@ -88,11 +99,6 @@ class DifferenceRule(ABC):
 class TreeMatcher:
     """
     One comparison of a base tree with a head tree, and the findings it records.
-    """
-
-    rules: tuple[DifferenceRule, ...]
-    """
-    The rules allowing differences, the first comparing a node's type deciding it.
     """
 
     head_imports: NameBindings
@@ -136,15 +142,25 @@ class TreeMatcher:
     The base version of the file being compared, ``None`` when unknown.
     """
 
-    @cached_property
-    def rule_by_type(self) -> dict[type[ast.AST], DifferenceRule]:
+    rule_by_type: dict[type[ast.AST], type[DifferenceRule] | None] = field(
+        default_factory=dict
+    )
+    """
+    The rule comparing each node type met so far, ``None`` where no rule names it.
+    """
+
+    def comparing_rule(
+        self, *, node_type: type[ast.AST]
+    ) -> type[DifferenceRule] | None:
         """
-        The rule comparing each node type some rule compares.
+        :param node_type: The type of a node of the base tree.
+        :return: The rule comparing nodes of that type, ``None`` when no rule names it.
         """
-        rules: dict[type[ast.AST], DifferenceRule] = {}
-        for rule in reversed(self.rules):
-            rules |= dict.fromkeys(rule.node_types, rule)
-        return rules
+        if node_type not in self.rule_by_type:
+            self.rule_by_type[node_type] = DifferenceRule.most_applicable(
+                node_type=node_type
+            )
+        return self.rule_by_type[node_type]
 
     @property
     def scope(self) -> CallScope:
@@ -181,7 +197,7 @@ class TreeMatcher:
             return base == head
         if type(base) is not type(head):
             return False
-        rule = self.rule_by_type.get(type(base))
+        rule = self.comparing_rule(node_type=type(base))
         if rule is None:
             return self.matches_fields(base=base, head=head)
         return rule.matches(base=base, head=head, matcher=self)

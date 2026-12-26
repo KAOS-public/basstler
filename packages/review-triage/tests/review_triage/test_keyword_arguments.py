@@ -17,14 +17,16 @@ from basstler.review_triage.comparison import (
     MechanicalFile,
 )
 from basstler.review_triage.keyword_arguments import (
-    KeywordArgumentComparison,
+    ArgumentsPassedByKeyword,
+    DefinitionDecorators,
+    ParametersMadeKeywordOnly,
     KeywordChange,
     UnprovenBinding,
     UnprovenKeywordCall,
 )
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
-from basstler.review_triage.tree_matching import TreeMatcher
+from basstler.review_triage.tree_matching import DifferenceRule, TreeMatcher
 from basstler.review_triage.triage import FileTriager
 
 from .samples import FileSample
@@ -157,6 +159,26 @@ def test_a_name_bound_to_different_classes_leaves_the_receiver_unknown():
 # %% the comparison of trees
 
 
+@pytest.mark.parametrize(
+    ("node_type", "rule"),
+    [
+        (ast.Call, ArgumentsPassedByKeyword),
+        (ast.arguments, ParametersMadeKeywordOnly),
+        (ast.FunctionDef, DefinitionDecorators),
+        (ast.ClassDef, DefinitionDecorators),
+        (ast.Name, None),
+    ],
+)
+def test_each_node_type_is_compared_by_the_rule_naming_it(
+    node_type: type[ast.AST], rule: type[DifferenceRule] | None
+):
+    """
+    A node is compared by the one rule naming its type, and field by field when no rule
+    names it.
+    """
+    assert DifferenceRule.most_applicable(node_type=node_type) is rule
+
+
 def test_a_failed_attempt_keeps_no_findings():
     """
     Trying a match that fails drops the findings its inner calls recorded.
@@ -164,7 +186,6 @@ def test_a_failed_attempt_keeps_no_findings():
     base = ast.parse("total(scale(1.0), 2.0)").body[0]
     head = ast.parse("total(scale(value=1.0), 3.0)").body[0]
     matcher = TreeMatcher(
-        rules=KeywordArgumentComparison.rules,
         head_imports=NameBindings(bindings=(), readings=()),
     )
     assert (matcher.attempt(base=base, head=head), matcher.findings) == (False, [])

@@ -301,7 +301,6 @@ class AddedDecorator(Finding):
 # %% rules
 
 
-@dataclass(frozen=True, kw_only=True)
 class ArgumentsPassedByKeyword(DifferenceRule):
     """
     Allows a call to pass its trailing positional arguments by keyword, the argument
@@ -327,7 +326,8 @@ class ArgumentsPassedByKeyword(DifferenceRule):
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.Call,)
 
-    def matches(self, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:
+    @classmethod
+    def matches(cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
         new_keywords = head.keywords[: len(moved)]
@@ -344,7 +344,7 @@ class ArgumentsPassedByKeyword(DifferenceRule):
         target = next(
             (
                 found
-                for resolution in self.resolutions
+                for resolution in cls.resolutions
                 if (found := resolution.target(function=base.func, scope=scope))
                 is not None
             ),
@@ -372,7 +372,6 @@ class ArgumentsPassedByKeyword(DifferenceRule):
         return True
 
 
-@dataclass(frozen=True, kw_only=True)
 class ParametersMadeKeywordOnly(DifferenceRule):
     """
     Allows a definition to make its trailing positional parameters keyword-only,
@@ -383,8 +382,9 @@ class ParametersMadeKeywordOnly(DifferenceRule):
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.arguments,)
 
+    @classmethod
     def matches(
-        self, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
+        cls, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
     ) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
@@ -413,7 +413,6 @@ class ParametersMadeKeywordOnly(DifferenceRule):
         return True
 
 
-@dataclass(frozen=True, kw_only=True)
 class DefinitionDecorators(DifferenceRule):
     """
     Allows a definition to add decorators referred to by plain names, and a class's
@@ -424,8 +423,9 @@ class DefinitionDecorators(DifferenceRule):
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
+    @classmethod
     def matches(
-        self,
+        cls,
         *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
@@ -445,12 +445,13 @@ class DefinitionDecorators(DifferenceRule):
                 base=base, head=head, skipped=frozenset({"decorator_list"})
             )
             matcher.parameter_types.pop()
-        return fields_match and self.matches_decorators(
+        return fields_match and cls.matches_decorators(
             base=base, head=head, matcher=matcher
         )
 
+    @classmethod
     def matches_decorators(
-        self,
+        cls,
         *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
@@ -467,7 +468,7 @@ class DefinitionDecorators(DifferenceRule):
         for decorator in head.decorator_list:
             if remaining and matcher.attempt(base=remaining[0], head=decorator):
                 remaining.pop(0)
-            elif remaining and self.adds_keyword_only(
+            elif remaining and cls.adds_keyword_only(
                 base=remaining[0], head=decorator, matcher=matcher
             ):
                 remaining.pop(0)
@@ -530,19 +531,9 @@ class DefinitionDecorators(DifferenceRule):
 class KeywordArgumentComparison(PythonComparison):
     """
     Compares Python files as :class:`PythonComparison` does, also allowing the
-    differences its rules find, once each is proved against the base commit.
+    differences each :class:`DifferenceRule` finds, once each is proved against the base
+    commit.
     """
-
-    @classproperty
-    def rules(cls) -> tuple[DifferenceRule, ...]:
-        """
-        The differences allowed between the code of both versions.
-        """
-        return (
-            ArgumentsPassedByKeyword(),
-            ParametersMadeKeywordOnly(),
-            DefinitionDecorators(),
-        )
 
     decorators: DecoratorPolicy = DecoratorPolicy()
     """
@@ -553,15 +544,14 @@ class KeywordArgumentComparison(PythonComparison):
         self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :meth:`PythonComparison.code_changes`, also allowing the differences
-        :attr:`rules` find once every one of them holds.
+        :meth:`PythonComparison.code_changes`, also allowing the differences each
+        :class:`DifferenceRule` finds once every one of them holds.
         """
         kinds = super().code_changes(base=base, head=head, context=context)
         if kinds is not None:
             return kinds
         base_tree = base.code_tree(renames=context.renames)
         matcher = TreeMatcher(
-            rules=self.rules,
             head_imports=head.name_bindings_as_written,
             imports=NameScope.from_imports(
                 tree=base.renamed_tree(renames=context.renames)
