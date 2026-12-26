@@ -37,6 +37,7 @@ from .samples import FileSample, ReviewTriageDataset
     ("sample", "kinds"),
     [
         (FileSample.IMPORTS_REORDERED, {MechanicalChange.IMPORTS}),
+        (FileSample.IMPORT_ADDED_UNUSED, {MechanicalChange.IMPORTS}),
         (FileSample.UNUSED_IMPORT_REMOVED, {MechanicalChange.IMPORTS}),
         (
             FileSample.IDENTIFIER_RENAMED,
@@ -68,6 +69,8 @@ def test_a_mechanical_change_is_reported_with_its_kinds(
     "sample",
     [
         FileSample.IMPORT_SOURCE_CHANGED,
+        FileSample.IMPORT_ADDED_UNDER_STAR_IMPORT,
+        FileSample.IMPORT_ADDED_FROM_OTHER_MODULE,
         FileSample.STRING_LITERAL_RENAMED,
         FileSample.DOCSTRING_REWORDED,
         FileSample.BEHAVIOUR_CHANGED,
@@ -77,8 +80,8 @@ def test_a_change_of_meaning_needs_review(
     sample: FileSample, old_name_renamed: RenameMap
 ):
     """
-    A changed import source, string literal, docstring wording or expression needs
-    review, renames or not.
+    A changed import source, an import of a name a star import supplied, or a changed
+    string literal, docstring wording or expression needs review, renames or not.
     """
     change = sample.change()
     assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(

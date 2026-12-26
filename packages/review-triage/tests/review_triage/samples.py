@@ -38,6 +38,9 @@ class FileSample(StrEnum):
     GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IDENTITY_DECORATOR_ADDED = "identity-decorator-added"
+    IMPORT_ADDED_FROM_OTHER_MODULE = "import-added-from-other-module"
+    IMPORT_ADDED_UNDER_STAR_IMPORT = "import-added-under-star-import"
+    IMPORT_ADDED_UNUSED = "import-added-unused"
     IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
     IMPORT_HIDING_DEFINITION_ADDED = "import-hiding-definition-added"
     IMPORT_MOVED_ABOVE_CLASS_DOCSTRING = "import-moved-above-class-docstring"
@@ -198,13 +201,24 @@ class SampleTrees(StrEnum):
 
     def files(self) -> dict[Path, str]:
         """
-        :return: The content of each file of this tree, by its path in the tree.
+        :return: The content of each file of this tree, by its path in the tree; a
+            Python file ruff would refuse ends in ``.py.txt``, read without ``.txt``.
         """
         return {
-            file.relative_to(self.path): TextFile(path=file).read()
+            self.path_in_tree(file=file): TextFile(path=file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
+
+    def path_in_tree(self, *, file: Path) -> Path:
+        """
+        :param file: A file of this tree.
+        :return: Its path in the tree, ``.txt`` left out after ``.py``.
+        """
+        path = file.relative_to(self.path)
+        if path.name.endswith(FileSuffix.PYTHON + FileSuffix.TEXT):
+            return path.with_name(path.name.removesuffix(FileSuffix.TEXT))
+        return path
 
     def payload(self) -> Any:
         """
@@ -331,6 +345,42 @@ class SubclassSubstitutionSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "subclass-substitution"
+
+
+class BindingRenameSample(SampleTrees):
+    """
+    A pull request renaming a module's class, and every spelling of its old name with
+    it: the class's own uses, an unrelated class of the same name, an external one and
+    a string literal.
+    """
+
+    BASE_TREE = "base"
+    HEAD_TREE = "head"
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the binding-rename sample.
+        """
+        return "binding-rename"
+
+
+class AttributeRenameSample(SampleTrees):
+    """
+    A pull request renaming methods and attributes of classes, with the same names on
+    unrelated objects, an override left behind and a standard library override changed
+    alike.
+    """
+
+    BASE_TREE = "base"
+    HEAD_TREE = "head"
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the attribute-rename sample.
+        """
+        return "attribute-rename"
 
 
 # %% the dataset's other files
