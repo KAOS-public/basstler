@@ -86,23 +86,26 @@ class ListedFinishes:
     def _day_finished(self, *, work: ObservedWork) -> date | None:
         """
         :param work: What was seen of a piece of work.
-        :return: The day it was merged, closed or done, ``None`` while nothing shows it,
-            when it is over for certain without being done, or when the owner said since
+        :return: The day it was merged or done, ``None`` while nothing shows it for
+            certain, when it is over without being done, or when the owner said since
             that it is still open.
         """
         seen = work.pull_request
         if seen is not None and seen.merged_on is not None:
             return seen.merged_on
         end = self.knowledge.aims.end_of(work_name=work.work_name)
-        if end is None or end.state in (
-            SetAsideReason.HANDED_OVER,
-            SetAsideReason.DEFERRED,
+        if (
+            end is None
+            or end.certainty is ObservationCertainty.LIKELY
+            or end.state
+            in (
+                SetAsideReason.HANDED_OVER,
+                SetAsideReason.DEFERRED,
+                SetAsideReason.SUPERSEDED,
+            )
         ):
             return None
-        if end.certainty is ObservationCertainty.LIKELY:
-            is_closed = seen is not None and not seen.is_open
-            return end.seen_at if is_closed else None
-        return None if end.state is SetAsideReason.SUPERSEDED else end.seen_at
+        return end.seen_at
 
     def _was_given_up_before(self, *, day: date, work: ObservedWork) -> bool:
         """

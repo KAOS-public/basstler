@@ -274,7 +274,8 @@ def test_a_task_can_be_put_off_or_done_where_the_answer_is_kept(
     browser_page: Page, answered_day: PrivateDay
 ):
     """
-    A question can only be answered or put off.
+    A question can only be answered or put off, and done is there where nothing else can
+    show it: a decision and a reading of no plan.
     """
     open_hub(browser_page, answered_day)
     [*others, asked] = browser_page.locator(f".today {LISTED_TASK}").all()
@@ -284,9 +285,16 @@ def test_a_task_can_be_put_off_or_done_where_the_answer_is_kept(
         ActionLabel.DROP,
         QuietLabel.LATER,
     ]
-    assert others
-    for task in others:
-        assert answers_offered_by(task) == list(QuietLabel)
+    work_name = PrivateDayAttribute.WORK
+    assert {
+        task.get_attribute(work_name)
+        for task in others
+        if answers_offered_by(task) == list(QuietLabel)
+    } == {"extra:choose-experiments", "extra:read-survey"}
+    assert all(
+        answers_offered_by(task) in ([QuietLabel.LATER], list(QuietLabel))
+        for task in others
+    )
 
 
 def test_a_long_area_shows_its_first_tasks_until_asked(

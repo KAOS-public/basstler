@@ -190,21 +190,29 @@ def line_of(task: PrivateTask, label: str) -> str:
 # %% pressing a button
 
 
-@pytest.mark.parametrize("label", list(QuietLabel))
+@pytest.mark.parametrize(
+    ("label", "sentence"),
+    [(QuietLabel.LATER, None), (QuietLabel.DONE, "Four of the five work.")],
+    ids=list(QuietLabel),
+)
 def test_a_task_gives_way_to_one_line_once_the_answer_is_stored(
     open_site: Callable[[], Page],
     day: PrivateDay,
     place: PrivateDayFolder,
     label: QuietLabel,
+    sentence: str | None,
 ):
     """
-    The line says what became of it.
+    The line says what became of it; done asks first what came of the work.
     """
     page = open_site()
     task = day.today[0]
     card = card_of(page, task)
 
     card.get_by_role("button", name=label, exact=True).click()
+    if sentence is not None:
+        card.get_by_role("textbox").fill(sentence)
+        card.get_by_role("button", name=AnsweringLabel.SAVE).click()
 
     expect(page.get_by_text(line_of(task, label))).to_be_visible()
     expect(card).to_be_hidden()

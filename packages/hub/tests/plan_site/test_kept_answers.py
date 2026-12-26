@@ -44,6 +44,7 @@ from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AnswerNeed,
     FeedbackAction,
+    FeedbackDetail,
     FeedbackDocument,
     QuestionAnswerDocument,
 )
@@ -123,10 +124,26 @@ def question_of(day: PrivateDay) -> PrivateTask:
 
 
 @pytest.mark.parametrize(
-    ("label", "action"),
+    ("label", "sentence", "document"),
     [
-        (QuietLabel.LATER, FeedbackAction.NOT_NOW),
-        (QuietLabel.DONE, FeedbackAction.DONE),
+        (
+            QuietLabel.LATER,
+            None,
+            FeedbackDocument(
+                item="", day=MONDAY, action=FeedbackAction.NOT_NOW, at=PRESSED_AT
+            ),
+        ),
+        (
+            QuietLabel.DONE,
+            "Four of the five work.",
+            FeedbackDocument(
+                item="",
+                day=MONDAY,
+                action=FeedbackAction.DONE,
+                at=PRESSED_AT,
+                detail=FeedbackDetail(note="Four of the five work."),
+            ),
+        ),
     ],
 )
 def test_a_quiet_button_stores_the_button_the_other_page_has(
@@ -134,23 +151,22 @@ def test_a_quiet_button_stores_the_button_the_other_page_has(
     place: PrivateDayFolder,
     desk: AnswerDesk,
     label: QuietLabel,
-    action: FeedbackAction,
+    sentence: str | None,
+    document: FeedbackDocument,
 ):
     """
-    Under one entry of the day's list.
+    Under one entry of the day's list, done with what came of it.
     """
     task = day.today[0]
     answer = answer_reading(task, label)
 
-    desk.take(posted=PostedAnswer(answer=answer.identifier))
+    desk.take(posted=PostedAnswer(answer=answer.identifier, sentence=sentence))
 
     entry = PageDocumentPath.of_work(
         collection=PageCollection.RECOMMENDATIONS, work=task.work
     )
-    assert place.read_answer(
-        path=answer.path, kind=FeedbackDocument
-    ) == FeedbackDocument(
-        item=entry.identifier, day=MONDAY, action=action, at=PRESSED_AT
+    assert place.read_answer(path=answer.path, kind=FeedbackDocument) == replace(
+        document, item=entry.identifier
     )
 
 
@@ -188,10 +204,13 @@ def test_the_line_says_what_became_of_the_task(day: PrivateDay, desk: AnswerDesk
     later, done = (answer_reading(task, label) for label in QuietLabel)
 
     assert desk.take(posted=PostedAnswer(answer=later.identifier)) == (
-        f"Hidden for {day.snooze_days} days: {task.title}"
+        f"{task.title}: Hidden for {day.snooze_days} days."
     )
-    assert desk.take(posted=PostedAnswer(answer=done.identifier)) == (
-        f"Done, off your list: {task.title}"
+    assert desk.take(
+        posted=PostedAnswer(answer=done.identifier, sentence=SENTENCE)
+    ) == (
+        f"{task.title}: Off your list. 1 point counts for your PhD from the next "
+        f"Refresh. \u201c{SENTENCE}\u201d"
     )
 
 
@@ -219,7 +238,8 @@ def test_a_goals_question_stores_the_answer_to_it(
     [yes, *_] = day.goal_question.answers
 
     assert desk.take(posted=PostedAnswer(answer=yes.identifier)) == (
-        f"Saved: {day.goal_question.title}"
+        f"{day.goal_question.heading} Its work can come on your list from the next "
+        "Refresh."
     )
     assert place.read_answer(
         path=yes.path, kind=QuestionAnswerDocument
@@ -425,7 +445,11 @@ def test_the_lines_of_a_question_about_work_say_what_happens(day: PrivateDay):
     assert {answer.label: answer.confirmation for answer in asked.answers} == {
         label: f"{asked.heading} {line}"
         for label, line in (
-            (ActionLabel.KEEP, "Kept. You are not asked again for 8 weeks."),
+            (
+                ActionLabel.KEEP,
+                "Kept, but off your list until somebody says whom it helps. You are "
+                "not asked again for 8 weeks.",
+            ),
             (ActionLabel.DROP, "Dropped from your list."),
             (QuietLabel.LATER, f"Hidden for {day.snooze_days} days."),
         )
@@ -509,7 +533,8 @@ def test_an_answer_given_again_after_undo_holds_again(
     It is the same document, changed.
     """
     posted = PostedAnswer(
-        answer=answer_reading(day.today[0], QuietLabel.DONE).identifier
+        answer=answer_reading(day.today[0], QuietLabel.DONE).identifier,
+        sentence=SENTENCE,
     )
     desk.take(posted=posted)
     desk.take(posted=PostedAnswer(answer=posted.answer, undone=True))
@@ -543,9 +568,10 @@ def test_an_answer_given_again_keeps_the_time_it_was_first_given(
     And says when it changed, as the other page does.
     """
     answer = answer_reading(day.today[0], QuietLabel.DONE)
-    desk.take(posted=PostedAnswer(answer=answer.identifier))
+    posted = PostedAnswer(answer=answer.identifier, sentence=SENTENCE)
+    desk.take(posted=posted)
 
-    desk.take(posted=PostedAnswer(answer=answer.identifier))
+    desk.take(posted=posted)
 
     stored = place.read_answer(path=answer.path, kind=FeedbackDocument)
     assert (stored.at, stored.changed_at) == (
@@ -577,9 +603,8 @@ def test_a_task_answered_twice_holds_only_the_last_answer(
     first, last = (
         answer_reading(day.today[0], label) for label in (first_label, last_label)
     )
-    desk.take(posted=PostedAnswer(answer=first.identifier))
-
-    desk.take(posted=PostedAnswer(answer=last.identifier))
+    for answer in (first, last):
+        desk.take(posted=PostedAnswer(answer=answer.identifier, sentence=SENTENCE))
 
     [standing] = desk.standing_answers
     assert standing.answer == last.identifier

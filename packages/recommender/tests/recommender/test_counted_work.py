@@ -369,13 +369,16 @@ def points_from_lists(*, knowledge: OwnerKnowledge) -> dict[date, tuple[str, flo
 
 
 @pytest.mark.parametrize(
-    ("work", "day_finished"),
+    ("work", "points_by_day"),
     [
-        (observed(title="Search all notes"), date(2030, 1, 23)),
-        (observed(title="Draw the figures by a script"), date(2030, 1, 23)),
-        (observed(title="Draw new icons"), date(2030, 1, 22)),
-        (closed_unmerged(), date(2030, 1, 22)),
-        (closed_issue(), date(2030, 1, 22)),
+        (observed(title="Search all notes"), {date(2030, 1, 23): ("thesis", 5)}),
+        (
+            observed(title="Draw the figures by a script"),
+            {date(2030, 1, 23): ("thesis", 5)},
+        ),
+        (observed(title="Draw new icons"), {date(2030, 1, 22): ("thesis", 5)}),
+        (closed_unmerged(), {}),
+        (closed_issue(), {date(2030, 1, 22): ("thesis", 5)}),
     ],
     ids=[
         "a plan recorded it done",
@@ -386,14 +389,15 @@ def points_from_lists(*, knowledge: OwnerKnowledge) -> dict[date, tuple[str, flo
     ],
 )
 def test_work_of_a_kept_list_counts_on_the_day_it_is_seen_finished(
-    work: ObservedWork, day_finished: date
+    work: ObservedWork, points_by_day: dict[date, tuple[str, float]]
 ):
     """
-    With the points and the area it had on the list.
+    With the points and the area it had on the list; a pull request that was closed
+    without a merge finished nothing.
     """
     knowledge = seen_with(works=(work,), days=(listing(work=work.work),))
 
-    assert points_from_lists(knowledge=knowledge) == {day_finished: ("thesis", 5)}
+    assert points_from_lists(knowledge=knowledge) == points_by_day
 
 
 def test_finished_work_that_was_on_no_list_does_not_count_as_the_owners_time():

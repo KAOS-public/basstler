@@ -154,13 +154,16 @@ class TaskAnswers:
     @property
     def _outcome_of_keeping(self) -> str:
         """
-        What the page does once the owner still wants it.
+        What the page does once the owner still wants it, whose use nobody knows yet.
         """
         weeks = CountedNoun(
             count=DayPlanner.time_until_asked_again // timedelta(weeks=1),
             singular="week",
         )
-        return f"Kept. You are not asked again for {weeks.text}."
+        return (
+            "Kept, but off your list until somebody says whom it helps. You are not "
+            f"asked again for {weeks.text}."
+        )
 
     @property
     def _outcome_of_dropping(self) -> str:

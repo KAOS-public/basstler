@@ -345,7 +345,7 @@ share.
 (a quarter of the change, at least one point) and days with commits in a paper's repository
 (half a day each). A task your list gave you to do counts by itself, with its points on the
 list, on the day its pull request is merged, its issue is closed as completed, or its plan
-says it is done; an item of a plan also when its pull request is closed. A review your list
+says it is done. A pull request closed without a merge counts nothing. A review your list
 gave you leaves the list and counts, with its points on the list, once you sent a review of
 the newest commit: an approval, a request for changes or a comment you begin a thread
 with; a reply alone is no review. A newer commit asks you again. A review counts once each

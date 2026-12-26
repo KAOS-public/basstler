@@ -32,7 +32,6 @@ from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
     Preferences,
     SetAsideReason,
-    WorkStep,
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ShownDays
@@ -80,12 +79,9 @@ class AnsweredMorning:
         posted = PostedAnswer(answer=identifier, undone=undone)
         assert self.desk.take(posted=posted) is not None
 
-    def see_open_pull_request(
-        self, *, work: PrivateTask, conflicts_with_base: bool = False
-    ) -> None:
+    def see_open_pull_request(self, *, work: PrivateTask) -> None:
         """
         :param work: A task whose work gets an open pull request.
-        :param conflicts_with_base: Whether that has to be mended first.
         """
         folder = self.morning.private_folder
         observations = Observations.read_from(folder=folder)
@@ -96,7 +92,6 @@ class AnsweredMorning:
                 number=9,
                 state=RestPullRequestState.OPEN,
                 read_at=PRESSED_AT,
-                conflicts_with_base=conflicts_with_base,
             ),
         )
         replace(observations, works=(*observations.works, observed)).write_to(
@@ -198,31 +193,6 @@ def test_an_answer_taken_back_after_it_was_collected_has_no_effect_any_more(
     assert answered.collect() == before
 
 
-@pytest.mark.parametrize(
-    ("conflicts_with_base", "task_kind"),
-    [(True, TaskKind.BUILD), (False, TaskKind.REVIEW)],
-    ids=["to mend", "to review"],
-)
-def test_done_on_an_open_pull_request_counts_one_step_only(
-    answered: AnsweredMorning, conflicts_with_base: bool, task_kind: TaskKind
-):
-    """
-    The figures' plan item goes on, whatever its pull request needed.
-    """
-    work = next(task for task in answered.show().today if task.title.count("figure"))
-    answered.see_open_pull_request(work=work, conflicts_with_base=conflicts_with_base)
-    task = next(shown for shown in answered.show().today if shown.work == work.work)
-    assert task.task_kind is task_kind
-    answered.press(identifier=identifier_of(task, QuietLabel.DONE))
-
-    log = answered.collect().work_log
-
-    step = WorkStep(work_name=name_of(task), task_kind=task_kind)
-    assert log.last_day_by_step[step] == MONDAY
-    knowledge = OwnerKnowledge.read_from(folder=answered.morning.private_folder)
-    assert name_of(task) not in knowledge.done_day_by_work_name
-
-
 def test_what_came_of_a_decision_counts_once_with_its_points(
     answered: AnsweredMorning,
 ):
@@ -308,7 +278,7 @@ def test_dropped_work_is_offered_nowhere_any_more(answered: AnsweredMorning):
 
 @pytest.mark.parametrize(
     ("has_pull_request", "line_end"),
-    [(False, ""), (True, ". The pull request stays open.")],
+    [(False, ""), (True, " #9 stays open on GitHub.")],
 )
 def test_the_line_of_dropped_work_names_the_pull_request_that_stays_open(
     answered: AnsweredMorning, has_pull_request: bool, line_end: str
@@ -323,7 +293,7 @@ def test_the_line_of_dropped_work_names_the_pull_request_that_stays_open(
 
     [drop] = [answer for answer in shown.answers if answer.label == ActionLabel.DROP]
 
-    assert drop.confirmation == f"Off your list: {shown.title}{line_end}"
+    assert drop.confirmation == (f"{shown.heading} Dropped from your list.{line_end}")
 
 
 def test_the_line_of_dropped_work_names_what_stays_open_on_github(
@@ -397,7 +367,8 @@ def test_a_page_from_before_a_refresh_can_still_change_its_answer(
     answered.press(identifier=later)
     answered.show_after_collecting()
 
-    answered.press(identifier=done)
+    posted = PostedAnswer(answer=done, sentence="Four of the five.")
+    assert answered.desk.take(posted=posted) is not None
 
     assert [standing.answer for standing in answered.desk.standing_answers] == [done]
 
