@@ -23,9 +23,9 @@ class MorningSettings(
     How a morning looks at the owner's work.
     """
 
-    time_zone: ZoneInfo = ZoneInfo("UTC")
+    time_zone: ZoneInfo | None = None
     """
-    Where the owner's days begin.
+    Where the owner's days begin; ``None`` for the computer's own time zone.
     """
 
     landing_repositories: tuple[Annotated[Repository, RepositoryFullName()], ...] = ()

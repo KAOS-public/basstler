@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import json
 import sys
-from collections.abc import Callable, Iterable
+import time
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -646,6 +647,32 @@ def test_what_the_private_folder_says_of_mornings_is_used(
     TextFile(path=folder / PrivateInputFile.MORNING).write(
         text=json.dumps({"time_zone": "Asia/Tokyo"})
     )
+    late = MADE_AT.replace(hour=20)
+
+    replace(published_garden.morning, made_at=late).run()
+
+    assert published_garden.place.read_day().day == (late + timedelta(days=1)).date()
+
+
+@pytest.fixture
+def computer_in_tokyo() -> Iterator[None]:
+    """
+    A computer whose clock shows the time in Tokyo.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TZ", "JST-9")
+        time.tzset()
+        yield
+    time.tzset()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot change it for one")
+def test_without_a_time_zone_the_day_begins_where_the_computer_is(
+    computer_in_tokyo: None, published_garden: GardenMorning
+):
+    """
+    Monday evening in Europe is Tuesday there.
+    """
     late = MADE_AT.replace(hour=20)
 
     replace(published_garden.morning, made_at=late).run()

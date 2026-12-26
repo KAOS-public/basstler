@@ -9,11 +9,10 @@ import json
 from abc import ABC, abstractmethod
 from collections import Counter
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, tzinfo
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from pydantic import TypeAdapter
 
@@ -256,9 +255,9 @@ class AnswerContext:
     The comparisons asked for.
     """
 
-    time_zone: ZoneInfo
+    time_zone: tzinfo | None
     """
-    Where the owner's days begin and end.
+    Where the owner's days begin and end; ``None`` for the computer's own time zone.
     """
 
     shown: ShownDays

@@ -5,9 +5,8 @@ Bringing the answers given on a page into the owner's private files.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, tzinfo
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from basstler.recommender.answer_collection import (
     AnswerContext,
@@ -49,9 +48,9 @@ class AnswerCollection:
     The page's documents.
     """
 
-    time_zone: ZoneInfo
+    time_zone: tzinfo | None
     """
-    Where the owner's days begin.
+    Where the owner's days begin; ``None`` for the computer's own time zone.
     """
 
     day: date

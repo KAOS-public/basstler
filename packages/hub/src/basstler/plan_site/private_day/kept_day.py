@@ -6,10 +6,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import UTC, datetime, tzinfo
 from functools import cached_property
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.questions_section import QuestionSubject
@@ -64,9 +63,9 @@ class DayFiles:
     The moment of the run.
     """
 
-    time_zone: ZoneInfo = ZoneInfo("UTC")
+    time_zone: tzinfo | None = UTC
     """
-    Where the owner's days begin.
+    Where the owner's days begin; ``None`` for the computer's own time zone.
     """
 
     export: PageExport | None = None

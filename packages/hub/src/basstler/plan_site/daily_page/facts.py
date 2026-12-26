@@ -82,9 +82,9 @@ class PageFacts:
     The answers the private files hold already.
     """
 
-    time_zone: tzinfo = UTC
+    time_zone: tzinfo | None = UTC
     """
-    Where the owner's days begin.
+    Where the owner's days begin; ``None`` for the computer's own time zone.
     """
 
     export: PageExport | None = None
@@ -106,7 +106,7 @@ class PageFacts:
         private_folder: Path,
         policy: Path,
         made_at: datetime,
-        time_zone: tzinfo,
+        time_zone: tzinfo | None,
         export: PageExport | None = None,
         drawn_comparisons: tuple[DrawnComparison, ...] = (),
     ) -> PageFacts:
@@ -116,7 +116,8 @@ class PageFacts:
         :param private_folder: The folder with the owner's private inputs.
         :param policy: The priority policy file.
         :param made_at: When the documents are made.
-        :param time_zone: Where the owner's days begin.
+        :param time_zone: Where the owner's days begin; ``None`` for the computer's own
+            time zone.
         :param export: The page as it is, ``None`` when nothing says.
         :param drawn_comparisons: Every comparison described for the page.
         :raises PrivateFolderMissing: If there is no private folder.

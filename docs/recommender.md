@@ -231,7 +231,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `snoozed.json` | Work you put off, until a day or for good. |
 | `wait-readings.json` | What a sentence of yours on what put off work waits for means: the `page_answer`, the `sentence` that was read, and the work it `returns_after`. Without that the sentence describes a rule of the list, which then decides. A reading no longer counts once you write another sentence. |
 | `settings.json` | The rules you chose; see below. |
-| `morning.json` | How `morning` works for you: your `time_zone`, the `landing_repositories` the work of their forks ends up in, and `skipped_plan_versions`, the commits whose saved plans are broken. |
+| `morning.json` | How `morning` works for you: your `time_zone`, without which the computer's own counts, the `landing_repositories` the work of their forks ends up in, and `skipped_plan_versions`, the commits whose saved plans are broken. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
 | `owner.json` | Your GitHub `accounts`; your `commit_emails` and `commit_names`, every address and name you write commits with; the `session_emails` and `session_names` an assistant writes commits with in your sessions; your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without an address or a name of yours no merged pull request counts as yours. |
