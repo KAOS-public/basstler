@@ -133,7 +133,7 @@ class InstalledTriage:
         """
         :return: The arguments the interpreter was given, across every run so far.
         """
-        return self.call_log.read_text().splitlines()
+        return TextFile(path=self.call_log).read().splitlines()
 
     def clone(self, repository: str) -> Path:
         """
