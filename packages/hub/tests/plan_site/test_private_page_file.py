@@ -5,6 +5,7 @@ written into a site.
 
 from __future__ import annotations
 
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -171,3 +172,40 @@ def test_a_link_leads_no_page_into_a_site(
 
     assert refused.value.site_folder == site_folder
     assert not (tmp_path / output).is_file()
+
+
+def test_a_page_written_over_a_hard_link_leaves_the_sites_file_alone(
+    morning: PrivateMorning, tmp_path: Path
+):
+    """
+    The site's file keeps its content, for the page is a file of its own.
+    """
+    public = TextFile(path=tmp_path / "site" / SiteFile.PAGE)
+    public.path.parent.mkdir()
+    public.write(text="public")
+    output = tmp_path / "day.html"
+    output.hardlink_to(public.path)
+
+    write_page(morning, output)
+
+    assert public.read() == "public"
+    assert not output.samefile(public.path)
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_a_page_written_over_a_link_goes_where_it_leads(
+    morning: PrivateMorning, tmp_path: Path
+):
+    """
+    Such as a folder that is copied to a phone; the link stays.
+    """
+    target = tmp_path / "phone.html"
+    output = tmp_path / "day.html"
+    output.symlink_to(target)
+
+    write_page(morning, output)
+
+    assert output.is_symlink()
+    assert target.is_file()

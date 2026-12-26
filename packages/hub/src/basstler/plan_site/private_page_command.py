@@ -83,7 +83,7 @@ class PrivatePage(TemplatePage):
             ):
                 raise PrivatePageInSite(file=file, site_folder=folder)
         file.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=file).write(text=self.render())
+        TextFile(path=file.resolve()).write_whole(text=self.render())
         day = self.private_day_panel.private_day
         logger.info(
             f"{len(day.today)} today and {day.other_task_count} more, "
