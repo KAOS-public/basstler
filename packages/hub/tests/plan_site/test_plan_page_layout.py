@@ -20,6 +20,7 @@ from basstler.plan_site.cards import ItemCard, TrackSection
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     ForeignItemId,
     foreign_reference,
 )
@@ -36,6 +37,9 @@ from .plan_page_builders import (
 
 
 def test_render_wires_an_item_into_its_wave_and_track_sections():
+    """
+    Render wires an item into its wave and track sections.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -58,6 +62,9 @@ def test_render_wires_an_item_into_its_wave_and_track_sections():
 
 
 def test_render_shows_placeholder_for_a_track_with_no_items():
+    """
+    Render shows placeholder for a track with no items.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -85,7 +92,12 @@ def test_render_shows_placeholder_for_a_track_with_no_items():
 
 
 def test_render_links_the_upstream_pull_request_on_the_item_card():
-    link = UpstreamPullRequestLink(Repository("an-upstream-owner", "a-project"), 7)
+    """
+    Render links the upstream pull request on the item card.
+    """
+    link = UpstreamPullRequestLink(
+        repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
+    )
     renderer = a_renderer_carding_one_item(
         PullRequestRecord(
             state=RestPullRequestState.OPEN, draft=True, upstream_link=link.url
@@ -99,6 +111,9 @@ def test_render_links_the_upstream_pull_request_on_the_item_card():
 
 
 def test_render_leaves_an_item_without_an_upstream_pull_request_unlinked():
+    """
+    Render leaves an item without an upstream pull request unlinked.
+    """
     renderer = a_renderer_carding_one_item(
         PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
     )
@@ -109,8 +124,11 @@ def test_render_leaves_an_item_without_an_upstream_pull_request_unlinked():
 
 
 def test_render_shows_pull_request_link_when_item_has_one():
+    """
+    Render shows pull request link when item has one.
+    """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -127,7 +145,9 @@ def test_render_shows_pull_request_link_when_item_has_one():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert 'href="https://github.com/owner/repo/pull/5"' in output
@@ -135,8 +155,11 @@ def test_render_shows_pull_request_link_when_item_has_one():
 
 
 def test_render_shows_ready_to_review_section_last_in_the_sidebar():
+    """
+    Render shows ready to review section last in the sidebar.
+    """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -157,13 +180,18 @@ def test_render_shows_ready_to_review_section_last_in_the_sidebar():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert output.index("Ready to review") > output.index("Ready to start")
 
 
 def test_render_hides_done_items_by_default_with_a_sidebar_toggle():
+    """
+    Render hides done items by default with a sidebar toggle.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -280,12 +308,15 @@ def test_only_the_card_of_an_item_set_aside_carries_the_set_aside_class(
     """
     output = page_carding(item("a", status))
     assert (
-        f'class="item {Item.status_css_class(status)} {ItemCard.set_aside_css_class}"'
+        f'class="item {Item.status_css_class(status=status)} {ItemCard.set_aside_css_class}"'
         in output
     ) is set_aside
 
 
 def test_the_item_card_links_each_source_with_its_title_and_relevance():
+    """
+    The item card links each source with its title and relevance.
+    """
     output = page_carding(item("a", ItemStatus.NOT_STARTED, sources=[ITEM_SOURCE]))
 
     assert (
@@ -296,6 +327,9 @@ def test_the_item_card_links_each_source_with_its_title_and_relevance():
 
 
 def test_the_card_of_an_item_without_sources_has_no_sources_section():
+    """
+    The card of an item without sources has no sources section.
+    """
     output = page_carding(item("a", ItemStatus.NOT_STARTED))
 
     assert 'class="sources"' not in output
@@ -305,6 +339,9 @@ def test_the_card_of_an_item_without_sources_has_no_sources_section():
 
 
 def test_render_gives_each_item_card_a_stable_id_anchor():
+    """
+    Render gives each item card a stable id anchor.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -325,6 +362,9 @@ def test_render_gives_each_item_card_a_stable_id_anchor():
 
 
 def test_render_links_a_ready_to_start_sidebar_entry_to_its_item_card():
+    """
+    Render links a ready to start sidebar entry to its item card.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -350,8 +390,11 @@ def test_render_links_a_ready_to_start_sidebar_entry_to_its_item_card():
 
 
 def test_render_links_a_drift_sidebar_entry_to_its_item_card():
+    """
+    Render links a drift sidebar entry to its item card.
+    """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -368,7 +411,9 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert 'href="#item-a"' in output
@@ -379,6 +424,9 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
 
 
 def test_status_counts_cover_every_status_even_when_zero():
+    """
+    Status counts cover every status even when zero.
+    """
     renderer = make_renderer([item("a", ItemStatus.DONE)])
     summary = renderer.render().overview
     assert summary.status_counts[ItemStatus.DONE] == 1
@@ -386,6 +434,9 @@ def test_status_counts_cover_every_status_even_when_zero():
 
 
 def test_items_that_landed_and_were_dropped_count_as_done():
+    """
+    Items that landed and were dropped count as done.
+    """
     renderer = make_renderer([item("a", ItemStatus.DONE)])
     renderer.plan.landed_item_count = 2
 
@@ -398,17 +449,23 @@ def test_items_that_landed_and_were_dropped_count_as_done():
 
 
 def test_track_lists_each_item_after_the_same_track_item_it_depends_on():
+    """
+    Track lists each item after the same track item it depends on.
+    """
     first = item("a", ItemStatus.NOT_STARTED)
     last = item("b", ItemStatus.NOT_STARTED, depends_on=["c"])
     middle = item("c", ItemStatus.NOT_STARTED, depends_on=["a"])
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track, [last, first, middle])
+    section = TrackSection.from_track(track=track, track_items=[last, first, middle])
 
     assert section.items == [first, middle, last]
 
 
 def test_an_item_depending_only_on_another_plan_starts_its_own_chain():
+    """
+    An item depending only on another plan starts its own chain.
+    """
     foreign_dependent = item(
         "a",
         ItemStatus.NOT_STARTED,
@@ -416,6 +473,6 @@ def test_an_item_depending_only_on_another_plan_starts_its_own_chain():
     )
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track, [foreign_dependent])
+    section = TrackSection.from_track(track=track, track_items=[foreign_dependent])
 
     assert section.items == [foreign_dependent]

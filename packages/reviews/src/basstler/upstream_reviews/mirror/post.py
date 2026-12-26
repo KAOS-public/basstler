@@ -17,12 +17,12 @@ class UpstreamReviewsPost(GitHubPost):
     The upstream review of a fork pull request, mirrored onto it.
     """
 
-    mirrored: Annotated[str, PostSection("Mirrored")]
+    mirrored: Annotated[str, PostSection(label="Mirrored")]
     """
     Which run read the upstream, and at which commit of the fork branch.
     """
 
-    report: Annotated[str, PostSection("Report")]
+    report: Annotated[str, PostSection(label="Report")]
     """
     The upstream pull request's checks, failure logs, reviews and unresolved threads.
     """

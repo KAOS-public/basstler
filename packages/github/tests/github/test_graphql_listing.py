@@ -14,7 +14,7 @@ from basstler.github.review_models import PageInfo
 # %% a listing of two connections
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TwoConnectionPage:
     """
     One page of a query that pages two connections at once.
@@ -38,7 +38,7 @@ def page_info(has_next_page: bool, end_cursor: str | None) -> dict[str, Any]:
     return {"hasNextPage": has_next_page, "endCursor": end_cursor}
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedAnswers:
     """
     Answers each request with the next recorded result, keeping every request.
@@ -54,7 +54,7 @@ class RecordedAnswers:
     Every request sent.
     """
 
-    def attempt(self, request: GraphQLRequest) -> AttemptedGraphQLRequest:
+    def attempt(self, *, request: GraphQLRequest) -> AttemptedGraphQLRequest:
         """
         :return: The next recorded result.
         """
@@ -63,15 +63,16 @@ class RecordedAnswers:
 
 
 LISTING = GraphQLListing(
-    "query",
-    lambda result: TwoConnectionPage(
-        PageInfo.from_json(result["first"]), PageInfo.from_json(result["second"])
+    query="query",
+    read_page=lambda result: TwoConnectionPage(
+        first=PageInfo.from_json(data=result["first"]),
+        second=PageInfo.from_json(data=result["second"]),
     ),
-    {
+    connections={
         "first_cursor": lambda page: page.first,
         "second_cursor": lambda page: page.second,
     },
-    {"owner": "owner"},
+    variables={"owner": "owner"},
 )
 """
 A listing whose pages each hold one page of two connections.
@@ -84,17 +85,19 @@ def test_each_page_is_asked_for_by_every_connections_cursor_until_none_has_more(
     connection's cursor, and the first request names no cursor.
     """
     answers = RecordedAnswers(
-        [
+        results=[
             AttemptedGraphQLRequest(
-                {"first": page_info(True, "a"), "second": page_info(False, "b")}
+                result={"first": page_info(True, "a"), "second": page_info(False, "b")}
             ),
             AttemptedGraphQLRequest(
-                {"first": page_info(False, "c"), "second": page_info(False, "b")}
+                result={"first": page_info(False, "c"), "second": page_info(False, "b")}
             ),
         ]
     )
 
-    pages = LISTING.attempt_pages(answers.attempt).pages
+    pages = LISTING.attempt_pages(
+        attempt=lambda request: answers.attempt(request=request)
+    ).pages
 
     assert len(pages) == 2
     assert [request.variables for request in answers.requests] == [
@@ -103,19 +106,52 @@ def test_each_page_is_asked_for_by_every_connections_cursor_until_none_has_more(
     ]
 
 
+def test_a_connection_read_to_its_end_is_not_read_again_from_its_start():
+    """
+    A connection past its end answers an empty page without a cursor, and is still asked
+    for by its last one while the other connection goes on.
+    """
+    answers = RecordedAnswers(
+        results=[
+            AttemptedGraphQLRequest(
+                result={"first": page_info(True, "a"), "second": page_info(False, "b")}
+            ),
+            AttemptedGraphQLRequest(
+                result={"first": page_info(True, "c"), "second": page_info(False, None)}
+            ),
+            AttemptedGraphQLRequest(
+                result={
+                    "first": page_info(False, "d"),
+                    "second": page_info(False, None),
+                }
+            ),
+        ]
+    )
+
+    LISTING.attempt_pages(attempt=lambda request: answers.attempt(request=request))
+
+    assert [request.variables for request in answers.requests] == [
+        {"owner": "owner", "first_cursor": None, "second_cursor": None},
+        {"owner": "owner", "first_cursor": "a", "second_cursor": "b"},
+        {"owner": "owner", "first_cursor": "c", "second_cursor": "b"},
+    ]
+
+
 def test_a_refused_page_ends_the_listing_with_the_pages_read_before_it():
     """
     A refusal keeps the pages already read and says what GitHub refused with.
     """
     answers = RecordedAnswers(
-        [
+        results=[
             AttemptedGraphQLRequest(
-                {"first": page_info(True, "a"), "second": page_info(False, None)}
+                result={"first": page_info(True, "a"), "second": page_info(False, None)}
             ),
             AttemptedGraphQLRequest(refusals=("forbidden",)),
         ]
     )
 
-    attempt = LISTING.attempt_pages(answers.attempt)
+    attempt = LISTING.attempt_pages(
+        attempt=lambda request: answers.attempt(request=request)
+    )
 
     assert (len(attempt.pages), attempt.refusals) == (1, ("forbidden",))

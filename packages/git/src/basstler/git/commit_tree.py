@@ -10,14 +10,7 @@ from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
-
-
-# %% the search
-
-PATH_TERMINATOR = "\0"
-"""
-What ``git ls-tree -z`` ends each path it lists with.
-"""
+from basstler.git.command_options import GitOption
 
 # %% the search
 
@@ -38,7 +31,7 @@ class GitGrepExitCode(ExitCode):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitTree:
     """
     The files of one commit, searched for words and paths.
@@ -57,27 +50,38 @@ class CommitTree:
     @cached_property
     def file_paths(self) -> frozenset[PurePosixPath]:
         """
-        The path of every file of the commit, from its root, listed by one command.
+        The path of every file of the commit, from its root.
 
-        :raises GitCommandFailed: If the listing fails.
+        :raises GitCommandFailed: If listing the files fails.
         """
-        listing = self.git.run("ls-tree", "-r", "--name-only", "-z", self.commit)
+        return frozenset(self.git.paths_at(commit=self.commit))
+
+    @cached_property
+    def path_names(self) -> frozenset[str]:
+        """
+        The name of every directory and the stem of every file in the commit.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
         return frozenset(
-            PurePosixPath(path) for path in listing.split(PATH_TERMINATOR) if path
+            name for path in self.file_paths for name in (*path.parent.parts, path.stem)
         )
 
-    def mentions(self, word: str) -> bool:
+    def mentions(self, *, word: str) -> bool:
         """
         :param word: A name or any other fixed string.
-        :return: Whether any file of the commit holds it as a whole word.
+        :return: Whether any file of the commit holds it as a whole word, or one of
+            :attr:`path_names` is it.
         :raises GitCommandFailed: If the search itself fails.
         """
+        if word in self.path_names:
+            return True
         search = self.git.attempt(
             "grep",
-            "--quiet",
-            "--word-regexp",
-            "--fixed-strings",
-            "-e",
+            GitOption.QUIET,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
             word,
             self.commit,
         )
@@ -85,7 +89,7 @@ class CommitTree:
             return False
         return search.raise_if_failed().succeeded
 
-    def holds(self, path: PurePosixPath) -> bool:
+    def holds(self, *, path: PurePosixPath) -> bool:
         """
         :param path: A path from the commit's root.
         :return: Whether the commit has a file there.

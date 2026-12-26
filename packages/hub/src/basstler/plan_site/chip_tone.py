@@ -50,7 +50,7 @@ class ChipTone(StrEnum):
     """
 
     @classmethod
-    def of_status(cls, status: ItemStatus) -> ChipTone:
+    def from_status(cls, *, status: ItemStatus) -> ChipTone:
         """
         :param status: An item's status in its plan.
         :return: The tone its status chip carries.
@@ -66,7 +66,7 @@ class ChipTone(StrEnum):
                 return cls.IDLE
 
     @classmethod
-    def of_live_state(cls, live_state: LiveState) -> ChipTone:
+    def from_live_state(cls, *, live_state: LiveState) -> ChipTone:
         """
         :param live_state: The live state of an item's pull request.
         :return: The tone its pull request chip carries.
@@ -82,11 +82,11 @@ class ChipTone(StrEnum):
                 return cls.BAD
             case LiveState.NO_PULL_REQUEST:
                 return cls.IDLE
-            case LiveState.REPOSITORY_UNREADABLE:
+            case LiveState.REPOSITORY_UNREADABLE | LiveState.NOT_CHECKED:
                 return cls.WARNING
 
     @classmethod
-    def of_check_state(cls, check_state: CombinedCheckState) -> ChipTone:
+    def from_check_state(cls, *, check_state: CombinedCheckState) -> ChipTone:
         """
         :param check_state: The verdict over a pull request's checks.
         :return: The tone its CI chip carries.

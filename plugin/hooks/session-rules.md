@@ -29,7 +29,7 @@ A plan save starts the plan site's build itself, with this session's credential 
 
 The merge workflow an earlier release put on the notes repository's default branch is no longer needed and fails to start on every pull request. Session start proposes removing it in a pull request (`basstler.plan_site.merge_workflow_removal`):
 
-- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself.
+- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself. Say too that closing it without merging, with its title unchanged, means no: the workflow stays, and the removal is not proposed again.
 - When the line says the check could not run, run the command it names once; if it fails again, tell the user the error.
 
 ## A separate notes repository is attached in a cloud session
@@ -43,6 +43,10 @@ When the notes live in another repository than the checkout's, a cloud session r
 
 - For every pull request you create, keep the PR-progress section of `CLAUDE.local.md` (the block between the `BEGIN-PR-PROGRESS` and `END-PR-PROGRESS` markers, which the session start fills) current as three short lists - Plan, Done, Next. Start it with a short plan as soon as real work on the pull request begins, replace finished steps rather than accumulating them, and update it whenever the plan or your task list changes and before ending a turn that changed either.
 - Run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"` whenever it changes.
+- The section belongs to the branch the comment above it names, and is saved for no other. So before you edit it, open `CLAUDE.local.md`: the comment must name the branch checked out. Where it names the old name of a branch you renamed, save first, which keeps the progress under the new name. Where it names another branch, or there is no section, run `"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh"`, which writes the section with what is saved for that branch, and edit it only once the comment names it.
+- While no branch is checked out, as during a rebase or a bisect, do not run `session-start.sh`, which would leave the section out. If all of the section is for the branch the comment names, save it with `--branch <that branch>`; otherwise save once a branch is checked out again. Before you check out a branch, finish what `git status` says is under way, such as a merge or a rebase: a checkout can undo it.
+- Save what you changed before you change branch or remove a worktree.
+- For a branch in a git worktree of its own, do all of this from inside that worktree: it gets a `CLAUDE.local.md` of its own. In every command, change into it and run `export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"` before the script, which otherwise may work on the project's root and its branch. Never save progress from another file with `--source`: a later save of the section would replace it.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
 
 ## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there

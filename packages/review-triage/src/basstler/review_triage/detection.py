@@ -10,7 +10,6 @@ import tokenize
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from functools import cache
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
@@ -18,7 +17,8 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.referents import MemberResolver, defined_attribute_names
+from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
     AttributeRename,
@@ -33,7 +33,7 @@ from basstler.review_triage.renames import (
 # %% detection
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDetection(RenameSource):
     """
     Detects a rename as an identifier the diff consistently replaces by another, where
@@ -45,28 +45,28 @@ class RenameDetection(RenameSource):
     def label(cls) -> str:
         return "diff"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         candidates = RenameCandidates()
         for change in changes.files:
-            if PythonComparison().applies_to(change):
+            if PythonComparison.applies(change=change):
                 self.collect(
-                    PythonSource(change.base_text),
-                    PythonSource(change.head_text),
-                    candidates,
+                    base=PythonSource(text=change.base_text),
+                    head=PythonSource(text=change.head_text),
+                    candidates=candidates,
                 )
         base = changes.commits.base_tree
         head = changes.commits.head_tree
         return RenameDecisions(
-            tuple(
-                Rename(old, new, self)
+            accepted=tuple(
+                Rename(old=old, new=new, found_by=self)
                 for old, new in sorted(candidates.consistent().items())
-                if not head.mentions(old) and not base.mentions(new)
+                if not head.mentions(word=old) and not base.mentions(word=new)
             )
         )
 
     @staticmethod
     def collect(
-        base: PythonSource, head: PythonSource, candidates: RenameCandidates
+        *, base: PythonSource, head: PythonSource, candidates: RenameCandidates
     ) -> None:
         """
         Add each identifier the head version puts in place of another to *candidates*.
@@ -81,35 +81,18 @@ class RenameDetection(RenameSource):
         for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
             if tag == "replace":
                 RenameDetection.collect_tokens(
-                    base.tokens_on_lines(base_start + 1, base_end + 1),
-                    head.tokens_on_lines(head_start + 1, head_end + 1),
-                    candidates,
+                    base_tokens=base.tokens_on_lines(
+                        first=base_start + 1, end=base_end + 1
+                    ),
+                    head_tokens=head.tokens_on_lines(
+                        first=head_start + 1, end=head_end + 1
+                    ),
+                    candidates=candidates,
                 )
-
-    @staticmethod
-    @cache
-    def file_candidates(base: PythonSource, head: PythonSource) -> RenameCandidates:
-        """
-        :param base: The file's base version.
-        :param head: The file's head version.
-        :return: Each identifier the head version puts in place of another; not to be
-            modified, as it is kept for the next call.
-        """
-        candidates = RenameCandidates()
-        lines = difflib.SequenceMatcher(
-            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
-        )
-        for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
-            if tag == "replace":
-                RenameDetection.collect_tokens(
-                    base.tokens_on_lines(base_start + 1, base_end + 1),
-                    head.tokens_on_lines(head_start + 1, head_end + 1),
-                    candidates,
-                )
-        return candidates
 
     @staticmethod
     def collect_tokens(
+        *,
         base_tokens: tuple[tokenize.TokenInfo, ...],
         head_tokens: tuple[tokenize.TokenInfo, ...],
         candidates: RenameCandidates,
@@ -136,21 +119,15 @@ class RenameDetection(RenameSource):
                 strict=True,
             ):
                 if PythonSource.is_identifier(
-                    base_token
-                ) and PythonSource.is_identifier(head_token):
-                    candidates.add(base_token.string, head_token.string)
+                    token=base_token
+                ) and PythonSource.is_identifier(token=head_token):
+                    candidates.add(old=base_token.string, new=head_token.string)
 
 
 # %% renamed module and class members
 
-PRIVATE_PREFIX = "__"
-"""
-The start of a name Python mangles inside its class or reserves for itself, never
-detected as renamed.
-"""
 
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MemberRenameDetection(RenameSource):
     """
     Detects a rename of a module's top-level definition: the module binds a new name in
@@ -161,43 +138,60 @@ class MemberRenameDetection(RenameSource):
     def label(cls) -> str:
         return "binding"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    @classproperty
+    def reserved_name_prefix(cls) -> str:
+        """
+        The start of a name Python mangles inside its class or reserves for itself,
+        never detected as renamed.
+        """
+        return "__"
+
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         modules = [
-            change for change in changes.files if PythonComparison().applies_to(change)
+            change
+            for change in changes.files
+            if PythonComparison.applies(change=change)
         ]
         sources = {
             change.path: (
-                PythonSource(change.base_text),
-                PythonSource(change.head_text),
+                PythonSource(text=change.base_text),
+                PythonSource(text=change.head_text),
             )
             for change in modules
         }
         candidates = RenameCandidates()
         for base, head in sources.values():
-            RenameDetection.collect(base, head, candidates)
-        base_modules = CommitModules(changes.commits.base_tree)
-        head_modules = CommitModules(changes.commits.head_tree)
+            RenameDetection.collect(base=base, head=head, candidates=candidates)
+        base_modules = CommitModules(tree=changes.commits.base_tree)
+        head_modules = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
         attributes: dict[ClassAttribute, AttributeRename] = {}
         for change in modules:
+            base, head = sources[change.path]
             for rename in self.member_renames(
-                change,
-                *sources[change.path],
-                candidates,
-                base_modules,
-                head_modules,
+                change=change,
+                base=base,
+                head=head,
+                candidates=candidates,
+                base_modules=base_modules,
+                head_modules=head_modules,
             ):
                 if isinstance(rename, AttributeRename):
                     attributes[rename.attribute] = rename
                 else:
                     renames.append(rename)
         renames.extend(
-            HierarchyCheck(MemberResolver(base_modules)).consistent(attributes)
+            HierarchyCheck(resolver=MemberResolver(modules=base_modules)).consistent(
+                renames=attributes
+            )
         )
-        return RenameDecisions(tuple(sorted(renames, key=lambda rename: rename.old)))
+        return RenameDecisions(
+            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+        )
 
     def member_renames(
         self,
+        *,
         change: FileVersions,
         base: PythonSource,
         head: PythonSource,
@@ -219,37 +213,49 @@ class MemberRenameDetection(RenameSource):
         """
         if not (base.parses and head.parses):
             return
-        module = base_modules.module_path(change.previous_path or change.path)
+        module = base_modules.module_path(path=change.previous_path or change.path)
         if len(base_modules.module_files.get(module, ())) != 1:
             return
-        head_module = head_modules.module_path(change.path)
+        head_module = head_modules.module_path(path=change.path)
         members = candidates.dominant_pairs(
-            base.defined_names - head.defined_names,
-            head.defined_names - base.defined_names,
+            olds=base.defined_names - head.defined_names,
+            news=head.defined_names - base.defined_names,
         )
         for old, new in sorted(members.items()):
-            yield MemberRename(f"{module}.{old}", f"{head_module}.{new}", self)
-        head_classes = self.top_level_classes(head)
-        for name, definition in sorted(self.top_level_classes(base).items()):
+            yield MemberRename(
+                old=f"{module}.{old}", new=f"{head_module}.{new}", found_by=self
+            )
+        head_classes = self.top_level_classes(source=head)
+        for name, definition in sorted(self.top_level_classes(source=base).items()):
             head_name = members.get(name, name)
             if head_name not in head_classes:
                 continue
-            base_names = defined_attribute_names(definition)
-            head_names = defined_attribute_names(head_classes[head_name])
+            base_names = ClassStatement(definition=definition).attribute_names
+            head_names = ClassStatement(
+                definition=head_classes[head_name]
+            ).attribute_names
             pairs = candidates.dominant_pairs(
-                base_names - head_names, head_names - base_names
+                olds=base_names - head_names, news=head_names - base_names
             )
             for old, new in sorted(pairs.items()):
-                if PRIVATE_PREFIX not in (old[:2], new[:2]):
+                if not (
+                    old.startswith(self.reserved_name_prefix)
+                    or new.startswith(self.reserved_name_prefix)
+                ):
                     yield AttributeRename.from_attribute(
-                        ClassAttribute(ModuleMember(module, name), old),
-                        ModuleMember(head_module, head_name),
-                        new,
-                        self,
+                        attribute=ClassAttribute(
+                            owner=ModuleMember(module=module, member_name=name),
+                            attribute_name=old,
+                        ),
+                        new_owner=ModuleMember(
+                            module=head_module, member_name=head_name
+                        ),
+                        new_name=new,
+                        found_by=self,
                     )
 
     @staticmethod
-    def top_level_classes(source: PythonSource) -> dict[str, ast.ClassDef]:
+    def top_level_classes(*, source: PythonSource) -> dict[str, ast.ClassDef]:
         """
         :param source: A module.
         :return: The classes its top level defines, by name, those it defines more
@@ -271,7 +277,7 @@ class MemberRenameDetection(RenameSource):
 # %% renames consistent across a class hierarchy
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HierarchyCheck:
     """
     Keeps only the renames of class attributes that every class overriding them or
@@ -292,7 +298,7 @@ class HierarchyCheck:
     """
 
     def consistent(
-        self, renames: dict[ClassAttribute, AttributeRename]
+        self, *, renames: dict[ClassAttribute, AttributeRename]
     ) -> list[AttributeRename]:
         """
         :param renames: The renames of class attributes, by the attribute renamed.
@@ -303,13 +309,13 @@ class HierarchyCheck:
         while dropped:
             dropped = False
             for attribute, rename in list(kept.items()):
-                if not self.is_consistent(rename, kept):
+                if not self.is_consistent(rename=rename, kept=kept):
                     del kept[attribute]
                     dropped = True
         return list(kept.values())
 
     def is_consistent(
-        self, rename: AttributeRename, kept: dict[ClassAttribute, AttributeRename]
+        self, *, rename: AttributeRename, kept: dict[ClassAttribute, AttributeRename]
     ) -> bool:
         """
         :param rename: The rename of a class attribute.
@@ -319,28 +325,35 @@ class HierarchyCheck:
         """
         owner = rename.attribute.owner
         if owner not in self.subclasses:
-            self.subclasses[owner] = self.resolver.possible_subclasses(owner)
+            self.subclasses[owner] = self.resolver.possible_subclasses(member=owner)
         subclasses = self.subclasses[owner]
-        ancestors = self.resolver.defining_ancestors(owner, rename.old_name)
+        ancestors = self.resolver.defining_ancestors(
+            member=owner, attribute_name=rename.old_name
+        )
         if (
             subclasses is None
             or ancestors is None
-            or self.resolver.defining_ancestors(owner, rename.new_name) != ()
+            or self.resolver.defining_ancestors(
+                member=owner, attribute_name=rename.new_name
+            )
+            != ()
         ):
             return False
         for identity, definition in subclasses:
-            names = defined_attribute_names(definition)
+            names = ClassStatement(definition=definition).attribute_names
             if rename.new_name in names or (
                 rename.old_name in names
-                and not self.is_renamed_alike(identity, rename, kept)
+                and not self.is_renamed_alike(member=identity, rename=rename, kept=kept)
             ):
                 return False
         return all(
-            self.is_renamed_alike(ancestor, rename, kept) for ancestor in ancestors
+            self.is_renamed_alike(member=ancestor, rename=rename, kept=kept)
+            for ancestor in ancestors
         )
 
     @staticmethod
     def is_renamed_alike(
+        *,
         member: ModuleMember | None,
         rename: AttributeRename,
         kept: dict[ClassAttribute, AttributeRename],
@@ -355,5 +368,5 @@ class HierarchyCheck:
         """
         if member is None:
             return False
-        other = kept.get(ClassAttribute(member, rename.old_name))
+        other = kept.get(ClassAttribute(owner=member, attribute_name=rename.old_name))
         return other is not None and other.new_name == rename.new_name

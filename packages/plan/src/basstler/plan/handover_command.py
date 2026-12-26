@@ -27,7 +27,7 @@ from basstler.plan.handover_pull_request import HandoverOffer, HandoverPullReque
 from basstler.plan.model import HandoverRecord
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -83,7 +83,7 @@ def export_plans(
         plan_identifiers=plans,
         leaves_out_dependencies=without_dependencies,
     )
-    handover.write(output)
+    handover.write(directory=output)
     if receiver_login is not None:
         handover.record_on_notes_branch(
             project_root=Path.cwd(),
@@ -135,10 +135,10 @@ def offer_plans(
     """
     project_root = Path.cwd()
     client = GitHubRestClient()
-    git = GitCommandRunner(project_root)
+    git = GitCommandRunner(working_directory=project_root)
     if base is None:
-        details = RepositoryDetailsRead(receiver_repository)
-        base = details.parse(client.get(details.path)).default_branch.name
+        details = RepositoryDetailsRead(repository=receiver_repository)
+        base = details.parse(body=client.get(path=details.path)).default_branch.name
     handover = PlanHandover.from_notes_branch(
         project_root=project_root,
         plan_identifiers=plans,
@@ -146,7 +146,7 @@ def offer_plans(
     )
     offer = HandoverOffer(
         handover=handover,
-        base=Branch(receiver_repository, base),
+        base=Branch(repository=receiver_repository, name=base),
         receiver_login=receiver_login,
         git=git,
     )
@@ -162,7 +162,7 @@ def offer_plans(
         for original in closed:
             logger.info(f"Closed {original.url}.")
     handover.record_on_notes_branch(
-        project_root=project_root, record=offer.handover_record(offered)
+        project_root=project_root, record=offer.handover_record(offered=offered)
     )
     return PlanHandoverExitCode.SUCCESS
 
@@ -183,15 +183,16 @@ def delete_branches(
     :param plans: The ids of the plans handed over, as offered.
     :param receiver_repository: The receiver's repository as ``owner/name``, as
         offered.
-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
     """
     project_root = Path.cwd()
     deletions = SenderOriginalPullRequests(
         handover=PlanHandover.from_notes_branch(
-            project_root=project_root, plan_identifiers=plans
+            project_root=project_root,
+            plan_identifiers=plans,
+            leaves_out_dependencies=True,
         ),
         receiver_repository=receiver_repository,
-        git=GitCommandRunner(project_root),
+        git=GitCommandRunner(working_directory=project_root),
         client=GitHubRestClient(),
     ).delete_continued_branches()
     for original in deletions.deleted:
@@ -212,18 +213,33 @@ def remove_plans(plans: list[str]) -> PlanHandoverExitCode:
     notes branch.
 
     :param plans: The ids of the plans handed over, as offered.
-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
     :raises PlanStillNamedError: If a plan staying on the notes branch depends on one
         of them.
     """
     project_root = Path.cwd()
     handover = PlanHandover.from_notes_branch(
-        project_root=project_root, plan_identifiers=plans
+        project_root=project_root,
+        plan_identifiers=plans,
+        leaves_out_dependencies=True,
     )
-    handover.remove_from_notes_branch(project_root=project_root)
+    removed = handover.remove_from_notes_branch(project_root=project_root)
     logger.info(
         f"Removed plans {', '.join(plan.identifier for plan in handover.plans)} and "
         f"{len(handover.progress_notes)} progress notes from the notes branch."
+    )
+    if removed.without_handover_record:
+        logger.warning(
+            f"No handover of {', '.join(removed.without_handover_record)} is recorded. "
+            f"Not every handover is: {PlanHandoverCommand.EXPORT} without "
+            f"{PlanHandoverOption.RECEIVER_LOGIN} records none. If you meant another "
+            "plan, undo this with the command below."
+        )
+    logger.info(
+        f"Commit {removed.last_commit} of the notes branch still holds them. To bring "
+        "them back, run this in the top directory of a full clone of "
+        f"{removed.repository_address}, on branch {removed.branch_name}, then "
+        "commit and push:\n"
+        f"{removed.restoring_command}"
     )
     return PlanHandoverExitCode.SUCCESS
 
@@ -273,10 +289,12 @@ def import_plans(
         continues_underway_work=not leave_underway_work,
     )
     if directory is not None:
-        taken_over = [importing.save(PlanHandover.from_directory(directory))]
+        taken_over = [
+            importing.save(handover=PlanHandover.from_directory(directory=directory))
+        ]
     else:
         taken_over = HandoverPullRequests(
-            git=GitCommandRunner(importing.project_root)
+            git=GitCommandRunner(working_directory=importing.project_root)
         ).import_and_close(
             importing=importing,
             requested_number=pull_request,

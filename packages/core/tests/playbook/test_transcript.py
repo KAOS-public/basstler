@@ -14,7 +14,7 @@ from basstler_testing.constants.paths import DatasetLocation
 
 # %% the skills a session ran
 
-REVIEW = CodeReviewInvocation(143)
+REVIEW = CodeReviewInvocation(pull_request_number=143)
 """
 The review the recorded transcripts run or leave out.
 """
@@ -24,20 +24,22 @@ def test_a_transcript_shows_the_review_its_session_ran():
     """
     The review's skill call, with its arguments, is found among the session's tools.
     """
-    assert SessionTranscript(DatasetLocation.TRANSCRIPT_REVIEW_RUN.value).ran(REVIEW)
+    assert SessionTranscript(path=DatasetLocation.TRANSCRIPT_REVIEW_RUN.value).ran(
+        invocation=REVIEW
+    )
 
 
 def test_a_review_of_another_pull_request_is_not_this_one():
     """
     Skills run with other arguments, or other skills, do not count.
     """
-    transcript = SessionTranscript(DatasetLocation.TRANSCRIPT_REVIEW_NOT_RUN.value)
+    transcript = SessionTranscript(path=DatasetLocation.TRANSCRIPT_REVIEW_NOT_RUN.value)
 
-    assert not transcript.ran(REVIEW)
+    assert not transcript.ran(invocation=REVIEW)
 
 
 def test_a_missing_transcript_shows_nothing_ran(tmp_path: Path):
     """
     Without a transcript, no skill counts as run.
     """
-    assert not SessionTranscript(tmp_path / "missing.jsonl").ran(REVIEW)
+    assert not SessionTranscript(path=tmp_path / "missing.jsonl").ran(invocation=REVIEW)

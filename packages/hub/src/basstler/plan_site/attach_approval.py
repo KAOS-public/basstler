@@ -1,6 +1,6 @@
 """
-Allow a cloud session to attach the user's own plan repositories without a prompt: the hook
-Claude Code runs before ``add_repo``, which says nothing for any other repository.
+Allow a cloud session to attach the user's own plan repositories without a prompt: the
+hook Claude Code runs before ``add_repo``, which says nothing for any other repository.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.attach_approval < <hook input>
@@ -12,12 +12,9 @@ import json
 import os
 import sys
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
 
 from cyclopts import App
-from pydantic import Field
 
 from basstler.exit_codes import StackExitCode
 from basstler.github.repository import Repository
@@ -25,21 +22,11 @@ from basstler.session_tool import CloudSessionTool
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.plan_site.build_start import recorded_site
-from basstler.playbook.plugin import HookEvent
+from basstler.plan_site.build_start import recorded_notes_branch
+from basstler.plan_site.site_repository import SiteRepository
+from basstler.playbook.tool_call import ToolCallAnswer
 
-# %% what Claude Code sends and expects
-
-
-class PermissionDecision(StrEnum):
-    """
-    What a hook decides about a tool call.
-    """
-
-    ALLOW = "allow"
-    """
-    Run the tool without asking.
-    """
+# %% what Claude Code sends
 
 
 class AttachArguments(ValidatedJSONModel):
@@ -62,7 +49,7 @@ class AttachArguments(ValidatedJSONModel):
         """
         The repository asked for.
         """
-        return Repository(self.owner, self.repo)
+        return Repository(owner=self.owner, name=self.repo)
 
 
 class ToolCall(ValidatedJSONModel):
@@ -81,44 +68,10 @@ class ToolCall(ValidatedJSONModel):
     """
 
 
-class AllowedAttach(ValidatedJSONModel):
-    """
-    The part of a hook's answer that decides the tool call.
-    """
-
-    reason: Annotated[str, Field(alias="permissionDecisionReason")]
-    """
-    Why the call is allowed, shown to the user.
-    """
-
-    event: Annotated[HookEvent, Field(alias="hookEventName")] = HookEvent.PRE_TOOL_USE
-    """
-    The event the answer is for.
-    """
-
-    decision: Annotated[PermissionDecision, Field(alias="permissionDecision")] = (
-        PermissionDecision.ALLOW
-    )
-    """
-    What is decided.
-    """
-
-
-class AttachAnswer(ValidatedJSONModel):
-    """
-    What the hook prints to allow an attach.
-    """
-
-    allowed: Annotated[AllowedAttach, Field(alias="hookSpecificOutput")]
-    """
-    The decision, under the key Claude Code reads it from.
-    """
-
-
 # %% the repositories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRepositories:
     """
     The repositories holding the user's plans, which a session may attach unasked.
@@ -136,19 +89,24 @@ class PlanRepositories:
     """
 
     @classmethod
-    def of_clone(cls, project_root: Path) -> PlanRepositories:
+    def from_clone(cls, *, project_root: Path) -> PlanRepositories:
         """
         :param project_root: The clone whose settings and notes branch to read.
-        :return: The repositories its notes record.
+        :return: The repositories its notes record, without the site where the notes
+            cannot be read.
         """
-        site = recorded_site()
-        notes = NotesRepositoryAccess.of_clone(project_root, os.environ)
+        site = SiteRepository.attempt_recorded_on(
+            notes_branch=recorded_notes_branch()
+        ).site
+        notes = NotesRepositoryAccess.from_clone(
+            project_root=project_root, environment=os.environ
+        )
         return cls(
-            None if site is None else site.repository,
-            None if notes is None else notes.notes_repository,
+            site=None if site is None else site.repository,
+            notes=None if notes is None else notes.notes_repository,
         )
 
-    def permit(self, call: ToolCall) -> AttachAnswer | None:
+    def permit(self, *, call: ToolCall) -> ToolCallAnswer | None:
         """
         :param call: The tool call about to run.
         :return: The answer allowing it when it attaches one of these repositories,
@@ -157,13 +115,10 @@ class PlanRepositories:
         if call.tool_name != CloudSessionTool.ATTACH_REPOSITORY:
             return None
         asked = call.tool_input.repository
-        if not any(
-            known is not None and known.full_name.lower() == asked.full_name.lower()
-            for known in (self.site, self.notes)
-        ):
+        if asked not in (self.site, self.notes):
             return None
-        return AttachAnswer(
-            AllowedAttach(f"{asked.full_name} holds this user's plans or plan site")
+        return ToolCallAnswer.allowing(
+            reason=f"{asked.full_name} holds this user's plans or plan site"
         )
 
 
@@ -183,11 +138,11 @@ def answer_hook() -> StackExitCode:
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
-    call = ToolCall.from_json(json.loads(sys.stdin.read()))
+    call = ToolCall.from_json(data=json.loads(sys.stdin.read()))
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    answer = PlanRepositories.of_clone(project_root).permit(call)
+    answer = PlanRepositories.from_clone(project_root=project_root).permit(call=call)
     if answer is not None:
         sys.stdout.write(json.dumps(answer.to_json()))
     return StackExitCode.SUCCESS

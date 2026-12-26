@@ -18,7 +18,7 @@ from basstler.github.client import (
 )
 from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.issue import AuthoredIssue, IssueListing
 from basstler.github.pull_request_models import (
@@ -40,12 +40,16 @@ from basstler.github.repository import (
     PullRequestReference,
     Repository,
 )
-from basstler.github.repository_access import GitHubPath, GitHubRepository
+from basstler.github.repository_access import (
+    GitHubPath,
+    GitHubRepository,
+    PullRequestListState,
+)
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.states import RestPullRequestState
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which reports a repository that cannot be read.
 """
@@ -53,6 +57,14 @@ This module's logger, which reports a repository that cannot be read.
 READ_ACCESS_STATUSES = frozenset({HTTPStatus.NOT_FOUND, HTTPStatus.FORBIDDEN})
 """
 What GitHub answers a token that is not granted a repository.
+"""
+
+ABSENT_NUMBER_STATUSES = frozenset(
+    {HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY}
+)
+"""
+What GitHub answers for a number a repository it lets the token read does not have: one
+never opened, one deleted, and one transferred to another repository.
 """
 
 # %% live pull request state
@@ -64,29 +76,32 @@ class PullRequestSource(ABC):
     """
 
     @abstractmethod
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
         """
         :param reference: The pull request to look up.
         :return: Its live state, or ``None`` if the repository has no such pull request.
         """
 
     @abstractmethod
-    def issue_url(self, repository: Repository, number: int) -> str | None:
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
         """
         :param repository: The repository the issue or pull request is opened on.
         :param number: Its number.
         :return: Its web page, or ``None`` if the repository has no such number.
         """
 
-    def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:
+    def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
         """
         :param repository: A repository a plan's items name.
-        :return: The refusal of the token's access to it, or ``None`` if it can be read;
-            ``None`` unless the source finds otherwise.
+        :return: The refusal of the token's access to it, or of any call for now by the
+            rate limit, or ``None`` if it can be read; ``None`` unless the source finds
+            otherwise.
         """
         return None
 
-    def fork_lineage_of(self, repository: Repository) -> ForkLineage | None:
+    def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
         """
         :param repository: A repository that can be read.
         :return: What it was forked from, or ``None`` if it is not a fork, or the source
@@ -95,17 +110,17 @@ class PullRequestSource(ABC):
         return None
 
     def upstream_pull_requests_of(
-        self, fork: Repository, lineage: ForkLineage
-    ) -> dict[str, int]:
+        self, *, fork: Repository, lineage: ForkLineage
+    ) -> dict[str, int] | None:
         """
         :param fork: A repository that can be read and is a fork.
         :param lineage: What it was forked from.
         :return: The number of the open upstream pull request opened from each of its
-            branches; none when the source cannot tell.
+            branches, or ``None`` when the source did not read the upstream.
         """
-        return {}
+        return None
 
-    def open_issues(self, repository: Repository) -> list[AuthoredIssue]:
+    def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
         :param repository: A repository whose work is ranked.
         :return: Its open issues, pull requests left out.
@@ -120,7 +135,7 @@ class PullRequestSource(ABC):
         return None
 
     def live_pull_requests_of(
-        self, references: Iterable[PullRequestReference]
+        self, *, references: Iterable[PullRequestReference]
     ) -> LivePullRequests:
         """
         :param references: The pull requests to read.
@@ -129,29 +144,35 @@ class PullRequestSource(ABC):
         """
         live_pull_requests = LivePullRequests()
         for reference in references:
-            failure = self.read_failure_of(reference.repository)
+            failure = self.read_failure_of(repository=reference.repository)
             if failure is not None:
                 live_pull_requests.read_failures[reference.repository] = failure
                 continue
-            repository = str(reference.repository)
-            lineage = self.fork_lineage_of(reference.repository)
+            lineage = self.fork_lineage_of(repository=reference.repository)
             if (
                 lineage is not None
-                and repository not in live_pull_requests.fork_lineages
+                and reference.repository not in live_pull_requests.fork_lineages
             ):
-                live_pull_requests.fork_lineages[repository] = lineage
-                live_pull_requests.upstream_pull_requests[repository] = (
-                    self.upstream_pull_requests_of(reference.repository, lineage)
+                live_pull_requests.fork_lineages[reference.repository] = lineage
+                upstream_pull_requests = self.upstream_pull_requests_of(
+                    fork=reference.repository, lineage=lineage
                 )
-            record = self.pull_request(reference)
+                if upstream_pull_requests is None:
+                    live_pull_requests.forks_with_unread_upstream.add(
+                        reference.repository
+                    )
+                live_pull_requests.upstream_pull_requests[reference.repository] = (
+                    upstream_pull_requests or {}
+                )
+            record = self.pull_request(reference=reference)
             if record is not None:
                 live_pull_requests.pull_requests_by_repository.setdefault(
-                    str(reference.repository), {}
+                    reference.repository, {}
                 )[str(reference.number)] = record
         return live_pull_requests
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubPullRequestSource(PullRequestSource):
     """
     Pull request state read from the GitHub REST API, once per repository.
@@ -237,6 +258,7 @@ class GitHubPullRequestSource(PullRequestSource):
     @classmethod
     def from_environment(
         cls,
+        *,
         reads_check_states: bool = True,
         reads_mergeable_states: bool = False,
         reads_upstream_pull_requests: bool = True,
@@ -269,94 +291,126 @@ class GitHubPullRequestSource(PullRequestSource):
             lists_pull_requests=lists_pull_requests,
         )
 
-    def client_for(self, repository: Repository) -> GitHubRepository:
+    def client_for(self, *, repository: Repository) -> GitHubRepository:
         """
         :param repository: The repository to call.
         :return: A client for it.
         """
-        return GitHubRepository(repository, self.client)
+        return GitHubRepository(repository=repository, client=self.client)
 
-    def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:
+    def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
         """
         See :meth:`PullRequestSource.read_failure_of`: the refusal of the repository's
         details, asked once and reported when refused.
 
-        :raises GitHubCallFailed: If the read fails other than by a refused access.
+        :raises GitHubCallFailed: If the read fails other than by a refused access or
+            the rate limit.
         """
         if repository in self.repository_details:
             return self.repository_details[repository].failure
-        details = self.client.attempt_get(f"/{repository.api_path}")
+        details = self.client.attempt_get(path=f"/{repository.api_path}")
         failure = details.failure
         if failure is not None and not (
-            isinstance(failure, GitHubRequestFailed)
-            and failure.status in READ_ACCESS_STATUSES
+            isinstance(failure, GitHubRateLimitReached)
+            or (
+                isinstance(failure, GitHubRequestFailed)
+                and failure.status in READ_ACCESS_STATUSES
+            )
         ):
             raise failure
         self.repository_details[repository] = details
         if failure is not None:
             logger.warning(
-                f"cannot read {repository}, so its pull requests are left out: "
-                f"{failure.error_message()}"
+                f"{failure.describe_unread_repository(repository=repository)} - its "
+                "pull requests are left out"
             )
         return failure
 
-    def fork_lineage_of(self, repository: Repository) -> ForkLineage | None:
-        if self.read_failure_of(repository) is not None:
+    def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
+        """
+        :meth:`PullRequestSource.fork_lineage_of`, read from the repository's details.
+        """
+        if self.read_failure_of(repository=repository) is not None:
             return None
         return (
-            RepositoryDetailsRead(repository)
-            .parse(self.repository_details[repository].body)
+            RepositoryDetailsRead(repository=repository)
+            .parse(body=self.repository_details[repository].body)
             .lineage
         )
 
     def upstream_pull_requests_of(
-        self, fork: Repository, lineage: ForkLineage
-    ) -> dict[str, int]:
+        self, *, fork: Repository, lineage: ForkLineage
+    ) -> dict[str, int] | None:
+        """
+        :meth:`PullRequestSource.upstream_pull_requests_of`, ``None`` unless
+        :attr:`reads_upstream_pull_requests`, and for an upstream the token is not
+        granted, which is reported.
+        """
         if not self.reads_upstream_pull_requests:
-            return {}
+            return None
+        upstream = lineage.upstream_repository
+        refusal = self.client.attempt_get(
+            path=f"/{PullRequestListState.OPEN.path_on(repository=upstream)}"
+        ).failure
+        if (
+            isinstance(refusal, GitHubRequestFailed)
+            and not isinstance(refusal, GitHubRateLimitReached)
+            and refusal.status in READ_ACCESS_STATUSES
+        ):
+            logger.warning(
+                f"{refusal.describe_unread_repository(repository=upstream)} - its "
+                f"pull requests opened from {fork} are not found"
+            )
+            return None
         return PullRequestHead.numbers_by_branch(
-            self.client_for(lineage.upstream_repository).open_pull_requests(),
-            fork.full_name,
+            records=self.client_for(repository=upstream).open_pull_requests(),
+            repository=fork,
         )
 
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
-        record = self.listed_or_read(reference)
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
+        record = self.listed_or_read(reference=reference)
         if record is None:
             return None
         if self.reads_check_states and record.has_unread_checks:
-            record.check_state = self.client_for(reference.repository).check_state(
-                record.head_commit
-            )
+            record.check_state = self.client_for(
+                repository=reference.repository
+            ).check_state(commit=record.head_commit)
         if self.reads_mergeable_states and record.has_unread_mergeable_state:
-            record.mergeable_state = self.mergeable_state(reference)
+            record.mergeable_state = self.mergeable_state(reference=reference)
         if self.reads_changed_line_counts and record.is_open:
-            record.changed_line_count = self.changed_line_count(reference)
+            record.changed_line_count = self.changed_line_count(reference=reference)
         if self.reads_review_threads and record.is_open:
-            self.read_review_state_into(record, reference)
+            self.read_review_state_into(record=record, reference=reference)
         if record.landed_upstream is None:
-            record.landed_upstream = self.landed_upstream(reference.repository, record)
+            record.landed_upstream = self.landed_upstream(
+                repository=reference.repository, record=record
+            )
         return record
 
-    def mergeable_state(self, reference: PullRequestReference) -> MergeableState | None:
+    def mergeable_state(
+        self, *, reference: PullRequestReference
+    ) -> MergeableState | None:
         """
         :param reference: An open pull request.
         :return: What reading it on its own says about its conflicts - a listing leaves
             that out - or ``None`` when it cannot be read or GitHub reports none.
         """
-        own_read = self.read_on_its_own(reference)
+        own_read = self.read_on_its_own(reference=reference)
         return None if own_read is None else own_read.mergeable_state
 
-    def changed_line_count(self, reference: PullRequestReference) -> int | None:
+    def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
         """
         :param reference: An open pull request.
         :return: How many lines reading it on its own says it adds and deletes - a
             listing leaves that out - or ``None`` when it cannot be read.
         """
-        own_read = self.read_on_its_own(reference)
+        own_read = self.read_on_its_own(reference=reference)
         return None if own_read is None else own_read.changed_line_count
 
     def read_on_its_own(
-        self, reference: PullRequestReference
+        self, *, reference: PullRequestReference
     ) -> PullRequestRecord | None:
         """
         :param reference: A pull request.
@@ -365,15 +419,17 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         if reference not in self.own_reads:
             api_record = self.read_if_present(
-                f"/{reference.repository.pull_request_path(reference.number)}"
+                path=f"/{reference.repository.pull_request_path(number=reference.number)}"
             )
             self.own_reads[reference] = (
-                None if api_record is None else PullRequestRecord.from_api(api_record)
+                None
+                if api_record is None
+                else PullRequestRecord.from_api(api_record=api_record)
             )
         return self.own_reads[reference]
 
     def read_review_state_into(
-        self, record: PullRequestRecord, reference: PullRequestReference
+        self, *, record: PullRequestRecord, reference: PullRequestReference
     ) -> None:
         """
         Fill in how many reviews an open pull request has and how many of its review
@@ -384,15 +440,19 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         repository = reference.repository
         if repository not in self.review_states:
-            self.review_states[repository] = self.list_review_states_of(repository)
+            self.review_states[repository] = self.list_review_states_of(
+                repository=repository
+            )
         review_state = self.review_states[repository].get(reference)
         if review_state is None:
             return
         record.review_count = review_state.review_count
-        record.unresolved_review_thread_count = review_state.unresolved_count
+        record.unresolved_review_thread_count = (
+            review_state.thread_page.unresolved_count
+        )
 
     def list_review_states_of(
-        self, repository: Repository
+        self, *, repository: Repository
     ) -> dict[PullRequestReference, PullRequestReviewState]:
         """
         :param repository: A repository that can be read.
@@ -400,20 +460,24 @@ class GitHubPullRequestSource(PullRequestSource):
             page GitHub refuses is left out, which is reported.
         """
         listing = GraphQLListing(
-            GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read(),
-            lambda result: (
+            query=GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read(),
+            read_page=lambda result: (
                 OpenPullRequestThreadsResult.from_json(
-                    result, HasRepository(repository)
+                    data=result, read=HasRepository(repository=repository)
                 ).page
             ),
-            {QueryVariable.PULL_REQUEST_CURSOR: lambda page: page.page_info},
-            {
+            connections={
+                QueryVariable.PULL_REQUEST_CURSOR: lambda page: page.page_info
+            },
+            variables={
                 QueryVariable.OWNER: repository.owner,
                 QueryVariable.NAME: repository.name,
             },
         )
         attempt = listing.attempt_pages(
-            lambda request: AttemptedGraphQLRequest.send(self.client, request)
+            attempt=lambda request: AttemptedGraphQLRequest.send(
+                github=self.client, request=request
+            )
         )
         if attempt.refusals:
             logger.warning(
@@ -427,7 +491,7 @@ class GitHubPullRequestSource(PullRequestSource):
         }
 
     def landed_upstream(
-        self, repository: Repository, record: PullRequestRecord
+        self, *, repository: Repository, record: PullRequestRecord
     ) -> bool | None:
         """
         Ask GitHub whether an open pull request's work is already in the upstream.
@@ -438,7 +502,7 @@ class GitHubPullRequestSource(PullRequestSource):
             and it has a commit beyond its own base, which a branch with nothing of its
             own does not; ``None`` when that is not asked of it, or GitHub cannot say.
         """
-        lineage = self.fork_lineage_of(repository)
+        lineage = self.fork_lineage_of(repository=repository)
         if (
             lineage is None
             or record.state is not RestPullRequestState.OPEN
@@ -447,21 +511,23 @@ class GitHubPullRequestSource(PullRequestSource):
         ):
             return None
         in_upstream = self.comparison(
-            repository,
-            f"{lineage.upstream_repository.owner}:{lineage.upstream_default_branch}",
-            record.head_commit,
+            repository=repository,
+            base=f"{lineage.upstream_repository.owner}:{lineage.upstream_default_branch}",
+            head=record.head_commit,
         )
         if in_upstream is None:
             return None
         if not in_upstream.head_is_contained_in_base:
             return False
-        beyond_base = self.comparison(repository, record.base, record.head_commit)
+        beyond_base = self.comparison(
+            repository=repository, base=record.base, head=record.head_commit
+        )
         if beyond_base is None:
             return None
         return beyond_base.ahead_by > 0
 
     def comparison(
-        self, repository: Repository, base: str, head: str
+        self, *, repository: Repository, base: str, head: str
     ) -> Comparison | None:
         """
         :param repository: The repository holding the head.
@@ -470,8 +536,8 @@ class GitHubPullRequestSource(PullRequestSource):
         :return: GitHub's comparison, ``None`` when it cannot be read, which is
             reported.
         """
-        path = f"/{repository.compare_path(base)}...{head}"
-        answer = self.client.attempt_get(path)
+        path = f"/{repository.compare_path(base=base)}...{head}"
+        answer = self.client.attempt_get(path=path)
         if answer.failure is not None:
             logger.warning(
                 f"cannot compare {head} with {base} in {repository} ({path}), so it "
@@ -479,10 +545,10 @@ class GitHubPullRequestSource(PullRequestSource):
                 f"{answer.failure.error_message()}"
             )
             return None
-        return Comparison.from_json(answer.body)
+        return Comparison.from_json(data=answer.body)
 
     def listed_or_read(
-        self, reference: PullRequestReference
+        self, *, reference: PullRequestReference
     ) -> PullRequestRecord | None:
         """
         :param reference: The pull request to look up.
@@ -490,49 +556,56 @@ class GitHubPullRequestSource(PullRequestSource):
             listing missed it or nothing is listed, or ``None`` if the repository has no
             such pull request or cannot be read.
         """
-        if self.read_failure_of(reference.repository) is not None:
+        if self.read_failure_of(repository=reference.repository) is not None:
             return None
         if self.lists_pull_requests:
-            self.list_pull_requests_of(reference.repository)
+            self.list_pull_requests_of(repository=reference.repository)
         if reference not in self.pull_requests:
             api_record = self.read_if_present(
-                f"/{reference.repository.pull_request_path(reference.number)}"
+                path=f"/{reference.repository.pull_request_path(number=reference.number)}"
             )
             if api_record is None:
                 return None
-            self.pull_requests[reference] = PullRequestRecord.from_api(api_record)
+            self.pull_requests[reference] = PullRequestRecord.from_api(
+                api_record=api_record
+            )
         return self.pull_requests[reference]
 
-    def issue_url(self, repository: Repository, number: int) -> str | None:
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
         """
         See :meth:`PullRequestSource.issue_url`; ``None`` also when the repository
         cannot be read.
         """
-        if self.read_failure_of(repository) is not None:
+        if self.read_failure_of(repository=repository) is not None:
             return None
-        api_record = self.read_if_present(f"/{repository.issue_path(number)}")
+        api_record = self.read_if_present(
+            path=f"/{repository.issue_path(number=number)}"
+        )
         if api_record is None:
             return None
-        return PullRequestField.HTML_URL.read(api_record, number)
+        return PullRequestField.HTML_URL.read(record=api_record, number=number)
 
-    def open_issues(self, repository: Repository) -> list[AuthoredIssue]:
+    def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
         See :meth:`PullRequestSource.open_issues`.
 
         A repository that cannot be read or refuses the listing, as one without issues
         does, gives none, which is reported.
         """
-        if self.read_failure_of(repository) is not None:
+        if self.read_failure_of(repository=repository) is not None:
             return []
-        listing_path = f"/{repository.issue_listing_path(IssueListing().query)}"
-        refusal = self.client.attempt_get(listing_path).failure
+        listing_path = f"/{repository.issue_listing_path(query=IssueListing().query)}"
+        refusal = self.client.attempt_get(path=listing_path).failure
         if refusal is not None:
             logger.warning(
                 f"cannot list the issues of {repository}, so they are left out: "
                 f"{refusal.error_message()}"
             )
             return []
-        listed = map(AuthoredIssue.from_json, self.client.get_entries(listing_path))
+        listed = (
+            AuthoredIssue.from_json(data=entry)
+            for entry in self.client.get_entries(path=listing_path)
+        )
         return [issue for issue in listed if issue.pull_request_links is None]
 
     def account(self) -> GitHubAccount | None:
@@ -541,16 +614,16 @@ class GitHubPullRequestSource(PullRequestSource):
 
         A credential GitHub names no account for, as an Actions token is, is reported.
         """
-        answer = self.client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
+        answer = self.client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         if answer.failure is not None:
             logger.warning(
                 "cannot tell which account reads GitHub, so no issue counts as "
                 f"assigned to you: {answer.failure.error_message()}"
             )
             return None
-        return GitHubAccount.from_json(answer.body)
+        return GitHubAccount.from_json(data=answer.body)
 
-    def list_pull_requests_of(self, repository: Repository) -> None:
+    def list_pull_requests_of(self, *, repository: Repository) -> None:
         """
         Read every pull request on a repository into :attr:`pull_requests`, once.
 
@@ -558,25 +631,26 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         if repository in self.listed_repositories:
             return
-        for api_record in self.client_for(repository).all_pull_requests():
-            number = PullRequestField.NUMBER.read(api_record)
-            self.pull_requests[PullRequestReference(repository, number)] = (
-                PullRequestRecord.from_api(api_record)
-            )
+        for api_record in self.client_for(repository=repository).all_pull_requests():
+            number = PullRequestField.NUMBER.read(record=api_record)
+            self.pull_requests[
+                PullRequestReference(repository=repository, number=number)
+            ] = PullRequestRecord.from_api(api_record=api_record)
         self.listed_repositories.add(repository)
 
-    def read_if_present(self, path: str) -> Mapping[str, Any] | None:
+    def read_if_present(self, *, path: str) -> Mapping[str, Any] | None:
         """
         Make one read, treating an absent resource as an answer rather than a failure.
 
-        :param path: The resource's REST path.
-        :return: The response, or ``None`` if the API answered that it does not exist.
+        :param path: The REST path of an issue or pull request of a repository that can
+            be read.
+        :return: The response, or ``None`` if the repository does not have it.
         :raises GitHubRequestFailed: If the API refused the read for any other reason.
         """
-        answer = self.client.attempt_get(path)
+        answer = self.client.attempt_get(path=path)
         if (
             isinstance(answer.failure, GitHubRequestFailed)
-            and answer.failure.status == HTTPStatus.NOT_FOUND
+            and answer.failure.status in ABSENT_NUMBER_STATUSES
         ):
             return None
         return answer.raise_if_failed()

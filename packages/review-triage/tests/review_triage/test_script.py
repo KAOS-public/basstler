@@ -38,7 +38,7 @@ The number of the pull request under test.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstalledTriage:
     """
     The script's home with basstler already installed at :data:`PINNED_COMMIT`, its

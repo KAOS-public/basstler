@@ -11,10 +11,16 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.calls import (
-    CALLEE_RESOLUTIONS,
+from basstler.review_triage.call_targets import CallTarget
+from basstler.review_triage.callee_resolutions import (
+    AttributeMethod,
     CalleeResolution,
-    CallTarget,
+    InferredReceiverMethod,
+    InstanceMethod,
+    NamedCallee,
+    OwnClass,
+    ParameterMethod,
+    ParentMethod,
 )
 from basstler.review_triage.comparison import (
     ChangeKind,
@@ -97,7 +103,7 @@ class UnprovenBinding(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnprovenKeywordCall(ReviewReason):
     """
     A call passing arguments by keyword, not shown to bind them as before.
@@ -118,7 +124,7 @@ class UnprovenKeywordCall(ReviewReason):
         return f"`{self.callee}` - {self.cause}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnprovenDecorator(ReviewReason):
     """
     An added decorator not shown to return what it decorates.
@@ -137,7 +143,7 @@ class UnprovenDecorator(ReviewReason):
 # %% findings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KeywordConversion(Finding):
     """
     A call whose trailing positional arguments the head commit passes by keyword.
@@ -178,20 +184,20 @@ class KeywordConversion(Finding):
         return KeywordChange.KEYWORD_ARGUMENTS
 
     def unproven_reason(
-        self, reader: SignatureReader, renames: RenameMap
+        self, *, reader: SignatureReader, renames: RenameMap
     ) -> UnprovenKeywordCall | None:
         """
         ``None`` when every definition the call may reach that takes its positional
         arguments binds each to the parameter of its keyword, and at least one takes
         them.
         """
-        cause = self.unproven_binding(reader, renames)
+        cause = self.unproven_binding(reader=reader, renames=renames)
         if cause is None:
             return None
-        return UnprovenKeywordCall(self.line, self.callee, cause)
+        return UnprovenKeywordCall(line=self.line, callee=self.callee, cause=cause)
 
     def unproven_binding(
-        self, reader: SignatureReader, renames: RenameMap
+        self, *, reader: SignatureReader, renames: RenameMap
     ) -> UnprovenBinding | None:
         """
         :param reader: Reads the base commit's signatures.
@@ -199,34 +205,36 @@ class KeywordConversion(Finding):
         :return: Why the call is not shown to bind its arguments as before, ``None``
             when it is.
         """
-        target = self.target.in_base(renames)
-        signatures = target.reachable_signatures(reader)
+        target = self.target.in_base(renames=renames)
+        signatures = target.reachable_signatures(reader=reader)
         if None in signatures:
             return UnprovenBinding.UNREADABLE_SIGNATURE
-        keywords = tuple(map(renames.original_identifier, self.keywords))
+        keywords = tuple(
+            renames.original_identifier(identifier=keyword) for keyword in self.keywords
+        )
         taking = [
             signature
             for signature in signatures
-            if signature.accepts(self.first_position + len(keywords))
+            if signature.accepts(argument_count=self.first_position + len(keywords))
         ]
         if not taking:
             return UnprovenBinding.NO_DEFINITION
-        if all(signature.binds(self.first_position, keywords) for signature in taking):
+        if all(
+            signature.binds(first_position=self.first_position, keywords=keywords)
+            for signature in taking
+        ):
             return None
-        if not target.known_by_name_only(reader):
+        if not target.known_by_name_only(reader=reader):
             return UnprovenBinding.BINDS_DIFFERENTLY
         if self.calls_method:
             return UnprovenBinding.RECEIVER_CLASS_UNKNOWN
         return UnprovenBinding.SEVERAL_DEFINITIONS
 
-    def looked_up_names(self, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: those of the call's target.
-        """
-        return self.target.in_base(renames).looked_up_names()
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return self.target.in_base(renames=renames).looked_up_names()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KeywordOnlyDefinition(Finding):
     """
     A definition whose trailing positional parameters, or whose dataclass fields,
@@ -238,7 +246,7 @@ class KeywordOnlyDefinition(Finding):
         return KeywordChange.KEYWORD_ONLY
 
     def unproven_reason(
-        self, reader: SignatureReader, renames: RenameMap
+        self, *, reader: SignatureReader, renames: RenameMap
     ) -> ReviewReason | None:
         """
         Always ``None``: a call still passing such a parameter positionally fails
@@ -246,8 +254,11 @@ class KeywordOnlyDefinition(Finding):
         """
         return None
 
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return frozenset()
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class AddedDecorator(Finding):
     """
     A decorator, referred to by a plain name, added to a definition.
@@ -268,51 +279,62 @@ class AddedDecorator(Finding):
         return KeywordChange.IDENTITY_DECORATORS
 
     def unproven_reason(
-        self, reader: SignatureReader, renames: RenameMap
+        self, *, reader: SignatureReader, renames: RenameMap
     ) -> UnprovenDecorator | None:
         """
         ``None`` when every definition of the decorator in the base commit returns what
         it decorates.
         """
-        if reader.definitions.is_identity(renames.original_identifier(self.name)):
+        if reader.definitions.is_identity(
+            name=renames.original_identifier(identifier=self.name)
+        ):
             return None
-        return UnprovenDecorator(self.line, self.name)
+        return UnprovenDecorator(line=self.line, decorator=self.name)
 
-    def looked_up_names(self, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: the decorator's name.
-        """
-        return frozenset({renames.original_identifier(self.name)})
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return frozenset({renames.original_identifier(identifier=self.name)})
 
 
 # %% rules
 
 
-@dataclass(frozen=True)
 class ArgumentsPassedByKeyword(DifferenceRule):
     """
     Allows a call to pass its trailing positional arguments by keyword, the argument
     expressions kept and evaluated in the same order.
     """
 
-    resolutions: tuple[CalleeResolution, ...] = CALLEE_RESOLUTIONS
-    """
-    The ways a call may reach its callee, the first giving it a target deciding it.
-    """
+    @classproperty
+    def resolutions(cls) -> tuple[CalleeResolution, ...]:
+        """
+        The ways a call may reach its callee, the first giving it a target deciding it.
+        """
+        return (
+            OwnClass(),
+            InstanceMethod(),
+            ParentMethod(),
+            AttributeMethod(),
+            ParameterMethod(),
+            InferredReceiverMethod(),
+            NamedCallee(),
+        )
 
     @classproperty
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.Call,)
 
-    def matches(self, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:
+    @classmethod
+    def matches_node(
+        cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher
+    ) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
         new_keywords = head.keywords[: len(moved)]
         if not (
             len(new_keywords) == len(moved)
-            and matcher.matches(base.func, head.func)
-            and matcher.matches(base.args[:kept], head.args)
-            and matcher.matches(base.keywords, head.keywords[len(moved) :])
+            and matcher.matches(base=base.func, head=head.func)
+            and matcher.matches(base=base.args[:kept], head=head.args)
+            and matcher.matches(base=base.keywords, head=head.keywords[len(moved) :])
         ):
             return False
         if not moved:
@@ -321,8 +343,9 @@ class ArgumentsPassedByKeyword(DifferenceRule):
         target = next(
             (
                 found
-                for resolution in self.resolutions
-                if (found := resolution.target(base.func, scope)) is not None
+                for resolution in cls.resolutions
+                if (found := resolution.target(function=base.func, scope=scope))
+                is not None
             ),
             None,
         )
@@ -330,23 +353,24 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             target is None
             or any(isinstance(argument, ast.Starred) for argument in base.args)
             or any(keyword.arg is None for keyword in new_keywords)
-            or not matcher.matches(moved, [keyword.value for keyword in new_keywords])
+            or not matcher.matches(
+                base=moved, head=[keyword.value for keyword in new_keywords]
+            )
         ):
             return False
         matcher.record(
-            KeywordConversion(
-                target,
-                kept,
-                tuple(keyword.arg for keyword in new_keywords),
-                PythonSource.referenced_name(head.func) or "",
-                head.lineno,
-                isinstance(head.func, ast.Attribute),
+            finding=KeywordConversion(
+                target=target,
+                first_position=kept,
+                keywords=tuple(keyword.arg for keyword in new_keywords),
+                callee=PythonSource.referenced_name(expression=head.func) or "",
+                line=head.lineno,
+                calls_method=isinstance(head.func, ast.Attribute),
             )
         )
         return True
 
 
-@dataclass(frozen=True)
 class ParametersMadeKeywordOnly(DifferenceRule):
     """
     Allows a definition to make its trailing positional parameters keyword-only,
@@ -357,8 +381,9 @@ class ParametersMadeKeywordOnly(DifferenceRule):
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.arguments,)
 
-    def matches(
-        self, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
+    @classmethod
+    def matches_node(
+        cls, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
     ) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
@@ -368,26 +393,25 @@ class ParametersMadeKeywordOnly(DifferenceRule):
         if moved and base.vararg is not None:
             return False
         if not (
-            matcher.matches(base.posonlyargs, head.posonlyargs)
-            and matcher.matches(base.args[:kept], head.args)
-            and matcher.matches([*moved, *base.kwonlyargs], head.kwonlyargs)
-            and matcher.matches(base.vararg, head.vararg)
-            and matcher.matches(base.kwarg, head.kwarg)
+            matcher.matches(base=base.posonlyargs, head=head.posonlyargs)
+            and matcher.matches(base=base.args[:kept], head=head.args)
+            and matcher.matches(base=[*moved, *base.kwonlyargs], head=head.kwonlyargs)
+            and matcher.matches(base=base.vararg, head=head.vararg)
+            and matcher.matches(base=base.kwarg, head=head.kwarg)
             and matcher.matches(
-                [default for default in defaults[:split] if default is not None],
-                head.defaults,
+                base=[default for default in defaults[:split] if default is not None],
+                head=head.defaults,
             )
             and matcher.matches(
-                [*defaults[split:], *base.kw_defaults], head.kw_defaults
+                base=[*defaults[split:], *base.kw_defaults], head=head.kw_defaults
             )
         ):
             return False
         if moved:
-            matcher.record(KeywordOnlyDefinition())
+            matcher.record(finding=KeywordOnlyDefinition())
         return True
 
 
-@dataclass(frozen=True)
 class DefinitionDecorators(DifferenceRule):
     """
     Allows a definition to add decorators referred to by plain names, and a class's
@@ -398,28 +422,42 @@ class DefinitionDecorators(DifferenceRule):
     def node_types(cls) -> tuple[type[ast.AST], ...]:
         return (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
-    def matches(
-        self,
+    @classmethod
+    def matches_node(
+        cls,
+        *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         matcher: TreeMatcher,
     ) -> bool:
         if isinstance(base, ast.ClassDef):
             matcher.enclosing_classes.append(base.name)
-            fields_match = matcher.matches_fields(
-                base, head, frozenset({"decorator_list"})
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.enclosing_classes.pop()
         else:
-            matcher.parameter_types.append(PythonSource.annotated_parameters(base))
-            fields_match = matcher.matches_fields(
-                base, head, frozenset({"decorator_list"})
+            matcher.parameter_types.append(
+                PythonSource.annotated_parameters(function=base)
+            )
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.parameter_types.pop()
-        return fields_match and self.matches_decorators(base, head, matcher)
+        return fields_match and cls.matches_decorators(
+            base=base, head=head, matcher=matcher
+        )
 
+    @classmethod
     def matches_decorators(
-        self,
+        cls,
+        *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
         matcher: TreeMatcher,
@@ -433,15 +471,18 @@ class DefinitionDecorators(DifferenceRule):
         """
         remaining = list(base.decorator_list)
         for decorator in head.decorator_list:
-            if remaining and matcher.attempt(remaining[0], decorator):
+            if remaining and matcher.attempt(base=remaining[0], head=decorator):
                 remaining.pop(0)
-            elif remaining and self.adds_keyword_only(remaining[0], decorator, matcher):
+            elif remaining and cls.adds_keyword_only(
+                base=remaining[0], head=decorator, matcher=matcher
+            ):
                 remaining.pop(0)
-                matcher.record(KeywordOnlyDefinition())
+                matcher.record(finding=KeywordOnlyDefinition())
             elif isinstance(decorator, (ast.Name, ast.Attribute)):
                 matcher.record(
-                    AddedDecorator(
-                        PythonSource.referenced_name(decorator), decorator.lineno
+                    finding=AddedDecorator(
+                        name=PythonSource.referenced_name(expression=decorator),
+                        line=decorator.lineno,
                     )
                 )
             else:
@@ -449,7 +490,9 @@ class DefinitionDecorators(DifferenceRule):
         return not remaining
 
     @staticmethod
-    def adds_keyword_only(base: ast.expr, head: ast.expr, matcher: TreeMatcher) -> bool:
+    def adds_keyword_only(
+        *, base: ast.expr, head: ast.expr, matcher: TreeMatcher
+    ) -> bool:
         """
         :param base: A decorator in the base tree.
         :param head: The decorator in its place in the head tree.
@@ -461,7 +504,9 @@ class DefinitionDecorators(DifferenceRule):
             isinstance(head, ast.Call)
             and not head.args
             and matcher.head_imports.refers_to(
-                head.func, DataclassName.MODULE, DataclassName.DECORATOR
+                expression=head.func,
+                module=DataclassName.MODULE,
+                member=DataclassName.DECORATOR,
             )
         ):
             return False
@@ -476,37 +521,23 @@ class DefinitionDecorators(DifferenceRule):
         if len(added) != 1:
             return False
         if not isinstance(base, ast.Call):
-            return not kept and matcher.attempt(base, head.func)
+            return not kept and matcher.attempt(base=base, head=head.func)
         return (
             not base.args
-            and matcher.attempt(base.func, head.func)
-            and matcher.attempt(base.keywords, kept)
+            and matcher.attempt(base=base.func, head=head.func)
+            and matcher.attempt(base=base.keywords, head=kept)
         )
-
-
-KEYWORD_RULES: tuple[DifferenceRule, ...] = (
-    ArgumentsPassedByKeyword(),
-    ParametersMadeKeywordOnly(),
-    DefinitionDecorators(),
-)
-"""
-The built-in rules of the keyword judgment.
-"""
 
 
 # %% the judgment
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KeywordArgumentComparison(PythonComparison):
     """
     Compares Python files as :class:`PythonComparison` does, also allowing the
-    differences its rules find, once each is proved against the base commit.
-    """
-
-    rules: tuple[DifferenceRule, ...] = KEYWORD_RULES
-    """
-    The differences allowed between the code of both versions.
+    differences each :class:`DifferenceRule` finds, once each is proved against the base
+    commit.
     """
 
     decorators: DecoratorPolicy = DecoratorPolicy()
@@ -515,41 +546,52 @@ class KeywordArgumentComparison(PythonComparison):
     """
 
     def code_changes(
-        self, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :meth:`PythonComparison.code_changes`, also allowing the differences
-        :attr:`rules` find once every one of them holds.
+        :meth:`PythonComparison.code_changes`, also allowing the differences each
+        :class:`DifferenceRule` finds once every one of them holds.
         """
-        kinds = super().code_changes(base, head, context)
+        kinds = super().code_changes(base=base, head=head, context=context)
         if kinds is not None:
             return kinds
-        base_tree = base.code_tree(context.renames)
+        base_tree = base.code_tree(renames=context.renames)
         matcher = TreeMatcher(
-            self.rules,
-            head.import_bindings,
-            imports=NameScope.from_imports(base.renamed_tree(context.renames)),
-            file_definitions=DefinitionIndex(SourceDefinitions((base.text,))),
+            head_imports=head.name_bindings_as_written,
+            imports=NameScope.from_imports(
+                tree=base.renamed_tree(renames=context.renames)
+            ),
+            file_definitions=DefinitionIndex(
+                search=SourceDefinitions(texts=(base.text,))
+            ),
             module=base,
         )
-        if not matcher.matches(base_tree, head.code_tree(RenameMap())):
+        if not matcher.matches(
+            base=base_tree, head=head.code_tree(renames=RenameMap())
+        ):
             return None
-        reader = SignatureReader(context.base_definitions, self.decorators)
+        reader = SignatureReader(
+            definitions=context.base_definitions, decorators=self.decorators
+        )
         renames = context.renames
         reader.definitions.load(
-            frozenset().union(
-                *(finding.looked_up_names(renames) for finding in matcher.findings)
+            names=frozenset().union(
+                *(
+                    finding.looked_up_names(renames=renames)
+                    for finding in matcher.findings
+                )
             )
         )
         reasons = [
             reason
             for finding in matcher.findings
-            if (reason := finding.unproven_reason(reader, renames)) is not None
+            if (reason := finding.unproven_reason(reader=reader, renames=renames))
+            is not None
         ]
         if reasons:
             context.review_reasons.extend(reasons)
             return None
         found: set[ChangeKind] = {finding.kind for finding in matcher.findings}
-        if base.code(renames) != base.code(RenameMap()):
+        if base.code(renames=renames) != base.code(renames=RenameMap()):
             found.add(MechanicalChange.RENAME)
         return frozenset(found)

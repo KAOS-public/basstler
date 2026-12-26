@@ -16,6 +16,7 @@ members = [
     "basstler-github",
     "basstler-hub",
     "basstler-notes",
+    "basstler-orchestration",
     "basstler-packaging",
     "basstler-plan",
     "basstler-recommender",
@@ -88,6 +89,7 @@ dependencies = [
     { name = "basstler-github" },
     { name = "basstler-hub" },
     { name = "basstler-notes" },
+    { name = "basstler-orchestration" },
     { name = "basstler-plan" },
     { name = "basstler-review-triage" },
     { name = "basstler-reviews" },
@@ -104,6 +106,7 @@ dev = [
     { name = "basstler-github" },
     { name = "basstler-hub" },
     { name = "basstler-notes" },
+    { name = "basstler-orchestration" },
     { name = "basstler-packaging" },
     { name = "basstler-plan" },
     { name = "basstler-recommender" },
@@ -121,6 +124,7 @@ requires-dist = [
     { name = "basstler-github", editable = "packages/github" },
     { name = "basstler-hub", editable = "packages/hub" },
     { name = "basstler-notes", editable = "packages/notes" },
+    { name = "basstler-orchestration", editable = "packages/orchestration" },
     { name = "basstler-plan", editable = "packages/plan" },
     { name = "basstler-review-triage", editable = "packages/review-triage" },
     { name = "basstler-reviews", editable = "packages/reviews" },
@@ -137,6 +141,7 @@ dev = [
     { name = "basstler-github", editable = "packages/github" },
     { name = "basstler-hub", editable = "packages/hub" },
     { name = "basstler-notes", editable = "packages/notes" },
+    { name = "basstler-orchestration", editable = "packages/orchestration" },
     { name = "basstler-packaging", editable = "packages/packaging" },
     { name = "basstler-plan", editable = "packages/plan" },
     { name = "basstler-recommender", editable = "packages/recommender" },
@@ -196,7 +201,7 @@ dev = [
 requires-dist = [
     { name = "cyclopts", specifier = ">=5.3" },
     { name = "jinja2", specifier = ">=3" },
-    { name = "krrood-core", specifier = ">=26.11" },
+    { name = "krrood-core", specifier = ">=26.12" },
     { name = "markdown", specifier = ">=3.4.1" },
     { name = "nh3", specifier = ">=0.2.3" },
     { name = "pydantic", specifier = ">=2.12" },
@@ -374,6 +379,34 @@ dev = [
 ]
 
 [[package]]
+name = "basstler-orchestration"
+source = { editable = "packages/orchestration" }
+dependencies = [
+    { name = "basstler-core" },
+    { name = "cyclopts" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basstler-core" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "cyclopts", specifier = ">=5.3" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "pytest", specifier = ">=9.1" },
+    { name = "pytest-xdist", specifier = ">=3.5" },
+]
+
+[[package]]
 name = "basstler-packaging"
 source = { editable = "packages/packaging" }
 dependencies = [
@@ -512,6 +545,7 @@ dependencies = [
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "basstler-github" },
+    { name = "basstler-rules" },
     { name = "cyclopts" },
     { name = "pydantic" },
 ]
@@ -521,6 +555,7 @@ dev = [
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "basstler-github" },
+    { name = "basstler-rules" },
     { name = "pytest" },
     { name = "pytest-xdist" },
 ]
@@ -530,6 +565,7 @@ requires-dist = [
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-rules", editable = "packages/rules" },
     { name = "cyclopts", specifier = ">=5.3" },
     { name = "pydantic", specifier = ">=2.12" },
 ]
@@ -539,6 +575,7 @@ dev = [
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-rules", editable = "packages/rules" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
 ]
@@ -996,30 +1033,30 @@ wheels = [
 
 [[package]]
 name = "krrood-core"
-version = "26.11.0"
+version = "26.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rustworkx" },
     { name = "sortedcontainers" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1f/1b/5a4f5f58e2057943ba037fd9d1cc57938897d7e598a9bd26892434d54f7e/krrood_core-26.11.0.tar.gz", hash = "sha256:a34be2889823b9e32b2a33fbdad93c6243de333fb0c407991940fc3153109b0d", size = 81603, upload-time = "2026-11-30T14:33:18.986Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/b5/3f247639ccbb6dbad861b14dff4c739f9f60c4c76a458d93f258e32bdf87/krrood_core-26.12.1.tar.gz", hash = "sha256:303d2f4096271bf85a921b29de81778791961851fa530fdf313d19754608fe63", size = 94586, upload-time = "2026-12-23T13:14:40.052Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/aa/fa559005c245dd6e2615b89ce1a9b5d0945aa7b3185f18e6b2396c5c4408/krrood_core-26.11.0-py3-none-any.whl", hash = "sha256:ce0e7b791d45abbc9a5558369a70fc574c3e9ed203b15e646276f00116a3efdc", size = 98589, upload-time = "2026-11-30T14:33:17.723Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/63/f001f6e6e8c2b9729be79d61d23a3bc27810b6ea4ad2b86081d49c547083/krrood_core-26.12.1-py3-none-any.whl", hash = "sha256:27685b8317f896705d4b63514a1ba62cfe62bee790bf393e15d3a32816f55500", size = 114916, upload-time = "2026-12-23T13:14:38.837Z" },
 ]
 
 [[package]]
 name = "krrood-serialization"
-version = "26.11.0"
+version = "26.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "krrood-core" },
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/4f/dd91d1e7bd79fff5cfc8c8dc3da720f204632ba3d6a76eafb674d62f7431/krrood_serialization-26.11.0.tar.gz", hash = "sha256:3a36551ade0ccf7f1a09d38ace419a89a1ee71cc11ee30da044acf81ce0908df", size = 16857, upload-time = "2026-11-30T14:32:27.28Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/14/36107735366fb440b4a52f884e0c8bea33cf0d182a7d2a2b6119938d3610/krrood_serialization-26.12.1.tar.gz", hash = "sha256:16e2957b4bb301e8f235050cd504bd92236ef4306eb23a339c679fa7e1a13b15", size = 15847, upload-time = "2026-12-23T13:15:02.101Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/0a/030d38033f62cb99b0c2d9ed72962e9a9f2a6ace17f7fef2406d4d127cfa/krrood_serialization-26.11.0-py3-none-any.whl", hash = "sha256:26f15d0b41d28a4c653d8f9ac076daefb67d03784a7f3ea1af532c6aacb3e344", size = 19041, upload-time = "2026-11-30T14:32:26.346Z" },
+    { url = "https://files.pythonhosted.org/packages/15/61/8f55ce5674e794753bad36d9a83b6cfd2090e191d7c78f9022d45707e769/krrood_serialization-26.12.1-py3-none-any.whl", hash = "sha256:3e9ad7a0d1a2a71fb54b4207a080ed3d70a14eaf2a92de29dde051ae3a2b96b9", size = 17818, upload-time = "2026-12-23T13:15:01.056Z" },
 ]
 
 [[package]]

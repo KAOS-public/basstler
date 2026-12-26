@@ -9,7 +9,7 @@ from dataclasses import dataclass
 # %% the commit
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitCommit:
     """
     One commit of a git repository.

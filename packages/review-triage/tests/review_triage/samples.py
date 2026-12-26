@@ -12,9 +12,11 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
+from basstler.text_file import TextFile
+
+from basstler.locations import FileSuffix, PathEnumeration
 
 from basstler_testing.constants.paths import DatasetLocation
-from basstler.text_file import TextFile
 
 # %% one file in two versions
 
@@ -26,17 +28,35 @@ class FileSample(StrEnum):
 
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
+    CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
+    EXPORTED_IMPORT_REMOVED = "exported-import-removed"
+    GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IDENTITY_DECORATOR_ADDED = "identity-decorator-added"
     IMPORT_ADDED_FROM_OTHER_MODULE = "import-added-from-other-module"
     IMPORT_ADDED_UNDER_STAR_IMPORT = "import-added-under-star-import"
     IMPORT_ADDED_UNUSED = "import-added-unused"
-    IMPORT_REMOVED_UNUSED = "import-removed-unused"
+    IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
+    IMPORT_HIDING_DEFINITION_ADDED = "import-hiding-definition-added"
+    IMPORT_MOVED_ABOVE_CLASS_DOCSTRING = "import-moved-above-class-docstring"
+    IMPORT_MOVED_ABOVE_DOCSTRING = "import-moved-above-docstring"
+    IMPORT_MOVED_ABOVE_FUTURE = "import-moved-above-future"
+    IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
+    IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
+    IMPORT_MOVED_BETWEEN_ASSIGNMENTS = "import-moved-between-assignments"
+    IMPORT_MOVED_BETWEEN_LOCAL_NAMES = "import-moved-between-local-names"
+    IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
+    IMPORT_MOVED_PAST_ASSIGNMENT = "import-moved-past-assignment"
+    IMPORT_MOVED_PAST_UNRELATED_CODE = "import-moved-past-unrelated-code"
+    IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION = (
+        "import-of-assigned-name-moved-out-of-condition"
+    )
+    IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
     KEYWORD_ARGUMENTS_ADDED = "keyword-arguments-added"
@@ -52,9 +72,30 @@ class FileSample(StrEnum):
     RECEIVER_TYPE_INFERRED = "receiver-type-inferred"
     RECEIVER_TYPE_REASSIGNED = "receiver-type-reassigned"
     RECEIVER_TYPE_UNKNOWN = "receiver-type-unknown"
+    REEXPORT_REMOVED = "reexport-removed"
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
+    REPEATED_IMPORT_ADDED_ABOVE_CALL = "repeated-import-added-above-call"
+    REPEATED_IMPORT_ADDED_ABOVE_USE = "repeated-import-added-above-use"
+    REPEATED_IMPORT_MOVED_ABOVE_USE = "repeated-import-moved-above-use"
+    SAME_NAME_IMPORTS_SWAPPED = "same-name-imports-swapped"
+    STAR_AND_NAMED_IMPORT_SWAPPED = "star-and-named-import-swapped"
+    STAR_IMPORTS_SWAPPED = "star-imports-swapped"
+    STAR_IMPORT_ADDED_AFTER_DEFINITION = "star-import-added-after-definition"
+    STAR_IMPORT_ADDED_AFTER_NAMED = "star-import-added-after-named"
+    STAR_IMPORT_KEPT = "star-import-kept"
+    STAR_IMPORT_MOVED_PAST_DEFINITION = "star-import-moved-past-definition"
+    STAR_IMPORT_REPLACED_BY_NAMED = "star-import-replaced-by-named"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
+    SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
+    SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
+    SUPPRESSED_IMPORT_MOVED_OUT = "suppressed-import-moved-out"
     TEMPLATE_RENAMED = "template-renamed"
+    UNREAD_IMPORT_MOVED_OUT_OF_CONDITION = "unread-import-moved-out-of-condition"
+    UNREAD_IMPORT_MOVED_OUT_OF_ELSE = "unread-import-moved-out-of-else"
+    UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY = "unread-import-moved-out-of-finally-try"
+    UNREAD_IMPORT_MOVED_OUT_OF_HANDLER = "unread-import-moved-out-of-handler"
+    UNUSED_IMPORT_REMOVED = "unused-import-removed"
+    USED_IMPORT_REMOVED = "used-import-removed"
 
     @property
     def directory(self) -> Path:
@@ -66,14 +107,16 @@ class FileSample(StrEnum):
     def change(self) -> FileVersions:
         """
         :return: The change from the base to the head version, at a path with their
-            suffix.
+            suffix, ``.txt`` aside: a Python file ruff would refuse ends in ``.py.txt``.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            PurePosixPath(f"sample{base.suffix}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            path=PurePosixPath(
+                f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+            ),
+            base_text=TextFile(path=base).read(),
+            head_text=TextFile(path=head).read(),
         )
 
     def base_definitions(self) -> DefinitionIndex:
@@ -86,14 +129,10 @@ class FileSample(StrEnum):
             *sorted(self.directory.glob("other_*.py")),
         ]
         return DefinitionIndex(
-            SourceDefinitions(tuple(TextFile(file).read() for file in files))
+            search=SourceDefinitions(
+                texts=tuple(TextFile(path=file).read() for file in files)
+            )
         )
-
-
-SIGNATURE_DEFINITIONS = DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
-"""
-The file whose definitions the signature suite reads.
-"""
 
 
 # %% pull request descriptions
@@ -112,10 +151,19 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% the pull request
+
+
+class SampleTreeSide(StrEnum):
+    """
+    The directory of a sample pull request holding one of its two trees.
+    """
+
+    BASE = "base"
+    HEAD = "head"
 
 
 class SampleTrees(StrEnum):
@@ -130,6 +178,20 @@ class SampleTrees(StrEnum):
         """
         raise NotImplementedError
 
+    @classproperty
+    def base_tree(cls) -> SampleTrees:
+        """
+        The sample's base tree.
+        """
+        return cls(SampleTreeSide.BASE)
+
+    @classproperty
+    def head_tree(cls) -> SampleTrees:
+        """
+        The sample's head tree.
+        """
+        return cls(SampleTreeSide.HEAD)
+
     @property
     def path(self) -> Path:
         """
@@ -139,19 +201,30 @@ class SampleTrees(StrEnum):
 
     def files(self) -> dict[Path, str]:
         """
-        :return: The content of each file of this tree, by its path in the tree.
+        :return: The content of each file of this tree, by its path in the tree; a
+            Python file ruff would refuse ends in ``.py.txt``, read without ``.txt``.
         """
         return {
-            file.relative_to(self.path): file.read_text(encoding="utf-8")
+            self.path_in_tree(file=file): TextFile(path=file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
+
+    def path_in_tree(self, *, file: Path) -> Path:
+        """
+        :param file: A file of this tree.
+        :return: Its path in the tree, ``.txt`` left out after ``.py``.
+        """
+        path = file.relative_to(self.path)
+        if path.name.endswith(FileSuffix.PYTHON + FileSuffix.TEXT):
+            return path.with_name(path.name.removesuffix(FileSuffix.TEXT))
+        return path
 
     def payload(self) -> Any:
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        return json.loads(TextFile(path=self.path).read())
 
 
 class PullRequestSample(SampleTrees):
@@ -160,14 +233,31 @@ class PullRequestSample(SampleTrees):
     report.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
     PAYLOAD = "pull-request.json"
     REPORT = "report.md"
 
     @classproperty
     def directory_name(cls) -> str:
         return "pull-request"
+
+
+# %% an import respelled to another module that still exists
+
+
+class ModuleNameKeptSample(SampleTrees):
+    """
+    A pull request respelling an import to another module binding another object of the
+    same name, while the module it imported from stays.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "module-name-kept"
 
 
 # %% the module move
@@ -178,8 +268,8 @@ class ModuleMoveSample(SampleTrees):
     A pull request moving a module into a subpackage and importing it from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -195,8 +285,8 @@ class DefinitionMoveSample(SampleTrees):
     one it adds, and importing them from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -209,8 +299,8 @@ class DefinitionMoveSameModulePathSample(SampleTrees):
     it adds in a package kept under ``packages/``.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -222,8 +312,8 @@ class DocumentedConstantMoveSample(SampleTrees):
     A pull request moving a constant and the docstring below it into a module it adds.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -235,8 +325,8 @@ class DefinitionMoveFromMovedModuleSample(SampleTrees):
     A pull request moving a module and, out of it, one class into a module it adds.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -249,8 +339,8 @@ class SubclassSubstitutionSample(SampleTrees):
     switching to the subclass and another keeping the class.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -293,67 +383,87 @@ class AttributeRenameSample(SampleTrees):
         return "attribute-rename"
 
 
-# %% the base branch merged after a review
+# %% the dataset's other files
 
 
-class BaseBranchMergeSample(SampleTrees):
+class ReviewTriageDataset(PathEnumeration):
     """
-    A pull request reviewed once, then merging an update of its base branch and changing
-    one file again.
-    """
-
-    BASE_TREE = "base"
-    """
-    The files of the base branch the pull request started from.
+    The files and directories of the review triage dataset that are no sample's trees.
     """
 
-    REVIEWED_TREE = "reviewed"
+    SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
     """
-    The files the pull request had changed when it was reviewed.
-    """
-
-    BASE_BRANCH_UPDATE = "base-branch-update"
-    """
-    The files the base branch changed after the review.
+    Versions of the definition-move sample's board module that hold section headers.
     """
 
-    HEAD_TREE = "head"
+    TEMPLATE_REINDENTED = (
+        DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
+    )
     """
-    The files the pull request changed after merging the update.
-    """
-
-    REVIEWS = "reviews.json"
-    """
-    The pull request's reviews as REST lists them, each ``commit_id`` naming a
-    :class:`ReviewedHistory` commit by its field.
+    The renamed template's head version, its renamed line also indented.
     """
 
-    AUTHENTICATED_USER = "authenticated-user.json"
+    RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
     """
-    The account the credential belongs to, as REST describes it.
+    The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
     """
 
-    @classproperty
-    def directory_name(cls) -> str:
-        return "base-branch-merge"
+    SIGNATURE_DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
+    )
+    """
+    The file whose definitions the signature suite reads.
+    """
 
 
-SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
-"""
-Versions of the definition-move sample's board module that hold section headers.
-"""
+class MarkdownSample(PathEnumeration):
+    """
+    The versions of a Markdown document with python code blocks, and the definitions
+    their code blocks call.
+    """
 
-TEMPLATE_REINDENTED = (
-    DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
-)
-"""
-The renamed template's head version, its renamed line also indented.
-"""
+    BASE = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "base.md"
+    """
+    The base version.
+    """
 
+    HEAD = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head.md"
+    """
+    A head version passing the code blocks' arguments by keyword.
+    """
 
-# %% rule settings
+    HEAD_SWAPPED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-swapped.md"
+    )
+    """
+    A head version naming other parameters than the ones the call bound its arguments
+    to.
+    """
 
-RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
-"""
-The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
-"""
+    HEAD_PROSE_CHANGED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-prose-changed.md"
+    )
+    """
+    A head version rewording the prose.
+    """
+
+    HEAD_UNPARSABLE = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-unparsable.md"
+    )
+    """
+    A head version whose code block does not parse.
+    """
+
+    HEAD_BLOCK_ADDED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-block-added.md"
+    )
+    """
+    A head version adding a code block.
+    """
+
+    DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "definitions.py"
+    )
+    """
+    The definitions the code blocks call.
+    """
