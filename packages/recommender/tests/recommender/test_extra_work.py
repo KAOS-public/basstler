@@ -287,6 +287,61 @@ def test_a_list_nothing_is_left_for_holds_the_fallback():
     ) == [READING.title]
 
 
+def decision_on_the_next_step() -> ExtraWork:
+    """
+    :return: What a list holds that would be empty.
+    """
+    return ExtraWork.next_step_under(
+        policy=PriorityPolicy.from_yaml(
+            text=TextFile(path=PriorityPolicyFile.MORNING.value).read()
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("days_since", "is_listed"), [(0, False), (1, True)], ids=["today", "yesterday"]
+)
+def test_the_fallback_is_not_listed_again_on_the_day_it_was_done(
+    days_since: int, is_listed: bool
+):
+    """
+    An empty list says more than the same decision again.
+    """
+    fallback = decision_on_the_next_step()
+    decided = WorkDone(
+        focus_area_name=fallback.focus_area_name,
+        day=MONDAY - timedelta(days=days_since),
+        points=0,
+        task_kind=fallback.task_kind,
+        work=fallback.reference,
+    )
+    plan = plan_day(
+        knowledge=OwnerKnowledge(work_log=WorkLog(work_done=(decided,))),
+        fallback=fallback,
+    )
+
+    assert listed(plan) == ([fallback.title] if is_listed else [])
+
+
+@pytest.mark.parametrize(
+    ("until", "is_listed"),
+    [(None, False), (MONDAY + timedelta(days=1), False), (MONDAY, True)],
+)
+def test_the_fallback_is_not_listed_while_it_is_put_off(
+    until: date | None, is_listed: bool
+):
+    """
+    As any other work is not.
+    """
+    fallback = decision_on_the_next_step()
+    snoozed = SnoozedWorks(
+        works=(SnoozedWork(work=fallback.reference, until=until, reason="Later."),)
+    )
+    plan = plan_day(knowledge=OwnerKnowledge(snoozed=snoozed), fallback=fallback)
+
+    assert listed(plan) == ([fallback.title] if is_listed else [])
+
+
 # %% work put off and work done
 
 

@@ -47,7 +47,7 @@ from basstler.recommender.open_work import OpenWork
 from basstler.recommender.owner_questions import OwnerQuestion, OwnerQuestions
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.private_inputs import SetAsideReason, WorkStep
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.work_order import OrderStrategy, PlacingReason, WorkOrder
@@ -1218,7 +1218,8 @@ class DayPlanner:
 
     def _fallback_entries(self) -> tuple[DayPlanEntry, ...]:
         """
-        :return: :attr:`fallback` as the only entry, none without one.
+        :return: :attr:`fallback` as the only entry, none without one, on the day it was
+            done or while it is put off.
         """
         if self.fallback is None:
             return ()
@@ -1227,6 +1228,13 @@ class DayPlanner:
             policy=self.policy,
             day=self.day,
         )
+        step = WorkStep(work_name=task.work_name, task_kind=task.task_kind)
+        if (
+            task.absence_reason
+            in (AbsenceReason.PUT_OFF, AbsenceReason.PUT_OFF_FOR_GOOD)
+            or self.knowledge.work_log.last_day_by_step.get(step) == self.day
+        ):
+            return ()
         return (
             DayPlanEntry(
                 task=task,
