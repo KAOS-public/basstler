@@ -153,13 +153,13 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Reusable workflow beside mark-viewed posts one review as the owner of the token set-
-    up-mark-viewed stores: a TokenUse of SharedToken, no new kind. Input: a file, the body of
-    GitHub''s create-review request. Only the owner starts it; it reads existing reviews, posts
-    nothing twice, reports both; a dry run says if it could post. Another organization''s PRs
-    need their own token, which it must allow; set-up says so. Settle first: 30 comments vs
-    dispatch input limit; no private text in public logs or inputs; approve or only comment.
-    First trial: one comment on an own PR, on the owner''s word.'
+  notes: 'A workflow beside mark-viewed posts one review as the owner of the token
+    set-up-mark-viewed stores: a TokenUse of SharedToken, no new kind. Input: a file, the body
+    of GitHub''s create-review request. Only the owner starts it; it reads the reviews first,
+    posts nothing twice, reports what was and was not posted; a dry run says if it could.
+    Another organization''s PRs need their own token, which it must allow; set-up says so.
+    Settle: 30 comments vs dispatch input limit; no private text in public logs or inputs;
+    approve or only comment. First trial: one comment on an own PR, with the owner''s OK.'
 landed_item_count: 11
 tracking_issue: 391
 focus:
