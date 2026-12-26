@@ -412,7 +412,8 @@ def test_a_documented_import_of_a_moved_definition_is_mechanical():
     assert FileTriager(
         context=JudgmentContext(renames=FollowedRenameMap.DEFINITION_MOVED)
     ).triage(change=change) == MechanicalFile(
-        change=change, kinds=frozenset({MechanicalChange.RENAME})
+        change=change,
+        kinds=frozenset({MechanicalChange.RENAME, MechanicalChange.IMPORTS}),
     )
 
 

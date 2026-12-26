@@ -14,7 +14,7 @@ from basstler.review_triage.definitions import (
     ClassDefinition,
     DefinitionReader,
 )
-from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.python_source import AnnotatedType, PythonSource
 
 from .samples import SubclassSubstitutionSample
 
@@ -34,9 +34,11 @@ def test_a_class_declares_the_class_of_its_fields_and_properties() -> None:
         if isinstance(definition, ClassDefinition)
     )
     assert branch.attribute_types == (
-        AttributeType(name="name", class_name="str"),
-        AttributeType(name="remote", class_name="str"),
-        AttributeType(name="description", class_name="str"),
+        AttributeType(name="name", declared_type=AnnotatedType(class_name="str")),
+        AttributeType(name="remote", declared_type=AnnotatedType(class_name="str")),
+        AttributeType(
+            name="description", declared_type=AnnotatedType(class_name="str")
+        ),
     )
 
 

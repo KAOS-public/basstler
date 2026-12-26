@@ -6,7 +6,6 @@ bind, its documentation strings and its comments.
 from __future__ import annotations
 
 import ast
-import copy
 import io
 import itertools
 import keyword
@@ -17,7 +16,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cache, cached_property
+
 from krrood.bounds import Bounds
+from krrood.class_diagrams.collection_kind import CollectionKind
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import CharacterClass
@@ -80,7 +82,7 @@ class IdentifierField(StrEnum):
 
 class AnnotationName(StrEnum):
     """
-    The names of the generic types an annotation reads through or stops at.
+    The names of the types an annotation reads through, stops at or declares with.
     """
 
     OPTIONAL = "Optional"
@@ -108,6 +110,28 @@ class AnnotationName(StrEnum):
     The tuple class as :mod:`typing` names it, read as :attr:`TUPLE` is.
     """
 
+    CLASS_OBJECT = "type"
+    """
+    The class of every class, whose annotation ``type[X]`` declares the class ``X``
+    itself.
+    """
+
+    TYPING_CLASS_OBJECT = "Type"
+    """
+    The class of every class as :mod:`typing` names it, read as :attr:`CLASS_OBJECT`
+    is.
+    """
+
+    SELF = "Self"
+    """
+    The class of the instance or class a method is called on.
+    """
+
+    TYPE_VARIABLE = "TypeVar"
+    """
+    The class whose instances are type variables.
+    """
+
 
 class CommentMarker(StrEnum):
     """
@@ -120,16 +144,320 @@ class CommentMarker(StrEnum):
     """
 
 
-FUTURE_MODULE = "__future__"
-"""
-The module whose imports change how the rest of the file is compiled.
-"""
+class SpecialImportName(StrEnum):
+    """
+    The names an import statement gives a meaning of their own.
+    """
+
+    FUTURE_MODULE = "__future__"
+    """
+    The module whose imports change how the rest of the file is compiled.
+    """
+
+    STAR = "*"
+    """
+    What an import names to bind every public name of a module.
+    """
 
 
-STAR = "*"
-"""
-What an import names to bind every public name of a module.
-"""
+# %% type annotations
+
+
+class SequenceClass(StrEnum):
+    """
+    The standard containers iterating, indexing and removing an item of which give
+    their one type argument, by the name of their class or typing alias.
+    """
+
+    LIST = "list"
+    """
+    The list class.
+    """
+
+    TYPING_LIST = "List"
+    """
+    The list class as :mod:`typing` names it.
+    """
+
+    SET = "set"
+    """
+    The set class.
+    """
+
+    TYPING_SET = "Set"
+    """
+    The set class as :mod:`typing` names it.
+    """
+
+    FROZENSET = "frozenset"
+    """
+    The frozenset class.
+    """
+
+    TYPING_FROZENSET = "FrozenSet"
+    """
+    The frozenset class as :mod:`typing` names it.
+    """
+
+    ABSTRACT_SET = "AbstractSet"
+    """
+    Any set.
+    """
+
+    MUTABLE_SET = "MutableSet"
+    """
+    Any set that can be changed.
+    """
+
+    SEQUENCE = "Sequence"
+    """
+    Any sequence.
+    """
+
+    MUTABLE_SEQUENCE = "MutableSequence"
+    """
+    Any sequence that can be changed.
+    """
+
+    COLLECTION = "Collection"
+    """
+    Any sized, iterable container.
+    """
+
+    ITERABLE = "Iterable"
+    """
+    Anything that can be iterated over.
+    """
+
+    ITERATOR = "Iterator"
+    """
+    An iterator.
+    """
+
+    GENERATOR = "Generator"
+    """
+    A generator.
+    """
+
+    REVERSIBLE = "Reversible"
+    """
+    Anything that can be iterated over backwards.
+    """
+
+    DEQUE = "deque"
+    """
+    The double-ended queue class.
+    """
+
+    TYPING_DEQUE = "Deque"
+    """
+    The double-ended queue class as :mod:`typing` names it.
+    """
+
+    KEYS_VIEW = "KeysView"
+    """
+    The view of a mapping's keys.
+    """
+
+    VALUES_VIEW = "ValuesView"
+    """
+    The view of a mapping's values.
+    """
+
+    TUPLE = AnnotationName.TUPLE
+    """
+    The tuple class.
+    """
+
+    TYPING_TUPLE = AnnotationName.TYPING_TUPLE
+    """
+    The tuple class as :mod:`typing` names it.
+    """
+
+
+class MappingClass(StrEnum):
+    """
+    The standard mappings, by the name of their class or typing alias.
+    """
+
+    DICTIONARY = "dict"
+    """
+    The dictionary class.
+    """
+
+    TYPING_DICTIONARY = "Dict"
+    """
+    The dictionary class as :mod:`typing` names it.
+    """
+
+    MAPPING = "Mapping"
+    """
+    Any mapping.
+    """
+
+    MUTABLE_MAPPING = "MutableMapping"
+    """
+    Any mapping that can be changed.
+    """
+
+    DEFAULT_DICTIONARY = "defaultdict"
+    """
+    The dictionary class filling in missing keys.
+    """
+
+    TYPING_DEFAULT_DICTIONARY = "DefaultDict"
+    """
+    The dictionary class filling in missing keys, as :mod:`typing` names it.
+    """
+
+    ORDERED_DICTIONARY = "OrderedDict"
+    """
+    The dictionary class remembering the order of its keys.
+    """
+
+
+class ContainerMethod(StrEnum):
+    """
+    The methods of standard containers whose result their type arguments declare.
+    """
+
+    COPY = "copy"
+    """
+    Returns a shallow copy of the container.
+    """
+
+    POP = "pop"
+    """
+    Removes an item and returns it.
+    """
+
+    POP_LEFT = "popleft"
+    """
+    Removes the first item of a double-ended queue and returns it.
+    """
+
+    GET = "get"
+    """
+    Returns the value of a key.
+    """
+
+    SET_DEFAULT = "setdefault"
+    """
+    Returns the value of a key, setting it first when missing.
+    """
+
+    KEYS = "keys"
+    """
+    Returns a view of a mapping's keys.
+    """
+
+    VALUES = "values"
+    """
+    Returns a view of a mapping's values.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContainerShape:
+    """
+    How a kind of standard container gives the values it holds.
+    """
+
+    class_names: frozenset[str]
+    """
+    The names of the containers' classes and typing aliases, krrood's collections of
+    the kind among them.
+    """
+
+    type_argument_count: int
+    """
+    How many type arguments an annotation of such a container declares what it holds
+    with.
+    """
+
+    item_methods: frozenset[ContainerMethod]
+    """
+    The methods returning one of the items indexing gives.
+    """
+
+
+class ContainerKind(ContainerShape, DataclassInstanceEnum):
+    """
+    The kinds of standard container.
+    """
+
+    SEQUENCE = ContainerShape(
+        class_names=frozenset(SequenceClass)
+        | {
+            collection_class.__name__
+            for collection_class in CollectionKind.ELEMENT_SEQUENCE.value
+        },
+        type_argument_count=1,
+        item_methods=frozenset({ContainerMethod.POP, ContainerMethod.POP_LEFT}),
+    )
+    """
+    Iterating, indexing and removing an item give its one type argument.
+    """
+
+    MAPPING = ContainerShape(
+        class_names=frozenset(MappingClass)
+        | {
+            collection_class.__name__
+            for collection_class in CollectionKind.MAPPING.value
+        },
+        type_argument_count=2,
+        item_methods=frozenset(
+            {ContainerMethod.GET, ContainerMethod.POP, ContainerMethod.SET_DEFAULT}
+        ),
+    )
+    """
+    Iterating gives its first type argument, the key; indexing, ``get``, ``pop`` and
+    ``setdefault`` give its second, the value.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class MappingView:
+    """
+    A view a method of a mapping returns.
+    """
+
+    method: ContainerMethod
+    """
+    The method of the mapping returning the view.
+    """
+
+    view_class: SequenceClass
+    """
+    The view's class.
+    """
+
+    held_argument: int
+    """
+    The position of the mapping's type argument the view holds.
+    """
+
+
+class MappingViewMethod(MappingView, DataclassInstanceEnum):
+    """
+    The methods of a mapping returning a view.
+    """
+
+    KEYS = MappingView(
+        method=ContainerMethod.KEYS, view_class=SequenceClass.KEYS_VIEW, held_argument=0
+    )
+    """
+    The view of the mapping's keys.
+    """
+
+    VALUES = MappingView(
+        method=ContainerMethod.VALUES,
+        view_class=SequenceClass.VALUES_VIEW,
+        held_argument=1,
+    )
+    """
+    The view of the mapping's values.
+    """
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -149,16 +477,6 @@ class AnnotatedType:
     What the type arguments declare, ``None`` for one allowing no single class; a tuple
     of any length has its one item type only.
     """
-
-    @classmethod
-    def single_class_name(cls, *, annotation: ast.expr) -> str | None:
-        """
-        :param annotation: A type annotation.
-        :return: The name of the one class it allows, ``None`` when it allows none or
-            several.
-        """
-        annotated = cls.from_annotation(annotation=annotation)
-        return None if annotated is None else annotated.class_name
 
     @classmethod
     def from_annotation(
@@ -217,6 +535,83 @@ class AnnotatedType:
             arguments=tuple(
                 cls.from_annotation(annotation=argument, type_variables=type_variables)
                 for argument in arguments
+            ),
+        )
+
+    @property
+    def plain_class(self) -> str | None:
+        """
+        The class name when the annotation gives it no type arguments, ``None``
+        otherwise.
+        """
+        return None if self.arguments else self.class_name
+
+    @property
+    def container_kind(self) -> ContainerKind | None:
+        """
+        How the value gives what it holds, ``None`` when it is no standard container or
+        the annotation does not declare what it holds.
+        """
+        return next(
+            (
+                kind
+                for kind in ContainerKind
+                if self.class_name in kind.class_names
+                and len(self.arguments) == kind.type_argument_count
+            ),
+            None,
+        )
+
+    @property
+    def element(self) -> AnnotatedType | None:
+        """
+        What iterating over the value gives, ``None`` when not declared.
+        """
+        if self.container_kind is None:
+            return None
+        return self.arguments[0]
+
+    @property
+    def item(self) -> AnnotatedType | None:
+        """
+        What indexing the value with one key gives, ``None`` when not declared.
+        """
+        if self.container_kind is None:
+            return None
+        return self.arguments[-1]
+
+    def method_result(self, *, method: str) -> AnnotatedType | None:
+        """
+        :param method: The name of a method of the value.
+        :return: What calling it returns, ``None`` when it is no method of a standard
+            container returning a declared value.
+        """
+        kind = self.container_kind
+        if kind is None:
+            return None
+        if method == ContainerMethod.COPY:
+            return self
+        if method in kind.item_methods:
+            return self.item
+        view = next((view for view in MappingViewMethod if view.method == method), None)
+        if kind is ContainerKind.MAPPING and view is not None:
+            return AnnotatedType(
+                class_name=view.view_class,
+                arguments=(self.arguments[view.held_argument],),
+            )
+        return None
+
+    def in_base(self, *, renames: RenameMap) -> AnnotatedType:
+        """
+        :param renames: The renames from the names it is spelled with to the base
+            commit's.
+        :return: It with every class named as the base commit names it.
+        """
+        return AnnotatedType(
+            class_name=renames.original_identifier(identifier=self.class_name),
+            arguments=tuple(
+                None if argument is None else argument.in_base(renames=renames)
+                for argument in self.arguments
             ),
         )
 
@@ -300,7 +695,7 @@ class NameBinding:
         :param name: A name the file may refer to.
         :return: Whether this binds it, as a star import may bind any name.
         """
-        return self.bound_name in (name, STAR)
+        return self.bound_name in (name, SpecialImportName.STAR)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -388,7 +783,7 @@ class NameBindings:
             return ()
         return bindings
 
-    def imports_found_by(self, reading: NameReading) -> frozenset[NameBinding]:
+    def imports_found_by(self, *, reading: NameReading) -> frozenset[NameBinding]:
         """
         :param reading: One of :attr:`readings`.
         :return: The imports that may bind its name; where one stands counts only below
@@ -427,8 +822,18 @@ class NameBindings:
                 != other.rebindings_of(bound_name=bound_name)
             ):
                 return False
-        return Counter(map(self.imports_found_by, self.readings)) == Counter(
-            map(other.imports_found_by, other.readings)
+        return self.imports_read == other.imports_read
+
+    @property
+    def imports_read(self) -> Counter[frozenset[NameBinding]]:
+        """
+        How often the readings that may find an import find each set of imports; code
+        reading only names no import binds may change without changing it.
+        """
+        return Counter(
+            found
+            for reading in self.readings
+            if (found := self.imports_found_by(reading=reading))
         )
 
 
@@ -515,10 +920,11 @@ class PythonSource:
     def renamed_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply.
-        :return: A copy of :attr:`tree` with every identifier the renames rename
-            replaced.
+        :return: A new syntax tree of the file with every identifier the renames
+            rename replaced.
+        :raises SyntaxError: If the file is not valid Python.
         """
-        tree = copy.deepcopy(self.tree)
+        tree = ast.parse(self.text)
         IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
@@ -582,7 +988,7 @@ class PythonSource:
                         if PythonSource.is_documentation(statement=below)
                         or (
                             isinstance(below, ast.ImportFrom)
-                            and below.module == FUTURE_MODULE
+                            and below.module == SpecialImportName.FUTURE_MODULE
                         )
                     )
         return found
@@ -601,7 +1007,7 @@ class PythonSource:
                 isinstance(statement, ast.Import)
                 or (
                     isinstance(statement, ast.ImportFrom)
-                    and statement.module != FUTURE_MODULE
+                    and statement.module != SpecialImportName.FUTURE_MODULE
                 )
             ):
                 continue
@@ -705,7 +1111,9 @@ class PythonSource:
         """
         renamed = renames.renamed_identifier
         match written_node:
-            case ast.ImportFrom(module=module) if module == FUTURE_MODULE:
+            case ast.ImportFrom(module=module) if (
+                module == SpecialImportName.FUTURE_MODULE
+            ):
                 return
             case ast.ImportFrom(names=aliases):
                 module = self.imported_module(node=written_node)
@@ -838,7 +1246,10 @@ class PythonSource:
             ast.dump(node)
             for node in self.nodes_in_order(tree=self.tree)
             if isinstance(node, ast.Import)
-            or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
+            or (
+                isinstance(node, ast.ImportFrom)
+                and node.module != SpecialImportName.FUTURE_MODULE
+            )
         )
 
     @cached_property
@@ -986,10 +1397,11 @@ class PythonSource:
             if parameter.annotation is not None
             and parameter.arg not in assigned
             and (
-                annotated := AnnotatedType.single_class_name(
+                declared := AnnotatedType.from_annotation(
                     annotation=parameter.annotation
                 )
             )
+            and (annotated := declared.plain_class)
         }
 
     @staticmethod

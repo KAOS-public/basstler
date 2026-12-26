@@ -743,6 +743,12 @@ class DatasetLocation(PathEnumeration):
     The file versions, descriptions and pull request the review triage is tested on.
     """
 
+    CLASS_HEADERS = DIRECTORY / "review-triage" / "class-headers"
+    """
+    A base class, two subclasses naming it on and after the line defining them, and a
+    class only mentioning it.
+    """
+
     REVIEWED_PULL_REQUEST = DIRECTORY / "reviewed-pull-request"
     """
     A pull request reviewed once, then merging an update of its base branch and changing

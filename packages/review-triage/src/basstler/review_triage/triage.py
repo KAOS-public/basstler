@@ -4,7 +4,7 @@ A whole pull request triaged: its renames and the verdict on each file it change
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
 from basstler.github.pull_request_changes import (
@@ -29,6 +29,7 @@ from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.review_triage.file_moves import FileMoveDetection
+from basstler.review_triage.markdown import MarkdownComparison as MarkdownComparison
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
@@ -107,16 +108,24 @@ class FileTriager(ChangeKindDetector):
         :param change: A file the pull request changes.
         :return: Whether a reviewer has to read it.
         """
-        kinds = self.judged_changes(change=change)
+        context = replace(self.context, review_reasons=[])
+        kinds = self.judged_changes(change=change, context=context)
         if change.previous_path is not None and kinds is not None:
             kinds |= {MechanicalChange.MOVE}
         if not kinds:
-            return FileNeedingReview(change=change)
+            return FileNeedingReview(
+                change=change, reasons=tuple(dict.fromkeys(context.review_reasons))
+            )
         return MechanicalFile(change=change, kinds=kinds)
 
-    def judged_changes(self, *, change: FileVersions) -> frozenset[ChangeKind] | None:
+    @staticmethod
+    def judged_changes(
+        *, change: FileVersions, context: JudgmentContext
+    ) -> frozenset[ChangeKind] | None:
         """
         :param change: A file the pull request changes.
+        :param context: What the judgments may consult, collecting this file's reasons
+            for review.
         :return: What its content change consists of, ``None`` when it needs
             review.
         """
@@ -126,15 +135,15 @@ class FileTriager(ChangeKindDetector):
         if judgment_class is None:
             return None
         judgment = judgment_class()
-        kinds = judgment.changes(change=change, context=self.context)
-        substituted_class = self.context.substitutions.word_pattern
+        kinds = judgment.changes(change=change, context=context)
+        substituted_class = context.substitutions.word_pattern
         if (
             kinds is not None
             or substituted_class is None
             or not substituted_class.search(change.base_text or "")
         ):
             return kinds
-        substituted = judgment.changes(change=change, context=self.context.substituted)
+        substituted = judgment.changes(change=change, context=context.substituted)
         if substituted is None:
             return None
         return substituted - {MechanicalChange.RENAME} | {
@@ -166,12 +175,10 @@ class PullRequestTriager(ChangeKindDetector):
     """
     The sources of the pull request's renames, a later source outranking an earlier.
     """
-
     rules: frozenset[TriageRule] = frozenset()
     """
     The opt-in rules in force.
     """
-
     sampling: ReviewSampling | None = None
     """
     Picks the mechanical files left for review to show a rename, ``None`` to leave none.

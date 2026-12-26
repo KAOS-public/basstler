@@ -76,6 +76,52 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     assert git.file_at(commit=commit, path="notes.txt") == text
 
 
+# %% reading many files at once
+
+
+def committed_repository(
+    tmp_path: Path, files: dict[str, str]
+) -> tuple[GitCommandRunner, str]:
+    """
+    :param tmp_path: Where the repository is made.
+    :param files: The files of its one commit, by path.
+    :return: The repository and its commit.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    return git, git.commit_files(parent=None, files=files, message="Add files")
+
+
+def test_object_texts_read_as_each_file_alone_would(tmp_path: Path) -> None:
+    """
+    Every file read together has the text it has when read on its own.
+    """
+    text = TextFile(path=DatasetLocation.NON_ASCII_TEXT).read()
+    git, commit = committed_repository(
+        tmp_path,
+        {"notes.txt": text, "lines.txt": "first\r\nsecond\n\n", "empty.txt": ""},
+    )
+    names = tuple(
+        f"{commit}:{path}" for path in ("notes.txt", "lines.txt", "empty.txt")
+    )
+
+    assert git.object_texts(names=names) == {
+        name: git.run("show", name) for name in names
+    }
+
+
+def test_a_missing_object_fails_the_read(tmp_path: Path) -> None:
+    """
+    Naming a file the commit does not have is a failed git command.
+    """
+    git, commit = committed_repository(tmp_path, {"notes.txt": "notes"})
+
+    with pytest.raises(GitCommandFailed):
+        git.object_texts(names=(f"{commit}:notes.txt", f"{commit}:absent.txt"))
+
+
 # %% whitespace around a file's text
 
 

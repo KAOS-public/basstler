@@ -233,8 +233,11 @@ class CommitModules(DefinitionSearch):
             *PythonFilePattern,
         )
         return tuple(
-            ClassHeader(*line.split(GitOutputMarker.PATH_TERMINATOR, 1))
-            for line in self.listed_lines(search=search)
+            ClassHeader(file=file, line=text)
+            for file, text in (
+                line.split(GitOutputMarker.PATH_TERMINATOR, 1)
+                for line in self.listed_lines(search=search)
+            )
         )
 
     @cached_property
@@ -271,6 +274,9 @@ class CommitModules(DefinitionSearch):
             )
         )
 
+    def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
+        return self.tree.git.object_texts(names=files)
+
     @staticmethod
     def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:
         """
@@ -281,21 +287,3 @@ class CommitModules(DefinitionSearch):
         if search.exit_status == GitGrepExitCode.NO_MATCH:
             return ()
         return tuple(search.raise_if_failed().output.splitlines())
-
-    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
-        return self.listed_lines(
-            search=self.tree.git.attempt(
-                GitSubcommand.GREP,
-                GitOption.NAME_ONLY,
-                GitOption.WHOLE_WORDS,
-                GitOption.FIXED_STRINGS,
-                GitOption.PATTERN,
-                name,
-                self.tree.commit,
-                GitOption.END_OF_OPTIONS,
-                *PythonFilePattern,
-            )
-        )
-
-    def text_of(self, *, file: str) -> str:
-        return self.tree.git.run(GitSubcommand.SHOW, file)

@@ -121,6 +121,28 @@ class MechanicalChange(ChangeKind):
     """
 
 
+# %% the verdict on one file
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReviewReason(ABC):
+    """
+    A part of a changed file that could not be shown to be mechanical.
+    """
+
+    line: int
+    """
+    The line of the head version it is on.
+    """
+
+    @property
+    @abstractmethod
+    def explanation(self) -> str:
+        """
+        What could not be shown, for a reviewer.
+        """
+
+
 @dataclass(frozen=True, kw_only=True)
 class FileVerdict(ABC):
     """
@@ -149,6 +171,12 @@ class MechanicalFile(FileVerdict):
 class FileNeedingReview(FileVerdict):
     """
     A file whose change could not be shown to be mechanical.
+    """
+
+    reasons: tuple[ReviewReason, ...] = field(default=(), compare=False)
+    """
+    The parts of the change a judgment tried and failed to show mechanical; empty when
+    no judgment names one.
     """
 
 
@@ -184,6 +212,13 @@ class JudgmentContext:
     rules: frozenset[TriageRule] = frozenset()
     """
     The opt-in rules in force.
+    """
+
+    review_reasons: list[ReviewReason] = field(
+        default_factory=list, compare=False, hash=False, repr=False
+    )
+    """
+    The reasons for review the judgments of the file being judged found so far.
     """
 
     @cached_property

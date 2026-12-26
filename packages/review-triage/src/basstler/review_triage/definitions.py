@@ -10,8 +10,13 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 
-from basstler.review_triage.python_source import AnnotatedType, PythonSource
+from basstler.review_triage.python_source import (
+    AnnotatedType,
+    AnnotationName,
+    PythonSource,
+)
 
 # %% names the reading recognises
 
@@ -150,6 +155,17 @@ class FunctionDefinition(Definition):
     Whether it is an undecorated function of one parameter that only returns it.
     """
 
+    return_type: AnnotatedType | None = None
+    """
+    What its return annotation declares, ``None`` when it allows no single class.
+    """
+
+    class_argument_parameter: str | None = None
+    """
+    The parameter annotated ``type[T]`` whose argument's class it returns an instance
+    of, its return annotation being the type variable ``T``.
+    """
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DataclassField:
@@ -179,10 +195,9 @@ class AttributeType:
     The attribute's name.
     """
 
-    class_name: str | None
+    declared_type: AnnotatedType | None
     """
-    The name of the one class its annotation allows, ``None`` when it allows none or
-    several.
+    What its annotation declares, ``None`` when it allows no single class.
     """
 
 
@@ -265,9 +280,24 @@ class DefinitionReader:
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 yield self.function_definition(node=node, owner=owners.get(node))
 
-    @staticmethod
+    @cached_property
+    def type_variables(self) -> frozenset[str]:
+        """
+        The names the file's top level binds to a :class:`typing.TypeVar`.
+        """
+        return frozenset(
+            target.id
+            for statement in self.source.tree.body
+            if isinstance(statement, ast.Assign)
+            and isinstance(statement.value, ast.Call)
+            and PythonSource.referenced_name(expression=statement.value.func)
+            == AnnotationName.TYPE_VARIABLE
+            for target in statement.targets
+            if isinstance(target, ast.Name)
+        )
+
     def function_definition(
-        *, node: ast.FunctionDef | ast.AsyncFunctionDef, owner: str | None
+        self, *, node: ast.FunctionDef | ast.AsyncFunctionDef, owner: str | None
     ) -> FunctionDefinition:
         """
         :param node: A function definition.
@@ -308,6 +338,55 @@ class DefinitionReader:
                 and isinstance(body[0].value, ast.Name)
                 and body[0].value.id == arguments.args[0].arg
             ),
+            return_type=(
+                None
+                if node.returns is None
+                else AnnotatedType.from_annotation(
+                    annotation=node.returns,
+                    type_variables=self.generic_names(node=node),
+                )
+            ),
+            class_argument_parameter=self.class_argument_parameter(node=node),
+        )
+
+    def generic_names(
+        self, *, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+    ) -> frozenset[str]:
+        """
+        :param node: A function or class definition.
+        :return: The type variables its annotations may use.
+        """
+        return self.type_variables | {variable.name for variable in node.type_params}
+
+    def class_argument_parameter(
+        self, *, node: ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> str | None:
+        """
+        :param node: A function definition.
+        :return: The parameter annotated ``type[T]`` when it returns the type variable
+            ``T``.
+        """
+        if not isinstance(node.returns, ast.Name):
+            return None
+        variable = node.returns.id
+        if variable not in self.generic_names(node=node):
+            return None
+        arguments = node.args
+        return next(
+            (
+                parameter.arg
+                for parameter in (
+                    *arguments.posonlyargs,
+                    *arguments.args,
+                    *arguments.kwonlyargs,
+                )
+                if isinstance(parameter.annotation, ast.Subscript)
+                and PythonSource.referenced_name(expression=parameter.annotation.value)
+                in (AnnotationName.CLASS_OBJECT, AnnotationName.TYPING_CLASS_OBJECT)
+                and isinstance(parameter.annotation.slice, ast.Name)
+                and parameter.annotation.slice.id == variable
+            ),
+            None,
         )
 
     def class_definition(self, *, node: ast.ClassDef) -> ClassDefinition:
@@ -340,20 +419,20 @@ class DefinitionReader:
             attribute_types=tuple(self.attribute_types(node=node)),
         )
 
-    @staticmethod
-    def attribute_types(*, node: ast.ClassDef) -> Iterator[AttributeType]:
+    def attribute_types(self, *, node: ast.ClassDef) -> Iterator[AttributeType]:
         """
         :param node: A class definition.
-        :return: Every attribute declaration of the class, with the class it allows.
+        :return: Every attribute declaration of the class, with what it declares.
         """
+        generic = self.generic_names(node=node)
         for statement in node.body:
             if isinstance(statement, ast.AnnAssign) and isinstance(
                 statement.target, ast.Name
             ):
                 yield AttributeType(
                     name=statement.target.id,
-                    class_name=AnnotatedType.single_class_name(
-                        annotation=statement.annotation
+                    declared_type=AnnotatedType.from_annotation(
+                        annotation=statement.annotation, type_variables=generic
                     ),
                 )
             if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -364,8 +443,10 @@ class DefinitionReader:
             }:
                 yield AttributeType(
                     name=statement.name,
-                    class_name=statement.returns
-                    and AnnotatedType.single_class_name(annotation=statement.returns),
+                    declared_type=statement.returns
+                    and AnnotatedType.from_annotation(
+                        annotation=statement.returns, type_variables=generic
+                    ),
                 )
             for assignment in ast.walk(statement):
                 if (
@@ -376,8 +457,8 @@ class DefinitionReader:
                 ):
                     yield AttributeType(
                         name=assignment.target.attr,
-                        class_name=AnnotatedType.single_class_name(
-                            annotation=assignment.annotation
+                        declared_type=AnnotatedType.from_annotation(
+                            annotation=assignment.annotation, type_variables=generic
                         ),
                     )
 
@@ -506,18 +587,18 @@ class DefinitionSearch(ABC):
         """
 
     @abstractmethod
-    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:
         """
-        :param name: A name, such as that of a class.
-        :return: A key for every file holding it as a whole word; files not holding it
-            may be among them.
+        :param name: The name of a class.
+        :return: A key for every file defining a class that names it among its bases;
+            files defining none may be among them.
         """
 
     @abstractmethod
-    def text_of(self, *, file: str) -> str:
+    def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
         """
-        :param file: The key of a file this search found.
-        :return: Its content.
+        :param files: Keys of files this search found.
+        :return: The content of each, by its key.
         """
 
 
@@ -535,11 +616,11 @@ class SourceDefinitions(DefinitionSearch):
     def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
         return tuple(map(str, range(len(self.texts))))
 
-    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:
         return tuple(map(str, range(len(self.texts))))
 
-    def text_of(self, *, file: str) -> str:
-        return self.texts[int(file)]
+    def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
+        return {file: self.texts[int(file)] for file in files}
 
 
 # %% the index
@@ -574,11 +655,28 @@ class DefinitionIndex:
     The classes naming each class looked up so far among their bases.
     """
 
+    unreadable_names: set[str] = field(default_factory=set)
+    """
+    The names whose definitions a file that does not parse may hold.
+    """
+
+    classes_with_unreadable_subclasses: set[str] = field(default_factory=set)
+    """
+    The names of the classes a file that does not parse may hold a subclass of.
+    """
+
     def file_definitions(self, *, files: tuple[str, ...]) -> Iterator[Definition]:
         """
         :param files: Keys of files the search found.
-        :return: Every definition they hold, each file read the first time only.
+        :return: Every definition they hold, the files not read yet read together.
         """
+        unread = tuple(
+            dict.fromkeys(file for file in files if file not in self.by_file)
+        )
+        for file, text in self.search.texts_of(files=unread).items():
+            self.by_file[file] = tuple(
+                DefinitionReader(source=PythonSource(text=text)).definitions()
+            )
         for file in files:
             yield from self.by_file[file]
 
@@ -643,7 +741,7 @@ class DefinitionIndex:
         while pending:
             current = pending.pop()
             if current not in self.direct_subclasses:
-                files = self.search.files_mentioning(name=current)
+                files = self.search.files_subclassing(name=current)
                 self.direct_subclasses[current] = tuple(
                     definition
                     for definition in self.file_definitions(files=files)
@@ -656,6 +754,24 @@ class DefinitionIndex:
                     visited.add(subclass.name)
                     pending.append(subclass.name)
         return found
+
+    def reads_hierarchy_of(self, *, name: str) -> bool:
+        """
+        :param name: The name of a class.
+        :return: Whether the classes of that name, their subclasses and their ancestors
+            are all read from files that parse.
+        """
+        lower = [*self.classes_named(name=name), *self.subclasses_of(name=name)]
+        related = [*lower, *self.ancestors_of(classes=lower)]
+        lower_names = {name, *(definition.name for definition in lower)}
+        names = {
+            *lower_names,
+            *(definition.name for definition in related),
+            *(base for definition in related for base in definition.bases if base),
+        }
+        return self.unreadable_names.isdisjoint(
+            names
+        ) and self.classes_with_unreadable_subclasses.isdisjoint(lower_names)
 
     def ancestors_of(self, *, classes: list[ClassDefinition]) -> list[ClassDefinition]:
         """

@@ -15,6 +15,7 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
+from functools import cached_property
 from pathlib import Path, PurePath, PurePosixPath
 from typing import IO, Self
 
@@ -45,6 +46,39 @@ from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
+
+
+class ObjectHeaderField(IntEnum):
+    """
+    The fields ``git cat-file --batch`` prints before an object it found, by position.
+    """
+
+    NAME = 0
+    """
+    The object's name.
+    """
+
+    TYPE = 1
+    """
+    The object's type, such as ``blob``.
+    """
+
+    SIZE = 2
+    """
+    The object's size in bytes.
+    """
+
+
+class ObjectHeaderStatus(StrEnum):
+    """
+    What ``git cat-file --batch`` prints after a name in place of an object's type and
+    size.
+    """
+
+    MISSING = "missing"
+    """
+    The repository has no object of that name.
+    """
 
 
 class GitOutputMarker(StrEnum):
@@ -468,6 +502,62 @@ class ProposedPush:
             push,
             lease=CommitLease(reference=reference, commit=published_commit),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ObjectStream:
+    """
+    One ``git cat-file --batch`` kept running in a checkout, answering object names one
+    at a time with the objects' contents.
+    """
+
+    working_directory: Path
+    """
+    The checkout whose objects are read.
+    """
+
+    @classproperty
+    def arguments(cls) -> tuple[str, ...]:
+        """
+        The git subcommand that reads the objects, and its arguments.
+        """
+        return ("cat-file", "--batch")
+
+    @cached_property
+    def process(self) -> subprocess.Popen[bytes]:
+        """
+        The running command, which ends once its input closes, at the latest when this
+        process exits.
+        """
+        return subprocess.Popen(
+            ["git", *self.arguments],
+            cwd=self.working_directory,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def content(self, *, name: str) -> bytes | None:
+        """
+        :param name: An object git names, such as ``<commit>:<path>`` for a file.
+        :return: The object's content, ``None`` when the repository has no object of
+            that name.
+        :raises GitCommandFailed: If git has ended or answers the name ambiguously.
+        """
+        self.process.stdin.write(f"{name}\n".encode(UTF_8))
+        self.process.stdin.flush()
+        header_line = self.process.stdout.readline()
+        header = header_line.split()
+        if header and header[-1].decode(UTF_8) == ObjectHeaderStatus.MISSING:
+            return None
+        if len(header) != len(ObjectHeaderField):
+            detail = header_line or self.process.stderr.read()
+            raise GitCommandFailed(
+                status=self.process.poll() or 0,
+                detail=detail.decode(UTF_8).strip(),
+                arguments=self.arguments,
+            )
+        return self.process.stdout.read(int(header[ObjectHeaderField.SIZE]) + 1)[:-1]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -909,6 +999,44 @@ class GitCommandRunner:
             for entry in listed.split(GitOutputMarker.PATH_TERMINATOR)
             if entry.startswith(GitFileMode.EXECUTABLE)
         )
+
+    def object_texts(self, *, names: tuple[str, ...]) -> dict[str, str]:
+        """
+        :param names: Objects git names, such as ``<commit>:<path>`` for a file.
+        :return: The text of each, as :meth:`run` of ``git show`` prints it.
+        :raises GitCommandFailed: If git fails or has no object of one of the names.
+        """
+        texts = self.existing_object_texts(names=names)
+        missing = [name for name in names if name not in texts]
+        if missing:
+            raise GitCommandFailed(
+                status=0,
+                detail=f"{missing[0]} {ObjectHeaderStatus.MISSING}",
+                arguments=ObjectStream.arguments,
+            )
+        return texts
+
+    def existing_object_texts(self, *, names: tuple[str, ...]) -> dict[str, str]:
+        """
+        :param names: Objects git names, such as ``<commit>:<path>`` for a file.
+        :return: The text of each that exists, as :meth:`run` of ``git show`` prints
+            it; a name git has no object of is left out.
+        :raises GitCommandFailed: If git fails or answers a name ambiguously.
+        """
+        texts: dict[str, str] = {}
+        for name in names:
+            content = self.object_stream.content(name=name)
+            if content is not None:
+                text = content.decode(UTF_8)
+                texts[name] = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+        return texts
+
+    @cached_property
+    def object_stream(self) -> ObjectStream:
+        """
+        The objects of this checkout, read through one ``git cat-file`` kept running.
+        """
+        return ObjectStream(working_directory=self.working_directory)
 
     def commit_files(
         self,

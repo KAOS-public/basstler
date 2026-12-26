@@ -37,6 +37,7 @@ class FileSample(StrEnum):
     EXPORTED_IMPORT_REMOVED = "exported-import-removed"
     GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
+    IDENTITY_DECORATOR_ADDED = "identity-decorator-added"
     IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
     IMPORT_HIDING_DEFINITION_ADDED = "import-hiding-definition-added"
     IMPORT_MOVED_ABOVE_CLASS_DOCSTRING = "import-moved-above-class-docstring"
@@ -55,8 +56,19 @@ class FileSample(StrEnum):
     IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
+    KEYWORD_ARGUMENTS_ADDED = "keyword-arguments-added"
+    KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
+    KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
+    KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
+    KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
+    RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
+    RECEIVER_TYPE_AMBIGUOUS = "receiver-type-ambiguous"
+    RECEIVER_TYPE_FOLLOWED = "receiver-type-followed"
+    RECEIVER_TYPE_INFERRED = "receiver-type-inferred"
+    RECEIVER_TYPE_REASSIGNED = "receiver-type-reassigned"
+    RECEIVER_TYPE_UNKNOWN = "receiver-type-unknown"
     REEXPORT_REMOVED = "reexport-removed"
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
     REPEATED_IMPORT_ADDED_ABOVE_CALL = "repeated-import-added-above-call"
@@ -106,11 +118,17 @@ class FileSample(StrEnum):
 
     def base_definitions(self) -> DefinitionIndex:
         """
-        :return: What the base version defines, as the base commit's definitions.
+        :return: What the base version and the sample's ``other_*.py`` files define, as
+            the base commit's definitions.
         """
-        base = next(self.directory.glob("base.*"))
+        files = [
+            next(self.directory.glob("base.*")),
+            *sorted(self.directory.glob("other_*.py")),
+        ]
         return DefinitionIndex(
-            search=SourceDefinitions(texts=(TextFile(path=base).read(),))
+            search=SourceDefinitions(
+                texts=tuple(TextFile(path=file).read() for file in files)
+            )
         )
 
 
@@ -338,4 +356,64 @@ class ReviewTriageDataset(PathEnumeration):
     RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
     """
     The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
+    """
+
+    SIGNATURE_DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
+    )
+    """
+    The file whose definitions the signature suite reads.
+    """
+
+
+class MarkdownSample(PathEnumeration):
+    """
+    The versions of a Markdown document with python code blocks, and the definitions
+    their code blocks call.
+    """
+
+    BASE = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "base.md"
+    """
+    The base version.
+    """
+
+    HEAD = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head.md"
+    """
+    A head version passing the code blocks' arguments by keyword.
+    """
+
+    HEAD_SWAPPED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-swapped.md"
+    )
+    """
+    A head version naming other parameters than the ones the call bound its arguments
+    to.
+    """
+
+    HEAD_PROSE_CHANGED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-prose-changed.md"
+    )
+    """
+    A head version rewording the prose.
+    """
+
+    HEAD_UNPARSABLE = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-unparsable.md"
+    )
+    """
+    A head version whose code block does not parse.
+    """
+
+    HEAD_BLOCK_ADDED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-block-added.md"
+    )
+    """
+    A head version adding a code block.
+    """
+
+    DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "definitions.py"
+    )
+    """
+    The definitions the code blocks call.
     """

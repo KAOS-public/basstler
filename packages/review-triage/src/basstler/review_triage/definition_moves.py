@@ -20,8 +20,8 @@ from basstler.review_triage.comparison import (
     FileVersions,
     JudgmentContext,
     MechanicalChange,
-    PythonComparison,
 )
+from basstler.review_triage.keyword_arguments import KeywordArgumentComparison
 from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.python_source import LineSpan, PythonSource
@@ -188,18 +188,18 @@ class DefinitionMoveDetection(RenameSource):
 
 
 @dataclass(frozen=True, kw_only=True)
-class DefinitionMoveComparison(PythonComparison):
+class DefinitionMoveComparison(KeywordArgumentComparison):
     """
     Judges a module that definitions move into or out of by what is left once they are
-    taken out, and any other Python file as :class:`PythonComparison` does.
+    taken out, and any other Python file as :class:`KeywordArgumentComparison` does.
     """
 
     @classproperty
     def kinds(cls) -> ChangeKinds:
         """
-        :attr:`PythonComparison.kinds`, and definitions moved in or out.
+        :attr:`KeywordArgumentComparison.kinds`, and definitions moved in or out.
         """
-        return PythonComparison.kinds | {
+        return KeywordArgumentComparison.kinds | {
             MechanicalChange.DEFINITIONS_MOVED_IN,
             MechanicalChange.DEFINITIONS_MOVED_OUT,
         }
