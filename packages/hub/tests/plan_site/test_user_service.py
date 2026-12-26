@@ -220,6 +220,24 @@ def test_a_service_systemctl_refuses_to_stop_stays_installed(
     assert service.installed_command() == service.command
 
 
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_unit_no_user_manager_can_remove_is_named(
+    service: SystemdUserService, systemctl_log: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Without a user manager the installation fails and leaves the unit, and so does every
+    removal: its file is deleted by hand.
+    """
+    monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "1")
+    with pytest.raises(UserServiceInstallError):
+        service.install()
+
+    with pytest.raises(UserServiceRemovalError) as refused:
+        service.uninstall()
+
+    assert service.unit_path.as_posix() in refused.value.suggest_correction()
+
+
 def test_without_systemctl_a_service_is_not_uninstalled(
     service: SystemdUserService, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):

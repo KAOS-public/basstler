@@ -441,13 +441,22 @@ class UserServiceRemovalError(DataclassException):
     What the program controlling the service answered, or that there is none.
     """
 
+    files: tuple[Path, ...]
+    """
+    The files defining the service, all left in place.
+    """
+
     def error_message(self) -> str:
-        return f"the plan site's user service was not removed: {self.reason}"
+        return (
+            "the plan site's user service was not removed and counts as still "
+            f"registered: {self.reason}"
+        )
 
     def suggest_correction(self) -> str:
+        files = " and ".join(file.as_posix() for file in self.files)
         return (
-            "Its files were left in place, though the site may already be stopped; "
-            "uninstall it again once that is solved."
+            "Uninstall it again once that is solved; the site may already be stopped. "
+            f"If the service never started, deleting {files} removes it."
         )
 
 

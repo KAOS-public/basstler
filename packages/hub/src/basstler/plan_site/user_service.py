@@ -128,6 +128,13 @@ class UserService(ServedCommand, ABC):
             started at a login.
         """
 
+    def is_known_unregistered(self) -> bool:
+        """
+        :return: Whether :attr:`controller` surely has no such service, as after an
+            installation it refused; ``False`` when it cannot tell.
+        """
+        return False
+
     def controller_call(self, *arguments: str) -> ProgramCall:
         """
         :param arguments: What :attr:`controller` is started with.
@@ -181,10 +188,12 @@ class UserService(ServedCommand, ABC):
             refuses.
         """
         if shutil.which(self.controller) is None:
-            raise UserServiceRemovalError(reason=f"{self.controller} is not on PATH")
+            raise UserServiceRemovalError(
+                reason=f"{self.controller} is not on PATH", files=self.definition_files
+            )
         refusal = self.first_refusal(steps=self.ending_steps())
-        if refusal is not None:
-            raise UserServiceRemovalError(reason=refusal)
+        if refusal is not None and not self.is_known_unregistered():
+            raise UserServiceRemovalError(reason=refusal, files=self.definition_files)
         for file in self.definition_files:
             file.unlink(missing_ok=True)
 

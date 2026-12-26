@@ -32,6 +32,11 @@ The last result the Task Scheduler reports for a task that runs now
 (``SCHED_S_TASK_RUNNING``).
 """
 
+TASK_NOT_FOUND = 0x80070002
+"""
+What ``schtasks`` exits with, asked for an ``HRESULT``, when there is no such task.
+"""
+
 # %% the words of the programs called
 
 
@@ -46,11 +51,13 @@ class ScheduledTaskWord(StrEnum):
     QUERY = "/Query"
     TASK_NAME = "/TN"
     DEFINITION = "/XML"
-    WITHOUT_ASKING = "/F"
+    REPLACE_EXISTING = "/F"
+    WITHOUT_ASKING = REPLACE_EXISTING
     FORMAT = "/FO"
     COMMA_SEPARATED = "CSV"
     EVERY_PROPERTY = "/V"
     NO_HEADER = "/NH"
+    DISTINCT_EXIT_CODES = "/HRESULT"
 
 
 class PowerShellWord(StrEnum):
@@ -323,23 +330,34 @@ class LogonTaskService(UserService):
                 *named,
                 ScheduledTaskWord.DEFINITION,
                 str(self.definition_path),
-                ScheduledTaskWord.WITHOUT_ASKING,
+                ScheduledTaskWord.REPLACE_EXISTING,
             ),
             self.controller_call(ScheduledTaskWord.RUN, *named),
         )
 
     def ending_steps(self) -> tuple[ProgramCall, ...]:
-        named = (ScheduledTaskWord.TASK_NAME, self.task_name)
-        query = self.controller_call(ScheduledTaskWord.QUERY, *named)
-        # A refused registration leaves the files of a task there is none of to delete.
-        if query.run().returncode != 0:
-            return (self.ending_call(),)
         return (
             self.ending_call(),
             self.controller_call(
-                ScheduledTaskWord.DELETE, *named, ScheduledTaskWord.WITHOUT_ASKING
+                ScheduledTaskWord.DELETE,
+                ScheduledTaskWord.TASK_NAME,
+                self.task_name,
+                ScheduledTaskWord.WITHOUT_ASKING,
             ),
         )
+
+    def is_known_unregistered(self) -> bool:
+        """
+        :meth:`UserService.is_known_unregistered`, told by an exit code, since Windows
+        translates the message.
+        """
+        query = self.controller_call(
+            ScheduledTaskWord.QUERY,
+            ScheduledTaskWord.TASK_NAME,
+            self.task_name,
+            ScheduledTaskWord.DISTINCT_EXIT_CODES,
+        )
+        return query.run().returncode == TASK_NOT_FOUND
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
         """

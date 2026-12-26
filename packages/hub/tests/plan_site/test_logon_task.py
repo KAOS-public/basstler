@@ -15,9 +15,13 @@ import pytest
 
 from basstler.environment import OperatingSystemVariable, UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
-from basstler.plan_site.exceptions import UserServiceInstallError
+from basstler.plan_site.exceptions import (
+    UserServiceInstallError,
+    UserServiceRemovalError,
+)
 from basstler.plan_site import hidden_console
 from basstler.plan_site.logon_task import (
+    TASK_NOT_FOUND,
     LogonTaskService,
     PowerShellWord,
     ScheduledTaskWord,
@@ -171,7 +175,7 @@ def test_installing_ends_the_running_task_then_registers_and_runs_it_anew(
     assert TextFile(path=schtasks_log).read().splitlines() == [
         " ".join(service.ending_call().arguments),
         f"{ScheduledTaskWord.CREATE} {named} {ScheduledTaskWord.DEFINITION} "
-        f"{service.definition_path} {ScheduledTaskWord.WITHOUT_ASKING}",
+        f"{service.definition_path} {ScheduledTaskWord.REPLACE_EXISTING}",
         f"{ScheduledTaskWord.RUN} {named}",
     ]
 
@@ -215,23 +219,72 @@ def test_a_refusing_task_scheduler_stops_the_installation(
         service.install()
 
 
-@NEEDS_SCRIPT_AS_EXECUTABLE
-def test_a_task_the_task_scheduler_refused_to_register_can_be_uninstalled(
+@pytest.fixture
+def refused_deletion(
     service: LogonTaskService, schtasks_log: Path, monkeypatch: pytest.MonkeyPatch
+) -> dict[ScheduledTaskWord, int]:
+    """
+    :return: The exit code of each refused ``schtasks`` call, by its first word: at
+        first the deletion alone, of a task whose files are written. No shell script
+        can exit with a code this large.
+    """
+    service.write_definition()
+    exit_codes = {ScheduledTaskWord.DELETE: 1}
+    monkeypatch.setattr(
+        ProgramCall,
+        "run",
+        lambda call: subprocess.CompletedProcess(
+            call.words, exit_codes.get(call.arguments[0], 0), "", "Zugriff verweigert"
+        ),
+    )
+    return exit_codes
+
+
+def test_a_task_that_was_never_registered_can_be_uninstalled(
+    service: LogonTaskService, refused_deletion: dict[ScheduledTaskWord, int]
 ):
     """
     A refused installation leaves its files, and no task for ``schtasks`` to delete.
     """
-    monkeypatch.setenv("STUB_SCHTASKS_EXIT_CODE", "1")
-    with pytest.raises(UserServiceInstallError):
-        service.install()
+    refused_deletion[ScheduledTaskWord.QUERY] = TASK_NOT_FOUND
 
     service.uninstall()
 
-    assert service.installed_command() is None
-    assert not service.definition_path.exists()
+    assert not any(file.exists() for file in service.definition_files)
 
 
+@pytest.mark.parametrize(
+    "query_exit_code", [0, 1, 0x80070005], ids=["found", "failed", "access denied"]
+)
+def test_a_task_whose_deletion_is_refused_keeps_its_files(
+    query_exit_code: int,
+    service: LogonTaskService,
+    refused_deletion: dict[ScheduledTaskWord, int],
+):
+    """
+    Whatever but "not found" the Task Scheduler answers, the task may still be there.
+    """
+    refused_deletion[ScheduledTaskWord.QUERY] = query_exit_code
+
+    with pytest.raises(UserServiceRemovalError, match="still registered.*verweigert"):
+        service.uninstall()
+
+    assert all(file.exists() for file in service.definition_files)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="needs the Task Scheduler")
+def test_the_task_scheduler_itself_says_that_a_task_was_never_registered(
+    service: LogonTaskService,
+):
+    """
+    Its exit code, not its message, which Windows translates.
+    """
+    unregistered = replace(service, task_name=f"basstler-test-{uuid.uuid4()}")
+
+    assert unregistered.is_known_unregistered()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
 def test_uninstalling_ends_the_running_server_before_deleting_its_task(
     service: LogonTaskService, schtasks_log: Path
 ):
