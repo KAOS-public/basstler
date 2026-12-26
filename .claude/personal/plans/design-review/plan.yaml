@@ -256,7 +256,7 @@ items:
   depends_on:
   - design-corpus
   - design-findings-loop
-  - agentic-loops/loop-metrics
+  - plan-run/run-metrics
   - recurring-concerns/recurrence-report
   status: not started
   recommended_model: opus
