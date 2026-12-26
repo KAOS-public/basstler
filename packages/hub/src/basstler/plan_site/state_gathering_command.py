@@ -6,6 +6,7 @@ work.
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -108,7 +109,16 @@ def gather_state(
             Observations() if rebuild else Observations.read_from(folder=private_folder)
         ),
     )
-    observations = gathering.observations()
+    seen = gathering.observations()
+    observations = replace(
+        seen,
+        sources=tuple(
+            {
+                source.distinguishing_name: source
+                for source in (*seen.sources, *gathering.look.source_by_name.values())
+            }.values()
+        ),
+    )
     output = private_folder / observations.file_name
     observations.write_to(folder=private_folder)
     for source in gathering.look.source_by_name.values():

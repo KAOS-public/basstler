@@ -49,7 +49,7 @@
       <article class="recommended-task private-task" {{ private_day_attribute.WORK }}="{{ task.written_name }}">
         <h3{% if task.full_title != task.title %} title="{{ task.full_title }}"{% endif %}>{{ task.heading }}</h3>
         <div class="task-line">
-          <span>{{ [task.kind_text, task.size_text] | select | join(" · ") }}</span>
+          <span>{{ [task.kind_text, task.size_text, task.points_text] | select | unique | join(" · ") }}</span>
           {% if task.state.url %}
           <a class="state-link" href="{{ task.state.url }}" title="{{ task.state.explanation }}" target="_blank" rel="noopener"><span class="chip {{ task.state.tone }}">{{ task.state.text }}</span></a>
           {% else %}
@@ -97,23 +97,19 @@
       <summary>Why these?</summary>
       <h3>This week</h3>
       {% for area in reasons.areas %}
-      <article class="area-reasons" {{ private_day_attribute.WISHES }}="{{ area.standing_wish or "" }}">
-        <p><strong>{{ area.subject }}</strong> {{ area.text }}</p>
-        {% for wish in area.wishes %}
-        <button type="button" class="quiet-button" {{ private_day_attribute.ANSWER }}="{{ wish.identifier }}" aria-pressed="{{ "true" if wish.identifier == area.standing_wish else "false" }}" onclick="sitePressAnswer(this)">{{ wish.label }}</button>
-        {% endfor %}
+      <p><strong>{{ area.subject }}</strong> {{ area.text }}</p>
+      <article class="area-wishes">
+{{ answer_buttons(area.wishes) }}
       </article>
       {% endfor %}
 {{ reason_lines("Today", reasons.listed) }}
 {{ reason_lines("Left out", reasons.left_out) }}
-      {% for remark in reasons.remarks %}
-      <article class="remark">
-        <form class="answer-details" {{ private_day_attribute.ANSWER_DETAILS }}="{{ remark.identifier }}" onsubmit="siteSendDetails(event)">
-          <label>{{ remark.explanation }} <input type="text" name="{{ posted_answer_field.SENTENCE }}" required></label>
-          <button type="submit" class="action-button" {{ private_day_attribute.ANSWER }}="{{ remark.identifier }}">{{ remark.label }}</button>
+      <article {{ private_day_attribute.REMARKS }}="{{ reasons.remark.path.collection }}">
+        <form class="answer-details" {{ private_day_attribute.ANSWER_DETAILS }}="{{ reasons.remark.identifier }}" onsubmit="siteSendDetails(event)">
+          <label>{{ reasons.remark.explanation }} <input type="text" name="{{ posted_answer_field.SENTENCE }}" required></label>
+          <button type="submit" class="action-button">{{ reasons.remark.label }}</button>
         </form>
       </article>
-      {% endfor %}
     </details>
 {% endmacro %}
 
@@ -122,7 +118,7 @@
   <aside class="today" aria-labelledby="today-heading">
     <h2 id="today-heading">Today, {{ private_day.day_text }}</h2>
     <p hidden class="old-day" role="status" {{ private_day_attribute.LIST_DAY }}="{{ private_day.day }}">This list is from {{ private_day.day_text }}.{% if private_day.are_answers_kept %} Press Refresh.{% endif %}</p>
-    <p class="meta-line mono">{% if private_day.done_points %}{{ private_day.done_points | int }} done and {{ private_day.points }} listed of{% else %}{{ private_day.points }} /{% endif %} {{ private_day.most_points }} points</p>
+    <p class="meta-line mono">{% if private_day.done_points %}{{ "%g" | format(private_day.done_points) }} done and {{ private_day.points }} listed of{% else %}{{ private_day.points }} /{% endif %} {{ private_day.most_points }} points</p>
     {% if private_day.today %}
     <section class="do-now" aria-label="Do this now">
       <p class="eyebrow">Do this now</p>

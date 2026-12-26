@@ -57,7 +57,8 @@ class ListedFinish:
 @dataclass(frozen=True, kw_only=True)
 class ListedFinishes:
     """
-    Every task of a kept list whose work was seen finished and that nothing else counts.
+    Every task of a kept list whose work was seen finished and that nothing else counts;
+    a review counts once it is sent, not once its work is merged.
     """
 
     knowledge: OwnerKnowledge
@@ -73,10 +74,14 @@ class ListedFinishes:
         finish_by_task_name: dict[str, ListedFinish] = {}
         for work in self.knowledge.observations.works:
             day = self._day_finished(work=work)
-            if day is None or self._was_given_up_before(day=day, work=work):
+            if day is None or self._was_given_up_by(day=day, work=work):
                 continue
             task = self.knowledge.shown.last_listed(work_names=work.names, until=day)
-            if task is None or self._is_counted_already(task=task, work=work):
+            if (
+                task is None
+                or task.task_kind is TaskKind.REVIEW
+                or self._is_counted_already(task=task, work=work)
+            ):
                 continue
             finish_by_task_name.setdefault(
                 task.work_name, ListedFinish(task=task, work=work, day=day)
@@ -107,18 +112,18 @@ class ListedFinishes:
             return None
         return end.seen_at
 
-    def _was_given_up_before(self, *, day: date, work: ObservedWork) -> bool:
+    def _was_given_up_by(self, *, day: date, work: ObservedWork) -> bool:
         """
         :param day: The day it was finished.
         :param work: What was seen of a piece of work.
-        :return: Whether the owner dropped it or somebody else took it over earlier; when
-            nothing says since when, it is taken to be earlier.
+        :return: Whether the owner dropped it or somebody else took it over by then; when
+            nothing says since when, it is taken to be so.
         """
-        if work.set_aside_on is not None and work.set_aside_on < day:
+        if work.set_aside_on is not None and work.set_aside_on <= day:
             return True
         for name in work.names:
             not_needed = self.knowledge.not_needed_by_work_name.get(name)
-            if not_needed is not None and not_needed.day < day:
+            if not_needed is not None and not_needed.day <= day:
                 return True
             outside = self.knowledge.outside_works.by_work_name.get(name)
             if outside is not None and outside.state is OutsideWorkState.HANDED_OVER:
@@ -131,7 +136,7 @@ class ListedFinishes:
             ):
                 continue
             dropped_on = self.knowledge.page_answers.last_day_dropped(work_name=name)
-            if dropped_on is None or dropped_on < day:
+            if dropped_on is None or dropped_on <= day:
                 return True
         return False
 
@@ -139,15 +144,9 @@ class ListedFinishes:
         """
         :param task: A task as it was listed.
         :param work: What was seen of its work.
-        :return: Whether the owner said that it is done, or its review was seen on
-            GitHub.
+        :return: Whether the owner said that it is done.
         """
         log = self.knowledge.work_log
-        if task.task_kind is TaskKind.REVIEW and any(
-            review.work_name in work.names
-            for review in self.knowledge.observations.sent_reviews
-        ):
-            return True
         return any(
             name in log.finished_day_by_work_name
             or WorkStep(work_name=name, task_kind=task.task_kind)

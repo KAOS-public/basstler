@@ -839,13 +839,15 @@ class Preference(StatedPreference):
             PlanReferenceText().caseless_name_of(reference=plan) for plan in self.plans
         )
 
-    def is_opposite_of(self, *, other: Preference) -> bool:
+    def is_replaced_by(self, *, other: Preference) -> bool:
         """
         :param other: Another preference.
-        :return: Whether both are about the same areas or plans and want the opposite.
+        :return: Whether the owner stated it later on the page about the same areas and
+            plans.
         """
         return (
-            self.direction is not other.direction
+            other.page_answer is not None
+            and (self.stated_on or date.min) < (other.stated_on or date.min)
             and set(self.focus_area_names) == set(other.focus_area_names)
             and self.plan_names == other.plan_names
         )

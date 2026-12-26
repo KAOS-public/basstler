@@ -183,7 +183,7 @@ class RepositoryFullName(WireForm[Repository]):
         return owned.full_name
 
 
-# %% a commit named by its object hash
+# %% an account named by its login
 
 
 class AccountLogin(WireForm[GitHubAccount]):
@@ -196,6 +196,9 @@ class AccountLogin(WireForm[GitHubAccount]):
 
     def write(self, *, owned: GitHubAccount) -> str:
         return owned.login
+
+
+# %% a commit named by its object hash
 
 
 class CommitObjectHash(WireForm[GitCommit]):

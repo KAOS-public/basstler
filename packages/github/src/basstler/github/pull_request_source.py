@@ -19,7 +19,11 @@ from basstler.github.client import (
 )
 from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
+from basstler.github.exceptions import (
+    GitHubCallFailed,
+    GitHubRateLimitReached,
+    GitHubRequestFailed,
+)
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.hand_written_lines import HandWrittenLines
 from basstler.github.issue import (
@@ -204,6 +208,14 @@ class PullRequestSource(ABC):
         """
         return None
 
+    def issue_refusal_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :param repository: A repository that can be read.
+        :return: Why the last listing of its issues asked for came back empty, ``None``
+            when nothing kept it back.
+        """
+        return None
+
     def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
         """
         :param repository: A repository that can be read.
@@ -378,6 +390,12 @@ class GitHubPullRequestSource(PullRequestSource):
     """
     Whether the unresolved review threads of open pull requests are read, a listing per
     repository; off, they stay unknown.
+    """
+
+    issue_refusals: dict[Repository, GitHubCallFailed] = field(default_factory=dict)
+    """
+    What each repository answered that refused a listing of its issues, other than one
+    that has none.
     """
 
     own_reads: dict[PullRequestReference, PullRequestRecord | None] = field(
@@ -957,6 +975,12 @@ class GitHubPullRequestSource(PullRequestSource):
         entry = self.read_if_present(path=f"/{path}")
         return None if entry is None else DatedIssue.from_json(data=entry)
 
+    def issue_refusal_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :meth:`PullRequestSource.issue_refusal_of`, from :attr:`issue_refusals`.
+        """
+        return self.issue_refusals.get(repository)
+
     def _issue_entries(
         self, *, repository: Repository, listing: IssueListing
     ) -> list[dict[str, Any]]:
@@ -964,13 +988,20 @@ class GitHubPullRequestSource(PullRequestSource):
         :param repository: A repository.
         :param listing: What to list of its issues.
         :return: The entries GitHub lists, none for a repository that cannot be read or
-            refuses the listing, as one without issues does, which is reported.
+            refuses the listing, as one without issues does, which is reported and kept
+            in :attr:`issue_refusals`.
         """
         if self.read_failure_of(repository=repository) is not None:
             return []
         listing_path = f"/{repository.issue_listing_path(query=listing.query)}"
         first_page = self.client.attempt_get(path=listing_path)
         if first_page.failure is not None:
+            has_none = (
+                isinstance(first_page.failure, GitHubRequestFailed)
+                and first_page.failure.status == HTTPStatus.GONE
+            )
+            if not has_none:
+                self.issue_refusals[repository] = first_page.failure
             logger.warning(
                 f"cannot list the issues of {repository}, so they are left out: "
                 f"{first_page.failure.error_message()}"

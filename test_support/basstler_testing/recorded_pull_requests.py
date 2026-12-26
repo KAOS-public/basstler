@@ -63,6 +63,11 @@ class RecordedPullRequestSource(PullRequestSource):
     Why each repository whose pull requests cannot be read cannot be.
     """
 
+    issue_refusals: dict[Repository, GitHubCallFailed] = field(default_factory=dict)
+    """
+    Why each repository whose issues cannot be listed refuses them.
+    """
+
     fork_lineages: dict[Repository, ForkLineage] = field(default_factory=dict)
     """
     What each repository that is a fork was forked from.
@@ -133,6 +138,13 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.read_failure_of`, answered from :attr:`read_failures`.
         """
         return self.read_failures.get(repository)
+
+    def issue_refusal_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :meth:`PullRequestSource.issue_refusal_of`, answered from
+        :attr:`issue_refusals`.
+        """
+        return self.issue_refusals.get(repository)
 
     def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
         """

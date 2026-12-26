@@ -51,10 +51,9 @@ class PrivateDayAttribute(StrEnum):
     On the line of an answer that was given already, naming the answer.
     """
 
-    WISHES = "data-wishes"
+    REMARKS = "data-remarks"
     """
-    On what holds the buttons for more and less of an area, which stay once one is
-    pressed; names the wish an earlier answer elsewhere left standing.
+    On the field for a remark, which stays for the next one, naming their collection.
     """
 
     LIST_DAY = "data-list-day"

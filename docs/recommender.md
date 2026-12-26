@@ -800,16 +800,17 @@ basstler plan-site serve --private-folder ~/private-ranking
   page no longer shows, each with **Undo**, until the day ends.
 - The page names the day of its list, and says so once that day is over.
 - Its points count what you did today too: "4 done and 8 listed of 12 points".
-- **Why these?** under the day says in at most 90 words what the run itself recorded: what
-  each area with a share has of its week, which rule listed each task, and why three pieces
-  of work are left out, what you put off first and then what helps most. The startup line
-  says that issues of `priority_issue_authors` go first and how many are open.
-- **More** and **Less** beside an area store a wish that each refresh uses. Of two opposite
-  wishes for one area the later one holds, and undoing it brings the earlier one back. The
-  line shown after a press says so when the wish moves no task yet.
-- **What would you change?** takes a sentence, five a day, each with **Undo**. No rule uses
-  them: `basstler recommender collect-answers` prints each one until somebody writes its
-  `outcome`.
+  A task with a time shows its points beside it, so that the tasks add up to the day.
+- **Why these?** under the day says what the run itself recorded: what each area with a
+  share has of its week, which rule listed each task, and why two pieces of work are left
+  out, what you put off first and then what helps most. The startup line says that issues
+  of `priority_issue_authors` go first, how many are listed and how many repositories could
+  not be read.
+- **More** and **Less** beside an area store a wish that each refresh uses. A new wish ends
+  the older one for that area, and **Undo** only removes the new one. The line shown after
+  a press says so when the wish moves no task yet.
+- **What would you change?** takes any number of sentences, each with **Undo**. No rule uses
+  them: `basstler recommender collect-answers` prints them.
 - `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.
 

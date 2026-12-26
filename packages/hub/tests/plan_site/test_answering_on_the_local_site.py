@@ -436,72 +436,64 @@ def test_an_answer_that_needs_more_asks_for_it_first(
 # %% more, less and what to change
 
 
-def test_undo_of_a_less_marks_the_more_that_stood_before(
+def test_a_wish_gives_way_to_its_line_until_undo(
     open_site: Callable[[], Page], day: PrivateDay
 ):
     """
-    First the one an answer elsewhere gave, then one of these buttons, also on a page
-    opened anew.
+    Also on a page opened anew; Undo shows both buttons again.
     """
     page = open_site()
     page.locator(WHY_THESE).locator("summary").click()
-    phd = page.locator(f"[{PrivateDayAttribute.WISHES}]").first
-    more, less = (
-        phd.get_by_role("button", name=wish.label, exact=True)
-        for wish in day.list_reasons.areas[0].wishes
-    )
-    undo = phd.get_by_role("button", name=AnsweringLabel.UNDO)
-    line = phd.get_by_role("status")
-    [more_line, less_line] = [
-        wish.confirmation for wish in day.list_reasons.areas[0].wishes
-    ]
-    expect(more).to_have_attribute("aria-pressed", "true")
+    _, less = day.list_reasons.areas[0].wishes
+    buttons = page.locator(".area-wishes").first
+    line = page.locator(WHY_THESE).get_by_role("status")
 
-    less.click()
-    expect(line).to_contain_text(less_line)
-    expect(more).to_have_attribute("aria-pressed", "false")
-    undo.click()
-    expect(more).to_have_attribute("aria-pressed", "true")
-    expect(line).to_have_count(0)
-
-    more.click()
-    expect(line).to_contain_text(more_line)
-    less.click()
-    expect(line).to_contain_text(less_line)
+    buttons.get_by_role("button", name=less.label, exact=True).click()
+    expect(line).to_contain_text(less.confirmation)
     open_site()
     page.locator(WHY_THESE).locator("summary").click()
-    expect(line).to_contain_text(less_line)
-    undo.click()
-    expect(line).to_contain_text(more_line)
-    expect(more).to_have_attribute("aria-pressed", "true")
-    expect(less).to_have_attribute("aria-pressed", "false")
+    expect(line).to_contain_text(less.confirmation)
+    expect(buttons).to_be_hidden()
+
+    line.get_by_role("button", name=AnsweringLabel.UNDO).click()
+    expect(line).to_have_count(0)
+    expect(buttons).to_be_visible()
 
 
 def test_a_day_takes_several_remarks_each_with_its_own_undo(
     open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
 ):
     """
-    The field is there again after each; undo of the first leaves the second.
+    The field is there again after each, also on a page opened anew; undo of the first
+    leaves the others.
     """
     page = open_site()
-    page.locator(WHY_THESE).locator("summary").click()
-    field = page.get_by_label(day.list_reasons.remarks[0].explanation)
+    remark = day.list_reasons.remark
+    field = page.get_by_label(remark.explanation)
     lines = page.locator(WHY_THESE).get_by_role("status")
-    for count, words in enumerate(("Fewer reviews.", "A walk at noon."), start=1):
-        field.locator("visible=true").fill(words)
-        field.locator("visible=true").press("Enter")
+    said = ("Fewer reviews.", "A walk at noon.", "Tea.")
+    for count, words in enumerate(said, start=1):
+        open_site()
+        page.locator(WHY_THESE).locator("summary").click()
+        field.fill(words)
+        field.press("Enter")
         expect(lines).to_have_count(count)
-        expect(field.locator("visible=true")).to_have_count(1)
+        expect(field).to_have_value("")
 
-    lines.first.get_by_role("button", name=AnsweringLabel.UNDO).click()
+    lines.filter(has_text=said[0]).get_by_role(
+        "button", name=AnsweringLabel.UNDO
+    ).click()
 
-    expect(lines).to_have_count(1)
-    expect(lines).to_contain_text("A walk at noon.")
-    first, second, *_ = (
-        place.read_answer(path=remark.path, kind=RemarkDocument)
-        for remark in day.list_reasons.remarks
-    )
-    assert (first.undone, second.undone) == (True, False)
+    expect(lines).to_have_count(2)
+    stored = [
+        place.read_answer(path=remark.numbered(number=number).path, kind=RemarkDocument)
+        for number, _ in enumerate(said, start=1)
+    ]
+    assert [(kept.text, kept.undone) for kept in stored] == [
+        (said[0], True),
+        (said[1], False),
+        (said[2], False),
+    ]
 
 
 # %% how it looks

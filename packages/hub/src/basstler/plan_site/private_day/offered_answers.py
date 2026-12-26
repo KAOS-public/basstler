@@ -5,9 +5,10 @@ What the owner can answer on their own day, and the document each answer is stor
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
-from typing import Annotated, Literal
+from string import digits
+from typing import Annotated, Literal, Self
 
 from pydantic import Field
 
@@ -92,11 +93,6 @@ class GivenAnswer:
     day: date | None = None
     """
     The day they chose, ``None`` for none.
-    """
-
-    replaced: HasAnswerTimes | None = None
-    """
-    The answer that held in the same document, ``None`` for none.
     """
 
 
@@ -327,19 +323,12 @@ class OfferedWish(OfferedAnswer):
         return f"{self.path.text}/{self.direction}"
 
     def document_of(self, *, given: GivenAnswer) -> PreferenceDocument:
-        replaced = given.replaced
         return PreferenceDocument(
             text=f"{self.direction} {self.area_name}",
             direction=self.direction,
             area=self.area_name,
             at=given.at,
             changed_at=given.changed_at,
-            replaced_direction=(
-                replaced.direction
-                if isinstance(replaced, PreferenceDocument)
-                and replaced.direction != self.direction
-                else None
-            ),
         )
 
     def is_given_by(self, *, document: HasAnswerTimes) -> bool:
@@ -354,7 +343,7 @@ class OfferedWish(OfferedAnswer):
 
 class OfferedRemark(OfferedAnswer):
     """
-    The field for what the owner would change.
+    The field for what the owner would change, of which a day takes any number.
     """
 
     kind: Literal["remark"] = "remark"
@@ -369,6 +358,14 @@ class OfferedRemark(OfferedAnswer):
     @property
     def identifier(self) -> str:
         return self.path.text
+
+    def numbered(self, *, number: int) -> Self:
+        """
+        :param number: Which remark of its day, the first 1.
+        :return: The field for that one.
+        """
+        name = f"{self.path.identifier.rstrip(digits)}{number}"
+        return replace(self, path=replace(self.path, identifier=name))
 
     def document_of(self, *, given: GivenAnswer) -> RemarkDocument:
         return RemarkDocument(

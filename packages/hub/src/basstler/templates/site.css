@@ -327,9 +327,7 @@ a.chip:hover { border-color: currentColor; }
 .why-these > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .why-these h3 { font-size: 0.78rem; color: var(--text-muted); margin: var(--space-3) 0 var(--space-1); }
 .why-these p, .why-these ul { margin: 0; padding: 0; list-style: none; }
-.area-reasons .quiet-button { min-width: 40px; text-align: left; padding-left: 0; }
-.area-reasons [aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline; }
-.remark[hidden], .remark:not([hidden]) ~ .remark { display: none; }
+.area-wishes .quiet-button { min-width: 40px; text-align: left; padding-left: 0; }
 .answered-today ul { margin: 0; padding: 0; list-style: none; }
 .taken-back { margin: var(--space-2) 0 0; font-size: 0.88rem; color: var(--text-muted); }
 .taken-back:empty { display: none; }
@@ -348,7 +346,7 @@ a.chip:hover { border-color: currentColor; }
   .private-hub .action-button, .local-build-status button, .quiet-button, .state-link, .private-hub .hub-tabs a { min-height: 40px; font-size: 0.86rem; }
   .private-hub .hub-tabs a { display: inline-flex; align-items: center; gap: 0.4rem; }
   .private-hub .recommended-tasks { padding-left: var(--space-4); }
-  .private-task .task-line { min-height: 40px; margin: -4px 0 -6px; }
+  .private-task .task-line { min-height: 40px; margin: -4px 0 -6px; padding: 4px 0 6px; }
   .private-task .task-actions { margin-top: 0.6rem; }
   .unjudged-work > summary, .answered-today > summary { padding: 10px 0; }
   .unjudged-work li a { display: block; padding: 10px 0; }

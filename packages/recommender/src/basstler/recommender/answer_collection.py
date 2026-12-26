@@ -1517,7 +1517,7 @@ class WorkNoteReader(AnswerReader[WorkNoteDocument]):
 @dataclass(frozen=True, kw_only=True)
 class RemarkReader(AnswerReader[RemarkDocument]):
     """
-    Reads what the owner would change, which only its own document keeps.
+    Reads what the owner would change, which no rule uses.
     """
 
     @classproperty
@@ -1531,13 +1531,8 @@ class RemarkReader(AnswerReader[RemarkDocument]):
     def read_answer(
         self, *, path: PageDocumentPath, document: RemarkDocument
     ) -> AnswerReading:
-        if document.outcome is not None:
-            return AnswerReading(
-                use=AnswerUse.USED, explanation=f"read: {document.outcome}"
-            )
-        return AnswerReading.refused(
-            explanation=f"nobody read it yet: \u201c{document.text}\u201d; propose a "
-            f"rule, then write what became of it as outcome in {path.file.as_posix()}"
+        return AnswerReading(
+            use=AnswerUse.USED, explanation=f"kept for you: \u201c{document.text}\u201d"
         )
 
 

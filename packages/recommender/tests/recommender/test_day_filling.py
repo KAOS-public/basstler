@@ -5,9 +5,12 @@ the owner's rule lets them in.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
+from functools import cached_property
 from pathlib import Path
+from random import Random
 from typing import Any
 
 import pytest
@@ -26,6 +29,7 @@ from basstler.recommender.commitments import (
 )
 from basstler.recommender.day_plan import (
     DayPlan,
+    DayPlanEntry,
     DayPlanner,
     HiddenReason,
     LeftOutWork,
@@ -63,7 +67,8 @@ from basstler.recommender.page_answers import (
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import QuestionDocument
-from basstler.recommender.priority_issue import PriorityIssue
+from basstler.recommender.priority_issue import PriorityIssue, PriorityIssueTask
+from basstler.recommender.priority_policy import SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -102,6 +107,7 @@ from basstler.recommender.snoozed_work import (
 )
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_order import PlacingReason
+from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind, WaitingReason, WaitingWork
 
@@ -196,16 +202,17 @@ def ended(
     )
 
 
-def due_soon(identifier: str) -> Corrections:
+def due_soon(*identifiers: str) -> Corrections:
     """
-    :param identifier: An item.
-    :return: It due in two days.
+    :param identifiers: Items.
+    :return: Each due in two days.
     """
     return Corrections(
-        corrections=(
+        corrections=tuple(
             Correction(
                 work=item_reference(identifier), deadline=MONDAY + timedelta(days=2)
-            ),
+            )
+            for identifier in identifiers
         )
     )
 
@@ -267,6 +274,24 @@ def shown_on(*days: date, works: tuple[str, ...]) -> ShownDays:
         days=tuple(
             ShownDay(day=day, works=tuple(item_reference(work) for work in works))
             for day in days
+        )
+    )
+
+
+def put_off_since_yesterday(*works: WorkReference) -> SnoozedWorks:
+    """
+    :param works: Some work.
+    :return: That the owner put it off until after :data:`MONDAY`.
+    """
+    return SnoozedWorks(
+        works=tuple(
+            SnoozedWork(
+                work=work,
+                reason="later",
+                put_off_on=MONDAY - timedelta(days=1),
+                until=MONDAY + timedelta(days=3),
+            )
+            for work in works
         )
     )
 
@@ -420,14 +445,55 @@ def test_a_week_that_is_full_does_not_hold_such_an_issue_back():
     assert listed(plan) == [("Issue 8", ListingReason.PRIORITY_ISSUE)]
 
 
-def test_the_list_counts_the_issues_that_go_first_where_an_account_is_named():
+def test_the_list_counts_the_listed_issues_that_go_first():
     """
-    Without such an account there is no number, not even none.
+    Not one that was put off; without an account that goes first there is no number, not
+    even none.
     """
     issues = (issue_of(number=8, days_old=1), issue_of(number=9, days_old=4))
+    put_off = put_off_since_yesterday(issues[0].work)
 
-    assert clients_day(*issues, authors=(CLIENT,)).account.priority_issue_count == 2
-    assert clients_day(*issues, authors=()).account.priority_issue_count is None
+    assert [
+        clients_day(*issues, authors=authors, **inputs).account.priority_issue_count
+        for authors, inputs in (
+            ((CLIENT,), {}),
+            ((CLIENT,), {"snoozed": put_off}),
+            ((), {}),
+        )
+    ] == [2, 1, None]
+
+
+def test_a_ranked_issue_that_goes_first_counts_for_the_area_of_its_repository():
+    """
+    The ranking knows no area for it.
+    """
+    issue = issue_of(number=8, days_old=1)
+    ranked = PriorityIssueTask(issue=replace(issue, focus_area_name=None))
+    knowledge = knowing(
+        settings=OwnerSettings(priority_issue_authors=(CLIENT,)),
+        observations=Observations(made_at=NOW, priority_issues=(issue,)),
+    )
+
+    [task] = knowledge.assess(tasks=(ranked,), policy=daily_list_policy(), day=MONDAY)
+
+    assert task.focus_area_name == issue.focus_area_name
+
+
+def test_issues_that_filled_the_day_are_why_an_area_got_nothing():
+    """
+    Not that another area waited longer or was further behind.
+    """
+    plan = clients_day(
+        *(issue_of(number=number, days_old=number) for number in range(1, 6)),
+        authors=(CLIENT,),
+    )
+    [thesis] = [area for area in plan.account.areas if area.focus_area_name == "thesis"]
+    [left_out] = plan.account.left_out
+
+    assert (thesis.shortfall_reason, left_out.reason) == (
+        ShareShortfallReason.PRIORITY_ISSUES_FIRST,
+        ShareShortfallReason.PRIORITY_ISSUES_FIRST,
+    )
 
 
 def test_an_issue_of_an_account_named_no_more_is_not_listed():
@@ -443,20 +509,9 @@ def test_such_an_issue_that_was_put_off_stays_away():
     """
     The owner's answer about the issue itself counts more.
     """
-    work = IssueReference(repository=REPOSITORY, number=8)
+    issue = issue_of(number=8, days_old=1)
     plan = clients_day(
-        issue_of(number=8, days_old=1),
-        authors=(CLIENT,),
-        snoozed=SnoozedWorks(
-            works=(
-                SnoozedWork(
-                    work=work,
-                    reason="later",
-                    put_off_on=MONDAY - timedelta(days=1),
-                    until=MONDAY + timedelta(days=3),
-                ),
-            )
-        ),
+        issue, authors=(CLIENT,), snoozed=put_off_since_yesterday(issue.work)
     )
 
     assert listed(plan) == [("chapter", ListingReason.AREA_BEHIND_LEAST_SHARE)]
@@ -1764,36 +1819,6 @@ def wish(*, stated_on: date, last_day: date | None = None) -> Preference:
     )
 
 
-def directions_held(*wishes: Preference) -> list[PreferenceDirection]:
-    """
-    :param wishes: What the owner stated.
-    :return: The direction of each wish that moves work on :data:`MONDAY`.
-    """
-    knowledge = knowing(preferences=Preferences(preferences=wishes))
-    return [held.direction for held in knowledge.preferences_on(day=MONDAY)]
-
-
-def test_the_later_of_two_opposite_wishes_holds_while_it_lasts():
-    """
-    Whichever comes first in the file; the earlier one holds again once the later one
-    has ended, and a wish for another area ends nothing.
-    """
-    more = wish(stated_on=MONDAY - timedelta(days=9))
-    less = replace(more, direction=PreferenceDirection.LESS, stated_on=MONDAY)
-    ended = less.ended_by(day=MONDAY - timedelta(days=1))
-    elsewhere = replace(less, focus_area_names=("tooling",))
-
-    assert directions_held(less, more) == [PreferenceDirection.LESS]
-    assert directions_held(more, replace(less, stated_on=more.stated_on)) == [
-        PreferenceDirection.LESS
-    ]
-    assert directions_held(more, ended) == [PreferenceDirection.MORE]
-    assert directions_held(more, elsewhere) == [
-        PreferenceDirection.MORE,
-        PreferenceDirection.LESS,
-    ]
-
-
 EIGHT_WEEKS_AGO = MONDAY - timedelta(weeks=8)
 """
 The latest day a wish was stated on that is asked about.
@@ -1931,7 +1956,7 @@ def test_work_whose_area_is_full_was_no_choice_for_the_day():
     )
 
     [left_out] = plan.account.left_out
-    assert left_out.reason is HiddenReason.AREA_AT_MOST_SHARE
+    assert left_out.reason is ShareShortfallReason.SHARE_USED_UP
 
 
 def test_resting_work_does_not_hide_why_an_area_has_no_task():
@@ -1958,3 +1983,273 @@ def test_resting_work_does_not_hide_why_an_area_has_no_task():
         area for area in plan.account.areas if area.focus_area_name == "household"
     ]
     assert household.shortfall_reason is ShareShortfallReason.OTHER_AREA_FIRST
+
+
+@dataclass(frozen=True, kw_only=True)
+class RandomDay:
+    """
+    A day nobody chose, whose inputs say what is true of its list.
+    """
+
+    number: int
+    """
+    What it is drawn from.
+    """
+
+    @cached_property
+    def draw(self) -> Random:
+        """
+        What draws it.
+        """
+        return Random(self.number)
+
+    @cached_property
+    def area_by_name(self) -> dict[str, str]:
+        """
+        The area of each item.
+        """
+        return {
+            f"item-{number}": self.draw.choice(
+                ("thesis", "tooling", "household", "teaching")
+            )
+            for number in range(self.draw.randint(0, 12))
+        }
+
+    def some(self, *, share: float) -> frozenset[str]:
+        """
+        :param share: How many of the items, 1 for all.
+        :return: Some of them.
+        """
+        return frozenset(
+            name for name in self.area_by_name if self.draw.random() < share
+        )
+
+    @cached_property
+    def useful(self) -> frozenset[str]:
+        """
+        The items that help; nobody judged the others.
+        """
+        return self.some(share=0.8)
+
+    @cached_property
+    def resting(self) -> frozenset[str]:
+        """
+        The items that rest.
+        """
+        return self.some(share=0.2)
+
+    @cached_property
+    def put_off(self) -> frozenset[str]:
+        """
+        The items that were put off.
+        """
+        return self.some(share=0.2)
+
+    @cached_property
+    def dated(self) -> frozenset[str]:
+        """
+        The items due soon.
+        """
+        return self.some(share=0.1)
+
+    @cached_property
+    def issues(self) -> tuple[PriorityIssue, ...]:
+        """
+        The issues that go first, the last of them put off.
+        """
+        return tuple(
+            issue_of(number=number, days_old=number)
+            for number in range(1, self.draw.choice((1, 1, 2, 3, 4)))
+        )
+
+    @cached_property
+    def done_points(self) -> dict[str, int]:
+        """
+        What was done on the day for each area.
+        """
+        return {
+            area_name: self.draw.randint(0, most_points)
+            for area_name, most_points in (("tooling", 9), ("household", 2))
+            if self.draw.random() < 0.4
+        }
+
+    @cached_property
+    def size_by_name(self) -> dict[str, SizeBucket]:
+        """
+        The size of each item, mostly small.
+        """
+        small, medium, large = daily_list_policy().size_buckets
+        return {
+            name: self.draw.choice((*[small] * 5, medium, large))
+            for name in self.area_by_name
+        }
+
+    @cached_property
+    def new_work(self) -> NewWorkRule:
+        """
+        The rule on new ideas.
+        """
+        return self.draw.choice(list(NewWorkRule))
+
+    @cached_property
+    def plan(self) -> DayPlan:
+        """
+        Its list.
+        """
+        return plan_day(
+            *(
+                item(name, area=area_name, size=self.size_by_name[name].name)
+                for name, area_name in self.area_by_name.items()
+            ),
+            knowledge=knowing(
+                *self.useful,
+                settings=OwnerSettings(priority_issue_authors=(CLIENT,)),
+                observations=Observations(made_at=NOW, priority_issues=self.issues),
+                shown=shown_on(*LAST_WORKING_DAYS, works=tuple(self.resting)),
+                snoozed=put_off_since_yesterday(
+                    *(item_reference(name) for name in self.put_off),
+                    *(issue.work for issue in self.issues[-1:]),
+                ),
+                corrections=due_soon(*self.dated),
+                work_log=WorkLog(
+                    work_done=tuple(
+                        WorkDone(focus_area_name=area_name, day=MONDAY, points=points)
+                        for area_name, points in self.done_points.items()
+                        if points
+                    )
+                ),
+            ),
+            new_work=self.new_work,
+        )
+
+    @cached_property
+    def listed(self) -> list[DayPlanEntry]:
+        """
+        The entries to work on.
+        """
+        return [entry for entry in self.plan.entries if entry.question is None]
+
+    @cached_property
+    def points_left(self) -> int:
+        """
+        What is left of the day.
+        """
+        listed_points = sum(entry.task.ledger_points for entry in self.listed)
+        return 6 - sum(self.done_points.values()) - listed_points
+
+    def is_true(self, *, reason: ShareShortfallReason | None, name: str) -> bool:
+        """
+        :param reason: A reason.
+        :param name: An item that is not listed.
+        :return: Whether it holds for the item, by the inputs and the entries alone.
+        """
+        area_name = self.area_by_name[name]
+        points = self.size_by_name[name].points
+        room = 9 - sum(
+            entry.task.ledger_points
+            for entry in self.listed
+            if entry.task.focus_area_name == "tooling"
+        )
+        room -= self.done_points.get("tooling", 0)
+        is_kept_out = points > self.points_left or len(self.listed) == 5
+        others = [
+            entry for entry in self.listed if entry.task.focus_area_name != area_name
+        ]
+        match reason:
+            case ShareShortfallReason.PUT_OFF:
+                return name in self.put_off
+            case ShareShortfallReason.RESTS:
+                return name in self.resting
+            case ShareShortfallReason.ONLY_IDEAS_LEFT:
+                return self.new_work is not NewWorkRule.FREE
+            case ShareShortfallReason.SHARE_USED_UP:
+                return area_name == "tooling" and room <= 0
+            case ShareShortfallReason.AREA_AT_MOST_SHARE:
+                return area_name == "tooling" and 0 < room < points
+            case ShareShortfallReason.DAY_FULL:
+                return self.points_left <= 0
+            case ShareShortfallReason.NO_ROOM_LEFT:
+                return 0 < self.points_left < points
+            case ShareShortfallReason.LIST_FULL:
+                return len(self.listed) == 5 and points <= self.points_left
+            case ShareShortfallReason.PRIORITY_ISSUES_FIRST:
+                return is_kept_out and any(
+                    entry.task.priority_issue is not None for entry in self.listed
+                )
+            case ShareShortfallReason.DATED_WORK_FIRST:
+                return is_kept_out and any(
+                    entry.listed_because.is_about_deadline for entry in others
+                )
+            case ShareShortfallReason.OTHER_AREA_FIRST:
+                return is_kept_out and bool(others)
+            case None:
+                return False
+
+    @property
+    def untrue_claims(self) -> Iterator[tuple[str, ShareShortfallReason | None]]:
+        """
+        What the account says of an area or a piece of work that is not so.
+        """
+        listed_names = {entry.task.title for entry in self.listed}
+        left_out = self.useful - listed_names
+        title_by_reference = {item_reference(name): name for name in left_out}
+        for piece in self.plan.account.left_out:
+            if piece.work in title_by_reference:
+                name = title_by_reference[piece.work]
+                if not self.is_true(reason=piece.reason, name=name):
+                    yield name, piece.reason
+        for area in self.plan.account.areas:
+            pool = {
+                name
+                for name in left_out
+                if self.area_by_name[name] == area.focus_area_name
+            }
+            for absent in (self.put_off, self.resting):
+                pool = pool - absent or pool
+            reason = area.shortfall_reason
+            is_so = any(self.is_true(reason=reason, name=name) for name in pool)
+            if not pool:
+                put_off_areas = {issue.focus_area_name for issue in self.issues[-1:]}
+                is_so = reason is (
+                    ShareShortfallReason.PUT_OFF
+                    if area.focus_area_name in put_off_areas
+                    else None
+                )
+            if not is_so:
+                yield area.focus_area_name, reason
+
+
+def test_what_the_list_says_of_itself_is_true_on_days_nobody_chose():
+    """
+    Each reason is held against the inputs and the entries, never against what the
+    planner thought.
+    """
+    days = [RandomDay(number=number) for number in range(300)]
+
+    untrue = {day.number: claims for day in days if (claims := [*day.untrue_claims])}
+    given_reasons = {
+        reason
+        for day in days
+        for reason in (
+            *(piece.reason for piece in day.plan.account.left_out),
+            *(area.shortfall_reason for area in day.plan.account.areas),
+        )
+    }
+
+    assert untrue == {}
+    assert given_reasons == {None, *ShareShortfallReason}
+    assert [
+        (
+            day.plan.account.done_points,
+            day.plan.account.listed_points,
+            day.plan.account.priority_issue_count,
+        )
+        for day in days
+    ] == [
+        (
+            sum(day.done_points.values()),
+            sum(entry.task.ledger_points for entry in day.listed),
+            sum(entry.task.priority_issue is not None for entry in day.listed),
+        )
+        for day in days
+    ]

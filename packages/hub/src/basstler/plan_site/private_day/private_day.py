@@ -270,11 +270,7 @@ class PrivateDayMaker:
             today=tuple(
                 self._listed(entry=entry, task=task) for entry, task in entries
             ),
-            points=sum(
-                entry.effort.points or 0
-                for entry, _ in entries
-                if entry.question is None
-            ),
+            points=self.facts.daily_list.account.listed_points,
             done_points=self.facts.daily_list.account.done_points,
             most_points=(
                 self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day

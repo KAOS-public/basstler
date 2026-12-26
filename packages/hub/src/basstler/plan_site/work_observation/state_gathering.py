@@ -66,6 +66,7 @@ from basstler.recommender.observations import (
     ObservedSource,
     ObservedWork,
     PaperDay,
+    RepositoryListing,
     SentReview,
 )
 from basstler.recommender.owner_settings import OwnerSettings
@@ -353,6 +354,7 @@ class StateGathering:
         )
         paper_days = tuple(self._paper_days())
         waiting = tuple(self._waiting_in_no_plan())
+        priority_issues = tuple(self._priority_issues())
         sent_reviews = tuple(self._sent_reviews())
         previous = self.look.previous
         unread = (work for work in previous.works if self._is_unread(work=work))
@@ -380,11 +382,16 @@ class StateGathering:
                 *self._not_read_again(pull_requests=previous.merges_by_others),
             ),
             priority_issues=(
-                *self._priority_issues(),
+                *priority_issues,
                 *(
                     issue
                     for issue in previous.priority_issues
-                    if self._is_unread_repository(repository=issue.work.repository)
+                    if self.look.has_problem_with(
+                        names=(
+                            listing.source_name(repository=issue.work.repository)
+                            for listing in RepositoryListing
+                        )
+                    )
                 ),
             ),
         )
@@ -395,7 +402,7 @@ class StateGathering:
         :return: Whether its pull requests were asked for and could not be read.
         """
         return self.look.has_problem_with(
-            names=(ObservedSource.name_of_pull_requests(repository=repository),)
+            names=(RepositoryListing.PULL_REQUESTS.source_name(repository=repository),)
         )
 
     def _not_read_again(
@@ -710,7 +717,7 @@ class StateGathering:
         ):
             failure = live.read_failures.get(repository)
             self.look.record(
-                name=ObservedSource.name_of_pull_requests(repository=repository),
+                name=RepositoryListing.PULL_REQUESTS.source_name(repository=repository),
                 problem=None if failure is None else failure.error_message(),
             )
         return live
@@ -815,7 +822,7 @@ class StateGathering:
         for repository in dict.fromkeys(self.repositories_looked_at):
             failure = self.pull_requests.read_failure_of(repository=repository)
             self.look.record(
-                name=ObservedSource.name_of_pull_requests(repository=repository),
+                name=RepositoryListing.PULL_REQUESTS.source_name(repository=repository),
                 problem=None if failure is None else failure.error_message(),
             )
             if failure is None:
@@ -927,7 +934,7 @@ class StateGathering:
     def _priority_issues(self) -> Iterator[PriorityIssue]:
         """
         :return: Each open issue of :attr:`priority_issue_authors` that is assigned to
-            nobody or to the owner.
+            nobody or to the owner; a repository that refuses its issues is recorded.
         """
         if not self.priority_issue_authors:
             return
@@ -951,6 +958,11 @@ class StateGathering:
                         opened_at=issue.opened_at,
                         focus_area_name=self._usual_area_by_repository.get(repository),
                     )
+            refusal = self.pull_requests.issue_refusal_of(repository=repository)
+            self.look.record(
+                name=RepositoryListing.ISSUES.source_name(repository=repository),
+                problem=None if refusal is None else refusal.error_message(),
+            )
 
     def _waiting_in_no_plan(self) -> Iterator[SeenPullRequest]:
         """
@@ -1666,5 +1678,5 @@ class StateGathering:
         return (
             *landing_names,
             piece.repository.full_name,
-            ObservedSource.name_of_pull_requests(repository=piece.repository),
+            RepositoryListing.PULL_REQUESTS.source_name(repository=piece.repository),
         )

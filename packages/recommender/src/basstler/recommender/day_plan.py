@@ -115,11 +115,11 @@ class ListingReason(StrEnum):
     Why the list took an entry when it did.
     """
 
-    PRIORITY_ISSUE = "its account's issues go before all other work"
-    NEAR_DEADLINE = "its deadline is the nearest"
-    FREES_DATED_WORK = "work with the nearest deadline waits for it"
+    PRIORITY_ISSUE = "an issue that waits for you goes first"
+    NEAR_DEADLINE = "its deadline is near"
+    FREES_DATED_WORK = "frees work with a near deadline"
     AREA_WAITED_LONGEST = "its area waited too long"
-    AREA_BEHIND_LEAST_SHARE = "its area is furthest behind its least share"
+    AREA_BEHIND_LEAST_SHARE = "its area is furthest behind"
     GOAL_STEP = "it is the next step of what you aim at"
     HALF_FINISHED = "it brings something begun closer to its end"
     ABOUT_EXISTING_WORK = "it is a decision or a review about work that exists already"
@@ -140,15 +140,33 @@ class ListingReason(StrEnum):
 
 class ShareShortfallReason(StrEnum):
     """
-    Why the list gives an area less than its least share needs.
+    Why the list leaves out work, or gives an area less than its least share needs.
     """
 
-    DATED_WORK_FIRST = "work with a near deadline comes first"
-    OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
-    NO_ROOM_LEFT = "none of the rest fits what is left of the day"
-    AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
-    ONLY_IDEAS_LEFT = "only new ideas of it are left, which your rule keeps for now"
-    LIST_FULL = "the list is full"
+    PUT_OFF = "put off by you"
+    PRIORITY_ISSUES_FIRST = "issues waiting for you came first"
+    DATED_WORK_FIRST = "work with a near deadline came first"
+    OTHER_AREA_FIRST = "other areas came first"
+    DAY_FULL = "no room left today"
+    NO_ROOM_LEFT = "too large for what is left today"
+    SHARE_USED_UP = "its share is used up"
+    AREA_AT_MOST_SHARE = "too large for this week"
+    ONLY_IDEAS_LEFT = "your rule keeps new ideas back"
+    RESTS = "rests a week after three days unanswered"
+    LIST_FULL = "the list was full"
+
+    @property
+    def holds_in_every_order(self) -> bool:
+        """
+        Whether the work stays off the list wherever the others rank.
+        """
+        return self in (
+            self.PUT_OFF,
+            self.SHARE_USED_UP,
+            self.AREA_AT_MOST_SHARE,
+            self.ONLY_IDEAS_LEFT,
+            self.RESTS,
+        )
 
 
 class FindOutQuestion(StrEnum):
@@ -214,7 +232,7 @@ class AreaAccount(ValidatedJSONModel):
 
     shortfall_reason: ShareShortfallReason | None
     """
-    What kept its next useful task off the list, ``None`` when none was ready.
+    What kept its next useful task off the list, ``None`` when it has no other.
     """
 
 
@@ -223,9 +241,9 @@ class LeftOutWork(HasWorkReference):
     One piece of work that the list left out.
     """
 
-    reason: LeftOutReason | ShareShortfallReason
+    reason: ShareShortfallReason
     """
-    Why, for work the day could have held what kept it off.
+    What kept it off.
     """
 
 
@@ -237,6 +255,11 @@ class ListAccount(ValidatedJSONModel):
     done_points: float
     """
     What was done on the day already, which takes up room of the day too.
+    """
+
+    listed_points: float
+    """
+    What the listed tasks take of it.
     """
 
     areas: tuple[AreaAccount, ...]
@@ -251,7 +274,12 @@ class ListAccount(ValidatedJSONModel):
 
     priority_issue_count: int | None
     """
-    How many open issues go before all other work, ``None`` when no account's do.
+    How many listed issues go before all other work, ``None`` when no account's do.
+    """
+
+    unread_repository_count: int
+    """
+    How many repositories the last look could not read.
     """
 
 
@@ -555,60 +583,71 @@ class DayPlanDraft:
         :return: What keeps the smallest of its work off the list, of that which neither
             rests nor is a kept idea where there is any.
         """
-        in_area = [task for task in self.unlisted if task.focus_area_name == area_name]
-        resting = self.last_shown_by_resting_name
-        awake = [task for task in in_area if task.work_name not in resting] or in_area
-        within_share = [task for task in awake if self.fits_week(task=task)]
-        if not within_share:
-            return ShareShortfallReason.AREA_AT_MOST_SHARE
-        let_in = [task for task in within_share if self._lets_in(task=task)]
-        if not let_in:
-            return ShareShortfallReason.ONLY_IDEAS_LEFT
+        nearest = [task for task in self.unlisted if task.focus_area_name == area_name]
+        for could_be_listed in (self._is_awake, self.fits_week, self._lets_in):
+            nearest = [
+                task for task in nearest if could_be_listed(task=task)
+            ] or nearest
         return self.passing_over_reason_of(
-            task=min(let_in, key=lambda task: task.ledger_points)
+            task=min(nearest, key=lambda task: task.ledger_points)
         )
+
+    def _is_awake(self, *, task: AssessedTask) -> bool:
+        """
+        :param task: A task not listed.
+        :return: Whether it does not rest.
+        """
+        return task.work_name not in self.last_shown_by_resting_name
 
     def passing_over_reason_of(self, *, task: AssessedTask) -> ShareShortfallReason:
         """
-        :param task: One of :attr:`unlisted` whose area has room for it.
-        :return: What keeps it off the list: the first entry after which it no longer
-            fits, else the number of tasks listed, for which dated work of other areas
-            is named first.
+        :param task: One of :attr:`unlisted`.
+        :return: What keeps it off the list: what it is itself, else the first entry
+            after which it no longer fits, else the full list, for which issues that
+            go first and dated work of other areas are named first.
         """
+        if not self.fits_week(task=task):
+            has_no_room = any(
+                not self.ledger.has_room_for(area_name=area_name, points=0)
+                for area_name in task.points_by_area
+            )
+            return (
+                ShareShortfallReason.SHARE_USED_UP
+                if has_no_room
+                else ShareShortfallReason.AREA_AT_MOST_SHARE
+            )
+        if not self._lets_in(task=task):
+            return ShareShortfallReason.ONLY_IDEAS_LEFT
+        if not self._is_awake(task=task):
+            return ShareShortfallReason.RESTS
+        too_large = (
+            ShareShortfallReason.NO_ROOM_LEFT
+            if self.day_points < self.day_budget
+            else ShareShortfallReason.DAY_FULL
+        )
         if not replace(self, entries=[]).fits_day(task=task):
-            return ShareShortfallReason.NO_ROOM_LEFT
-        decisive_entry = next(
-            (
-                entry
-                for position, entry in enumerate(self.entries, start=1)
-                if not replace(self, entries=self.entries[:position]).fits_day(
-                    task=task
-                )
-            ),
-            None,
-        )
-        if decisive_entry is None:
-            return self._reason_of_full_list(area_name=task.focus_area_name)
-        if decisive_entry.task.focus_area_name == task.focus_area_name:
-            return ShareShortfallReason.NO_ROOM_LEFT
-        if decisive_entry.listed_because.is_about_deadline:
+            return too_large
+        decisive_entries = [
+            entry
+            for position, entry in enumerate(self.entries, start=1)
+            if not replace(self, entries=self.entries[:position]).fits_day(task=task)
+        ][:1]
+        is_list_full = not decisive_entries
+        decisive_entries = decisive_entries or self.entries
+        if ListingReason.PRIORITY_ISSUE in {
+            entry.listed_because for entry in decisive_entries
+        }:
+            return ShareShortfallReason.PRIORITY_ISSUES_FIRST
+        of_other_areas = [
+            entry
+            for entry in decisive_entries
+            if entry.task.focus_area_name != task.focus_area_name
+        ]
+        if any(entry.listed_because.is_about_deadline for entry in of_other_areas):
             return ShareShortfallReason.DATED_WORK_FIRST
-        return ShareShortfallReason.OTHER_AREA_FIRST
-
-    def _reason_of_full_list(self, *, area_name: str) -> ShareShortfallReason:
-        """
-        :param area_name: An area whose work still fits the points left.
-        :return: Whether dated work of other areas took places on the list, or it just
-            holds its most tasks.
-        """
-        dated_work_took_places = any(
-            entry.listed_because.is_about_deadline
-            and entry.task.focus_area_name != area_name
-            for entry in self.entries
-        )
-        if dated_work_took_places:
-            return ShareShortfallReason.DATED_WORK_FIRST
-        return ShareShortfallReason.LIST_FULL
+        if is_list_full:
+            return ShareShortfallReason.LIST_FULL
+        return ShareShortfallReason.OTHER_AREA_FIRST if of_other_areas else too_large
 
     def add_next(self, *, order: WorkOrder) -> bool:
         """
@@ -622,11 +661,7 @@ class DayPlanDraft:
             for task in self.unlisted
             if self.fits_day(task=task) and self.fits_week(task=task)
         ]
-        awake = [
-            task
-            for task in fitting
-            if task.work_name not in self.last_shown_by_resting_name
-        ]
+        awake = [task for task in fitting if self._is_awake(task=task)]
         resting = [task for task in fitting if task not in awake]
         choice = self._choice_of_priority_issue() or self._choice_among(
             fitting=[*awake, *self._woken_for_areas(resting=resting)]
@@ -752,8 +787,7 @@ class DayPlanDraft:
         areas_with_other_work = {
             task.focus_area_name
             for task in self.unlisted
-            if task.work_name not in self.last_shown_by_resting_name
-            and self._lets_in(task=task)
+            if self._is_awake(task=task) and self._lets_in(task=task)
         }
         area_names = dict.fromkeys(
             task.focus_area_name
@@ -1151,6 +1185,11 @@ class DayPlanner:
     The most tasks to work on the list holds, the question not counted.
     """
 
+    most_left_out_named: int = 2
+    """
+    How many pieces of work the list names that it left out.
+    """
+
     rhythm: WeeklyRhythm = WeeklyRhythm()
     """
     How the owner's weeks run.
@@ -1243,9 +1282,10 @@ class DayPlanner:
             held_off_names=held_off,
             next_held_off_names=next_held_off,
         )
+        entries = (*draft.entries, *questions) or self._fallback_entries()
         return DayPlan(
             day=self.day,
-            entries=(*draft.entries, *questions) or self._fallback_entries(),
+            entries=entries,
             findings=(
                 *self._passed_deadlines(listable=listable),
                 *(
@@ -1287,23 +1327,50 @@ class DayPlanner:
             ends_not_asked_count=owner_questions.count_ends_not_asked(
                 open_work=open_work
             ),
-            account=self._account(review=review, draft=draft),
+            account=self._account(review=review, draft=draft, entries=entries),
         )
 
-    def _account(self, *, review: GoalReview, draft: DayPlanDraft) -> ListAccount:
+    def _account(
+        self,
+        *,
+        review: GoalReview,
+        draft: DayPlanDraft,
+        entries: tuple[DayPlanEntry, ...],
+    ) -> ListAccount:
         """
         :param review: The day before the list.
         :param draft: The filled list.
+        :param entries: What the day shows.
         :return: Why the list is as it is.
         """
-        listed = Counter(entry.task.focus_area_name for entry in draft.entries)
-        passed_over = {
-            task.focus_area_name
-            for task in draft.unlisted
-            if task.work_name not in draft.last_shown_by_resting_name
+        to_work_on = [entry.task for entry in entries if entry.question is None]
+        listed = Counter(task.focus_area_name for task in to_work_on)
+        put_off = [
+            task
+            for task, reason in self._absent_with_reasons(assessed=review.tasks)
+            if reason is AbsenceReason.PUT_OFF
+        ]
+        reason_by_area = {
+            **{
+                task.focus_area_name: ShareShortfallReason.PUT_OFF
+                for task in put_off
+                if task.is_worth_listing
+            },
+            **{
+                area_name: draft.shortfall_reason_of(area_name=area_name)
+                for area_name in {task.focus_area_name for task in draft.unlisted}
+            },
         }
+        left_out = [
+            *((task, ShareShortfallReason.PUT_OFF) for task in put_off),
+            *(
+                (task, draft.passing_over_reason_of(task=task))
+                for task in self.benefit_order.arrange(tasks=draft.unlisted)
+            ),
+        ]
         return ListAccount(
             done_points=draft.logged_points,
+            listed_points=sum(task.ledger_points for task in to_work_on),
             areas=tuple(
                 AreaAccount(
                     focus_area_name=area_name,
@@ -1311,53 +1378,20 @@ class DayPlanner:
                     most_points=draft.ledger.most_points_of(area_name=area_name),
                     counted_points=review.ledger.points_of(area_name=area_name),
                     listed_count=listed[area_name],
-                    shortfall_reason=(
-                        draft.shortfall_reason_of(area_name=area_name)
-                        if area_name in passed_over
-                        else None
-                    ),
+                    shortfall_reason=reason_by_area.get(area_name),
                 )
                 for area_name in self.policy.focus_area_names
             ),
-            left_out=self._first_left_out(assessed=review.tasks, draft=draft),
+            left_out=tuple(
+                LeftOutWork(work=task.work_reference, reason=reason)
+                for task, reason in left_out[: self.most_left_out_named]
+            ),
             priority_issue_count=(
-                sum(task.priority_issue is not None for task in review.tasks)
+                sum(task.priority_issue is not None for task in to_work_on)
                 if self.knowledge.settings.priority_issue_authors
                 else None
             ),
-        )
-
-    def _first_left_out(
-        self, *, assessed: tuple[AssessedTask, ...], draft: DayPlanDraft, most: int = 3
-    ) -> tuple[LeftOutWork, ...]:
-        """
-        :param assessed: Every task there is.
-        :param draft: The filled list.
-        :param most: How many pieces are named.
-        :return: What the owner put off, then what helps them most of the rest.
-        """
-        left_out = [
-            *(
-                (task, reason)
-                for task, reason in self._absent_with_reasons(assessed=assessed)
-                if reason is AbsenceReason.PUT_OFF
-            ),
-            *(
-                (
-                    task,
-                    (
-                        draft.passing_over_reason_of(task=task)
-                        if reason is HiddenReason.RANKED_LOWER
-                        else reason
-                    ),
-                )
-                for task in self.benefit_order.arrange(tasks=draft.unlisted)
-                for reason in (draft.unlisted_reason_of(task=task),)
-            ),
-        ]
-        return tuple(
-            LeftOutWork(work=task.work_reference, reason=reason)
-            for task, reason in left_out[:most]
+            unread_repository_count=self.knowledge.observations.unread_repository_count,
         )
 
     def _review_of(

@@ -916,6 +916,27 @@ def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
     assert str(repository) in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("refusal", "is_kept"), [(HTTPStatus.GONE, False), (HTTPStatus.FORBIDDEN, True)]
+)
+def test_github_source_keeps_why_issues_could_not_be_listed(
+    refusal: HTTPStatus, is_kept: bool
+):
+    """
+    Issues turned off are no refusal, as there are none.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(responses=details_of(repository), refusal=refusal)
+    )
+
+    source.open_issues_opened_by(
+        author=GitHubAccount(login="bakery-client"), repository=repository
+    )
+
+    assert (source.issue_refusal_of(repository=repository) is not None) == is_kept
+
+
 def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
     """
     Of the recorded ones only #44 is a pull request closed without merging.

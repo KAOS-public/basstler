@@ -52,9 +52,9 @@ function siteAnsweredLine(answer, line, whenTakenBack) {
   undo.textContent = {{ answering_label.UNDO | tojson }};
   undo.addEventListener("click", function () {
     undo.disabled = true;
-    siteSendAnswer(answer, { "{{ posted_answer_field.UNDONE }}": "true" }).then(function (lineNow) {
+    siteSendAnswer(answer, { "{{ posted_answer_field.UNDONE }}": "true" }).then(function () {
       answered.remove();
-      whenTakenBack(lineNow);
+      whenTakenBack();
     }, function () {
       undo.disabled = false;
       siteShowNotSaved(answered);
@@ -64,31 +64,20 @@ function siteAnsweredLine(answer, line, whenTakenBack) {
   return answered;
 }
 
-// Marks the wish that holds, and says so below the buttons, which stay.
-function siteShowWish(card, answer, line) {
-  var answerName = "{{ private_day_attribute.ANSWER }}";
-  var buttons = Array.from(card.querySelectorAll("[" + answerName + "]"));
-  function mark(standing) {
-    buttons.forEach(function (button) {
-      button.setAttribute("aria-pressed", button.getAttribute(answerName) === standing);
-    });
-  }
-  card.querySelectorAll(".answered-line").forEach(function (earlier) { earlier.remove(); });
-  mark(answer);
-  card.append(siteAnsweredLine(answer, line, function (lineNow) {
-    mark(card.getAttribute("{{ private_day_attribute.WISHES }}"));
-    if (lineNow !== line) {
-      var opposite = buttons.find(function (button) { return button.getAttribute(answerName) !== answer; });
-      siteShowWish(card, opposite.getAttribute(answerName), lineNow);
-    }
-  }));
+// Shows a remark above its field, which then takes the one numbered after it.
+function siteAskForNextRemark(card, answer, line) {
+  var next = answer.replace(/\d+$/, function (number) { return Number(number) + 1; });
+  var form = card.querySelector("form");
+  form.reset();
+  form.setAttribute("{{ private_day_attribute.ANSWER_DETAILS }}", next);
+  card.before(siteAnsweredLine(answer, line, function () {}));
 }
 
 // Shows one line with Undo in place of what was answered.
 function siteGiveWay(card, answer, line) {
   siteForgetProblem(card);
-  if (card.hasAttribute("{{ private_day_attribute.WISHES }}")) {
-    siteShowWish(card, answer, line);
+  if (card.hasAttribute("{{ private_day_attribute.REMARKS }}")) {
+    siteAskForNextRemark(card, answer, line);
     return;
   }
   card.after(siteAnsweredLine(answer, line, function () {
@@ -167,10 +156,11 @@ function siteSendDetails(event) {
 function siteShowStandingAnswers() {
   document.querySelectorAll("[{{ private_day_attribute.STANDING_ANSWER }}]").forEach(function (standing) {
     var answer = standing.getAttribute("{{ private_day_attribute.STANDING_ANSWER }}");
-    var button = siteElementAbout("{{ private_day_attribute.ANSWER }}", answer);
+    var answered = siteElementAbout("{{ private_day_attribute.ANSWER }}", answer)
+      || siteElementAbout("{{ private_day_attribute.REMARKS }}", answer.split("/")[0]);
     standing.remove();
-    if (button) {
-      siteGiveWay(button.closest("article"), answer, standing.textContent);
+    if (answered) {
+      siteGiveWay(answered.closest("article"), answer, standing.textContent);
     } else {
       siteFoldAnswer(answer, standing.textContent);
     }

@@ -41,8 +41,8 @@ def make_day(
     made_at: datetime | None = None,
 ) -> None:
     """
-    Make your day in one run: collect your answers, look at the state of the work when
-    that is over a day old, rank, choose the list, and write the page as one file.
+    Make your day in one run: collect your answers, look at the state of the work,
+    of all of it once the last such look is over a day old, else of your lists' alone, rank, choose the list, and write the page as one file.
 
     A run names each step as it begins and stops at the first that fails.
 

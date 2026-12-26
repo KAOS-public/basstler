@@ -9,11 +9,16 @@ from datetime import timedelta
 
 import pytest
 
+from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.issue import ListedPullRequest
 from basstler.github.repository import IssueReference, PullRequestReference
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.work_observation.listed_work_look import ListedWorkLook
-from basstler.recommender.observations import Observations, ObservedWork
+from basstler.recommender.observations import (
+    Observations,
+    ObservedWork,
+    RepositoryListing,
+)
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
@@ -31,6 +36,7 @@ from .test_state_gathering import (
     PLANNED_DAY,
     clients_issue,
     finishing,
+    gather_state,
     list_review,
     listed_on_github,
     plan_of,
@@ -297,3 +303,27 @@ def test_an_issue_opened_since_the_last_look_is_found(observed_world: ObservedWo
     after = refresh(world=client_world)
 
     assert [issue.work.number for issue in after.priority_issues] == [41, 42]
+
+
+def test_the_command_writes_which_repository_refused_its_issues(
+    observed_world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Though the look at the lists' work keeps every other source as it was.
+    """
+    client_world = with_clients_issues(world=observed_world)
+    folder = client_world.private_folder
+    client_world.owner.write_to(folder=folder)
+    gather_state(world=client_world, monkeypatch=monkeypatch)
+    before = Observations.read_from(folder=folder)
+    client_world.pull_requests.issue_refusals[FORK] = GitHubUnreachableError(
+        method="GET", path="issues", reason="gone"
+    )
+
+    gather_state("--only-listed-work", world=client_world, monkeypatch=monkeypatch)
+
+    after = Observations.read_from(folder=folder)
+    refused = RepositoryListing.ISSUES.source_name(repository=FORK)
+    assert after.source_by_name[refused].problem is not None
+    assert after.source_by_name.keys() == before.source_by_name.keys()
+    assert (before.unread_repository_count, after.unread_repository_count) == (0, 1)

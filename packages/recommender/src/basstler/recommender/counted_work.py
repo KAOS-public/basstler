@@ -118,19 +118,17 @@ class CountedWork:
         days_finished = listed.days_by_work_name
         for review in knowledge.observations.sent_reviews:
             week = review.day.isocalendar()[:2]
+            last_day = last_day_by_name.get(review.work_name)
             task = knowledge.shown.last_listed(
-                work_names=review.names, until=review.day, task_kind=TaskKind.REVIEW
+                work_names=review.names,
+                until=review.day,
+                task_kind=TaskKind.REVIEW,
+                after=last_day,
             )
             if task is not None:
-                is_listed_again = knowledge.shown.last_listed(
-                    work_names=review.names,
-                    until=review.day,
-                    task_kind=TaskKind.REVIEW,
-                    after=last_day_by_name.get(review.work_name),
-                )
-                if is_listed_again is None:
-                    continue
                 last_day_by_name[review.work_name] = review.day
+            elif last_day is not None:
+                continue
             counted_days = [
                 day for name in review.names for day in days_done.get(name, ())
             ]

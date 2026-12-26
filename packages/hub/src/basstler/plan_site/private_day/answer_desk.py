@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
+from itertools import count
 from typing import Annotated
 
 from pydantic import Field
@@ -113,7 +114,7 @@ class AnswerDesk:
             StandingAnswer(
                 answer=offered.identifier, line=offered.line_of(document=document)
             )
-            for group in self.answered_groups
+            for group in (*self.answered_groups, *self._remarks())
             for offered in group
             if (document := self._standing_document(offered=offered)) is not None
         )
@@ -135,15 +136,14 @@ class AnswerDesk:
     def take(self, *, posted: PostedAnswer) -> str | None:
         """
         :param posted: A press of a button.
-        :return: The line to show once the answer is stored, or of the one that holds
-            again once it is taken back; ``None`` when the day does not offer it, it
-            lacks something or is not there to take back.
+        :return: The line to show once the answer is stored, ``None`` when the day does
+            not offer it, it lacks something or is not there to take back.
         """
         with self.lock:
             found = next(
                 (
                     (offered, group)
-                    for group in self._answer_groups()
+                    for group in (*self._answer_groups(), *self._remarks())
                     for offered in group
                     if offered.identifier == posted.answer
                 ),
@@ -153,13 +153,8 @@ class AnswerDesk:
                 return None
             offered, group = found
             if posted.undone:
-                if not self._take_back(offered=offered):
-                    return None
-                line_by_answer = {
-                    standing.answer: standing.line for standing in self.standing_answers
-                }
-                lines = (line_by_answer.get(other.identifier) for other in group)
-                return next(filter(None, lines), offered.confirmation)
+                is_taken_back = self._take_back(offered=offered)
+                return offered.confirmation if is_taken_back else None
             kept = self._keep(offered=offered, posted=posted, group=group)
             return None if kept is None else offered.line_of(document=kept)
 
@@ -175,7 +170,7 @@ class AnswerDesk:
             return False
         self.place.keep_answer(
             path=offered.path,
-            answer=standing.taken_back(at=self.clock()),
+            answer=replace(standing, undone=True, changed_at=self.clock()),
         )
         return True
 
@@ -202,7 +197,6 @@ class AnswerDesk:
             changed_at=None if earlier is None else now,
             sentence=posted.sentence,
             day=posted.day if isinstance(posted.day, date) else None,
-            replaced=None if earlier is None or earlier.undone else earlier,
         )
         if not offered.is_complete_with(given=given):
             return None
@@ -222,6 +216,19 @@ class AnswerDesk:
         if stored is None or stored.undone or not offered.is_given_by(document=stored):
             return None
         return stored
+
+    def _remarks(self) -> Iterator[tuple[OfferedAnswer, ...]]:
+        """
+        :return: Each remark the day was given, then the next one it takes.
+        """
+        day = self.place.read_day()
+        if day is None or day.list_reasons is None:
+            return
+        for number in count(1):
+            remark = day.list_reasons.remark.numbered(number=number)
+            yield (remark,)
+            if not self.place.read_answer(path=remark.path, kind=remark.document_kind):
+                return
 
     def _answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
         """

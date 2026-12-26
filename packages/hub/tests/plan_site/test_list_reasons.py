@@ -10,13 +10,24 @@ from pathlib import Path
 import pytest
 
 from basstler.github.account import GitHubAccount
-from basstler.plan_site.private_day.list_reasons import ListReasons, ListReasonsMaker
-from basstler.plan_site.private_day.private_task import PrivateTaskMaker
+from basstler.plan_site.private_day.list_reasons import ListReasons
 from basstler.plan_site.private_ranking_command import write_daily_list
+from basstler.github.repository import Repository
+from basstler.recommender.observations import (
+    Observations,
+    ObservedSource,
+    RepositoryListing,
+)
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.private_inputs import WorkDone, WorkLog
 
 from .private_day_making import MONDAY, PrivateMorning
+
+
+BAKERY, GARDEN = (Repository(owner="bakery", name=name) for name in ("bread", "garden"))
+"""
+Two repositories.
+"""
 
 
 @pytest.fixture
@@ -54,25 +65,43 @@ def test_each_line_says_what_the_run_recorded(morning: PrivateMorning):
     The figure script is the next step of the goal named the defence.
     """
     assert lines_of(morning.day_with_answers.list_reasons) == [
-        "PhD. At least 18 points, 0 counted. 3 tasks.",
-        "Own tools. At most 9 points, 0 counted. Nothing useful is ready.",
-        "Startup. 0 counted. Nothing useful is ready.",
-        "1. Work with the nearest deadline waits for it.",
-        "2. PhD is furthest behind its least share. The defence first.",
-        "3. PhD is furthest behind its least share.",
+        "PhD. 0 of at least 18 points. 3 tasks.",
+        "Own tools. 0 of at most 9 points. Put off by you.",
+        "Startup. 0 points. Nothing known to help is ready.",
+        "1. Frees work with a near deadline.",
+        "2. PhD is furthest behind. The defence first.",
+        "3. PhD is furthest behind.",
         "4. Nobody knows whom it helps.",
         "Make the build\u2026: Put off by you.",
+        "Calendar export loses\u2026: Your rule keeps new ideas back.",
     ]
 
 
 def test_the_startup_line_says_how_many_issues_go_first(morning: PrivateMorning):
     """
-    Once an account is named whose issues do.
+    Once an account is named whose issues do, and how many repositories nobody could
+    read them of: the one whose pull requests and issues both failed counts once.
     """
     folder = morning.private_folder
     replace(
         OwnerSettings.read_from(folder=folder),
         priority_issue_authors=(GitHubAccount(login="bakery-client"),),
+    ).write_to(folder=folder)
+    observations = Observations.read_from(folder=folder)
+    replace(
+        observations,
+        sources=tuple(
+            ObservedSource(
+                name=listing.source_name(repository=repository),
+                read_at=None,
+                problem="refused",
+            )
+            for listing, repository in (
+                (RepositoryListing.PULL_REQUESTS, BAKERY),
+                (RepositoryListing.ISSUES, BAKERY),
+                (RepositoryListing.ISSUES, GARDEN),
+            )
+        ),
     ).write_to(folder=folder)
     rewrite_list(morning=morning)
 
@@ -81,7 +110,7 @@ def test_the_startup_line_says_how_many_issues_go_first(morning: PrivateMorning)
         for line in lines_of(morning.day_with_answers.list_reasons)
         if line.startswith("Startup.")
     ]
-    assert startup.endswith("Issues waiting for you go first: 0 open.")
+    assert startup.endswith("Issues listed first: 0. Repositories not read: 2.")
 
 
 def test_what_was_done_on_the_day_is_kept_beside_what_is_listed(
@@ -109,7 +138,7 @@ def test_what_was_done_on_the_day_is_kept_beside_what_is_listed(
     ("subject", "outcome"),
     [
         ("PhD.", "Each Refresh uses it. Your weekly shares stay."),
-        ("Startup.", "It moves no task yet: nothing useful is ready here."),
+        ("Startup.", "It moves no task yet. Nothing known to help is ready."),
     ],
 )
 def test_a_wish_says_whether_it_moves_anything(
@@ -126,16 +155,3 @@ def test_a_wish_says_whether_it_moves_anything(
 
     assert [wish.label for wish in area.wishes] == ["More", "Less"]
     assert all(wish.confirmation.endswith(f". {outcome}") for wish in area.wishes)
-
-
-def test_left_out_work_gives_way_to_the_word_limit(morning: PrivateMorning):
-    """
-    The last of it first; the other lines stay.
-    """
-    facts = morning.facts
-    maker = ListReasonsMaker(facts=facts, task_maker=PrivateTaskMaker(facts=facts))
-    reasons = maker.list_reasons
-
-    shorter = replace(maker, most_words=reasons.word_count - 1).list_reasons
-
-    assert lines_of(shorter) == lines_of(reasons)[:-1]

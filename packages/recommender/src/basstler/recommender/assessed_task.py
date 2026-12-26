@@ -970,9 +970,9 @@ class OwnerKnowledge:
         """
         :param day: A day.
         :return: The preferences that hold then, without those the owner ended when they
-            were asked and those a later one of them wants the opposite of.
+            were asked.
         """
-        holding = tuple(
+        return tuple(
             preference
             for preference in self.preferences.in_effect_on(day=day)
             if preference.page_answer is None
@@ -983,15 +983,6 @@ class OwnerKnowledge:
             )
             is None
             or answer.option != StillWantedOption.DROP
-        )
-        in_order = sorted(holding, key=lambda wish: wish.stated_on or date.min)
-        return tuple(
-            preference
-            for preference in holding
-            if not any(
-                preference.is_opposite_of(other=later)
-                for later in in_order[in_order.index(preference) + 1 :]
-            )
         )
 
     @cached_property
@@ -1846,6 +1837,7 @@ class OwnerKnowledge:
                 )
             if known_size_bucket is not None:
                 known_size_bucket = known_size_bucket.for_review()
+        priority_issue = self.priority_issue_by_work_name.get(work_name)
         assessed = AssessedTask(
             associated_object=task,
             size_buckets=policy.size_buckets,
@@ -1858,7 +1850,10 @@ class OwnerKnowledge:
             correction=correction,
             counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,
-                label=next(iter(task.focus_area_names), None),
+                label=next(
+                    iter(task.focus_area_names),
+                    priority_issue and priority_issue.focus_area_name,
+                ),
                 work_name=work_name,
             ),
             confirmed_day=self.page_answers.confirmed_day_of(work_name=work_name),
@@ -1879,7 +1874,7 @@ class OwnerKnowledge:
                 for name in self.names_waiting_by_awaited_name.get(work_name, ())
             ),
             issue=self._issue_of(task=task),
-            priority_issue=self.priority_issue_by_work_name.get(work_name),
+            priority_issue=priority_issue,
             freed_work=self._freed_work_of(
                 task=task.associated_object, day=day, titles=titles
             ),

@@ -271,6 +271,22 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
 # %% what was read
 
 
+class RepositoryListing(StrEnum):
+    """
+    What GitHub lists of a repository, each a source of its own.
+    """
+
+    PULL_REQUESTS = "pull requests of"
+    ISSUES = "issues of"
+
+    def source_name(self, *, repository: Repository) -> str:
+        """
+        :param repository: A repository.
+        :return: The name of its listing as a source.
+        """
+        return f"{self} {repository}"
+
+
 class ObservedSource(NamedPolicyEntry):
     """
     One place observations are read from.
@@ -294,14 +310,6 @@ class ObservedSource(NamedPolicyEntry):
     @property
     def distinguishing_name(self) -> str:
         return self.name.casefold()
-
-    @staticmethod
-    def name_of_pull_requests(*, repository: Repository) -> str:
-        """
-        :param repository: A repository.
-        :return: The name of its pull requests as a source.
-        """
-        return f"pull requests of {repository}"
 
 
 class PaperDay(PolicySection):
@@ -471,12 +479,25 @@ class Observations(
             )
         )
 
+    @property
+    def unread_repository_count(self) -> int:
+        """
+        How many repositories have pull requests or issues the last look could not read.
+        """
+        return len(
+            {
+                source.name.split()[-1]
+                for source in self.sources
+                if source.problem and source.name.startswith(tuple(RepositoryListing))
+            }
+        )
+
     def reads_pull_requests_of(self, *, repository: Repository) -> bool:
         """
         :param repository: A repository.
         :return: Whether the last look could read its issues and pull requests.
         """
-        name = ObservedSource.name_of_pull_requests(repository=repository)
+        name = RepositoryListing.PULL_REQUESTS.source_name(repository=repository)
         source = self.source_by_name.get(name.casefold())
         return source is not None and source.problem is None
 

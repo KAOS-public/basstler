@@ -598,6 +598,16 @@ def test_a_review_a_list_asked_for_counts_once_each_time_it_was_listed(
     ) == {date(2030, 1, day_of_month): ("thesis", 5) for day_of_month in days_counted}
 
 
+def test_work_listed_as_a_review_counts_nothing_by_its_merge_alone():
+    """
+    A colleague merged it, and the owner never sent a review.
+    """
+    figures = observed(title="Draw the figures by a script")
+    days = (listing(work=figures.work, task_kind=TaskKind.REVIEW),)
+
+    assert points_from_lists(knowledge=seen_with(works=(figures,), days=days)) == {}
+
+
 # %% work that was given up
 
 
@@ -641,8 +651,12 @@ def dropped_on(*, day: date, work: WorkReference) -> OwnerKnowledge:
 
 @pytest.mark.parametrize(
     ("day_dropped", "is_counted"),
-    [(date(2030, 1, 22), False), (date(2030, 1, 24), True)],
-    ids=["before the merge", "after the merge"],
+    [
+        (date(2030, 1, 22), False),
+        (date(2030, 1, 23), False),
+        (date(2030, 1, 24), True),
+    ],
+    ids=["before the merge", "on the day of the merge", "after the merge"],
 )
 def test_dropped_work_that_is_merged_later_counts_nothing(
     day_dropped: date, is_counted: bool
@@ -717,8 +731,8 @@ def test_merged_work_a_correction_gives_to_somebody_else_counts_nothing(
 
 @pytest.mark.parametrize(
     ("day_set_aside", "is_counted"),
-    [(date(2030, 1, 22), False), (date(2030, 1, 23), True)],
-    ids=["before the merge", "on the day of the merge"],
+    [(date(2030, 1, 23), False), (date(2030, 1, 24), True)],
+    ids=["on the day of the merge", "after the merge"],
 )
 def test_work_its_plan_handed_over_counts_nothing_when_it_is_merged_later(
     day_set_aside: date, is_counted: bool

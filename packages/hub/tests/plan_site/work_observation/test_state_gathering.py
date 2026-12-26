@@ -2525,3 +2525,22 @@ def test_such_an_issue_stays_while_its_repository_cannot_be_read(
     after = client_world.look(made_at=NEXT_LOOK)
 
     assert after.priority_issues == before.priority_issues != ()
+
+
+def test_issues_stay_and_are_told_of_while_their_repository_refuses_them(
+    observed_world: ObservedWorld,
+):
+    """
+    Its pull requests can still be read.
+    """
+    client_world = with_clients_issues(world=observed_world)
+    before = client_world.look()
+    client_world.pull_requests.dated_issues.pop(FORK)
+    client_world.pull_requests.issue_refusals[FORK] = GitHubUnreachableError(
+        method="GET", path="issues", reason="gone"
+    )
+
+    after = client_world.look(made_at=NEXT_LOOK)
+
+    assert after.priority_issues == before.priority_issues != ()
+    assert (before.unread_repository_count, after.unread_repository_count) == (0, 1)

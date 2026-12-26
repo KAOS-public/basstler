@@ -5,7 +5,7 @@ Why the day's list is as it is, in few words and only as its run recorded it.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import groupby
 
 from basstler.json_model import ValidatedJSONModel
@@ -18,14 +18,9 @@ from basstler.plan_site.private_day.offered_answers import (
 )
 from basstler.plan_site.private_day.private_task import PrivateTaskMaker
 from basstler.recommender.area_scope import STARTUP_AREA_NAME
-from basstler.recommender.day_plan import (
-    AreaAccount,
-    ListingReason,
-    ShareShortfallReason,
-)
+from basstler.recommender.day_plan import AreaAccount, ListingReason
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import AnswerNeed
-from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
 from basstler.recommender.private_inputs import PreferenceDirection
 from basstler.recommender.wording import (
     BeginningOfText,
@@ -34,18 +29,6 @@ from basstler.recommender.wording import (
     SentenceStart,
 )
 from basstler.recommender.work_order import PlacingReason
-
-SHORTFALL_WORDS: dict[ShareShortfallReason, str] = {
-    ShareShortfallReason.DATED_WORK_FIRST: "Work with a near deadline came first.",
-    ShareShortfallReason.OTHER_AREA_FIRST: "Other areas came first.",
-    ShareShortfallReason.NO_ROOM_LEFT: "No room left today.",
-    ShareShortfallReason.AREA_AT_MOST_SHARE: "Too large for this week.",
-    ShareShortfallReason.ONLY_IDEAS_LEFT: "Only new ideas are left.",
-    ShareShortfallReason.LIST_FULL: "The list was full.",
-}
-"""
-Why an area or a piece of work got no place on the day.
-"""
 
 # %% what the page shows
 
@@ -76,11 +59,6 @@ class AreaReasons(ReasonLine):
     The buttons for more and for less of it.
     """
 
-    standing_wish: str | None
-    """
-    Which of them an answer elsewhere gave already, by its identifier.
-    """
-
 
 class ListReasons(ValidatedJSONModel):
     """
@@ -102,33 +80,18 @@ class ListReasons(ValidatedJSONModel):
     Why some work is not.
     """
 
-    remarks: tuple[OfferedRemark, ...]
+    remark: OfferedRemark
     """
-    The fields for what the owner would change, shown one after the other.
+    The field for what the owner would change.
     """
 
     @property
     def answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
         """
-        Its answers, those about one thing together.
+        The answers about each area.
         """
         for area in self.areas:
             yield area.wishes
-        for remark in self.remarks:
-            yield (remark,)
-
-    @property
-    def word_count(self) -> int:
-        """
-        How many words a reader sees, headings and buttons included.
-        """
-        lines = [*self.areas, *self.listed, *self.left_out]
-        texts = [
-            "Why these? This week Today Left out What would you change? Save",
-            *(f"{line.subject} {line.text}" for line in lines),
-            *(wish.label for area in self.areas for wish in area.wishes),
-        ]
-        return len(" ".join(texts).split())
 
 
 # %% making it
@@ -150,19 +113,9 @@ class ListReasonsMaker:
     What names each task in few words.
     """
 
-    most_words: int = 90
-    """
-    How many words a reader sees; left-out work gives way first.
-    """
-
     most_title_words: int = 3
     """
     How many words of a title are shown.
-    """
-
-    most_remarks: int = 5
-    """
-    How many remarks a day takes.
     """
 
     @property
@@ -170,56 +123,37 @@ class ListReasonsMaker:
         """
         The reasons.
         """
-        reasons = ListReasons(
+        return ListReasons(
             areas=tuple(self._areas()),
             listed=tuple(self._listed()),
             left_out=tuple(self._left_out()),
-            remarks=tuple(
-                OfferedRemark(
-                    path=PageDocumentPath(
-                        collection=PageCollection.REMARKS,
-                        identifier=f"{self.facts.day.isoformat()}--{number}",
-                    ),
-                    label="Save",
-                    confirmation="Kept until a session reads it. No rule uses it.",
-                    explanation="What would you change?",
-                    needs=AnswerNeed.SENTENCE,
-                )
-                for number in range(1, self.most_remarks + 1)
+            remark=OfferedRemark(
+                path=PageDocumentPath(
+                    collection=PageCollection.REMARKS,
+                    identifier=f"{self.facts.day.isoformat()}--1",
+                ),
+                label="Save",
+                confirmation="Kept for you to read. No rule uses it.",
+                explanation="What would you change?",
+                needs=AnswerNeed.SENTENCE,
             ),
         )
-        while reasons.word_count > self.most_words and reasons.left_out:
-            reasons = replace(reasons, left_out=reasons.left_out[:-1])
-        return reasons
 
     def _areas(self) -> Iterator[AreaReasons]:
         """
-        :return: Each area with a share or with a task, and the startup work.
+        :return: Each area with a share, and the startup work.
         """
         for area in self.facts.daily_list.account.areas:
             has_share = area.least_points or area.most_points is not None
-            is_startup = area.focus_area_name == STARTUP_AREA_NAME
-            if not (has_share or area.listed_count or is_startup):
+            if area.focus_area_name != STARTUP_AREA_NAME and not has_share:
                 continue
             word = self.facts.areas.word_of(area_name=area.focus_area_name)
-            wishes = {
-                direction: self._wish(area=area, word=word, direction=direction)
-                for direction in PreferenceDirection
-            }
             yield AreaReasons(
                 subject=f"{SentenceStart(words=word).text}.",
                 text=" ".join(self._sentences_about(area=area)),
-                wishes=tuple(wishes.values()),
-                standing_wish=next(
-                    (
-                        wishes[preference.direction].identifier
-                        for preference in self.facts.knowledge.preferences_on(
-                            day=self.facts.day
-                        )
-                        if area.focus_area_name in preference.focus_area_names
-                        and preference.page_answer != self._wish_path(area=area)
-                    ),
-                    None,
+                wishes=tuple(
+                    self._wish(area=area, word=word, direction=direction)
+                    for direction in PreferenceDirection
                 ),
             )
 
@@ -229,31 +163,31 @@ class ListReasonsMaker:
         :return: Its share and what was done for it, how many tasks it has or why none,
             then for the startup work the issues that go before everything.
         """
-        counted = f"{area.counted_points:g} counted."
+        share = ""
         if area.least_points:
-            yield f"At least {area.least_points:g} points, {counted}"
+            share = f" of at least {area.least_points:g}"
         elif area.most_points is not None:
-            yield f"At most {area.most_points:g} points, {counted}"
-        else:
-            yield counted
+            share = f" of at most {area.most_points:g}"
+        yield f"{area.counted_points:g}{share} points."
         if area.listed_count:
             yield f"{CountedNoun(count=area.listed_count, singular='task').text}."
-        elif area.shortfall_reason is not None:
-            yield SHORTFALL_WORDS[area.shortfall_reason]
         else:
-            yield "Nothing useful is ready."
-        issue_count = self.facts.daily_list.account.priority_issue_count
-        if area.focus_area_name == STARTUP_AREA_NAME and issue_count is not None:
-            yield f"Issues waiting for you go first: {issue_count} open."
+            yield self._why_none(area=area)
+        account = self.facts.daily_list.account
+        issue_count = account.priority_issue_count
+        if area.focus_area_name != STARTUP_AREA_NAME or issue_count is None:
+            return
+        yield f"Issues listed first: {issue_count}."
+        if account.unread_repository_count:
+            yield f"Repositories not read: {account.unread_repository_count}."
 
-    @staticmethod
-    def _wish_path(*, area: AreaAccount) -> PageDocumentPath:
+    def _why_none(self, *, area: AreaAccount) -> str:
         """
         :param area: What an area has.
-        :return: The document of what the owner wants of it, which holds one direction.
+        :return: Why it has no more tasks.
         """
-        return PageDocumentPath.of_name(
-            collection=PageCollection.PREFERENCES, name=f"area/{area.focus_area_name}"
+        return self._sentence(
+            words=area.shortfall_reason or "nothing known to help is ready"
         )
 
     def _wish(
@@ -263,20 +197,23 @@ class ListReasonsMaker:
         :param area: What an area has.
         :param word: What the page calls it.
         :param direction: Whether more or less of it is wanted.
-        :return: The button saying so, with what it does.
+        :return: The button saying so, with what it does; both of an area share a
+            document, which holds one direction.
         """
-        is_moved = area.shortfall_reason is not None or any(
+        reason = area.shortfall_reason
+        has_movable_task = any(
             entry.focus_area_name == area.focus_area_name
             and entry.listed_because is not ListingReason.PRIORITY_ISSUE
             for entry in self.facts.daily_list.entries
         )
-        outcome = (
-            "Each Refresh uses it. Your weekly shares stay."
-            if is_moved
-            else "It moves no task yet: nothing useful is ready here."
-        )
+        outcome = "Each Refresh uses it. Your weekly shares stay."
+        if not has_movable_task and (reason is None or reason.holds_in_every_order):
+            outcome = f"It moves no task yet. {self._why_none(area=area)}"
         return OfferedWish(
-            path=self._wish_path(area=area),
+            path=PageDocumentPath.of_name(
+                collection=PageCollection.PREFERENCES,
+                name=f"area/{area.focus_area_name}",
+            ),
             label=SentenceStart(words=direction).text,
             confirmation=f"Kept: {direction} {word}. {outcome}",
             direction=direction,
@@ -318,11 +255,7 @@ class ListReasonsMaker:
             title = self.task_maker.task_from(task=task).title
             yield ReasonLine(
                 subject=f"{self._short(words=title)}:",
-                text=(
-                    SHORTFALL_WORDS[piece.reason]
-                    if isinstance(piece.reason, ShareShortfallReason)
-                    else self._sentence(words=WORDS_BY_LEFT_OUT_REASON[piece.reason])
-                ),
+                text=self._sentence(words=piece.reason),
             )
 
     @staticmethod

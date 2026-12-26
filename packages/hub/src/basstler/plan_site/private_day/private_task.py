@@ -73,7 +73,12 @@ class PrivateTask(ValidatedJSONModel):
 
     size_text: str
     """
-    The time or else the points it takes, empty when nobody knows.
+    The time or else the points it takes, empty for a question.
+    """
+
+    points_text: str
+    """
+    The points it takes of the day, empty for a question, which takes none.
     """
 
     state: StateChip
@@ -133,7 +138,7 @@ class PrivateTask(ValidatedJSONModel):
     def word_count_beside_title(self) -> int:
         """
         How many words it shows besides :attr:`title`, every button there can be
-        included.
+        included and the points beside a time left out.
         """
         texts = (
             self.kind_text,
@@ -210,12 +215,14 @@ class PrivateTaskMaker:
             reason = task.priority_issue.reason
         if is_question:
             reason = NOBODY_KNOWS
+        points = CountedNoun(count=task.ledger_points, singular="point").text
         shown = PrivateTask(
             work=task.work_reference,
             title=title,
             full_title=task.plain_title,
             task_kind=TaskKind.ANSWER if is_question else task.task_kind,
-            size_text=self._size_text_of(task=task),
+            size_text="" if is_question else self._time_text_of(task=task) or points,
+            points_text="" if is_question else points,
             state=state,
             reason=reason,
             action=action,
@@ -274,18 +281,16 @@ class PrivateTaskMaker:
                 return None
 
     @staticmethod
-    def _size_text_of(*, task: AssessedTask) -> str:
+    def _time_text_of(*, task: AssessedTask) -> str:
         """
         :param task: A task.
-        :return: What it takes, empty when nobody knows.
+        :return: The time it takes, empty when nobody says.
         """
-        minutes = task.minutes
-        if minutes is None:
-            points = task.ledger_points if task.is_effort_known else 0
-            return CountedNoun(count=points, singular="point").text if points else ""
-        hours, minutes_over = divmod(minutes, 60)
+        if task.minutes is None:
+            return ""
+        hours, minutes_over = divmod(task.minutes, 60)
         if minutes_over:
-            return f"{minutes} min"
+            return f"{task.minutes} min"
         return CountedNoun(count=hours, singular="hour").text
 
     @staticmethod

@@ -21,6 +21,7 @@ from basstler.recommender.exceptions import UndeclaredFocusArea
 from basstler.recommender.observations import (
     Observations,
     ObservedSource,
+    RepositoryListing,
     ObservedWork,
     SentReview,
 )
@@ -259,7 +260,7 @@ def kitchen_read(*, problem: str | None = None, **observed: Any) -> Observations
     return Observations(
         sources=(
             ObservedSource(
-                name=ObservedSource.name_of_pull_requests(repository=KITCHEN),
+                name=RepositoryListing.PULL_REQUESTS.source_name(repository=KITCHEN),
                 problem=problem,
             ),
         ),

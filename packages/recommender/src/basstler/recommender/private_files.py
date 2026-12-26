@@ -440,8 +440,8 @@ class AnsweredFiles:
     def _preferences_with(self, *, answered: AnsweredRecords) -> Preferences:
         """
         :param answered: What one run learned.
-        :return: The wishes; one taken back ended the day before, and one a reader said
-            the plans or areas of keeps them.
+        :return: The wishes; one taken back ended or replaced by a newer one ended the day
+            before, and one a reader said the plans or areas of keeps them.
         """
         placed = {
             preference.page_answer: preference
@@ -474,7 +474,15 @@ class AnsweredFiles:
                 (self.preferences.unplaced, StatedPreference),
             )
         )
-        return Preferences(preferences=placed_wishes, unplaced=unplaced_wishes)
+        return Preferences(
+            preferences=tuple(
+                wish.ended_by(day=last_day)
+                if any(wish.is_replaced_by(other=other) for other in placed_wishes)
+                else wish
+                for wish in placed_wishes
+            ),
+            unplaced=unplaced_wishes,
+        )
 
     @staticmethod
     def _placed_as(
