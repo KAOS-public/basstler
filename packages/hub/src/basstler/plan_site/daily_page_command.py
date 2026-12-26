@@ -5,7 +5,6 @@ the documents of the owner's page, which only ever read and write files.
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -13,7 +12,6 @@ from zoneinfo import ZoneInfo
 
 from cyclopts import App
 
-from basstler.plan_site.daily_list import DailyList
 from basstler.plan_site.daily_page.comparisons_section import ComparisonsSection
 from basstler.plan_site.daily_page.facts import PageFacts, PageSection
 from basstler.plan_site.daily_page.knowledge_sections import (
@@ -27,8 +25,6 @@ from basstler.plan_site.daily_page.list_sections import (
 )
 from basstler.plan_site.daily_page.questions_section import QuestionsSection
 from basstler.plan_site.daily_page.weeks_section import WeeksSection
-from basstler.plan_site.published_task import PublishedTask
-from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.answer_collection import (
     AnswerContext,
@@ -46,7 +42,6 @@ from basstler.recommender.page_export import PageExport
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDay, ShownDays
-from basstler.recommender.work_findings import WorkFindings
 from basstler.recommender.work_renames import WorkRenames
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -175,29 +170,13 @@ def write_daily_page(
     :raises EditionOverExport: If both folders are the same.
     :raises pydantic.ValidationError: If a file read is broken.
     """
-    ranking = Recommendations.read_from(file=recommendations)
-    written_list = DailyList.from_json(
-        data=json.loads(TextFile(path=daily_list).read())
-    )
-    knowledge = OwnerKnowledge.read_from(folder=private_folder)
-    written_policy = PriorityPolicy.from_yaml(text=TextFile(path=policy).read())
-    facts = PageFacts(
-        daily_list=written_list,
-        knowledge=knowledge,
-        findings=WorkFindings.read_from(folder=private_folder),
-        policy=written_policy,
-        tasks=knowledge.assess(
-            tasks=knowledge.own_tasks(
-                ranked=PublishedTask.every_task_of(recommendations=ranking),
-                waiting=ranking.waiting,
-            ),
-            policy=knowledge.settings.applied_to(policy=written_policy),
-            day=written_list.day,
-        ),
-        ranked_at=ranking.built_at,
+    facts = PageFacts.from_files(
+        daily_list=daily_list,
+        recommendations=recommendations,
+        private_folder=private_folder,
+        policy=policy,
         made_at=made_at or datetime.now(tz=UTC),
         time_zone=ZoneInfo(time_zone),
-        read_answers=AnsweredFiles.read_from(folder=private_folder).known_answers,
         export=(
             None
             if exported is None
@@ -244,7 +223,7 @@ def write_daily_page(
     ).with_day(
         shown=ShownDay(
             day=facts.day,
-            works=tuple(entry.work for entry in written_list.entries),
+            works=tuple(entry.work for entry in facts.daily_list.entries),
             questions=questions.asked_names,
         )
     ).write_to(folder=private_folder)
@@ -253,5 +232,5 @@ def write_daily_page(
         ", ".join(f"{counts[change]} {change}" for change in DocumentChange)
         + f", in {output.as_posix()}"
     )
-    for finding in written_list.findings:
+    for finding in facts.daily_list.findings:
         logger.info(f"finding: {finding.message}")

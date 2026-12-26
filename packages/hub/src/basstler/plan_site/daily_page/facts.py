@@ -5,17 +5,21 @@ collection's documents have in common.
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, tzinfo
 from functools import cached_property
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.published_task import PublishedTask
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.goal_outlook import GoalReview
@@ -23,9 +27,11 @@ from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.page_words import AreaWords
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.work_findings import WorkFindings
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.text_file import TextFile
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,6 +94,59 @@ class PageFacts:
     """
     Every comparison described for the page, asked already or not.
     """
+
+    @classmethod
+    def from_files(
+        cls,
+        *,
+        daily_list: Path,
+        recommendations: Path,
+        private_folder: Path,
+        policy: Path,
+        made_at: datetime,
+        time_zone: tzinfo,
+        export: PageExport | None = None,
+        drawn_comparisons: tuple[DrawnComparison, ...] = (),
+    ) -> PageFacts:
+        """
+        :param daily_list: The day's list, as ``daily-list`` wrote it.
+        :param recommendations: The ranking the list was made from.
+        :param private_folder: The folder with the owner's private inputs.
+        :param policy: The priority policy file.
+        :param made_at: When the documents are made.
+        :param time_zone: Where the owner's days begin.
+        :param export: The page as it is, ``None`` when nothing says.
+        :param drawn_comparisons: Every comparison described for the page.
+        :raises PrivateFolderMissing: If there is no private folder.
+        :raises pydantic.ValidationError: If a file read is broken.
+        :return: What the files say.
+        """
+        ranking = Recommendations.read_from(file=recommendations)
+        written_list = DailyList.from_json(
+            data=json.loads(TextFile(path=daily_list).read())
+        )
+        knowledge = OwnerKnowledge.read_from(folder=private_folder)
+        written_policy = PriorityPolicy.from_yaml(text=TextFile(path=policy).read())
+        return cls(
+            daily_list=written_list,
+            knowledge=knowledge,
+            findings=WorkFindings.read_from(folder=private_folder),
+            policy=written_policy,
+            tasks=knowledge.assess(
+                tasks=knowledge.own_tasks(
+                    ranked=PublishedTask.every_task_of(recommendations=ranking),
+                    waiting=ranking.waiting,
+                ),
+                policy=knowledge.settings.applied_to(policy=written_policy),
+                day=written_list.day,
+            ),
+            ranked_at=ranking.built_at,
+            made_at=made_at,
+            time_zone=time_zone,
+            read_answers=AnsweredFiles.read_from(folder=private_folder).known_answers,
+            export=export,
+            drawn_comparisons=drawn_comparisons,
+        )
 
     @property
     def day(self) -> date:

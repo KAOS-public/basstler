@@ -1,0 +1,240 @@
+"""
+The owner's own day and everything else they could do, in the order of what helps them.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date
+
+from pydantic import AwareDatetime
+
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan_site.daily_list import DailyListEntry
+from basstler.plan_site.daily_page.facts import PageFacts
+from basstler.plan_site.daily_page.work_links import WorkLinks
+from basstler.plan_site.exceptions import ListedWorkUnknown
+from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
+from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.benefit_order import BenefitOrder
+from basstler.recommender.page_documents import NamedWork
+from basstler.recommender.priority_policy import WeeklyTarget
+from basstler.recommender.short_texts import FoldedTaskLimits
+from basstler.recommender.wording import SentenceStart
+from basstler.recommender.work_reference import WorkReferenceText
+
+# %% what the page shows
+
+
+class AreaTasks(ValidatedJSONModel):
+    """
+    The ready tasks of one area.
+    """
+
+    area_word: str
+    """
+    What the page calls the area.
+    """
+
+    tasks: tuple[PrivateTask, ...]
+    """
+    The tasks, the one that helps most first.
+    """
+
+
+class PrivateDay(ValidatedJSONModel):
+    """
+    What the owner could do today by their private inputs, unlike
+    :class:`~basstler.plan_site.recommendations.Recommendations`, which every reader of
+    a site sees.
+    """
+
+    day: date
+    """
+    The day.
+    """
+
+    ranked_at: AwareDatetime
+    """
+    When the plans were last read.
+    """
+
+    today: tuple[PrivateTask, ...]
+    """
+    The tasks of the day, in the order to take them.
+    """
+
+    points: int
+    """
+    What the tasks of the day take together, questions left out.
+    """
+
+    most_points: int
+    """
+    What a day may hold.
+    """
+
+    other_tasks: tuple[AreaTasks, ...]
+    """
+    Every other task that is ready and known to be of use, the area the policy gives the
+    largest least share first.
+    """
+
+    unjudged: tuple[NamedWork, ...]
+    """
+    The ready work nobody judged.
+    """
+
+    @property
+    def other_task_count(self) -> int:
+        """
+        How many :attr:`other_tasks` there are.
+        """
+        return sum(len(area.tasks) for area in self.other_tasks)
+
+
+# %% making it
+
+
+@dataclass(frozen=True, kw_only=True)
+class PrivateDayMaker:
+    """
+    Puts the day's list and the other ready work on one page.
+    """
+
+    facts: PageFacts
+    """
+    What the morning knows.
+    """
+
+    benefit_order: BenefitOrder
+    """
+    The order of what helps the owner.
+    """
+
+    limits: FoldedTaskLimits = field(default_factory=FoldedTaskLimits)
+    """
+    How many words a task shows.
+    """
+
+    @property
+    def private_day(self) -> PrivateDay:
+        """
+        The day.
+
+        :raises ListedWorkUnknown: If the list holds work the other files do not.
+        """
+        entries = [
+            (entry, self._task_of(entry=entry))
+            for entry in self.facts.daily_list.entries
+        ]
+        listed_names = {task.work_name for _, task in entries}
+        others = [
+            task
+            for task in self.benefit_order.arrange(tasks=self.facts.tasks)
+            if task.is_listable and task.work_name not in listed_names
+        ]
+        links = WorkLinks(facts=self.facts)
+        return PrivateDay(
+            day=self.facts.day,
+            ranked_at=self.facts.ranked_at,
+            today=tuple(
+                self._listed(entry=entry, task=task) for entry, task in entries
+            ),
+            points=sum(
+                entry.effort.points or 0
+                for entry, _ in entries
+                if entry.question is None
+            ),
+            most_points=(
+                self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day
+            ),
+            other_tasks=self._by_area(
+                tasks=[task for task in others if task.is_worth_listing]
+            ),
+            unjudged=tuple(
+                links.named(work=task.work_reference)
+                for task in others
+                if task.is_usefulness_open
+            ),
+        )
+
+    @property
+    def _task_maker(self) -> PrivateTaskMaker:
+        """
+        What says each task in few words.
+        """
+        return PrivateTaskMaker(facts=self.facts, limits=self.limits)
+
+    def _task_of(self, *, entry: DailyListEntry) -> AssessedTask:
+        """
+        :param entry: An entry of the day's list.
+        :raises ListedWorkUnknown: If neither the ranking nor a private file has it.
+        :return: What is known of its work.
+        """
+        task = self.facts.task_of(work=entry.work)
+        if task is None:
+            raise ListedWorkUnknown(
+                work_name=WorkReferenceText().write(owned=entry.work)
+            )
+        return task
+
+    def _listed(self, *, entry: DailyListEntry, task: AssessedTask) -> PrivateTask:
+        """
+        :param entry: An entry of the day's list.
+        :param task: What is known of its work.
+        :return: The entry as the page shows it.
+        """
+        return self._task_maker.task_from(
+            task=task, question=entry.question, goal=entry.goal
+        )
+
+    def _by_area(self, *, tasks: list[AssessedTask]) -> tuple[AreaTasks, ...]:
+        """
+        :param tasks: Tasks, the one that helps most first.
+        :return: The tasks of each area, in the order of :meth:`_area_order`.
+        """
+        by_area: defaultdict[str | None, list[AssessedTask]] = defaultdict(list)
+        for task in tasks:
+            by_area[task.focus_area_name].append(task)
+        return tuple(
+            AreaTasks(
+                area_word=SentenceStart(
+                    words=self.facts.areas.word_of(area_name=area_name)
+                ).text,
+                tasks=tuple(
+                    self._task_maker.task_from(task=task) for task in by_area[area_name]
+                ),
+            )
+            for area_name in self._area_order
+            if area_name in by_area
+        )
+
+    @property
+    def _area_order(self) -> list[str | None]:
+        """
+        The areas, the largest least share leading, then those without a share as the
+        policy lists them, those with only a most share and at last none.
+        """
+        policy = self.facts.settled_policy
+        targets = {target.focus_area_name: target for target in policy.weekly_targets}
+
+        return [
+            *sorted(
+                policy.focus_area_names,
+                key=lambda area_name: self._place_of(target=targets.get(area_name)),
+            ),
+            None,
+        ]
+
+    @staticmethod
+    def _place_of(*, target: WeeklyTarget | None) -> tuple[float, bool]:
+        """
+        :param target: How much of a week an area gets, ``None`` where nothing says.
+        :return: What the areas are sorted by, the smallest leading.
+        """
+        if target is None:
+            return (0.0, False)
+        least_share = target.least_point_share_of_the_week or 0.0
+        return (-least_share, least_share == 0.0)

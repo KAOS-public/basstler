@@ -450,3 +450,28 @@ class LocalSitePortTaken(DataclassException):
             f":{self.port}` names it, and on Windows `netstat -ano | findstr "
             f":{self.port}` its process id."
         )
+
+
+# %% the owner's own day
+
+
+@dataclass(kw_only=True)
+class ListedWorkUnknown(DataclassException, LookupError):
+    """
+    Raised when a day's list holds work that neither the ranking nor a private file has,
+    so it was made from other files.
+    """
+
+    work_name: str
+    """
+    The work, as the list names it.
+    """
+
+    def error_message(self) -> str:
+        return f"the day's list holds {self.work_name}, which nothing else describes"
+
+    def suggest_correction(self) -> str:
+        return (
+            "make the list again with `basstler recommender daily-list` from the same "
+            "ranking and private folder"
+        )

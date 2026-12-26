@@ -31,6 +31,7 @@ from basstler.plan_site.cards import (
     PromotionButton,
     ResolveAction,
     ResolveLabel,
+    StartLabel,
     StartNowAction,
 )
 from basstler.plan_site.workflows import PlanSiteSecret
@@ -255,7 +256,7 @@ class ItemClassifier(HasPublishedPlanPages):
         Build the action that starts one not-started item.
         """
         return StartNowAction(
-            label="Start now",
+            label=StartLabel.START_NOW,
             plan_id=self.plan.id,
             item_identifier=item.identifier,
             difficulty=item.difficulty,

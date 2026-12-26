@@ -34,6 +34,51 @@ class CountedNoun:
 
 
 @dataclass(frozen=True, kw_only=True)
+class BeginningOfText:
+    """
+    As much of a text as there is room for, cut between two words.
+    """
+
+    words: str
+    """
+    The text.
+    """
+
+    most_words: int
+    """
+    How many of its words are kept.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Them, with an ellipsis where the text goes on.
+        """
+        words = self.words.split()
+        goes_on = "\u2026" if len(words) > self.most_words else ""
+        return f"{' '.join(words[: self.most_words])}{goes_on}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class SentenceStart:
+    """
+    Words that begin a sentence.
+    """
+
+    words: str
+    """
+    The words, at least one.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Them with a capital first letter, the others as they are.
+        """
+        return f"{self.words[0].upper()}{self.words[1:]}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class QuotedWords:
     """
     The beginning of a longer text, in quotation marks.
@@ -54,10 +99,8 @@ class QuotedWords:
         """
         Them, with an ellipsis where the text goes on.
         """
-        words = self.words.split()
-        quoted = " ".join(words[: self.most_words])
-        goes_on = "\u2026" if len(words) > self.most_words else ""
-        return f"\u201c{quoted}{goes_on}\u201d"
+        quoted = BeginningOfText(words=self.words, most_words=self.most_words)
+        return f"\u201c{quoted.text}\u201d"
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -359,6 +359,17 @@ class StartNowAction(PlanItemAction):
         return "/plan-item-kickoff"
 
 
+class StartLabel(StrEnum):
+    """
+    What a :class:`StartNowAction`'s button reads.
+    """
+
+    START_NOW = "Start now"
+    """
+    The item is not started and nothing holds it.
+    """
+
+
 class ResolveLabel(StrEnum):
     """
     What a :class:`ResolveAction`'s button reads, by what stalls its item.
