@@ -24,12 +24,15 @@ from basstler.review_triage.comparison import (
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
+    PythonComparison,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
-from basstler.review_triage.detection import RenameDetection
+from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.review_triage.markdown import MarkdownComparison as MarkdownComparison
+from basstler.review_triage.member_renames import MemberRenamer
+from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
@@ -109,7 +112,9 @@ class FileTriager(ChangeKindDetector):
         :return: Whether a reviewer has to read it.
         """
         context = replace(self.context, review_reasons=[])
-        kinds = self.judged_changes(change=change, context=context)
+        kinds = self.member_renamed_changes(change=change)
+        if kinds is None:
+            kinds = self.judged_changes(change=change, context=context)
         if change.previous_path is not None and kinds is not None:
             kinds |= {MechanicalChange.MOVE}
         if not kinds:
@@ -117,6 +122,31 @@ class FileTriager(ChangeKindDetector):
                 change=change, reasons=tuple(dict.fromkeys(context.review_reasons))
             )
         return MechanicalFile(change=change, kinds=kinds)
+
+    def member_renamed_changes(
+        self, *, change: FileVersions
+    ) -> frozenset[ChangeKind] | None:
+        """
+        :param change: A file the pull request changes.
+        :return: What its content change consists of once the occurrences proven to
+            refer to a renamed module member are renamed in its base version, ``None``
+            when none is or the change is not then provably mechanical.
+        """
+        renamer = self.context.member_renamer
+        if renamer is None or not PythonComparison.applies(change=change):
+            return None
+        renamed = renamer.renamed_base(change=change)
+        if renamed.text == change.base_text:
+            return None
+        kinds = self.judged_changes(
+            change=replace(change, base_text=renamed.text),
+            context=replace(
+                self.context,
+                optional_prose_renames=renamed.prose_renames,
+                review_reasons=[],
+            ),
+        )
+        return None if kinds is None else kinds | {MechanicalChange.RENAME}
 
     @staticmethod
     def judged_changes(
@@ -167,6 +197,7 @@ class PullRequestTriager(ChangeKindDetector):
 
     rename_sources: tuple[RenameSource, ...] = (
         RenameDetection(),
+        MemberRenameDetection(),
         ModuleMoveDetection(),
         DefinitionMoveDetection(),
         FileMoveDetection(),
@@ -197,9 +228,8 @@ class PullRequestTriager(ChangeKindDetector):
                 source.decisions(changes=own_changes) for source in self.rename_sources
             )
         )
-        base_definitions = DefinitionIndex(
-            search=CommitModules(tree=own_changes.commits.base_tree)
-        )
+        base_modules = CommitModules(tree=own_changes.commits.base_tree)
+        base_definitions = DefinitionIndex(search=base_modules)
         triager = FileTriager(
             context=JudgmentContext(
                 renames=renames,
@@ -213,6 +243,10 @@ class PullRequestTriager(ChangeKindDetector):
                     ]
                 ),
                 rules=self.rules,
+                member_renamer=MemberRenamer(
+                    renames=renames.binding_renames,
+                    resolver=MemberResolver(modules=base_modules),
+                ),
             ),
         )
         verdicts: dict[PurePosixPath, FileVerdict] = {

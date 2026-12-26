@@ -749,6 +749,14 @@ class DatasetLocation(PathEnumeration):
     class only mentioning it.
     """
 
+    CONFLICTED_MODULE = (
+        DIRECTORY / "review-triage" / "conflicted-module" / "triangle.py.txt"
+    )
+    """
+    A subclass of the class header dataset's base class, left with a merge's conflict
+    markers.
+    """
+
     REVIEWED_PULL_REQUEST = DIRECTORY / "reviewed-pull-request"
     """
     A pull request reviewed once, then merging an update of its base branch and changing

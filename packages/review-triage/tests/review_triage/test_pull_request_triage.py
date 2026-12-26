@@ -15,6 +15,8 @@ from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.class_property import classproperty
 
+from basstler.text_file import TextFile
+
 from basstler.git.commands import GitCommandRunner
 from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.graphql import GraphQLRequest
@@ -266,9 +268,7 @@ def test_the_report_lists_renames_and_both_groups_of_files(
     ones.
     """
     triage = PullRequestTriager().triage(changes=sample_changes)
-    expected = PullRequestSample.REPORT.path.read_text(encoding="utf-8").removesuffix(
-        "\n"
-    )
+    expected = TextFile(path=PullRequestSample.REPORT.path).read().removesuffix("\n")
     assert MarkdownReport().render(outcome=triage) == expected
 
 

@@ -15,6 +15,7 @@ from krrood.patterns.specificity_ranking import SpecificityRule
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import PythonFileName
+from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
@@ -214,6 +215,18 @@ class JudgmentContext:
     The opt-in rules in force.
     """
 
+    member_renamer: MemberRenamer | None = None
+    """
+    Renames the occurrences of the module members the pull request renames that are
+    proven to refer to them; ``None`` when it renames none.
+    """
+
+    optional_prose_renames: RenameMap = RenameMap()
+    """
+    Renames the prose of the file being judged may make or leave out, each docstring
+    and the comments on their own.
+    """
+
     review_reasons: list[ReviewReason] = field(
         default_factory=list, compare=False, hash=False, repr=False
     )
@@ -325,11 +338,16 @@ class ProseComparison(ContentComparison):
         if base_text == head_text:
             return ChangeKind.no_change
         renamed = context.renames.renamed_prose(text=base_text)
-        if renamed == head_text:
+        candidates = tuple(
+            dict.fromkeys(
+                (renamed, context.optional_prose_renames.renamed_prose(text=renamed))
+            )
+        )
+        if head_text in candidates:
             return frozenset({MechanicalChange.RENAME})
         if base_text.split() == head_text.split():
             return frozenset({MechanicalChange.FORMATTING})
-        if renamed.split() == head_text.split():
+        if head_text.split() in [candidate.split() for candidate in candidates]:
             return frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING})
         return None
 

@@ -494,9 +494,9 @@ class ReceiverWalk:
         receiver = owner
         if owner.class_name == AnnotationName.CLASS_OBJECT:
             receiver = owner.arguments[0] if len(owner.arguments) == 1 else None
-        if receiver is None:
-            return None
         index = self.reader.definitions
+        if receiver is None or not index.reads_hierarchy_of(name=receiver.class_name):
+            return None
         classes = list(index.classes_named(name=receiver.class_name))
         methods = [
             found

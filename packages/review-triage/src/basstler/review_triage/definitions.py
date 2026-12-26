@@ -655,6 +655,12 @@ class DefinitionIndex:
     The classes naming each class looked up so far among their bases.
     """
 
+    unparsable_files: set[str] = field(default_factory=set)
+    """
+    The keys of the files read so far that are not valid Python, such as a file a merge
+    left conflicted.
+    """
+
     unreadable_names: set[str] = field(default_factory=set)
     """
     The names whose definitions a file that does not parse may hold.
@@ -668,14 +674,20 @@ class DefinitionIndex:
     def file_definitions(self, *, files: tuple[str, ...]) -> Iterator[Definition]:
         """
         :param files: Keys of files the search found.
-        :return: Every definition they hold, the files not read yet read together.
+        :return: Every definition the files that parse hold, the files not read yet
+            read together.
         """
         unread = tuple(
             dict.fromkeys(file for file in files if file not in self.by_file)
         )
         for file, text in self.search.texts_of(files=unread).items():
-            self.by_file[file] = tuple(
-                DefinitionReader(source=PythonSource(text=text)).definitions()
+            source = PythonSource(text=text)
+            if not source.parses:
+                self.unparsable_files.add(file)
+            self.by_file[file] = (
+                tuple(DefinitionReader(source=source).definitions())
+                if source.parses
+                else ()
             )
         for file in files:
             yield from self.by_file[file]
@@ -694,12 +706,16 @@ class DefinitionIndex:
         for definition in self.file_definitions(files=files):
             if definition.name in found:
                 found[definition.name].append(definition)
+        if not self.unparsable_files.isdisjoint(files):
+            self.unreadable_names |= missing
+            found = {name: [] for name in missing}
         self.by_name |= {name: tuple(named) for name, named in found.items()}
 
     def definitions_of(self, *, name: str) -> tuple[Definition, ...]:
         """
         :param name: The name of a function, method or class.
-        :return: Every definition of it.
+        :return: Every definition of it, none when a file that does not parse may
+            hold one.
         """
         self.load(names=frozenset({name}))
         return self.by_name[name]
@@ -748,6 +764,8 @@ class DefinitionIndex:
                     if isinstance(definition, ClassDefinition)
                     and current in definition.bases
                 )
+                if not self.unparsable_files.isdisjoint(files):
+                    self.classes_with_unreadable_subclasses.add(current)
             for subclass in self.direct_subclasses[current]:
                 found.append(subclass)
                 if subclass.name not in visited:
