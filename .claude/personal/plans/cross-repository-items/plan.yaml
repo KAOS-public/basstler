@@ -33,7 +33,7 @@ items:
       upstream_repository) gets no pull request and no Contribute button on the plan site.
       plan-create and add-plan-item record the fork; kickoff corrects an upstream repository
       with item_bootstrap update --repository, and the save refuses one it can tell is an
-      upstream. Overlaps plan-item-kickoff/SKILL.md (#369 #371 #372 #315 #382) and
+      upstream. Overlaps plan-item-kickoff/SKILL.md (#369 #371 #372 #382) and
       validation.py (#382).
 
   - id: plans-in-another-repository
