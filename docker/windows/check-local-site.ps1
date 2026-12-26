@@ -37,6 +37,10 @@ function Uninstall-AndCheck {
     Write-Output "Uninstalled: no task, shortcut or server is left."
 }
 
+# The service uninstalled at the end has to be the one installed here, not the user's own.
+schtasks /Query /TN $taskName
+if ($LASTEXITCODE -eq 0) { throw "$taskName is installed already; uninstall it first" }
+
 python -m basstler.plan_site.local_commands install-service --port $Port
 if ($LASTEXITCODE -ne 0) { throw "install-service failed with status $LASTEXITCODE" }
 
