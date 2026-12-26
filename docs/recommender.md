@@ -347,8 +347,10 @@ share.
 list, on the day its pull request is merged, its issue is closed as completed, or its plan
 says it is done; an item of a plan also when its pull request is closed. A review your list
 gave you leaves the list and counts, with its points on the list, once you sent a review of
-the newest commit: an approval, a request for changes or a comment. A newer commit asks you
-again. Work counts once, also when you said before that it is done. Lists made before
+the newest commit: an approval, a request for changes or a comment you begin a thread
+with; a reply alone is no review. A newer commit asks you again. A review counts once each
+time a list gave it to you. Work counts once, also when you said before that it is done.
+Work you dropped or handed over counts nothing when it is merged on a later day. Lists made before
 `shown.json` had `tasks` count nothing this way. `landed_work` is each merged pull request
 that is yours, by the lines somebody wrote. The page shows both.
 
@@ -774,15 +776,18 @@ basstler plan-site serve --private-folder ~/private-ranking
 
 - Give the folder a policy of its own as `_priorities.yaml`; without one the registry's
   counts. `install-service` takes the same option.
-- **Refresh** makes the day: it collects your answers, looks at the state of the work when
-  that is over a day old, ranks, chooses the list and builds the page. The first look takes
-  long. If a step fails, the page stays and says which one until the next refresh.
+- **Refresh** makes the day: it collects your answers, looks at the state of the work,
+  ranks, chooses the list and builds the page. It looks at everything once a day, which
+  takes long, and otherwise again at the work your lists held that is not over and at the
+  work of no plan the page showed last. If a step fails, the page stays and says which one
+  until the next refresh.
 - **Later** stores the answer and leaves one line with **Undo**, which takes it back. So do
   the options of a question: work you **Keep** is not asked about for eight weeks, and work
   you **Drop** is gone from the page. Nothing is closed on GitHub.
 - **Done** is there only for work in `extra-work.json`, which no plan and no GitHub page
   shows as finished. It asks for a link or one sentence on what came of it, and stores
-  nothing without. Its points count from the next refresh.
+  nothing without. Its points count from the next refresh. Work of no plan that builds
+  nothing, such as something to read, has it too unless a refresh can see its end.
 - The title of a question names its answers, and the line after an answer says what it did.
 - After a refresh, **Answered today** under the day's tasks holds the answers to what the
   page no longer shows, each with **Undo**, until the day ends.

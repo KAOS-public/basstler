@@ -16,6 +16,7 @@ from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan_site.checkout_registry import CheckoutRegistry
+from basstler.plan_site.work_observation.listed_work_look import ListedWorkLook
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.observations import Observations
@@ -43,6 +44,7 @@ def gather_state(
     remote_root: str = GitHubAddress.WEB.value,
     skipped_plan_version: tuple[str, ...] = (),
     rebuild: bool = False,
+    only_listed_work: bool = False,
     made_at: datetime | None = None,
 ) -> None:
     """
@@ -63,6 +65,9 @@ def gather_state(
         left out, such as one that saved a broken file.
     :param rebuild: Whether to leave the observations written before unread, such as
         when their file is broken.
+    :param only_listed_work: Whether to look only at the work of the owner's lists that
+        is not over and at the work of no plan the page showed last, and leave
+        everything else as the last look saw it.
     :param made_at: The moment of the look, by default now.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If the observations written before are broken and
@@ -80,7 +85,8 @@ def gather_state(
             f"{owner.file_name} names no commit_emails or commit_names, so nobody knows "
             "which merged pull requests are yours: those no plan holds are not counted"
         )
-    observations = StateGathering.open_in(
+    look_type = ListedWorkLook if only_listed_work else StateGathering
+    gathering = look_type.open_in(
         private_folder=private_folder,
         made_at=made_at or datetime.now(tz=UTC),
         remote_root=remote_root,
@@ -92,6 +98,7 @@ def gather_state(
             reads_changed_line_counts=True,
             reads_review_threads=True,
             reads_upstream_pull_requests=False,
+            lists_pull_requests=not only_listed_work,
         ),
         owner=owner,
         skipped_plan_commits=frozenset(
@@ -100,10 +107,11 @@ def gather_state(
         previous=(
             Observations() if rebuild else Observations.read_from(folder=private_folder)
         ),
-    ).observations()
+    )
+    observations = gathering.observations()
     output = private_folder / observations.file_name
     observations.write_to(folder=private_folder)
-    for source in observations.sources:
+    for source in gathering.look.source_by_name.values():
         if source.problem is not None:
             logger.warning(f"{source.name} could not be read: {source.problem}")
     ends = Counter(

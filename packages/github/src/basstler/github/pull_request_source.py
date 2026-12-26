@@ -44,6 +44,7 @@ from basstler.github.pull_request_state import (
 from basstler.github.query_documents import GraphQLDocument, QueryVariable
 from basstler.github.repository import (
     HasRepository,
+    IssueReference,
     PullRequestReference,
     Repository,
 )
@@ -236,6 +237,21 @@ class PullRequestSource(ABC):
             cannot list them.
         """
         return []
+
+    def issue(self, *, reference: IssueReference) -> DatedIssue | None:
+        """
+        :param reference: An issue or pull request of a repository that can be read.
+        :return: It as it is now, ``None`` when the repository has no such one or the
+            source cannot tell.
+        """
+        return next(
+            (
+                issue
+                for issue in self.every_issue(repository=reference.repository)
+                if issue.number == reference.number
+            ),
+            None,
+        )
 
     def account(self) -> GitHubAccount | None:
         """
@@ -904,6 +920,14 @@ class GitHubPullRequestSource(PullRequestSource):
                 repository=repository, listing=IssueListing(state=IssueState.ALL)
             )
         ]
+
+    def issue(self, *, reference: IssueReference) -> DatedIssue | None:
+        """
+        :meth:`PullRequestSource.issue`, read on its own.
+        """
+        path = reference.repository.issue_path(number=reference.number)
+        entry = self.read_if_present(path=f"/{path}")
+        return None if entry is None else DatedIssue.from_json(data=entry)
 
     def _issue_entries(
         self, *, repository: Repository, listing: IssueListing

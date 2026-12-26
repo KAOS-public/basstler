@@ -35,7 +35,7 @@ from basstler.github.pull_request_state import (
     LiveState,
 )
 from basstler.github.query_documents import GraphQLDocument
-from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository import IssueReference, PullRequestReference, Repository
 from basstler.github.repository_access import (
     CommitReport,
     GitHubPath,
@@ -938,6 +938,28 @@ def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
     ] == [44]
     assert [issue.number for issue in issues if issue.is_open_pull_request] == [43]
     assert [issue.number for issue in issues if issue.is_draft] == [43]
+
+
+def test_github_source_reads_one_issue_on_its_own():
+    """
+    And knows none of a number the repository does not have.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    [entry, *_] = recorded_answer(RecordedRankedWorkAnswer.EVERY_ISSUE)
+    known, unknown = (
+        IssueReference(repository=repository, number=number)
+        for number in (entry["number"], 999)
+    )
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={
+                f"/{repository.issue_path(number=known.number)}": entry,
+            }
+        )
+    )
+
+    assert source.issue(reference=known) == DatedIssue.from_json(data=entry)
+    assert source.issue(reference=unknown) is None
 
 
 @pytest.mark.parametrize(

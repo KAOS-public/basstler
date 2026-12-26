@@ -1733,15 +1733,18 @@ def show_beside_list(
 
 
 @pytest.mark.parametrize(
-    ("commit", "task_kind", "covers_newest_commit"),
+    ("commit", "days_ago", "task_kind", "covers_newest_commit"),
     [
-        (NEWEST_COMMIT, TaskKind.REVIEW, [True]),
-        (EARLIER_COMMIT, TaskKind.REVIEW, [False]),
-        (NEWEST_COMMIT, TaskKind.READ, []),
+        (NEWEST_COMMIT, 5, TaskKind.REVIEW, [True]),
+        (NEWEST_COMMIT, 30, TaskKind.REVIEW, [True]),
+        (EARLIER_COMMIT, 5, TaskKind.REVIEW, [False]),
+        (NEWEST_COMMIT, 5, TaskKind.READ, []),
     ],
+    ids=["reviewed", "long ago", "of an earlier commit", "only to be read"],
 )
 def test_a_review_asked_for_beside_the_list_is_seen_sent(
     commit: GitCommit,
+    days_ago: int,
     task_kind: TaskKind,
     covers_newest_commit: list[bool],
     reviewing_world: ObservedWorld,
@@ -1754,11 +1757,12 @@ def test_a_review_asked_for_beside_the_list_is_seen_sent(
     source.records[reference] = replace(
         OPEN, author=COLLEAGUE, head_commit=NEWEST_COMMIT.object_hash
     )
-    source.reviews[reference] = [review_of(commit=commit, days_ago=5)]
+    source.reviews[reference] = [review_of(commit=commit, days_ago=days_ago)]
     show_beside_list(
         world=reviewing_world,
         work=IssueReference(repository=FORK, number=15),
         task_kind=task_kind,
+        days_ago=days_ago,
     )
 
     sent = reviewing_world.look().sent_reviews
@@ -1766,14 +1770,12 @@ def test_a_review_asked_for_beside_the_list_is_seen_sent(
     assert [review.covers_newest_commit for review in sent] == covers_newest_commit
 
 
-@pytest.mark.parametrize(
-    ("days_ago", "is_seen"), [(1, True), (20, False)], ids=["lately", "before"]
-)
+@pytest.mark.parametrize("days_ago", [1, 20])
 def test_an_issue_shown_beside_the_list_is_seen_closed(
-    days_ago: int, is_seen: bool, listing_world: ObservedWorld
+    days_ago: int, listing_world: ObservedWorld
 ):
     """
-    As one of the list is.
+    As one of the list is, however long ago it was shown.
     """
     work = IssueReference(repository=FORK, number=31)
     show_beside_list(
@@ -1782,7 +1784,7 @@ def test_an_issue_shown_beside_the_list_is_seen_closed(
 
     works = merged_works(observations=listing_world.look())
 
-    assert [seen.work for seen in works] == ([work] if is_seen else [])
+    assert [seen.work for seen in works] == [work]
 
 
 @pytest.mark.parametrize(

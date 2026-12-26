@@ -69,7 +69,7 @@ from basstler.recommender.observations import (
     SentReview,
 )
 from basstler.recommender.private_inputs import SetAsideReason
-from basstler.recommender.shown_days import ShownDays, ShownEntry
+from basstler.recommender.shown_days import ShownDays
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import TaskKind
 from basstler.shell_configuration import PersonalNotesSetting
@@ -837,12 +837,12 @@ class StateGathering:
     ) -> Iterator[ObservedWork]:
         """
         :param seen_elsewhere: The pull requests of no plan that are seen anyway.
-        :return: Each issue and pull request of a list or shown lately beside one that
-            was closed or merged lately and that no item of a plan names.
+        :return: Each issue and pull request of a list or shown beside one that was
+            closed or merged lately and that no item of a plan names.
         """
         shown = {
             entry.work
-            for entry in self._entries_shown_lately
+            for entry in self.shown.entries
             if isinstance(entry.work, IssueReference)
         }
         awaited = (self.shown.listed_issues | shown) - seen_elsewhere
@@ -951,23 +951,11 @@ class StateGathering:
         """
         return (self.look.made_at - timedelta(days=self.days_of_reviews)).date()
 
-    @property
-    def _entries_shown_lately(self) -> Iterator[ShownEntry]:
-        """
-        What the page showed in the last :attr:`days_of_reviews`, on a list or beside
-        it.
-        """
-        return (
-            entry
-            for entry in self.shown.entries
-            if entry.last_day >= self._first_day_of_reviews
-        )
-
     @cached_property
     def _review_days_by_pull_request(self) -> dict[PullRequestReference, set[date]]:
         """
         The days a list gave the owner each pull request to review, by whichever name;
-        for one shown beside the lists alone, :attr:`_first_day_of_reviews`.
+        for one shown beside the lists alone, the first day there is.
         """
         days_by_pull_request: defaultdict[PullRequestReference, set[date]] = (
             defaultdict(set)
@@ -976,12 +964,12 @@ class StateGathering:
             reference = self._pull_request_of(work=work)
             if reference is not None:
                 days_by_pull_request[reference].update(days)
-        for entry in self._entries_shown_lately:
+        for entry in self.shown.entries:
             if entry.task_kind is not TaskKind.REVIEW or entry.work is None:
                 continue
             reference = self._pull_request_of(work=entry.work)
             if reference is not None and reference not in days_by_pull_request:
-                days_by_pull_request[reference].add(self._first_day_of_reviews)
+                days_by_pull_request[reference].add(date.min)
         return dict(days_by_pull_request)
 
     def _pull_request_of(self, *, work: WorkReference) -> PullRequestReference | None:

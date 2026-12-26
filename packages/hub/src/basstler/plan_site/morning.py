@@ -109,14 +109,13 @@ class Morning:
 
     state_stays_fresh_for: timedelta = timedelta(days=1)
     """
-    How old the last look at the state may be before the run looks again.
+    How old the last look at everything may be before the run looks at everything again.
     """
 
     def run(self) -> DayFiles:
         """
-        Collect the answers, look at the state when it is old, rank, choose the day's
-        list, and show the day on the site's hub page. An error ends the run at the step
-        it named last.
+        Collect the answers, look at the state, rank, choose the day's list, and show
+        the day on the site's hub page. An error ends the run at the step it named last.
 
         :return: What the day was made from.
         """
@@ -176,16 +175,20 @@ class Morning:
 
     def _look_at_state(self) -> None:
         """
-        Gather the state unless it is fresh.
+        Gather the state, that of the work of the lists alone while the last look at
+        everything is fresh.
         """
         folder = self.place.private_folder
         last_look = Observations.read_from(folder=folder).made_at
-        if (
+        is_fresh = (
             last_look is not None
             and self.made_at - last_look <= self.state_stays_fresh_for
-        ):
-            logger.info(f"seen at {last_look:%Y-%m-%d %H:%M}, which is recent enough")
-            return
+        )
+        if is_fresh:
+            logger.info(
+                f"everything was seen at {last_look:%Y-%m-%d %H:%M}, so only the work of "
+                "your lists is looked at again"
+            )
         gather_state(
             private_folder=folder,
             registry=self.selection.registry,
@@ -194,6 +197,7 @@ class Morning:
             skipped_plan_version=tuple(
                 commit.object_hash for commit in self.settings.skipped_plan_versions
             ),
+            only_listed_work=is_fresh,
             made_at=self.made_at,
         )
 

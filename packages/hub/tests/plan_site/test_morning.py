@@ -18,11 +18,12 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from basstler.git.commands import GitCommandRunner
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
-from basstler.plan.model import PlanDocument
+from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan_site import local_build, local_morning
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.daily_page.facts import PageFacts
@@ -187,23 +188,52 @@ class GardenMorning:
         )
         return TextFile(path=output / SiteFile.PAGE).read()
 
+    @staticmethod
+    def manifest_text(*, finished_item: str | None = None) -> str:
+        """
+        :param finished_item: The item that is done, ``None`` while none is.
+        :return: The gardener's plan.
+        """
+        *_, last_area = PriorityPolicy.from_yaml(text=POLICY_TEXT).focus_area_names
+        items = [
+            manifest_item(
+                identifier,
+                title=title,
+                **(
+                    {"status": ItemStatus.DONE.value}
+                    if identifier == finished_item
+                    else {}
+                ),
+            )
+            for identifier, title in ITEM_TITLES.items()
+        ]
+        return yaml.safe_dump(
+            minimal_plan(id=GARDEN_PLAN, focus=[last_area], items=items)
+        )
+
+    def finish(self, *, item_identifier: str) -> None:
+        """
+        :param item_identifier: An item the published notes call done from now on.
+        """
+        directory = Path(REGISTRY.clone_url_under(root=self.remote_root.as_posix()))
+        DatedRepository(
+            repository=REGISTRY, git=GitCommandRunner(working_directory=directory)
+        ).commit(
+            subject="Finish some of it",
+            day=MADE_AT.date(),
+            files={GARDEN_MANIFEST: self.manifest_text(finished_item=item_identifier)},
+        )
+
     def publish(self, *, left_out: Iterable[Path] = ()) -> None:
         """
         :param left_out: The files the gardener's notes lack.
         """
-        *_, last_area = PriorityPolicy.from_yaml(text=POLICY_TEXT).focus_area_names
-        items = [
-            manifest_item(identifier, title=title)
-            for identifier, title in ITEM_TITLES.items()
-        ]
         files = {
             RecommenderProjectLocation.PRIORITY_POLICY.value: POLICY_TEXT,
             SiteProjectLocation.PLAN_HUB.value: PlanHub(
                 registry=str(REGISTRY), repositories=[str(REGISTRY)]
             ).to_text(),
-            GARDEN_MANIFEST: yaml.safe_dump(
-                minimal_plan(id=GARDEN_PLAN, focus=[last_area], items=items)
-            ),
+            GARDEN_MANIFEST: self.manifest_text(),
         }
         notes = DatedRepository.create_under(
             remote_root=self.remote_root, repository=REGISTRY
@@ -332,6 +362,24 @@ def test_the_state_is_looked_at_when_it_is_older_than_a_day(
     published_garden.morning.run()
 
     assert Observations.read_from(folder=folder).made_at == look_after
+
+
+def test_a_second_run_of_the_day_sees_that_listed_work_is_done(
+    published_garden: GardenMorning,
+):
+    """
+    While everything else stays as the first run saw it.
+    """
+    published_garden.morning.run()
+    published_garden.finish(item_identifier="fence")
+
+    replace(published_garden.morning, made_at=MADE_AT + timedelta(hours=2)).run()
+
+    seen = Observations.read_from(folder=published_garden.place.private_folder)
+    assert [
+        work.work.item_identifier for work in seen.works if work.certain_end is not None
+    ] == ["fence"]
+    assert seen.made_at == MADE_AT
 
 
 def test_a_policy_in_the_private_folder_goes_before_the_registrys(

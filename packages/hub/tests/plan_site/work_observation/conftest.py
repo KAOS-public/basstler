@@ -97,12 +97,18 @@ class ObservedWorld:
     The commits whose saved plans are left out.
     """
 
-    def look(self, *, made_at: datetime = LOOK) -> Observations:
+    def look(
+        self,
+        *,
+        made_at: datetime = LOOK,
+        look_type: type[StateGathering] = StateGathering,
+    ) -> Observations:
         """
         :param made_at: When the look is.
+        :param look_type: What is looked at.
         :return: What is seen, which the next look builds on.
         """
-        observations = StateGathering.open_in(
+        observations = look_type.open_in(
             private_folder=self.private_folder,
             made_at=made_at,
             remote_root=self.remote_root.as_posix(),
