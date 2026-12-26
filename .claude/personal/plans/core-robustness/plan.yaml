@@ -37,9 +37,13 @@ items:
   status: not started
   recommended_model: sonnet
   kind: maintenance
-  notes: 'Third slice of payload-key-models: the command-report key enums (ReportKey, MaintenanceReportKey,
-    ItemBriefKey, ReadinessField, UsageOutputKey, ...) become report dataclasses with to_json,
-    and tests read reports through them, reversing report-keys-in-tests (#145).'
+  notes: >
+    Third slice of payload-key-models: the command-report key enums (ReportKey, MaintenanceReportKey,
+    ItemBriefKey, ReadinessField, UsageOutputKey, ...) go. A report's fields are the one definition
+    of its keys, and its JSON is derived from them, so a new field needs no change in to_json
+    (BootstrapReport, from the review of #728). Keep the keys printed today, and leave out a field
+    that is None as now. Tests read reports through the dataclasses, reversing report-keys-in-tests
+    (#145).
 - id: workflow-template-values
   size: L
   title: Each plan-site workflow's template values are a dataclass, not a dict of placeholder
@@ -187,4 +191,21 @@ items:
     upstream_reviews/report.py formats the value. Overlap: the review-triage stack (#486 to #495)
     edits RestReview beside submitted_at; whichever lands second resolves it. If #483 has merged,
     owner_words.py is in scope too.
+
+- id: manifest-fields-only
+  size: L
+  title: "A plan manifest's fields are the one definition of its keys"
+  branch: null
+  track: core
+  depends_on: []
+  status: not started
+  difficulty: design
+  kind: maintenance
+  notes: >
+    From the review of #728; the reports half is report-key-models. PlanManifest and PlanItem get a
+    field per key, ManifestKey goes, and reading and writing YAML derive from the fields. Decide where
+    a key's ValueStyle lives, which ManifestText needs to patch lines. Keep key names, their order,
+    unknown keys, absent apart from null, and untouched lines. set_field, remove_field and
+    set_item_field then take fields. About 25 modules of basstler-plan and basstler-recommender read
+    ManifestKey. Never alongside frozen-item or item-holds-plan.
 focus: [tooling, startup]
