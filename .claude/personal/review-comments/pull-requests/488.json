@@ -1,9 +1,9 @@
 {
   "number": 488,
-  "read_at": "2026-12-26T21:50:14.020571Z",
+  "read_at": "2026-12-26T22:12:27.991340Z",
   "threads": {
     "5062957259": {
-      "id": "5062957259",
+      "id": "PRRT_kwDOVMbtZs7JL8dT",
       "isResolved": false,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/occurrence_search.py",
@@ -17,21 +17,9 @@
           "body": "do the keys here mean the same thing? if so, perhaps make a class of the key and both values",
           "diffHunk": "@@ -0,0 +1,395 @@\n+\"\"\"\n+Finding the occurrences of a file's names proven to refer to a renamed definition.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from dataclasses import dataclass, field\n+\n+from basstler.review_triage.member_resolver import MemberResolver\n+from basstler.review_triage.name_scopes import (\n+    Comprehension,\n+    NameScope,\n+    UnknownValue,\n+)\n+from basstler.review_triage.referents import (\n+    ClassInstance,\n+    InheritanceBuiltin,\n+    ModuleNames,\n+    PropertyAccessor,\n+    ReceivingDecorator,\n+)\n+from basstler.review_triage.renames import (\n+    BindingRename,\n+    ClassAttribute,\n+    ModuleMember,\n+    Referent,\n+)\n+from basstler.review_triage.source_positions import SourcePositions, TextEdit\n+\n+# %% finding the occurrences of one file\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class MethodReceiver:\n+    \"\"\"\n+    The parameter a method of a module's top-level class receives its instance or its\n+    class by.\n+    \"\"\"\n+\n+    parameter_name: str\n+    \"\"\"\n+    The parameter's name.\n+    \"\"\"\n+\n+    owner: ModuleMember\n+    \"\"\"\n+    The class defining the method.\n+    \"\"\"\n+\n+\n+@dataclass(kw_only=True)\n+class OccurrenceSearch(ast.NodeVisitor):\n+    \"\"\"\n+    Finds the occurrences of renamed definitions' old names in one file that are proven\n+    to refer to those definitions, following the file's scopes, its classes and the\n+    receivers of their methods.\n+    \"\"\"\n+\n+    resolver: MemberResolver\n+    \"\"\"\n+    What the commit's names refer to.\n+    \"\"\"\n+\n+    names: ModuleNames\n+    \"\"\"\n+    The file searched.\n+    \"\"\"\n+\n+    renames: dict[str, tuple[BindingRename, ...]]\n+    \"\"\"\n+    The renames searched for, by the definition's old name.\n+    \"\"\"\n+\n+    positions: SourcePositions\n+    \"\"\"\n+    The file's positions.\n+    \"\"\"\n+\n+    scopes: list[NameScope] = field(default_factory=list)\n+    \"\"\"\n+    The scopes enclosing the node visited, outermost first.\n+    \"\"\"\n+\n+    class_bodies: dict[int, ModuleMember] = field(default_factory=dict)",
           "createdAt": "2026-12-26T21:45:51Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/488#discussion_r5062957259",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/488#discussion_r5062957259"
         }
       ]
     }
-  },
-  "reviews": [
-    {
-      "author": {
-        "login": "tomsch420"
-      },
-      "state": "changes requested",
-      "body": "",
-      "submittedAt": "2026-12-26T21:48:00Z"
-    }
-  ],
-  "comments": []
+  }
 }
