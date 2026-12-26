@@ -8,7 +8,7 @@ import pytest
 
 from basstler.text_file import TextFile
 
-from basstler.review_triage.calls import (
+from basstler.review_triage.call_targets import (
     AttributeMethodTarget,
     ClassTarget,
     MethodTarget,

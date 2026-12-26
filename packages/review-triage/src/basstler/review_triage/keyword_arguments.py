@@ -11,10 +11,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.calls import (
+from basstler.review_triage.call_targets import CallTarget
+from basstler.review_triage.callee_resolutions import (
     AttributeMethod,
     CalleeResolution,
-    CallTarget,
     InferredReceiverMethod,
     InstanceMethod,
     NamedCallee,

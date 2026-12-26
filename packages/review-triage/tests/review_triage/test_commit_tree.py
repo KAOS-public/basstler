@@ -11,7 +11,7 @@ import pytest
 
 from basstler.git.commit_tree import CommitTree
 from basstler.review_triage.commit_tree import CommitModules
-from basstler.review_triage.calls import ClassTarget
+from basstler.review_triage.call_targets import ClassTarget
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.signatures import SignatureReader
 
