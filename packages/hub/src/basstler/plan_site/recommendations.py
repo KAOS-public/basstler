@@ -220,6 +220,22 @@ class RecommendedTask(LinkedWork):
         )
 
 
+class EmptyQueue(StrEnum):
+    """
+    What is said of a day's queue that holds no task.
+    """
+
+    NOTHING_NEEDS_YOU = "Nothing needs you right now."
+    """
+    The ranking holds no task at all.
+    """
+
+    NO_SLOT_FILLED = "Nothing of this day fills a slot of the daily queue."
+    """
+    Tasks are ranked, and the day takes none of them.
+    """
+
+
 class DayQueue(ValidatedJSONModel):
     """
     One choice of how to spend the day, and the tasks its queue holds.
@@ -392,9 +408,16 @@ class Recommendations(ValidatedJSONModel):
             to finish other work first.
         """
         lines = [
-            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. {len(day.tasks)} tasks for the "
-            f"day, {day.day_points} of {self.maximum_point_budget_for_the_day} points."
+            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "
+            f"{len(day.tasks)}, {day.day_points} of "
+            f"{self.maximum_point_budget_for_the_day} points."
         ]
+        if not day.tasks:
+            lines.append(
+                EmptyQueue.NO_SLOT_FILLED
+                if self.tasks
+                else EmptyQueue.NOTHING_NEEDS_YOU
+            )
         for position, task in enumerate(day.tasks, start=1):
             is_held_back = task.starts_new_work and self.is_over_awaiting_review_limit
             lines += [

@@ -89,7 +89,7 @@
     </ol>
     {% endif %}
     {% else %}
-    <p class="empty">Nothing of this day fills a slot of the daily queue.</p>
+    <p class="empty">{{ vocabulary.empty_queue.NO_SLOT_FILLED }}</p>
     {% endif %}
     </section>
 {% endmacro %}
@@ -135,7 +135,7 @@
       </ol>
     </section>
     {% else %}
-    <p class="empty">Nothing needs you right now.</p>
+    <p class="empty">{{ vocabulary.empty_queue.NOTHING_NEEDS_YOU }}</p>
     {% endfor %}
 
     {% if recommendations.held_by_blocker %}

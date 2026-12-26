@@ -60,6 +60,7 @@ from basstler.plan_site.publication_scope import (
     PublicRepositoriesOnly,
 )
 from basstler.plan_site.recommendations import (
+    EmptyQueue,
     DayQueue,
     HubTab,
     RankingAddressParameter,
@@ -341,6 +342,25 @@ def test_new_work_is_held_back_over_the_awaiting_review_limit(
     assert new_work.page_url not in over_the_limit.text_of(
         day=over_the_limit.diverse_day
     )
+
+
+@pytest.mark.parametrize(
+    ("ranks_tasks", "sentence"),
+    [(False, EmptyQueue.NOTHING_NEEDS_YOU), (True, EmptyQueue.NO_SLOT_FILLED)],
+    ids=["nothing ranked", "no task fits the day"],
+)
+def test_a_day_without_a_task_says_why(
+    ranks_tasks: bool, sentence: EmptyQueue, recommendations: Recommendations
+):
+    """
+    In the words of the hub, rather than a count of nothing alone.
+    """
+    ranking = dataclasses.replace(
+        recommendations, tasks=recommendations.tasks if ranks_tasks else ()
+    )
+    day = dataclasses.replace(ranking.diverse_day, tasks=())
+
+    assert sentence in ranking.text_of(day=day)
 
 
 @pytest.mark.parametrize(
