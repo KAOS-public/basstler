@@ -91,6 +91,11 @@ class PrivateTask(ValidatedJSONModel):
     How it is taken up.
     """
 
+    is_question: bool = False
+    """
+    Whether it only asks if the work is still wanted.
+    """
+
     answers: tuple[AnyOfferedAnswer, ...] = ()
     """
     What can be answered about it, those of a question first; nothing where no answer is
@@ -103,13 +108,6 @@ class PrivateTask(ValidatedJSONModel):
         The work as a private file names it.
         """
         return WorkReferenceText().write(owned=self.work)
-
-    @property
-    def is_question(self) -> bool:
-        """
-        Whether it only asks if the work is still wanted.
-        """
-        return self.task_kind is TaskKind.ANSWER
 
     @property
     def heading(self) -> str:
@@ -219,6 +217,7 @@ class PrivateTaskMaker:
             state=state,
             reason=reason,
             action=action,
+            is_question=is_question,
         )
         room = self.limits.most_words - shown.word_count_beside_title
         named = replace(shown, title=BeginningOfText(words=title, most_words=room).text)

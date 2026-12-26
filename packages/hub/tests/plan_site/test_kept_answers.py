@@ -29,6 +29,11 @@ from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import ActionLabel, QuietLabel
+from basstler.recommender.owner_settings import (
+    OwnerSettings,
+    ShareCounts,
+    ShareCountsSetting,
+)
 from basstler.recommender.page_answers import (
     DecisionOption,
     GoalCannotBeMetOption,
@@ -388,6 +393,24 @@ def test_the_line_of_done_says_when_the_points_count(day: PrivateDay):
         for task in day.today
         if task.written_name in ("extra:choose-experiments", "extra:read-survey")
     ]
+
+
+def test_the_line_of_done_promises_no_points_when_merged_work_is_what_counts(
+    tmp_path: Path,
+):
+    """
+    The owner's own setting says what fills the shares of a week.
+    """
+    morning = PrivateMorning.in_folder(folder=tmp_path / "landed")
+    OwnerSettings(
+        settings=(ShareCountsSetting(value=ShareCounts.LANDED_WORK),)
+    ).write_to(folder=morning.private_folder)
+
+    done = done_of(morning.day_with_answers)
+
+    assert done.confirmation.endswith(
+        ": Off your list. No points: you count merged work alone."
+    )
 
 
 # %% what the answers to a question do

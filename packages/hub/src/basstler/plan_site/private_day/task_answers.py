@@ -25,6 +25,7 @@ from basstler.plan_site.private_day.task_actions import (
 )
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.day_plan import DayPlanner
+from basstler.recommender.owner_settings import ShareCounts, ShareCountsSetting
 from basstler.recommender.page_answers import QuestionKind, StillWantedOption
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -175,8 +176,12 @@ class TaskAnswers:
     @property
     def _outcome_of_finishing(self) -> str:
         """
-        What the page does once the owner did it, and what it counts.
+        What the page does once the owner did it, and what it counts, points only where
+        their setting counts such work.
         """
+        setting = self.facts.knowledge.settings.in_effect(kind=ShareCountsSetting)
+        if setting.value is ShareCounts.LANDED_WORK:
+            return "Off your list. No points: you count merged work alone."
         points_by_area = {} if self.assessed is None else self.assessed.points_by_area
         if not points_by_area:
             return "Off your list. It counts for no area."

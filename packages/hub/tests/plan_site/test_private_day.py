@@ -484,6 +484,19 @@ def test_a_question_can_be_read_alone(facts: PageFacts):
     assert (shown.heading, shown.kind_text) == (shown.title, "")
 
 
+def test_work_that_is_an_answer_somebody_waits_for_is_no_question(facts: PageFacts):
+    """
+    It has no buttons to keep or drop it.
+    """
+    entity = task_named(facts, READING).root_persistent_entity
+    extra = replace(entity.extra, task_kind=TaskKind.ANSWER)
+    task = assessed_again(facts=facts, entity=replace(entity, extra=extra))
+    shown = PrivateTaskMaker(facts=facts, are_answers_kept=True).task_from(task=task)
+
+    assert not isinstance(shown.action, QuestionToAnswer)
+    assert (shown.heading, shown.kind_text) == (shown.title, "Answer")
+
+
 def test_the_title_of_a_question_leaves_room_for_the_rest(facts: PageFacts):
     """
     With the words around it the task shows no more than any other.
