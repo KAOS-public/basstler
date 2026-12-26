@@ -24,6 +24,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
 )
+from basstler.plan.own_scale import OwnScale
 
 if TYPE_CHECKING:
     from basstler.plan.merge import PlanPart
@@ -1454,4 +1455,73 @@ class PlanStillNamedError(DataclassException, ValueError):
         return (
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
+        )
+
+
+# %% model scale tables
+
+
+@dataclass(kw_only=True)
+class ChoicesWithoutValueError(DataclassException, ValueError):
+    """
+    Raised when a scale setting writes ``choices`` without a table.
+    """
+
+    def error_message(self) -> str:
+        return "choices has no value: write the table under it"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class DifficultyWithoutChoiceError(DataclassException, ValueError):
+    """
+    Raised when a person's own model table leaves a difficulty out.
+    """
+
+    difficulties: tuple[ItemDifficulty, ...]
+    """
+    Every difficulty the table has no model and effort for.
+    """
+
+    def error_message(self) -> str:
+        return f"no model and effort for: {', '.join(self.difficulties)}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ChoicesNotMatchingScaleError(DataclassException, ValueError):
+    """
+    Raised when a scale setting gives a table beside a named scale, or picks its own
+    scale without giving one.
+    """
+
+    def error_message(self) -> str:
+        return f"choices must be given exactly when scale is {OwnScale.OWN}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ModelScaleTableMissingError(DataclassException, ValueError):
+    """
+    Raised when a file given as a person's own model table holds no table.
+    """
+
+    table_file: Path
+    """
+    The file that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.table_file} holds no table of your own"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write `scale: {OwnScale.OWN}` and, under `choices:`, a `model` and an "
+            "`effort` for every difficulty."
         )
