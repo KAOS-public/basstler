@@ -226,8 +226,7 @@ items:
     Draft #326 at 62b338df, rebuilt on #488; e693e1b6 on #299 is merged into claude/practical-hawking-nf0g3o. Over https the
     triage clone answers git with the GitHub token and never prompts; BASSTLER_GIT_PROTOCOL or gh's
     git_protocol picks an SSH origin. NotesPushRejectedError carries git's output.
-  depends_on:
-  - review-triage/binding-renames
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature

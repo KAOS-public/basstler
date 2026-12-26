@@ -50,29 +50,13 @@ items:
 
     '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-- id: binding-renames
-  title: Prove a rename of one class, function, attribute, parameter or variable mechanical
-  track: triage
-  branch: review-triage/04-binding-renames
-  pull_request_number: 488
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Closed #253; its work is now draft #488 on #487: piece 4 of #299, what #253 added.
-    Tests pass per package. Next: review.
-
-    '
 - id: markdown-binding-renames
   title: Prove binding renames in Markdown code blocks and notebook cells
   track: triage
   branch: review-triage/09-markdown-renames
   pull_request_number: 493
   difficulty: intricate
-  depends_on:
-  - binding-renames
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -103,8 +87,7 @@ items:
   branch: review-triage/05-script-pull-request-url
   pull_request_number: 489
   difficulty: routine
-  depends_on:
-  - binding-renames
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
@@ -119,8 +102,7 @@ items:
   branch: review-triage/06-speed-and-progress
   pull_request_number: 490
   difficulty: intricate
-  depends_on:
-  - binding-renames
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -160,7 +142,7 @@ items:
     Another organization''s PRs need their own token, which it must allow; set-up says so.
     Settle: 30 comments vs dispatch input limit; no private text in public logs or inputs;
     approve or only comment. First trial: one comment on an own PR, with the owner''s OK.'
-landed_item_count: 11
+landed_item_count: 12
 tracking_issue: 391
 focus:
 - tooling
