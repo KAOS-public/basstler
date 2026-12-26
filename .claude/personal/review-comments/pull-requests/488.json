@@ -1,13 +1,13 @@
 {
   "number": 488,
-  "read_at": "2026-12-26T21:48:25.737083Z",
+  "read_at": "2026-12-26T21:50:14.020571Z",
   "threads": {
     "5062957259": {
       "id": "5062957259",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/occurrence_search.py",
-      "line": 85,
+      "line": null,
       "comments": [
         {
           "databaseId": 5062957259,
