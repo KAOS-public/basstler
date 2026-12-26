@@ -1,26 +1,27 @@
 """
-Restacking a stack: rebasing each branch onto what it builds on with
-``git rebase --update-refs``, publishing every moved branch under a lease, and
-retargeting each pull request whose base landed.
+Restacking a stack: rebasing each branch onto what it builds on, publishing every moved
+branch under a lease, and retargeting each pull request whose base landed.
 """
 
 from __future__ import annotations
 
+import shlex
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import PurePosixPath
 
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git.worktree import DetachedCheckout, ScratchWorktree
+from basstler.git.worktree import BranchInUse, ScratchWorktree
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
+from basstler.git.command_options import GitCommandSetting, GitOption
 
 # %% what became of each branch
 
@@ -55,6 +56,18 @@ class BranchRestackOutcome(StrEnum):
     The checkout's copy holds commits the published branch lacks, so it is left alone.
     """
 
+    CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
+    """
+    It has to move, but another worktree has it checked out, or is rebasing or bisecting
+    it, and its files would not follow; it is left as published.
+    """
+
+    LOCAL_COPY_NOT_WRITABLE = "local-copy-not-writable"
+    """
+    It has to move, but git cannot write the checkout's copy, which another git process
+    may be writing; it is left as published.
+    """
+
     PUSH_REFUSED = "push-refused"
     """
     Rebased, but the remote refused the push publishing the stack, so nothing is.
@@ -74,7 +87,50 @@ class RestackResult(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
+class RefusalToMove:
+    """
+    Why the checkout's copy of a branch cannot be moved.
+    """
+
+    outcome: BranchRestackOutcome
+    """
+    What becomes of the branch when it is not published yet.
+    """
+
+    message: str
+    """
+    What git said refusing.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnmovedLocalCopy:
+    """
+    The checkout's copy of a published branch, left where it was.
+    """
+
+    reason: str
+    """
+    What git said refusing to move it.
+    """
+
+    moving_command: tuple[str, ...]
+    """
+    The arguments of the git command putting the copy, with any commit made on it since,
+    on the published branch, to be run once what the reason names is out of the way.
+    """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: Why the copy was left, and the command that moves it.
+        """
+        command = shlex.join(["git", *self.moving_command])
+        return f"{self.reason}; to put it on what was published, run: {command}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class BranchRestack(RestackResult):
     """
     What a restack did with the branch of one pull request, and why.
@@ -92,7 +148,8 @@ class BranchRestack(RestackResult):
 
     conflicting_paths: tuple[PurePosixPath, ...] = ()
     """
-    The files its conflicting commit left unmerged, for :attr:`BranchRestackOutcome.CONFLICTS`.
+    The files its conflicting commit left unmerged, for
+    :attr:`BranchRestackOutcome.CONFLICTS`.
     """
 
     blocking_branch: Branch[Repository] | None = None
@@ -108,7 +165,15 @@ class BranchRestack(RestackResult):
 
     refusal: str = ""
     """
-    What the remote said refusing the push, for :attr:`BranchRestackOutcome.PUSH_REFUSED`.
+    What the remote said refusing the push, for
+    :attr:`BranchRestackOutcome.PUSH_REFUSED`, or git refusing to move the checkout's
+    copy, for :attr:`BranchRestackOutcome.CHECKED_OUT_ELSEWHERE` and
+    :attr:`BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE`.
+    """
+
+    unmoved_local_copy: UnmovedLocalCopy | None = None
+    """
+    The checkout's copy, where it did not follow its branch once that was published.
     """
 
     @property
@@ -119,7 +184,7 @@ class BranchRestack(RestackResult):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestackReport(RestackResult):
     """
     What a restack did with every branch of one stack.
@@ -140,68 +205,54 @@ class RestackReport(RestackResult):
         return any(branch.needs_attention for branch in self.branches)
 
 
-# %% a chain of branches rebased at once
+# %% one branch's rebase
 
 
-@dataclass(frozen=True)
-class RebasedChain:
+@dataclass(frozen=True, kw_only=True)
+class BranchRebase:
     """
-    Branches rebased by one ``git rebase --update-refs``: each the parent of the next.
-    """
-
-    pull_requests: tuple[StackedPullRequest, ...]
-    """
-    The chain's pull requests, bottom first.
+    The commits a branch's rebase starts from and what it replays them onto.
     """
 
     onto: GitCommit
     """
-    The commit the bottom branch is rebased onto.
+    The commit the branch is rebased onto.
     """
 
     work_start: GitCommit
     """
-    The commit the bottom branch's own work follows.
+    The commit the branch's own work follows.
+    """
+
+    tip: GitCommit
+    """
+    The commit the branch is published at.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RebaseConflict:
     """
-    Where a rebase stopped on a conflict.
-    """
-
-    commit: GitCommit
-    """
-    The commit whose replay conflicted.
+    What stopped a rebase.
     """
 
     paths: tuple[PurePosixPath, ...]
     """
-    The files it left unmerged.
-    """
-
-
-class RebaseState(StrEnum):
-    """
-    The references git keeps while a rebase is stopped.
-    """
-
-    STOPPED_AT = "REBASE_HEAD"
-    """
-    The commit the rebase stopped replaying.
+    The files the commit being replayed left unmerged.
     """
 
 
 # %% the restack
 
 
-@dataclass
+@dataclass(kw_only=True)
 class StackRestack:
     """
-    Restacks one stack from the checkout :attr:`remote` is reached from: every branch is
-    rebased onto what it builds on in a worktree of its own, and only what moved is
-    published.
+    Restacks one stack from the checkout :attr:`remote` is reached from, which stays on
+    its branch, and publishes only what moved.
+
+    The checkout's copy of a published branch follows it where no commit or file is
+    lost.
     """
 
     stack: PullRequestStack
@@ -212,7 +263,7 @@ class StackRestack:
     remote: Remote
     """
     The remote holding the stack's branches, which they are fetched from and pushed to;
-    its checkout is left on its branch and with its files.
+    its checkout keeps every change not committed.
     """
 
     client: GitHubWriter
@@ -247,20 +298,16 @@ class StackRestack:
         :return: What became of every branch of the stack.
         """
         self._fetch()
-        with (
-            DetachedCheckout.detaching(self.remote.git),
-            ScratchWorktree.added_to(self.remote.git) as worktree,
-        ):
-            self._set_local_branches_to_published()
+        with ScratchWorktree.added_to(git=self.remote.git) as worktree:
             for pull_request in self.stack.pull_requests:
                 if pull_request.head.branch not in self.outcomes:
-                    self._restack_chain(worktree, self._chain_from(pull_request))
+                    self._restack(worktree=worktree, pull_request=pull_request)
             self._publish()
-            self._restore_local_branches_not_published()
+            self._move_local_branches_to_published()
         self._retarget_landed_bases()
         return RestackReport(
-            self.stack.root,
-            tuple(
+            root=self.stack.root,
+            branches=tuple(
                 self.outcomes[pull_request.head.branch]
                 for pull_request in self.stack.pull_requests
             ),
@@ -268,17 +315,18 @@ class StackRestack:
 
     # %% reading what is published
 
-    def _fetched(self, branch: Branch[Repository]) -> RemoteBranch[Remote]:
+    def _fetched(self, *, branch: Branch[Repository]) -> RemoteBranch[Remote]:
         """
         :param branch: A branch of the stack, or its root.
         :return: The same branch of :attr:`remote`, whose fetch keeps it locally.
         """
-        return RemoteBranch(self.remote, branch.name)
+        return RemoteBranch(repository=self.remote, name=branch.name)
 
     def _fetch(self) -> None:
         """
         Fetch the root, every branch of the stack and the head of every landed base a
-        branch's work follows, then read where each branch is published and kept locally.
+        branch's work follows, then read where each branch is published and kept
+        locally.
         """
         git = self.remote.git
         branches = (
@@ -287,200 +335,210 @@ class StackRestack:
         )
         landed_heads = {
             PullRequestReference(
-                self.stack.repository, pull_request.landed_bases[0].number
+                repository=self.stack.repository,
+                number=pull_request.landed_bases[0].number,
             ).head_reference
             for pull_request in self.stack.pull_requests
             if pull_request.landed_bases
         }
         git.fetch(
-            self.remote.location,
-            "--no-tags",
             *(
-                f"+{branch.reference}:{self._fetched(branch).local_reference}"
+                f"+{branch.reference}:{self._fetched(branch=branch).local_reference}"
                 for branch in branches
             ),
             *sorted(landed_heads),
+            remote=self.remote.location,
+            options=(GitOption.NO_TAGS,),
         )
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
             self.published[head] = GitCommit(
-                git.commit_at(self._fetched(head).local_reference)
+                object_hash=git.commit_at(
+                    reference=self._fetched(branch=head).local_reference
+                )
             )
-            local = git.local_commit(head.name)
-            self.local_before[head] = GitCommit(local) if local else None
-
-    def _set_local_branches_to_published(self) -> None:
-        """
-        Put every branch's local copy where it is published, except a copy holding
-        commits the published branch lacks: that branch and those above it are concluded.
-        """
-        git = self.remote.git
-        for pull_request in self.stack.pull_requests:
-            head = pull_request.head.branch
-            published = self.published[head]
-            local = self.local_before[head]
-            if local is None or git.contains(local.object_hash, published.object_hash):
-                git.restore_branch(head.name, published.object_hash)
-                continue
-            self.outcomes[head] = BranchRestack(
-                pull_request, BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED
-            )
-            self._block_above(head, head)
+            local = git.local_commit(branch=head.name)
+            self.local_before[head] = GitCommit(object_hash=local) if local else None
 
     # %% rebasing
 
-    def _chain_from(self, bottom: StackedPullRequest) -> RebasedChain:
+    def _restack(
+        self, *, worktree: GitCommandRunner, pull_request: StackedPullRequest
+    ) -> None:
         """
-        :param bottom: A pull request whose parent is the root or was rebased.
-        :return: It and, while the top has a child published on top of its published
-            commit, that child.
+        Rebase one branch and conclude it, and those above it when it is left behind.
+
+        :param worktree: The worktree the rebase runs in.
+        :param pull_request: A pull request whose parent is the root or was rebased.
+        """
+        head = pull_request.head.branch
+        if self._holds_unpublished_commits(branch=head):
+            self._leave_behind(
+                pull_request=pull_request,
+                outcome=BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
+            )
+            return
+        conflict = self._rebase(
+            worktree=worktree, rebase=self._rebase_of(pull_request=pull_request)
+        )
+        if conflict is not None:
+            self._leave_behind(
+                pull_request=pull_request,
+                outcome=BranchRestackOutcome.CONFLICTS,
+                conflicting_paths=conflict.paths,
+            )
+            return
+        tip = GitCommit(object_hash=worktree.commit_at(reference="HEAD"))
+        is_current = tip == self.published[head]
+        refusal = None if is_current else self._refusal_to_move(branch=head)
+        if refusal is not None:
+            self._leave_behind(
+                pull_request=pull_request,
+                outcome=refusal.outcome,
+                refusal=refusal.message,
+            )
+            return
+        self.rebased_tips[head] = tip
+        self.outcomes[head] = BranchRestack(
+            pull_request=pull_request,
+            outcome=BranchRestackOutcome.ALREADY_CURRENT
+            if is_current
+            else BranchRestackOutcome.RESTACKED,
+        )
+
+    def _holds_unpublished_commits(self, *, branch: Branch[Repository]) -> bool:
+        """
+        :param branch: A branch of the stack.
+        :return: Whether the checkout's copy holds commits the published branch lacks.
+        """
+        local = self.local_before[branch]
+        return local is not None and not self.remote.git.contains(
+            candidate=local.object_hash, descendant=self.published[branch].object_hash
+        )
+
+    def _refusal_to_move(self, *, branch: Branch[Repository]) -> RefusalToMove | None:
+        """
+        :param branch: A branch of the stack.
+        :return: Why the checkout's copy may not move: git cannot write it, or another
+            worktree uses it, whose files would not follow. ``None`` when it may move or
+            there is none.
         """
         git = self.remote.git
-        chain = [bottom]
-        while children := [
-            child
-            for child in self.stack.children_of(chain[-1].head.branch)
-            if child.head.branch not in self.outcomes
-            and child.work_start is None
-            and git.contains(
-                self.published[chain[-1].head.branch].object_hash,
-                self.published[child.head.branch].object_hash,
+        local = git.local_commit(branch=branch.name)
+        if local is None:
+            return None
+        write = git.attempt("update-ref", branch.reference, local, local)
+        if not write.succeeded:
+            return RefusalToMove(
+                outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
+                message=write.error_output,
             )
-        ]:
-            chain.append(children[0])
-        parent = bottom.parent
-        if self.stack.tracks(parent):
+        using = git.worktrees_using(branch=branch.name)
+        # The checkout's own files move along where the branch is checked out in it.
+        if not using or (len(using) == 1 and git.checked_out_branch() == branch.name):
+            return None
+        return RefusalToMove(
+            outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            message=f"'{branch.name}' {BranchInUse(worktrees=using).explanation}",
+        )
+
+    def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:
+        """
+        :param pull_request: A pull request whose parent is the root or was rebased.
+        :return: The rebase putting its branch on what it builds on.
+        """
+        parent = pull_request.parent
+        if self.stack.tracks(branch=parent):
             onto = self.rebased_tips[parent]
             parent_published = self.published[parent]
         else:
             onto = parent_published = GitCommit(
-                git.commit_at(self._fetched(parent).local_reference)
-            )
-        return RebasedChain(tuple(chain), onto, bottom.work_start or parent_published)
-
-    def _restack_chain(self, worktree: GitCommandRunner, chain: RebasedChain) -> None:
-        """
-        Rebase a chain; on a conflict, conclude the branch whose commit conflicts and
-        those above it, and rebase the part of the chain below it again.
-
-        :param worktree: The worktree the rebases run in.
-        :param chain: The branches to rebase.
-        """
-        while chain.pull_requests:
-            conflict = self._rebase(worktree, chain)
-            if conflict is None:
-                for pull_request in chain.pull_requests:
-                    self._conclude_rebased(pull_request)
-                return
-            index, conflicting = next(
-                (index, pull_request)
-                for index, pull_request in enumerate(chain.pull_requests)
-                if self.remote.git.contains(
-                    conflict.commit.object_hash,
-                    self.published[pull_request.head.branch].object_hash,
+                object_hash=self.remote.git.commit_at(
+                    reference=self._fetched(branch=parent).local_reference
                 )
             )
-            head = conflicting.head.branch
-            self.outcomes[head] = BranchRestack(
-                conflicting,
-                BranchRestackOutcome.CONFLICTS,
-                conflicting_paths=conflict.paths,
-            )
-            self._block_above(head, head)
-            chain = replace(chain, pull_requests=chain.pull_requests[:index])
+        return BranchRebase(
+            onto=onto,
+            work_start=pull_request.work_start or parent_published,
+            tip=self.published[pull_request.head.branch],
+        )
 
+    @staticmethod
     def _rebase(
-        self, worktree: GitCommandRunner, chain: RebasedChain
+        *, worktree: GitCommandRunner, rebase: BranchRebase
     ) -> RebaseConflict | None:
         """
-        Rebase the chain's top with ``--update-refs``, then put back every other local
-        branch it moved; a conflicting rebase is aborted and moves nothing.
+        Rebase commits without moving any branch, whatever git's configuration says.
 
-        :param worktree: The worktree the rebase runs in.
-        :param chain: The branches to rebase.
+        :param worktree: The worktree the rebase runs in, left at the rebased tip.
+        :param rebase: What to rebase, and onto what.
         :return: The conflict that stopped the rebase, ``None`` when it finished.
         :raises GitCommandFailed: If the rebase fails without a conflict.
         """
-        before = self._branch_heads()
-        rebase = worktree.attempt(
+        finished = worktree.attempt(
+            GitOption.CONFIGURATION,
+            GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
             "rebase",
-            "--update-refs",
-            "--empty=drop",
-            "--onto",
-            chain.onto.object_hash,
-            chain.work_start.object_hash,
-            chain.pull_requests[-1].head.name,
+            GitOption.DROP_EMPTY_COMMITS,
+            GitOption.ONTO,
+            rebase.onto.object_hash,
+            rebase.work_start.object_hash,
+            rebase.tip.object_hash,
         )
-        if rebase.succeeded:
-            self._restore_branch_heads(before, kept=chain.pull_requests)
+        if finished.succeeded:
             return None
         paths = tuple(PurePosixPath(path) for path in worktree.unmerged_paths())
-        stopped_at = worktree.commit_or_none(RebaseState.STOPPED_AT)
-        worktree.attempt("rebase", "--abort")
-        self._restore_branch_heads(before, kept=())
-        if paths and stopped_at is not None:
-            return RebaseConflict(GitCommit(stopped_at), paths)
+        worktree.attempt("rebase", GitOption.ABORT)
+        if paths:
+            return RebaseConflict(paths=paths)
         raise GitCommandFailed(
-            status=rebase.exit_status,
-            detail=rebase.error_output,
-            arguments=rebase.arguments,
+            status=finished.exit_status,
+            detail=finished.error_output,
+            arguments=finished.arguments,
         )
 
-    def _branch_heads(self) -> dict[str, str]:
-        """
-        :return: The object hash of the commit every local branch is at, by its full
-            reference.
-        """
-        listed = self.remote.git.run(
-            "for-each-ref", "--format=%(refname) %(objectname)", Branch.namespace
-        )
-        return dict(line.split(" ", 1) for line in listed.splitlines())
-
-    def _restore_branch_heads(
-        self, before: dict[str, str], kept: tuple[StackedPullRequest, ...]
+    def _leave_behind(
+        self,
+        *,
+        pull_request: StackedPullRequest,
+        outcome: BranchRestackOutcome,
+        conflicting_paths: tuple[PurePosixPath, ...] = (),
+        refusal: str = "",
     ) -> None:
         """
-        Put every local branch a rebase moved back where it was, except *kept*'s.
+        Conclude a branch that is not restacked, and every branch above it as blocked.
 
-        :param before: The object hash every local branch was at before the rebase.
-        :param kept: The pull requests whose branches the rebase was meant to move.
-        """
-        kept_references = {pull_request.head.reference for pull_request in kept}
-        for reference, commit in self._branch_heads().items():
-            if reference not in kept_references and before.get(reference) != commit:
-                self.remote.git.run("update-ref", reference, before[reference])
-
-    def _conclude_rebased(self, pull_request: StackedPullRequest) -> None:
-        """
-        :param pull_request: A pull request whose branch was rebased without conflict.
+        :param pull_request: The branch's pull request.
+        :param outcome: Why it is not restacked.
+        :param conflicting_paths: The files its conflicting commit left unmerged.
+        :param refusal: What git said refusing to move it.
         """
         head = pull_request.head.branch
-        tip = GitCommit(self.remote.git.commit_at(head.reference))
-        self.rebased_tips[head] = tip
         self.outcomes[head] = BranchRestack(
-            pull_request,
-            BranchRestackOutcome.RESTACKED
-            if tip != self.published[head]
-            else BranchRestackOutcome.ALREADY_CURRENT,
+            pull_request=pull_request,
+            outcome=outcome,
+            conflicting_paths=conflicting_paths,
+            refusal=refusal,
         )
+        self._block_above(branch=head, blocking_branch=head)
 
     def _block_above(
-        self, branch: Branch[Repository], blocking_branch: Branch[Repository]
+        self, *, branch: Branch[Repository], blocking_branch: Branch[Repository]
     ) -> None:
         """
         Conclude every branch stacked on *branch* not yet concluded as blocked by
         *blocking_branch*.
         """
-        for child in self.stack.children_of(branch):
+        for child in self.stack.children_of(branch=branch):
             head = child.head.branch
             if head in self.outcomes:
                 continue
             self.outcomes[head] = BranchRestack(
-                child,
-                BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+                pull_request=child,
+                outcome=BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
                 blocking_branch=blocking_branch,
             )
-            self._block_above(head, blocking_branch)
+            self._block_above(branch=head, blocking_branch=blocking_branch)
 
     # %% publishing
 
@@ -498,14 +556,20 @@ class StackRestack:
             return
         push = self.remote.git.attempt(
             "push",
-            "--quiet",
-            "--atomic",
+            GitOption.QUIET,
+            GitOption.ATOMIC,
             *(
-                f"--force-with-lease={head.name}:{self.published[head].object_hash}"
+                CommitLease(
+                    reference=head.reference, commit=self.published[head]
+                ).option
                 for head in moved
             ),
+            GitOption.END_OF_OPTIONS,
             self.remote.location,
-            *(f"{head.reference}:{head.reference}" for head in moved),
+            *(
+                f"{self.rebased_tips[head].object_hash}:{head.reference}"
+                for head in moved
+            ),
         )
         if push.succeeded:
             return
@@ -516,17 +580,62 @@ class StackRestack:
                 refusal=push.error_output,
             )
 
-    def _restore_local_branches_not_published(self) -> None:
+    def _move_local_branches_to_published(self) -> None:
         """
-        Put the local copy of every branch the restack did not publish back where it was.
+        Move the checkout's copy of every branch published, reporting each that cannot
+        follow.
         """
         for branch, restack in self.outcomes.items():
-            if restack.outcome is BranchRestackOutcome.RESTACKED:
+            if restack.outcome is not BranchRestackOutcome.RESTACKED:
                 continue
-            local = self.local_before[branch]
-            self.remote.git.restore_branch(
-                branch.name, local.object_hash if local else None
+            refusal = self._move_local_copy(branch=branch)
+            if not refusal:
+                continue
+            self.outcomes[branch] = replace(
+                restack,
+                unmoved_local_copy=UnmovedLocalCopy(
+                    reason=refusal,
+                    moving_command=(
+                        "rebase",
+                        GitOption.ONTO,
+                        self.rebased_tips[branch].object_hash,
+                        self.published[branch].object_hash,
+                        branch.name,
+                    ),
+                ),
             )
+
+    def _move_local_copy(self, *, branch: Branch[Repository]) -> str:
+        """
+        Move the checkout's copy of a branch to its rebased commit, with the files where
+        it is checked out, unless somebody moved it since the restack began.
+
+        :param branch: A published branch of the stack.
+        :return: What git said refusing, empty when the copy moved.
+        """
+        git = self.remote.git
+        refusal = self._refusal_to_move(branch=branch)
+        if refusal is not None:
+            return refusal.message
+        before, tip = self.local_before[branch], self.rebased_tips[branch].object_hash
+        guard = before.object_hash if before else ""
+        if git.checked_out_branch() != branch.name:
+            move = git.attempt("update-ref", branch.reference, tip, guard)
+            return "" if move.succeeded else move.error_output
+        unmoved = git.attempt("update-ref", branch.reference, guard, guard)
+        if not unmoved.succeeded:
+            return unmoved.error_output
+        checkout = git.attempt(
+            "checkout",
+            GitOption.QUIET,
+            GitOption.NO_OVERWRITE_IGNORED,
+            GitOption.MOVE_AND_CHECK_OUT,
+            branch.name,
+            tip,
+        )
+        # A hook of the project's may fail the checkout once the branch has moved.
+        moved = git.local_commit(branch=branch.name) == tip
+        return "" if moved else checkout.error_output
 
     def _retarget_landed_bases(self) -> None:
         """
@@ -540,7 +649,7 @@ class StackRestack:
                 continue
             parent = pull_request.parent
             self.client.send(
-                PullRequestBase(
+                write=PullRequestBase(
                     repository=self.stack.repository,
                     number=pull_request.number,
                     base=parent,

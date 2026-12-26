@@ -41,14 +41,15 @@ class NamedAsGitHub(StrEnum):
     """
 
     @classmethod
-    def from_github_name(cls, spelling: str) -> Self:
+    def from_github_name(cls, *, spelling: str) -> Self:
         """
-        :param spelling: A value as GitHub spells it, or a member already.
+        :param spelling: A value as GitHub spells it, or a member's own value, which is
+            how a saved model holds it.
         :return: The member it names.
         :raises KeyError: If no member has that name.
         """
-        if isinstance(spelling, cls):
-            return spelling
+        if spelling in cls:
+            return cls(spelling)
         return cls[spelling.upper()]
 
     @classmethod
@@ -62,7 +63,8 @@ class NamedAsGitHub(StrEnum):
         :return: How pydantic reads a field of this enum: by :meth:`from_github_name`.
         """
         return core_schema.no_info_plain_validator_function(
-            cls.from_github_name, json_schema_input_schema=core_schema.str_schema()
+            lambda spelling: cls.from_github_name(spelling=spelling),
+            json_schema_input_schema=core_schema.str_schema(),
         )
 
 
@@ -97,6 +99,22 @@ class ReviewState(NamedAsGitHub):
     """
 
 
+class ReviewCommentState(StrEnum):
+    """
+    Whether GitHub shows a review comment to anyone but its author.
+    """
+
+    PENDING = "PENDING"
+    """
+    Part of a review that was started but not yet submitted.
+    """
+
+    SUBMITTED = "SUBMITTED"
+    """
+    Posted for everyone who can read the pull request.
+    """
+
+
 class PullRequestState(StrEnum):
     """
     The lifecycle state GitHub reports for a pull request.
@@ -116,8 +134,8 @@ class Conclusion(RawValueReader):
     as its :class:`CheckOutcome`.
     """
 
-    def read(self, value: str | None) -> CheckOutcome:
-        return CheckOutcome.from_conclusion(value)
+    def read(self, *, value: str | None) -> CheckOutcome:
+        return CheckOutcome.from_conclusion(conclusion=value)
 
 
 class CheckOutcome(NamedAsGitHub):
@@ -174,13 +192,13 @@ class CheckOutcome(NamedAsGitHub):
     """
 
     @classmethod
-    def from_conclusion(cls, conclusion: str | None) -> CheckOutcome:
+    def from_conclusion(cls, *, conclusion: str | None) -> CheckOutcome:
         """
         :param conclusion: A check run's or workflow run's conclusion as GitHub spells
             it, ``None`` while it runs.
         :return: The outcome it reads as.
         """
-        return cls.from_github_name(conclusion) if conclusion else cls.PENDING
+        return cls.from_github_name(spelling=conclusion) if conclusion else cls.PENDING
 
     STARTUP_FAILURE = "startup failure"
     """
@@ -215,6 +233,13 @@ A check's outcome, read from the conclusion GitHub gives a check run or workflow
 """
 
 
+EARLIER_NOT_REPORTED_VALUE = "not reported"
+"""
+What a board written by an earlier release holds for
+:attr:`CombinedCheckState.NOT_REPORTED`.
+"""
+
+
 class CombinedCheckState(NamedAsGitHub):
     """
     The verdict GitHub itself computes over all of a pull request's checks, or that
@@ -246,10 +271,19 @@ class CombinedCheckState(NamedAsGitHub):
     At least one required commit status has not been reported yet.
     """
 
-    NOT_REPORTED = "not reported"
+    NOT_REPORTED = "untested"
     """
-    No check run or commit status has been reported at all.
+    No check run or commit status says how the commit does: none was reported, or every
+    one was skipped or neutral.
     """
+
+    @classmethod
+    def _missing_(cls, value: object) -> CombinedCheckState | None:
+        """
+        :param value: A value no member has.
+        :return: :attr:`NOT_REPORTED` for the word earlier releases wrote for it.
+        """
+        return cls.NOT_REPORTED if value == EARLIER_NOT_REPORTED_VALUE else None
 
     @property
     def failed(self) -> bool:
@@ -257,7 +291,7 @@ class CombinedCheckState(NamedAsGitHub):
         return self in {CombinedCheckState.FAILURE, CombinedCheckState.ERROR}
 
     @classmethod
-    def over(cls, outcomes: list[CheckOutcome]) -> CombinedCheckState:
+    def over(cls, *, outcomes: list[CheckOutcome]) -> CombinedCheckState:
         """
         Compute the verdict GitHub would over a set of checks, for a source that does
         not report one: the worst any single check would give.

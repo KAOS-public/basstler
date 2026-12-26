@@ -15,7 +15,7 @@ from basstler.review_triage.calls import CallScope
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.name_scopes import SCOPED_FIELDS, NameScope
-from basstler.review_triage.python_source import ImportBindings, PythonSource
+from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
 
@@ -37,7 +37,7 @@ class Finding(ABC):
 
     @abstractmethod
     def unproven_reason(
-        self, reader: SignatureReader, renames: RenameMap
+        self, *, reader: SignatureReader, renames: RenameMap
     ) -> ReviewReason | None:
         """
         :param reader: Reads the base commit's signatures.
@@ -46,7 +46,7 @@ class Finding(ABC):
             cannot.
         """
 
-    def looked_up_names(self, renames: RenameMap) -> frozenset[str]:
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
         """
         :param renames: The renames the pull request makes throughout.
         :return: The names whose definitions :meth:`unproven_reason` looks up, to find every
@@ -71,7 +71,7 @@ class DifferenceRule(ABC):
         """
 
     @abstractmethod
-    def matches(self, base: ast.AST, head: ast.AST, matcher: TreeMatcher) -> bool:
+    def matches(self, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher) -> bool:
         """
         :param base: A node of the base tree of one of :attr:`node_types`.
         :param head: The node of the same type at the same place in the head tree.
@@ -84,7 +84,7 @@ class DifferenceRule(ABC):
 # %% the comparison
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TreeMatcher:
     """
     One comparison of a base tree with a head tree, and the findings it records.
@@ -95,7 +95,7 @@ class TreeMatcher:
     The rules allowing differences, the first comparing a node's type deciding it.
     """
 
-    head_imports: ImportBindings
+    head_imports: NameBindings
     """
     The names the head version's imports bind.
     """
@@ -162,7 +162,7 @@ class TreeMatcher:
             module=self.module,
         )
 
-    def matches(self, base: object, head: object) -> bool:
+    def matches(self, *, base: object, head: object) -> bool:
         """
         :param base: A node of the base tree, a list of them or one of their values.
         :param head: What is at the same place in the head tree.
@@ -172,7 +172,10 @@ class TreeMatcher:
             return (
                 isinstance(head, list)
                 and len(base) == len(head)
-                and all(map(self.matches, base, head))
+                and all(
+                    self.matches(base=base_item, head=head_item)
+                    for base_item, head_item in zip(base, head, strict=True)
+                )
             )
         if not isinstance(base, ast.AST):
             return base == head
@@ -180,11 +183,11 @@ class TreeMatcher:
             return False
         rule = self.rule_by_type.get(type(base))
         if rule is None:
-            return self.matches_fields(base, head)
-        return rule.matches(base, head, self)
+            return self.matches_fields(base=base, head=head)
+        return rule.matches(base=base, head=head, matcher=self)
 
     def matches_fields(
-        self, base: ast.AST, head: ast.AST, skipped: frozenset[str] = frozenset()
+        self, *, base: ast.AST, head: ast.AST, skipped: frozenset[str] = frozenset()
     ) -> bool:
         """
         :param base: A node of the base tree.
@@ -199,26 +202,26 @@ class TreeMatcher:
             if field_name in skipped:
                 continue
             if field_name in scoped:
-                self.name_scopes.append(NameScope.opened_by(base))
-            matched = self.matches(base_value, head_value)
+                self.name_scopes.append(NameScope.opened_by(node=base))
+            matched = self.matches(base=base_value, head=head_value)
             if field_name in scoped:
                 self.name_scopes.pop()
             if not matched:
                 return False
         return True
 
-    def attempt(self, base: object, head: object) -> bool:
+    def attempt(self, *, base: object, head: object) -> bool:
         """
         :meth:`matches`, keeping the findings it records only when the two match, so
         that a caller may try another way of matching them.
         """
         recorded = len(self.findings)
-        if self.matches(base, head):
+        if self.matches(base=base, head=head):
             return True
         del self.findings[recorded:]
         return False
 
-    def record(self, finding: Finding) -> None:
+    def record(self, *, finding: Finding) -> None:
         """
         :param finding: An allowed difference just found.
         """

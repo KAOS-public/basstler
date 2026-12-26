@@ -20,6 +20,7 @@ from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.handover import PlanHandover
+from basstler.git.command_options import GitOption
 
 # %% one original
 
@@ -29,13 +30,13 @@ class HandedOverPost(GitHubPost):
     The comment an original pull request is closed with when its item is handed over.
     """
 
-    handed_over: Annotated[str, PostSection("Handed over")]
+    handed_over: Annotated[str, PostSection(label="Handed over")]
     """
     Where the item continues.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OriginalPullRequest(PullRequestReference):
     """
     An underway item's unmerged pull request on the repository it was started on.
@@ -75,12 +76,16 @@ class OriginalPullRequest(PullRequestReference):
                     item_identifier=item.identifier, plan_id=plan.identifier
                 ),
                 summary=RestPullRequestSummary.from_json(
-                    client.get(repository.pull_request_path(item.pull_request_number))
+                    data=client.get(
+                        path=repository.pull_request_path(
+                            number=item.pull_request_number
+                        )
+                    )
                 ),
             )
             for plan in handover.plans
             for item in plan.manifest.items
-            for repository in [plan.manifest.repository_of(item)]
+            for repository in [plan.manifest.repository_of(item=item)]
             if item.branch
             and item.pull_request_number is not None
             and repository != receiver_repository
@@ -95,12 +100,14 @@ class OriginalPullRequest(PullRequestReference):
         :param note: Why it is closed.
         """
         client.send(
-            IssueComment(repository=self.repository, number=self.number, body=note)
+            write=IssueComment(
+                repository=self.repository, number=self.number, body=note
+            )
         )
-        client.send(IssueClosing(repository=self.repository, number=self.number))
+        client.send(write=IssueClosing(repository=self.repository, number=self.number))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchDeletions:
     """
     What deleting the originals' branches did.
@@ -121,7 +128,7 @@ class BranchDeletions:
 # %% the sender's originals of a handover
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SenderOriginalPullRequests:
     """
     The unmerged pull requests of a handover's underway items on the sender's
@@ -158,7 +165,7 @@ class SenderOriginalPullRequests:
         :return: Every original on the sender's repository not merged, in plan and item
             order.
         """
-        repository = Repository.from_configured_remote(self.git, self.remote)
+        repository = Repository.from_configured_remote(git=self.git, remote=self.remote)
         return [
             original
             for original in OriginalPullRequest.read_every_unmerged(
@@ -204,11 +211,13 @@ class SenderOriginalPullRequests:
         kept = []
         for original in self.read_unmerged():
             continued_commit = RemoteBranch(
-                Remote(self.git, self.receiver_repository.clone_url),
-                original.summary.head.name,
+                repository=Remote(
+                    git=self.git, location=self.receiver_repository.clone_url
+                ),
+                name=original.summary.head.name,
             ).fetch()
             if continued_commit is None or not self.git.contains(
-                original.summary.head.commit, continued_commit
+                candidate=original.summary.head.commit, descendant=continued_commit
             ):
                 kept.append(original)
                 continue
@@ -221,7 +230,12 @@ class SenderOriginalPullRequests:
                     ),
                 )
             self.git.run(
-                "push", "--quiet", self.remote, "--delete", original.summary.head.name
+                "push",
+                GitOption.QUIET,
+                GitOption.DELETE,
+                GitOption.END_OF_OPTIONS,
+                self.remote,
+                original.summary.head.name,
             )
             deleted.append(original)
         return BranchDeletions(deleted=tuple(deleted), kept=tuple(kept))

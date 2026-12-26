@@ -5,17 +5,15 @@ rest as prose.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
-    ContentComparison,
     FileSuffix,
     JudgmentContext,
     ProseComparison,
-    PythonComparison,
 )
 from basstler.review_triage.keyword_arguments import KeywordArgumentComparison
 from basstler.review_triage.markdown_document import CODE_BLOCK
@@ -29,7 +27,7 @@ What stands for a code block in the prose around it.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SplitMarkdown:
     """
     A Markdown document in its python code blocks and the prose around them.
@@ -46,62 +44,72 @@ class SplitMarkdown:
     """
 
     @classmethod
-    def from_text(cls, text: str) -> SplitMarkdown:
+    def from_text(cls, *, text: str) -> SplitMarkdown:
         """
         :param text: A Markdown document.
         :return: It split into its python code blocks and the prose around them.
         """
         return cls(
-            CODE_BLOCK.sub(CODE_BLOCK_PLACEHOLDER, text),
-            tuple(match["code"] for match in CODE_BLOCK.finditer(text)),
+            prose=CODE_BLOCK.sub(CODE_BLOCK_PLACEHOLDER, text),
+            code_blocks=tuple(match["code"] for match in CODE_BLOCK.finditer(text)),
         )
 
 
 # %% the judgment
 
 
-@dataclass(frozen=True)
-class MarkdownComparison(ContentComparison):
+@dataclass(frozen=True, kw_only=True)
+class MarkdownComparison(ProseComparison):
     """
     Compares Markdown by its python code blocks as code and the rest as prose.
     """
 
-    code: PythonComparison = field(default_factory=KeywordArgumentComparison)
-    """
-    How the code blocks are compared.
-    """
-
-    prose: ProseComparison = field(default_factory=ProseComparison)
-    """
-    How the text around the code blocks is compared.
-    """
-
     @classproperty
     def suffixes(cls) -> frozenset[str]:
+        """
+        Markdown's alone of :attr:`ProseComparison.suffixes`.
+        """
         return frozenset({FileSuffix.MARKDOWN})
 
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        """
+        :attr:`ProseComparison.kinds`, and those of
+        :class:`KeywordArgumentComparison` in the code blocks.
+        """
+        return ProseComparison.kinds | KeywordArgumentComparison.kinds
+
     def text_changes(
-        self, base_text: str, head_text: str, context: JudgmentContext
+        self, *, base_text: str, head_text: str, context: JudgmentContext
     ) -> ChangeKinds | None:
-        base = SplitMarkdown.from_text(base_text)
-        head = SplitMarkdown.from_text(head_text)
+        """
+        :meth:`ProseComparison.text_changes` of the text around the code blocks, each
+        code block compared as :class:`KeywordArgumentComparison` compares code.
+        """
+        base = SplitMarkdown.from_text(text=base_text)
+        head = SplitMarkdown.from_text(text=head_text)
         if len(base.code_blocks) != len(head.code_blocks):
             return None
-        kinds = self.prose.text_changes(base.prose, head.prose, context)
+        kinds = super().text_changes(
+            base_text=base.prose, head_text=head.prose, context=context
+        )
         if kinds is None:
             return None
         kinds = set(kinds)
         for base_block, head_block in zip(
             base.code_blocks, head.code_blocks, strict=True
         ):
-            block_kinds = self.block_changes(base_block, head_block, context)
+            block_kinds = self.block_changes(
+                base_block=base_block, head_block=head_block, context=context
+            )
             if block_kinds is None:
                 return None
             kinds |= block_kinds
         return frozenset(kinds)
 
+    @staticmethod
     def block_changes(
-        self, base_block: str, head_block: str, context: JudgmentContext
+        *, base_block: str, head_block: str, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param base_block: A code block's content in the base commit.
@@ -112,8 +120,10 @@ class MarkdownComparison(ContentComparison):
         """
         if base_block == head_block:
             return ChangeKind.no_change
-        base = PythonSource(base_block)
-        head = PythonSource(head_block)
+        base = PythonSource(text=base_block)
+        head = PythonSource(text=head_block)
         if not (base.parses and head.parses):
             return None
-        return self.code.source_changes(base, head, context)
+        return KeywordArgumentComparison().source_changes(
+            base=base, head=head, context=context
+        )

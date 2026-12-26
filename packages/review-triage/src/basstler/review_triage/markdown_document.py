@@ -72,9 +72,9 @@ The options of a MyST notebook cell: one ``:name:`` line each, or a YAML block b
 PYTHON_CELL_OPENING = RegularExpression.sequence(
     "{code-cell}",
     BLANKS.one_or_more(),
-    RegularExpression.literal("i").optional(),
+    RegularExpression.literal(text="i").optional(),
     "python",
-    RegularExpression.literal("3").optional(),
+    RegularExpression.literal(text="3").optional(),
     Anchor.WORD_BOUNDARY,
     REST_OF_LINE,
     CELL_OPTIONS.optional(),
@@ -86,14 +86,16 @@ What follows the fence of a MyST notebook cell running Python, up to its code.
 CODE_BLOCK = RegularExpression.sequence(
     Anchor.LINE_START,
     RegularExpression.sequence(
-        "```", RegularExpression.literal("`").zero_or_more()
-    ).captured_as(CodeBlockGroup.FENCE),
+        "```", RegularExpression.literal(text="`").zero_or_more()
+    ).captured_as(group=CodeBlockGroup.FENCE),
     RegularExpression.either(
         RegularExpression.sequence("python", REST_OF_LINE), PYTHON_CELL_OPENING
     ),
-    Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(CodeBlockGroup.CODE),
+    Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
+        group=CodeBlockGroup.CODE
+    ),
     Anchor.LINE_START,
-    RegularExpression.backreference(CodeBlockGroup.FENCE),
+    RegularExpression.backreference(group=CodeBlockGroup.FENCE),
     BLANKS.zero_or_more(),
     Anchor.LINE_END,
 ).compiled()
@@ -103,7 +105,7 @@ its options, up to the fence closing it.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkdownCode:
     """
     A Markdown document's python code blocks, read as one module run block after block.

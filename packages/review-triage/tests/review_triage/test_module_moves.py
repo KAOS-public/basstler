@@ -41,12 +41,12 @@ def test_a_moved_module_is_a_rename_of_its_dotted_path(
     """
     A module moved into a subpackage is renamed from its old dotted path to its new one.
     """
-    assert ModuleMoveDetection().decisions(module_move) == RenameDecisions(
-        (
+    assert ModuleMoveDetection().decisions(changes=module_move) == RenameDecisions(
+        accepted=(
             Rename(
-                "package.repository",
-                "package.storage.repository",
-                ModuleMoveDetection(),
+                old="package.repository",
+                new="package.storage.repository",
+                found_by=ModuleMoveDetection(),
             ),
         )
     )
@@ -58,7 +58,7 @@ def test_imports_following_a_moved_module_are_mechanical(
     """
     A file importing the moved module from its new path changes only its imports.
     """
-    triage = PullRequestTriager().triage(module_move)
+    triage = PullRequestTriager().triage(changes=module_move)
     assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
         PurePosixPath("caller.py"): frozenset({MechanicalChange.IMPORTS}),
         PurePosixPath("package/storage/repository.py"): frozenset(

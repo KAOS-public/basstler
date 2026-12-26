@@ -48,7 +48,7 @@ class PromotionBlocker(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionReadiness:
     """
     The facts that decide whether one branch may be promoted, and what they say.

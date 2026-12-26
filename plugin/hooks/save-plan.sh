@@ -10,8 +10,9 @@ set -euo pipefail
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
 # branch as it is now, and the save is refused when another writer changed the
-# same part since. A push the branch rejects because it moved meanwhile is
-# repeated from the fetch, up to --attempts times.
+# same part since, or a field or the roadmap of a plan this save would remove. A
+# push the branch rejects because it moved meanwhile is repeated from the fetch,
+# up to --attempts times.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]
@@ -34,7 +35,6 @@ PLAN_ID=""
 MANIFEST_SOURCE_FILE=""
 ROADMAP_SOURCE_FILE=""
 READ_AT=""
-ATTEMPTS=5
 while [ $# -gt 0 ]; do
   case "$1" in
     --read-at)
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --attempts)
-      ATTEMPTS="$2"
+      SAVE_ATTEMPTS="$2"
       shift 2
       ;;
     --manifest)
@@ -64,8 +64,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if ! printf '%s' "${ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
-  echo "--attempts must be a positive whole number, not '${ATTEMPTS}'." >&2
+if ! printf '%s' "${SAVE_ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
+  echo "--attempts must be a positive whole number, not '${SAVE_ATTEMPTS}'." >&2
   exit 1
 fi
 
@@ -114,11 +114,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 if [ -z "${PLAN_ID}" ]; then
   PLAN_ID="$(plan_id_for_branch "$(git rev-parse --abbrev-ref HEAD)" || true)"
@@ -141,13 +137,8 @@ ROADMAP_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 READ_PLAN_DIR="$(mktemp -d)"
 SESSION_PLAN_DIR="$(mktemp -d)"
-SCRATCH_BRANCH="__save-plan-tmp-$$"
-remove_scratch_worktree() {
-  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-}
 cleanup() {
-  remove_scratch_worktree
+  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
   rm -rf "${READ_PLAN_DIR}" "${SESSION_PLAN_DIR}"
   rm -f "${MANIFEST_FILE}" "${ROADMAP_FILE}"
 }
@@ -182,7 +173,7 @@ ROADMAP_PATH="$(plan_roadmap_path "${PLAN_ID}")"
 cp "${MANIFEST_FILE}" "${SESSION_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}"
 cp "${ROADMAP_FILE}" "${SESSION_PLAN_DIR}/${PLAN_ROADMAP_FILENAME}"
 
-[ -n "${READ_AT}" ] || READ_AT="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
+[ -n "${READ_AT}" ] || READ_AT="${NOTES_COMMIT}"
 if ! git cat-file -e "${READ_AT}^{commit}" 2>/dev/null; then
   echo "--read-at '${READ_AT}' is not a commit of '${NOTES_BRANCH}' this clone has fetched." >&2
   exit 1
@@ -196,10 +187,8 @@ done
 # origin's configured URL, not git's insteadOf rewrite of it; empty without an origin.
 ORIGIN_URL="$(git config --get remote.origin.url || true)"
 
-ATTEMPT=1
 while :; do
-  remove_scratch_worktree
-  git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+  restart_notes_worktree "${SCRATCH_DIR}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.
@@ -222,41 +211,29 @@ while :; do
       || echo "Saving all the same: the priority policy never refuses a save." >&2
   fi
 
-  git -C "${SCRATCH_DIR}" add --all -- \
+  git -C "${SCRATCH_DIR}" add --force --all -- \
     "${PLANS_DIR}" \
     "${PLAN_BRANCH_INDEX_PATH}"
 
   if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${ACTIVE_NOTES_REMOTE}') is already up to date."
+    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
     exit 0
   fi
 
   commit_personal_notes "${SCRATCH_DIR}" "Update plan manifest for ${PLAN_ID}"
-  if git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
-    break
-  fi
-  if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
-    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}' - nothing was saved." >&2
-    exit 1
-  fi
-  ATTEMPT=$((ATTEMPT + 1))
-  echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_personal_notes_branch; then
-    echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
-    exit 1
-  fi
+  push_save "${SCRATCH_DIR}" && break
 done
 
 if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
-  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+  echo "Plan '${PLAN_ID}' has no item left, so it was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
   exit 0
 fi
-echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
 if ! SITE_URL="$(recorded_site_url)" || [ -z "${SITE_URL}" ]; then
   echo "No plan site lists this repository yet - /setup-personal-notes publishes one."
 else
   "${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" \
-    || echo "Starting the plan site build failed; the error is above."
+    || echo "Starting the plan site build failed; the error is above. Once it is fixed, run \"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_BUILD_START_MODULE}"
   if PAGE_URL="$(plan_site_page_url "${PLAN_ID}")"; then
     echo "The plan's page on the plan site: ${PAGE_URL}"
   else

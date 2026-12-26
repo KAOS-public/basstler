@@ -7,8 +7,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from http import HTTPStatus
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
 
@@ -17,13 +19,22 @@ from basstler.credential_origin import CredentialOrigin
 from basstler.exceptions import ExternalCallFailed
 from basstler.exit_codes import CommandFailure, StackExitCode
 
+if TYPE_CHECKING:
+    from basstler.github.repository import Repository
+
 REDIRECTION_STATUSES = range(HTTPStatus.MULTIPLE_CHOICES, HTTPStatus.BAD_REQUEST)
 """
 Every status of the 3xx class, with which the API answers a path naming a moved resource.
 """
 
+RATE_LIMIT_NAME = "rate limit"
+"""
+What the message of a 403 calls the limit when it is the reason, and not a missing
+permission.
+"""
 
-@dataclass
+
+@dataclass(kw_only=True)
 class GitHubCredentialUnavailableError(CommandFailure, RuntimeError):
     """
     Raised when no token is available to authenticate the API calls with.
@@ -47,7 +58,7 @@ class GitHubCredentialUnavailableError(CommandFailure, RuntimeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubCallFailed(CommandFailure, DataclassException):
     """
     Base for a call to the API that did not succeed.
@@ -73,7 +84,7 @@ class GitHubCallFailed(CommandFailure, DataclassException):
         return f"{self.method} {self.path}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
     """
     Raised when the API refuses a call.
@@ -85,18 +96,33 @@ class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
     """
 
     @classmethod
-    def for_status(
+    def from_status(
         cls,
+        *,
         status: int,
         detail: str,
         method: str,
         path: str,
         credential_origin: CredentialOrigin,
+        retry_time: datetime | None = None,
     ) -> GitHubRequestFailed:
         """
-        :return: The refusal, a :class:`GitHubCredentialRejected` for a 401 and a
-            :class:`GitHubRepositoryMoved` for a redirection.
+        :param retry_time: When GitHub says to call again, ``None`` when it does not.
+        :return: The refusal, a :class:`GitHubCredentialRejected` for a 401, a
+            :class:`GitHubRepositoryMoved` for a redirection and a
+            :class:`GitHubRateLimitReached` for a call over the rate limit.
         """
+        if status == HTTPStatus.TOO_MANY_REQUESTS or (
+            status == HTTPStatus.FORBIDDEN and RATE_LIMIT_NAME in detail.lower()
+        ):
+            return GitHubRateLimitReached(
+                status=status,
+                detail=detail,
+                method=method,
+                path=path,
+                credential_origin=credential_origin,
+                retry_time=retry_time,
+            )
         refusal = cls
         if status == HTTPStatus.UNAUTHORIZED:
             refusal = GitHubCredentialRejected
@@ -120,8 +146,58 @@ class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
             f"{self.detail}"
         )
 
+    def describe_unread_repository(self, *, repository: Repository) -> str:
+        """
+        :param repository: The repository whose read ended in this failure.
+        :return: That it was not read, and why.
+        """
+        return f"{repository} cannot be read: {self.error_message()}"
 
-@dataclass
+
+@dataclass(kw_only=True)
+class GitHubRateLimitReached(GitHubRequestFailed):
+    """
+    Raised when the API answers nothing more for now, which says nothing about what the
+    call asked for.
+    """
+
+    retry_time: datetime | None
+    """
+    When GitHub says to call again, ``None`` when it does not say.
+    """
+
+    def error_message(self) -> str:
+        """:meth:`GitHubRequestFailed.error_message`, saying the rate limit was reached."""
+        return (
+            f"{self.call} was not answered: GitHub's rate limit is reached for "
+            f"{self.credential_origin.describe_credential()}"
+        )
+
+    def suggest_correction(self) -> str:
+        """:meth:`ExternalCallFailed.suggest_correction`, saying when to call again."""
+        return f"Run the command again {self.renewal_description}."
+
+    @property
+    def renewal_description(self) -> str:
+        """
+        When GitHub answers again, as the end of a sentence.
+        """
+        if self.retry_time is None:
+            return "in an hour, by when GitHub renews the limit"
+        return f"after {self.retry_time:%Y-%m-%d %H:%M:%S} UTC"
+
+    def describe_unread_repository(self, *, repository: Repository) -> str:
+        """
+        :meth:`GitHubRequestFailed.describe_unread_repository`, which may well be
+        readable.
+        """
+        return (
+            f"{repository} was not checked: {self.error_message()}. "
+            f"It can be checked again {self.renewal_description}."
+        )
+
+
+@dataclass(kw_only=True)
 class GitHubCredentialRejected(GitHubRequestFailed):
     """
     Raised when the API rejects the call's token as invalid or expired.
@@ -145,7 +221,7 @@ class GitHubCredentialRejected(GitHubRequestFailed):
         return self.credential_origin.suggest_renewal()
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubRepositoryMoved(GitHubRequestFailed):
     """
     Raised when the API redirects the call because the repository it names was renamed
@@ -153,19 +229,24 @@ class GitHubRepositoryMoved(GitHubRequestFailed):
     """
 
     def error_message(self) -> str:
+        """:meth:`GitHubRequestFailed.error_message`, saying the repository moved."""
         return (
             f"{self.call} names a repository that moved: GitHub answered "
             f"{self.status} with {self.detail}"
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ExternalCallFailed.suggest_correction`, pointing at the repository's new
+        name.
+        """
         return (
             "Look up the repository's new owner and name on github.com, then point the "
             "git remote, configuration or plan that named the old one at it."
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubUnreachableError(GitHubCallFailed, ConnectionError):
     """
     Raised when a call gets no answer from the API, such as when the network is down.
@@ -183,7 +264,22 @@ class GitHubUnreachableError(GitHubCallFailed, ConnectionError):
         return "Check the network connection to GitHub, then run the command again."
 
 
-@dataclass
+@dataclass(kw_only=True)
+class GitHubRequestTimedOut(GitHubUnreachableError):
+    """
+    Raised when a call gets no answer from the API within the time allowed.
+    """
+
+    def error_message(self) -> str:
+        """:meth:`GitHubUnreachableError.error_message`, saying the call ran out of time."""
+        return f"{self.call} got no answer from GitHub in time: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        """:meth:`GitHubUnreachableError.suggest_correction`, for a call that ran out of time."""
+        return "Run the command again when GitHub answers faster."
+
+
+@dataclass(kw_only=True)
 class GraphQLErrorsReturned(DataclassException):
     """
     Raised when GitHub answers a GraphQL request with errors.
@@ -204,7 +300,7 @@ class GraphQLErrorsReturned(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BasstlerSourceUnknown(DataclassException):
     """
     Raised when the installed package's metadata names no source repository.
@@ -236,7 +332,7 @@ class BasstlerSourceUnknown(DataclassException):
 # %% reading what a repository owns out of a payload
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepositoryUnknown(DataclassException, ValueError):
     """
     Raised when a payload names a branch or a pull request but nothing says which
@@ -271,7 +367,7 @@ class UpstreamReadError(DataclassException, ABC):
 # %% Actions budget violations
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BudgetViolation(DataclassException):
     """
     One way a workflow breaks the Actions budget, carrying what a reader needs to fix
@@ -293,7 +389,7 @@ class BudgetViolation(DataclassException):
         """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ScheduledWorkflow(BudgetViolation):
     """
     The workflow runs on a schedule, which nothing in this repository may.
@@ -306,7 +402,7 @@ class ScheduledWorkflow(BudgetViolation):
         return "trigger it on the event it is waiting for instead"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingPullRequestCancellation(BudgetViolation):
     """
     The workflow runs on every push to a pull request without cancelling the run for the
@@ -320,7 +416,7 @@ class MissingPullRequestCancellation(BudgetViolation):
         return "add a concurrency group with cancel-in-progress: true"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingJobTimeout(BudgetViolation):
     """
     A job that takes a runner declares no ``timeout-minutes``, so a hang holds the
@@ -339,7 +435,7 @@ class MissingJobTimeout(BudgetViolation):
         return f"set timeout-minutes on job {self.job}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class JobTimeoutOverCeiling(BudgetViolation):
     """
     A job's ``timeout-minutes`` is above the workflow's ceiling.
@@ -373,7 +469,7 @@ class JobTimeoutOverCeiling(BudgetViolation):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingForkGuard(BudgetViolation):
     """
     A first job of a workflow answering ``push`` does not skip a push to a fork.
@@ -399,7 +495,7 @@ class MissingForkGuard(BudgetViolation):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingLabelGuard(BudgetViolation):
     """
     A first job of a workflow answering ``labeled`` runs for any label, without
@@ -418,7 +514,7 @@ class MissingLabelGuard(BudgetViolation):
         return f"compare github.event.label.name in the `if:` of job {self.job}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TooManyJobsOnEveryPush(BudgetViolation):
     """
     A workflow running on every push takes runners for more jobs a run than its ceiling
@@ -445,7 +541,7 @@ class TooManyJobsOnEveryPush(BudgetViolation):
         return "narrow its triggers or raise its jobs_per_push_run"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UncountableJobs(BudgetViolation):
     """
     A workflow running on every push has jobs whose number is only known at run time, so
@@ -462,7 +558,7 @@ class UncountableJobs(BudgetViolation):
         return "use a literal matrix and reusable workflows from this repository"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OverrideWithoutWorkflow(BudgetViolation):
     """
     The budget sets limits for a workflow file the repository does not have.
@@ -475,7 +571,7 @@ class OverrideWithoutWorkflow(BudgetViolation):
         return "remove its override"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BudgetFileExists(DataclassException, FileExistsError):
     """
     A budget file is already where a new one would be written.
@@ -496,7 +592,7 @@ class BudgetFileExists(DataclassException, FileExistsError):
         return "edit it instead of writing a new one"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingBudgetFunction(DataclassException, LookupError):
     """
     A budget file does not define the function that returns its budget.
@@ -522,7 +618,7 @@ class MissingBudgetFunction(DataclassException, LookupError):
 # %% posts
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BodyIsNotAKnownTemplate(DataclassException):
     """
     Raised when an issue or a comment is given a body that is not a post.
@@ -543,7 +639,7 @@ class BodyIsNotAKnownTemplate(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PostKindMismatch(DataclassException):
     """
     Raised when a body read as a post does not open with that post's marker.
@@ -561,7 +657,7 @@ class PostKindMismatch(DataclassException):
         return "read it as the post its marker names, or as prose a person wrote"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SectionlessPostField(DataclassException):
     """
     Raised when a field of a post is annotated with no section.
@@ -583,4 +679,91 @@ class SectionlessPostField(DataclassException):
     def suggest_correction(self) -> str:
         return (
             "annotate it as Annotated[str, PostSection(...)], or move it off the post"
+        )
+
+
+# %% reading pull request data
+
+
+@dataclass(kw_only=True)
+class MissingMergeTimestampError(DataclassException, ValueError):
+    """
+    Raised when a closed pull request's ``pr_data.json`` entry omits ``merged_at``,
+    which leaves no way to tell a merged pull request from one closed unmerged.
+    """
+
+    def error_message(self) -> str:
+        return "a closed pull request entry must carry merged_at (null included)"
+
+    def suggest_correction(self) -> str:
+        return "write merged_at: null for a pull request closed without merging"
+
+
+@dataclass(kw_only=True)
+class MalformedPullRequestDataError(DataclassException, ValueError):
+    """
+    Raised when ``pr_data.json`` is not keyed by repository, then by pull request
+    number, down to each pull request's fields.
+    """
+
+    repository: str
+    """
+    The top-level key the malformed part lies under.
+    """
+
+    pull_request_number: str | None = None
+    """
+    The pull request whose entry is malformed, ``None`` when the top-level key itself
+    does not map a repository to its pull requests.
+    """
+
+    entry: object
+    """
+    The malformed value.
+    """
+
+    def error_message(self) -> str:
+        if self.pull_request_number is None:
+            return (
+                f"top-level key {self.repository!r} does not map an 'owner/repo' to "
+                "its pull requests"
+            )
+        return (
+            f"{self.repository}#{self.pull_request_number}: cannot read the pull "
+            f"request's fields from {self.entry!r}"
+        )
+
+    def suggest_correction(self) -> str:
+        return 'write pr_data.json as {"<owner>/<repo>": {"<pr_number>": {...}}}'
+
+
+# %% generic bases
+
+
+@dataclass(kw_only=True)
+class UnboundTypeArgumentError(DataclassException, TypeError):
+    """
+    Raised when a class leaves the parameter of a generic base unbound.
+    """
+
+    binding_class: type
+    """
+    The class expected to bind the parameter.
+    """
+
+    generic_base: type
+    """
+    The generic base whose parameter it leaves unbound.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.binding_class.__name__} binds no type to "
+            f"{self.generic_base.__name__}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"subclass {self.generic_base.__name__}[ConcreteType] in "
+            f"{self.binding_class.__name__} or one of its bases"
         )

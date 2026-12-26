@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
-from basstler.review_triage.commit_tree import MODULE_SUFFIX, CommitModules
+from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -20,11 +20,12 @@ from basstler.review_triage.renames import (
     Rename,
     RenameDecisions,
 )
+from basstler.locations import FileSuffix
 
 # %% one class and its subclass
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClassVersions:
     """
     A class the pull request keeps, as its base and head commits define it.
@@ -47,7 +48,7 @@ class ClassVersions:
 
     @classmethod
     def from_module(
-        cls, change: FileVersions, module: str, name: str
+        cls, *, change: FileVersions, module: str, name: str
     ) -> ClassVersions | None:
         """
         :param change: A module both commits hold.
@@ -60,7 +61,7 @@ class ClassVersions:
             next(
                 (
                     statement
-                    for statement in PythonSource(text or "").tree.body
+                    for statement in PythonSource(text=text or "").tree.body
                     if isinstance(statement, ast.ClassDef) and statement.name == name
                 ),
                 None,
@@ -69,9 +70,9 @@ class ClassVersions:
         )
         if base is None or head is None:
             return None
-        return cls(module, base, head)
+        return cls(module=module, base=base, head=head)
 
-    def is_substituted_by(self, subclass: ast.ClassDef) -> bool:
+    def is_substituted_by(self, *, subclass: ast.ClassDef) -> bool:
         """
         :param subclass: A class the head commit adds, deriving from this one alone.
         :return: Whether it is decorated as this class is, and holds nothing but
@@ -90,7 +91,7 @@ class ClassVersions:
         members = [
             member
             for member in subclass.body
-            if not PythonSource.is_documentation(member)
+            if not PythonSource.is_documentation(statement=member)
         ]
         return bool(members) and all(
             isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef)
@@ -100,7 +101,7 @@ class ClassVersions:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SubclassCandidate:
     """
     A class the head commit adds deriving from one imported class alone.
@@ -125,7 +126,7 @@ class SubclassCandidate:
 # %% detection
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SubclassSubstitutionDetection(RenameSource):
     """
     Detects a class the head commit keeps and derives a new subclass from, holding only
@@ -136,7 +137,7 @@ class SubclassSubstitutionDetection(RenameSource):
     def label(cls) -> str:
         return "subclass substitution"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         """
         :meth:`RenameSource.decisions`, accepting the class each such subclass may
         replace, as its name and its dotted path.
@@ -144,19 +145,19 @@ class SubclassSubstitutionDetection(RenameSource):
         candidates = [
             candidate
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.head_text is not None
-            and PythonSource.every_version_parses(change)
-            for candidate in self.candidates_in(change, changes)
+            and PythonSource.every_version_parses(change=change)
+            for candidate in self.candidates_in(change=change, changes=changes)
         ]
         if not candidates:
             return RenameDecisions()
         kept_modules = {
-            CommitModules(changes.commits.base_tree).module_path(
-                change.previous_path or change.path
+            CommitModules(tree=changes.commits.base_tree).module_path(
+                path=change.previous_path or change.path
             ): (change)
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.base_text is not None
             and change.head_text is not None
         }
@@ -164,25 +165,35 @@ class SubclassSubstitutionDetection(RenameSource):
         for candidate in candidates:
             module, _, name = candidate.class_path.rpartition(DOTTED_NAME_SEPARATOR)
             change = kept_modules.get(module)
-            versions = change and ClassVersions.from_module(change, module, name)
-            if versions is None or not versions.is_substituted_by(candidate.subclass):
+            versions = change and ClassVersions.from_module(
+                change=change, module=module, name=name
+            )
+            if versions is None or not versions.is_substituted_by(
+                subclass=candidate.subclass
+            ):
                 continue
-            renames.append(Rename(name, candidate.subclass.name, self))
-            renames.append(Rename(candidate.class_path, candidate.subclass_path, self))
-        return RenameDecisions(tuple(renames))
+            renames.append(Rename(old=name, new=candidate.subclass.name, found_by=self))
+            renames.append(
+                Rename(
+                    old=candidate.class_path, new=candidate.subclass_path, found_by=self
+                )
+            )
+        return RenameDecisions(accepted=tuple(renames))
 
     @staticmethod
     def candidates_in(
-        change: FileVersions, changes: PullRequestChanges
+        *, change: FileVersions, changes: PullRequestChanges
     ) -> Iterator[SubclassCandidate]:
         """
         :param change: A module the head commit holds.
         :param changes: The pull request.
         :return: Each class the module adds deriving from one imported class alone.
         """
-        head = PythonSource(change.head_text or "", change.path.parent.parts)
+        head = PythonSource(
+            text=change.head_text or "", package=change.path.parent.parts
+        )
         base_names = (
-            PythonSource(change.base_text).defined_names
+            PythonSource(text=change.base_text).defined_names
             if change.base_text is not None
             else frozenset()
         )
@@ -195,12 +206,14 @@ class SubclassSubstitutionDetection(RenameSource):
                 or not isinstance(subclass.bases[0], ast.Name)
             ):
                 continue
-            sources = head.import_bindings.sources_of(subclass.bases[0].id)
+            sources = head.name_bindings_as_written.sources_of(
+                bound_name=subclass.bases[0].id
+            )
             if len(sources) != 1:
                 continue
             yield SubclassCandidate(
-                subclass,
-                next(iter(sources)),
-                f"{CommitModules(changes.commits.head_tree).module_path(change.path)}"
+                subclass=subclass,
+                class_path=next(iter(sources)),
+                subclass_path=f"{CommitModules(tree=changes.commits.head_tree).module_path(path=change.path)}"
                 f"{DOTTED_NAME_SEPARATOR}{subclass.name}",
             )

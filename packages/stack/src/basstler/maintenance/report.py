@@ -22,7 +22,7 @@ from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import Reparent, SkippedPullRequest, Stack
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -43,7 +43,7 @@ class UpstreamReviewRefreshLine(StrEnum):
 
 class MaintenanceReportKey(StrEnum):
     """
-    The keys :meth:`MaintenanceReport.as_json` adds beside the report's own fields.
+    The keys :meth:`MaintenanceReport.to_json_text` adds beside the report's own fields.
     """
 
     STATUS = "status"
@@ -60,17 +60,11 @@ class MaintenanceReportKey(StrEnum):
 # %% the report a caller renders or emits
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MaintenanceReport:
     """
-    Everything one pass did, and the one thing it leaves for its caller.
-
-    ``reparents`` is that one thing: retargeting a base is the single write GitHub
-    refuses to the credential this runs on, so it is reported rather than performed.
-
-    Every field defaults to nothing done, so a single command reports the part of the
-    pass it performed through the same object - and therefore through the same exit
-    status - as a whole pass does.
+    Everything one pass did, every field defaulting to nothing done, and :attr:`reparents`,
+    the one write left to its caller.
     """
 
     fast_forward: FastForwardReport | None = None
@@ -144,8 +138,9 @@ class MaintenanceReport:
     """
 
     @classmethod
-    def of_pass(
+    def from_pass(
         cls,
+        *,
         stack: Stack,
         fast_forward_report: FastForwardReport | None,
         restacked: Sequence[BranchOutcome],
@@ -197,7 +192,7 @@ class MaintenanceReport:
             fork_refresh=stack.fork_refresh,
         )
 
-    def as_json(self) -> str:
+    def to_json_text(self) -> str:
         """:return: The report as one machine-readable document."""
         status = self.exit_code
         return json.dumps(
@@ -279,6 +274,11 @@ class MaintenanceReport:
                 or ""
             )
             logger.info(f"{outcome.branch}\t{outcome.outcome}\t{detail}")
+            if outcome.unmoved_local_copy is not None:
+                logger.info(
+                    f"{outcome.branch}\tlocal-copy-left\t"
+                    f"{outcome.unmoved_local_copy.explanation}"
+                )
 
     def print_promotions(self) -> None:
         """

@@ -44,7 +44,7 @@ class NameBinding:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AssignedValue(NameBinding):
     """
     ``name = value``: the name refers to the value.
@@ -56,7 +56,7 @@ class AssignedValue(NameBinding):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IteratedElement(NameBinding):
     """
     ``for name in iterable``: the name refers to an element of the iterable.
@@ -68,7 +68,7 @@ class IteratedElement(NameBinding):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DeclaredType(NameBinding):
     """
     An annotated parameter or assignment, or an ``except`` clause: the name refers to an
@@ -81,7 +81,7 @@ class DeclaredType(NameBinding):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DefinitionReference(NameBinding):
     """
     A binding making the name refer to a class or function the commit defines.
@@ -93,7 +93,7 @@ class DefinitionReference(NameBinding):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportedDefinition(DefinitionReference):
     """
     An import of a module's member: the name refers to a definition of the commit found
@@ -101,7 +101,7 @@ class ImportedDefinition(DefinitionReference):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportedMember(ImportedDefinition):
     """
     ``from module import member``: the name refers to that member of that module.
@@ -113,7 +113,7 @@ class ImportedMember(ImportedDefinition):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportedModule(NameBinding):
     """
     ``import module``: the name refers to a module.
@@ -125,7 +125,7 @@ class ImportedModule(NameBinding):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalDefinition(DefinitionReference):
     """
     A ``class`` or ``def`` statement: the name refers to a definition of the file
@@ -133,7 +133,7 @@ class LocalDefinition(DefinitionReference):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnknownValue(NameBinding):
     """
     Any other binding: what the name refers to is not followed.
@@ -143,7 +143,7 @@ class UnknownValue(NameBinding):
 # %% scopes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NameScope:
     """
     The names one module, class body, function, lambda or comprehension binds.
@@ -172,26 +172,26 @@ class NameScope:
         return bool(self.star_imports)
 
     @classmethod
-    def opened_by(cls, node: ast.AST) -> NameScope:
+    def opened_by(cls, *, node: ast.AST) -> NameScope:
         """
         :param node: A node of a type :data:`SCOPED_FIELDS` lists.
         :return: The scope its code runs in.
         """
         if isinstance(node, COMPREHENSION_TYPES):
-            return cls(ScopeReader().loop_bindings(node.generators))
+            return cls(bindings=ScopeReader().loop_bindings(generators=node.generators))
         reader = ScopeReader()
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-            reader.read_parameters(node.args)
+            reader.read_parameters(arguments=node.args)
         body = node.body if isinstance(node.body, list) else [node.body]
-        reader.read(body)
+        reader.read(code=body)
         return cls(
-            reader.bindings_by_name(),
+            bindings=reader.bindings_by_name(),
             class_body=isinstance(node, ast.ClassDef),
             star_imports=tuple(reader.star_imports),
         )
 
     @classmethod
-    def from_imports(cls, tree: ast.Module) -> NameScope:
+    def from_imports(cls, *, tree: ast.Module) -> NameScope:
         """
         :param tree: A whole file.
         :return: The names its imports bind, in whichever scope they are.
@@ -199,11 +199,14 @@ class NameScope:
         reader = ScopeReader()
         for node in ast.walk(tree):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
-                reader.bindings.extend(reader.named_bindings(node))
-        return cls(reader.bindings_by_name(), star_imports=tuple(reader.star_imports))
+                reader.bindings.extend(reader.named_bindings(node=node))
+        return cls(
+            bindings=reader.bindings_by_name(),
+            star_imports=tuple(reader.star_imports),
+        )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ScopeReader:
     """
     Collects the bindings of the code of one scope, leaving out the nested scopes.
@@ -228,7 +231,7 @@ class ScopeReader:
             grouped.setdefault(name, []).append(binding)
         return {name: tuple(bindings) for name, bindings in grouped.items()}
 
-    def read_parameters(self, arguments: ast.arguments) -> None:
+    def read_parameters(self, *, arguments: ast.arguments) -> None:
         """
         Bind each parameter to an instance of its annotation, the collecting ``*`` and
         ``**`` parameters to an unknown value.
@@ -244,7 +247,9 @@ class ScopeReader:
             self.bindings.append(
                 (
                     parameter.arg,
-                    UnknownValue() if annotation is None else DeclaredType(annotation),
+                    UnknownValue()
+                    if annotation is None
+                    else DeclaredType(annotation=annotation),
                 )
             )
         for collecting in (arguments.vararg, arguments.kwarg):
@@ -252,7 +257,7 @@ class ScopeReader:
                 self.bindings.append((collecting.arg, UnknownValue()))
 
     def loop_bindings(
-        self, generators: list[ast.comprehension]
+        self, *, generators: list[ast.comprehension]
     ) -> dict[str, tuple[NameBinding, ...]]:
         """
         :param generators: The ``for`` clauses of a comprehension.
@@ -261,7 +266,9 @@ class ScopeReader:
         for generator in generators:
             target = generator.target
             if isinstance(target, ast.Name) and not generator.is_async:
-                self.bindings.append((target.id, IteratedElement(generator.iter)))
+                self.bindings.append(
+                    (target.id, IteratedElement(iterable=generator.iter))
+                )
                 continue
             self.bindings.extend(
                 (node.id, UnknownValue())
@@ -270,19 +277,19 @@ class ScopeReader:
             )
         return self.bindings_by_name()
 
-    def read(self, code: list[ast.AST]) -> None:
+    def read(self, *, code: list[ast.AST]) -> None:
         """
         Collect the bindings the code makes in its own scope.
 
         :param code: The code of the scope.
         """
         known: dict[ast.Name, NameBinding] = {}
-        for node in self.scope_nodes(code):
-            known |= self.known_bindings(node)
+        for node in self.scope_nodes(code=code):
+            known |= self.known_bindings(node=node)
             if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
                 self.bindings.append((node.id, known.get(node, UnknownValue())))
             else:
-                self.bindings.extend(self.named_bindings(node))
+                self.bindings.extend(self.named_bindings(node=node))
         self.bindings.extend(
             (name, UnknownValue())
             for root in code
@@ -292,7 +299,7 @@ class ScopeReader:
         )
 
     @staticmethod
-    def nested_statements(code: list[ast.AST]) -> Iterator[ast.AST]:
+    def nested_statements(*, code: list[ast.AST]) -> Iterator[ast.AST]:
         """
         :param code: Some code.
         :return: Every node of it that is no expression, nested scopes included;
@@ -307,7 +314,7 @@ class ScopeReader:
             pending.extend(ast.iter_child_nodes(node))
 
     @staticmethod
-    def scope_nodes(code: list[ast.AST]) -> Iterator[ast.AST]:
+    def scope_nodes(*, code: list[ast.AST]) -> Iterator[ast.AST]:
         """
         :param code: The code of a scope.
         :return: Every node of it that binds names in the scope, each before its
@@ -340,7 +347,7 @@ class ScopeReader:
             )
 
     @staticmethod
-    def known_bindings(node: ast.AST) -> dict[ast.Name, NameBinding]:
+    def known_bindings(*, node: ast.AST) -> dict[ast.Name, NameBinding]:
         """
         :param node: A node of the scope.
         :return: What it binds each name it assigns directly to; an assignment
@@ -349,41 +356,44 @@ class ScopeReader:
         """
         if isinstance(node, ast.Assign):
             return {
-                target: AssignedValue(node.value)
+                target: AssignedValue(value=node.value)
                 for target in node.targets
                 if isinstance(target, ast.Name)
             }
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            return {node.target: DeclaredType(node.annotation)}
+            return {node.target: DeclaredType(annotation=node.annotation)}
         if isinstance(node, ast.For) and isinstance(node.target, ast.Name):
-            return {node.target: IteratedElement(node.iter)}
+            return {node.target: IteratedElement(iterable=node.iter)}
         return {}
 
-    def named_bindings(self, node: ast.AST) -> Iterator[tuple[str, NameBinding]]:
+    def named_bindings(self, *, node: ast.AST) -> Iterator[tuple[str, NameBinding]]:
         """
         :param node: A node of the scope other than a name.
         :return: The names it binds by spelling them, with how.
         """
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            yield node.name, LocalDefinition(node.name)
+            yield node.name, LocalDefinition(defined_name=node.name)
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
                 if alias.name == STAR_IMPORT:
                     self.star_imports.append(node)
                     continue
-                yield alias.asname or alias.name, ImportedMember(alias.name, node)
+                yield (
+                    alias.asname or alias.name,
+                    ImportedMember(defined_name=alias.name, statement=node),
+                )
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.asname is not None:
-                    yield alias.asname, ImportedModule(alias.name)
+                    yield alias.asname, ImportedModule(module=alias.name)
                     continue
                 top_level = alias.name.split(DOTTED_NAME_SEPARATOR)[0]
-                yield top_level, ImportedModule(top_level)
+                yield top_level, ImportedModule(module=top_level)
         elif isinstance(node, ast.ExceptHandler) and node.name is not None:
             caught = node.type
             yield (
                 node.name,
-                DeclaredType(caught)
+                DeclaredType(annotation=caught)
                 if isinstance(caught, (ast.Name, ast.Attribute))
                 else UnknownValue(),
             )
@@ -393,7 +403,7 @@ class ScopeReader:
             yield node.rest, UnknownValue()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StatementOrder:
     """
     The statements of one scope in the order they run, telling which bindings of a name
@@ -413,7 +423,7 @@ class StatementOrder:
         """
         return frozenset(
             name
-            for node in ScopeReader.nested_statements(self.code)
+            for node in ScopeReader.nested_statements(code=self.code)
             if isinstance(node, (ast.Global, ast.Nonlocal))
             for name in node.names
         )

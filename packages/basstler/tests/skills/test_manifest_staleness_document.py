@@ -1,28 +1,18 @@
 """
-Tests that the manifest-staleness rule reaches every skill it binds.
-
-The rule lives in one document, referenced by each skill rather than restated in it, so
-what needs guarding is the reference: a skill that writes plan data without citing the
-rule is exactly the drift the document exists to end.
-
-Which skills are bound is *derived* from what they do - a skill that runs a plan-writing
-script is bound by that fact - rather than listed here, so a skill added later is
-covered without this file being edited.
+Tests that every skill writing plan data cites the manifest-staleness document, the
+skills bound being derived from the scripts they run.
 """
 
 from __future__ import annotations
 
-import os
 import re
-import subprocess
 from enum import StrEnum
 from pathlib import Path
 
 import pytest
 
-from basstler.bash import Bash
 from basstler.class_property import classproperty
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import ProjectLocation
 from basstler.regular_expression import (
     CharacterRange,
     CharacterSet,
@@ -38,6 +28,7 @@ from basstler_testing.constants.paths import (
     SkillFile,
 )
 from basstler_testing.constants.patterns import MarkdownLinkPattern
+from basstler_testing.script_runner import configuration_value
 
 
 class PlaceholderGroup(StrEnum):
@@ -70,19 +61,7 @@ class ShellConstant(StrEnum):
         :return: This constant's value, as sourcing the plugin's shell configuration sets
             it.
         """
-        configuration = (
-            RepositoryLocation.HOOKS
-            / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
-        )
-        result = subprocess.run(
-            Bash.locate(os.environ).command(
-                "-c", f'source "{configuration}"; printf "%s" "${{{self}}}"'
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
-        return result.stdout
+        return configuration_value(self)
 
 
 class PlanWritingScript(StrEnum):
@@ -134,7 +113,7 @@ class DocumentPattern:
         return MarkupTag(
             CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
             .one_or_more()
-            .captured_as(PlaceholderGroup.NAME),
+            .captured_as(group=PlaceholderGroup.NAME),
         ).compiled()
 
     @classproperty
@@ -148,7 +127,7 @@ class DocumentPattern:
         )
         return RegularExpression.sequence(
             f"{ProjectLocation.PLANS.name}/",
-            RegularExpression.negative_lookahead("<"),
+            RegularExpression.negative_lookahead(piece="<"),
             CharacterRange.ASCII_LOWERCASE_LETTER,
             lowercase_hyphenated_words.zero_or_more(),
             "/",
@@ -192,6 +171,7 @@ def skills_writing_plan_data() -> list[Path]:
     "skill", skills_writing_plan_data(), ids=lambda skill: skill.parent.name
 )
 def test_a_skill_that_writes_plan_data_cites_the_staleness_rule(skill: Path):
+    """A skill that writes plan data cites the staleness rule."""
     document = RepositoryLocation.PLUGIN / SkillDirectory.MANIFEST_STALENESS_DOCUMENT
 
     assert document.resolve() in linked_documents(skill)

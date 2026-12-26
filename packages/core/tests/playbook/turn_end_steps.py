@@ -19,7 +19,7 @@ from basstler.playbook.turn_end import (
 # %% steps of each phase
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingStep(TurnEndStep):
     """
     A step answering what it is given, and recording its label each time it runs.
@@ -41,13 +41,37 @@ class RecordingStep(TurnEndStep):
     """
 
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
         self.runs.append(self.label)
         return self.answer
 
 
-@dataclass(frozen=True)
+# %% steps constructed with no arguments, as a registered step is
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReviewAskingStep(TurnEndStep):
+    """
+    A step that may change the work and keeps every turn going.
+    """
+
+    @classproperty
+    def phase(cls) -> TurnEndPhase:
+        return TurnEndPhase.CHANGE_THE_WORK
+
+    def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn:
+        return ContinuedTurn(reason="Review the work.")
+
+
+@dataclass(frozen=True, kw_only=True)
+class SecondReviewAskingStep(ReviewAskingStep):
+    """
+    Another step of the same phase, told apart from the first by its class.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class ChangingStep(RecordingStep):
     """
     A step that may change the work.
@@ -58,7 +82,7 @@ class ChangingStep(RecordingStep):
         return TurnEndPhase.CHANGE_THE_WORK
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PushedWorkStep(RecordingStep):
     """
     A step acting on the pushed work.

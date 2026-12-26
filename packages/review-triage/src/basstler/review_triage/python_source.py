@@ -7,17 +7,20 @@ from __future__ import annotations
 
 import ast
 import io
+import itertools
 import keyword
 import tokenize
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum, StrEnum, auto
 from functools import cache, cached_property
+from krrood.bounds import Bounds
 
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.name_scopes import STAR_IMPORT
-from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
+from basstler.regular_expression import CharacterClass
+from basstler.review_triage.renames import RenameMap
 
 # %% names in the syntax tree
 
@@ -74,35 +77,57 @@ class IdentifierField(StrEnum):
     """
 
 
-OPTIONAL = "Optional"
-"""
-The typing name of a value that may also be ``None``.
-"""
+class AnnotationName(StrEnum):
+    """
+    The names of the generic types an annotation reads through or stops at.
+    """
+
+    OPTIONAL = "Optional"
+    """
+    A value that may also be ``None``.
+    """
+
+    ANNOTATED = "Annotated"
+    """
+    A type followed by metadata that does not change it.
+    """
+
+    LITERAL = "Literal"
+    """
+    A type allowing only the values it lists.
+    """
+
+    TUPLE = "tuple"
+    """
+    The tuple class, whose annotation ``tuple[X, ...]`` declares any number of ``X``.
+    """
+
+    TYPING_TUPLE = "Tuple"
+    """
+    The tuple class as :mod:`typing` names it, read as :attr:`TUPLE` is.
+    """
+
+
+class CommentMarker(StrEnum):
+    """
+    What a comment with a role in a file's layout starts with.
+    """
+
+    SECTION_HEADER = "# %%"
+    """
+    Opens a section of the file.
+    """
+
 
 FUTURE_MODULE = "__future__"
 """
 The module whose imports change how the rest of the file is compiled.
 """
 
-SECTION_HEADER = "# %%"
-"""
-What a comment opening a section of a file starts with.
-"""
 
-METADATA_ANNOTATION = "Annotated"
+STAR = "*"
 """
-The typing name of a type followed by metadata that does not change it.
-"""
-
-LITERAL = "Literal"
-"""
-The typing name of a type allowing only the values it lists.
-"""
-
-TUPLE_CLASSES = frozenset({"tuple", "Tuple"})
-"""
-The names of the tuple class, whose annotation ``tuple[X, ...]`` declares any number of
-``X``.
+What an import names to bind every public name of a module.
 """
 
 # %% type annotations
@@ -147,7 +172,8 @@ CONTAINER_KINDS: dict[str, ContainerKind] = {
             "Deque",
             "KeysView",
             "ValuesView",
-            *TUPLE_CLASSES,
+            AnnotationName.TUPLE,
+            AnnotationName.TYPING_TUPLE,
         ),
         ContainerKind.SEQUENCE,
     ),
@@ -176,7 +202,7 @@ The methods of each kind of container returning one of the items indexing gives.
 """
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MappingView:
     """
     A view a method of a mapping returns.
@@ -193,8 +219,8 @@ class MappingView:
 
 
 MAPPING_VIEWS: dict[str, MappingView] = {
-    "keys": MappingView("KeysView", 0),
-    "values": MappingView("ValuesView", 1),
+    "keys": MappingView(view_class="KeysView", held_argument=0),
+    "values": MappingView(view_class="ValuesView", held_argument=1),
 }
 """
 The methods of a mapping returning a view, by name.
@@ -205,7 +231,7 @@ The method of a standard container returning a shallow copy of it.
 """
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class AnnotatedType:
     """
     What a type annotation declares a value to be: an instance of one class, holding the
@@ -219,13 +245,13 @@ class AnnotatedType:
 
     arguments: tuple[AnnotatedType | None, ...] = ()
     """
-    What the type arguments declare, ``None`` for one allowing no single class; a
-    tuple of any length has its one item type only.
+    What the type arguments declare, ``None`` for one allowing no single class; a tuple
+    of any length has its one item type only.
     """
 
     @classmethod
     def from_annotation(
-        cls, annotation: ast.expr, type_variables: frozenset[str] = frozenset()
+        cls, *, annotation: ast.expr, type_variables: frozenset[str] = frozenset()
     ) -> AnnotatedType | None:
         """
         :param annotation: A type annotation.
@@ -242,39 +268,44 @@ class AnnotatedType:
             ]
             if len(sides) != 1:
                 return None
-            return cls.from_annotation(sides[0], type_variables)
+            return cls.from_annotation(
+                annotation=sides[0], type_variables=type_variables
+            )
         if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
-            reference = PythonSource.from_text(annotation.value)
-            if not (
-                reference.parses
-                and len(reference.tree.body) == 1
-                and isinstance(reference.tree.body[0], ast.Expr)
-            ):
+            expression = PythonSource.parse_expression(text=annotation.value)
+            if expression is None:
                 return None
-            return cls.from_annotation(reference.tree.body[0].value, type_variables)
+            return cls.from_annotation(
+                annotation=expression, type_variables=type_variables
+            )
         if isinstance(annotation, (ast.Name, ast.Attribute)):
-            name = PythonSource.referenced_name(annotation)
-            return None if name is None or name in type_variables else cls(name)
+            name = PythonSource.referenced_name(expression=annotation)
+            return (
+                None if name is None or name in type_variables else cls(class_name=name)
+            )
         if not isinstance(annotation, ast.Subscript):
             return None
-        name = PythonSource.referenced_name(annotation.value)
+        name = PythonSource.referenced_name(expression=annotation.value)
         elements = annotation.slice
         arguments = elements.elts if isinstance(elements, ast.Tuple) else [elements]
-        if name in (OPTIONAL, METADATA_ANNOTATION):
-            return cls.from_annotation(arguments[0], type_variables)
-        if name is None or name in type_variables or name == LITERAL:
+        if name in (AnnotationName.OPTIONAL, AnnotationName.ANNOTATED):
+            return cls.from_annotation(
+                annotation=arguments[0], type_variables=type_variables
+            )
+        if name is None or name in type_variables or name == AnnotationName.LITERAL:
             return None
         if (
-            name in TUPLE_CLASSES
+            name in (AnnotationName.TUPLE, AnnotationName.TYPING_TUPLE)
             and len(arguments) == 2
             and isinstance(arguments[1], ast.Constant)
             and arguments[1].value is Ellipsis
         ):
             arguments = arguments[:1]
         return cls(
-            name,
-            tuple(
-                cls.from_annotation(argument, type_variables) for argument in arguments
+            class_name=name,
+            arguments=tuple(
+                cls.from_annotation(annotation=argument, type_variables=type_variables)
+                for argument in arguments
             ),
         )
 
@@ -317,7 +348,7 @@ class AnnotatedType:
             return None
         return self.arguments[-1]
 
-    def method_result(self, method: str) -> AnnotatedType | None:
+    def method_result(self, *, method: str) -> AnnotatedType | None:
         """
         :param method: The name of a method of the value.
         :return: What calling it returns, ``None`` when it is no method of a standard
@@ -332,25 +363,28 @@ class AnnotatedType:
             return self.item
         if kind is ContainerKind.MAPPING and method in MAPPING_VIEWS:
             view = MAPPING_VIEWS[method]
-            return AnnotatedType(view.view_class, (self.arguments[view.held_argument],))
+            return AnnotatedType(
+                class_name=view.view_class,
+                arguments=(self.arguments[view.held_argument],),
+            )
         return None
 
-    def in_base(self, renames: RenameMap) -> AnnotatedType:
+    def in_base(self, *, renames: RenameMap) -> AnnotatedType:
         """
         :param renames: The renames from the names it is spelled with to the base
             commit's.
         :return: It with every class named as the base commit names it.
         """
         return AnnotatedType(
-            renames.original_identifier(self.class_name),
-            tuple(
-                None if argument is None else argument.in_base(renames)
+            class_name=renames.original_identifier(identifier=self.class_name),
+            arguments=tuple(
+                None if argument is None else argument.in_base(renames=renames)
                 for argument in self.arguments
             ),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IdentifierRenamer(ast.NodeVisitor):
     """
     Replaces, in place, every identifier of a syntax tree that a rename map renames.
@@ -371,25 +405,30 @@ class IdentifierRenamer(ast.NodeVisitor):
             if field_name not in IdentifierField:
                 continue
             if isinstance(value, str):
-                setattr(node, field_name, self.renames.renamed_identifier(value))
+                setattr(
+                    node, field_name, self.renames.renamed_identifier(identifier=value)
+                )
             elif isinstance(value, list) and all(
                 isinstance(item, str) for item in value
             ):
                 setattr(
                     node,
                     field_name,
-                    [self.renames.renamed_identifier(item) for item in value],
+                    [
+                        self.renames.renamed_identifier(identifier=item)
+                        for item in value
+                    ],
                 )
         super().generic_visit(node)
 
 
-# %% one import binding
+# %% the names a file binds and reads
 
 
-@dataclass(frozen=True)
-class ImportBinding:
+@dataclass(frozen=True, kw_only=True)
+class NameBinding:
     """
-    A name an import statement binds, and what it binds it to.
+    A name a file binds, and what an import statement binds it to.
     """
 
     bound_name: str
@@ -397,35 +436,91 @@ class ImportBinding:
     The name the rest of the file refers to.
     """
 
-    source: str
+    source: str | None = None
     """
-    The dotted path of the module or module member the name is bound to.
-    """
-
-
-@dataclass(frozen=True)
-class ImportBindings:
-    """
-    Every name a file's import statements bind.
+    The dotted path of the module or module member an import statement imports, ``None``
+    for a name bound by other code.
     """
 
-    bindings: frozenset[ImportBinding]
+    bound_path: str | None = None
     """
-    The bindings, wherever in the file their import statement is.
+    The dotted path of what the name is bound to: :attr:`source`, or its top package
+    when a module is imported without an alias.
     """
 
-    def sources_of(self, bound_name: str) -> frozenset[str]:
+    block_number: int = 0
+    """
+    Which of the file's blocks of statements an import statement stands in.
+    """
+
+    readings_above: int = 0
+    """
+    How many names the file reads before it.
+    """
+
+    def may_bind(self, *, name: str) -> bool:
         """
-        :param bound_name: A name the imports may bind.
-        :return: Everything the imports bind it to.
+        :param name: A name the file may refer to.
+        :return: Whether this binds it, as a star import may bind any name.
+        """
+        return self.bound_name in (name, STAR)
+
+
+@dataclass(frozen=True, kw_only=True)
+class NameReading:
+    """
+    A place in a file that reads a name.
+    """
+
+    name: str
+    """
+    The name read.
+    """
+
+    bindings_above: int
+    """
+    How many names the file binds before it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class NameBindings:
+    """
+    Every name a file binds, by its import statements and by its other code, and every
+    name it reads.
+    """
+
+    bindings: tuple[NameBinding, ...]
+    """
+    The bindings, in the order they occur in the file.
+    """
+
+    readings: tuple[NameReading, ...]
+    """
+    The readings, in the order they occur in the file.
+    """
+
+    def imports_of(self, *, bound_name: str) -> frozenset[NameBinding]:
+        """
+        :param bound_name: A name the file may bind.
+        :return: The imports that may bind it, how much is read above each left out.
         """
         return frozenset(
-            binding.source
+            replace(binding, readings_above=0)
             for binding in self.bindings
-            if binding.bound_name == bound_name
+            if binding.source is not None and binding.may_bind(name=bound_name)
         )
 
-    def refers_to(self, expression: ast.expr, module: str, member: str) -> bool:
+    def sources_of(self, *, bound_name: str) -> frozenset[str]:
+        """
+        :param bound_name: A name the file may bind.
+        :return: The dotted path of everything an import may bind it to.
+        """
+        return frozenset(
+            binding.source for binding in self.imports_of(bound_name=bound_name)
+        )
+
+    def refers_to(self, *, expression: ast.expr, module: str, member: str) -> bool:
         """
         :param expression: A name or an attribute in the file.
         :param module: The module defining the member.
@@ -433,78 +528,98 @@ class ImportBindings:
         :return: Whether the expression refers to that member through these bindings.
         """
         if isinstance(expression, ast.Name):
-            return self.sources_of(expression.id) == {f"{module}.{member}"}
+            return self.sources_of(bound_name=expression.id) == {f"{module}.{member}"}
         return (
             isinstance(expression, ast.Attribute)
             and expression.attr == member
             and isinstance(expression.value, ast.Name)
-            and self.sources_of(expression.value.id) == {module}
+            and self.sources_of(bound_name=expression.value.id) == {module}
         )
+
+    def rebindings_of(self, *, bound_name: str) -> tuple[NameBinding, ...]:
+        """
+        :param bound_name: A name the file may bind.
+        :return: Every binding that may bind it, in order, none when all of them bind it
+            to the same thing; two modules of one package bind the same package.
+        """
+        bindings = tuple(
+            replace(binding, source=binding.bound_path)
+            for binding in self.bindings
+            if binding.may_bind(name=bound_name)
+        )
+        if len({binding.bound_path for binding in bindings}) == 1:
+            return ()
+        return bindings
+
+    def imports_found_by(self, *, reading: NameReading) -> frozenset[NameBinding]:
+        """
+        :param reading: One of :attr:`readings`.
+        :return: The imports that may bind its name; where one stands counts only below
+            the reading, which finds it when it is in a function called later.
+        """
+        return frozenset(
+            replace(binding, readings_above=0)
+            if number < reading.bindings_above
+            else binding
+            for number, binding in enumerate(self.bindings)
+            if binding.source is not None and binding.may_bind(name=reading.name)
+        )
+
+    def agrees_with(self, *, other: NameBindings) -> bool:
+        """
+        :param other: The bindings of another version of the file, the same but for its
+            imports.
+        :return: Whether every name that both may import, or that one may import and
+            other code binds, is bound by the same imports, in the same blocks and
+            order, in both, and every reading finds the same imports.
+        """
+        bindings = (*self.bindings, *other.bindings)
+        bound_names = {binding.bound_name for binding in bindings}
+        names_bound_by_code = {
+            binding.bound_name for binding in bindings if binding.source is None
+        }
+        for bound_name in bound_names:
+            imports = self.imports_of(bound_name=bound_name)
+            other_imports = other.imports_of(bound_name=bound_name)
+            may_clash = (imports and other_imports) or (
+                (imports or other_imports) and bound_name in names_bound_by_code
+            )
+            if may_clash and (
+                imports != other_imports
+                or self.rebindings_of(bound_name=bound_name)
+                != other.rebindings_of(bound_name=bound_name)
+            ):
+                return False
+        return self.imports_read == other.imports_read
 
     @property
-    def bound_names(self) -> frozenset[str]:
+    def imports_read(self) -> Counter[frozenset[NameBinding]]:
         """
-        Every name the imports bind, ``*`` for a star import.
+        How often the readings that may find an import find each set of imports; code
+        reading only names no import binds may change without changing it.
         """
-        return frozenset(binding.bound_name for binding in self.bindings)
-
-    def binds_only_respellings(
-        self, other: ImportBindings, referenced_names: frozenset[str]
-    ) -> bool:
-        """
-        :param other: The bindings of another version of the file.
-        :param referenced_names: The names this version's code refers to.
-        :return: Whether every name only these bindings bind is one the code refers to
-            and both versions reached through the same star import of its module.
-        """
-        star_sources = self.sources_of(STAR_IMPORT)
-        return star_sources == other.sources_of(STAR_IMPORT) and all(
-            binding.bound_name in referenced_names
-            and binding.source.rpartition(DOTTED_NAME_SEPARATOR)[0]
-            + DOTTED_NAME_SEPARATOR
-            + STAR_IMPORT
-            in star_sources
-            for binding in self.bindings
-            if binding.bound_name not in other.bound_names
-        )
-
-    def agrees_with(self, other: ImportBindings) -> bool:
-        """
-        :param other: The bindings of another version of the file.
-        :return: Whether every name both bind is bound to the same sources by both.
-        """
-        bound_names = {binding.bound_name for binding in self.bindings}
-        return all(
-            self.sources_of(binding.bound_name) == other.sources_of(binding.bound_name)
-            for binding in other.bindings
-            if binding.bound_name in bound_names
+        return Counter(
+            found
+            for reading in self.readings
+            if (found := self.imports_found_by(reading=reading))
         )
 
 
 # %% a run of lines
 
 
-@dataclass(frozen=True)
-class LineSpan:
+@dataclass(kw_only=True)
+class LineSpan(Bounds[int]):
     """
-    Consecutive lines of a file, counted from one, both ends included.
-    """
-
-    first: int
-    """
-    The first line.
-    """
-
-    last: int
-    """
-    The last line.
+    Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
+    :attr:`upper` the last, both included.
     """
 
 
 # %% the file's parts
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PythonSource:
     """
     One version of a Python file, split into the parts a change to it is judged by.
@@ -530,14 +645,14 @@ class PythonSource:
 
     @classmethod
     @cache
-    def from_text(cls, text: str, package: tuple[str, ...] = ()) -> PythonSource:
+    def from_text(cls, *, text: str, package: tuple[str, ...] = ()) -> PythonSource:
         """
         :param text: The file's content.
         :param package: As :attr:`package`.
         :return: The one source of that text in that package for the whole process,
             so each part of it is read once however often it is asked for.
         """
-        return cls(text, package)
+        return cls(text=text, package=package)
 
     @cached_property
     def tree(self) -> ast.Module:
@@ -549,13 +664,13 @@ class PythonSource:
         return ast.parse(self.text)
 
     @staticmethod
-    def every_version_parses(change: FileVersions) -> bool:
+    def every_version_parses(*, change: FileVersions) -> bool:
         """
         :param change: A changed file.
         :return: Whether each version of it that exists is valid Python.
         """
         return all(
-            PythonSource.from_text(text).parses
+            PythonSource.from_text(text=text).parses
             for text in (change.base_text, change.head_text)
             if text is not None
         )
@@ -570,7 +685,7 @@ class PythonSource:
         except SyntaxError:
             return False
 
-    def renamed_tree(self, renames: RenameMap) -> ast.Module:
+    def renamed_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply.
         :return: A new syntax tree of the file with every identifier the renames
@@ -578,54 +693,99 @@ class PythonSource:
         :raises SyntaxError: If the file is not valid Python.
         """
         tree = ast.parse(self.text)
-        IdentifierRenamer(renames).visit(tree)
+        IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
-    def code_tree(self, renames: RenameMap) -> ast.Module:
+    def code_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply first.
         :return: The file's syntax tree without its imports, other than those of
-            ``__future__``, and with every documentation string emptied; not to be
-            modified, as it is kept for the next call.
+            ``__future__`` and those whose place matters, and with every documentation
+            string emptied; not to be modified, as it is kept for the next call.
         """
         if renames in self.code_trees:
             return self.code_trees[renames]
-        tree = self.renamed_tree(renames)
+        tree = self.renamed_tree(renames=renames)
+        fixed_nodes = self.nodes_whose_place_matters(tree=tree)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
                 if isinstance(value, list) and all(
                     isinstance(item, ast.stmt) for item in value
                 ):
-                    setattr(node, field_name, list(self.code_statements(value)))
+                    statements = self.code_statements(
+                        statements=value, fixed_nodes=fixed_nodes
+                    )
+                    setattr(node, field_name, list(statements))
         self.code_trees[renames] = tree
         return tree
 
-    def code(self, renames: RenameMap) -> str:
+    def code(self, *, renames: RenameMap) -> str:
         """
         :param renames: The renames to apply first.
         :return: :meth:`code_tree`, dumped as text.
         """
-        return ast.dump(self.code_tree(renames))
+        return ast.dump(self.code_tree(renames=renames))
 
     @staticmethod
-    def code_statements(statements: list[ast.stmt]) -> Iterator[ast.stmt]:
+    def nodes_whose_place_matters(*, tree: ast.Module) -> set[ast.AST]:
+        """
+        :param tree: The syntax tree of a file.
+        :return: Its nodes that exception handlers or a context manager guard, or that
+            stand right above a documentation string or ``__future__`` import.
+        """
+        found: set[ast.AST] = set()
+        for node in ast.walk(tree):
+            match node:
+                case (
+                    ast.Try(handlers=[_, *_])
+                    | ast.TryStar()
+                    | ast.With()
+                    | ast.AsyncWith()
+                ):
+                    for statement in node.body:
+                        found.update(ast.walk(statement))
+                case (
+                    ast.Module()
+                    | ast.ClassDef()
+                    | ast.FunctionDef()
+                    | ast.AsyncFunctionDef()
+                ):
+                    found.update(
+                        above
+                        for above, below in itertools.pairwise(node.body)
+                        if PythonSource.is_documentation(statement=below)
+                        or (
+                            isinstance(below, ast.ImportFrom)
+                            and below.module == FUTURE_MODULE
+                        )
+                    )
+        return found
+
+    @staticmethod
+    def code_statements(
+        *, statements: list[ast.stmt], fixed_nodes: set[ast.AST]
+    ) -> Iterator[ast.stmt]:
         """
         :param statements: A block of statements.
-        :return: Its statements other than imports, each documentation string emptied.
+        :param fixed_nodes: The nodes to keep even when they are imports.
+        :return: Its other statements but imports, each documentation string emptied.
         """
         for statement in statements:
-            if isinstance(statement, ast.Import) or (
-                isinstance(statement, ast.ImportFrom)
-                and statement.module != FUTURE_MODULE
+            if statement not in fixed_nodes and (
+                isinstance(statement, ast.Import)
+                or (
+                    isinstance(statement, ast.ImportFrom)
+                    and statement.module != FUTURE_MODULE
+                )
             ):
                 continue
-            if PythonSource.is_documentation(statement):
+            if PythonSource.is_documentation(statement=statement):
                 yield ast.Expr(ast.Constant(""))
                 continue
             yield statement
 
     @staticmethod
-    def is_documentation(statement: ast.stmt) -> bool:
+    def is_documentation(*, statement: ast.stmt) -> bool:
         """
         :param statement: A statement.
         :return: Whether it is a bare string, which documents what precedes or holds it.
@@ -636,34 +796,146 @@ class PythonSource:
             and isinstance(statement.value.value, str)
         )
 
-    def imports(self, renames: RenameMap) -> ImportBindings:
+    def name_bindings(self, *, renames: RenameMap) -> NameBindings:
         """
         :param renames: The renames to apply first.
-        :return: The names the file's imports bind, other than those of ``__future__``.
+        :return: The names the file binds, other than by imports of ``__future__``, and
+            those it reads outside its documentation.
+        """
+        tree = self.renamed_tree(renames=renames)
+        written = dict(zip(ast.walk(tree), ast.walk(self.tree), strict=True))
+        block_numbers = self.block_numbers(tree=tree)
+        for statement in block_numbers:
+            if self.is_documentation(statement=statement):
+                statement.value.value = ""
+        bindings: list[NameBinding] = []
+        readings: list[NameReading] = []
+        for node in self.nodes_in_order(tree=tree):
+            bindings.extend(
+                replace(
+                    binding,
+                    block_number=block_numbers.get(node, 0),
+                    readings_above=len(readings),
+                )
+                for binding in self.bindings_of(
+                    node=node, written_node=written[node], renames=renames
+                )
+            )
+            readings.extend(
+                NameReading(name=name, bindings_above=len(bindings))
+                for name in self.names_read_by(node=node)
+            )
+        return NameBindings(bindings=tuple(bindings), readings=tuple(readings))
+
+    @staticmethod
+    def block_numbers(*, tree: ast.Module) -> dict[ast.stmt, int]:
+        """
+        :param tree: The syntax tree of a file.
+        :return: The number of each statement's block, whatever the file imports.
+        """
+        blocks = (
+            value
+            for node in ast.walk(tree)
+            if not isinstance(node, (ast.Import, ast.ImportFrom))
+            for _, value in ast.iter_fields(node)
+            if isinstance(value, list)
+        )
+        return {
+            statement: number
+            for number, block in enumerate(blocks)
+            for statement in block
+            if isinstance(statement, ast.stmt)
+        }
+
+    @staticmethod
+    def names_read_by(*, node: ast.AST) -> list[str]:
+        """
+        :param node: One node of the file's syntax tree.
+        :return: The names it reads itself, its children left aside: every word of a
+            text, as it may be an annotation or an exported name, and each name an
+            import gives on by binding it as itself.
+        """
+        match node:
+            case ast.Name(id=name, ctx=ast.Load() | ast.Del()):
+                return [name]
+            case ast.AugAssign(target=ast.Name(id=name)):
+                return [name]
+            case ast.Import(names=aliases) | ast.ImportFrom(names=aliases):
+                return [alias.name for alias in aliases if alias.asname == alias.name]
+            case ast.Constant(value=str(text)):
+                words = CharacterClass.WORD_CHARACTER.one_or_more().compiled()
+                return words.findall(text)
+        return []
+
+    def bindings_of(
+        self, *, node: ast.AST, written_node: ast.AST, renames: RenameMap
+    ) -> Iterator[NameBinding]:
+        """
+        :param node: One node of the file's syntax tree, the renames applied.
+        :param written_node: The same node as the file spells it.
+        :param renames: The renames to apply to what an import binds, read from
+            *written_node*: a renamed definition may live in another module.
+        :return: The names it binds itself, its children left aside.
         """
         renamed = renames.renamed_identifier
-        bindings: set[ImportBinding] = set()
-        for node in ast.walk(self.tree):
-            if isinstance(node, ast.Import):
-                bindings |= {
-                    ImportBinding(
-                        renamed(alias.asname or alias.name.split(".")[0]),
-                        renamed(alias.name),
+        match written_node:
+            case ast.ImportFrom(module=module) if module == FUTURE_MODULE:
+                return
+            case ast.ImportFrom(names=aliases):
+                module = self.imported_module(node=written_node)
+                for alias in aliases:
+                    source = renamed(identifier=f"{module}.{alias.name}")
+                    yield NameBinding(
+                        bound_name=renamed(identifier=alias.asname or alias.name),
+                        source=source,
+                        bound_path=source,
                     )
-                    for alias in node.names
-                }
-            elif isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE:
-                module = self.imported_module(node)
-                bindings |= {
-                    ImportBinding(
-                        renamed(alias.asname or alias.name),
-                        renamed(f"{module}.{alias.name}"),
+                return
+            case ast.Import(names=aliases):
+                for alias in aliases:
+                    top_package = renamed(identifier=alias.name.split(".")[0])
+                    source = renamed(identifier=alias.name)
+                    yield NameBinding(
+                        bound_name=(
+                            renamed(identifier=alias.asname)
+                            if alias.asname
+                            else top_package
+                        ),
+                        source=source,
+                        bound_path=source if alias.asname else top_package,
                     )
-                    for alias in node.names
-                }
-        return ImportBindings(frozenset(bindings))
+                return
+        match node:
+            case (
+                ast.Name(id=name, ctx=ast.Store() | ast.Del())
+                | ast.FunctionDef(name=name)
+                | ast.AsyncFunctionDef(name=name)
+                | ast.ClassDef(name=name)
+                | ast.ExceptHandler(name=str(name))
+                | ast.MatchAs(name=str(name))
+                | ast.MatchStar(name=str(name))
+                | ast.MatchMapping(rest=str(name))
+            ):
+                yield NameBinding(bound_name=name)
 
-    def imported_module(self, node: ast.ImportFrom) -> str:
+    @staticmethod
+    def nodes_in_order(*, tree: ast.Module) -> list[ast.stmt | ast.expr]:
+        """
+        :param tree: The syntax tree of a file.
+        :return: Its nodes that have a position, in the order they occur in the file.
+        """
+        return sorted(
+            (
+                node
+                for node in ast.walk(tree)
+                if isinstance(
+                    node, (ast.stmt, ast.expr, ast.excepthandler, ast.pattern)
+                )
+            ),
+            key=lambda node: (node.lineno, node.col_offset),
+        )
+
+    def imported_module(self, *, node: ast.ImportFrom) -> str:
         """
         :param node: A ``from`` import of the file.
         :return: The dotted path of the module it imports from, resolved against
@@ -684,11 +956,14 @@ class PythonSource:
         The names the file's top-level functions, classes and assignments define.
         """
         return frozenset().union(
-            *(self.names_defined_by(statement) for statement in self.tree.body)
+            *(
+                self.names_defined_by(statement=statement)
+                for statement in self.tree.body
+            )
         )
 
     @staticmethod
-    def names_defined_by(statement: ast.stmt) -> frozenset[str]:
+    def names_defined_by(*, statement: ast.stmt) -> frozenset[str]:
         """
         :param statement: A statement.
         :return: The names it defines as a function, a class or an assignment.
@@ -709,23 +984,23 @@ class PythonSource:
             if isinstance(node, ast.Name)
         )
 
-    def referenced_names(self, renames: RenameMap) -> frozenset[str]:
+    def referenced_names(self, *, renames: RenameMap) -> frozenset[str]:
         """
         :param renames: The renames to apply first.
         :return: The bare names the file's code, imports aside, refers to.
         """
         return frozenset(
             node.id
-            for node in ast.walk(self.code_tree(renames))
+            for node in ast.walk(self.code_tree(renames=renames))
             if isinstance(node, ast.Name)
         )
 
     @cached_property
-    def import_bindings(self) -> ImportBindings:
+    def name_bindings_as_written(self) -> NameBindings:
         """
-        The names the file's imports bind, as the file spells them.
+        :meth:`name_bindings` with no renames applied.
         """
-        return self.imports(RenameMap())
+        return self.name_bindings(renames=RenameMap())
 
     @cached_property
     def import_statements(self) -> str:
@@ -735,7 +1010,7 @@ class PythonSource:
         """
         return "\n".join(
             ast.dump(node)
-            for node in ast.walk(self.tree)
+            for node in self.nodes_in_order(tree=self.tree)
             if isinstance(node, ast.Import)
             or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
         )
@@ -748,7 +1023,7 @@ class PythonSource:
         return tuple(
             node.value.value
             for node in ast.walk(self.tree)
-            if isinstance(node, ast.stmt) and self.is_documentation(node)
+            if isinstance(node, ast.stmt) and self.is_documentation(statement=node)
         )
 
     @cached_property
@@ -765,15 +1040,15 @@ class PythonSource:
         or shares its lines with other code.
         """
         first = next(iter(self.tree.body), None)
-        if first is None or not self.is_documentation(first):
+        if first is None or not self.is_documentation(statement=first):
             return self
-        span = LineSpan(first.lineno, first.end_lineno)
+        span = LineSpan(lower=first.lineno, upper=first.end_lineno)
         shares_lines = any(
-            statement.lineno <= span.last for statement in self.tree.body[1:2]
+            statement.lineno <= span.upper for statement in self.tree.body[1:2]
         )
         if shares_lines:
             return self
-        return self.without((span,))
+        return self.without(spans=(span,))
 
     @cached_property
     def comments(self) -> str:
@@ -799,7 +1074,9 @@ class PythonSource:
             in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING)
         )
 
-    def tokens_on_lines(self, first: int, end: int) -> tuple[tokenize.TokenInfo, ...]:
+    def tokens_on_lines(
+        self, *, first: int, end: int
+    ) -> tuple[tokenize.TokenInfo, ...]:
         """
         :param first: The number of the first line, counted from one.
         :param end: The number of the line after the last.
@@ -820,7 +1097,7 @@ class PythonSource:
         return tuple(token.start[0] for token in self.significant_tokens)
 
     @staticmethod
-    def referenced_name(expression: ast.expr) -> str | None:
+    def referenced_name(*, expression: ast.expr) -> str | None:
         """
         :param expression: An expression naming something, such as a decorator, a base
             class or an annotation.
@@ -832,16 +1109,33 @@ class PythonSource:
         if isinstance(expression, ast.Attribute):
             return expression.attr
         if isinstance(expression, ast.Subscript):
-            return PythonSource.referenced_name(expression.value)
+            return PythonSource.referenced_name(expression=expression.value)
         if isinstance(expression, ast.Call):
-            return PythonSource.referenced_name(expression.func)
+            return PythonSource.referenced_name(expression=expression.func)
         if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
-            return expression.value.split("[")[0].split(".")[-1].strip()
+            annotation = PythonSource.parse_expression(text=expression.value)
+            if annotation is None:
+                return None
+            return PythonSource.referenced_name(expression=annotation)
+        return None
+
+    @staticmethod
+    def parse_expression(*, text: str) -> ast.expr | None:
+        """
+        :param text: The text of a string annotation.
+        :return: The one expression it holds, ``None`` when it holds anything else.
+        """
+        source = PythonSource.from_text(text=text)
+        if not source.parses:
+            return None
+        match source.tree.body:
+            case [ast.Expr(value=expression)]:
+                return expression
         return None
 
     @staticmethod
     def annotated_parameters(
-        function: ast.FunctionDef | ast.AsyncFunctionDef,
+        *, function: ast.FunctionDef | ast.AsyncFunctionDef
     ) -> dict[str, str]:
         """
         :param function: A function definition.
@@ -865,19 +1159,23 @@ class PythonSource:
             for parameter in parameters
             if parameter.annotation is not None
             and parameter.arg not in assigned
-            and (declared := AnnotatedType.from_annotation(parameter.annotation))
+            and (
+                declared := AnnotatedType.from_annotation(
+                    annotation=parameter.annotation
+                )
+            )
             and (annotated := declared.plain_class)
         }
 
     @staticmethod
-    def is_identifier(token: tokenize.TokenInfo) -> bool:
+    def is_identifier(*, token: tokenize.TokenInfo) -> bool:
         """
         :param token: A token of a Python file.
         :return: Whether it is a name that is not a keyword.
         """
         return token.type == tokenize.NAME and not keyword.iskeyword(token.string)
 
-    def definition_span(self, name: str) -> LineSpan:
+    def definition_span(self, *, name: str) -> LineSpan:
         """
         :param name: A name a top-level statement of the file defines.
         :return: The lines of that statement, its decorators and, for an assignment,
@@ -887,7 +1185,7 @@ class PythonSource:
         index, statement = next(
             (index, statement)
             for index, statement in enumerate(body)
-            if name in self.names_defined_by(statement)
+            if name in self.names_defined_by(statement=statement)
         )
         decorators = (
             statement.decorator_list
@@ -901,10 +1199,10 @@ class PythonSource:
         if (
             isinstance(statement, ast.Assign | ast.AnnAssign)
             and index + 1 < len(body)
-            and self.is_documentation(body[index + 1])
+            and self.is_documentation(statement=body[index + 1])
         ):
             last = body[index + 1]
-        return LineSpan(first, last.end_lineno or last.lineno)
+        return LineSpan(lower=first, upper=last.end_lineno or last.lineno)
 
     @cached_property
     def lines(self) -> tuple[str, ...]:
@@ -913,25 +1211,27 @@ class PythonSource:
         """
         return tuple(self.text.splitlines())
 
-    def header_above(self, span: LineSpan) -> LineSpan | None:
+    def header_above(self, *, span: LineSpan) -> LineSpan | None:
         """
         :param span: Lines of the file.
         :return: The section header opening right above them, past blank lines,
             ``None`` when there is none.
         """
-        header = span.first - 1
+        header = span.lower - 1
         while header > 0 and not self.lines[header - 1].strip():
             header -= 1
-        if header == 0 or not self.lines[header - 1].startswith(SECTION_HEADER):
+        if header == 0 or not self.lines[header - 1].startswith(
+            CommentMarker.SECTION_HEADER
+        ):
             return None
-        return LineSpan(header, header)
+        return LineSpan(lower=header, upper=header)
 
-    def lines_of(self, span: LineSpan) -> str:
+    def lines_of(self, *, span: LineSpan) -> str:
         """
         :param span: Lines of the file.
         :return: Their text.
         """
-        return "\n".join(self.text.splitlines()[span.first - 1 : span.last]) + "\n"
+        return "\n".join(self.text.splitlines()[span.lower - 1 : span.upper]) + "\n"
 
     @cached_property
     def non_blank_lines(self) -> tuple[str, ...]:
@@ -940,15 +1240,15 @@ class PythonSource:
         """
         return tuple(line for line in self.text.splitlines() if line.strip())
 
-    def without(self, spans: tuple[LineSpan, ...]) -> PythonSource:
+    def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
         :param spans: Lines of the file.
         :return: The file with those lines left out.
         """
-        removed = {line for span in spans for line in range(span.first, span.last + 1)}
+        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
         kept = [
             text
             for number, text in enumerate(self.text.splitlines(), start=1)
             if number not in removed
         ]
-        return PythonSource("\n".join(kept) + "\n", self.package)
+        return PythonSource(text="\n".join(kept) + "\n", package=self.package)

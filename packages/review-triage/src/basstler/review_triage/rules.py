@@ -13,6 +13,7 @@ from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import WorkspaceLocation
+from basstler.text_file import TextFile
 
 # %% the rules
 
@@ -31,7 +32,7 @@ class TriageRule(StrEnum):
 # %% choosing rules
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RuleSelection:
     """
     Rules chosen on or off, the way a project's settings or the command line choose them.
@@ -54,7 +55,7 @@ class RuleSelection:
         """
         return self.select - self.ignore
 
-    def applied_to(self, base: RuleSelection) -> frozenset[TriageRule]:
+    def applied_to(self, *, base: RuleSelection) -> frozenset[TriageRule]:
         """
         :param base: The choice this one adjusts, such as the project's.
         :return: The rules on once this choice is applied over *base*.
@@ -85,10 +86,12 @@ class ReviewTriageSettings(ValidatedJSONModel):
         """
         The project's choice of rules.
         """
-        return RuleSelection(frozenset(self.select), frozenset(self.ignore))
+        return RuleSelection(
+            select=frozenset(self.select), ignore=frozenset(self.ignore)
+        )
 
     @classmethod
-    def from_checkout(cls, root: Path) -> ReviewTriageSettings:
+    def from_checkout(cls, *, root: Path) -> ReviewTriageSettings:
         """
         :param root: A checkout's root directory.
         :return: Its settings, those of a project choosing nothing when it has no
@@ -99,7 +102,7 @@ class ReviewTriageSettings(ValidatedJSONModel):
         if not pyproject.is_file():
             return cls()
         return ProjectMetadata.from_json(
-            tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            data=tomllib.loads(TextFile(path=pyproject).read())
         ).tool.basstler.review_triage
 
 

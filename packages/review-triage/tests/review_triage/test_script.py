@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstalledTriage:
     """
     The script's home with basstler already installed at :data:`PINNED_COMMIT`, its

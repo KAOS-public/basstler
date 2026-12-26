@@ -31,7 +31,7 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "jinja2>=3",
-    "krrood-core>=26.11",
+    "krrood-core>=26.12",
     "markdown>=3.4.1",
     "nh3>=0.2.3",
     "pydantic>=2.12",
@@ -46,6 +46,14 @@ packages = ["src/basstler"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    "packages",
+    "plugin/hooks",
+]
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

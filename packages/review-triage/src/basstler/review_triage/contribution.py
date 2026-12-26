@@ -12,13 +12,12 @@ from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.skill import Skill
 from basstler.review_triage.command_line import review_triage_app
-from basstler.review_triage.stop_hook import MarkViewedStep
 from basstler.session_tool import BuiltInTool, SessionTool
 
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupReviewTriageSkill(Skill):
     """
     The ``/setup-review-triage`` skill.
@@ -55,14 +54,12 @@ class SetupReviewTriageSkill(Skill):
 
 class ReviewTriageContribution(PackageContribution):
     """
-    The ``basstler review-triage`` commands, their setup skill and the turn-end step
-    that marks files viewed.
+    The ``basstler review-triage`` commands and their setup skill.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(review_triage_app),
+            CommandGroup(app=review_triage_app),
             SetupReviewTriageSkill(),
-            MarkViewedStep(),
         )
