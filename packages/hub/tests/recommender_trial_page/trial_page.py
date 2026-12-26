@@ -12,6 +12,7 @@ from enum import Enum, StrEnum
 from typing import Any
 
 from basstler_testing.browser_fixtures import PAGE_TIMEOUT_MILLISECONDS
+from basstler_testing.constants.paths import BrowserScript
 from playwright.sync_api import BrowserContext, Error, Locator, Page, ViewportSize
 
 from basstler.recommender.locations import RecommenderPageFile
@@ -258,7 +259,7 @@ class PageScript(Enum):
     Make the page believe the reader came back to it.
     """
 
-    FITS_ITS_WIDTH = TEST_FILES.parent / "plan_site" / "page_fits_its_width.js"
+    FITS_ITS_WIDTH = BrowserScript.PAGE_FITS_ITS_WIDTH.value
     """
     Tell whether the page needs no sideways scrolling.
     """

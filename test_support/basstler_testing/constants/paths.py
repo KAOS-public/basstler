@@ -1017,6 +1017,27 @@ class DatasetLocation(PathEnumeration):
     """
 
 
+class BrowserScript(PathEnumeration):
+    """
+    The scripts a test runs in the page it opened.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "browser-scripts"
+    """
+    Every such script.
+    """
+
+    CLIPBOARD_RECORDER = DIRECTORY / "clipboard-recorder.js"
+    """
+    Replaces the browser's clipboard with a list of what was copied.
+    """
+
+    PAGE_FITS_ITS_WIDTH = DIRECTORY / "page-fits-its-width.js"
+    """
+    Says whether the page needs no scrolling sideways.
+    """
+
+
 class RecordedCommitChecks(PathEnumeration):
     """
     The check-run listings and combined statuses the API answers for one commit, as

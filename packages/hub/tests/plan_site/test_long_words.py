@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from basstler_testing.constants.paths import BrowserScript
 from playwright.sync_api import Page
 
 from basstler.github.pull_request_state import LivePullRequests
@@ -19,7 +20,7 @@ from basstler.plan_site.plan_page import PlanPage
 from basstler.text_file import TextFile
 
 from .plan_page_builders import item
-from .test_recommendations import PAGE_FITS_ITS_WIDTH, PHONE_VIEWPORT
+from .test_recommendations import PHONE_VIEWPORT
 
 LONG_WORD = "https://example.org/" + "a_long_path_without_a_space" * 6
 """
@@ -88,4 +89,6 @@ def test_a_long_word_leaves_the_page_no_wider_than_a_phone(
     for summary in browser_page.locator("summary").all():
         summary.click()
 
-    assert browser_page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+    assert browser_page.evaluate(
+        TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read()
+    )

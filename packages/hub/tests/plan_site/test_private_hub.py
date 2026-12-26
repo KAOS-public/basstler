@@ -37,6 +37,7 @@ from basstler.recommender.short_texts import FoldedTaskLimits
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
+    BrowserScript,
     DailyListDataset,
     HubPageDataset,
 )
@@ -48,19 +49,9 @@ MOST_WORDS_TODAY = 150
 How many words Today may show with five tasks.
 """
 
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-Keeps every text the page copies.
-"""
-
 LOW_TARGETS = Path(__file__).with_name("low_targets.js")
 """
 Lists what can be pressed and is lower than a finger needs.
-"""
-
-PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
-"""
-Says whether the page needs no scrolling sideways.
 """
 
 PHONE_WIDTH = 390
@@ -225,7 +216,7 @@ def test_a_press_copies_the_text_and_says_where_it_goes(
         and task.action.repository is not None
         and task.action.label == ActionLabel.PLAN
     ]
-    browser_page.add_init_script(path=CLIPBOARD_RECORDER)
+    browser_page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     browser_page.reload()
     open_hub(browser_page, day)
     show_recommended(browser_page)
@@ -313,7 +304,9 @@ def test_the_page_fits_its_width(
     browser_page.set_viewport_size({"width": width, "height": 900})
     open_hub(browser_page, answered_day)
     show_recommended(browser_page)
-    assert browser_page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+    assert browser_page.evaluate(
+        TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read()
+    )
 
 
 def test_a_finger_can_press_everything_on_a_phone(

@@ -16,6 +16,7 @@ from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
 from basstler.plan_site.__main__ import RepositorySite
 
+from basstler_testing.constants.paths import BrowserScript
 from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
 from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.plan.first_plan import (
@@ -115,11 +116,6 @@ RECEIVER_LOGIN = "alice"
 The receiver typed beside the button.
 """
 
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-Replaces the browser's clipboard with a list of what was copied.
-"""
-
 
 def copy_with_receiver(page: Page, output: Path, receiver: str) -> list[str]:
     """
@@ -127,7 +123,7 @@ def copy_with_receiver(page: Page, output: Path, receiver: str) -> list[str]:
 
     :return: What the page copied.
     """
-    page.add_init_script(path=CLIPBOARD_RECORDER)
+    page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     open_first_plan_page(
         page, output, answers_with((HTTPStatus.OK, api_pull_request(OPEN_PULL_REQUEST)))
     )

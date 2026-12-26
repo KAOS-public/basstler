@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from basstler_testing.constants.paths import BrowserScript
 from playwright.sync_api import Page
 
 from basstler.plan_site.__main__ import SiteFile
@@ -18,16 +19,6 @@ from basstler.plan_site.private_page_command import write_private_page
 from basstler.text_file import TextFile
 
 from .private_day_making import MONDAY, PrivateMorning
-
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-Keeps every text the page copies.
-"""
-
-PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
-"""
-Says whether the page needs no scrolling sideways.
-"""
 
 
 @pytest.fixture
@@ -79,7 +70,9 @@ def test_the_page_shows_the_day_without_asking_for_anything(
         )
     ]
     assert (requested, errors) == ([output.as_uri()], [])
-    assert browser_page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+    assert browser_page.evaluate(
+        TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read()
+    )
 
 
 def test_its_buttons_copy_in_the_file_too(
@@ -90,7 +83,7 @@ def test_its_buttons_copy_in_the_file_too(
     """
     output = tmp_path / "day.html"
     write_page(morning, output)
-    browser_page.add_init_script(path=CLIPBOARD_RECORDER)
+    browser_page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     browser_page.goto(output.as_uri())
     [first, *_] = morning.day.today
     browser_page.get_by_role("button", name=first.action.label).first.click()

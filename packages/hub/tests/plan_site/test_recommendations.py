@@ -76,6 +76,7 @@ from basstler.render_common import TemplatePage
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
+    BrowserScript,
     DatasetLocation,
     PriorityPolicyFile,
     RecordedRankedWorkAnswer,
@@ -1132,16 +1133,6 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
     assert PRIVATE_ITEM_TITLE not in ranking
 
 
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-The script standing in for the browser's clipboard, recording what is copied.
-"""
-
-PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
-"""
-The script saying whether the page is no wider than the browser's window.
-"""
-
 PHONE_VIEWPORT = {"width": 390, "height": 844}
 """
 The size of a phone's screen held upright, in CSS pixels.
@@ -1335,7 +1326,7 @@ def test_a_tasks_action_button_copies_its_command(
     The open item's pull request stage leads the day's queue; its action copies its
     command.
     """
-    served.page.add_init_script(path=CLIPBOARD_RECORDER)
+    served.page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     served.open_page()
     served.page.locator(".do-now .task-actions .action-button:visible").click()
     assert served.page.evaluate("window.copiedTexts") == [
@@ -1551,7 +1542,7 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     today = served.page.locator(".today").bounding_box()
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
-    assert served.page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+    assert served.page.evaluate(TextFile(path=BrowserScript.PAGE_FITS_ITS_WIDTH).read())
 
 
 def test_a_hub_site_without_a_policy_has_no_panel(

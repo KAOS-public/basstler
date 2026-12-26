@@ -15,10 +15,9 @@ from basstler.locations import ProjectLocation
 from basstler.plan.model_scale import ModelChoice, ModelScale, ModelScaleSetting
 from basstler.plan_site.__main__ import RepositorySite
 
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.paths import BrowserScript, DatasetLocation
 from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.plan.first_plan import OPEN_PULL_REQUEST
-from .test_handover_button import CLIPBOARD_RECORDER
 from .test_live_states import (
     OPEN_ITEM,
     answers_with,
@@ -53,7 +52,7 @@ def open_item_actions(
         page.
     """
     site.build(output=tmp_path)
-    browser_page.add_init_script(path=CLIPBOARD_RECORDER)
+    browser_page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     open_first_plan_page(
         browser_page,
         tmp_path,
