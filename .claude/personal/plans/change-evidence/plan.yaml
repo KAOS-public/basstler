@@ -199,7 +199,7 @@ items:
   difficulty: design
   depends_on:
   - base-head-runner
-  - agentic-loops/checker-tamper-guard
+  - plan-run/protected-changes
   status: not started
   recommended_model: opus
   kind: feature
@@ -207,7 +207,7 @@ items:
     Removed or loosened assertions, added skips and xfails, expected values edited beside the
     code they judge, and special cases keyed on test inputs. The base's version of every
     changed test also runs on the head; a difference is a finding. One detector, shared with
-    checker-tamper-guard, not a second one.
+    plan-run/protected-changes, not a second one.
 - id: agent-final-report
   size: L
   title: "The coding agent ends with a structured report of special cases, tests changed and anything not run"
