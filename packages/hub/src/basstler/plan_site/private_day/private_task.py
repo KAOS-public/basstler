@@ -12,12 +12,14 @@ from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_list import ListedGoal
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.work_links import WorkLinks
+from basstler.plan_site.private_day.offered_answers import AnyOfferedAnswer
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     AnyTaskAction,
     QuietLabel,
     TaskAtHand,
 )
+from basstler.plan_site.private_day.task_answers import TaskAnswers
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_words import PLAIN_SIZES
@@ -79,6 +81,12 @@ class PrivateTask(ValidatedJSONModel):
     action: AnyTaskAction
     """
     How it is taken up.
+    """
+
+    answers: tuple[AnyOfferedAnswer, ...] = ()
+    """
+    What can be answered about it, those of a question first; nothing where no answer is
+    kept.
     """
 
     @property
@@ -181,7 +189,13 @@ class PrivateTaskMaker:
             action=action,
         )
         room = self.limits.most_words - shown.word_count_beside_title
-        return replace(shown, title=BeginningOfText(words=title, most_words=room).text)
+        named = replace(shown, title=BeginningOfText(words=title, most_words=room).text)
+        if not self.are_answers_kept:
+            return named
+        answers = TaskAnswers(
+            facts=self.facts, work=named.work, title=named.title, action=action
+        )
+        return replace(named, answers=answers.offered)
 
     def _repository_of(self, *, task: AssessedTask) -> Repository | None:
         """

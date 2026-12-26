@@ -110,3 +110,15 @@ class PrivateMorning:
             benefit_order=self.settings.order_catalogue().benefit_order,
             short_texts=self.short_texts,
         ).private_day
+
+    @property
+    def day_with_answers(self) -> PrivateDay:
+        """
+        The person's day where something keeps their answers.
+        """
+        return PrivateDayMaker(
+            facts=self.facts,
+            benefit_order=self.settings.order_catalogue().benefit_order,
+            short_texts=self.short_texts,
+            are_answers_kept=True,
+        ).private_day

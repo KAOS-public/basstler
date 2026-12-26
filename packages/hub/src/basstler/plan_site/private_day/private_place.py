@@ -1,0 +1,132 @@
+"""
+Where the owner's own day is read from and their answers to it are kept.
+"""
+
+from __future__ import annotations
+
+import json
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from pathlib import Path
+
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan_site.locations import PrivateFolderLocation
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.recommender.page_document import PageDocumentPath
+from basstler.recommender.page_documents import HasAnswerTimes, QuestionDocument
+from basstler.text_file import TextFile
+
+# %% what a page needs of it
+
+
+class PrivateDayPlace(ABC):
+    """
+    Holds the owner's own day and what they answered to it.
+    """
+
+    @abstractmethod
+    def read_day(self) -> PrivateDay | None:
+        """
+        :return: The day last made, ``None`` before the first.
+        """
+
+    @abstractmethod
+    def read_answer[Document: HasAnswerTimes](
+        self, *, path: PageDocumentPath, kind: type[Document]
+    ) -> Document | None:
+        """
+        :param path: The document of an answer.
+        :param kind: What it holds.
+        :return: The answer, one taken back included, ``None`` when it was never given.
+        """
+
+    @abstractmethod
+    def keep_answer(self, *, path: PageDocumentPath, answer: HasAnswerTimes) -> None:
+        """
+        Store an answer in place of what its document held.
+
+        :param path: The answer's document.
+        :param answer: The answer.
+        """
+
+
+# %% a folder
+
+
+@dataclass(frozen=True, kw_only=True)
+class PrivateDayFolder(PrivateDayPlace):
+    """
+    The owner's private folder as that place, which a morning writes the day into.
+    """
+
+    private_folder: Path
+    """
+    The folder with the owner's private inputs.
+    """
+
+    @property
+    def documents_folder(self) -> Path:
+        """
+        The folder of the questions asked and the answers given, laid out as a copy of
+        the page's documents is.
+        """
+        return self.private_folder / PrivateFolderLocation.PAGE_DOCUMENTS
+
+    @property
+    def list_file(self) -> Path:
+        """
+        The day's list the day is made from.
+        """
+        return self.private_folder / PrivateFolderLocation.DAILY_LIST
+
+    def read_day(self) -> PrivateDay | None:
+        return self._read(
+            file=self.private_folder / PrivateFolderLocation.DAY, kind=PrivateDay
+        )
+
+    def read_answer[Document: HasAnswerTimes](
+        self, *, path: PageDocumentPath, kind: type[Document]
+    ) -> Document | None:
+        return self._read(file=self.documents_folder / path.file, kind=kind)
+
+    def keep_answer(self, *, path: PageDocumentPath, answer: HasAnswerTimes) -> None:
+        self._write(file=self.documents_folder / path.file, content=answer)
+
+    def write_question(
+        self, *, path: PageDocumentPath, question: QuestionDocument
+    ) -> None:
+        """
+        :param path: A question's document.
+        :param question: The question, as the day asks it.
+        """
+        self._write(file=self.documents_folder / path.file, content=question)
+
+    def write_day(self, *, day: PrivateDay) -> None:
+        """
+        :param day: The day to show from now on.
+        """
+        self._write(file=self.private_folder / PrivateFolderLocation.DAY, content=day)
+
+    @staticmethod
+    def _read[Content: ValidatedJSONModel](
+        *, file: Path, kind: type[Content]
+    ) -> Content | None:
+        """
+        :param file: A file.
+        :param kind: What it holds.
+        :raises pydantic.ValidationError: If it holds something else.
+        :return: That, ``None`` when there is no such file.
+        """
+        if not file.exists():
+            return None
+        return kind.from_json(data=json.loads(TextFile(path=file).read()))
+
+    @staticmethod
+    def _write(*, file: Path, content: ValidatedJSONModel) -> None:
+        """
+        :param file: The file to write whole.
+        :param content: What it is to hold.
+        """
+        file.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(content.to_json(), indent=2, ensure_ascii=False)
+        TextFile(path=file).write_whole(text=f"{text}\n")

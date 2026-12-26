@@ -23,6 +23,7 @@ from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.goal_outlook import GoalReview
+from basstler.recommender.owner_settings import SnoozeDays
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.page_words import AreaWords
@@ -169,6 +170,13 @@ class PageFacts:
         """
         return moment.astimezone(self.time_zone).date()
 
+    @property
+    def snooze_days(self) -> int:
+        """
+        For how many days work is put off without a date.
+        """
+        return self.knowledge.settings.in_effect(kind=SnoozeDays).value
+
     @cached_property
     def settled_policy(self) -> PriorityPolicy:
         """
@@ -220,6 +228,23 @@ class PageFacts:
         """
         return self._task_by_work_name.get(
             WorkReferenceText().caseless_name_of(reference=work)
+        )
+
+    def entry_path_of(self, *, work: WorkReference) -> PageDocumentPath:
+        """
+        :param work: A piece of work.
+        :return: The document of its entry: the one written by hand about the work, else
+            its own.
+        """
+        written_by_hand = self.knowledge.entry_id_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=work)
+        )
+        if written_by_hand is None:
+            return PageDocumentPath.of_work(
+                collection=PageCollection.RECOMMENDATIONS, work=work
+            )
+        return PageDocumentPath(
+            collection=PageCollection.RECOMMENDATIONS, identifier=written_by_hand
         )
 
     def exported_in(

@@ -334,6 +334,27 @@ class PrivateFolderLocation(PathEnumeration):
     A copy of each repository looked at, so that the next look only fetches what is new.
     """
 
+    HUB_PAGE = Path("hub-page")
+    """
+    What the owner's own day on the hub page is made of.
+    """
+
+    DAILY_LIST = HUB_PAGE / "list.json"
+    """
+    The day's list.
+    """
+
+    DAY = HUB_PAGE / "day.json"
+    """
+    The day as the page shows it.
+    """
+
+    PAGE_DOCUMENTS = HUB_PAGE / "documents"
+    """
+    The questions asked there and the answers given, laid out as a copy of the owner's
+    other page is.
+    """
+
 
 class SiteWorkflowLocation(ActionsWorkflowFile):
     """

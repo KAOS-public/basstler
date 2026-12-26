@@ -224,6 +224,11 @@ class QuestionsSection(PageSection):
     settled.
     """
 
+    kinds: frozenset[str] | None = None
+    """
+    What the questions may settle, ``None`` for everything.
+    """
+
     @classproperty
     def collection(cls) -> PageCollection:
         return PageCollection.QUESTIONS
@@ -251,7 +256,15 @@ class QuestionsSection(PageSection):
             for path, document in self.facts.documents_in(
                 collection=self.collection, kind=QuestionDocument
             ).items()
+            if self._is_asked_here(kind=document.kind)
         )
+
+    def _is_asked_here(self, *, kind: str) -> bool:
+        """
+        :param kind: What a question settles.
+        :return: Whether it belongs among these.
+        """
+        return self.kinds is None or kind in self.kinds
 
     def _asked_of(
         self,
@@ -412,7 +425,9 @@ class QuestionsSection(PageSection):
         return tuple(
             question
             for question in self.facts.daily_list.questions
-            if (subject := QuestionSubject.of_listed(question=question)) not in answered
+            if self._is_asked_here(kind=question.kind)
+            and (subject := QuestionSubject.of_listed(question=question))
+            not in answered
             and not self._rests(subject=subject)
         )
 

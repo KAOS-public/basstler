@@ -5,6 +5,7 @@ The owner's own day and everything else they could do, in the order of what help
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -15,10 +16,14 @@ from basstler.plan_site.daily_list import DailyListEntry
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.plan_site.exceptions import ListedWorkUnknown
+from basstler.plan_site.private_day.goal_question import (
+    GoalQuestion,
+    GoalQuestionMaker,
+)
+from basstler.plan_site.private_day.offered_answers import OfferedAnswer
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
-from basstler.recommender.owner_settings import SnoozeDays
 from basstler.recommender.page_documents import NamedWork
 from basstler.recommender.priority_policy import WeeklyTarget
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
@@ -96,6 +101,24 @@ class PrivateDay(ValidatedJSONModel):
     """
     For how many days a task is put off.
     """
+
+    goal_question: GoalQuestion | None = None
+    """
+    What is asked about a goal, ``None`` for nothing or where no answer is kept.
+    """
+
+    @property
+    def offered_answers(self) -> Iterator[OfferedAnswer]:
+        """
+        Every answer the page has a button for.
+        """
+        for task in (
+            *self.today,
+            *(task for area in self.other_tasks for task in area.tasks),
+        ):
+            yield from task.answers
+        if self.goal_question is not None:
+            yield from self.goal_question.answers
 
     @property
     def other_task_count(self) -> int:
@@ -180,7 +203,12 @@ class PrivateDayMaker:
                 if task.is_usefulness_open
             ),
             are_answers_kept=self.are_answers_kept,
-            snooze_days=self.facts.knowledge.settings.in_effect(kind=SnoozeDays).value,
+            snooze_days=self.facts.snooze_days,
+            goal_question=(
+                GoalQuestionMaker(facts=self.facts, limits=self.limits).question
+                if self.are_answers_kept
+                else None
+            ),
         )
 
     @property
