@@ -1,0 +1,8 @@
+{
+  "concepts": {
+    "account": "basstler.account.Account",
+    "branch": "basstler.git.branch.Branch",
+    "commit": "basstler.git.commit.GitCommit",
+    "repository": "basstler.git.remote.Remote"
+  }
+}

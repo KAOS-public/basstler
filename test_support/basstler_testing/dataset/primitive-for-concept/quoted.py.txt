@@ -1,0 +1,28 @@
+"""
+Types written in the ways the linter would rewrite in a module of this repository.
+"""
+
+from __future__ import annotations
+
+from typing import Optional, Union
+
+
+def delete(
+    branch: "str",  # violation
+    *,
+    commit: "str | None" = None,  # violation
+    account: Optional[str] = None,  # violation
+) -> None:
+    """
+    Delete it.
+    """
+    print(branch, commit, account)
+
+
+def switch(
+    branch: Union[str, None],  # violation
+) -> None:
+    """
+    Take it.
+    """
+    print(branch)
