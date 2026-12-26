@@ -6,6 +6,7 @@ that each button does something, and that a hub without the day is the page it w
 from __future__ import annotations
 
 from dataclasses import replace
+from html import unescape
 from pathlib import Path
 
 import jinja2
@@ -161,9 +162,10 @@ def test_a_hub_without_a_private_day_has_no_part_of_one(
     monkeypatch: pytest.MonkeyPatch,
 ):
     """
-    It is the same page when the templates of the day are empty.
+    It is the same page when the templates of the day are empty, and shows the ranking.
     """
     page = hub_page()
+    published = Recommendations.read_from(file=DailyListDataset.RECOMMENDATIONS.value)
     environment = render_common.create_template_environment()
     emptied = dict.fromkeys(
         (
@@ -184,6 +186,9 @@ def test_a_hub_without_a_private_day_has_no_part_of_one(
     assert not [
         attribute for attribute in PrivateDayAttribute if f"{attribute}=" in page
     ]
+    titles = {task.title for task in published.tasks}
+    assert titles
+    assert not [title for title in titles if title not in unescape(page)]
 
 
 # %% with one
