@@ -21,10 +21,18 @@ from basstler.recommender.page_documents import (
     RecommendationDocument,
 )
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, NamedPolicyEntry
-from basstler.recommender.private_inputs import CalendarDayText, PrivateInputs
+from basstler.recommender.private_inputs import (
+    CalendarDayText,
+    HasWorkReference,
+    PrivateInputs,
+)
 from basstler.recommender.weekly_ledger import WeeklyRhythm
-from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
-from basstler.recommender.work_task import WrittenTaskKind
+from basstler.recommender.work_reference import (
+    IssueReference,
+    WorkNamedInFile,
+    WorkReferenceText,
+)
+from basstler.recommender.work_task import TaskKind, WrittenTaskKind
 
 # %% a rest
 
@@ -106,6 +114,26 @@ class RestRule:
 # %% one day
 
 
+class ListedTask(NamedPolicyEntry, HasWorkReference):
+    """
+    A task a day's list gave the owner to do.
+    """
+
+    task_kind: TaskKind
+    """
+    What they were to do.
+    """
+
+    points_by_area: dict[str, float]
+    """
+    How many points it counted for each area.
+    """
+
+    @property
+    def distinguishing_name(self) -> str:
+        return self.work_name
+
+
 class ShownDay(NamedPolicyEntry):
     """
     What the page showed on one day.
@@ -119,6 +147,15 @@ class ShownDay(NamedPolicyEntry):
     works: tuple[WorkNamedInFile, ...] = ()
     """
     The work of its list, asked about or to be done.
+    """
+
+    tasks: Annotated[
+        tuple[ListedTask, ...],
+        AfterValidator(NamedPolicyEntry.refuse_repeated_names),
+        Field(exclude_if=lambda given: not given),
+    ] = ()
+    """
+    Those of :attr:`works` that were to be done.
     """
 
     questions: tuple[str, ...] = ()
@@ -353,6 +390,49 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
         return tuple(
             day for day in self._days_by_work_name.get(work_name, ()) if day < before
         )
+
+    @cached_property
+    def _task_by_day_by_work_name(self) -> dict[str, dict[date, ListedTask]]:
+        """
+        Each task as each day's list gave it, by its name in lower case.
+        """
+        tasks: defaultdict[str, dict[date, ListedTask]] = defaultdict(dict)
+        for shown in self.days:
+            for task in shown.tasks:
+                tasks[task.work_name][shown.day] = task
+        return dict(tasks)
+
+    @property
+    def listed_issues(self) -> frozenset[IssueReference]:
+        """
+        Each issue and pull request that a list gave the owner to do.
+        """
+        return frozenset(
+            task.work
+            for shown in self.days
+            for task in shown.tasks
+            if isinstance(task.work, IssueReference)
+        )
+
+    def last_listed(
+        self, *, work_names: Iterable[str], until: date
+    ) -> ListedTask | None:
+        """
+        :param work_names: The names of a piece of work in lower case.
+        :param until: The last day of a list that matters.
+        :return: The task as last listed, a step that ends the work before one that
+            leaves it open; ``None`` when no list held it.
+        """
+        listed = [
+            (not task.task_kind.leaves_work_open, day, task)
+            for name in work_names
+            for day, task in self._task_by_day_by_work_name.get(name, {}).items()
+            if day <= until
+        ]
+        if not listed:
+            return None
+        _, _, task = max(listed, key=lambda entry: entry[:2])
+        return task
 
     def first_day_asked(
         self, *, kind: QuestionKind, work_name: str, after: date | None

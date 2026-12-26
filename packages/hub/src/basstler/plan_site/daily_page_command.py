@@ -194,6 +194,7 @@ def write_daily_page(
         shown=ShownDay(
             day=facts.day,
             works=tuple(entry.work for entry in facts.daily_list.entries),
+            tasks=facts.daily_list.tasks,
             questions=questions.asked_names,
         )
     ).write_to(folder=private_folder)

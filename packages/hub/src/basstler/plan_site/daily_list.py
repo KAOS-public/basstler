@@ -30,6 +30,7 @@ from basstler.recommender.private_inputs import (
     BenefitSize,
     EvidenceBasis,
 )
+from basstler.recommender.shown_days import ListedTask
 from basstler.recommender.snoozed_work import ReturnCondition
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
@@ -604,6 +605,21 @@ class DailyList(ValidatedJSONModel):
     Those of :attr:`findings` the owner can act on, in the words of their page, the most
     urgent first.
     """
+
+    @property
+    def tasks(self) -> tuple[ListedTask, ...]:
+        """
+        What the owner is to do, without the work that is only asked about.
+        """
+        return tuple(
+            ListedTask(
+                work=entry.work,
+                task_kind=entry.task_kind,
+                points_by_area=entry.points_by_area,
+            )
+            for entry in self.entries
+            if entry.question is None
+        )
 
     @classmethod
     def from_day_plan(cls, *, plan: DayPlan, words: FindingWords) -> DailyList:

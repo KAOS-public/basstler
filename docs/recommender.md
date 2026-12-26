@@ -243,7 +243,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `outside-work.json`, `outside-work-benefits.json`, `outside-work-waiting.json` | Work of repositories the ranking does not cover, whom it helps, and what of it waits for you. Only its help for `phd` and `tools` orders it. |
 | `effort.json` | What finished work says of the effort of open work. Only what a finished piece usually took is read, for work whose size nothing says; no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. Work whose plan calls it blocked, or records a blocker, stays off the list. |
-| `shown.json` | The work and the questions the page showed on each day. `daily-page` writes it. |
+| `shown.json` | The work and the questions the page showed on each day, and in `tasks` the points of what was to be done. `daily-page` and a Refresh of your hub page write it. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |
 | `questions.json`, `question-key.json` | The pairs `draw-questions` drew, and what the orders say of them. |
@@ -343,7 +343,10 @@ share.
 
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository
-(half a day each). `landed_work` is each merged pull request that is yours, by the lines somebody
+(half a day each). A task your list gave you to do counts by itself, with its points on the
+list, on the day its pull request is merged or closed, its issue is closed, or its plan says
+it is done. It counts once, also when you said before that it is done. Lists made before
+`shown.json` had `tasks` count nothing this way. `landed_work` is each merged pull request that is yours, by the lines somebody
 wrote. The page shows both.
 
 A merged pull request is yours when one of your `accounts` opened it and you or an

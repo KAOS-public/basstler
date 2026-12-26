@@ -231,6 +231,16 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
         return self.work_name
 
     @property
+    def names(self) -> frozenset[str]:
+        """
+        What a list can have called it: its own name and that of its pull request, in
+        lower case.
+        """
+        if self.pull_request is None:
+            return frozenset((self.work_name,))
+        return frozenset((self.work_name, self.pull_request.work_name))
+
+    @property
     def has_open_pull_request(self) -> bool:
         """
         Whether a pull request with the work waits to be merged.

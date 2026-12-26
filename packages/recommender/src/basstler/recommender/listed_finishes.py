@@ -1,0 +1,143 @@
+"""
+The tasks of the owner's lists that were seen finished, which count as what they did.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date
+from functools import cached_property
+
+from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.noted_work import CountedPiece, CountOrigin
+from basstler.recommender.observations import ObservationCertainty, ObservedWork
+from basstler.recommender.private_inputs import SetAsideReason, WorkDone, WorkStep
+from basstler.recommender.shown_days import ListedTask
+from basstler.recommender.work_task import TaskKind
+
+# %% one of them
+
+
+@dataclass(frozen=True, kw_only=True)
+class ListedFinish:
+    """
+    A task of a kept list whose work was seen finished.
+    """
+
+    task: ListedTask
+    """
+    The task as it was listed.
+    """
+
+    work: ObservedWork
+    """
+    What was seen of its work.
+    """
+
+    day: date
+    """
+    The day it was finished.
+    """
+
+    @property
+    def pieces(self) -> Iterator[CountedPiece]:
+        """
+        Its points for each area.
+        """
+        for area_name, points in self.task.points_by_area.items():
+            yield CountedPiece(
+                done=WorkDone(
+                    focus_area_name=area_name,
+                    day=self.day,
+                    points=points,
+                    task_kind=self.task.task_kind,
+                    work=self.task.work,
+                ),
+                origin=CountOrigin.LISTED,
+                text=self.work.title,
+            )
+
+
+# %% all of them
+
+
+@dataclass(frozen=True, kw_only=True)
+class ListedFinishes:
+    """
+    Every task of a kept list whose work was seen finished and that nothing else counts.
+    """
+
+    knowledge: OwnerKnowledge
+    """
+    What the owner's private inputs say.
+    """
+
+    @cached_property
+    def finishes(self) -> tuple[ListedFinish, ...]:
+        """
+        Each task once.
+        """
+        finish_by_task_name: dict[str, ListedFinish] = {}
+        for work in self.knowledge.observations.works:
+            day = self._day_finished(work=work)
+            if day is None:
+                continue
+            task = self.knowledge.shown.last_listed(work_names=work.names, until=day)
+            if task is None or self._is_counted_already(task=task, work=work):
+                continue
+            finish_by_task_name.setdefault(
+                task.work_name, ListedFinish(task=task, work=work, day=day)
+            )
+        return tuple(finish_by_task_name.values())
+
+    def _day_finished(self, *, work: ObservedWork) -> date | None:
+        """
+        :param work: What was seen of a piece of work.
+        :return: The day it was merged, closed or done, ``None`` while nothing shows it
+            or the owner said since that it is still open.
+        """
+        seen = work.pull_request
+        if seen is not None and seen.merged_on is not None:
+            return seen.merged_on
+        end = self.knowledge.aims.end_of(work_name=work.work_name)
+        if end is None or end.state in (
+            SetAsideReason.HANDED_OVER,
+            SetAsideReason.DEFERRED,
+        ):
+            return None
+        is_closed = seen is not None and not seen.is_open
+        if end.certainty is ObservationCertainty.LIKELY and not is_closed:
+            return None
+        return end.seen_at
+
+    def _is_counted_already(self, *, task: ListedTask, work: ObservedWork) -> bool:
+        """
+        :param task: A task as it was listed.
+        :param work: What was seen of its work.
+        :return: Whether the owner said that it is done, or its review was seen on
+            GitHub.
+        """
+        log = self.knowledge.work_log
+        if task.task_kind is TaskKind.REVIEW and any(
+            review.work_name in work.names
+            for review in self.knowledge.observations.sent_reviews
+        ):
+            return True
+        return any(
+            name in log.finished_day_by_work_name
+            or WorkStep(work_name=name, task_kind=task.task_kind)
+            in log.last_day_by_step
+            for name in work.names
+        )
+
+    @property
+    def days_by_work_name(self) -> dict[str, tuple[date, ...]]:
+        """
+        The day each of :attr:`finishes` was finished, by every name of its work.
+        """
+        return {
+            name: (finish.day,)
+            for finish in self.finishes
+            for name in finish.work.names
+        }

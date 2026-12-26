@@ -10,10 +10,17 @@ from datetime import date
 
 import pytest
 
+from basstler.github.states import RestPullRequestState
+
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.finish_pace import FinishedWork
 from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.noted_work import CountOrigin, NotedLength, WorkNotes
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    ObservedEnd,
+    ObservedWork,
+)
 from basstler.recommender.owner_identity import MergeCredit
 from basstler.recommender.owner_settings import (
     OwnerSettings,
@@ -22,8 +29,11 @@ from basstler.recommender.owner_settings import (
 )
 from basstler.recommender.phd_problem import FinishedParts
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
-from basstler.recommender.private_inputs import WorkDone, WorkLog
+from basstler.recommender.private_inputs import SetAsideReason, WorkDone, WorkLog
+from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
 from basstler.recommender.weekly_ledger import WeeklyRhythm
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -237,6 +247,267 @@ def test_work_said_to_be_done_on_two_days_counts_on_the_first():
     assert [
         piece.done for piece in counted.own_time if piece.origin is CountOrigin.LOGGED
     ] == [named[1], *unnamed]
+
+
+# %% finished work of a kept list
+
+
+def observed(*, title: str) -> ObservedWork:
+    """
+    :param title: What a piece of finished work is.
+    :return: It as the last look saw it.
+    """
+    [work] = [work for work in KNOWLEDGE.observations.works if work.title == title]
+    return work
+
+
+def closed_issue() -> ObservedWork:
+    """
+    :return: An issue closed on Tuesday.
+    """
+    return ObservedWork(
+        work=WorkReferenceText().read(value="owner/repo#12", read=None),
+        title="Say what the oven is for",
+        end=ObservedEnd(
+            state=SetAsideReason.DONE_ELSEWHERE,
+            certainty=ObservationCertainty.CERTAIN,
+            proof_text="It was closed.",
+            seen_at=date(2030, 1, 22),
+        ),
+    )
+
+
+def closed_unmerged() -> ObservedWork:
+    """
+    :return: An item whose pull request was seen closed without a merge on Tuesday.
+    """
+    icons = observed(title="Draw new icons")
+    return replace(
+        icons,
+        pull_request=replace(
+            icons.pull_request,
+            state=RestPullRequestState.CLOSED,
+            was_merged=False,
+            merged_on=None,
+            merge_credit=None,
+        ),
+        end=ObservedEnd(
+            state=SetAsideReason.SUPERSEDED,
+            certainty=ObservationCertainty.LIKELY,
+            proof_text="Its pull request #7 was closed without being merged.",
+            seen_at=date(2030, 1, 22),
+        ),
+    )
+
+
+def listing(
+    *,
+    work: WorkReference,
+    day: date = MONDAY,
+    task_kind: TaskKind = TaskKind.BUILD,
+    points: float = 5,
+) -> ShownDay:
+    """
+    :param work: A piece of work.
+    :param day: The day of a list.
+    :param task_kind: What the owner was to do.
+    :param points: What it counted for the thesis.
+    :return: That day with the work to be done.
+    """
+    return ShownDay(
+        day=day,
+        works=(work,),
+        tasks=(
+            ListedTask(
+                work=work, task_kind=task_kind, points_by_area={"thesis": points}
+            ),
+        ),
+    )
+
+
+def seen_with(
+    *, works: tuple[ObservedWork, ...], days: tuple[ShownDay, ...] = ()
+) -> OwnerKnowledge:
+    """
+    :param works: What the last look saw.
+    :param days: The lists of the days before.
+    :return: The owner's inputs with both, and nothing said to be done.
+    """
+    return replace(
+        KNOWLEDGE,
+        observations=replace(KNOWLEDGE.observations, works=works),
+        shown=ShownDays(days=days),
+        work_log=WorkLog(),
+    )
+
+
+def points_from_lists(*, knowledge: OwnerKnowledge) -> dict[date, tuple[str, float]]:
+    """
+    :param knowledge: What the owner knows.
+    :return: The area and the points of finished work of their lists by its day.
+    """
+    return points_of(
+        origin=CountOrigin.LISTED,
+        reviewed=review(knowledge=knowledge),
+        counts=ShareCounts.MY_TIME,
+    )
+
+
+@pytest.mark.parametrize(
+    ("work", "day_finished"),
+    [
+        (observed(title="Search all notes"), date(2030, 1, 23)),
+        (observed(title="Draw the figures by a script"), date(2030, 1, 23)),
+        (observed(title="Draw new icons"), date(2030, 1, 22)),
+        (closed_unmerged(), date(2030, 1, 22)),
+        (closed_issue(), date(2030, 1, 22)),
+    ],
+    ids=[
+        "a plan recorded it done",
+        "its pull request was merged",
+        "somebody else merged it",
+        "its pull request was closed",
+        "the issue was closed",
+    ],
+)
+def test_work_of_a_kept_list_counts_on_the_day_it_is_seen_finished(
+    work: ObservedWork, day_finished: date
+):
+    """
+    With the points and the area it had on the list.
+    """
+    knowledge = seen_with(works=(work,), days=(listing(work=work.work),))
+
+    assert points_from_lists(knowledge=knowledge) == {day_finished: ("thesis", 5)}
+
+
+def test_finished_work_that_was_on_no_list_does_not_count_as_the_owners_time():
+    """
+    Neither does work the list only asked about, nor work listed after its end.
+    """
+    figures = observed(title="Draw the figures by a script")
+    asked = ShownDay(day=MONDAY, works=(figures.work,))
+    too_late = listing(work=figures.work, day=THURSDAY)
+
+    assert [
+        points_from_lists(knowledge=seen_with(works=(figures,), days=days))
+        for days in ((), (asked,), (too_late,))
+    ] == [{}, {}, {}]
+
+
+def test_work_that_is_not_finished_does_not_count_yet():
+    """
+    It was put off for certain, or only a sentence says that it was replaced.
+    """
+    closed = closed_unmerged()
+    put_off = replace(
+        closed,
+        pull_request=None,
+        end=replace(
+            closed.end,
+            state=SetAsideReason.DEFERRED,
+            certainty=ObservationCertainty.CERTAIN,
+        ),
+    )
+    replaced = replace(closed, pull_request=None)
+
+    assert [
+        points_from_lists(
+            knowledge=seen_with(works=(work,), days=(listing(work=work.work),))
+        )
+        for work in (put_off, replaced, replace(closed, pull_request=None, end=None))
+    ] == [{}, {}, {}]
+
+
+def test_work_listed_on_many_days_counts_once_as_last_listed():
+    """
+    A review leaves the work open, so what was to be built is what it counts for.
+    """
+    figures = observed(title="Draw the figures by a script")
+    days = (
+        listing(work=figures.work, points=5),
+        listing(work=figures.work, day=date(2030, 1, 22), points=3),
+        listing(
+            work=figures.work,
+            day=date(2030, 1, 23),
+            task_kind=TaskKind.REVIEW,
+            points=1,
+        ),
+    )
+
+    assert points_from_lists(knowledge=seen_with(works=(figures,), days=days)) == {
+        date(2030, 1, 23): ("thesis", 3)
+    }
+
+
+def test_work_listed_by_its_pull_request_counts_when_a_plan_names_it_later():
+    """
+    The list named #9, which is the pull request of an item now.
+    """
+    figures = observed(title="Draw the figures by a script")
+    number = WorkReferenceText().read(value="owner/repo#9", read=None)
+    knowledge = seen_with(works=(figures,), days=(listing(work=number),))
+
+    assert points_from_lists(knowledge=knowledge) == {date(2030, 1, 23): ("thesis", 5)}
+
+
+def test_work_the_owner_said_is_done_counts_once():
+    """
+    They pressed Done before it was seen finished.
+    """
+    figures = observed(title="Draw the figures by a script")
+    done = WorkDone(
+        focus_area_name="thesis",
+        day=MONDAY,
+        points=5,
+        task_kind=TaskKind.BUILD,
+        work=figures.work,
+    )
+    knowledge = replace(
+        seen_with(works=(figures,), days=(listing(work=figures.work),)),
+        work_log=WorkLog(work_done=(done,)),
+    )
+    counted = review(knowledge=knowledge).counted
+
+    assert points_from_lists(knowledge=knowledge) == {}
+    assert [
+        piece.done for piece in counted.own_time if piece.origin is CountOrigin.LOGGED
+    ] == [done]
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "origin"),
+    [(TaskKind.REVIEW, CountOrigin.REVIEW), (TaskKind.BUILD, CountOrigin.LISTED)],
+)
+def test_a_review_of_listed_work_counts_once(task_kind: TaskKind, origin: CountOrigin):
+    """
+    A review sent is seen on GitHub, and the merge of the same week is no second piece.
+    """
+    menu = observed(title="Fold the menu")
+    reviewed = review(
+        knowledge=seen_with(
+            works=(menu,), days=(listing(work=menu.work, task_kind=task_kind),)
+        )
+    )
+
+    assert [
+        piece.origin
+        for piece in reviewed.counted.own_time
+        if piece.origin in (CountOrigin.REVIEW, CountOrigin.LISTED)
+    ] == [origin]
+
+
+def test_finished_work_of_a_list_is_no_second_landed_piece():
+    """
+    The other way to count takes the merge itself.
+    """
+    figures = observed(title="Draw the figures by a script")
+    without, listed = (
+        review(knowledge=seen_with(works=(figures,), days=days)).counted.landed
+        for days in ((), (listing(work=figures.work),))
+    )
+
+    assert listed == without
 
 
 # %% finished work

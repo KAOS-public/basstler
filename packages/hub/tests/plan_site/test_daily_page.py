@@ -1549,6 +1549,22 @@ def test_what_the_page_showed_is_noted_once_for_each_day(
     assert len(first.questions) == 1
 
 
+def test_the_page_notes_what_its_list_gave_to_do(making: PageMaking):
+    """
+    With the points of each area, so that it can count once it is finished; work that is
+    only asked about counts for nothing.
+    """
+    making.make()
+
+    [shown] = ShownDays.read_from(folder=making.private).days
+    assert {task.work: task.points_by_area for task in shown.tasks} == {
+        entry.work: entry.points_by_area
+        for entry in making.daily_list.entries
+        if entry.question is None
+    }
+    assert 0 < len(shown.tasks) < len(shown.works)
+
+
 @pytest.mark.parametrize(
     ("days_later", "is_asked"),
     [(3, False), (9, False), (10, True)],

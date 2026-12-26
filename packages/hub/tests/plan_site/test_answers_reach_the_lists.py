@@ -422,3 +422,25 @@ def test_the_work_of_the_day_is_noted_once_however_often_it_is_made(
     assert shown.day == MONDAY
     assert shown.works == tuple(task.work for task in day.today)
     assert len(shown.questions) == 1
+
+
+def test_a_task_of_an_earlier_list_of_the_day_is_still_noted(
+    answered: AnsweredMorning,
+):
+    """
+    A Refresh can take finished work off the list, and its points count all the same.
+    """
+    answered.show()
+    folder = answered.morning.private_folder
+    days = ShownDays.read_from(folder=folder)
+    [morning] = days.days
+    [first, *_] = morning.tasks
+    finished = replace(
+        first, work=WorkReferenceText().read(value="owner/repo#70", read=None)
+    )
+    days.with_day(shown=replace(morning, tasks=(finished,))).write_to(folder=folder)
+    answered.show()
+
+    [shown] = ShownDays.read_from(folder=folder).days
+    assert shown.tasks == (finished, *morning.tasks)
+    assert len(morning.tasks) == len(morning.works) - 1

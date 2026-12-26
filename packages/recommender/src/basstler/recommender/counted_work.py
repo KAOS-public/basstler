@@ -13,6 +13,7 @@ from datetime import date
 from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.finish_pace import FinishedWork
+from basstler.recommender.listed_finishes import ListedFinishes
 from basstler.recommender.noted_work import CountedPiece, CountOrigin
 from basstler.recommender.owner_settings import ShareCounts, ShareCountsSetting
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
@@ -30,7 +31,8 @@ class CountedWork:
 
     own_time: tuple[CountedPiece, ...]
     """
-    What the owner did: work done on the page, notes, days on papers and reviews.
+    What the owner did: work done on the page, finished work of their lists, notes, days
+    on papers and reviews.
     """
 
     landed: tuple[CountedPiece, ...]
@@ -60,15 +62,18 @@ class CountedWork:
         :return: The work, counted by the owner's setting.
         """
         scope = knowledge.area_scope_under(policy=policy)
+        listed = ListedFinishes(knowledge=knowledge)
         return cls(
             own_time=(
                 *(
                     CountedPiece(done=done, origin=CountOrigin.LOGGED)
                     for done in knowledge.work_log.counted_once
                 ),
+                *(piece for finish in listed.finishes for piece in finish.pieces),
                 *knowledge.unplanned_work_under(scope=scope).pieces,
                 *cls._reviews_in(
                     knowledge=knowledge,
+                    listed=listed,
                     scope=scope,
                     assumed_size_bucket=assumed_size_bucket,
                 ),
@@ -94,22 +99,28 @@ class CountedWork:
     def _reviews_in(
         *,
         knowledge: OwnerKnowledge,
+        listed: ListedFinishes,
         scope: AreaScope,
         assumed_size_bucket: SizeBucket,
     ) -> Iterator[CountedPiece]:
         """
         :param knowledge: What the owner's private inputs say.
+        :param listed: The finished work of their lists.
         :param scope: Which work counts for which area.
         :param assumed_size_bucket: What a pull request counts as that nothing sizes.
         :return: Each review they sent for each area of its work, unless they said on the
-            page that week that this work is done.
+            page that week that this work is done, or a list's work was finished then.
         """
         days_done = knowledge.work_log.days_by_work_name
+        days_finished = listed.days_by_work_name
         for review in knowledge.observations.sent_reviews:
             week = review.day.isocalendar()[:2]
             if any(
                 day.isocalendar()[:2] == week
-                for day in days_done.get(review.work_name, ())
+                for day in (
+                    *days_done.get(review.work_name, ()),
+                    *days_finished.get(review.work_name, ()),
+                )
             ):
                 continue
             bucket = (

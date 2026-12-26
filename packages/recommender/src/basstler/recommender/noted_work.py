@@ -141,6 +141,7 @@ class CountOrigin(StrEnum):
     NOTED = "noted by you"
     PAPER = "seen in the paper's repository"
     REVIEW = "your review on GitHub"
+    LISTED = "finished, from your list"
     LANDED = "merged"
 
 

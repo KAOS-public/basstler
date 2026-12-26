@@ -6,7 +6,7 @@ as the observations a day's list is made from.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Set
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import cached_property
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
+from basstler.github.issue import DatedIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
 from basstler.github.constants import MergeableState
@@ -63,6 +64,7 @@ from basstler.recommender.observations import (
     SentReview,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.shown_days import ShownDays
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
@@ -252,6 +254,11 @@ class StateGathering:
     The commits whose saved plans are left out.
     """
 
+    listed_issues: frozenset[IssueReference] = frozenset()
+    """
+    The issues and pull requests the owner's lists gave them to do so far.
+    """
+
     days_of_merges: int = 70
     """
     How many days back merged pull requests are looked at one by one, which has to cover
@@ -302,6 +309,7 @@ class StateGathering:
             pull_requests=pull_requests,
             owner=owner,
             skipped_plan_commits=skipped_plan_commits,
+            listed_issues=ShownDays.read_from(folder=private_folder).listed_issues,
         )
 
     def observations(self) -> Observations:
@@ -324,6 +332,9 @@ class StateGathering:
             )
         ]
         in_no_plan = tuple(self._merged_in_no_plan())
+        closed_from_lists = tuple(
+            self._closed_from_lists(seen_elsewhere={work.work for work in in_no_plan})
+        )
         paper_days = tuple(self._paper_days())
         waiting = tuple(self._waiting_in_no_plan())
         sent_reviews = tuple(self._sent_reviews())
@@ -332,7 +343,7 @@ class StateGathering:
         return Observations(
             made_at=self.look.made_at,
             sources=tuple(self.look.source_by_name.values()),
-            works=(*seen, *in_no_plan, *unread),
+            works=(*seen, *in_no_plan, *closed_from_lists, *unread),
             paper_days=paper_days,
             sent_reviews=(
                 *sent_reviews,
@@ -747,6 +758,59 @@ class StateGathering:
             self._observed_merge(seen=seen)
             for seen in self._merges_in_no_plan
             if seen.merge_credit is not None and seen.merge_credit.is_counted
+        )
+
+    def _closed_from_lists(
+        self, *, seen_elsewhere: Set[IssueReference]
+    ) -> Iterator[ObservedWork]:
+        """
+        :param seen_elsewhere: The pull requests of no plan that are seen anyway.
+        :return: Each of :attr:`listed_issues` closed or merged lately that no item of a
+            plan names.
+        """
+        awaited = self.listed_issues - seen_elsewhere
+        for repository in self._repositories_with_pull_requests:
+            if all(work.repository != repository for work in awaited):
+                continue
+            for issue in self.pull_requests.every_issue(repository=repository):
+                work = IssueReference(repository=repository, number=issue.number)
+                reference = PullRequestReference(
+                    repository=repository, number=issue.number
+                )
+                if (
+                    work in awaited
+                    and reference not in self._reference_by_pull_request
+                    and issue.closed_at is not None
+                    and issue.closed_at >= self._first_counted_merge
+                ):
+                    yield self._observed_closed(work=work, issue=issue)
+
+    def _observed_closed(
+        self, *, work: IssueReference, issue: DatedIssue
+    ) -> ObservedWork:
+        """
+        :param work: An issue or pull request of no plan.
+        :param issue: The same as GitHub lists it, closed.
+        :return: That it is over. It is no finished work of the owner's own, which would
+            count towards their pace.
+        """
+        closed_on = issue.closed_at.date()
+        return ObservedWork(
+            work=work,
+            title=issue.title,
+            focus_area_name=self._usual_area_by_repository.get(work.repository),
+            last_real_change=closed_on,
+            end=ObservedEnd(
+                state=(
+                    SetAsideReason.SUPERSEDED
+                    if issue.is_pull_request_closed_unmerged
+                    else SetAsideReason.DONE_ELSEWHERE
+                ),
+                certainty=ObservationCertainty.CERTAIN,
+                proof_text=f"#{issue.number} was closed on {closed_on}.",
+                proof_url=issue.url,
+                seen_at=closed_on,
+            ),
         )
 
     @cached_property

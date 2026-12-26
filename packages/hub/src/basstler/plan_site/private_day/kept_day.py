@@ -193,6 +193,7 @@ class KeptDay:
         before = next((shown for shown in earlier.days if shown.day == day), None)
         shown = before or ShownDay(day=day)
         works = (*shown.works, *(task.work for task in self.files.private_day.today))
+        tasks = (*shown.tasks, *self.files.facts.daily_list.tasks)
         names = (
             QuestionSubject.of_document(document=question).text
             for question in self._goal_questions.values()
@@ -221,6 +222,7 @@ class KeptDay:
             shown=ShownDay(
                 day=day,
                 works=tuple(dict.fromkeys(works)),
+                tasks=tuple({task.work_name: task for task in tasks}.values()),
                 questions=tuple(dict.fromkeys((*shown.questions, *names))),
             )
         )

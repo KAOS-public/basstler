@@ -6,7 +6,7 @@ says about each piece of work.
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +18,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
+from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import IssueReference, PullRequestReference, Repository
@@ -42,6 +43,8 @@ from basstler.recommender.owner_identity import (
 )
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
+from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import MERGED, OPEN
@@ -1132,6 +1135,145 @@ def test_a_merge_in_a_repository_no_plan_covers_serves_the_area_the_owner_names(
     [work] = merged_works(observations=world.look())
 
     assert (work.work.repository, work.focus_area_name) == (shop, "company")
+
+
+# %% issues and pull requests of the owner's lists
+
+CLOSED_AT = LOOK - timedelta(days=2)
+"""
+When what the lists held was closed.
+"""
+
+
+def listed_on_github(
+    *, number: int, pull_request: ListedPullRequest | None, closed_at: datetime | None
+) -> DatedIssue:
+    """
+    :param number: Its number in the fork.
+    :param pull_request: The pull request it is, ``None`` for an issue.
+    :param closed_at: When it was closed, ``None`` while it is open.
+    :return: An issue or pull request of the fork.
+    """
+    return DatedIssue(
+        number=number,
+        url=FORK.issue_url(number=number),
+        title=f"Fetch bucket {number}",
+        author=GitHubAccount(login="colleague"),
+        assignees=(),
+        listed_pull_request=pull_request,
+        opened_at=LOOK - timedelta(days=9),
+        updated_at=LOOK,
+        closed_at=closed_at,
+    )
+
+
+@pytest.fixture
+def listing_world(observed_world: ObservedWorld) -> ObservedWorld:
+    """
+    :return: A world where the list of the day before held an issue, #21, and three pull
+        requests, #22 to #24, and closed ones exist that were on no list.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(focus="tooling")), day=PLANNED_DAY
+    )
+    merged = ListedPullRequest(merged_at=CLOSED_AT)
+    observed_world.pull_requests.dated_issues[FORK] = [
+        listed_on_github(number=21, pull_request=None, closed_at=CLOSED_AT),
+        listed_on_github(number=22, pull_request=merged, closed_at=CLOSED_AT),
+        listed_on_github(
+            number=23, pull_request=ListedPullRequest(), closed_at=CLOSED_AT
+        ),
+        listed_on_github(number=24, pull_request=ListedPullRequest(), closed_at=None),
+        listed_on_github(number=31, pull_request=None, closed_at=CLOSED_AT),
+        listed_on_github(number=32, pull_request=merged, closed_at=CLOSED_AT),
+    ]
+    works = tuple(
+        IssueReference(repository=FORK, number=number) for number in (21, 22, 23, 24)
+    )
+    ShownDays(
+        days=(
+            ShownDay(
+                day=FIRST_DAY,
+                works=works,
+                tasks=tuple(
+                    ListedTask(
+                        work=work,
+                        task_kind=TaskKind.REVIEW,
+                        points_by_area={"tooling": 1},
+                    )
+                    for work in works
+                ),
+            ),
+        )
+    ).write_to(folder=observed_world.private_folder)
+    return observed_world
+
+
+def test_what_a_list_held_is_seen_closed_or_merged(listing_world: ObservedWorld):
+    """
+    An open one is not over, and nothing else of the repository is looked at.
+    """
+    listing_world.look()
+    works = merged_works(observations=listing_world.look(made_at=NEXT_LOOK))
+
+    assert {
+        (work.work.number, work.title, work.focus_area_name): (
+            work.certain_end.state,
+            work.certain_end.seen_at,
+        )
+        for work in works
+    } == {
+        (21, "Fetch bucket 21", "tooling"): (
+            SetAsideReason.DONE_ELSEWHERE,
+            CLOSED_AT.date(),
+        ),
+        (22, "Fetch bucket 22", "tooling"): (
+            SetAsideReason.DONE_ELSEWHERE,
+            CLOSED_AT.date(),
+        ),
+        (23, "Fetch bucket 23", "tooling"): (
+            SetAsideReason.SUPERSEDED,
+            CLOSED_AT.date(),
+        ),
+    }
+
+
+def test_a_listed_pull_request_that_is_seen_otherwise_is_no_second_work(
+    listing_world: ObservedWorld,
+):
+    """
+    #22 is a merge of the owner's now, and #23 of an item of a plan.
+    """
+    world = replace(listing_world, owner=OWNER)
+    reference = PullRequestReference(repository=FORK, number=22)
+    world.pull_requests.records[reference] = replace(MERGED, merged_at=CLOSED_AT)
+    world.pull_requests.commit_authors_by_reference[reference] = frozenset(
+        {OWNER_AUTHORSHIP}
+    )
+    world.notes.save_plans(plan_of(finishing(pull_request_number=23)), day=LATER_DAY)
+
+    works = merged_works(observations=world.look())
+
+    assert [(work.work.number, work.certain_end.state) for work in works] == [
+        (22, SetAsideReason.FINISHED),
+        (21, SetAsideReason.DONE_ELSEWHERE),
+    ]
+
+
+def test_a_closed_issue_of_a_list_stays_while_its_repository_cannot_be_read(
+    listing_world: ObservedWorld,
+):
+    """
+    As it was last seen.
+    """
+    before = merged_works(observations=listing_world.look())
+    listing_world.pull_requests.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="issues", reason="gone"
+    )
+
+    assert (
+        merged_works(observations=listing_world.look(made_at=NEXT_LOOK)) == before != []
+    )
 
 
 # %% what waits for the owner's review, and the reviews they sent
