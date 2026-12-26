@@ -12,7 +12,11 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 
-from basstler.review_triage.python_source import AnnotatedType, PythonSource
+from basstler.review_triage.python_source import (
+    AnnotatedType,
+    AnnotationName,
+    PythonSource,
+)
 
 # %% names the reading recognises
 
@@ -73,16 +77,6 @@ class PropertyDecorator(StrEnum):
     Computes the attribute on the first read and keeps it.
     """
 
-
-TYPE_VARIABLE = "TypeVar"
-"""
-The class whose instances are type variables.
-"""
-
-CLASS_OBJECT_ANNOTATIONS = frozenset({"type", "Type"})
-"""
-The annotations of a parameter taking a class rather than an instance.
-"""
 
 # %% the conventional receiver names
 
@@ -297,7 +291,7 @@ class DefinitionReader:
             if isinstance(statement, ast.Assign)
             and isinstance(statement.value, ast.Call)
             and PythonSource.referenced_name(expression=statement.value.func)
-            == TYPE_VARIABLE
+            == AnnotationName.TYPE_VARIABLE
             for target in statement.targets
             if isinstance(target, ast.Name)
         )
@@ -388,7 +382,7 @@ class DefinitionReader:
                 )
                 if isinstance(parameter.annotation, ast.Subscript)
                 and PythonSource.referenced_name(expression=parameter.annotation.value)
-                in CLASS_OBJECT_ANNOTATIONS
+                in (AnnotationName.CLASS_OBJECT, AnnotationName.TYPING_CLASS_OBJECT)
                 and isinstance(parameter.annotation.slice, ast.Name)
                 and parameter.annotation.slice.id == variable
             ),

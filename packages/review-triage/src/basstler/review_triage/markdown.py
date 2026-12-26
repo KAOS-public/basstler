@@ -16,15 +16,10 @@ from basstler.review_triage.comparison import (
     ProseComparison,
 )
 from basstler.review_triage.keyword_arguments import KeywordArgumentComparison
-from basstler.review_triage.markdown_document import CODE_BLOCK
+from basstler.review_triage.markdown_document import CodeBlockGroup, MarkdownPattern
 from basstler.review_triage.python_source import PythonSource
 
 # %% splitting a document
-
-CODE_BLOCK_PLACEHOLDER = "\0code block\0"
-"""
-What stands for a code block in the prose around it.
-"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -35,7 +30,8 @@ class SplitMarkdown:
 
     prose: str
     """
-    The document with each python code block replaced by :data:`CODE_BLOCK_PLACEHOLDER`.
+    The document with each python code block replaced by
+    :attr:`code_block_placeholder`.
     """
 
     code_blocks: tuple[str, ...]
@@ -43,15 +39,25 @@ class SplitMarkdown:
     The content of each python code block, in document order.
     """
 
+    @classproperty
+    def code_block_placeholder(cls) -> str:
+        """
+        What stands for a code block in the prose around it.
+        """
+        return "\0code block\0"
+
     @classmethod
     def from_text(cls, *, text: str) -> SplitMarkdown:
         """
         :param text: A Markdown document.
         :return: It split into its python code blocks and the prose around them.
         """
+        pattern = MarkdownPattern.CODE_BLOCK.value
         return cls(
-            prose=CODE_BLOCK.sub(CODE_BLOCK_PLACEHOLDER, text),
-            code_blocks=tuple(match["code"] for match in CODE_BLOCK.finditer(text)),
+            prose=pattern.sub(cls.code_block_placeholder, text),
+            code_blocks=tuple(
+                match[CodeBlockGroup.CODE] for match in pattern.finditer(text)
+            ),
         )
 
 
@@ -74,8 +80,8 @@ class MarkdownComparison(ProseComparison):
     @classproperty
     def kinds(cls) -> ChangeKinds:
         """
-        :attr:`ProseComparison.kinds`, and those of
-        :class:`KeywordArgumentComparison` in the code blocks.
+        :attr:`ProseComparison.kinds`, and those of :class:`KeywordArgumentComparison`
+        in the code blocks.
         """
         return ProseComparison.kinds | KeywordArgumentComparison.kinds
 

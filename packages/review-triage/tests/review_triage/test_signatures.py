@@ -19,7 +19,7 @@ from basstler.review_triage.keyword_arguments import KeywordConversion
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
 
-from .samples import SIGNATURE_DEFINITIONS
+from .samples import ReviewTriageDataset
 
 # %% signatures
 
@@ -32,7 +32,7 @@ def reader() -> SignatureReader:
     return SignatureReader(
         definitions=DefinitionIndex(
             search=SourceDefinitions(
-                texts=(TextFile(path=SIGNATURE_DEFINITIONS).read(),)
+                texts=(TextFile(path=ReviewTriageDataset.SIGNATURE_DEFINITIONS).read(),)
             )
         )
     )

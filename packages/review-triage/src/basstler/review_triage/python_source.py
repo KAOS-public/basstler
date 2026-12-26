@@ -14,9 +14,11 @@ from bisect import bisect_left
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
-from enum import Enum, StrEnum, auto
+from enum import StrEnum
 from functools import cache, cached_property
+
 from krrood.bounds import Bounds
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import CharacterClass
@@ -79,7 +81,7 @@ class IdentifierField(StrEnum):
 
 class AnnotationName(StrEnum):
     """
-    The names of the generic types an annotation reads through or stops at.
+    The names of the types an annotation reads through, stops at or declares with.
     """
 
     OPTIONAL = "Optional"
@@ -105,6 +107,28 @@ class AnnotationName(StrEnum):
     TYPING_TUPLE = "Tuple"
     """
     The tuple class as :mod:`typing` names it, read as :attr:`TUPLE` is.
+    """
+
+    CLASS_OBJECT = "type"
+    """
+    The class of every class, whose annotation ``type[X]`` declares the class ``X``
+    itself.
+    """
+
+    TYPING_CLASS_OBJECT = "Type"
+    """
+    The class of every class as :mod:`typing` names it, read as :attr:`CLASS_OBJECT`
+    is.
+    """
+
+    SELF = "Self"
+    """
+    The class of the instance or class a method is called on.
+    """
+
+    TYPE_VARIABLE = "TypeVar"
+    """
+    The class whose instances are type variables.
     """
 
 
@@ -133,102 +157,292 @@ What an import names to bind every public name of a module.
 # %% type annotations
 
 
-class ContainerKind(Enum):
+class SequenceClass(StrEnum):
     """
-    How a standard container gives the values it holds.
+    The standard containers iterating, indexing and removing an item of which give
+    their one type argument, by the name of their class or typing alias.
     """
 
-    SEQUENCE = auto()
+    LIST = "list"
+    """
+    The list class.
+    """
+
+    TYPING_LIST = "List"
+    """
+    The list class as :mod:`typing` names it.
+    """
+
+    SET = "set"
+    """
+    The set class.
+    """
+
+    TYPING_SET = "Set"
+    """
+    The set class as :mod:`typing` names it.
+    """
+
+    FROZENSET = "frozenset"
+    """
+    The frozenset class.
+    """
+
+    TYPING_FROZENSET = "FrozenSet"
+    """
+    The frozenset class as :mod:`typing` names it.
+    """
+
+    ABSTRACT_SET = "AbstractSet"
+    """
+    Any set.
+    """
+
+    MUTABLE_SET = "MutableSet"
+    """
+    Any set that can be changed.
+    """
+
+    SEQUENCE = "Sequence"
+    """
+    Any sequence.
+    """
+
+    MUTABLE_SEQUENCE = "MutableSequence"
+    """
+    Any sequence that can be changed.
+    """
+
+    COLLECTION = "Collection"
+    """
+    Any sized, iterable container.
+    """
+
+    ITERABLE = "Iterable"
+    """
+    Anything that can be iterated over.
+    """
+
+    ITERATOR = "Iterator"
+    """
+    An iterator.
+    """
+
+    GENERATOR = "Generator"
+    """
+    A generator.
+    """
+
+    REVERSIBLE = "Reversible"
+    """
+    Anything that can be iterated over backwards.
+    """
+
+    DEQUE = "deque"
+    """
+    The double-ended queue class.
+    """
+
+    TYPING_DEQUE = "Deque"
+    """
+    The double-ended queue class as :mod:`typing` names it.
+    """
+
+    KEYS_VIEW = "KeysView"
+    """
+    The view of a mapping's keys.
+    """
+
+    VALUES_VIEW = "ValuesView"
+    """
+    The view of a mapping's values.
+    """
+
+    TUPLE = AnnotationName.TUPLE
+    """
+    The tuple class.
+    """
+
+    TYPING_TUPLE = AnnotationName.TYPING_TUPLE
+    """
+    The tuple class as :mod:`typing` names it.
+    """
+
+
+class MappingClass(StrEnum):
+    """
+    The standard mappings, by the name of their class or typing alias.
+    """
+
+    DICTIONARY = "dict"
+    """
+    The dictionary class.
+    """
+
+    TYPING_DICTIONARY = "Dict"
+    """
+    The dictionary class as :mod:`typing` names it.
+    """
+
+    MAPPING = "Mapping"
+    """
+    Any mapping.
+    """
+
+    MUTABLE_MAPPING = "MutableMapping"
+    """
+    Any mapping that can be changed.
+    """
+
+    DEFAULT_DICTIONARY = "defaultdict"
+    """
+    The dictionary class filling in missing keys.
+    """
+
+    TYPING_DEFAULT_DICTIONARY = "DefaultDict"
+    """
+    The dictionary class filling in missing keys, as :mod:`typing` names it.
+    """
+
+    ORDERED_DICTIONARY = "OrderedDict"
+    """
+    The dictionary class remembering the order of its keys.
+    """
+
+
+class ContainerMethod(StrEnum):
+    """
+    The methods of standard containers whose result their type arguments declare.
+    """
+
+    COPY = "copy"
+    """
+    Returns a shallow copy of the container.
+    """
+
+    POP = "pop"
+    """
+    Removes an item and returns it.
+    """
+
+    POP_LEFT = "popleft"
+    """
+    Removes the first item of a double-ended queue and returns it.
+    """
+
+    GET = "get"
+    """
+    Returns the value of a key.
+    """
+
+    SET_DEFAULT = "setdefault"
+    """
+    Returns the value of a key, setting it first when missing.
+    """
+
+    KEYS = "keys"
+    """
+    Returns a view of a mapping's keys.
+    """
+
+    VALUES = "values"
+    """
+    Returns a view of a mapping's values.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContainerShape:
+    """
+    How a kind of standard container gives the values it holds.
+    """
+
+    class_names: frozenset[str]
+    """
+    The names of the containers' classes and typing aliases.
+    """
+
+    type_argument_count: int
+    """
+    How many type arguments an annotation of such a container declares what it holds
+    with.
+    """
+
+    item_methods: frozenset[ContainerMethod]
+    """
+    The methods returning one of the items indexing gives.
+    """
+
+
+class ContainerKind(ContainerShape, DataclassInstanceEnum):
+    """
+    The kinds of standard container.
+    """
+
+    SEQUENCE = ContainerShape(
+        class_names=frozenset(SequenceClass),
+        type_argument_count=1,
+        item_methods=frozenset({ContainerMethod.POP, ContainerMethod.POP_LEFT}),
+    )
     """
     Iterating, indexing and removing an item give its one type argument.
     """
 
-    MAPPING = auto()
+    MAPPING = ContainerShape(
+        class_names=frozenset(MappingClass),
+        type_argument_count=2,
+        item_methods=frozenset(
+            {ContainerMethod.GET, ContainerMethod.POP, ContainerMethod.SET_DEFAULT}
+        ),
+    )
     """
     Iterating gives its first type argument, the key; indexing, ``get``, ``pop`` and
     ``setdefault`` give its second, the value.
     """
 
 
-CONTAINER_KINDS: dict[str, ContainerKind] = {
-    **dict.fromkeys(
-        (
-            "list",
-            "List",
-            "set",
-            "Set",
-            "frozenset",
-            "FrozenSet",
-            "AbstractSet",
-            "MutableSet",
-            "Sequence",
-            "MutableSequence",
-            "Collection",
-            "Iterable",
-            "Iterator",
-            "Generator",
-            "Reversible",
-            "deque",
-            "Deque",
-            "KeysView",
-            "ValuesView",
-            AnnotationName.TUPLE,
-            AnnotationName.TYPING_TUPLE,
-        ),
-        ContainerKind.SEQUENCE,
-    ),
-    **dict.fromkeys(
-        (
-            "dict",
-            "Dict",
-            "Mapping",
-            "MutableMapping",
-            "defaultdict",
-            "DefaultDict",
-            "OrderedDict",
-        ),
-        ContainerKind.MAPPING,
-    ),
-}
-"""
-The standard containers, by the name of their class or typing alias.
-"""
-REMOVED_ITEM_METHODS: dict[ContainerKind, frozenset[str]] = {
-    ContainerKind.SEQUENCE: frozenset({"pop", "popleft"}),
-    ContainerKind.MAPPING: frozenset({"get", "pop", "setdefault"}),
-}
-"""
-The methods of each kind of container returning one of the items indexing gives.
-"""
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class MappingView:
     """
     A view a method of a mapping returns.
     """
 
-    view_class: str
+    method: ContainerMethod
     """
-    The name of the view's class.
+    The method of the mapping returning the view.
     """
+
+    view_class: SequenceClass
+    """
+    The view's class.
+    """
+
     held_argument: int
     """
     The position of the mapping's type argument the view holds.
     """
 
 
-MAPPING_VIEWS: dict[str, MappingView] = {
-    "keys": MappingView(view_class="KeysView", held_argument=0),
-    "values": MappingView(view_class="ValuesView", held_argument=1),
-}
-"""
-The methods of a mapping returning a view, by name.
-"""
-COPY_METHOD = "copy"
-"""
-The method of a standard container returning a shallow copy of it.
-"""
+class MappingViewMethod(MappingView, DataclassInstanceEnum):
+    """
+    The methods of a mapping returning a view.
+    """
+
+    KEYS = MappingView(
+        method=ContainerMethod.KEYS, view_class=SequenceClass.KEYS_VIEW, held_argument=0
+    )
+    """
+    The view of the mapping's keys.
+    """
+
+    VALUES = MappingView(
+        method=ContainerMethod.VALUES,
+        view_class=SequenceClass.VALUES_VIEW,
+        held_argument=1,
+    )
+    """
+    The view of the mapping's values.
+    """
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -323,12 +537,15 @@ class AnnotatedType:
         How the value gives what it holds, ``None`` when it is no standard container or
         the annotation does not declare what it holds.
         """
-        kind = CONTAINER_KINDS.get(self.class_name)
-        if kind is ContainerKind.MAPPING and len(self.arguments) != 2:
-            return None
-        if kind is ContainerKind.SEQUENCE and len(self.arguments) != 1:
-            return None
-        return kind
+        return next(
+            (
+                kind
+                for kind in ContainerKind
+                if self.class_name in kind.class_names
+                and len(self.arguments) == kind.type_argument_count
+            ),
+            None,
+        )
 
     @property
     def element(self) -> AnnotatedType | None:
@@ -357,12 +574,12 @@ class AnnotatedType:
         kind = self.container_kind
         if kind is None:
             return None
-        if method == COPY_METHOD:
+        if method == ContainerMethod.COPY:
             return self
-        if method in REMOVED_ITEM_METHODS[kind]:
+        if method in kind.item_methods:
             return self.item
-        if kind is ContainerKind.MAPPING and method in MAPPING_VIEWS:
-            view = MAPPING_VIEWS[method]
+        view = next((view for view in MappingViewMethod if view.method == method), None)
+        if kind is ContainerKind.MAPPING and view is not None:
             return AnnotatedType(
                 class_name=view.view_class,
                 arguments=(self.arguments[view.held_argument],),

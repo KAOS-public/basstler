@@ -14,7 +14,7 @@ from basstler.class_property import classproperty
 from basstler.review_triage.calls import CallScope
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
 from basstler.review_triage.definitions import DefinitionIndex
-from basstler.review_triage.name_scopes import SCOPED_FIELDS, NameScope
+from basstler.review_triage.name_scopes import NameScope
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
@@ -195,7 +195,7 @@ class TreeMatcher:
         :param skipped: The fields the caller compares itself.
         :return: Whether every other field matches.
         """
-        scoped = SCOPED_FIELDS.get(type(base), frozenset())
+        scoped = NameScope.code_fields(node=base)
         for (field_name, base_value), (_, head_value) in zip(
             ast.iter_fields(base), ast.iter_fields(head), strict=True
         ):

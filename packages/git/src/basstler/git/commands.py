@@ -47,11 +47,26 @@ from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
 
-OBJECT_HEADER_FIELDS = 3
-"""
-How many fields ``git cat-file --batch`` prints before an object it found: its name,
-type and size in bytes.
-"""
+
+class ObjectHeaderField(IntEnum):
+    """
+    The fields ``git cat-file --batch`` prints before an object it found, by position.
+    """
+
+    NAME = 0
+    """
+    The object's name.
+    """
+
+    TYPE = 1
+    """
+    The object's type, such as ``blob``.
+    """
+
+    SIZE = 2
+    """
+    The object's size in bytes.
+    """
 
 
 class ObjectHeaderStatus(StrEnum):
@@ -508,13 +523,6 @@ class ObjectStream:
         """
         return ("cat-file", "--batch")
 
-    def __getstate__(self) -> dict[str, Path]:
-        """
-        :return: The stream without its running command, which a copy of it made in
-            another process starts anew.
-        """
-        return {"working_directory": self.working_directory}
-
     @cached_property
     def process(self) -> subprocess.Popen[bytes]:
         """
@@ -542,14 +550,14 @@ class ObjectStream:
         header = header_line.split()
         if header and header[-1].decode(UTF_8) == ObjectHeaderStatus.MISSING:
             return None
-        if len(header) != OBJECT_HEADER_FIELDS:
+        if len(header) != len(ObjectHeaderField):
             detail = header_line or self.process.stderr.read()
             raise GitCommandFailed(
                 status=self.process.poll() or 0,
                 detail=detail.decode(UTF_8).strip(),
                 arguments=self.arguments,
             )
-        return self.process.stdout.read(int(header[-1]) + 1)[:-1]
+        return self.process.stdout.read(int(header[ObjectHeaderField.SIZE]) + 1)[:-1]
 
 
 @dataclass(frozen=True, kw_only=True)

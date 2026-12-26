@@ -7,33 +7,165 @@ from __future__ import annotations
 import ast
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cached_property
 
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+
+from basstler.class_property import classproperty
+from basstler.review_triage.python_source import STAR, MappingClass, SequenceClass
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
 
-STAR_IMPORT = "*"
-"""
-The name a ``from module import *`` imports.
-"""
 
-COMPREHENSION_TYPES = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
-"""
-The expressions whose loop variables a scope of their own binds.
-"""
+class CodeField(StrEnum):
+    """
+    The fields of the nodes opening a scope that hold the code running in it.
+    """
 
-SCOPED_FIELDS: dict[type[ast.AST], frozenset[str]] = {
-    ast.Module: frozenset({"body"}),
-    ast.ClassDef: frozenset({"body"}),
-    ast.FunctionDef: frozenset({"body"}),
-    ast.AsyncFunctionDef: frozenset({"body"}),
-    ast.Lambda: frozenset({"body"}),
-    **dict.fromkeys(
-        COMPREHENSION_TYPES, frozenset({"elt", "key", "value", "generators"})
-    ),
-}
-"""
-For each node opening a scope, the fields holding the code that runs in it.
-"""
+    BODY = "body"
+    """
+    The statements, or a lambda's expression.
+    """
+
+    ELEMENT = "elt"
+    """
+    The expression a list, set or generator comprehension gives for each element.
+    """
+
+    KEY = "key"
+    """
+    The expression a dictionary comprehension gives each key with.
+    """
+
+    VALUE = "value"
+    """
+    The expression a dictionary comprehension gives each value with.
+    """
+
+    GENERATORS = "generators"
+    """
+    The ``for`` clauses of a comprehension.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ScopeSyntax:
+    """
+    A type of node opening a scope of its own.
+    """
+
+    node_type: type[ast.AST]
+    """
+    The type of the node.
+    """
+
+    code_fields: frozenset[CodeField] = frozenset({CodeField.BODY})
+    """
+    The fields holding the code that runs in the scope.
+    """
+
+
+class ScopeOpening(ScopeSyntax, DataclassInstanceEnum):
+    """
+    The nodes opening a scope that are no comprehension.
+    """
+
+    MODULE = ScopeSyntax(node_type=ast.Module)
+    """
+    A module.
+    """
+
+    CLASS = ScopeSyntax(node_type=ast.ClassDef)
+    """
+    A class body.
+    """
+
+    FUNCTION = ScopeSyntax(node_type=ast.FunctionDef)
+    """
+    A function.
+    """
+
+    ASYNCHRONOUS_FUNCTION = ScopeSyntax(node_type=ast.AsyncFunctionDef)
+    """
+    An ``async`` function.
+    """
+
+    LAMBDA = ScopeSyntax(node_type=ast.Lambda)
+    """
+    A lambda.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ComprehensionSyntax(ScopeSyntax):
+    """
+    A type of comprehension, whose loop variables a scope of its own binds.
+    """
+
+    code_fields: frozenset[CodeField] = frozenset(
+        {CodeField.ELEMENT, CodeField.KEY, CodeField.VALUE, CodeField.GENERATORS}
+    )
+    """
+    The fields holding the code that runs in the scope.
+    """
+
+    result_class: SequenceClass | MappingClass
+    """
+    The class of what the comprehension makes.
+    """
+
+
+class Comprehension(ComprehensionSyntax, DataclassInstanceEnum):
+    """
+    The comprehensions.
+    """
+
+    LIST = ComprehensionSyntax(node_type=ast.ListComp, result_class=SequenceClass.LIST)
+    """
+    A list comprehension.
+    """
+
+    SET = ComprehensionSyntax(node_type=ast.SetComp, result_class=SequenceClass.SET)
+    """
+    A set comprehension.
+    """
+
+    DICTIONARY = ComprehensionSyntax(
+        node_type=ast.DictComp, result_class=MappingClass.DICTIONARY
+    )
+    """
+    A dictionary comprehension.
+    """
+
+    GENERATOR = ComprehensionSyntax(
+        node_type=ast.GeneratorExp, result_class=SequenceClass.GENERATOR
+    )
+    """
+    A generator expression.
+    """
+
+    @classproperty
+    def node_types(cls) -> tuple[type[ast.AST], ...]:
+        """
+        The types of the comprehensions' nodes.
+        """
+        return tuple(comprehension.node_type for comprehension in cls)
+
+    @classmethod
+    def from_node(cls, *, node: ast.AST) -> Comprehension | None:
+        """
+        :param node: A node.
+        :return: The comprehension it is, ``None`` when it is none.
+        """
+        return next(
+            (
+                comprehension
+                for comprehension in cls
+                if type(node) is comprehension.node_type
+            ),
+            None,
+        )
+
 
 # %% bindings
 
@@ -140,13 +272,30 @@ class NameScope:
     Whether a ``from module import *`` may bind names it does not list.
     """
 
+    @staticmethod
+    def code_fields(*, node: ast.AST) -> frozenset[CodeField]:
+        """
+        :param node: A node.
+        :return: Its fields holding the code that runs in the scope it opens, none when
+            it opens none.
+        """
+        return next(
+            (
+                syntax.code_fields
+                for syntax in (*ScopeOpening, *Comprehension)
+                if type(node) is syntax.node_type
+            ),
+            frozenset(),
+        )
+
     @classmethod
     def opened_by(cls, *, node: ast.AST) -> NameScope:
         """
-        :param node: A node of a type :data:`SCOPED_FIELDS` lists.
+        :param node: A node of a type :class:`ScopeOpening` or :class:`Comprehension`
+            lists.
         :return: The scope its code runs in.
         """
-        if isinstance(node, COMPREHENSION_TYPES):
+        if isinstance(node, Comprehension.node_types):
             return cls(bindings=ScopeReader().loop_bindings(generators=node.generators))
         reader = ScopeReader()
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
@@ -289,7 +438,7 @@ class ScopeReader:
         while pending:
             node = pending.pop()
             yield node
-            if isinstance(node, COMPREHENSION_TYPES):
+            if isinstance(node, Comprehension.node_types):
                 pending.extend(
                     child
                     for child in ast.iter_child_nodes(node)
@@ -301,7 +450,7 @@ class ScopeReader:
                     for part in (generator.iter, *generator.ifs)
                 )
                 continue
-            scoped = SCOPED_FIELDS.get(type(node), frozenset())
+            scoped = NameScope.code_fields(node=node)
             pending.extend(
                 child
                 for field_name, value in ast.iter_fields(node)
@@ -339,7 +488,7 @@ class ScopeReader:
             yield node.name, LocalDefinition(defined_name=node.name)
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
-                if alias.name == STAR_IMPORT:
+                if alias.name == STAR:
                     self.imports_everything = True
                     continue
                 yield (

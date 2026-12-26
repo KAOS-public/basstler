@@ -12,9 +12,15 @@ from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.review_triage.calls import (
-    CALLEE_RESOLUTIONS,
+    AttributeMethod,
     CalleeResolution,
     CallTarget,
+    InferredReceiverMethod,
+    InstanceMethod,
+    NamedCallee,
+    OwnClass,
+    ParameterMethod,
+    ParentMethod,
 )
 from basstler.review_triage.comparison import (
     ChangeKind,
@@ -302,10 +308,20 @@ class ArgumentsPassedByKeyword(DifferenceRule):
     expressions kept and evaluated in the same order.
     """
 
-    resolutions: tuple[CalleeResolution, ...] = CALLEE_RESOLUTIONS
-    """
-    The ways a call may reach its callee, the first giving it a target deciding it.
-    """
+    @classproperty
+    def resolutions(cls) -> tuple[CalleeResolution, ...]:
+        """
+        The ways a call may reach its callee, the first giving it a target deciding it.
+        """
+        return (
+            OwnClass(),
+            InstanceMethod(),
+            ParentMethod(),
+            AttributeMethod(),
+            ParameterMethod(),
+            InferredReceiverMethod(),
+            NamedCallee(),
+        )
 
     @classproperty
     def node_types(cls) -> tuple[type[ast.AST], ...]:
@@ -507,16 +523,6 @@ class DefinitionDecorators(DifferenceRule):
         )
 
 
-KEYWORD_RULES: tuple[DifferenceRule, ...] = (
-    ArgumentsPassedByKeyword(),
-    ParametersMadeKeywordOnly(),
-    DefinitionDecorators(),
-)
-"""
-The built-in rules of the keyword judgment.
-"""
-
-
 # %% the judgment
 
 
@@ -527,10 +533,16 @@ class KeywordArgumentComparison(PythonComparison):
     differences its rules find, once each is proved against the base commit.
     """
 
-    rules: tuple[DifferenceRule, ...] = KEYWORD_RULES
-    """
-    The differences allowed between the code of both versions.
-    """
+    @classproperty
+    def rules(cls) -> tuple[DifferenceRule, ...]:
+        """
+        The differences allowed between the code of both versions.
+        """
+        return (
+            ArgumentsPassedByKeyword(),
+            ParametersMadeKeywordOnly(),
+            DefinitionDecorators(),
+        )
 
     decorators: DecoratorPolicy = DecoratorPolicy()
     """

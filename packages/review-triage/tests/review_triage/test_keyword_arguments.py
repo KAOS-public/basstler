@@ -17,7 +17,7 @@ from basstler.review_triage.comparison import (
     MechanicalFile,
 )
 from basstler.review_triage.keyword_arguments import (
-    KEYWORD_RULES,
+    KeywordArgumentComparison,
     KeywordChange,
     UnprovenBinding,
     UnprovenKeywordCall,
@@ -164,7 +164,8 @@ def test_a_failed_attempt_keeps_no_findings():
     base = ast.parse("total(scale(1.0), 2.0)").body[0]
     head = ast.parse("total(scale(value=1.0), 3.0)").body[0]
     matcher = TreeMatcher(
-        rules=KEYWORD_RULES, head_imports=NameBindings(bindings=(), readings=())
+        rules=KeywordArgumentComparison.rules,
+        head_imports=NameBindings(bindings=(), readings=()),
     )
     assert (matcher.attempt(base=base, head=head), matcher.findings) == (False, [])
 
