@@ -40,20 +40,20 @@ class CallTarget(ABC):
         :return: This target with every name the base commit spells differently.
         """
 
+    @abstractmethod
     def looked_up_names(self) -> frozenset[str]:
         """
         :return: The names whose definitions this target looks up by name, to find
             them together with other calls' in one search.
         """
-        return frozenset()
 
+    @abstractmethod
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
         :param reader: Reads the base commit's signatures.
         :return: Whether every definition of the callee's name may be reached, for want
             of knowing which class it belongs to.
         """
-        return False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,15 +81,9 @@ class NamedTarget(CallTarget):
         return replace(self, callee=renames.original_identifier(identifier=self.callee))
 
     def looked_up_names(self) -> frozenset[str]:
-        """
-        :meth:`CallTarget.looked_up_names`: the callee's name.
-        """
         return frozenset({self.callee})
 
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
-        """
-        :meth:`CallTarget.known_by_name_only`: always.
-        """
         return True
 
 
@@ -156,6 +150,12 @@ class MethodTarget(CallTarget):
             class_name=renames.original_identifier(identifier=self.class_name),
         )
 
+    def looked_up_names(self) -> frozenset[str]:
+        return frozenset()
+
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
+        return False
+
 
 @dataclass(frozen=True, kw_only=True)
 class ClassTarget(CallTarget):
@@ -182,6 +182,12 @@ class ClassTarget(CallTarget):
         return replace(
             self, class_name=renames.original_identifier(identifier=self.class_name)
         )
+
+    def looked_up_names(self) -> frozenset[str]:
+        return frozenset()
+
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
+        return False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -226,11 +232,10 @@ class AttributeMethodTarget(CallTarget):
             attribute=renames.original_identifier(identifier=self.attribute),
         )
 
+    def looked_up_names(self) -> frozenset[str]:
+        return frozenset()
+
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
-        """
-        :meth:`CallTarget.known_by_name_only`: when no class is declared for the
-        attribute.
-        """
         return (
             reader.attribute_class(
                 class_name=self.owner_class, attribute=self.attribute
@@ -305,13 +310,7 @@ class InferredMethodTarget(CallTarget):
         )
 
     def looked_up_names(self) -> frozenset[str]:
-        """
-        :meth:`CallTarget.looked_up_names`: the method's name, for finding it by name.
-        """
         return frozenset({self.callee})
 
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
-        """
-        :meth:`CallTarget.known_by_name_only`: when the receiver's class is not found.
-        """
         return self.receiver_class(reader=reader) is None
