@@ -1,0 +1,13 @@
+- name: a-choice-of-name
+  recognised_by: does the change name something the owner will say aloud?
+  settled_by: owner
+  evidence:
+    - https://github.com/example-upstream/example-repo/pull/3#issuecomment-30
+  confirmed_at: 2026-01-01T10:00:00Z
+- name: a-point-about-untouched-code
+  refines: a-choice-of-name
+  recognised_by: is the point about code the change does not modify?
+  settled_by: judge
+  evidence:
+    - https://github.com/example-upstream/example-repo/pull/4#issuecomment-40
+  confirmed_at: 2026-01-02T10:00:00Z

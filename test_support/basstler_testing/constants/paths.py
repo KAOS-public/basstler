@@ -771,6 +771,11 @@ class DatasetLocation(PathEnumeration):
     A catalogue of two confirmed review criteria, the second refining the first.
     """
 
+    DECISION_KINDS = DIRECTORY / "review-criteria" / "decision-kinds.yaml"
+    """
+    A catalogue of two confirmed decision kinds, the second refining the first.
+    """
+
     RELEASE_DECLARATIONS = DIRECTORY / "release-declarations"
     """
     Pull request descriptions, each declaring a release.

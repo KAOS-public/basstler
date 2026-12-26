@@ -5,13 +5,17 @@ keep.
 
 from __future__ import annotations
 
+from abc import ABC
+from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Self
 
 import yaml
 from pydantic import ConfigDict, Field
 
+from basstler.class_property import classproperty
+from basstler.github.repository_resources import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.review_comments.notes import PrivateCommentGuard
@@ -88,7 +92,7 @@ class Criterion(CatalogueEntry):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Catalogue[EntryType: CatalogueEntry]:
+class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
     """
     Confirmed entries whose refinements each name another of them.
     """
@@ -97,6 +101,20 @@ class Catalogue[EntryType: CatalogueEntry]:
     """
     Every entry, retired ones included, in the order they were confirmed.
     """
+
+    @classproperty
+    def entry_type(cls) -> type[EntryType]:
+        """
+        The class each entry of the file is read as.
+        """
+        return cls.bound_type_argument(generic_base=Catalogue)
+
+    @classproperty
+    @abstractmethod
+    def catalogue_file(cls) -> ReviewCriterionLocation:
+        """
+        The file of the notes branch keeping the catalogue.
+        """
 
     def __post_init__(self) -> None:
         """
@@ -138,24 +156,18 @@ class Catalogue[EntryType: CatalogueEntry]:
         ):
             guard.ensure_may_keep(repository=repository)
 
-
-@dataclass(frozen=True, kw_only=True)
-class CriterionCatalogue(Catalogue[Criterion]):
-    """
-    The review criteria a repository's notes keep.
-    """
-
     @classmethod
     def read_from(
         cls, *, branch: PersonalNotesBranch, guard: PrivateCommentGuard
-    ) -> CriterionCatalogue:
+    ) -> Self:
         """
-        :param branch: The personal-notes branch keeping the criteria, as last fetched.
+        :param branch: The personal-notes branch keeping the catalogue, as last
+            fetched.
         :param guard: Which repositories' comments that branch's notes may keep.
-        :return: The criteria it keeps, none when it keeps no catalogue.
+        :return: The entries it keeps, none when it keeps no such file.
         :raises NotesBranchNotFetchedError: If the branch was never fetched.
-        :raises pydantic.ValidationError: If an entry is not a criterion.
-        :raises InconsistentCatalogueError: See :meth:`Catalogue.__post_init__`.
+        :raises pydantic.ValidationError: If an entry is not of the catalogue's kind.
+        :raises InconsistentCatalogueError: See :meth:`__post_init__`.
         :raises PrivateCommentsInPublicNotesError: See
             :meth:`ensure_evidence_may_be_kept`.
         """
@@ -168,14 +180,24 @@ class CriterionCatalogue(Catalogue[Criterion]):
             )
         text = branch.git.file_at(
             commit=FetchedBranchReference.PERSONAL_NOTES,
-            path=ReviewCriterionLocation.CRITERIA,
+            path=cls.catalogue_file,
         )
         if text is None:
             return cls(entries=())
         catalogue = cls(
             entries=tuple(
-                Criterion.from_json(data=entry) for entry in yaml.safe_load(text) or ()
+                cls.entry_type.from_json(data=entry)
+                for entry in yaml.safe_load(text) or ()
             )
         )
         catalogue.ensure_evidence_may_be_kept(guard=guard)
         return catalogue
+
+
+@dataclass(frozen=True, kw_only=True)
+class CriterionCatalogue(Catalogue[Criterion]):
+    """
+    The review criteria a repository's notes keep.
+    """
+
+    catalogue_file = ReviewCriterionLocation.CRITERIA
