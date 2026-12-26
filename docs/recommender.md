@@ -182,6 +182,7 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender gather-state` | Experimental: writes down what became of each piece of work; see below. |
 | `basstler recommender collect-answers` | Experimental: brings the page's answers into the private folder; see below. |
 | `basstler recommender daily-page` | Experimental: writes the day's list as the page's documents; see below. |
+| `basstler recommender morning` | Experimental: makes your day in one run; see [the short page](#the-short-page). |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
 | `basstler recommender estimate-effort` | Experimental: tries guesses of a piece's size on finished work; see [Learning from the work so far](#experimental-learning-from-the-work-so-far). |
@@ -230,6 +231,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `snoozed.json` | Work you put off, until a day or for good. |
 | `wait-readings.json` | What a sentence of yours on what put off work waits for means: the `page_answer`, the `sentence` that was read, and the work it `returns_after`. Without that the sentence describes a rule of the list, which then decides. A reading no longer counts once you write another sentence. |
 | `settings.json` | The rules you chose; see below. |
+| `morning.json` | How `morning` works for you: your `time_zone`, the `landing_repositories` the work of their forks ends up in, and `skipped_plan_versions`, the commits whose saved plans are broken. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
 | `owner.json` | Your GitHub `accounts`; your `commit_emails` and `commit_names`, every address and name you write commits with; the `session_emails` and `session_names` an assistant writes commits with in your sessions; your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without an address or a name of yours no merged pull request counts as yours. |
@@ -755,6 +757,23 @@ basstler recommender hub-page --daily-list list.json --recommendations recommend
 
 Open `day.html` on any device; it needs no server and no network. It is private: the
 command refuses to write it inside a built site, and no published page holds any of it.
+
+On your own computer the plan site shows the same day and keeps your answers:
+
+```bash
+basstler plan-site serve --private-folder ~/private-ranking
+```
+
+- Give the folder a policy of its own as `_priorities.yaml`; without one the registry's
+  counts. `install-service` takes the same option.
+- **Refresh** makes the day: it collects your answers, looks at the state of the work when
+  that is over a day old, ranks, chooses the list and builds the page. The first look takes
+  long. If a step fails, the page stays and says which one.
+- **Later** and **Done** store the answer and leave one line with **Undo**, which takes it
+  back. So do the options of a question, such as **Keep it**.
+- On a review, a decision or a reading, **Done** counts that one step only.
+- `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
+  the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.
 
 The button copies a command or a request, and a line says in which session to paste it. A
 review and a reading open their page.

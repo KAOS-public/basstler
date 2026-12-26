@@ -22,6 +22,7 @@ from basstler.plan_site.published_task import PublishedTask
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.extra_work import ExtraWork, ExtraWorkTask
 from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.owner_settings import SnoozeDays
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
@@ -228,6 +229,18 @@ class PageFacts:
         """
         return self._task_by_work_name.get(
             WorkReferenceText().caseless_name_of(reference=work)
+        )
+
+    @property
+    def last_resorts(self) -> tuple[AssessedTask, ...]:
+        """
+        What a list holds that would be empty, which is none of :attr:`tasks`.
+        """
+        next_step = ExtraWork.next_step_under(policy=self.settled_policy)
+        return self.knowledge.assess(
+            tasks=() if next_step is None else (ExtraWorkTask(extra=next_step),),
+            policy=self.settled_policy,
+            day=self.day,
         )
 
     def entry_path_of(self, *, work: WorkReference) -> PageDocumentPath:

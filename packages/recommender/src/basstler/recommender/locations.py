@@ -87,6 +87,11 @@ class PrivateInputFile(PathEnumeration):
     What the owner chose of the recommender's own rules.
     """
 
+    MORNING = Path("morning.json")
+    """
+    How the run that makes the owner's day looks at their work.
+    """
+
     EXTRA_WORK = Path("extra-work.json")
     """
     The work no plan holds, such as a decision to take.

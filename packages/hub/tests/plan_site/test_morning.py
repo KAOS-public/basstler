@@ -1,0 +1,539 @@
+"""
+Tests for the one command that makes the owner's day: its steps, where it stops, and
+that a second run on the same data changes nothing.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+import yaml
+
+from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.github.repository import Repository
+from basstler.locations import ProjectLocation
+from basstler.plan.dependencies import ItemReference
+from basstler.plan.model import PlanDocument
+from basstler.plan_site import local_build, local_morning
+from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.exceptions import MorningStep, MorningStepFailed
+from basstler.plan_site.hub import PlanHub, SiteAddress
+from basstler.plan_site.local_repositories import RepositorySelection
+from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocation
+from basstler.plan_site.morning import Morning
+from basstler.plan_site.morning_settings import MorningSettings
+from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.task_actions import QuietLabel
+from basstler.plan_site.recommender_command import recommender_app
+from basstler.recommender.extra_work import ExtraWork
+from basstler.recommender.locations import (
+    PrivateInputFile,
+    RecommenderProjectLocation,
+)
+from basstler.recommender.observations import Observations
+from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_files import AnsweredFiles
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitJudgement,
+    BenefitJudgements,
+    BenefitSize,
+    EvidenceBasis,
+)
+from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+from basstler_testing.constants.site import SiteSampleText
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
+from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
+
+from .work_observation.dated_repository import DatedRepository
+
+REGISTRY = Repository(owner="owner", name="registry")
+"""
+The repository whose notes hold the hub file, the policy and the one plan.
+"""
+
+MADE_AT = datetime(2030, 1, 21, 5, tzinfo=UTC)
+"""
+When the first morning runs.
+"""
+
+POLICY_TEXT = TextFile(path=PriorityPolicyFile.MORNING.value).read()
+"""
+The policy the owner keeps.
+"""
+
+GARDEN_PLAN = "garden"
+"""
+The plan's id.
+"""
+
+GARDEN_MANIFEST = ProjectLocation.PLANS / GARDEN_PLAN / PlanDocument.MANIFEST
+"""
+Where the notes keep it.
+"""
+
+ITEM_TITLES = {
+    "raised-beds": "Build the raised beds",
+    "fence": "Mend the fence",
+    "plum-tree": "Plant the plum tree",
+}
+"""
+The title of each of its items by the item's id, each ready to start.
+"""
+
+SITE_OPTIONS = ("--site-url", SiteSampleText.SITE_URL.value)
+"""
+The address every built site is given.
+"""
+
+# %% the world a morning runs in
+
+
+@dataclass(frozen=True, kw_only=True)
+class GardenMorning:
+    """
+    The notes of an invented gardener and their private folder.
+    """
+
+    folder: Path
+    """
+    The folder everything is in.
+    """
+
+    @property
+    def remote_root(self) -> Path:
+        """
+        The folder standing in for GitHub.
+        """
+        return self.folder / "remotes"
+
+    @property
+    def site_directory(self) -> Path:
+        """
+        Where the site is built.
+        """
+        return self.folder / "site"
+
+    @property
+    def place(self) -> PrivateDayFolder:
+        """
+        The gardener's private folder.
+        """
+        return PrivateDayFolder(private_folder=self.folder / "private")
+
+    @property
+    def morning(self) -> Morning:
+        """
+        The first morning.
+        """
+        return Morning(
+            place=self.place,
+            selection=RepositorySelection(
+                registry=REGISTRY,
+                narrowed_to=(REGISTRY,),
+                remote_root=str(self.remote_root),
+            ),
+            address=SiteAddress(site_url=SiteSampleText.SITE_URL.value),
+            site_directory=self.site_directory,
+            made_at=MADE_AT,
+        )
+
+    @property
+    def page(self) -> str:
+        """
+        The hub page as built.
+        """
+        return TextFile(path=self.site_directory / SiteFile.PAGE).read()
+
+    @property
+    def options(self) -> tuple[str, ...]:
+        """
+        What the commands are given to run in this world.
+        """
+        return (
+            *("--private-folder", self.place.private_folder.as_posix()),
+            *("--registry", str(REGISTRY)),
+            *("--repository", str(REGISTRY)),
+            *("--remote-root", self.remote_root.as_posix()),
+        )
+
+    def publish(self, *, left_out: Iterable[Path] = ()) -> None:
+        """
+        :param left_out: The files the gardener's notes lack.
+        """
+        *_, last_area = PriorityPolicy.from_yaml(text=POLICY_TEXT).focus_area_names
+        items = [
+            manifest_item(identifier, title=title)
+            for identifier, title in ITEM_TITLES.items()
+        ]
+        files = {
+            RecommenderProjectLocation.PRIORITY_POLICY.value: POLICY_TEXT,
+            SiteProjectLocation.PLAN_HUB.value: PlanHub(
+                registry=str(REGISTRY), repositories=[str(REGISTRY)]
+            ).to_text(),
+            GARDEN_MANIFEST: yaml.safe_dump(
+                minimal_plan(id=GARDEN_PLAN, focus=[last_area], items=items)
+            ),
+        }
+        notes = DatedRepository.create_under(
+            remote_root=self.remote_root, repository=REGISTRY
+        )
+        notes.commit(subject="Begin the garden", day=MADE_AT.date())
+        notes.start_branch(branch_name=PersonalNotesSetting.BRANCH.default)
+        notes.commit(
+            subject="Plan the garden",
+            day=MADE_AT.date(),
+            files={path: text for path, text in files.items() if path not in left_out},
+        )
+
+    def judge_items(self) -> None:
+        """
+        Say in the private folder that every item helps.
+        """
+        BenefitJudgements(
+            judgements=tuple(
+                BenefitJudgement(
+                    work=ItemReference(
+                        notes_repository=REGISTRY,
+                        plan_id=GARDEN_PLAN,
+                        item_identifier=identifier,
+                    ),
+                    beneficiary=Beneficiary.DAILY_WORK,
+                    size=BenefitSize.SOME,
+                    basis=EvidenceBasis.MEASURED,
+                    reason="The garden needs it in spring.",
+                    counter_argument="It could wait a year.",
+                )
+                for identifier in ITEM_TITLES
+            )
+        ).write_to(folder=self.place.private_folder)
+
+
+@pytest.fixture
+def garden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> GardenMorning:
+    """
+    The gardener's world, before their notes are published.
+    """
+    monkeypatch.setattr(
+        GitHubPullRequestSource,
+        "from_environment",
+        lambda **_: RecordedPullRequestSource(),
+    )
+    garden = GardenMorning(folder=tmp_path)
+    garden.place.private_folder.mkdir()
+    garden.judge_items()
+    return garden
+
+
+@pytest.fixture
+def published_garden(garden: GardenMorning) -> GardenMorning:
+    """
+    The gardener's world with all their notes.
+    """
+    garden.publish()
+    return garden
+
+
+def titles_of(day: PrivateDay) -> set[str]:
+    """
+    :param day: A day.
+    :return: The full title of each of its tasks.
+    """
+    return {task.full_title for task in day.tasks}
+
+
+# %% the steps
+
+
+def test_a_morning_puts_the_day_on_the_hub_page(published_garden: GardenMorning):
+    """
+    Every ready item is on it, and the folder holds the day for the next page.
+    """
+    published_garden.morning.run()
+
+    day = published_garden.place.read_day()
+    assert titles_of(day) == set(ITEM_TITLES.values())
+    assert [
+        title for title in ITEM_TITLES.values() if title not in published_garden.page
+    ] == []
+
+
+def test_an_answer_counts_for_the_list_made_after_it(published_garden: GardenMorning):
+    """
+    The task put off is collected before the new list is made, which leaves it out.
+    """
+    published_garden.morning.run()
+    place = published_garden.place
+    put_off = place.read_day().today[0]
+    [later] = [answer for answer in put_off.answers if answer.label == QuietLabel.LATER]
+    AnswerDesk(place=place, clock=lambda: MADE_AT + timedelta(hours=1)).take(
+        posted=PostedAnswer(answer=later.identifier)
+    )
+
+    replace(published_garden.morning, made_at=MADE_AT + timedelta(hours=2)).run()
+
+    snoozed = AnsweredFiles.read_from(folder=place.private_folder).snoozed
+    assert [entry.work for entry in snoozed.works] == [put_off.work]
+    assert titles_of(place.read_day()) == set(ITEM_TITLES.values()) - {
+        put_off.full_title
+    }
+
+
+@pytest.mark.parametrize(
+    ("last_look", "look_after"),
+    [
+        (None, MADE_AT),
+        (MADE_AT - timedelta(hours=23), MADE_AT - timedelta(hours=23)),
+        (MADE_AT - timedelta(hours=25), MADE_AT),
+    ],
+    ids=["never", "within a day", "older than a day"],
+)
+def test_the_state_is_looked_at_when_it_is_older_than_a_day(
+    published_garden: GardenMorning,
+    last_look: datetime | None,
+    look_after: datetime,
+):
+    """
+    A fresh state stays as it is.
+    """
+    folder = published_garden.place.private_folder
+    Observations(made_at=last_look).write_to(folder=folder)
+
+    published_garden.morning.run()
+
+    assert Observations.read_from(folder=folder).made_at == look_after
+
+
+def test_a_policy_in_the_private_folder_goes_before_the_registrys(
+    garden: GardenMorning,
+):
+    """
+    The owner may order by rules nobody else reads.
+    """
+    garden.publish(left_out=[RecommenderProjectLocation.PRIORITY_POLICY])
+    own = garden.place.private_folder / PrivateFolderLocation.PRIORITY_POLICY
+    TextFile(path=own).write(text=POLICY_TEXT)
+
+    garden.morning.run()
+
+    assert titles_of(garden.place.read_day()) == set(ITEM_TITLES.values())
+
+
+def test_a_day_without_any_work_asks_for_a_next_step(garden: GardenMorning):
+    """
+    The list is never empty, and its last resort is on the page too.
+    """
+    garden.publish(left_out=[GARDEN_MANIFEST])
+    policy = PriorityPolicy.from_yaml(text=POLICY_TEXT)
+
+    garden.morning.run()
+
+    [task] = garden.place.read_day().today
+    assert task.work == ExtraWork.next_step_under(policy=policy).reference
+
+
+def test_the_settings_read_back_from_what_they_are_written_as():
+    """
+    The dataset's file holds something of each kind, which its JSON form keeps.
+    """
+    read = MorningSettings.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)
+
+    assert read != MorningSettings()
+    assert MorningSettings.from_json(data=read.to_json()) == read
+
+
+# %% where it stops
+
+
+def write_broken(name: PrivateInputFile) -> Callable[[GardenMorning], None]:
+    """
+    :param name: A private file.
+    :return: What publishes the notes and leaves that file broken.
+    """
+
+    def write(garden: GardenMorning) -> None:
+        """
+        :param garden: The world.
+        """
+        garden.publish()
+        TextFile(path=garden.place.private_folder / name).write(text="[")
+
+    return write
+
+
+def leave_out_hub_file(garden: GardenMorning) -> None:
+    """
+    :param garden: The world, whose notes get no hub file.
+    """
+    garden.publish(left_out=[SiteProjectLocation.PLAN_HUB])
+
+
+@pytest.mark.parametrize(
+    ("break_something", "step"),
+    [
+        (write_broken(PrivateInputFile.SNOOZED), MorningStep.COLLECT_ANSWERS),
+        (leave_out_hub_file, MorningStep.LOOK_AT_STATE),
+        (write_broken(PrivateInputFile.WEIGHTS), MorningStep.CHOOSE_LIST),
+        (write_broken(PrivateInputFile.SHORT_TEXTS), MorningStep.MAKE_PAGE),
+    ],
+    ids=["a broken answer file", "no hub file", "broken weights", "broken texts"],
+)
+def test_a_morning_stops_at_the_first_step_that_fails_and_names_it(
+    garden: GardenMorning,
+    break_something: Callable[[GardenMorning], None],
+    step: MorningStep,
+):
+    """
+    No day is made then.
+    """
+    break_something(garden)
+
+    with pytest.raises(MorningStepFailed) as failed:
+        garden.morning.run()
+
+    assert failed.value.step is step
+    assert garden.place.read_day() is None
+
+
+def test_a_missing_private_folder_is_named_and_not_made(garden: GardenMorning):
+    """
+    A mistyped path would otherwise start an empty folder.
+    """
+    garden.publish()
+    mistyped = garden.folder / "mistyped"
+
+    with pytest.raises(MorningStepFailed) as failed:
+        replace(garden.morning, place=PrivateDayFolder(private_folder=mistyped)).run()
+
+    assert mistyped.as_posix() in str(failed.value)
+    assert not mistyped.exists()
+
+
+# %% the same data again
+
+
+def test_a_second_morning_on_the_same_data_makes_the_same_page(
+    published_garden: GardenMorning,
+):
+    """
+    Byte for byte: only the moment of the run may tell two pages apart.
+    """
+    published_garden.morning.run()
+    first = published_garden.page
+
+    published_garden.morning.run()
+
+    assert published_garden.page == first
+
+
+# %% the commands
+
+
+def test_the_terminal_command_writes_the_day_as_one_file(
+    published_garden: GardenMorning,
+):
+    """
+    Without the buttons that need something to keep an answer; the folder keeps the day
+    for the local site, which has them.
+    """
+    output = published_garden.folder / "day.html"
+
+    recommender_app(
+        ["morning", *published_garden.options, "--output", output.as_posix()],
+        result_action="return_value",
+    )
+
+    page = TextFile(path=output).read()
+    assert [title for title in ITEM_TITLES.values() if title not in page] == []
+    assert f'{PrivateDayAttribute.ANSWER}="' not in page
+    assert published_garden.place.read_day() is not None
+
+
+def test_the_terminal_command_writes_the_same_file_again(
+    published_garden: GardenMorning,
+):
+    """
+    Two runs told the same moment.
+    """
+    pages = []
+    for name in ("first.html", "second.html"):
+        output = published_garden.folder / name
+        recommender_app(
+            [
+                *("morning", *published_garden.options),
+                *("--output", output.as_posix(), "--made-at", MADE_AT.isoformat()),
+            ],
+            result_action="return_value",
+        )
+        pages.append(TextFile(path=output).read())
+
+    assert pages[0] == pages[1]
+
+
+def test_a_refresh_of_the_local_site_makes_the_day_anew(
+    published_garden: GardenMorning,
+):
+    """
+    The build it runs leaves a whole site, whose hub page shows the day.
+    """
+    local_morning.app(
+        [
+            *published_garden.options,
+            *SITE_OPTIONS,
+            *("--output", published_garden.site_directory.as_posix()),
+        ],
+        result_action="return_value",
+    )
+
+    assert f'{PrivateDayAttribute.ANSWER}="' in published_garden.page
+
+
+@pytest.mark.parametrize("is_day_made", [True, False])
+def test_an_ordinary_build_shows_the_day_last_made(
+    published_garden: GardenMorning, is_day_made: bool
+):
+    """
+    Before the first morning it shows what every reader of the site sees.
+    """
+    if is_day_made:
+        published_garden.morning.run()
+
+    local_build.app(
+        [
+            *published_garden.options,
+            *SITE_OPTIONS,
+            *("--output", (published_garden.folder / "later").as_posix()),
+        ],
+        result_action="return_value",
+    )
+
+    page = TextFile(path=published_garden.folder / "later" / SiteFile.PAGE).read()
+    assert (f'{PrivateDayAttribute.ANSWER}="' in page) is is_day_made
+
+
+def test_what_the_private_folder_says_of_mornings_is_used(
+    published_garden: GardenMorning,
+):
+    """
+    The day begins where the owner is: Monday evening in Europe is Tuesday in Tokyo.
+    """
+    folder = published_garden.place.private_folder
+    TextFile(path=folder / PrivateInputFile.MORNING).write(
+        text=json.dumps({"time_zone": "Asia/Tokyo"})
+    )
+    late = MADE_AT.replace(hour=20)
+
+    replace(published_garden.morning, made_at=late).run()
+
+    assert published_garden.place.read_day().day == (late + timedelta(days=1)).date()

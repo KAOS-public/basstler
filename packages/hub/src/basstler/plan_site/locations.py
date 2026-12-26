@@ -15,6 +15,7 @@ from basstler.locations import (
     ActionsWorkflowFile,
     WorkflowLocation,
 )
+from basstler.recommender.locations import RecommenderProjectLocation
 
 
 class SiteTemplate(PathEnumeration):
@@ -349,6 +350,11 @@ class PrivateFolderLocation(PathEnumeration):
     A copy of each repository looked at, so that the next look only fetches what is new.
     """
 
+    PRIORITY_POLICY = Path(RecommenderProjectLocation.PRIORITY_POLICY.name)
+    """
+    The owner's own priority policy, used in place of the registry's.
+    """
+
     HUB_PAGE = Path("hub-page")
     """
     What the owner's own day on the hub page is made of.
@@ -362,6 +368,11 @@ class PrivateFolderLocation(PathEnumeration):
     DAY = HUB_PAGE / "day.json"
     """
     The day as the page shows it.
+    """
+
+    REGISTRY_POLICY = HUB_PAGE / "registry-priorities.yaml"
+    """
+    The registry's priority policy as the last morning used it.
     """
 
     PAGE_DOCUMENTS = HUB_PAGE / "documents"

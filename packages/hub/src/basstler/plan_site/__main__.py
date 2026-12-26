@@ -75,6 +75,8 @@ from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -642,6 +644,11 @@ class HubSite(SiteSection[SiteSummary]):
     Each repository whose plans :meth:`build` rendered.
     """
 
+    hub_page: HubPage = field(init=False)
+    """
+    The hub page :meth:`build` rendered.
+    """
+
     @cached_property
     def builder_login(self) -> str | None:
         """
@@ -688,21 +695,32 @@ class HubSite(SiteSection[SiteSummary]):
                 file_url=self.recommendations_url,
             )
         )
-        self.write_page(
-            directory=output,
-            html=HubPage(
-                site=summary,
-                stylesheet_url=self.stylesheet_url,
-                api_root=self.address.api_root,
-                ranking_panel=ranking_panel,
-            ).render(),
+        self.hub_page = HubPage(
+            site=summary,
+            stylesheet_url=self.stylesheet_url,
+            api_root=self.address.api_root,
+            ranking_panel=ranking_panel,
         )
+        self.write_page(directory=output, html=self.hub_page.render())
         TextFile(path=output / SiteFile.STYLESHEET).write(
             text=SiteStylesheet().render()
         )
         (output / SiteFile.NO_JEKYLL).touch()
         SiteDigest(site_directory=output).write()
         return summary
+
+    def show_private_day(self, *, output: Path, private_day: PrivateDay) -> None:
+        """
+        Show the owner's own day on the hub page of a site only they are served.
+
+        :param output: The directory :meth:`build` wrote the site into.
+        :param private_day: The day.
+        """
+        self.hub_page = replace(
+            self.hub_page, private_day_panel=PrivateDayPanel(private_day=private_day)
+        )
+        self.write_page(directory=output, html=self.hub_page.render())
+        SiteDigest(site_directory=output).write()
 
     def prepare_repository(
         self, *, repository: Repository, scratch: Path, listed: ListedRepositoryPlans

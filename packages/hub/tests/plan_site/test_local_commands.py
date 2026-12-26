@@ -17,7 +17,7 @@ from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
-from basstler.plan_site import local_commands
+from basstler.plan_site import local_build, local_commands, local_morning
 from basstler.plan_site.desktop_launcher import DesktopLauncher, StartMenuShortcut
 from basstler.environment import OperatingSystemVariable, UserDirectoryVariable
 from basstler.plan_site.exceptions import LocalSitePortTaken
@@ -34,6 +34,8 @@ from basstler.plan_site.local_commands import (
 )
 from basstler.github.release_version import ReleaseVersion
 from basstler.plan_site.logon_task import LogonTaskService, ScheduledTaskWord
+from basstler.plan_site.private_day.answer_desk import AnswerDesk
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.user_service import SystemctlWord, SystemdUserService
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.hub import PlanHub
@@ -70,6 +72,50 @@ def test_the_service_runs_serve_with_the_settings_it_was_installed_with():
     assert command.words[:3] == (sys.executable, "-m", local_commands.__name__)
     _, bound, _ = plan_site_app.parse_args(list(command.arguments[2:]))
     assert bound.kwargs["settings"] == settings
+
+
+def test_the_service_finds_the_private_folder_from_any_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A folder named from where the service was installed.
+    """
+    monkeypatch.chdir(tmp_path)
+    settings = ServeSettings(private_folder=Path("private"))
+
+    served = ServeSettings.from_service_command(command=settings.service_command())
+
+    assert served == ServeSettings(private_folder=tmp_path / "private")
+
+
+def test_with_a_private_folder_a_refresh_makes_the_day_and_answers_are_kept(
+    tmp_path: Path,
+):
+    """
+    A stale view only shows the day last made.
+    """
+    settings = ServeSettings(private_folder=tmp_path)
+
+    builds = settings.site_build, settings.requested_build
+
+    assert [
+        (module in build.command, tmp_path.as_posix() in build.command)
+        for module, build in zip(
+            (local_build.__name__, local_morning.__name__), builds, strict=True
+        )
+    ] == [(True, True), (True, True)]
+    assert settings.answer_desk == AnswerDesk(
+        place=PrivateDayFolder(private_folder=tmp_path)
+    )
+
+
+def test_without_a_private_folder_a_refresh_only_builds_the_site():
+    """
+    And nothing takes an answer.
+    """
+    settings = ServeSettings()
+
+    assert (settings.requested_build, settings.answer_desk) == (None, None)
 
 
 def test_a_directory_that_is_no_checkout_names_no_registry(tmp_path: Path):

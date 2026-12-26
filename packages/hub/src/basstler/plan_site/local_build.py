@@ -4,7 +4,8 @@ work on next when the registry's notes hold a priority policy.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
-        --site-url <url> [--registry <owner/name>] [--repository <owner/name> ...]
+        --site-url <url> [--registry <owner/name>] [--repository <owner/name> ...] \\
+        [--private-folder <directory>]
 """
 
 from __future__ import annotations
@@ -12,10 +13,11 @@ from __future__ import annotations
 import os
 import subprocess
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.git.commands import TransientGitSetting
 from basstler.github.client import GitHubRestClient, GitHubWriter
@@ -31,6 +33,8 @@ from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import SiteBuild
+from basstler.plan_site.private_day.owner_policy import OwnerPolicy
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.recommender.priority_policy import PriorityPolicy
 
@@ -53,7 +57,8 @@ def build_local_site(
     output: Path,
     github: GitHubWriter | None = None,
     priority_policy: PriorityPolicy | None = None,
-) -> None:
+    built_at: datetime | None = None,
+) -> HubSite:
     """
     :param selection: Which repositories to publish.
     :param address: The address the site is served from.
@@ -62,16 +67,35 @@ def build_local_site(
     :param github: What lists the viewer's repositories.
     :param priority_policy: The policy to rank what to work on next by, ``None`` to
         rank nothing.
+    :param built_at: The moment of the build, ``None`` for now.
+    :return: The site, built.
     """
     hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
-    HubSite(
+    site = HubSite(
         address=address,
         pull_request_source=pull_request_source,
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=selection.remote_root,
         priority_policy=priority_policy,
-    ).build(output=output)
+        built_at=built_at or datetime.now(tz=UTC),
+    )
+    site.build(output=output)
+    return site
+
+
+def pull_requests_as_viewer(*, is_ranked: bool) -> PullRequestSource:
+    """
+    :param is_ranked: Whether the site ranks what to work on next, which takes more
+        reads.
+    :return: Where the state of the pull requests comes from, as the viewer ``gh`` is
+        logged in as.
+    """
+    return GitHubPullRequestSource.from_environment(
+        reads_mergeable_states=True,
+        reads_changed_line_counts=is_ranked,
+        reads_review_threads=is_ranked,
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -109,6 +133,56 @@ class SubprocessSiteBuild(SiteBuild):
 
 # %% the command
 
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class LocalBuildSettings:
+    """
+    What the server asks a build of its site for.
+    """
+
+    site_url: str
+    """
+    The address the site is served from, by the server its pages read GitHub through.
+    """
+
+    registry: RepositoryOption = None
+    """
+    The repository whose notes hold the hub file.
+    """
+
+    repository: RepositoryArguments = ()
+    """
+    The only repositories to publish, every one when none is named.
+    """
+
+    remote_root: str = GitHubAddress.WEB.value
+    """
+    Where repositories are fetched from: GitHub, or a directory standing in for it.
+    """
+
+    @property
+    def selection(self) -> RepositorySelection:
+        """
+        Which repositories to publish.
+        """
+        return RepositorySelection(
+            registry=self.registry,
+            narrowed_to=self.repository,
+            remote_root=self.remote_root,
+        )
+
+    @property
+    def address(self) -> SiteAddress:
+        """
+        The site's address, whose pages read GitHub through the server.
+        """
+        return SiteAddress(
+            site_url=self.site_url,
+            api_root=LocalSiteServer.api_root_under(site_url=self.site_url),
+        )
+
+
 app = App(help=__doc__)
 """
 The command.
@@ -117,38 +191,34 @@ The command.
 
 @app.default
 def build(
-    *,
-    output: Path,
-    site_url: str,
-    registry: RepositoryOption = None,
-    repository: RepositoryArguments = (),
+    settings: LocalBuildSettings, *, output: Path, private_folder: Path | None = None
 ) -> None:
     """
     Build the site as the viewer ``gh`` is logged in as.
 
     :param output: The directory to write the site into.
-    :param site_url: The address the site is served from, by the server its pages read
-        GitHub through.
-    :param registry: The repository whose notes hold the hub file.
-    :param repository: The only repositories to publish, every one when none is named.
+    :param private_folder: The folder with the owner's private inputs, whose day last
+        made is shown on the hub page.
     """
-    selection = RepositorySelection(registry=registry, narrowed_to=repository)
-    priority_policy = selection.priority_policy()
-    ranks = priority_policy is not None
-    build_local_site(
+    selection = settings.selection
+    priority_policy = (
+        selection.priority_policy()
+        if private_folder is None
+        else OwnerPolicy(private_folder=private_folder, selection=selection).policy
+    )
+    is_ranked = priority_policy is not None
+    site = build_local_site(
         selection,
-        SiteAddress(
-            site_url=site_url,
-            api_root=LocalSiteServer.api_root_under(site_url=site_url),
-        ),
-        GitHubPullRequestSource.from_environment(
-            reads_mergeable_states=True,
-            reads_changed_line_counts=ranks,
-            reads_review_threads=ranks,
-        ),
+        settings.address,
+        pull_requests_as_viewer(is_ranked=is_ranked),
         output,
         priority_policy=priority_policy,
     )
+    if private_folder is None or not is_ranked:
+        return
+    private_day = PrivateDayFolder(private_folder=private_folder).read_day()
+    if private_day is not None:
+        site.show_private_day(output=output, private_day=private_day)
 
 
 if __name__ == "__main__":

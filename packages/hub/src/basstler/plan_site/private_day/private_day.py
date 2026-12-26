@@ -236,12 +236,13 @@ class PrivateDayMaker:
         :raises ListedWorkUnknown: If neither the ranking nor a private file has it.
         :return: What is known of its work.
         """
-        task = self.facts.task_of(work=entry.work)
-        if task is None:
-            raise ListedWorkUnknown(
-                work_name=WorkReferenceText().write(owned=entry.work)
-            )
-        return task
+        known = self.facts.task_of(work=entry.work)
+        if known is not None:
+            return known
+        for last_resort in self.facts.last_resorts:
+            if last_resort.work_reference == entry.work:
+                return last_resort
+        raise ListedWorkUnknown(work_name=WorkReferenceText().write(owned=entry.work))
 
     def _listed(self, *, entry: DailyListEntry, task: AssessedTask) -> PrivateTask:
         """

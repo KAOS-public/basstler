@@ -1,0 +1,5 @@
+{
+  "time_zone": "Europe/Berlin",
+  "landing_repositories": ["upstream-owner/repo"],
+  "skipped_plan_versions": ["0123456789abcdef0123456789abcdef01234567"]
+}

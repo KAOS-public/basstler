@@ -18,15 +18,12 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git.remote_branch import RemoteBranch
-from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
-from basstler.github.remote import GitHubRemote
-from basstler.github.repository import Repository
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.package_map import Distribution
-from basstler.plan_site import local_build
+from basstler.plan_site import local_build, local_morning
+from basstler.plan_site.checkout_registry import CheckoutRegistry
 from basstler.plan_site.desktop_launcher import (
     DesktopLauncher,
     SiteLauncher,
@@ -34,20 +31,19 @@ from basstler.plan_site.desktop_launcher import (
 )
 from basstler.environment import UserDirectoryVariable
 from basstler.plan_site.exceptions import LocalSitePortTaken
-from basstler.plan_site.hub import PlanHub
-from basstler.plan_site.local_build import LocalBuildOption
+from basstler.plan_site.local_build import LocalBuildOption, SubprocessSiteBuild
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
-from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation
+from basstler.plan_site.locations import LocalBuildLocation
+from basstler.plan_site.private_day.answer_desk import AnswerDesk
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
 from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
-from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -136,11 +132,12 @@ class ServeOption(StrEnum):
     STALE_AFTER_MINUTES = "--stale-after-minutes"
     REGISTRY = "--registry"
     REPOSITORY = "--repository"
+    PRIVATE_FOLDER = "--private-folder"
 
 
 @Parameter(name="*")
 @dataclass(frozen=True, kw_only=True)
-class ServeSettings:
+class ServeSettings(CheckoutRegistry):
     """
     How the plan site is served on this computer.
     """
@@ -167,48 +164,13 @@ class ServeSettings:
     the hub's.
     """
 
-    @staticmethod
-    def notes_branch_of_checkout(*, project_root: Path) -> RemoteBranch | None:
-        """
-        :param project_root: The directory the command runs in.
-        :return: The checkout's notes branch, ``None`` when it is no checkout or has no
-            remote of the name its notes are set to.
-        """
-        git = GitCommandRunner(working_directory=project_root)
-        if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
-            return None
-        notes_remote = PersonalNotesSetting.REMOTE.resolve(
-            project_root=project_root, environment=os.environ
-        )
-        if git.is_unknown_remote_name(remote=notes_remote):
-            return None
-        return RemoteBranch(
-            repository=GitHubRemote(
-                git=GitHubLoginLendingRunner(working_directory=project_root),
-                location=notes_remote,
-            ),
-            name=PersonalNotesSetting.BRANCH.resolve(
-                project_root=project_root, environment=os.environ
-            ),
-        )
+    private_folder: Path | None = None
+    """
+    The folder with your private inputs, outside every repository.
 
-    @classmethod
-    def registry_of_checkout(cls, *, project_root: Path) -> Repository | None:
-        """
-        :param project_root: The directory the command runs in.
-        :return: The registry the checkout's notes name, ``None`` when it has no notes
-            or they hold no hub file.
-        :raises GitCommandFailed: If the notes cannot be read.
-        """
-        notes_branch = cls.notes_branch_of_checkout(project_root=project_root)
-        if notes_branch is None:
-            return None
-        hub = PlanHub.from_yaml(
-            text=notes_branch.read_file(path=SiteProjectLocation.PLAN_HUB)
-        )
-        if hub is None or hub.registry is None:
-            return None
-        return Repository.parse(text=hub.registry)
+    With it the hub page shows your own day, keeps your answers there, and Refresh makes
+    the day anew.
+    """
 
     def builds_directory(self, *, environment: Mapping[str, str] = os.environ) -> Path:
         """
@@ -235,6 +197,57 @@ class ServeSettings:
         )
         return (*registry, *narrowed)
 
+    def build_options(self) -> tuple[str, ...]:
+        """
+        :return: :meth:`selection_options` and the private folder, named so that it is
+            found from any directory.
+        """
+        if self.private_folder is None:
+            return self.selection_options()
+        folder = self.private_folder.absolute().as_posix()
+        return (*self.selection_options(), ServeOption.PRIVATE_FOLDER, folder)
+
+    def build_run_by(self, *, module_name: str) -> SubprocessSiteBuild:
+        """
+        :param module_name: A module whose command builds the site.
+        :return: The build it does for the server on :attr:`port`.
+        """
+        return SubprocessSiteBuild(
+            command=(
+                sys.executable,
+                "-m",
+                module_name,
+                LocalBuildOption.SITE_URL,
+                LocalSiteServer.url_on_port(port=self.port),
+                *self.build_options(),
+            )
+        )
+
+    @property
+    def site_build(self) -> SubprocessSiteBuild:
+        """
+        What builds the site when it is stale.
+        """
+        return self.build_run_by(module_name=local_build.__name__)
+
+    @property
+    def requested_build(self) -> SubprocessSiteBuild | None:
+        """
+        What Refresh runs, ``None`` where it only builds the site.
+        """
+        if self.private_folder is None:
+            return None
+        return self.build_run_by(module_name=local_morning.__name__)
+
+    @property
+    def answer_desk(self) -> AnswerDesk | None:
+        """
+        What takes the owner's answers, ``None`` without a private folder.
+        """
+        if self.private_folder is None:
+            return None
+        return AnswerDesk(place=PrivateDayFolder(private_folder=self.private_folder))
+
     def service_command(self) -> ProgramCall:
         """
         :return: The command that serves with these settings from any directory.
@@ -248,7 +261,7 @@ class ServeSettings:
                 str(self.port),
                 ServeOption.STALE_AFTER_MINUTES,
                 f"{self.stale_after_minutes:g}",
-                *self.selection_options(),
+                *self.build_options(),
             ),
         )
 
@@ -404,8 +417,8 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
     Serve the plan site on 127.0.0.1 until stopped, from the last build kept on disk
     while a new one is built.
 
-    A page view rebuilds a stale site; the page's Refresh button rebuilds at once. Run
-    as the installed service, its page's Update button updates it to a newer release.
+    A stale site is rebuilt when viewed. Refresh rebuilds at once, and with a private
+    folder makes the day; the installed service's Update button updates it.
 
     :param settings: How to serve it; :class:`ServeSettings`' defaults when none is
         given.
@@ -414,18 +427,9 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
     settings = (settings or ServeSettings()).add_reachable_checkout_registry()
     if LocalSiteServer.port_is_taken(port=settings.port):
         raise LocalSitePortTaken(port=settings.port)
-    build = local_build.SubprocessSiteBuild(
-        command=(
-            sys.executable,
-            "-m",
-            local_build.__name__,
-            LocalBuildOption.SITE_URL,
-            LocalSiteServer.url_on_port(port=settings.port),
-            *settings.selection_options(),
-        )
-    )
     site = LocalSite(
-        site_build=build,
+        site_build=settings.site_build,
+        requested_build=settings.requested_build,
         directory=settings.builds_directory(),
         stale_after=timedelta(minutes=settings.stale_after_minutes),
     )
@@ -451,7 +455,11 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         else ReleaseUpdate(installer=installer)
     )
     with LocalSiteServer(
-        site=site, port=settings.port, release_notice=notice, release_update=update
+        site=site,
+        port=settings.port,
+        release_notice=notice,
+        release_update=update,
+        answer_desk=settings.answer_desk,
     ) as server:
         site.start()
         logger.info(f"The plan site is served at {server.url}")

@@ -12,6 +12,7 @@ from pathlib import Path
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.locations import PrivateFolderLocation
 from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.page_document import PageDocumentPath
 from basstler.recommender.page_documents import HasAnswerTimes, QuestionDocument
 from basstler.recommender.page_export import PageExport
@@ -95,9 +96,12 @@ class PrivateDayFolder(PrivateDayPlace):
 
     def read_documents(self) -> PageExport:
         """
+        :raises PrivateFolderMissing: If there is no private folder.
         :raises PageExportUnreadable: If one was not written to its end.
         :return: The questions and answers so far, only a part of all the owner gave.
         """
+        if not self.private_folder.is_dir():
+            raise PrivateFolderMissing(folder=self.private_folder)
         self.documents_folder.mkdir(parents=True, exist_ok=True)
         return PageExport.read_from(folder=self.documents_folder, is_whole=False)
 
