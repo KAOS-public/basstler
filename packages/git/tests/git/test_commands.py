@@ -41,6 +41,7 @@ from basstler_testing.started_by_git import (
 )
 from basstler_testing.constants.environment import (
     LingeringRemoteStubVariable,
+    ScrubbedEnvironmentPrefix,
     SearchPathVariable,
     TemporaryDirectoryVariable,
 )
@@ -51,6 +52,7 @@ from basstler_testing.executable_stubs import (
 )
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
@@ -308,6 +310,43 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert (merge.first_parent, merge.second_parent) == (first, second)
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
+    )
+
+
+def test_a_merge_commit_needs_no_git_identity(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Two commits merge where nothing tells git who commits, as on a CI runner.
+    """
+    git = GitCommandRunner(working_directory=scratch_repository.project_root)
+    start = git.commit_files(parent=None, files={"start.txt": "start"}, message="Start")
+    first, second = (
+        GitCommit(
+            object_hash=git.commit_files(
+                parent=start, files={f"{name}.txt": name}, message=name
+            )
+        )
+        for name in ("first", "second")
+    )
+    scratch_repository.clear_local_git_identity()
+    git.run("config", "user.useConfigOnly", "true")
+    monkeypatch.setenv(GitVariable.GLOBAL_CONFIGURATION, os.devnull)
+    for variable in tuple(os.environ):
+        if variable.startswith(
+            (
+                ScrubbedEnvironmentPrefix.GIT_AUTHOR,
+                ScrubbedEnvironmentPrefix.GIT_COMMITTER,
+            )
+        ):
+            monkeypatch.delenv(variable)
+    assert not git.attempt("var", "GIT_AUTHOR_IDENT").succeeded
+
+    merge = git.merge_commit(first=first, second=second, message="Merge")
+
+    assert git.parents_of(commit=merge.object_hash) == (
+        first.object_hash,
+        second.object_hash,
     )
 
 
