@@ -118,10 +118,11 @@ items:
   track: triage
   difficulty: routine
   depends_on: []
-  notes: mark-viewed takes one pull request. Lists the open pull requests the logged-in account
-    authored in the repositories given (the fork and basstler by default), marks each one's
+  notes: 'mark-viewed takes one pull request. Lists the open pull requests the logged-in account
+    authored in the repositories given (the fork and basstler by default), marks each one''s
     mechanical files viewed, and reports per pull request how many were marked and how many
-    are left to read.
+    are left to read. The closed #315 did part of this at turn end, for every pull request whose
+    head is a local branch''s tip: commit c720755af, with tests.'
   status: not started
   recommended_model: sonnet
   kind: feature
