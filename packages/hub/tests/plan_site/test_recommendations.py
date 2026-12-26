@@ -30,6 +30,7 @@ import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
 from basstler.github.client import RetryPolicy
+from basstler.github.credential import GitHubCommand
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_description import (
     PullRequestDescription,
@@ -51,7 +52,7 @@ from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
-from basstler.plan_site.exceptions import RankingUnreadable
+from basstler.plan_site.exceptions import RankingUnreadable, RegistryUnreadableError
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -498,6 +499,16 @@ def test_a_silent_site_is_named_instead_of_github(tmp_path: Path):
 
     assert site_url in refused.value.error_message()
     assert "GitHub" not in refused.value.error_message()
+
+
+def test_an_unreadable_registry_says_how_to_log_in(tmp_path: Path):
+    """
+    A private registry read from a shell needs the user's own login.
+    """
+    with pytest.raises(RegistryUnreadableError) as refused:
+        print_next_tasks(NOTES_REPOSITORY, str(tmp_path))
+
+    assert GitHubCommand.LOG_IN in refused.value.suggest_correction()
 
 
 # %% the registry's policy

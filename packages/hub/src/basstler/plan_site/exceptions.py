@@ -211,7 +211,8 @@ class RegistryUnreadableError(DataclassException):
     def suggest_correction(self) -> str:
         return (
             f"Check that {self.registry} exists, that it has a {self.notes_branch} "
-            "branch, and that the build's credential can read it: "
+            f"branch, and that you can read it: log in with `{GitHubCommand.LOG_IN}` on "
+            "your own computer. The site's build reads it with a credential of its own: "
             f"{self.private_repository_correction}."
         )
 
