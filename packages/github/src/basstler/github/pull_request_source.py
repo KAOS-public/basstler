@@ -238,6 +238,21 @@ class PullRequestSource(ABC):
         """
         return []
 
+    def open_issues_opened_by(
+        self, *, author: GitHubAccount, repository: Repository
+    ) -> list[DatedIssue]:
+        """
+        :param author: An account.
+        :param repository: A repository that can be read.
+        :return: Its open issues and pull requests the account opened; none when the
+            source cannot list them.
+        """
+        return [
+            issue
+            for issue in self.every_issue(repository=repository)
+            if issue.closed_at is None and issue.author.is_same_account(other=author)
+        ]
+
     def issue(self, *, reference: IssueReference) -> DatedIssue | None:
         """
         :param reference: An issue or pull request of a repository that can be read.
@@ -921,6 +936,19 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         ]
 
+    def open_issues_opened_by(
+        self, *, author: GitHubAccount, repository: Repository
+    ) -> list[DatedIssue]:
+        """
+        :meth:`PullRequestSource.open_issues_opened_by`, as GitHub picks them.
+        """
+        return [
+            DatedIssue.from_json(data=entry)
+            for entry in self._issue_entries(
+                repository=repository, listing=IssueListing(creator=author.login)
+            )
+        ]
+
     def issue(self, *, reference: IssueReference) -> DatedIssue | None:
         """
         :meth:`PullRequestSource.issue`, read on its own.
@@ -941,13 +969,15 @@ class GitHubPullRequestSource(PullRequestSource):
         if self.read_failure_of(repository=repository) is not None:
             return []
         listing_path = f"/{repository.issue_listing_path(query=listing.query)}"
-        refusal = self.client.attempt_get(path=listing_path).failure
-        if refusal is not None:
+        first_page = self.client.attempt_get(path=listing_path)
+        if first_page.failure is not None:
             logger.warning(
                 f"cannot list the issues of {repository}, so they are left out: "
-                f"{refusal.error_message()}"
+                f"{first_page.failure.error_message()}"
             )
             return []
+        if not first_page.has_next_page:
+            return first_page.body
         return self.client.get_entries(path=listing_path)
 
     def account(self) -> GitHubAccount | None:

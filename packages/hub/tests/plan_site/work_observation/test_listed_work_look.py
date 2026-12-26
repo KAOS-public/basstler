@@ -283,3 +283,17 @@ def test_an_issue_that_waited_for_the_owner_is_read_again(
     after = refresh(world=client_world)
 
     assert [issue.work.number for issue in after.priority_issues] == numbers
+
+
+def test_an_issue_opened_since_the_last_look_is_found(observed_world: ObservedWorld):
+    """
+    Although no list holds anything and no such issue was known.
+    """
+    client_world = with_clients_issues(world=observed_world)
+    issues = client_world.pull_requests.dated_issues.pop(FORK)
+    assert client_world.look().priority_issues == ()
+    client_world.pull_requests.dated_issues[FORK] = issues
+
+    after = refresh(world=client_world)
+
+    assert [issue.work.number for issue in after.priority_issues] == [41, 42]

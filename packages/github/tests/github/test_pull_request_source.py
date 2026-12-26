@@ -940,6 +940,25 @@ def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
     assert [issue.number for issue in issues if issue.is_draft] == [43]
 
 
+def test_github_source_lists_the_open_issues_one_account_opened_with_one_read():
+    """
+    GitHub picks them, so a listing that fits one page is asked for once.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    listed = recorded_answer(RecordedRankedWorkAnswer.EVERY_ISSUE)[:1]
+    path = f"/{repository.issues_path}?creator=bakery-client&state=open&per_page=100"
+    client = RecordedGitHubClient(
+        responses=details_of(repository), pages={path: [listed]}
+    )
+
+    issues = GitHubPullRequestSource(client=client).open_issues_opened_by(
+        author=GitHubAccount(login="bakery-client"), repository=repository
+    )
+
+    assert issues == [DatedIssue.from_json(data=entry) for entry in listed]
+    assert client.reads.count(path) == 1
+
+
 def test_github_source_reads_one_issue_on_its_own():
     """
     And knows none of a number the repository does not have.

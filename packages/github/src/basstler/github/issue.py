@@ -398,6 +398,11 @@ class IssueListing:
     The query narrowing a listing of a repository's issues.
     """
 
+    creator: str | None = None
+    """
+    The login of who opened every listed issue, ``None`` for anybody.
+    """
+
     labels: str | None = None
     """
     The label every listed issue carries, ``None`` for issues with any labels.

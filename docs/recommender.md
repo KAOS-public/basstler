@@ -346,7 +346,7 @@ Beside `settings`, the file may name `priority_issue_authors`, a list of GitHub 
 as `["bakery-client"]`. An open issue one of them opened goes before all other work while
 nobody or you are assigned to it, the oldest first, whether or not the shares have room for
 it and anybody judged whom it helps. `gather-state` finds these issues in every repository
-it reads; a Refresh of your hub page only reads those again that it found.
+it reads, and so does a Refresh of your hub page.
 
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository

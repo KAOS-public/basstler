@@ -36,8 +36,9 @@ from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 @dataclass(frozen=True, kw_only=True)
 class ListedWorkLook(StateGathering):
     """
-    A look at the work of the lists that is not over and at the work of no plan the page
-    showed last; everything else stays as the last look at everything saw it.
+    A look at the work of the lists that is not over, at the work of no plan the page
+    showed last and at the issues that go first; everything else stays as the last look
+    at everything saw it.
     """
 
     def observations(self) -> Observations:
@@ -46,7 +47,7 @@ class ListedWorkLook(StateGathering):
         the work looked at.
         """
         previous = self.look.previous
-        if not self.listed_works and not previous.priority_issues:
+        if not self.listed_works and not self.priority_issue_authors:
             return previous
         seen = super().observations()
         return replace(
@@ -141,13 +142,14 @@ class ListedWorkLook(StateGathering):
     @property
     def repositories_looked_at(self) -> Iterable[Repository]:
         """
-        :attr:`StateGathering.repositories_looked_at`, those of the lists alone.
+        :attr:`StateGathering.repositories_looked_at`, those of the lists, and all of
+        them when an account's issues go first, which may be in any.
         """
         return (
+            *(super().repositories_looked_at if self.priority_issue_authors else ()),
             *(piece.repository for piece in self.pieces_looked_at),
             *(reference.repository for reference in self.pull_requests_looked_at),
             *(reference.repository for reference in self._review_days_by_pull_request),
-            *(issue.work.repository for issue in self.look.previous.priority_issues),
         )
 
     @cached_property
@@ -208,15 +210,12 @@ class ListedWorkLook(StateGathering):
         self, *, repository: Repository
     ) -> Iterator[DatedIssue]:
         """
-        :meth:`StateGathering.candidates_for_priority`, those that went first at the
-        last look, each read on its own; a new one waits for the look at everything.
+        :meth:`StateGathering.candidates_for_priority`, read by who opened them.
         """
-        for known in self.look.previous.priority_issues:
-            if known.work.repository != repository:
-                continue
-            issue = self.pull_requests.issue(reference=known.work)
-            if issue is not None:
-                yield issue
+        for author in self.priority_issue_authors:
+            yield from self.pull_requests.open_issues_opened_by(
+                author=author, repository=repository
+            )
 
     def comments_looked_at(
         self, *, repository: Repository
