@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Self
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.locations import PrivateFolderLocation
@@ -29,7 +30,8 @@ class PrivateDayPlace(ABC):
     @abstractmethod
     def read_day(self) -> PrivateDay | None:
         """
-        :return: The day last made, ``None`` before the first.
+        :return: The day last made, ``None`` before the first and when only a release
+            with another shape of it made one.
         """
 
     @abstractmethod
@@ -50,6 +52,42 @@ class PrivateDayPlace(ABC):
         :param path: The answer's document.
         :param answer: The answer.
         """
+
+
+# %% the day's file
+
+
+class WrittenDay(ValidatedJSONModel):
+    """
+    A day as its file holds it, beside the shape it was written in.
+    """
+
+    day_shape_digest: str | None = None
+    """
+    That shape, ``None`` in a file older than this field.
+    """
+
+    day_content: dict[str, Any] = field(default_factory=dict)
+    """
+    The day, which only a release of the same shape can read.
+    """
+
+    @classmethod
+    def from_day(cls, *, day: PrivateDay) -> Self:
+        """
+        :param day: A day.
+        :return: What its file is to hold.
+        """
+        return cls(day_shape_digest=PrivateDay.shape_digest, day_content=day.to_json())
+
+    @property
+    def day(self) -> PrivateDay | None:
+        """
+        The day, ``None`` when it was written in another shape.
+        """
+        if self.day_shape_digest != PrivateDay.shape_digest:
+            return None
+        return PrivateDay.from_json(data=self.day_content)
 
 
 # %% a folder
@@ -82,9 +120,10 @@ class PrivateDayFolder(PrivateDayPlace):
         return self.private_folder / PrivateFolderLocation.DAILY_LIST
 
     def read_day(self) -> PrivateDay | None:
-        return self._read(
-            file=self.private_folder / PrivateFolderLocation.DAY, kind=PrivateDay
+        written = self._read(
+            file=self.private_folder / PrivateFolderLocation.DAY, kind=WrittenDay
         )
+        return None if written is None else written.day
 
     def read_answer[Document: HasAnswerTimes](
         self, *, path: PageDocumentPath, kind: type[Document]
@@ -118,7 +157,10 @@ class PrivateDayFolder(PrivateDayPlace):
         """
         :param day: The day to show from now on.
         """
-        self._write(file=self.private_folder / PrivateFolderLocation.DAY, content=day)
+        self._write(
+            file=self.private_folder / PrivateFolderLocation.DAY,
+            content=WrittenDay.from_day(day=day),
+        )
 
     @staticmethod
     def _read[Content: ValidatedJSONModel](

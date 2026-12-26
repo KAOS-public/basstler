@@ -4,6 +4,8 @@ Tests for json_model.py: reading one model from each shape a payload arrives in.
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from pydantic import ConfigDict, ValidationError
 
@@ -82,3 +84,43 @@ def test_a_shape_lists_the_keys_it_reads():
     The keys read are the renamed one and the field name kept.
     """
     assert CamelCasedGreeting.read_keys == frozenset({"sender", "text"})
+
+
+# %% telling one shape from another
+
+
+def model_with(**field_types: Any) -> type[ValidatedJSONModel]:
+    """
+    :param field_types: The type of each field by its name.
+    :return: A model of these fields.
+    """
+    return type("Turn", (ValidatedJSONModel,), {"__annotations__": field_types})
+
+
+@pytest.mark.parametrize(
+    ("turn", "is_same"),
+    [
+        (model_with(text=str), True),
+        (model_with(text=int), False),
+        (model_with(text=str, language=str), False),
+    ],
+    ids=["the same fields", "another type", "another field"],
+)
+def test_a_shape_digest_changes_with_the_fields_of_a_nested_model(
+    turn: type[ValidatedJSONModel], is_same: bool
+):
+    """
+    Two models of the same fields share it.
+    """
+    before = model_with(turns=tuple[model_with(text=str), ...])
+
+    after = model_with(turns=tuple[turn, ...])
+
+    assert (after.shape_digest == before.shape_digest) is is_same
+
+
+def test_a_shape_digest_changes_with_a_key():
+    """
+    A renamed key is read from other data.
+    """
+    assert CamelCasedGreeting.shape_digest != Greeting.shape_digest

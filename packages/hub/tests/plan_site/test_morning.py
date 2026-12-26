@@ -175,6 +175,17 @@ class GardenMorning:
             *("--remote-root", self.remote_root.as_posix()),
         )
 
+    def ordinary_page(self) -> str:
+        """
+        :return: The hub page of a site built without making the day anew.
+        """
+        output = self.folder / "later"
+        local_build.app(
+            [*self.options, *SITE_OPTIONS, *("--output", output.as_posix())],
+            result_action="return_value",
+        )
+        return TextFile(path=output / SiteFile.PAGE).read()
+
     def publish(self, *, left_out: Iterable[Path] = ()) -> None:
         """
         :param left_out: The files the gardener's notes lack.
@@ -594,17 +605,35 @@ def test_an_ordinary_build_shows_the_day_last_made(
     if is_day_made:
         published_garden.morning.run()
 
-    local_build.app(
-        [
-            *published_garden.options,
-            *SITE_OPTIONS,
-            *("--output", (published_garden.folder / "later").as_posix()),
-        ],
-        result_action="return_value",
+    page = published_garden.ordinary_page()
+
+    assert (f'{PrivateDayAttribute.ANSWER}="' in page) is is_day_made
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [{}, {"day_shape_digest": "of another release"}],
+    ids=["no shape", "another shape"],
+)
+def test_a_day_kept_by_another_release_counts_as_none_until_the_next_morning(
+    published_garden: GardenMorning, stamp: dict[str, str]
+):
+    """
+    The page answers without it, and the morning replaces it.
+    """
+    published_garden.morning.run()
+    place = published_garden.place
+    old_day = place.read_day().to_json()
+    del old_day["snooze_days"]
+    TextFile(path=place.private_folder / PrivateFolderLocation.DAY).write(
+        text=json.dumps({**old_day, **stamp, "day_content": old_day})
     )
 
-    page = TextFile(path=published_garden.folder / "later" / SiteFile.PAGE).read()
-    assert (f'{PrivateDayAttribute.ANSWER}="' in page) is is_day_made
+    assert f'{PrivateDayAttribute.ANSWER}="' not in published_garden.ordinary_page()
+
+    published_garden.morning.run()
+
+    assert titles_of(place.read_day()) == set(ITEM_TITLES.values())
 
 
 def test_what_the_private_folder_says_of_mornings_is_used(

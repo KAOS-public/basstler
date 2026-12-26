@@ -5,6 +5,8 @@ read from outside as pydantic dataclasses.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -128,6 +130,25 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
                 if isinstance(reader, ObjectReader):
                     keys |= reader.read_keys
         return frozenset(keys)
+
+    @classproperty
+    def shape_digest(cls) -> str:
+        """
+        What changes with the keys the model reads and their types, at any depth of the
+        models it holds, but not with the members of an enum.
+        """
+        shape = {
+            name: [
+                cls.key_paths(name=name, field_info=field_info),
+                repr(field_info.annotation),
+                *(
+                    model.shape_digest
+                    for model in cls.nested_models(annotation=field_info.annotation)
+                ),
+            ]
+            for name, field_info in cls.__pydantic_fields__.items()
+        }
+        return hashlib.sha256(json.dumps(shape).encode()).hexdigest()
 
     @staticmethod
     def field_keys(*, name: str, field_info: FieldInfo) -> set[str]:
