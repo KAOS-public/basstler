@@ -131,6 +131,8 @@ class MethodTarget(CallTarget):
         self, *, reader: SignatureReader
     ) -> list[Signature | None]:
         index = reader.definitions
+        if not index.reads_hierarchy_of(name=self.class_name):
+            return [None]
         lower = [
             *index.classes_named(name=self.class_name),
             *index.subclasses_of(name=self.class_name),
@@ -174,6 +176,8 @@ class ClassTarget(CallTarget):
         self, *, reader: SignatureReader
     ) -> list[Signature | None]:
         index = reader.definitions
+        if not index.reads_hierarchy_of(name=self.class_name):
+            return [None]
         classes: list[ClassDefinition] = [
             *index.classes_named(name=self.class_name),
             *index.subclasses_of(name=self.class_name),

@@ -5,10 +5,12 @@ The names each scope of a Python file binds, and what each binding gives them.
 from __future__ import annotations
 
 import ast
+from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from krrood.patterns.interface import Interface
@@ -19,7 +21,16 @@ from basstler.review_triage.python_source import (
     SequenceClass,
     SpecialImportName,
 )
-from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.review_triage.renames import (
+    DOTTED_NAME_SEPARATOR,
+    ModuleMember,
+    ModuleObject,
+    Referent,
+)
+
+if TYPE_CHECKING:
+    from basstler.review_triage.member_resolver import MemberResolver
+    from basstler.review_triage.referents import ModuleNames
 
 
 class CodeField(StrEnum):
@@ -180,6 +191,30 @@ class NameBinding(Interface):
     One way a scope binds a name, telling what the name refers to afterwards.
     """
 
+    @classproperty
+    @abstractmethod
+    def defines_own_member(cls) -> bool:
+        """
+        Whether the binding makes a module's top-level name a member the module itself
+        defines.
+        """
+
+    @abstractmethod
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        """
+        :param names: The module holding the binding.
+        :param resolver: Proves what the commit's names refer to.
+        :param followed: The members whose imports are being followed.
+        :return: What the binding imports the name as, ``None`` when it imports
+            nothing.
+        """
+
 
 @dataclass(frozen=True, kw_only=True)
 class AssignedValue(NameBinding):
@@ -191,6 +226,19 @@ class AssignedValue(NameBinding):
     """
     The expression assigned.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return True
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -204,6 +252,19 @@ class IteratedElement(NameBinding):
     The expression iterated over.
     """
 
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
 
 @dataclass(frozen=True, kw_only=True)
 class DeclaredType(NameBinding):
@@ -216,6 +277,19 @@ class DeclaredType(NameBinding):
     """
     The annotation, or the exception class caught.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return True
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -237,6 +311,73 @@ class ImportedDefinition(DefinitionReference):
     by its name.
     """
 
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ImportedMember(ImportedDefinition):
+    """
+    ``from module import member``: the name refers to that member of that module.
+    """
+
+    statement: ast.ImportFrom
+    """
+    The import statement binding it, whose module may be relative.
+    """
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        """
+        The member its statement imports, unlike
+        :meth:`ImportedDefinition.imported_referent`.
+        """
+        return resolver.member_referent(
+            module=names.source.imported_module(node=self.statement),
+            member_name=self.defined_name,
+            followed=followed,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ImportedModule(NameBinding):
+    """
+    ``import module``: the name refers to a module.
+    """
+
+    module: str
+    """
+    The dotted path of the module the name refers to.
+    """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return ModuleObject(module=self.module)
+
 
 @dataclass(frozen=True, kw_only=True)
 class LocalDefinition(DefinitionReference):
@@ -245,12 +386,38 @@ class LocalDefinition(DefinitionReference):
     itself.
     """
 
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return True
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
+
 
 @dataclass(frozen=True, kw_only=True)
 class UnknownValue(NameBinding):
     """
     Any other binding: what the name refers to is not followed.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        return False
+
+    def imported_referent(
+        self,
+        *,
+        names: ModuleNames,
+        resolver: MemberResolver,
+        followed: frozenset[ModuleMember] = frozenset(),
+    ) -> Referent | None:
+        return None
 
 
 # %% scopes
@@ -272,10 +439,17 @@ class NameScope:
     Whether it is a class body, whose names the scopes nested in it do not see.
     """
 
-    imports_everything: bool = False
+    star_imports: tuple[ast.ImportFrom, ...] = ()
     """
-    Whether a ``from module import *`` may bind names it does not list.
+    Its ``from module import *`` statements, which may bind names they do not list.
     """
+
+    @property
+    def imports_everything(self) -> bool:
+        """
+        Whether a star import may bind names the scope does not list.
+        """
+        return bool(self.star_imports)
 
     @staticmethod
     def code_fields(*, node: ast.AST) -> frozenset[CodeField]:
@@ -310,7 +484,7 @@ class NameScope:
         return cls(
             bindings=reader.bindings_by_name(),
             class_body=isinstance(node, ast.ClassDef),
-            imports_everything=reader.imports_everything,
+            star_imports=tuple(reader.star_imports),
         )
 
     @classmethod
@@ -325,7 +499,7 @@ class NameScope:
                 reader.bindings.extend(reader.named_bindings(node=node))
         return cls(
             bindings=reader.bindings_by_name(),
-            imports_everything=reader.imports_everything,
+            star_imports=tuple(reader.star_imports),
         )
 
 
@@ -338,6 +512,11 @@ class ScopeReader:
     bindings: list[tuple[str, NameBinding]] = field(default_factory=list)
     """
     Each name bound so far, with how.
+    """
+
+    star_imports: list[ast.ImportFrom] = field(default_factory=list)
+    """
+    The ``from module import *`` statements found so far.
     """
 
     def bindings_by_name(self) -> dict[str, tuple[NameBinding, ...]]:
@@ -494,16 +673,19 @@ class ScopeReader:
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
                 if alias.name == SpecialImportName.STAR:
-                    self.imports_everything = True
+                    self.star_imports.append(node)
                     continue
                 yield (
                     alias.asname or alias.name,
-                    ImportedDefinition(defined_name=alias.name),
+                    ImportedMember(defined_name=alias.name, statement=node),
                 )
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                bound = alias.asname or alias.name.split(DOTTED_NAME_SEPARATOR)[0]
-                yield bound, UnknownValue()
+                if alias.asname is not None:
+                    yield alias.asname, ImportedModule(module=alias.name)
+                    continue
+                top_level = alias.name.split(DOTTED_NAME_SEPARATOR)[0]
+                yield top_level, ImportedModule(module=top_level)
         elif isinstance(node, ast.ExceptHandler) and node.name is not None:
             caught = node.type
             yield (
@@ -516,11 +698,6 @@ class ScopeReader:
             yield node.name, UnknownValue()
         elif isinstance(node, ast.MatchMapping) and node.rest is not None:
             yield node.rest, UnknownValue()
-
-    imports_everything: bool = False
-    """
-    Whether a ``from module import *`` was found.
-    """
 
 
 @dataclass(frozen=True, kw_only=True)

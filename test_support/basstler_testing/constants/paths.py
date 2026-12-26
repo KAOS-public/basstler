@@ -50,6 +50,11 @@ class RepositoryLocation(PathEnumeration):
     The shell entry points under test.
     """
 
+    REVIEW_TRIAGE_SCRIPT = ROOT / "scripts" / "review-triage.sh"
+    """
+    The script that triages a repository's pull requests without a checkout of basstler.
+    """
+
     WORKFLOWS = ROOT / ".github" / "workflows"
     """
     The repository's Actions workflows.
@@ -643,6 +648,11 @@ class DatasetLocation(PathEnumeration):
     hook script.
     """
 
+    RECORDING_PYTHON_STUB = STUBS / "recording_python.sh"
+    """
+    An interpreter that runs nothing and records the arguments it is given.
+    """
+
     BUILD_START_STUB = STUBS / "build_start_prints_its_name.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
@@ -747,6 +757,14 @@ class DatasetLocation(PathEnumeration):
     """
     A base class, two subclasses naming it on and after the line defining them, and a
     class only mentioning it.
+    """
+
+    CONFLICTED_MODULE = (
+        DIRECTORY / "review-triage" / "conflicted-module" / "triangle.py.txt"
+    )
+    """
+    A subclass of the class header dataset's base class, left with a merge's conflict
+    markers.
     """
 
     REVIEWED_PULL_REQUEST = DIRECTORY / "reviewed-pull-request"
