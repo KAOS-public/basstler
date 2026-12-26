@@ -179,6 +179,14 @@ class NameBinding:
     One way a scope binds a name, telling what the name refers to afterwards.
     """
 
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        """
+        Whether the binding makes a module's top-level name a member the module itself
+        defines.
+        """
+        return False
+
 
 @dataclass(frozen=True, kw_only=True)
 class AssignedValue(NameBinding):
@@ -190,6 +198,13 @@ class AssignedValue(NameBinding):
     """
     The expression assigned.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        """
+        Always, unlike :attr:`NameBinding.defines_own_member`.
+        """
+        return True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -215,6 +230,13 @@ class DeclaredType(NameBinding):
     """
     The annotation, or the exception class caught.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        """
+        Always, unlike :attr:`NameBinding.defines_own_member`.
+        """
+        return True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -267,6 +289,13 @@ class LocalDefinition(DefinitionReference):
     A ``class`` or ``def`` statement: the name refers to a definition of the file
     itself.
     """
+
+    @classproperty
+    def defines_own_member(cls) -> bool:
+        """
+        Always, unlike :attr:`NameBinding.defines_own_member`.
+        """
+        return True
 
 
 @dataclass(frozen=True, kw_only=True)

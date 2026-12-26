@@ -125,12 +125,6 @@ class RenameDetection(RenameSource):
 
 # %% renamed module and class members
 
-PRIVATE_PREFIX = "__"
-"""
-The start of a name Python mangles inside its class or reserves for itself, never
-detected as renamed.
-"""
-
 
 @dataclass(frozen=True, kw_only=True)
 class MemberRenameDetection(RenameSource):
@@ -142,6 +136,14 @@ class MemberRenameDetection(RenameSource):
     @classproperty
     def label(cls) -> str:
         return "binding"
+
+    @classproperty
+    def reserved_name_prefix(cls) -> str:
+        """
+        The start of a name Python mangles inside its class or reserves for itself,
+        never detected as renamed.
+        """
+        return "__"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         modules = [
@@ -233,7 +235,10 @@ class MemberRenameDetection(RenameSource):
                 olds=base_names - head_names, news=head_names - base_names
             )
             for old, new in sorted(pairs.items()):
-                if PRIVATE_PREFIX not in (old[:2], new[:2]):
+                if not (
+                    old.startswith(self.reserved_name_prefix)
+                    or new.startswith(self.reserved_name_prefix)
+                ):
                     yield AttributeRename.from_attribute(
                         attribute=ClassAttribute(
                             owner=ModuleMember(module=module, member_name=name),

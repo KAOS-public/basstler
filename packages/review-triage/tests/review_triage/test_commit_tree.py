@@ -46,11 +46,6 @@ class ShapeClass(StrEnum):
     """
 
 
-CONFLICTED_MODULE_NAME = "triangle.py"
-"""
-The name the conflicted subclass's module is committed under.
-"""
-
 # %% fixtures
 
 
@@ -93,7 +88,7 @@ def conflicted_class_headers(scratch_repository: ScratchRepository) -> CommitMod
     return committed_class_headers(
         scratch_repository,
         {
-            CONFLICTED_MODULE_NAME: TextFile(
+            DatasetLocation.CONFLICTED_MODULE.stem: TextFile(
                 path=DatasetLocation.CONFLICTED_MODULE
             ).read()
         },

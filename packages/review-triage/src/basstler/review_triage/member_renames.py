@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import ast
 import io
+import re
 import tokenize
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 
+from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import RegularExpression, Separator
 from basstler.review_triage.commit_tree import PythonFileName
@@ -21,9 +23,9 @@ from basstler.review_triage.name_scopes import (
     UnknownValue,
 )
 from basstler.review_triage.referents import (
-    PROPERTY_ACCESSORS,
-    RECEIVING_DECORATORS,
-    SUPER,
+    InheritanceBuiltin,
+    PropertyAccessor,
+    ReceivingDecorator,
     ClassInstance,
     MemberResolver,
     ModuleNames,
@@ -53,15 +55,6 @@ class DefinitionKeyword(StrEnum):
     Starts a class's definition.
     """
 
-
-DEFINITION_KEYWORDS = RegularExpression.sequence(
-    RegularExpression.sequence("async", Separator.WHITESPACE.one_or_more()).optional(),
-    RegularExpression.either(*DefinitionKeyword),
-    Separator.WHITESPACE.one_or_more(),
-).compiled()
-"""
-Matches the keywords of a function or class definition up to its name.
-"""
 
 # %% positions in a file's text
 
@@ -134,6 +127,19 @@ class SourcePositions:
         line, column = position
         return self.line_starts[line - 1] + column
 
+    @classproperty
+    def definition_keywords(cls) -> re.Pattern[str]:
+        """
+        Matches the keywords of a function or class definition up to its name.
+        """
+        return RegularExpression.sequence(
+            RegularExpression.sequence(
+                "async", Separator.WHITESPACE.one_or_more()
+            ).optional(),
+            RegularExpression.either(*DefinitionKeyword),
+            Separator.WHITESPACE.one_or_more(),
+        ).compiled()
+
     def definition_name_offset(
         self, *, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
     ) -> int:
@@ -144,7 +150,7 @@ class SourcePositions:
         """
         start = self.node_offset(line=node.lineno, byte_column=node.col_offset)
         line_start = self.line_starts[node.lineno - 1]
-        keywords = DEFINITION_KEYWORDS.match(
+        keywords = self.definition_keywords.match(
             self.lines[node.lineno - 1], start - line_start
         )
         return start if keywords is None else line_start + keywords.end()
@@ -339,11 +345,11 @@ class OccurrenceSearch(ast.NodeVisitor):
         for decorator in node.decorator_list:
             is_accessor = (
                 isinstance(decorator, ast.Attribute)
-                and decorator.attr in PROPERTY_ACCESSORS
+                and decorator.attr in PropertyAccessor
             )
             if not is_accessor and (
                 self.expression_referent(expression=decorator)
-                not in RECEIVING_DECORATORS
+                not in frozenset(ReceivingDecorator)
             ):
                 return None
         return MethodReceiver(parameter_name=parameters[0].arg, owner=owner)
@@ -510,7 +516,8 @@ class OccurrenceSearch(ast.NodeVisitor):
             isinstance(expression, ast.Call)
             and not expression.args
             and not expression.keywords
-            and self.expression_referent(expression=expression.func) == SUPER
+            and self.expression_referent(expression=expression.func)
+            == InheritanceBuiltin.SUPER
         )
 
 

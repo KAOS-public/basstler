@@ -11,16 +11,16 @@ import importlib
 import importlib.util
 import sys
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.name_scopes import (
-    AssignedValue,
-    DeclaredType,
     ImportedMember,
     ImportedModule,
-    LocalDefinition,
     NameBinding,
     NameScope,
 )
@@ -63,7 +63,7 @@ class StandardLibraryMember:
     """
 
     @cached_property
-    def value(self) -> object:
+    def imported_object(self) -> object:
         """
         The member itself, ``None`` when the module does not bind it or is not installed
         on this platform.
@@ -94,43 +94,114 @@ Referent = (
 What a name or an attribute is proven to refer to.
 """
 
-OWN_MEMBER_BINDINGS = (LocalDefinition, AssignedValue, DeclaredType)
-"""
-The bindings that make a module's top-level name a member the module itself defines.
-"""
 
-BUILTINS_MODULE = builtins.__name__
-"""
-The module binding the names no module has to import.
-"""
+class StandardLibraryModule(StrEnum):
+    """
+    The modules of the standard library whose members the analysis recognises.
+    """
 
-OBJECT = StandardLibraryMember(module=BUILTINS_MODULE, member_name=object.__name__)
-"""
-The class every class inherits from.
-"""
+    BUILTINS = builtins.__name__
+    """
+    The module binding the names no module has to import.
+    """
 
-PROPERTY_ACCESSORS = frozenset({"getter", "setter", "deleter"})
-"""
-The attributes of a property that decorate another of its accessor methods.
-"""
+    ABSTRACT_BASE_CLASSES = "abc"
+    """
+    The module declaring abstract base classes and methods.
+    """
 
-RECEIVING_DECORATORS = frozenset(
-    {
-        StandardLibraryMember(module=BUILTINS_MODULE, member_name=property.__name__),
-        StandardLibraryMember(module=BUILTINS_MODULE, member_name=classmethod.__name__),
-        StandardLibraryMember(module="abc", member_name="abstractmethod"),
-        StandardLibraryMember(module="functools", member_name="cached_property"),
-        StandardLibraryMember(module="typing", member_name="override"),
-    }
-)
-"""
-The decorators that leave a method's first parameter its receiver.
-"""
+    FUNCTION_TOOLS = "functools"
+    """
+    The module of higher-order functions and decorators.
+    """
 
-SUPER = StandardLibraryMember(module=BUILTINS_MODULE, member_name=super.__name__)
-"""
-The function reading the attributes a class inherits.
-"""
+    TYPING = "typing"
+    """
+    The module of type hints.
+    """
+
+
+class InheritanceBuiltin(StandardLibraryMember, DataclassInstanceEnum):
+    """
+    The builtins that class inheritance is read through.
+    """
+
+    OBJECT = StandardLibraryMember(
+        module=StandardLibraryModule.BUILTINS, member_name=object.__name__
+    )
+    """
+    The class every class inherits from.
+    """
+
+    SUPER = StandardLibraryMember(
+        module=StandardLibraryModule.BUILTINS, member_name=super.__name__
+    )
+    """
+    The function reading the attributes a class inherits.
+    """
+
+
+class ReceivingDecorator(StandardLibraryMember, DataclassInstanceEnum):
+    """
+    The decorators that leave a method's first parameter its receiver.
+    """
+
+    PROPERTY = StandardLibraryMember(
+        module=StandardLibraryModule.BUILTINS, member_name=property.__name__
+    )
+    """
+    Makes the method a property's getter.
+    """
+
+    CLASS_METHOD = StandardLibraryMember(
+        module=StandardLibraryModule.BUILTINS, member_name=classmethod.__name__
+    )
+    """
+    Makes the method receive its class.
+    """
+
+    ABSTRACT_METHOD = StandardLibraryMember(
+        module=StandardLibraryModule.ABSTRACT_BASE_CLASSES, member_name="abstractmethod"
+    )
+    """
+    Declares the method abstract.
+    """
+
+    CACHED_PROPERTY = StandardLibraryMember(
+        module=StandardLibraryModule.FUNCTION_TOOLS, member_name="cached_property"
+    )
+    """
+    Makes the method a property computed once per instance.
+    """
+
+    OVERRIDE = StandardLibraryMember(
+        module=StandardLibraryModule.TYPING, member_name="override"
+    )
+    """
+    Declares that the method overrides one of a base class.
+    """
+
+
+class PropertyAccessor(StrEnum):
+    """
+    The attributes of a property that decorate another of its accessor methods.
+    """
+
+    GETTER = "getter"
+    """
+    Decorates the method reading the property.
+    """
+
+    SETTER = "setter"
+    """
+    Decorates the method assigning the property.
+    """
+
+    DELETER = "deleter"
+    """
+    Decorates the method deleting the property.
+    """
+
 
 # %% a module's top-level names
 
@@ -363,11 +434,13 @@ class MemberResolver:
             if is_submodule:
                 return ModuleObject(module=submodule)
             if hasattr(builtins, name):
-                return StandardLibraryMember(module=BUILTINS_MODULE, member_name=name)
+                return StandardLibraryMember(
+                    module=StandardLibraryModule.BUILTINS, member_name=name
+                )
             return None
         if is_submodule:
             return None
-        if len(bindings) == 1 and isinstance(bindings[0], OWN_MEMBER_BINDINGS):
+        if len(bindings) == 1 and bindings[0].defines_own_member:
             return ModuleMember(module=names.module, member_name=name)
         referents = {
             self.imported_referent(names=names, binding=binding, followed=followed)
@@ -506,7 +579,7 @@ class MemberResolver:
     def base_referents(self, *, member: ModuleMember) -> tuple[Referent | None, ...]:
         """
         :param member: A class of the commit.
-        :return: What each of its bases refers to, :data:`OBJECT` for a class listing
+        :return: What each of its bases refers to, :attr:`InheritanceBuiltin.OBJECT` for a class listing
             none.
         """
         definition = self.class_definition(member=member)
@@ -514,7 +587,7 @@ class MemberResolver:
         if definition is None or names is None:
             return (None,)
         if not definition.bases:
-            return (OBJECT,)
+            return (InheritanceBuiltin.OBJECT,)
         return tuple(
             self.module_expression_referent(names=names, expression=base)
             for base in definition.bases
@@ -579,7 +652,11 @@ class MemberResolver:
         """
         if not self.is_plain_class(member=member):
             return None
-        bases = [base for base in self.base_referents(member=member) if base != OBJECT]
+        bases = [
+            base
+            for base in self.base_referents(member=member)
+            if base != InheritanceBuiltin.OBJECT
+        ]
         if len(bases) != 1 or not isinstance(bases[0], ModuleMember):
             return None
         return self.attribute_owner(
@@ -607,8 +684,8 @@ class MemberResolver:
                 return None
             for base in self.base_referents(member=current):
                 if isinstance(base, StandardLibraryMember):
-                    if not isinstance(base.value, type) or hasattr(
-                        base.value, attribute_name
+                    if not isinstance(base.imported_object, type) or hasattr(
+                        base.imported_object, attribute_name
                     ):
                         return None
                     continue
