@@ -2434,6 +2434,20 @@ class DownstreamRequirementSnippet(PathEnumeration):
     """
 
 
+class HubPageDataset(PathEnumeration):
+    """
+    The hub page as it is rendered from other datasets.
+    """
+
+    WITHOUT_PRIVATE_DAY = (
+        DatasetLocation.DIRECTORY / "hub-page/without-private-day.html"
+    )
+    """
+    The hub of one repository left out of the site, ranking the work of
+    :class:`DailyListDataset`.
+    """
+
+
 class DailyListDataset(PathEnumeration):
     """
     An invented person's open work and what they know of it, on Monday 2030-01-21.

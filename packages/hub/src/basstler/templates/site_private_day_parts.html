@@ -1,0 +1,107 @@
+{# The owner's own day: tasks in a few words, each with one action. #}
+
+{# One button, or the link that opens the page a task is done on. #}
+{% macro task_action(action) %}
+{% if action.kind == "question" %}
+          {% for option in action.options %}
+          <button type="button" class="action-button" {{ private_day_attribute.ANSWER }}="{{ option.option }}">{{ option.label }}</button>
+          {% endfor %}
+{% elif action.kind == "page" %}
+          <a class="action-button" href="{{ action.url }}" target="_blank" rel="noopener">{{ action.label }} ↗</a>
+{% else %}
+          <button type="button" class="action-button" data-action-command="{{ action.copied_text }}" title="{{ action.copied_text }}" onclick="siteCopyForSession(this)">▸ {{ action.label }}</button>
+{% endif %}
+{% endmacro %}
+
+{# What takes a task out of sight, and the line it gives way to; only where something keeps the answer. #}
+{% macro quiet_actions(task) %}
+          <button type="button" class="quiet-button" {{ private_day_attribute.ANSWER }}="{{ quiet_label.LATER }}">{{ quiet_label.LATER }}</button>
+          {% if task.action.kind != "question" %}
+          <button type="button" class="quiet-button" {{ private_day_attribute.ANSWER }}="{{ quiet_label.DONE }}">{{ quiet_label.DONE }}</button>
+          {% endif %}
+{% endmacro %}
+
+{# One task: what it is, what it takes, how it stands, why, and its action. #}
+{% macro private_task(task, private_day) %}
+      <article class="recommended-task private-task" {{ private_day_attribute.WORK }}="{{ task.written_name }}">
+        <h3{% if task.full_title != task.title %} title="{{ task.full_title }}"{% endif %}>{{ task.title }}</h3>
+        <div class="task-line">
+          <span>{{ [task.kind_text, task.size_text] | select | join(" · ") }}</span>
+          {% if task.state.url %}
+          <a class="state-link" href="{{ task.state.url }}" title="{{ task.state.explanation }}" target="_blank" rel="noopener"><span class="chip {{ task.state.tone }}">{{ task.state.text }}</span></a>
+          {% else %}
+          <span class="chip {{ task.state.tone }}" title="{{ task.state.explanation }}">{{ task.state.text }}</span>
+          {% endif %}
+        </div>
+        <p class="task-reason">{{ task.reason }}</p>
+        <div class="task-actions">
+{{ task_action(task.action) }}
+          {% if private_day.are_answers_kept %}
+{{ quiet_actions(task) }}
+          {% endif %}
+        </div>
+        {% if task.action.pasting_hint %}
+        <p class="pasting-hint" role="status" {{ private_day_attribute.PASTING_HINT }}="{{ task.action.pasting_hint }}"></p>
+        {% endif %}
+      </article>
+{% endmacro %}
+
+{# Tasks in their order, numbered on from those before them. #}
+{% macro private_tasks(tasks, private_day, start=1) %}
+      <ol class="recommended-tasks"{% if start > 1 %} start="{{ start }}"{% endif %}>
+        {% for task in tasks %}
+        <li>
+{{ private_task(task, private_day) }}
+        </li>
+        {% endfor %}
+      </ol>
+{% endmacro %}
+
+{# The day: the task to do now, then the others. #}
+{% macro private_today(private_day) %}
+  <aside class="today" aria-labelledby="today-heading">
+    <h2 id="today-heading">Today</h2>
+    <p class="meta-line mono">{{ private_day.points }} / {{ private_day.most_points }} points</p>
+    {% if private_day.today %}
+    <section class="do-now" aria-label="Do this now">
+      <p class="eyebrow">Do this now</p>
+{{ private_task(private_day.today[0], private_day) }}
+    </section>
+    {% if private_day.today | length > 1 %}
+    <p class="eyebrow">Then</p>
+{{ private_tasks(private_day.today[1:], private_day) }}
+    {% endif %}
+    {% else %}
+    <p class="empty">Nothing today.</p>
+    {% endif %}
+  </aside>
+{% endmacro %}
+
+{# All other ready work by area, and the work nobody judged, folded. #}
+{% macro private_recommended(panel) %}
+    {% set private_day = panel.private_day %}
+    {% for area in private_day.other_tasks %}
+    <section class="recommendations">
+      <h2>{{ area.area_word }} <span class="tab-count">{{ area.tasks | length }}</span></h2>
+{{ private_tasks(area.tasks[:panel.first_task_count], private_day) }}
+      {% if area.tasks | length > panel.first_task_count %}
+      <details class="show-all">
+        <summary class="action-button">Show all {{ area.tasks | length }}</summary>
+{{ private_tasks(area.tasks[panel.first_task_count:], private_day, start=panel.first_task_count + 1) }}
+      </details>
+      {% endif %}
+    </section>
+    {% else %}
+    <p class="empty">Nothing else is ready.</p>
+    {% endfor %}
+    {% if private_day.unjudged %}
+    <details class="recommendations unjudged-work">
+      <summary>{{ private_day.unjudged | length }} more: nobody knows whom they help</summary>
+      <ul class="waiting-work">
+      {% for work in private_day.unjudged %}
+        <li>{% if work.url %}<a href="{{ work.url }}" target="_blank" rel="noopener">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+{% endmacro %}

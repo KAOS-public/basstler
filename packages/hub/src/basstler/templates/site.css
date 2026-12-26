@@ -302,6 +302,37 @@ a.chip:hover { border-color: currentColor; }
   .hub-layout { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
 }
 
+/* %% the owner's own day */
+
+.task-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: 0.82rem; color: var(--text-muted); }
+.state-link { display: inline-flex; align-items: center; text-decoration: none; }
+.state-link:hover .chip { border-color: currentColor; }
+.task-reason, .pasting-hint { margin: 0; font-size: 0.88rem; }
+.pasting-hint { color: var(--text-muted); }
+.pasting-hint:empty { display: none; }
+.private-task .task-actions { align-items: center; margin-top: var(--space-2); }
+.private-hub .action-button { display: inline-flex; align-items: center; font-size: 0.8rem; padding: 0.2rem 0.7rem; }
+.quiet-button { font: inherit; font-size: 0.8rem; cursor: pointer; background: none; border: 0; padding: 0.2rem 0.4rem; color: var(--text-muted); }
+.quiet-button:hover { color: var(--text); }
+.private-hub .recommended-tasks { gap: var(--space-4); }
+.private-hub .recommended-tasks > li + li { border-top: 1px solid var(--border); padding-top: var(--space-4); }
+.show-all { margin: var(--space-4) 0 0; }
+.show-all > summary { margin-left: var(--space-5); }
+.private-hub .show-all[open] > summary { display: none; }
+@media (min-width: 960px) {
+  .hub-main .private-task { display: grid; grid-template-columns: minmax(0, 1fr) 16.5rem; column-gap: var(--space-4); }
+  .hub-main .private-task > * { grid-column: 1; }
+  .hub-main .private-task > .task-actions { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-top: 0; }
+  .hub-main .private-task > .pasting-hint { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .private-hub .action-button, .quiet-button, .state-link, .private-hub .hub-tabs a { min-height: 40px; font-size: 0.86rem; }
+  .private-hub .hub-tabs a { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .private-hub .recommended-tasks { padding-left: var(--space-4); }
+  .unjudged-work > summary { padding: 10px 0; }
+  .unjudged-work li a { display: block; padding: 10px 0; }
+}
+
 /* %% local build status */
 
 .local-build-status {

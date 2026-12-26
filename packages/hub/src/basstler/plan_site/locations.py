@@ -65,6 +65,20 @@ class SiteTemplate(PathEnumeration):
     The hub's script that switches its tabs and keeps its ranking current.
     """
 
+    PRIVATE_DAY_PARTS = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_private_day_parts.html"
+    )
+    """
+    The owner's own day: tasks in a few words, each with one action.
+    """
+
+    PRIVATE_DAY_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_private_day.js"
+    )
+    """
+    The script that copies what a session is told and says where to paste it.
+    """
+
     COPY_COMMAND_SCRIPT = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "site_copy_command.js"
     )

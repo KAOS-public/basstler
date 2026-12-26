@@ -25,6 +25,7 @@ from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.model import ItemStatus, SetAside
 from basstler.plan.structure import Item, Plan, ProgressStage
+from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
 from basstler.plan_site.recommendations import (
     HubTab,
     RankingAddressParameter,
@@ -789,6 +790,12 @@ class HubPage(LiveProgressPage):
     The ranking of what to work on next, ``None`` when the site publishes none.
     """
 
+    private_day_panel: PrivateDayPanel | None = field(default=None, kw_only=True)
+    """
+    The owner's own day in place of the ranking's tasks, ``None`` on every page somebody
+    else may read.
+    """
+
     @classproperty
     def template(cls) -> str:
         return SiteTemplate.HUB.name
@@ -804,6 +811,11 @@ class HubPage(LiveProgressPage):
             ranking_panel=self.ranking_panel,
             ranking_script_template=SiteTemplate.RANKING_SCRIPT.name,
             copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
+            **(
+                self.private_day_panel.template_context
+                if self.private_day_panel is not None
+                else {}
+            ),
         )
 
 
