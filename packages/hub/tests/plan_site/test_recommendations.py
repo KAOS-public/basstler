@@ -10,13 +10,17 @@ import dataclasses
 import html
 import json
 import mimetypes
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from http import HTTPMethod, HTTPStatus
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import (
+    BaseHTTPRequestHandler,
+    SimpleHTTPRequestHandler,
+    ThreadingHTTPServer,
+)
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -285,18 +289,46 @@ def recommendations(built_site: Path) -> Recommendations:
 # %% asking for the day's tasks from a shell
 
 
+def answering(handler: Callable[..., BaseHTTPRequestHandler]) -> Iterator[str]:
+    """
+    :param handler: What answers each request.
+    :return: The address it answers at on this computer, until resumed.
+    """
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    with server, ThreadPoolExecutor() as executor:
+        executor.submit(server.serve_forever)
+        yield f"http://127.0.0.1:{server.server_port}/"
+        server.shutdown()
+
+
 @pytest.fixture
 def served_site_url(built_site: Path) -> Iterator[str]:
     """
     The address :func:`built_site` is served from, on this computer.
     """
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=built_site)
-    )
-    with server, ThreadPoolExecutor() as executor:
-        executor.submit(server.serve_forever)
-        yield f"http://127.0.0.1:{server.server_port}/"
-        server.shutdown()
+    yield from answering(partial(SimpleHTTPRequestHandler, directory=built_site))
+
+
+@pytest.fixture
+def moved_site_url(served_site_url: str) -> Iterator[str]:
+    """
+    An address that redirects every read to :func:`served_site_url`.
+    """
+
+    class MovedSite(BaseHTTPRequestHandler):
+        """
+        Redirects to the file of the same name.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Redirect the read.
+            """
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", served_site_url + self.path.rpartition("/")[2])
+            self.end_headers()
+
+    yield from answering(MovedSite)
 
 
 def test_the_days_tasks_are_printed_with_how_to_take_each_up(
@@ -393,6 +425,79 @@ def test_a_registry_whose_site_gives_no_ranking_is_refused(
         ).read(remote_root=str(remotes))
 
     assert refused.value.site_url == site_url
+
+
+@pytest.mark.parametrize(
+    "unusable_from",
+    [
+        lambda ranking: b"<!DOCTYPE html><title>Log in</title>",
+        lambda ranking: b"",
+        lambda ranking: b"[]",
+        lambda ranking: json.dumps({**ranking, "day_queues": []}).encode(),
+        lambda ranking: json.dumps({**ranking, "tasks": [{"rank": 1}]}).encode(),
+    ],
+    ids=["login page", "empty", "no ranking", "no day", "another release's ranking"],
+)
+def test_an_answer_that_is_no_usable_ranking_is_refused(
+    unusable_from: Callable[[dict[str, Any]], bytes],
+    served_site_url: str,
+    built_site: Path,
+    tmp_path: Path,
+):
+    """
+    Naming the site's address, whatever the site answered in the ranking's place.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
+    published = built_site / SiteFile.RECOMMENDATIONS
+    published.write_bytes(unusable_from(json.loads(published.read_bytes())))
+
+    with pytest.raises(RankingUnreadable) as refused:
+        PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert served_site_url in refused.value.error_message()
+
+
+def test_a_site_that_moved_is_followed_without_the_proxys_credential(
+    moved_site_url: str,
+    recommendations: Recommendations,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    As a browser follows it; a proxy answers for the address the site had before.
+    """
+    received = []
+    monkeypatch.setattr(
+        SimpleHTTPRequestHandler,
+        "log_request",
+        lambda handler, *_: received.append(handler.headers),
+    )
+    monkeypatch.setenv("http_proxy", moved_site_url.replace("//", "//user:password@"))
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    remotes = publish_registry(
+        tmp_path / "registry", {}, site_url="http://plans.example/"
+    )
+
+    ranking = PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert ranking == recommendations
+    assert [headers["Proxy-Authorization"] for headers in received] == [None]
+
+
+def test_a_silent_site_is_named_instead_of_github(tmp_path: Path):
+    """
+    GitHub was never asked for the ranking.
+    """
+    site_url = "http://127.0.0.1:1/"
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+    with pytest.raises(RankingUnreadable) as refused:
+        PublishedRanking(
+            registry=NOTES_REPOSITORY, retry_policy=RetryPolicy(retries=0)
+        ).read(remote_root=str(remotes))
+
+    assert site_url in refused.value.error_message()
+    assert "GitHub" not in refused.value.error_message()
 
 
 # %% the registry's policy

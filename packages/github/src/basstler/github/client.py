@@ -594,6 +594,21 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         Where the token the requests authenticate with comes from.
         """
 
+    @property
+    def status_handler(self) -> urllib.request.HTTPErrorProcessor:
+        """
+        What decides which answers are handed back, whatever their status.
+        """
+        return ErrorResponsePassThrough()
+
+    @staticmethod
+    def parsed_body(*, raw_body: bytes) -> Any:
+        """
+        :param raw_body: The body of a successful answer.
+        :return: What it holds, ``None`` when it is empty.
+        """
+        return json.loads(raw_body) if raw_body else None
+
     def get(self, *, path: str) -> Any:
         return self.attempt_get(path=path).raise_if_failed()
 
@@ -712,7 +727,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 RequestHeader.CONTENT_TYPE: "application/json",
             },
         )
-        opener = urllib.request.build_opener(ErrorResponsePassThrough)
+        opener = urllib.request.build_opener(self.status_handler)
         try:
             with opener.open(
                 request, timeout=self.request_timeout.total_seconds()
@@ -747,7 +762,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 ),
             )
         return GitHubResponse(
-            body=json.loads(raw_body) if raw_body else None,
+            body=self.parsed_body(raw_body=raw_body),
             has_next_page=NEXT_PAGE_RELATION in links,
             entity_tag=entity_tag,
         )

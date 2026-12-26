@@ -5,15 +5,17 @@ priority policy and the plans against it.
 
 from __future__ import annotations
 
+import json
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 from cyclopts import App
+from pydantic import Json, TypeAdapter
 
 from basstler.exit_codes import ExitCode
-from basstler.github.client import RetryPolicy, UnauthenticatedGitHubRestClient
+from basstler.github.client import RetryPolicy
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_option import RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
@@ -29,9 +31,11 @@ from basstler.plan_site.exceptions import (
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.published_site import SiteFileClient
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -202,10 +206,10 @@ class PublishedRanking:
     def read(self, *, remote_root: str = GitHubAddress.WEB) -> Recommendations:
         """
         :param remote_root: Where the registry's notes are fetched from.
-        :return: The ranking of the site's latest build.
+        :return: The ranking of the site's latest build, which holds the diverse day.
         :raises RegistryFileMissing: If the registry's notes hold no hub file.
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
-            ranking.
+            ranking this release reads.
         """
         hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
         if hub is None:
@@ -214,15 +218,21 @@ class PublishedRanking:
             )
         if hub.site_address is None:
             raise RankingUnreadable(registry=self.registry, site_url=None)
-        answer = UnauthenticatedGitHubRestClient(
+        answer = SiteFileClient(
             api_root=hub.site_address.hub_url.rstrip("/"),
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
-        if answer.failure is not None:
-            raise RankingUnreadable(
-                registry=self.registry, site_url=hub.site_url, failure=answer.failure
-            )
-        return Recommendations.from_json(data=answer.body)
+        unreadable = RankingUnreadable(
+            registry=self.registry, site_url=hub.site_url, failure=answer.failure
+        )
+        if not TypeAdapter(Json[Recommendations]).validator.isinstance_python(
+            answer.body
+        ):
+            raise unreadable
+        ranking = Recommendations.from_json(data=json.loads(answer.body))
+        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+            raise unreadable
+        return ranking
 
 
 # %% reporting
@@ -277,8 +287,8 @@ def print_next_tasks(
         standing in for it.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryFileMissing: If the registry's notes hold no hub file.
-    :raises RankingUnreadable: If the registry's site gives no ranking.
-    :raises pydantic.ValidationError: If its ranking is one another release wrote.
+    :raises RankingUnreadable: If the registry's site gives no ranking this release
+        reads.
     """
     recommendations = PublishedRanking(registry=named_registry(registry)).read(
         remote_root=remote_root

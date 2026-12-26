@@ -16,7 +16,11 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandResult
 from basstler.github.credential import GitHubCommand
-from basstler.github.exceptions import GitHubCallFailed
+from basstler.github.exceptions import (
+    GitHubCallFailed,
+    GitHubRequestFailed,
+    GitHubUnreachableError,
+)
 from basstler.github.repository import GitHubAddress, Repository
 
 if TYPE_CHECKING:
@@ -348,26 +352,32 @@ class RankingUnreadable(DataclassException, LookupError):
 
     failure: GitHubCallFailed | None = None
     """
-    Why reading the site failed, ``None`` when there was no site to read.
+    Why reading the site failed, ``None`` when there was no site to read or what it
+    answered is no ranking.
     """
 
     def error_message(self) -> str:
-        if self.failure is None:
+        if self.site_url is None:
             return f"the hub file of {self.registry} names no plan site"
-        return (
-            f"{self.site_url} gives no ranking of what to work on next: "
-            f"{self.failure.error_message()}"
-        )
+        match self.failure:
+            case GitHubRequestFailed(status=status):
+                answer = f"it answered with status {status}"
+            case GitHubUnreachableError(reason=reason):
+                answer = f"it did not answer: {reason}"
+            case _:
+                answer = "what it answered is no ranking this release of basstler reads"
+        return f"{self.site_url} gives no ranking of what to work on next: {answer}"
 
     def suggest_correction(self) -> str:
-        if self.failure is None:
+        if self.site_url is None:
             return (
                 "publish the plan site with /setup-personal-notes; a site served on "
                 "your own computer shows its ranking with `basstler plan-site open`"
             )
         return (
-            "check that the site is published, and that its registry's notes hold a "
-            "priority policy: a site ranks only by one"
+            "open the address in a browser: it must show the plan site without a login. "
+            "If it does, build the site again with the current release of basstler, "
+            "and check that its registry's notes hold a priority policy"
         )
 
 
