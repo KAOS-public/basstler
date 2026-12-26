@@ -383,12 +383,14 @@ name = "basstler-orchestration"
 source = { editable = "packages/orchestration" }
 dependencies = [
     { name = "basstler-core" },
+    { name = "basstler-plan" },
     { name = "cyclopts" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "basstler-core" },
+    { name = "basstler-plan" },
     { name = "pytest" },
     { name = "pytest-xdist" },
 ]
@@ -396,12 +398,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-plan", editable = "packages/plan" },
     { name = "cyclopts", specifier = ">=5.3" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-plan", editable = "packages/plan" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
 ]
