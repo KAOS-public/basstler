@@ -144,16 +144,21 @@ class CommentMarker(StrEnum):
     """
 
 
-FUTURE_MODULE = "__future__"
-"""
-The module whose imports change how the rest of the file is compiled.
-"""
+class SpecialImportName(StrEnum):
+    """
+    The names an import statement gives a meaning of their own.
+    """
 
+    FUTURE_MODULE = "__future__"
+    """
+    The module whose imports change how the rest of the file is compiled.
+    """
 
-STAR = "*"
-"""
-What an import names to bind every public name of a module.
-"""
+    STAR = "*"
+    """
+    What an import names to bind every public name of a module.
+    """
+
 
 # %% type annotations
 
@@ -690,7 +695,7 @@ class NameBinding:
         :param name: A name the file may refer to.
         :return: Whether this binds it, as a star import may bind any name.
         """
-        return self.bound_name in (name, STAR)
+        return self.bound_name in (name, SpecialImportName.STAR)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -983,7 +988,7 @@ class PythonSource:
                         if PythonSource.is_documentation(statement=below)
                         or (
                             isinstance(below, ast.ImportFrom)
-                            and below.module == FUTURE_MODULE
+                            and below.module == SpecialImportName.FUTURE_MODULE
                         )
                     )
         return found
@@ -1002,7 +1007,7 @@ class PythonSource:
                 isinstance(statement, ast.Import)
                 or (
                     isinstance(statement, ast.ImportFrom)
-                    and statement.module != FUTURE_MODULE
+                    and statement.module != SpecialImportName.FUTURE_MODULE
                 )
             ):
                 continue
@@ -1106,7 +1111,9 @@ class PythonSource:
         """
         renamed = renames.renamed_identifier
         match written_node:
-            case ast.ImportFrom(module=module) if module == FUTURE_MODULE:
+            case ast.ImportFrom(module=module) if (
+                module == SpecialImportName.FUTURE_MODULE
+            ):
                 return
             case ast.ImportFrom(names=aliases):
                 module = self.imported_module(node=written_node)
@@ -1239,7 +1246,10 @@ class PythonSource:
             ast.dump(node)
             for node in self.nodes_in_order(tree=self.tree)
             if isinstance(node, ast.Import)
-            or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
+            or (
+                isinstance(node, ast.ImportFrom)
+                and node.module != SpecialImportName.FUTURE_MODULE
+            )
         )
 
     @cached_property

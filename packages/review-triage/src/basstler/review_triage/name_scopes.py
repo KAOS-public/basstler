@@ -13,7 +13,11 @@ from functools import cached_property
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.python_source import STAR, MappingClass, SequenceClass
+from basstler.review_triage.python_source import (
+    MappingClass,
+    SequenceClass,
+    SpecialImportName,
+)
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
 
 
@@ -488,7 +492,7 @@ class ScopeReader:
             yield node.name, LocalDefinition(defined_name=node.name)
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
-                if alias.name == STAR:
+                if alias.name == SpecialImportName.STAR:
                     self.imports_everything = True
                     continue
                 yield (
