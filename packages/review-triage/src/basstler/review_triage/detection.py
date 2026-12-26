@@ -17,7 +17,8 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.referents import MemberResolver, defined_attribute_names
+from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
     AttributeRename,
@@ -229,8 +230,10 @@ class MemberRenameDetection(RenameSource):
             head_name = members.get(name, name)
             if head_name not in head_classes:
                 continue
-            base_names = defined_attribute_names(definition=definition)
-            head_names = defined_attribute_names(definition=head_classes[head_name])
+            base_names = ClassStatement(definition=definition).attribute_names
+            head_names = ClassStatement(
+                definition=head_classes[head_name]
+            ).attribute_names
             pairs = candidates.dominant_pairs(
                 olds=base_names - head_names, news=head_names - base_names
             )
@@ -337,7 +340,7 @@ class HierarchyCheck:
         ):
             return False
         for identity, definition in subclasses:
-            names = defined_attribute_names(definition=definition)
+            names = ClassStatement(definition=definition).attribute_names
             if rename.new_name in names or (
                 rename.old_name in names
                 and not self.is_renamed_alike(member=identity, rename=rename, kept=kept)

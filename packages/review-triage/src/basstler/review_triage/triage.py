@@ -32,7 +32,7 @@ from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.review_triage.markdown import MarkdownComparison as MarkdownComparison
 from basstler.review_triage.member_renames import MemberRenamer
-from basstler.review_triage.referents import MemberResolver
+from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
