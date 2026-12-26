@@ -191,6 +191,7 @@
 - Each distribution depends only on the libraries its `pyproject.toml` lists, and `uv.lock` pins what the workspace installs; change a requirement there and run `uv lock`. Code that comes from `krrood` is imported from the released krrood distribution that ships it, listed in `pyproject.toml`; code no release ships in a form basstler can use is copied, and the copied module says so and cites krrood with `` :cite:`krrood` ``, whose entry is in `docs/references.bib`
 - No basstler distribution requires `krrood-development-tools`, which requires basstler: dependencies run from `krrood-core` to basstler to `krrood-development-tools` (checked by `basstler code-rules check`)
 - A package imports only the basstler packages its pyproject lists: every module belongs to the distribution whose `packages/<part>` folder holds it, and imports only from that distribution and the ones its `pyproject.toml` lists, which `basstler.package_map` reads into layers; it imports only the third-party libraries that `pyproject.toml` or a distribution it lists requires, directly or through what those libraries require (checked by `basstler code-rules check`)
+- Before pushing, commit and run every suite the change can affect, chosen as CI chooses them: `.venv/bin/python -m basstler.affected_tests run --changed-since origin/main --unread-file runs-no-suite -- -n 4`. The suites of the packages it touches are not enough: other suites test the skills' documents and use the shared helpers
 
 ## Portability
 <!-- from PortabilityRules in basstler/code_rules/rules/project.py -->
