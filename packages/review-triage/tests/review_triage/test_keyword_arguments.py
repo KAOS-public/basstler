@@ -26,7 +26,13 @@ from basstler.review_triage.keyword_arguments import (
 )
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
-from basstler.review_triage.tree_matching import DifferenceRule, TreeMatcher
+from basstler.review_triage.tree_matching import (
+    EqualValues,
+    ListItems,
+    NodeFields,
+    TreeMatcher,
+    ValueComparison,
+)
 from basstler.review_triage.triage import FileTriager
 
 from .samples import FileSample
@@ -160,23 +166,25 @@ def test_a_name_bound_to_different_classes_leaves_the_receiver_unknown():
 
 
 @pytest.mark.parametrize(
-    ("node_type", "rule"),
+    ("value_type", "comparison"),
     [
         (ast.Call, ArgumentsPassedByKeyword),
         (ast.arguments, ParametersMadeKeywordOnly),
         (ast.FunctionDef, DefinitionDecorators),
         (ast.ClassDef, DefinitionDecorators),
-        (ast.Name, None),
+        (ast.Name, NodeFields),
+        (list, ListItems),
+        (str, EqualValues),
     ],
 )
-def test_each_node_type_is_compared_by_the_rule_naming_it(
-    node_type: type[ast.AST], rule: type[DifferenceRule] | None
+def test_each_value_is_compared_by_the_most_specific_comparison_of_its_type(
+    value_type: type, comparison: type[ValueComparison]
 ):
     """
-    A node is compared by the one rule naming its type, and field by field when no rule
-    names it.
+    A node is compared by the rule naming its type, field by field when no rule names
+    it; a list item by item, and any other value by equality.
     """
-    assert DifferenceRule.most_applicable(node_type=node_type) is rule
+    assert ValueComparison.most_applicable(value_type=value_type) is comparison
 
 
 def test_a_failed_attempt_keeps_no_findings():

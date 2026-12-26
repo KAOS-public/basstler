@@ -324,7 +324,9 @@ class ArgumentsPassedByKeyword(DifferenceRule):
         return (ast.Call,)
 
     @classmethod
-    def matches(cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:
+    def matches_node(
+        cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher
+    ) -> bool:
         kept = len(head.args)
         moved = base.args[kept:]
         new_keywords = head.keywords[: len(moved)]
@@ -380,7 +382,7 @@ class ParametersMadeKeywordOnly(DifferenceRule):
         return (ast.arguments,)
 
     @classmethod
-    def matches(
+    def matches_node(
         cls, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
     ) -> bool:
         kept = len(head.args)
@@ -421,7 +423,7 @@ class DefinitionDecorators(DifferenceRule):
         return (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
     @classmethod
-    def matches(
+    def matches_node(
         cls,
         *,
         base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
@@ -430,16 +432,22 @@ class DefinitionDecorators(DifferenceRule):
     ) -> bool:
         if isinstance(base, ast.ClassDef):
             matcher.enclosing_classes.append(base.name)
-            fields_match = matcher.matches_fields(
-                base=base, head=head, skipped=frozenset({"decorator_list"})
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.enclosing_classes.pop()
         else:
             matcher.parameter_types.append(
                 PythonSource.annotated_parameters(function=base)
             )
-            fields_match = matcher.matches_fields(
-                base=base, head=head, skipped=frozenset({"decorator_list"})
+            fields_match = cls.matches_fields(
+                base=base,
+                head=head,
+                matcher=matcher,
+                skipped=frozenset({"decorator_list"}),
             )
             matcher.parameter_types.pop()
         return fields_match and cls.matches_decorators(
