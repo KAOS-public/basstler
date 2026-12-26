@@ -65,12 +65,12 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Moved from experiments. Kickoff, resolve, add-plan-item, plan-goal and every plan
-    edit start by listing the tracking-issue comments since the plan''s last handled one (a
-    command), then sort each: announcement, an item''s notes, or a structural change. Prose
-    is re-rendered into its template and posted before acting. The last handled comment is
-    recorded on the plan; session start counts the unhandled ones. The only reader of tracking-issue
-    comments.'
+  notes: 'Moved from experiments. Kickoff, resolve, add-plan-item, plan-goal and every plan edit start
+    by listing the tracking-issue comments since the plan''s last handled one (a command), then sort
+    each: announcement, an item''s notes, or a structural change. Prose is re-rendered into its
+    template and posted before acting. The last handled comment is recorded on the plan; session start
+    counts the unhandled ones. The only reader of tracking-issue comments. Pull request 347 is held
+    until this is built: refreshed as experiment/refresh-347; both are reviewed together.'
 - id: plan-propose-skill
   size: L
   title: /plan-propose turns prose into a templated proposal, posts it and applies it once
