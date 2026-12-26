@@ -1,5 +1,13 @@
 {
   "number": 487,
-  "read_at": "2026-12-26T13:19:02.464558Z",
-  "threads": {}
+  "read_at": "2026-12-26T13:50:11.456138Z",
+  "threads": {},
+  "reviews": [],
+  "comments": [
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `review-triage/02-moves` into `review-triage/03-keyword-arguments` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `review-triage/02-moves` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/git/src/basstler/git/commands.py`\n- `packages/git/tests/git/test_commands.py`\n- `packages/review-triage/src/basstler/review_triage/commit_tree.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-20T16:57:45Z"
+    }
+  ]
 }
