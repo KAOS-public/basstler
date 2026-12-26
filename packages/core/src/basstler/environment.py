@@ -103,6 +103,15 @@ class PythonVariable(EnvironmentVariable):
     """
 
 
+FOLDER_LIST_VARIABLES: frozenset[EnvironmentVariable] = frozenset(
+    {OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, PythonVariable.IMPORT_PATH}
+)
+"""
+The variables holding a list of folders, whose paths keep the operating system's own
+separators: Git Bash splits the list at colons, reading ``D:/a/x`` as ``D`` and ``/a/x``.
+"""
+
+
 class UvVariable(EnvironmentVariable):
     """
     The variables ``uv`` reads.

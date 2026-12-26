@@ -200,7 +200,10 @@ class PortabilityRules(Section):
     WRITE_PATHS_AS_POSIX_TEXT = (
         "Turn a path into text with `as_posix()`, never with `str()`, an f-string "
         "field or a bare `os.path.relpath`: Windows separates the parts with `\\`, "
-        "where git, the documents and every comparison expect `/`",
+        "where git, the documents and every comparison expect `/`. Text given to "
+        f"{' or '.join(f'`{name}`' for name in sorted(environment.FOLDER_LIST_VARIABLES))} "
+        "comes from `os.fspath()` instead: Git Bash splits such a list of folders at "
+        "colons, so it reads `D:/a/x` as `D` and `/a/x`",
         (),
         PosixPathTextChecker(),
     )
