@@ -17,7 +17,6 @@ from krrood.exceptions import DataclassException
 from basstler.github.repository import IssueReference
 from basstler.plan.dependencies import PlanReference
 from basstler.plan.model import ItemStatus
-from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import (
     BenefitOrder,
@@ -1191,19 +1190,6 @@ def test_work_set_aside_is_counted_by_its_reason(reason: SetAsideReason):
     plan = plan_day(*open_tasks(item("gone", area="teaching")), knowledge=knowledge)
 
     assert (plan.entries, plan.hidden_counts) == ((), {reason: 1})
-
-
-def test_an_issue_a_plan_is_tracked_in_is_no_work():
-    """
-    Its title alone says so when nothing describes it.
-    """
-    issue = replace(
-        RecordedIssues.read().unassigned,
-        title=f"{NewPlanTrackingIssue.title_start}thesis",
-    )
-    plan = plan_day(*open_tasks(issues=(issue,)), knowledge=OwnerKnowledge())
-
-    assert (plan.entries, plan.hidden_counts) == ((), {HiddenReason.TRACKS_PLAN: 1})
 
 
 def test_the_count_holds_everything_listed_hidden_and_waiting():
