@@ -47,12 +47,27 @@ class IssueState(StrEnum):
 
 class ClosingReason(StrEnum):
     """
-    Why an issue is closed.
+    Why an issue is closed, or was opened again.
     """
 
     COMPLETED = "completed"
     """
     What the issue asked for is done.
+    """
+
+    NOT_PLANNED = "not_planned"
+    """
+    Nobody is going to do it.
+    """
+
+    DUPLICATE = "duplicate"
+    """
+    Another issue asks for the same.
+    """
+
+    REOPENED = "reopened"
+    """
+    It is open again.
     """
 
 
@@ -142,6 +157,11 @@ class DatedIssue(AuthoredIssue):
     When it was closed, ``None`` while it is open.
     """
 
+    closing_reason: Annotated[ClosingReason | None, Field(alias="state_reason")] = None
+    """
+    Why it was closed, ``None`` when nothing says, as for every pull request.
+    """
+
     is_draft: Annotated[bool, Field(alias="draft")] = False
     """
     Whether it is a draft pull request, which an issue never is.
@@ -163,6 +183,16 @@ class DatedIssue(AuthoredIssue):
             self.listed_pull_request is not None
             and self.closed_at is not None
             and self.listed_pull_request.merged_at is None
+        )
+
+    @property
+    def was_dropped(self) -> bool:
+        """
+        Whether it was closed without what it was for being done.
+        """
+        return self.is_pull_request_closed_unmerged or self.closing_reason in (
+            ClosingReason.NOT_PLANNED,
+            ClosingReason.DUPLICATE,
         )
 
 

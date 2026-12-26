@@ -19,7 +19,7 @@ from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
-from basstler.github.issue import DatedIssue, ListedPullRequest
+from basstler.github.issue import ClosingReason, DatedIssue, ListedPullRequest
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import IssueReference, PullRequestReference, Repository
@@ -1247,6 +1247,30 @@ def test_what_a_list_held_is_seen_closed_or_merged(listing_world: ObservedWorld)
             CLOSED_AT.date(),
         ),
     }
+
+
+@pytest.mark.parametrize(
+    ("reason", "end"),
+    [
+        (ClosingReason.COMPLETED, SetAsideReason.DONE_ELSEWHERE),
+        (ClosingReason.NOT_PLANNED, SetAsideReason.SUPERSEDED),
+        (ClosingReason.DUPLICATE, SetAsideReason.SUPERSEDED),
+    ],
+)
+def test_a_listed_issue_is_done_only_when_it_was_closed_as_completed(
+    reason: ClosingReason, end: SetAsideReason, listing_world: ObservedWorld
+):
+    """
+    Closed for another reason, it is over without having been done.
+    """
+    issue = listed_on_github(number=21, pull_request=None, closed_at=CLOSED_AT)
+    listing_world.pull_requests.dated_issues[FORK] = [
+        replace(issue, closing_reason=reason)
+    ]
+
+    [work] = merged_works(observations=listing_world.look())
+
+    assert work.certain_end.state is end
 
 
 def test_a_listed_pull_request_that_is_seen_otherwise_is_no_second_work(

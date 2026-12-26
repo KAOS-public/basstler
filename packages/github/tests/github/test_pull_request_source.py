@@ -17,7 +17,13 @@ from basstler.github.client import GitHubRestClient
 from basstler.github.comparison import ComparisonStatus
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.issue import AuthoredIssue, DatedIssue, IssueListing, IssueState
+from basstler.github.issue import (
+    AuthoredIssue,
+    ClosingReason,
+    DatedIssue,
+    IssueListing,
+    IssueState,
+)
 from basstler.github.pull_request_record import (
     PullRequestField,
     PullRequestHeadKey,
@@ -932,6 +938,33 @@ def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
     ] == [44]
     assert [issue.number for issue in issues if issue.is_open_pull_request] == [43]
     assert [issue.number for issue in issues if issue.is_draft] == [43]
+
+
+@pytest.mark.parametrize(
+    ("reason", "was_dropped"),
+    [
+        (None, False),
+        (ClosingReason.COMPLETED, False),
+        (ClosingReason.NOT_PLANNED, True),
+        (ClosingReason.DUPLICATE, True),
+        (ClosingReason.REOPENED, False),
+    ],
+)
+def test_an_issue_closed_without_being_done_was_dropped(
+    reason: ClosingReason | None, was_dropped: bool
+):
+    """
+    GitHub names no reason for one closed long ago, which counts as done.
+    """
+    issue = next(
+        entry
+        for entry in recorded_answer(RecordedRankedWorkAnswer.EVERY_ISSUE)
+        if entry.get("pull_request") is None
+    )
+
+    read = DatedIssue.from_json(data={**issue, "state_reason": reason})
+
+    assert (read.closing_reason, read.was_dropped) == (reason, was_dropped)
 
 
 def test_github_source_reads_the_account_it_reads_github_with():

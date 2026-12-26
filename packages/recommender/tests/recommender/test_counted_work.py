@@ -395,6 +395,17 @@ def test_finished_work_that_was_on_no_list_does_not_count_as_the_owners_time():
     ] == [{}, {}, {}]
 
 
+def test_work_that_is_over_without_being_done_counts_nothing():
+    """
+    Such as an issue closed as not planned.
+    """
+    issue = closed_issue()
+    dropped = replace(issue, end=replace(issue.end, state=SetAsideReason.SUPERSEDED))
+    knowledge = seen_with(works=(dropped,), days=(listing(work=dropped.work),))
+
+    assert points_from_lists(knowledge=knowledge) == {}
+
+
 def test_work_that_is_not_finished_does_not_count_yet():
     """
     It was put off for certain, or only a sentence says that it was replaced.

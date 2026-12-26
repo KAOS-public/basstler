@@ -807,7 +807,7 @@ class StateGathering:
             end=ObservedEnd(
                 state=(
                     SetAsideReason.SUPERSEDED
-                    if issue.is_pull_request_closed_unmerged
+                    if issue.was_dropped
                     else SetAsideReason.DONE_ELSEWHERE
                 ),
                 certainty=ObservationCertainty.CERTAIN,
