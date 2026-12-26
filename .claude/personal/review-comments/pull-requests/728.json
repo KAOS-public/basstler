@@ -1,10 +1,10 @@
 {
   "number": 728,
-  "read_at": "2026-12-26T00:50:54.751930Z",
+  "read_at": "2026-12-26T20:22:06.350927Z",
   "threads": {
     "5057793993": {
       "id": "5057793993",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "test_support/basstler_testing/plan/concurrent_edits.py",
       "line": null,
@@ -35,7 +35,7 @@
     },
     "5057793997": {
       "id": "5057793997",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/plan/tests/plan/test_save_staging.py",
       "line": null,
@@ -66,7 +66,7 @@
     },
     "5057794000": {
       "id": "5057794000",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/plan/tests/plan/test_save_staging.py",
       "line": null,
@@ -123,12 +123,23 @@
           "createdAt": "2026-12-26T00:29:15Z",
           "url": "https://github.com/KAOS-public/basstler/pull/728#discussion_r5057896091",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5062601093,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Yes but what are they used for? What's the purpose? ",
+          "diffHunk": "@@ -289,6 +289,54 @@ def test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of():\n     assert \" the first command\" not in comments_of(manifest_text=patched)\n \n \n+def test_the_comments_of_a_manifest_leave_out_text_opening_as_one():\n+    \"\"\"\n+    Neither ``# and yet part of the title\"`` nor ``# the first command`` in a note is\n+    one.\n+    \"\"\"\n+    manifest_text = TextFile(path=DatasetLocation.PLAN_ITEM_COMMENTS).read()\n+\n+    assert ManifestText.from_text(manifest_text=manifest_text).comments == (\n+        \"# below the title\",\n+        \"# below the dependencies\",\n+        \"# below the status\",\n+        \"# below the notes\",\n+    )\n+\n+\n+def test_a_comment_is_found_in_every_place_it_can_stand():",
+          "createdAt": "2026-12-26T20:16:26Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/728#discussion_r5062601093",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5057794006": {
       "id": "5057794006",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/plan/src/basstler/plan/item_bootstrap/report.py",
       "line": 154,
@@ -159,7 +170,7 @@
     },
     "5057794010": {
       "id": "5057794010",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "test_support/basstler_testing/plan/concurrent_writer.py",
       "line": 63,
@@ -190,7 +201,7 @@
     },
     "5057794013": {
       "id": "5057794013",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/plan/src/basstler/plan/merge.py",
       "line": 325,
@@ -221,7 +232,7 @@
     },
     "5057794015": {
       "id": "5057794015",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "test_support/basstler_testing/plan/concurrent_edits.py",
       "line": 108,
