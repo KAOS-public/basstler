@@ -16,21 +16,6 @@ tracks:
   name: The Windows fixes the triage is proven on
   wave: triage
 items:
-- id: keyword-argument-triage
-  title: Prove keyword-argument conversions mechanical
-  track: triage
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  branch: review-triage/03-keyword-arguments
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  pull_request_number: 487
-  notes: 'Closed #214; its work is now draft #487 on #486: piece 3 of #299, what #214 added.
-    Tests pass per package. Next: review.
-
-    '
 - id: generated-file-triage
   size: M
   title: Prove a generated file mechanical by regenerating it
@@ -72,8 +57,7 @@ items:
   pull_request_number: 488
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
-  depends_on:
-  - keyword-argument-triage
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -159,7 +143,7 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 10
+landed_item_count: 11
 tracking_issue: 391
 focus:
 - tooling
