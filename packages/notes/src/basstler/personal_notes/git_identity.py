@@ -168,6 +168,16 @@ class GitIdentityRecord:
         """
         if self.notes_repository is None or self.login is None:
             return True
+        return self.is_confirmed_owner
+
+    @property
+    def is_confirmed_owner(self) -> bool:
+        """
+        Whether GitHub names the session's account as the notes repository's owner;
+        false when either side is unknown.
+        """
+        if self.notes_repository is None or self.login is None:
+            return False
         return self.notes_repository.owner.casefold() == self.login.casefold()
 
     @property

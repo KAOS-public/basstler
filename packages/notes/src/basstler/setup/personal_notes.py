@@ -334,7 +334,7 @@ class PersonalNotesSetup:
         details = RepositoryDetailsRead(repository=repository)
         access = details.parse(
             body=self.github.client.get(path=details.path)
-        ).contents_access
+        ).account_role.contents_access
         notes_branch = initial_report.results[SetupCheckName.NOTES_BRANCH].status
         if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:
             raise ForeignNotesRemoteError(repository=repository, login=login)

@@ -9,6 +9,7 @@ import pytest
 
 from basstler.orchestration.command_line import (
     OrchestrationExitCode,
+    orchestration_app,
     print_delegation,
 )
 from basstler.orchestration.delegation import (
@@ -16,9 +17,10 @@ from basstler.orchestration.delegation import (
     DelegatedRequest,
     Delegation,
     ForbiddenRequest,
-    OrchestrationMode,
+    LowRiskCondition,
     ReservedDecision,
 )
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.exceptions import MalformedDelegationText
 
 ORCHESTRATOR = CloudSession(identifier="session_01orchestrator")
@@ -29,6 +31,14 @@ The orchestrator session the user delegated to.
 PROJECT_RESERVED_DECISION = "a change to the published documentation"
 """
 A decision a project reserves to the user beside the built-in ones.
+"""
+
+MERGE_DECISIONS = (
+    ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,
+    ReservedDecision.MERGE_OTHER_PULL_REQUEST,
+)
+"""
+The built-in decisions that together cover merging a pull request.
 """
 
 # %% the rendered delegation
@@ -114,50 +124,76 @@ def test_in_production_the_orchestrator_takes_no_reserved_decision():
     )
 
 
-def test_in_an_experiment_merging_is_left_to_the_orchestrator():
+def test_in_autonomous_mode_merging_is_left_to_the_orchestrator():
     """
-    In an experiment the orchestrator merges and marks ready itself.
+    In autonomous mode the orchestrator merges and marks ready itself.
     """
     delegation = Delegation(
-        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
     )
 
-    assert ReservedDecision.MERGE_OR_MARK_READY not in delegation.reserved_decisions
-    assert delegation.orchestrator_decisions == (ReservedDecision.MERGE_OR_MARK_READY,)
+    assert not set(MERGE_DECISIONS) & set(delegation.reserved_decisions)
+    assert delegation.orchestrator_decisions == MERGE_DECISIONS
 
 
 @pytest.mark.parametrize(
     "decision",
-    [
-        decision
-        for decision in ReservedDecision
-        if decision is not ReservedDecision.MERGE_OR_MARK_READY
-    ],
+    [decision for decision in ReservedDecision if decision not in MERGE_DECISIONS],
     ids=str,
 )
-def test_in_an_experiment_every_other_decision_stays_reserved(
-    decision: ReservedDecision,
+@pytest.mark.parametrize(
+    "mode",
+    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
+    ids=str,
+)
+def test_beyond_production_every_decision_but_merging_stays_reserved(
+    decision: ReservedDecision, mode: OrchestrationMode
 ):
     """
-    An experiment leaves the user every built-in decision but merging.
+    A mode past production leaves the user every built-in decision but merging.
     """
-    delegation = Delegation(
-        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
-    )
+    delegation = Delegation(orchestrator=ORCHESTRATOR, mode=mode)
 
     assert decision in delegation.reserved_decisions
     assert f"  - {decision}\n" in delegation.system_prompt_text
 
 
-def test_in_an_experiment_the_child_is_told_merging_is_the_orchestrator_s():
+def test_in_autonomous_mode_the_child_is_told_merging_is_the_orchestrator_s():
     """
     The child reads the merge decision as the orchestrator's, not as missing.
     """
     text = Delegation(
-        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
     ).system_prompt_text
 
-    assert f"- {ReservedDecision.MERGE_OR_MARK_READY}\n" in text
+    assert f"- {ReservedDecision.MERGE_OTHER_PULL_REQUEST}\n" in text
+
+
+def test_in_semi_autonomous_mode_only_low_risk_merging_is_the_orchestrator_s():
+    """
+    In semi-autonomous mode the orchestrator merges a low-risk pull request; the user
+    keeps merging every other one.
+    """
+    delegation = Delegation(
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.SEMI_AUTONOMOUS
+    )
+
+    assert (
+        ReservedDecision.MERGE_OTHER_PULL_REQUEST in delegation.reserved_decisions,
+        delegation.orchestrator_decisions,
+    ) == (True, (ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,))
+
+
+@pytest.mark.parametrize("condition", list(LowRiskCondition), ids=str)
+def test_the_child_is_told_what_low_risk_means(condition: LowRiskCondition):
+    """
+    Each condition a low-risk pull request meets is listed.
+    """
+    text = Delegation(
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.SEMI_AUTONOMOUS
+    ).system_prompt_text
+
+    assert f"- {condition}\n" in text
 
 
 @pytest.mark.parametrize("mode", list(OrchestrationMode), ids=str)
@@ -230,7 +266,11 @@ def test_the_command_refuses_a_reserved_decision_spanning_lines():
     The command's reserved decisions reach the same check.
     """
     with pytest.raises(MalformedDelegationText):
-        print_delegation(ORCHESTRATOR.identifier, reserved_decision=("x\ny",))
+        print_delegation(
+            ORCHESTRATOR.identifier,
+            reserved_decision=("x\ny",),
+            mode=OrchestrationMode.PRODUCTION,
+        )
 
 
 # %% the command
@@ -241,7 +281,9 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     The command prints the text the delegation renders for the session given.
     """
     status = print_delegation(
-        ORCHESTRATOR.identifier, reserved_decision=(PROJECT_RESERVED_DECISION,)
+        ORCHESTRATOR.identifier,
+        reserved_decision=(PROJECT_RESERVED_DECISION,),
+        mode=OrchestrationMode.PRODUCTION,
     )
 
     assert (status, capsys.readouterr().out.strip()) == (
@@ -253,17 +295,13 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     )
 
 
-def test_the_command_prints_the_delegation_of_the_mode_given(
-    capsys: pytest.CaptureFixture[str],
-):
+def test_the_command_line_names_the_mode_autonomous():
     """
-    The command renders the delegation for the mode it is given.
+    A user asks for the mode that leaves merging to the orchestrator as
+    ``autonomous``.
     """
-    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.EXPERIMENT)
-
-    assert (
-        capsys.readouterr().out.strip()
-        == Delegation(
-            orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
-        ).system_prompt_text.strip()
+    _, arguments, _ = orchestration_app.parse_args(
+        ["delegation", ORCHESTRATOR.identifier, "--mode", "autonomous"]
     )
+
+    assert arguments.arguments["mode"] is OrchestrationMode.AUTONOMOUS

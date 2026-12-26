@@ -15,6 +15,7 @@ from basstler.orchestration.exceptions import (
     MalformedDelegationText,
 )
 from basstler.orchestration.locations import OrchestrationLocation
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.regular_expression import CharacterRange, RegularExpression
 from basstler.render_common import TemplatePage
 
@@ -51,25 +52,6 @@ class CloudSession:
             raise MalformedDelegationText(
                 text=self.identifier, shape=DelegationTextShape.SESSION_IDENTIFIER
             )
-
-
-# %% the orchestration's mode
-
-
-class OrchestrationMode(StrEnum):
-    """
-    How much of accepting the work the user keeps in one orchestration.
-    """
-
-    PRODUCTION = "production"
-    """
-    The user reviews and merges every pull request.
-    """
-
-    EXPERIMENT = "experiment"
-    """
-    The orchestrator merges pull requests itself, without the user accepting them.
-    """
 
 
 # %% what a message may and may not ask
@@ -163,12 +145,25 @@ class ReservedDecision(StrEnum):
         member.reserved_in_modes = reserved_in_modes
         return member
 
-    MERGE_OR_MARK_READY = (
-        "merging a pull request or marking it ready for review",
+    MERGE_LOW_RISK_PULL_REQUEST = (
+        "merging a low-risk pull request or marking it ready for review",
         frozenset({OrchestrationMode.PRODUCTION}),
     )
     """
-    The work would be accepted, or put before reviewers.
+    Low-risk work would be accepted, or put before reviewers.
+    """
+
+    MERGE_OTHER_PULL_REQUEST = (
+        "merging a pull request that is not low risk or marking it ready for review",
+        frozenset({OrchestrationMode.PRODUCTION, OrchestrationMode.SEMI_AUTONOMOUS}),
+    )
+    """
+    Work that is not low risk would be accepted, or put before reviewers.
+    """
+
+    SWITCH_MODE = "switching a repository's orchestration mode"
+    """
+    How much of accepting the work the user keeps would change.
     """
 
     SCOPE_CHANGE = "a change to the scope, to the plan's items or to its standing rules"
@@ -194,6 +189,37 @@ class ReservedDecision(StrEnum):
     PAST_USER_LIMITS = "going past the user's limits"
     """
     The work would spend more than the user allowed.
+    """
+
+
+class LowRiskCondition(StrEnum):
+    """
+    A condition a pull request meets, with all the others, to be low risk.
+    """
+
+    ROUTINE_ITEM = "its item is mechanical or routine"
+    """
+    The work follows a pattern the repository already holds.
+    """
+
+    JUDGED_FIT = "a judge found it fit"
+    """
+    A judge session reviewed the work and left nothing to fix.
+    """
+
+    GREEN_ON_CURRENT_BASE = (
+        "the full test run is green on its merge with the current base"
+    )
+    """
+    The work passes every test as it would land.
+    """
+
+    NOTHING_SENSITIVE_TOUCHED = (
+        "it touches none of hooks, stored formats, defaults, permissions or how"
+        " sessions start"
+    )
+    """
+    The work changes nothing a mistake in which reaches past the pull request.
     """
 
 
@@ -271,4 +297,5 @@ class Delegation(TemplatePage):
             delegation=self,
             delegated_requests=DelegatedRequest,
             forbidden_requests=ForbiddenRequest,
+            low_risk_conditions=LowRiskCondition,
         )

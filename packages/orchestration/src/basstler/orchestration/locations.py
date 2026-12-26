@@ -4,7 +4,13 @@ The files the orchestration names.
 
 from __future__ import annotations
 
-from basstler.locations import INSTALLED_PACKAGE, PathEnumeration, ShippedPath
+from basstler.locations import (
+    INSTALLED_PACKAGE,
+    PathEnumeration,
+    ProjectFile,
+    ProjectLocation,
+    ShippedPath,
+)
 
 
 class OrchestrationLocation(PathEnumeration):
@@ -18,4 +24,15 @@ class OrchestrationLocation(PathEnumeration):
     """
     The user's delegation to an orchestrator session, as a child session's system prompt
     carries it.
+    """
+
+
+class OrchestrationProjectLocation(ProjectFile):
+    """
+    The files of a project's notes branch the orchestration reads and writes.
+    """
+
+    MODE_SETTING = ProjectLocation.PLANS / "_orchestration-mode.yaml"
+    """
+    The mode the repository's orchestrations run in when a command names none.
     """

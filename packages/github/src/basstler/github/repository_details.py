@@ -15,7 +15,7 @@ from basstler.github.pull_request_state import ForkLineage
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.repository_resources import RepositoryRead
 from basstler.github.wire_form import BranchName, RepositoryDefaultBranch, WireForm
-from basstler.json_model import ObjectReader, RawValueReader, ValidatedJSONModel
+from basstler.json_model import ObjectReader, ValidatedJSONModel
 
 # %% the repository a fork was forked from
 
@@ -63,16 +63,35 @@ class ForkParentForm(WireForm[ForkParent], ObjectReader):
 # %% the repository resource
 
 
-class ContentsAccess(RawValueReader):
+class AccountRole(ValidatedJSONModel):
     """
-    Reads the requesting account's role in a repository, as its resource gives it, as
-    the :class:`PermissionLevel` it has on the repository's contents.
+    The requesting account's role in a repository, as its resource gives it.
     """
 
-    def read(self, *, value: dict[str, bool]) -> PermissionLevel | None:
-        if value.get("push"):
+    is_admin: Annotated[bool, Field(alias="admin")] = False
+    """
+    Whether the account administers the repository.
+    """
+
+    may_push: Annotated[bool, Field(alias="push")] = False
+    """
+    Whether the account may push to the repository.
+    """
+
+    may_pull: Annotated[bool, Field(alias="pull")] = False
+    """
+    Whether the account may read the repository.
+    """
+
+    @property
+    def contents_access(self) -> PermissionLevel | None:
+        """
+        What the account may do with the repository's files and branches, ``None`` when
+        it may do neither.
+        """
+        if self.may_push:
             return PermissionLevel.WRITE
-        if value.get("pull"):
+        if self.may_pull:
             return PermissionLevel.READ
         return None
 
@@ -102,12 +121,9 @@ class RepositoryDetails(ValidatedJSONModel):
     The repository it was forked from, ``None`` when it is no fork.
     """
 
-    contents_access: Annotated[
-        PermissionLevel | None, Field(alias="permissions"), ContentsAccess()
-    ] = None
+    account_role: Annotated[AccountRole, Field(alias="permissions")] = AccountRole()
     """
-    What the requesting account may do with the repository's files and branches,
-    ``None`` when it may do neither or the request was anonymous.
+    The requesting account's role; none at all when the request was anonymous.
     """
 
     @property
