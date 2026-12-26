@@ -145,7 +145,7 @@ items:
     the full set on the pushed commit in CI as the verdict. A broken invariant names the
     commit that broke it, and knowledge-actions/migration-runs stops there. The base's copies
     of changed golden tests also run on the head (change-evidence/test-weakening).
-    agentic-loops/stop-rule counts a broken invariant as a blocking finding.
+    plan-run/stop-rule counts a broken invariant as a blocking finding.
 - id: invariant-evidence
   size: L
   title: "Show each invariant's result at base and head in the review document"
