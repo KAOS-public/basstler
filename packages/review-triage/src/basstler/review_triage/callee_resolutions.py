@@ -5,8 +5,10 @@ Reading from a call's syntax what it reaches its callee through.
 from __future__ import annotations
 
 import ast
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, field
+
+from krrood.patterns.interface import Interface
 
 from basstler.review_triage.call_scope import CallScope
 from basstler.review_triage.call_targets import (
@@ -27,7 +29,7 @@ from basstler.review_triage.receiver_inference import (
 # %% resolutions
 
 
-class CalleeResolution(ABC):
+class CalleeResolution(Interface):
     """
     Recognises one way a call reaches its callee.
     """
