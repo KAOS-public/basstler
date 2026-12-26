@@ -58,6 +58,7 @@ from basstler.recommender.page_answers import (
 )
 from basstler.recommender.phd_problem import FinishedParts, PhdProblem, ServedParts
 from basstler.recommender.phd_work import PhdReason, PhdWork
+from basstler.recommender.priority_issue import PriorityIssue, PriorityIssueTask
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -256,6 +257,11 @@ class AssessedTask(Role[JudgedTask]):
     open_pull_request: SeenPullRequest | None = None
     """
     The open pull request with its work as last read, ``None`` when none was seen.
+    """
+
+    priority_issue: PriorityIssue | None = None
+    """
+    Its issue where that goes before all other work, ``None`` for any other task.
     """
 
     counted_area_names: tuple[str, ...]
@@ -541,10 +547,12 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def is_worth_listing(self) -> bool:
         """
-        Whether the list may hold the task without asking first whom it helps: it helps
-        someone, the owner waits for it, or it is a review whose comments help nobody
-        until they are sent.
+        Whether the list may hold the task without asking first whom it helps: its issue
+        goes first, it helps someone, the owner waits for it, or it is a review whose
+        comments help nobody until they are sent.
         """
+        if self.priority_issue is not None:
+            return True
         is_wanted_now = self.unsent_comment_count > 0 or bool(self.titles_waiting)
         return self.is_known_useful or (is_wanted_now and not self.helps_nobody)
 
@@ -1020,15 +1028,29 @@ class OwnerKnowledge:
             benefits[benefit.work_name] += (benefit,)
         return dict(benefits)
 
+    @cached_property
+    def priority_issue_by_work_name(self) -> dict[str, PriorityIssue]:
+        """
+        Each open issue of an account the owner still wants first, by its name.
+        """
+        return {
+            issue.work_name: issue
+            for issue in self.observations.priority_issues
+            if any(
+                issue.author.is_same_account(other=account)
+                for account in self.settings.priority_issue_authors
+            )
+        }
+
     def own_tasks(
         self, *, ranked: Iterable[WorkTask], waiting: Iterable[WaitingWork]
     ) -> tuple[WorkTask, ...]:
         """
         :param ranked: The tasks of a ranking.
         :param waiting: The work it says waits on someone else.
-        :return: Those tasks, the extra work, the work outside the ranking and each open
-            pull request seen that neither names; one said to wait only where a review
-            was begun.
+        :return: Those tasks, the extra work, the work outside the ranking, each open
+            pull request seen that neither names, one said to wait only where a review
+            was begun, and each issue that goes first.
         """
         ranked = tuple(ranked)
         ranked_names = {
@@ -1058,6 +1080,10 @@ class OwnerKnowledge:
         }
         outside_tasks = {task.work.work_name: task for task in self._outside_tasks()}
         own_tasks = {
+            **{
+                work_name: PriorityIssueTask(issue=issue)
+                for work_name, issue in self.priority_issue_by_work_name.items()
+            },
             **pull_request_tasks,
             **outside_tasks,
             **{
@@ -1844,6 +1870,7 @@ class OwnerKnowledge:
                 for name in self.names_waiting_by_awaited_name.get(work_name, ())
             ),
             issue=self._issue_of(task=task),
+            priority_issue=self.priority_issue_by_work_name.get(work_name),
             freed_work=self._freed_work_of(
                 task=task.associated_object, day=day, titles=titles
             ),

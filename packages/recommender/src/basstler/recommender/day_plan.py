@@ -110,6 +110,7 @@ class ListingReason(StrEnum):
     Why the list took an entry when it did.
     """
 
+    PRIORITY_ISSUE = "its account's issues go before all other work"
     NEAR_DEADLINE = "its deadline is the nearest"
     FREES_DATED_WORK = "work with the nearest deadline waits for it"
     AREA_WAITED_LONGEST = "its area waited too long"
@@ -535,7 +536,7 @@ class DayPlanDraft:
             if task.work_name not in self.last_shown_by_resting_name
         ]
         resting = [task for task in fitting if task not in awake]
-        choice = self._choice_among(
+        choice = self._choice_of_priority_issue() or self._choice_among(
             fitting=[*awake, *self._woken_for_areas(resting=resting)]
         )
         if choice is None and not self.entries:
@@ -567,7 +568,8 @@ class DayPlanDraft:
             listed_because = ListingReason.FREES_DATED_WORK
         contributions = self.benefit_order.explain(task=task)
         idea_case = None
-        if task.state is WorkState.IDEA and not listed_because.is_about_deadline:
+        is_idea = task.state is WorkState.IDEA and task.priority_issue is None
+        if is_idea and not listed_because.is_about_deadline:
             idea_case = NewIdeaCase(
                 task=task,
                 admission=self._admission_of(task=task, listed_because=listed_because),
@@ -584,17 +586,29 @@ class DayPlanDraft:
                 idea_case=idea_case,
             )
         )
-        if (
-            task.state is WorkState.IDEA
-            and not task.is_about_existing_work
-            and self.ideas_left
-        ):
+        if is_idea and not task.is_about_existing_work and self.ideas_left:
             self.ideas_left -= 1
         for area_name, points in task.points_by_area.items():
             self.ledger = self.ledger.with_planned(
                 area_name=area_name, points=points, task_kind=task.task_kind
             )
         return True
+
+    def _choice_of_priority_issue(self) -> ListingChoice | None:
+        """
+        :return: The oldest issue not listed yet that goes before all other work,
+            whether or not the day and the week have room for it; ``None`` without any.
+        """
+        oldest = min(
+            (task for task in self.unlisted if task.priority_issue is not None),
+            key=lambda task: task.priority_issue.opened_at,
+            default=None,
+        )
+        if oldest is None:
+            return None
+        return ListingChoice(
+            listed_because=ListingReason.PRIORITY_ISSUE, tasks=[oldest]
+        )
 
     def _review_before(
         self, *, task: AssessedTask, awake: list[AssessedTask], order: WorkOrder

@@ -51,6 +51,7 @@ from basstler.recommender.owner_identity import (
     OwnerIdentity,
     RepositoryOfArea,
 )
+from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import (
@@ -2443,3 +2444,84 @@ def test_the_command_leaves_out_the_saves_it_is_given(
 
     written = Observations.read_from(folder=observed_world.private_folder)
     assert [work.work.item_identifier for work in written.works] == ["paint-door"]
+
+
+# %% issues of accounts that go first
+
+CLIENT = GitHubAccount(login="Bakery-Client")
+"""
+An account whose issues the owner wants first.
+"""
+
+
+def clients_issue(*, number: int, **fields: Any) -> DatedIssue:
+    """
+    :param number: Its number in the fork.
+    :param fields: What else GitHub says of it.
+    :return: An open issue the client opened there, assigned to nobody.
+    """
+    issue = listed_on_github(number=number, pull_request=None, closed_at=None)
+    return replace(issue, **{"author": CLIENT, **fields})
+
+
+def with_clients_issues(*, world: ObservedWorld) -> ObservedWorld:
+    """
+    :param world: A world without plans.
+    :return: It with an owner who wants the client's issues first, of which #41 and #42
+        wait for them.
+    """
+    OwnerSettings(
+        priority_issue_authors=(GitHubAccount(login="bakery-client"),)
+    ).write_to(folder=world.private_folder)
+    world.pull_requests.reading_account = OWNER_ACCOUNT
+    world.pull_requests.dated_issues[FORK] = [
+        clients_issue(number=41),
+        clients_issue(number=42, assignees=(COLLEAGUE, OWNER_ACCOUNT)),
+        clients_issue(number=43, assignees=(COLLEAGUE,)),
+        clients_issue(number=44, author=COLLEAGUE),
+        clients_issue(number=45, closed_at=CLOSED_AT),
+        clients_issue(number=46, listed_pull_request=ListedPullRequest()),
+    ]
+    return replace(
+        world,
+        owner=OwnerIdentity(
+            other_repositories=(
+                RepositoryOfArea(repository=FORK, focus_area_name="startup"),
+            )
+        ),
+    )
+
+
+def test_the_open_issues_of_a_named_account_that_wait_for_the_owner_are_seen(
+    observed_world: ObservedWorld,
+):
+    """
+    Assigned to nobody or to the owner too; in a repository no plan covers.
+    """
+    issues = with_clients_issues(world=observed_world).look().priority_issues
+
+    assert [issue.work.number for issue in issues] == [41, 42]
+    first = issues[0]
+    assert (first.title, first.author, first.opened_at, first.focus_area_name) == (
+        "Fetch bucket 41",
+        CLIENT,
+        LOOK - timedelta(days=9),
+        "startup",
+    )
+
+
+def test_such_an_issue_stays_while_its_repository_cannot_be_read(
+    observed_world: ObservedWorld,
+):
+    """
+    As it was last seen.
+    """
+    client_world = with_clients_issues(world=observed_world)
+    before = client_world.look()
+    client_world.pull_requests.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="issues", reason="gone"
+    )
+
+    after = client_world.look(made_at=NEXT_LOOK)
+
+    assert after.priority_issues == before.priority_issues != ()

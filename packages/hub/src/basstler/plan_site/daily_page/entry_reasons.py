@@ -121,6 +121,7 @@ class EntryReasons:
         return {
             reason.text: reason
             for reason in (
+                *self._priority_reasons(),
                 *self._told_reasons(),
                 *self._waiting_reasons(),
                 *self._find_out_reasons(),
@@ -143,6 +144,16 @@ class EntryReasons:
         What is known of the entry's work, ``None`` when no plan, issue or file has it.
         """
         return self.facts.task_of(work=self.entry.work)
+
+    def _priority_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: Whose issue it is, where that goes before all other work.
+        """
+        if self._task is not None and self._task.priority_issue is not None:
+            yield ShownReason(
+                text=self._task.priority_issue.reason,
+                basis=EvidenceBasis.MEASURED,
+            )
 
     def _told_reasons(self) -> Iterator[ShownReason]:
         """

@@ -22,18 +22,21 @@ from basstler_testing.recorded_pull_requests import OPEN
 
 from .conftest import FORK, LOOK, ObservedWorld
 from .test_state_gathering import (
+    CLOSED_AT,
     COLLEAGUE,
     EARLIER_COMMIT,
     LATER_DAY,
     NEWEST_COMMIT,
     OWNER_ACCOUNT,
     PLANNED_DAY,
+    clients_issue,
     finishing,
     list_review,
     listed_on_github,
     plan_of,
     review_of,
     show_beside_list,
+    with_clients_issues,
 )
 
 # %% what the tests share
@@ -252,3 +255,31 @@ def test_nothing_is_asked_when_no_list_holds_open_work(listed_world: ObservedWor
 
     assert after == before
     assert tuple(listed_world.pull_requests.looked_up) == asked
+
+
+# %% issues of accounts that go first
+
+
+@pytest.mark.parametrize(
+    ("change", "numbers"),
+    [
+        ({}, [41, 42]),
+        ({"closed_at": CLOSED_AT}, [42]),
+        ({"assignees": (COLLEAGUE,)}, [42]),
+    ],
+    ids=["unchanged", "closed", "assigned to a colleague"],
+)
+def test_an_issue_that_waited_for_the_owner_is_read_again(
+    change: dict[str, object], numbers: list[int], observed_world: ObservedWorld
+):
+    """
+    Although no list held it yet.
+    """
+    client_world = with_clients_issues(world=observed_world)
+    client_world.look()
+    issues = client_world.pull_requests.dated_issues[FORK]
+    issues[0] = clients_issue(number=41, **change)
+
+    after = refresh(world=client_world)
+
+    assert [issue.work.number for issue in after.priority_issues] == numbers

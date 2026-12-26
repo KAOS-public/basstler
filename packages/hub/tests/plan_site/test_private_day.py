@@ -12,7 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from basstler.github.repository import Repository
+from basstler.github.account import GitHubAccount
+from basstler.github.repository import IssueReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan_site.cards import ResolveLabel, StartLabel
 from basstler.plan_site.chip_tone import ChipTone
@@ -21,6 +22,7 @@ from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.plan_site.exceptions import ListedWorkUnknown
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
+from basstler.plan_site.private_ranking_command import write_daily_list
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     ActionLabel,
@@ -37,12 +39,15 @@ from basstler.plan_site.private_day.task_actions import (
 )
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.extra_work import ExtraWorkTask
+from basstler.recommender.observations import Observations
 from basstler.recommender.outside_work import (
     OutsideWork,
     OutsideWorkState,
     OutsideWorkTask,
 )
+from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_words import PHD_WORD
+from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.short_texts import FoldedTaskLimits
@@ -734,4 +739,46 @@ def test_a_text_whose_source_has_changed_is_not_shown(morning: PrivateMorning):
 
     assert maker.task_from(task=changed) == (
         PrivateTaskMaker(facts=morning.facts).task_from(task=changed)
+    )
+
+
+# %% issues of accounts that go first
+
+
+def test_an_issue_of_a_named_account_leads_the_day_and_says_who_waits(
+    morning: PrivateMorning,
+):
+    """
+    Although nobody judged it; its button and its links are those of any issue.
+    """
+    client = GitHubAccount(login="bakery-client")
+    issue = PriorityIssue(
+        work=IssueReference(
+            repository=Repository(owner="bakery", name="shop"), number=5
+        ),
+        title="The till shows no price",
+        author=client,
+        opened_at=datetime(2030, 1, 18, 9, tzinfo=UTC),
+        focus_area_name="household",
+    )
+    folder = morning.private_folder
+    replace(
+        OwnerSettings.read_from(folder=folder), priority_issue_authors=(client,)
+    ).write_to(folder=folder)
+    replace(Observations.read_from(folder=folder), priority_issues=(issue,)).write_to(
+        folder=folder
+    )
+    write_daily_list(
+        morning.settings,
+        recommendations=morning.recommendations,
+        output=morning.daily_list,
+    )
+
+    first = morning.day.today[0]
+
+    assert (first.work, first.title, first.is_question, first.reason) == (
+        issue.work,
+        issue.title,
+        False,
+        "bakery-client waits for you.",
     )

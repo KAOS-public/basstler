@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from basstler.github.account import GitHubAccount
+from basstler.github.repository import IssueReference
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import OwnerKnowledge
@@ -50,7 +52,7 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.open_pull_request_task import OpenPullRequestTask
 from basstler.recommender.open_work import OpenWork
-from basstler.recommender.owner_settings import NewWorkRule
+from basstler.recommender.owner_settings import NewWorkRule, OwnerSettings
 from basstler.recommender.page_answers import (
     NotNeededAnswer,
     PageAnswers,
@@ -60,6 +62,7 @@ from basstler.recommender.page_answers import (
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import QuestionDocument
+from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -332,6 +335,120 @@ def listed(plan: DayPlan) -> list[tuple[str, ListingReason]]:
     :return: The title of each entry and why it was taken.
     """
     return [(entry.task.title, entry.listed_because) for entry in plan.entries]
+
+
+# %% issues of accounts that go first
+
+CLIENT = GitHubAccount(login="Bakery-Client")
+"""
+An account whose issues the owner wants first.
+"""
+
+
+def issue_of(*, number: int, days_old: int, **fields: Any) -> PriorityIssue:
+    """
+    :param number: Its number, which is also its title.
+    :param days_old: How many days ago it was opened.
+    :param fields: What else is said of it.
+    :return: An open issue of :data:`CLIENT` that counts for the tooling.
+    """
+    given = {"focus_area_name": "tooling", "author": CLIENT, **fields}
+    return PriorityIssue(
+        work=IssueReference(repository=REPOSITORY, number=number),
+        title=f"Issue {number}",
+        opened_at=NOW - timedelta(days=days_old),
+        **given,
+    )
+
+
+def clients_day(
+    *issues: PriorityIssue, authors: tuple[GitHubAccount, ...], **inputs: Any
+) -> DayPlan:
+    """
+    :param issues: What the last look saw open.
+    :param authors: The accounts whose issues go first.
+    :param inputs: The owner's other private inputs.
+    :return: The list of a day whose thesis is behind its least share.
+    """
+    return plan_day(
+        item("chapter", area="thesis"),
+        knowledge=knowing(
+            "chapter",
+            settings=OwnerSettings(priority_issue_authors=authors),
+            observations=Observations(made_at=NOW, priority_issues=issues),
+            **inputs,
+        ),
+        new_work=NewWorkRule.FREE,
+    )
+
+
+def test_an_issue_of_a_named_account_comes_before_every_share_the_oldest_first():
+    """
+    Nobody judged whom it helps, and it is no new idea that needs a case.
+    """
+    plan = clients_day(
+        issue_of(number=8, days_old=1),
+        issue_of(number=9, days_old=4),
+        authors=(GitHubAccount(login="bakery-client"),),
+    )
+
+    assert listed(plan) == [
+        ("Issue 9", ListingReason.PRIORITY_ISSUE),
+        ("Issue 8", ListingReason.PRIORITY_ISSUE),
+        ("chapter", ListingReason.AREA_BEHIND_LEAST_SHARE),
+    ]
+    first = plan.entries[0]
+    assert (first.task.focus_area_name, first.idea_case, first.start.url) == (
+        "tooling",
+        None,
+        REPOSITORY.issue_url(number=9),
+    )
+    assert plan.hidden_counts == {}
+
+
+def test_a_week_that_is_full_does_not_hold_such_an_issue_back():
+    """
+    Its area is past its most share and the day has no points left.
+    """
+    plan = clients_day(
+        issue_of(number=8, days_old=1),
+        authors=(CLIENT,),
+        work_log=done(points=9, area="tooling"),
+    )
+
+    assert listed(plan) == [("Issue 8", ListingReason.PRIORITY_ISSUE)]
+
+
+def test_an_issue_of_an_account_named_no_more_is_not_listed():
+    """
+    Although the last look still saw it.
+    """
+    plan = clients_day(issue_of(number=8, days_old=1), authors=())
+
+    assert listed(plan) == [("chapter", ListingReason.AREA_BEHIND_LEAST_SHARE)]
+
+
+def test_such_an_issue_that_was_put_off_stays_away():
+    """
+    The owner's answer about the issue itself counts more.
+    """
+    work = IssueReference(repository=REPOSITORY, number=8)
+    plan = clients_day(
+        issue_of(number=8, days_old=1),
+        authors=(CLIENT,),
+        snoozed=SnoozedWorks(
+            works=(
+                SnoozedWork(
+                    work=work,
+                    reason="later",
+                    put_off_on=MONDAY - timedelta(days=1),
+                    until=MONDAY + timedelta(days=3),
+                ),
+            )
+        ),
+    )
+
+    assert listed(plan) == [("chapter", ListingReason.AREA_BEHIND_LEAST_SHARE)]
 
 
 # %% what comes first

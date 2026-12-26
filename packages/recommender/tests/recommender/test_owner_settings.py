@@ -12,6 +12,7 @@ from typing import Any
 import pydantic
 import pytest
 
+from basstler.github.account import GitHubAccount
 from basstler.recommender.exceptions import SettingFitsNoTarget
 from basstler.recommender.owner_settings import (
     EntriesADay,
@@ -22,6 +23,7 @@ from basstler.recommender.owner_settings import (
     SnoozeDays,
     ToolsMostShare,
 )
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.text_file import TextFile
 
@@ -32,6 +34,13 @@ from .ranked_work_builders import daily_list_policy
 SETTINGS = OwnerSettings.read_from(folder=DailyListDataset.MORNING_INPUTS.value)
 """
 The dataset's settings: a confirmed least share and an unconfirmed list length.
+"""
+
+PAGE_ANSWER = PageDocumentPath(
+    collection=PageCollection.SETTINGS, identifier="entries-a-day"
+)
+"""
+The answer of the page that changed a setting.
 """
 
 
@@ -137,6 +146,30 @@ def test_settings_are_read_back_as_written(tmp_path: Path):
     )
 
     assert OwnerSettings.read_from(folder=tmp_path) == SETTINGS
+
+
+def test_the_accounts_whose_issues_go_first_are_kept_when_a_setting_changes(
+    tmp_path: Path,
+):
+    """
+    The file names each by its login alone, and nobody by default.
+    """
+    TextFile(path=tmp_path / OwnerSettings.file_name).write(
+        text=json.dumps({"priority_issue_authors": ["bakery-client"]})
+    )
+    settings = OwnerSettings.read_from(folder=tmp_path)
+
+    changed = settings.with_setting(
+        changed=EntriesADay(value=7, page_answer=PAGE_ANSWER)
+    )
+    changed.write_to(folder=tmp_path)
+    kept = OwnerSettings.read_from(folder=tmp_path).without_answers(
+        withdrawn=(PAGE_ANSWER,)
+    )
+
+    assert kept == settings
+    assert kept.priority_issue_authors == (GitHubAccount(login="bakery-client"),)
+    assert OwnerSettings().priority_issue_authors == ()
 
 
 @pytest.mark.parametrize(

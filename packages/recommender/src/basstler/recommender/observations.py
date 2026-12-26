@@ -19,6 +19,7 @@ from basstler.recommender.priority_policy import (
     NamedPolicyEntry,
     PolicySection,
 )
+from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import (
     CalendarDayText,
     HasWorkReference,
@@ -440,6 +441,13 @@ class Observations(
     """
     The pull requests merged lately that no plan names and that hold no commit of
     theirs.
+    """
+
+    priority_issues: Annotated[
+        tuple[PriorityIssue, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The open issues that go first.
     """
 
     @cached_property

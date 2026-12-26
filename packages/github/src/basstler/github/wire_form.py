@@ -14,6 +14,7 @@ from pydantic_core import core_schema
 
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
+from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.json_model import ObjectReader
@@ -183,6 +184,18 @@ class RepositoryFullName(WireForm[Repository]):
 
 
 # %% a commit named by its object hash
+
+
+class AccountLogin(WireForm[GitHubAccount]):
+    """
+    An account written as its login.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> GitHubAccount:
+        return GitHubAccount(login=value)
+
+    def write(self, *, owned: GitHubAccount) -> str:
+        return owned.login
 
 
 class CommitObjectHash(WireForm[GitCommit]):

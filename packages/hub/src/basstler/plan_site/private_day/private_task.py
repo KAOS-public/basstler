@@ -206,6 +206,8 @@ class PrivateTaskMaker:
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
+        if task.priority_issue is not None:
+            reason = task.priority_issue.reason
         if is_question:
             reason = NOBODY_KNOWS
         shown = PrivateTask(

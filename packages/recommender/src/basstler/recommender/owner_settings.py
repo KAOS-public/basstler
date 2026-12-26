@@ -15,6 +15,8 @@ import pydantic
 from pydantic import AfterValidator, AwareDatetime, ConfigDict, Field
 
 from basstler.class_property import classproperty
+from basstler.github.account import GitHubAccount
+from basstler.github.wire_form import AccountLogin
 from basstler.recommender.exceptions import (
     SettingFitsNoTarget,
 )
@@ -710,6 +712,14 @@ class OwnerSettings(
     Each setting at most once; the recommended value holds for one that is missing.
     """
 
+    priority_issue_authors: Annotated[
+        tuple[Annotated[GitHubAccount, AccountLogin()], ...],
+        Field(exclude_if=lambda accounts: not accounts),
+    ] = ()
+    """
+    The accounts whose open issues go first on the list while they wait for the owner.
+    """
+
     @classproperty
     def every_kind(cls) -> tuple[type[OwnerSetting], ...]:
         """
@@ -805,7 +815,8 @@ class OwnerSettings(
         :param changed: A setting.
         :return: The settings with it in place of an earlier one of its kind.
         """
-        return OwnerSettings(
+        return replace(
+            self,
             settings=(
                 *(
                     setting
@@ -813,7 +824,7 @@ class OwnerSettings(
                     if setting.identifier != changed.identifier
                 ),
                 changed.in_place_of(written=self.written(kind=type(changed))),
-            )
+            ),
         )
 
     def made_from(self, *, answer: PageDocumentPath) -> OwnerSetting | None:
@@ -833,7 +844,8 @@ class OwnerSettings(
         :param withdrawn: Answers taken back.
         :return: The settings with what held before each of these.
         """
-        return OwnerSettings(
+        return replace(
+            self,
             settings=tuple(
                 held
                 for setting in self.settings
@@ -845,5 +857,5 @@ class OwnerSettings(
                     )
                 )
                 is not None
-            )
+            ),
         )

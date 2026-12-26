@@ -68,6 +68,8 @@ from basstler.recommender.observations import (
     PaperDay,
     SentReview,
 )
+from basstler.recommender.owner_settings import OwnerSettings
+from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.shown_days import ShownDays
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
@@ -265,6 +267,11 @@ class StateGathering:
     The owner's lists so far.
     """
 
+    priority_issue_authors: tuple[GitHubAccount, ...] = ()
+    """
+    :attr:`OwnerSettings.priority_issue_authors`.
+    """
+
     days_of_merges: int = 70
     """
     How many days back merged pull requests are looked at one by one, which has to cover
@@ -316,6 +323,9 @@ class StateGathering:
             owner=owner,
             skipped_plan_commits=skipped_plan_commits,
             shown=ShownDays.read_from(folder=private_folder),
+            priority_issue_authors=OwnerSettings.read_from(
+                folder=private_folder
+            ).priority_issue_authors,
         )
 
     def observations(self) -> Observations:
@@ -368,6 +378,14 @@ class StateGathering:
             merges_by_others=(
                 *self._merges_by_others,
                 *self._not_read_again(pull_requests=previous.merges_by_others),
+            ),
+            priority_issues=(
+                *self._priority_issues(),
+                *(
+                    issue
+                    for issue in previous.priority_issues
+                    if self._is_unread_repository(repository=issue.work.repository)
+                ),
             ),
         )
 
@@ -608,6 +626,16 @@ class StateGathering:
             for issue in self.pull_requests.every_issue(repository=repository)
             if IssueReference(repository=repository, number=issue.number) in awaited
         )
+
+    def candidates_for_priority(
+        self, *, repository: Repository
+    ) -> Iterable[DatedIssue]:
+        """
+        :param repository: A repository that can be read.
+        :return: The issues of it that may go before all other work, as GitHub has them
+            now.
+        """
+        return self.pull_requests.every_issue(repository=repository)
 
     def comments_looked_at(
         self, *, repository: Repository
@@ -895,6 +923,34 @@ class StateGathering:
         The owner's account, ``None`` when nothing says.
         """
         return self.pull_requests.account()
+
+    def _priority_issues(self) -> Iterator[PriorityIssue]:
+        """
+        :return: Each open issue of :attr:`priority_issue_authors` that is assigned to
+            nobody or to the owner.
+        """
+        if not self.priority_issue_authors:
+            return
+        for repository in self._repositories_with_pull_requests:
+            for issue in self.candidates_for_priority(repository=repository):
+                if (
+                    issue.closed_at is None
+                    and issue.listed_pull_request is None
+                    and not issue.is_assigned_only_to_others(
+                        account=self._owner_account
+                    )
+                    and any(
+                        issue.author.is_same_account(other=account)
+                        for account in self.priority_issue_authors
+                    )
+                ):
+                    yield PriorityIssue(
+                        work=IssueReference(repository=repository, number=issue.number),
+                        title=issue.title,
+                        author=issue.author,
+                        opened_at=issue.opened_at,
+                        focus_area_name=self._usual_area_by_repository.get(repository),
+                    )
 
     def _waiting_in_no_plan(self) -> Iterator[SeenPullRequest]:
         """

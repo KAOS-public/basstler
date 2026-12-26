@@ -46,7 +46,7 @@ class ListedWorkLook(StateGathering):
         the work looked at.
         """
         previous = self.look.previous
-        if not self.listed_works:
+        if not self.listed_works and not previous.priority_issues:
             return previous
         seen = super().observations()
         return replace(
@@ -60,6 +60,7 @@ class ListedWorkLook(StateGathering):
                     for merged in (*previous.merges_by_others, *seen.merges_by_others)
                 }.values()
             ),
+            priority_issues=seen.priority_issues,
         )
 
     # %% what is looked at
@@ -146,6 +147,7 @@ class ListedWorkLook(StateGathering):
             *(piece.repository for piece in self.pieces_looked_at),
             *(reference.repository for reference in self.pull_requests_looked_at),
             *(reference.repository for reference in self._review_days_by_pull_request),
+            *(issue.work.repository for issue in self.look.previous.priority_issues),
         )
 
     @cached_property
@@ -199,6 +201,20 @@ class ListedWorkLook(StateGathering):
             if reference.repository != repository or reference not in self.listed_works:
                 continue
             issue = self.pull_requests.issue(reference=reference)
+            if issue is not None:
+                yield issue
+
+    def candidates_for_priority(
+        self, *, repository: Repository
+    ) -> Iterator[DatedIssue]:
+        """
+        :meth:`StateGathering.candidates_for_priority`, those that went first at the
+        last look, each read on its own; a new one waits for the look at everything.
+        """
+        for known in self.look.previous.priority_issues:
+            if known.work.repository != repository:
+                continue
+            issue = self.pull_requests.issue(reference=known.work)
             if issue is not None:
                 yield issue
 
