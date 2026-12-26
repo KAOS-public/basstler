@@ -5,9 +5,11 @@ What a call reaches its callee through, and so the definitions it may reach.
 from __future__ import annotations
 
 import ast
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, replace
 from enum import Enum, auto
+
+from krrood.patterns.interface import Interface
 
 from basstler.review_triage.call_scope import CallScope
 from basstler.review_triage.definitions import ClassDefinition
@@ -18,7 +20,7 @@ from basstler.review_triage.signatures import Signature, SignatureReader
 # %% targets
 
 
-class CallTarget(ABC):
+class CallTarget(Interface):
     """
     What one call reaches its callee through, and so the definitions it may reach.
     """
