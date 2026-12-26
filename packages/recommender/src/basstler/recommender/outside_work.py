@@ -268,6 +268,11 @@ class OutsideWorkTask(WorkTask):
     :attr:`OutsideWait.needed_answer`, ``None`` when nothing says.
     """
 
+    has_visible_end: bool = False
+    """
+    :attr:`WorkTask.has_visible_end`, as far as the last look could read its page.
+    """
+
     @property
     def starts_new_work(self) -> bool:
         """

@@ -13,19 +13,37 @@ import pytest
 
 from basstler.github.states import RestPullRequestState
 from basstler.github.repository import Repository
+from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.day_plan import DayPlan, DayPlanner, HiddenReason
 from basstler.recommender.exceptions import UndeclaredFocusArea
-from basstler.recommender.observations import Observations
+from basstler.recommender.observations import (
+    Observations,
+    ObservedSource,
+    ObservedWork,
+    SentReview,
+)
+from basstler.recommender.outside_work import (
+    OutsideWork,
+    OutsideWorks,
+    OutsideWorkState,
+)
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import Beneficiary, BenefitSize
 from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.work_reference import (
+    ExtraWorkReference,
+    IssueReference,
+    WorkReference,
+)
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
+
+from .ranked_work_builders import item_reference
 
 MONDAY = date(2030, 1, 21)
 """
@@ -217,3 +235,151 @@ def test_a_review_begun_on_one_of_them_is_listed_still():
     )
 
     assert tasks["change 9"].unsent_comment_count == 2
+
+
+# %% how its end is known
+
+KITCHEN = Repository.parse(text="example/kitchen")
+"""
+The repository no ranking covers.
+"""
+
+PULL_REQUEST = IssueReference(repository=KITCHEN, number=30)
+"""
+One of its pull requests.
+"""
+
+
+def kitchen_read(*, problem: str | None = None, **observed: Any) -> Observations:
+    """
+    :param problem: Why its pull requests could not be read, ``None`` when they were.
+    :param observed: What else was seen.
+    :return: What a look saw that asked for its pull requests.
+    """
+    return Observations(
+        sources=(
+            ObservedSource(
+                name=ObservedSource.name_of_pull_requests(repository=KITCHEN),
+                problem=problem,
+            ),
+        ),
+        **observed,
+    )
+
+
+def only_task(
+    *, work: WorkReference, task_kind: TaskKind, observations: Observations
+) -> AssessedTask:
+    """
+    :param work: A piece of work outside the ranking.
+    :param task_kind: What the owner does.
+    :param observations: What the last look saw.
+    :return: What is known of it when there is nothing else.
+    """
+    outside = OutsideWork(
+        work=work,
+        title="The new menu",
+        task_kind=task_kind,
+        focus_area_name="tooling",
+        state=OutsideWorkState.IDEA,
+    )
+    knowledge = replace(
+        OUTSIDE_KNOWLEDGE,
+        outside_works=OutsideWorks(items=(outside,)),
+        observations=observations,
+    )
+    return assessed(knowledge=knowledge)["The new menu"]
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "observations", "is_visible"),
+    [
+        (TaskKind.REVIEW, kitchen_read(), True),
+        (TaskKind.BUILD, kitchen_read(), True),
+        (TaskKind.WRITE, kitchen_read(), True),
+        (TaskKind.ANSWER, kitchen_read(), False),
+        (TaskKind.READ, kitchen_read(), False),
+        (TaskKind.DECIDE, kitchen_read(), False),
+        (TaskKind.REVIEW, kitchen_read(problem="gone"), False),
+        (TaskKind.BUILD, kitchen_read(problem="gone"), False),
+        (TaskKind.REVIEW, Observations(), False),
+    ],
+)
+def test_the_end_of_outside_work_is_visible_only_where_a_look_can_see_it(
+    task_kind: TaskKind, observations: Observations, is_visible: bool
+):
+    """
+    A step that leaves its page open shows nowhere, but a review does.
+    """
+    task = only_task(work=PULL_REQUEST, task_kind=task_kind, observations=observations)
+
+    assert task.has_visible_end is is_visible
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "pull_request", "is_visible"),
+    [
+        (TaskKind.BUILD, None, True),
+        (TaskKind.REVIEW, None, False),
+        (TaskKind.REVIEW, open_pull_request(number=30), True),
+        (TaskKind.READ, open_pull_request(number=30), False),
+    ],
+)
+def test_the_end_of_an_item_of_a_plan_is_visible_once_the_item_was_seen(
+    task_kind: TaskKind, pull_request: SeenPullRequest | None, is_visible: bool
+):
+    """
+    Its review needs a pull request that was read.
+    """
+    menu = item_reference("menu")
+    seen_item = ObservedWork(work=menu, pull_request=pull_request)
+
+    task = only_task(
+        work=menu, task_kind=task_kind, observations=kitchen_read(works=(seen_item,))
+    )
+
+    assert task.has_visible_end is is_visible
+
+
+@pytest.mark.parametrize("task_kind", [TaskKind.BUILD, TaskKind.REVIEW])
+def test_the_end_of_work_with_no_page_is_never_visible(task_kind: TaskKind):
+    """
+    Nor of an item no look saw.
+    """
+    assert [
+        only_task(
+            work=work, task_kind=task_kind, observations=kitchen_read()
+        ).has_visible_end
+        for work in (ExtraWorkReference(identifier="menu"), item_reference("menu"))
+    ] == [False, False]
+
+
+@pytest.mark.parametrize(
+    ("task_kind", "covers_newest_commit", "absence_reason"),
+    [
+        (TaskKind.REVIEW, True, AbsenceReason.STEP_DONE),
+        (TaskKind.REVIEW, False, None),
+        (TaskKind.ANSWER, True, None),
+    ],
+)
+def test_a_review_sent_on_the_newest_commit_ends_an_outside_review(
+    task_kind: TaskKind,
+    covers_newest_commit: bool,
+    absence_reason: AbsenceReason | None,
+):
+    """
+    A new commit brings it back, and no other step ends with it.
+    """
+    sent = SentReview(
+        pull_request=PULL_REQUEST,
+        day=MONDAY,
+        covers_newest_commit=covers_newest_commit,
+    )
+
+    task = only_task(
+        work=PULL_REQUEST,
+        task_kind=task_kind,
+        observations=kitchen_read(sent_reviews=(sent,)),
+    )
+
+    assert task.absence_reason is absence_reason

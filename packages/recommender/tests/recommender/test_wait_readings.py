@@ -1,6 +1,7 @@
 """
 Tests of what the owner's sentences on what put off work waits for were read to mean.
 """
+
 from __future__ import annotations
 
 from datetime import date

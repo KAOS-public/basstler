@@ -1087,7 +1087,11 @@ class OwnerKnowledge:
         for work in self.outside_works.items:
             if work.is_owners_turn:
                 yield OutsideWorkTask(
-                    work=work, needed_answer=needed_answers.get(work.work_name)
+                    work=work,
+                    needed_answer=needed_answers.get(work.work_name),
+                    has_visible_end=self.observations.shows_end_of(
+                        work=work.work, task_kind=work.task_kind
+                    ),
                 )
 
     def absence_reason_of(self, *, task: WorkTask, day: date) -> AbsenceReason | None:
@@ -1859,6 +1863,11 @@ class OwnerKnowledge:
         )
         if assessed.absence_reason is None and (
             (pull_request is not None and pull_request.waits_for_others)
+            or (
+                pull_request is None
+                and assessed.task_kind is TaskKind.REVIEW
+                and work_name in self.observations.names_reviewed
+            )
             or self._was_step_done_lately(
                 step=WorkStep(work_name=work_name, task_kind=assessed.task_kind),
                 day=day,

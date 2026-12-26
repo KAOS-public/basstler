@@ -14,6 +14,7 @@ from pydantic import AfterValidator, AwareDatetime, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.priority_policy import (
+    FALSE_LEFT_OUT,
     UNSET_LEFT_OUT,
     NamedPolicyEntry,
     PolicySection,
@@ -29,9 +30,12 @@ from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.work_reference import (
     IssueNamedInFile,
+    IssueReference,
     WorkNamedInFile,
+    WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.work_task import TaskKind
 
 # %% one observation
 
@@ -290,6 +294,14 @@ class ObservedSource(NamedPolicyEntry):
     def distinguishing_name(self) -> str:
         return self.name.casefold()
 
+    @staticmethod
+    def name_of_pull_requests(*, repository: Repository) -> str:
+        """
+        :param repository: A repository.
+        :return: The name of its pull requests as a source.
+        """
+        return f"pull requests of {repository}"
+
 
 class PaperDay(PolicySection):
     """
@@ -340,6 +352,11 @@ class SentReview(NamedPolicyEntry):
     changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
     """
     How many lines somebody wrote it adds and deletes, ``None`` when nothing says.
+    """
+
+    covers_newest_commit: Annotated[bool, FALSE_LEFT_OUT] = False
+    """
+    Whether they reviewed the newest commit as well, so far as anything says.
     """
 
     @property
@@ -431,6 +448,46 @@ class Observations(
         Each observed work by its :attr:`~HasWorkReference.work_name`.
         """
         return {work.work_name: work for work in self.works}
+
+    @cached_property
+    def names_reviewed(self) -> frozenset[str]:
+        """
+        What a list can have called each piece of work whose newest commit the owner
+        reviewed.
+        """
+        return frozenset().union(
+            *(
+                review.names
+                for review in self.sent_reviews
+                if review.covers_newest_commit
+            )
+        )
+
+    def reads_pull_requests_of(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether the last look could read its issues and pull requests.
+        """
+        name = ObservedSource.name_of_pull_requests(repository=repository)
+        source = self.source_by_name.get(name.casefold())
+        return source is not None and source.problem is None
+
+    def shows_end_of(self, *, work: WorkReference, task_kind: TaskKind) -> bool:
+        """
+        :param work: A piece of work.
+        :param task_kind: What the owner does with it.
+        :return: Whether a look sees when they did it.
+        """
+        if task_kind.leaves_work_open and task_kind is not TaskKind.REVIEW:
+            return False
+        if isinstance(work, IssueReference):
+            return self.reads_pull_requests_of(repository=work.repository)
+        observed = self.work_by_name.get(
+            WorkReferenceText().caseless_name_of(reference=work)
+        )
+        return observed is not None and (
+            task_kind is not TaskKind.REVIEW or observed.pull_request is not None
+        )
 
     @cached_property
     def source_by_name(self) -> dict[str, ObservedSource]:

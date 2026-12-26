@@ -53,7 +53,12 @@ from basstler.recommender.owner_identity import (
 )
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
-from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
+from basstler.recommender.shown_days import (
+    ListedTask,
+    ShownDay,
+    ShownDays,
+    ShownEntry,
+)
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
@@ -1703,6 +1708,81 @@ def test_a_pull_request_listed_by_its_number_is_read_and_one_never_listed_is_not
     assert source.reviews_looked_up == [
         PullRequestReference(repository=FORK, number=11)
     ]
+
+
+def show_beside_list(
+    *, world: ObservedWorld, work: WorkReference, task_kind: TaskKind, days_ago: int = 1
+) -> None:
+    """
+    :param world: A world.
+    :param work: What the page showed on no list.
+    :param task_kind: What the owner was to do.
+    :param days_ago: How many days before the look it was last shown.
+    """
+    ShownDays(
+        entries=(
+            ShownEntry(
+                identifier="beside",
+                last_day=(LOOK - timedelta(days=days_ago)).date(),
+                title="Beside the list",
+                work=work,
+                task_kind=task_kind,
+            ),
+        )
+    ).write_to(folder=world.private_folder)
+
+
+@pytest.mark.parametrize(
+    ("commit", "task_kind", "covers_newest_commit"),
+    [
+        (NEWEST_COMMIT, TaskKind.REVIEW, [True]),
+        (EARLIER_COMMIT, TaskKind.REVIEW, [False]),
+        (NEWEST_COMMIT, TaskKind.READ, []),
+    ],
+)
+def test_a_review_asked_for_beside_the_list_is_seen_sent(
+    commit: GitCommit,
+    task_kind: TaskKind,
+    covers_newest_commit: list[bool],
+    reviewing_world: ObservedWorld,
+):
+    """
+    Of a colleague's pull request no plan names and nobody asked them on GitHub.
+    """
+    reference = PullRequestReference(repository=FORK, number=15)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(
+        OPEN, author=COLLEAGUE, head_commit=NEWEST_COMMIT.object_hash
+    )
+    source.reviews[reference] = [review_of(commit=commit, days_ago=5)]
+    show_beside_list(
+        world=reviewing_world,
+        work=IssueReference(repository=FORK, number=15),
+        task_kind=task_kind,
+    )
+
+    sent = reviewing_world.look().sent_reviews
+
+    assert [review.covers_newest_commit for review in sent] == covers_newest_commit
+
+
+@pytest.mark.parametrize(
+    ("days_ago", "is_seen"), [(1, True), (20, False)], ids=["lately", "before"]
+)
+def test_an_issue_shown_beside_the_list_is_seen_closed(
+    days_ago: int, is_seen: bool, listing_world: ObservedWorld
+):
+    """
+    As one of the list is.
+    """
+    work = IssueReference(repository=FORK, number=31)
+    show_beside_list(
+        world=listing_world, work=work, task_kind=TaskKind.BUILD, days_ago=days_ago
+    )
+
+    works = merged_works(observations=listing_world.look())
+
+    assert [seen.work for seen in works] == ([work] if is_seen else [])
 
 
 @pytest.mark.parametrize(
