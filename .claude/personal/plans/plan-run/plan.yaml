@@ -4,8 +4,8 @@ title: '/plan-run: run a whole plan, with a judge for open points'
 description: '/plan-run <plan-id> carries a plan through its items: one builder session per item on the
   item''s recommended model, a separate judge session that settles what the record already answers and
   checks the work against the code rules and AGENTS.md, and one batched queue for what is reserved for
-  the user. It builds on the per-item loop of plan agentic-loops (draft #315) and keeps only what is new;
-  it is that plan''s whole-plan-loop.
+  the owner. Guards decide when an item is done, when a run stops and what no session may change. It holds
+  what was kept of the plans agentic-loops and loop-review-quality, whose automatic loop (#315) was closed.
 
   '
 default_repository: KAOS-public/basstler
@@ -18,11 +18,14 @@ tracks:
 - id: foundations
   name: Next step, reserved list and posts
   wave: build
+- id: guards
+  name: When an item is done, and what stops a run
+  wave: build
 - id: skills
   name: Judge and orchestrator skills
   wave: build
 - id: trial
-  name: Trial on a real plan
+  name: Trial on a real plan, and what it showed
   wave: trial
 items:
 - id: spike
@@ -32,12 +35,11 @@ items:
   status: deferred
   difficulty: open-ended
   kind: feature
-  notes: 'In a throwaway session, before any code: a child started with CloudSessionTool.CREATE_SESSION
-    and the prompt /basstler:plan-item-kickoff <plan> <item> runs the skill on the model named; its permission
-    mode lets it commit, push its branch and open a draft pull request; get_session / list_sessions(children)
-    show how its last turn ended; whether a child can be held to a token budget from outside; whether
-    code-rules agents-md can write a repository''s AGENTS.md without basstler''s own Project section.
-    A failure changes the design: report it to the user before any other item starts.
+  notes: 'In a throwaway session, before any code. Orchestrators already start children that push and
+    open drafts, so only this is open: does a hook in a child session know that an orchestrator
+    started it (authority needs that); can a child be held to a token budget from outside, or only
+    read afterwards; can code-rules agents-md write a repository''s AGENTS.md without basstler''s own
+    Project section. A failure changes the design: report it to the owner before any other item starts.
 
     '
 - id: posts
@@ -48,45 +50,46 @@ items:
   status: deferred
   difficulty: routine
   kind: feature
-  notes: 'plan/run/posts.py: OpenPointsPost(GitHubPost), one section per open point (the point, the evidence,
-    what the builder would do), and JudgeVerdictPost(GitHubPost): per point decided (with the rule or
-    record it rests on), moved to item <id>, or for the user; plus a compliance section. Sent as IssueComment,
-    read back with GitHubPost.from_markdown. Kickoff and resolve gain one closing step that posts the
-    open points, also when there are none. The started/ended/handed-over step comments are agentic-loops/loud-handover''s:
-    reuse them once landed, build no second kind.
+  notes: 'In packages/orchestration. OpenPointsPost(GitHubPost): one section per open point (the
+    point, the evidence, what the builder would do). JudgeVerdictPost(GitHubPost): the round and the
+    commit judged; each finding blocking (a bug, a broken code rule or invariant, a failing check) or
+    advisory; each point decided (with the rule or record it rests on), moved to item <id>, or for the
+    owner. Sent as IssueComment, read back with GitHubPost.from_markdown. Kickoff and resolve gain one
+    closing step that posts the open points, also when there are none. No started or ended comments.
 
     '
 - id: authority
-  title: 'The reserved list: DecisionAuthority and ReservedDecision'
+  title: Sort open points by the reserved list, and stop a builder's reserved action with a hook
   track: foundations
   depends_on:
   - spike
   status: deferred
-  difficulty: routine
+  difficulty: intricate
   kind: feature
-  notes: 'plan/run/authority.py: DecisionAuthority (user, judge, other item) and ReservedDecision rules
-    as data: merging or marking ready; a change to an item''s scope or contract; anything not easily reverted,
-    a new dependency, an exception to a code rule; what repository rules or a plan''s standing rules reserve;
-    passing the budget. A test per rule. It is the same list as guardrails 4, 5 and 7 of agentic-loops/scope-action-guard:
-    one source, owned by whichever lands first, read by the other. No settings store here: limits are
-    LoopSettings (#315).
+  notes: 'The list is on main: basstler.orchestration.delegation.ReservedDecision; build no second
+    one. New: DecisionAuthority (owner, judge, other item) over it, and a PreToolUse hook, active only
+    in sessions an orchestrator started, that stops merging, releasing, deleting, reading secrets and
+    commenting upstream. A refused permission becomes an open point, never a workaround. A point no
+    entry reserves is the judge''s: add no classes by kind of question, they did not predict the
+    answers (experiment/decide-ahead). A test per entry; recorded hook calls.
 
     '
 - id: next-step
   title: 'The run''s next step: RunStep, PlanRun.next_steps, StackBase'
   track: foundations
   depends_on:
-  - posts
+  - stop-rule
+  - run-limits
   - authority
   status: deferred
   difficulty: intricate
   kind: feature
-  notes: 'packages/plan/src/basstler/plan/run/: RunStep (frozen) and RunStepKind (StrEnum): start a builder,
-    start a judge, hand the verdict to the builder, wait, ask the user, nothing left. PlanRun.next_steps()
-    from Plan/Item, DependencyReadiness.of_item, ItemLiveState and the two posts; order from DependencyResolver
-    and DependentItems, choice from work_ranker. StackBase: an item is cut from its unmerged dependency''s
-    branch; with two or more unmerged dependencies that are not one chain it waits. Command python -m
-    basstler.plan.run next --plan <id>: one JSON report. Limits are arguments.
+  notes: 'In packages/orchestration, since plan may not import the recommender. RunStep (frozen) and
+    RunStepKind (StrEnum): start a builder, start a judge, hand the verdict to the builder, wait, ask the
+    owner, nothing left. PlanRun.next_steps() from Plan/Item, DependencyReadiness, ItemLiveState, stop-rule
+    and run-limits; order from DependencyResolver and DependentItems, choice from work_ranker. StackBase:
+    an item is cut from its unmerged dependency''s branch; with two or more that are not one chain it
+    waits. One command prints one JSON report. No state file.
 
     '
 - id: judge
@@ -95,15 +98,16 @@ items:
   depends_on:
   - posts
   - authority
+  - protected-changes
   status: deferred
   difficulty: design
   kind: feature
-  notes: 'PlanItemJudgeSkill(Skill), its SKILL.md: read the brief, the diff and the open points, never
-    the builder''s transcript; run basstler code-rules check on the files the pull request changes; read
-    the changed code against the judgement rules of the repository''s AGENTS.md (none: the verdict says
-    they were not checked); sort every point by DecisionAuthority; post the verdict; never edit code.
-    plan/run/judge.py: the compliance run, and recording a point moved into another item''s notes. A reserved
-    point is never decided; a rule that seems wrong for the case goes to the user.
+  notes: 'Reads the brief, diff and open points; runs code-rules check and protected-changes; reads the
+    code against AGENTS.md; sorts each point by DecisionAuthority; posts the verdict; never edits. Looks
+    for what somebody can lose, and runs it: that text refuted 3 of 3 changes two quick readers had
+    passed (experiment/found-work-single). A fresh agent tries to refute each finding at the judged
+    commit; only what stands is posted. Round 2 waits for the owner''s answers, then reads only what
+    changed since and whether each finding is met. A rule that seems wrong goes to the owner.
 
     '
 - id: orchestrator
@@ -115,16 +119,16 @@ items:
   status: deferred
   difficulty: design
   kind: feature
-  notes: 'PlanRunSkill(Skill) with CloudSessionTool members (add send-message and send-later). Steps:
-    setup gate, stack pass, plan.run next, do each step (a builder on the item''s recommended model, a
-    judge on the scale''s top model, the verdict handed over with /plan-item-resolve), record it, schedule
-    the next check; retry a dead child at most twice; at a reserved point or the budget ask the batch,
-    post it on the tracking issue and stop cleanly. Sessions at once and the budget come from LoopSettings
-    (#315); if that is not on main yet, from arguments. FeatureHint; docs/skills.md; execution-modes.md.
+  notes: 'PlanRunSkill(Skill) with CloudSessionTool members (add send-message, send-later). Steps: setup
+    gate, stack pass, next step, do it (children start with the Delegation of basstler.orchestration, #454;
+    a verdict goes back with /plan-item-resolve), record it, schedule the next check. A child that cannot
+    start or dies is retried at most twice, then reported with the command that continues it. Where a
+    child stands: the rule of #702. At a reserved point or a limit: ask the batch, post it on the tracking
+    issue, stop. FeatureHint; docs/skills.md; execution-modes.md.
 
     '
 - id: trial
-  title: 'Trial: /plan-run design-evolution on flow_review'
+  title: 'Trial: /plan-run on a real plan'
   track: trial
   repository: KAOS-repositories/flow_review
   depends_on:
@@ -132,14 +136,85 @@ items:
   status: deferred
   difficulty: intricate
   kind: feature
-  notes: 'flow_review gets an AGENTS.md from basstler code-rules agents-md. Run /plan-run design-evolution
-    on harness and evolve-command, stacked on claude/sweet-volta-hogknh. Expected: two builders on the
-    right bases; each pull request carries an open-points post and a verdict post; a seeded reserved point
-    (a goal marked delivered) reaches the user undecided; a seeded rule breach (try/except, a missing
-    docstring) is found and fixed; a second run starts nothing twice. The run wave stays with /evolve
-    and the user''s verdict gate: /plan-run stops there and says why.
+  notes: 'The trial repository gets an AGENTS.md from code-rules agents-md. Run it on two unmerged
+    items of one of its plans. Expected: two builders on the right bases; an open-points and a verdict
+    post on each pull request; seeded faults: a reserved point reaches the owner undecided, a rule
+    breach is fixed, a weakened test is flagged; a second run starts nothing twice. Record per item
+    rounds, why it ended and tokens, beside one agent working in one go. It stops at that plan''s own
+    verdict gate and says why.
 
     '
 
+- id: protected-changes
+  title: Flag every check and dependency a pull request changes that is meant to judge it
+  track: guards
+  depends_on: []
+  status: deferred
+  difficulty: routine
+  kind: feature
+  size: M
+  notes: 'A command reads base to head and lists changed, removed or renamed existing tests, CI files,
+    linter config, rule files, pyproject.toml and uv.lock. Each is blocking unless the item or the
+    owner''s answer allowed it; new tests are fine. Read from the diff, which shows every change
+    however it was made. One detector, shared with change-evidence/test-weakening. Models pass
+    contradictory tests and edit scoring code (ImpossibleBench 2025; METR, June 2025):
+    research/agent-loops section 6. Tests on sample diffs.
+
+    '
+
+- id: run-limits
+  title: Start no builder while the run's pull requests wait for review or its budget is nearly spent
+  track: guards
+  depends_on: []
+  status: deferred
+  difficulty: routine
+  kind: feature
+  size: M
+  notes: 'RunLimits: pull requests waiting (the priority policy''s awaiting_review_limit, no second
+    setting), sessions at once, tokens. Counts only this plan''s judged pull requests, each one of a
+    stack; at the limit it lists them, lowest in the stack first. Not all open pull requests: a limit
+    on all of them would stop nearly every run (experiment/open-pile). From 80% of the budget nothing
+    new starts. At a fixed review rate more open work only adds waiting (Little''s law; Reinertsen
+    2009; Faros AI, DORA 2025): research/agent-loops section 1. Tests on mocked GitHub.
+
+    '
+
+- id: stop-rule
+  title: Decide from GitHub whether an item is done, gets another round or goes to the owner
+  track: guards
+  depends_on:
+  - posts
+  - protected-changes
+  status: deferred
+  difficulty: intricate
+  kind: feature
+  size: L
+  notes: 'Done: at the head commit CI and code-rules check pass, no protected change is open, and that
+    commit''s verdict post has nothing blocking; broken invariants and design findings block too once
+    invariants/invariant-loop and design-review/design-findings-loop land. To the owner: checks and
+    judge disagree, two rounds are spent, or a round made no progress (as many blocking findings, one
+    repeated, the commit unchanged); a comment says which. A newer commit, a missing post or an unread
+    check is not checked, never done. Constraints, never a score: research/agent-loops section 6.
+    Tests on mocked GitHub.
+
+    '
+
+- id: run-metrics
+  title: Show on the plan site what each run did and what its judges missed
+  track: trial
+  depends_on:
+  - stop-rule
+  status: deferred
+  difficulty: intricate
+  kind: feature
+  size: L
+  notes: 'From the verdict posts, per pull request: rounds, how it ended, blocking findings per round,
+    tokens. Not-useful rate: findings the owner dismissed, so criteria that are wrong. Escape rate:
+    blocking findings the owner raised after the item was done, per item kind, read from the owner''s
+    threads at the judged commit, so criteria that are missing. Where it stays low for a kind, the owner
+    can read a sample of that kind: research/agent-loops section 5. Read by design-review and
+    recurring-concerns. Tests on sample comment streams.
+
+    '
 tracking_issue: 431
 focus: [tooling, startup]
