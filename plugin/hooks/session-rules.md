@@ -17,6 +17,19 @@ When the permission system or its classifier denies a command or tool call a ski
 - Decide a pull request's conflicts with `basstler.sh stack merge-probe`, never from GitHub's `mergeable_state`.
 - Record an item as green, approved or free of conflicts only once this run read it so, naming the commit it was read at.
 
+## A session that starts other sessions checks where they stand
+
+- Judge a session by its `status_bucket`, never by its status alone: an idle session may still be working, or its last turn may have failed.
+- Read its events before you call it done, when it failed, and when it has been working for over an hour without a change.
+- A session whose turn ended with a question, or that waits for its own agents or a pull request's checks, is not done.
+
+## An answer you acted on is marked
+
+When the user answers on a list this session made, such as a page of questions:
+
+- Once you acted on an answer, write beside it which option you acted on, and when. Never write into a list or document this session did not make: keep the mark in the session's own notes.
+- After every summary of the conversation, list the answers again, and act on each that has no mark or was changed after it.
+
 ## The plan site's repository is attached in a cloud session
 
 A plan save starts the plan site's build itself, with this session's credential (`basstler.plan_site.build_start`). In a cloud session that works only once the site repository is attached:
