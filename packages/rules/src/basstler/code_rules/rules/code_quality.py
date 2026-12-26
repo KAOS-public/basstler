@@ -10,6 +10,8 @@ from krrood.exceptions import DataclassException
 
 from basstler import regular_expression
 from basstler.class_property import classproperty
+from basstler.code_rules.abbreviated_name import AbbreviatedNameChecker
+from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.nested_main_work import NestedMainWorkChecker
@@ -375,6 +377,14 @@ class NamingRules(Section):
     )
 
     NEVER_ABBREVIATE = "Never abbreviate an identifier"
+
+    NO_LISTED_ABBREVIATIONS = (
+        "In a project that lists abbreviations in "
+        f"`{CodeRulesProjectLocation.ABBREVIATIONS.name}` at its repository's root, no "
+        "name outside the tests holds one of them",
+        (),
+        AbbreviatedNameChecker(),
+    )
 
     NAME_WHAT_NOT_HOW = (
         "A name says *what* a thing is or does - never *how* it does it, *when* it "

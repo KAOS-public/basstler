@@ -1662,6 +1662,42 @@ class NestedMainWorkSnippet(PathEnumeration):
     """
 
 
+class AbbreviatedNameSnippet(PathEnumeration):
+    """
+    Files the check for abbreviated names reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "abbreviated-name"
+    """
+    The directory holding them.
+    """
+
+    REPORTED = DIRECTORY / "reported.py"
+    """
+    Names that abbreviate a word.
+    """
+
+    LEFT_ALONE = DIRECTORY / "left_alone.py"
+    """
+    Names another chose, or that spell their words out, beside two a base class chooses.
+    """
+
+    TWO_IN_ONE_NAME = DIRECTORY / "two_in_one.py"
+    """
+    One name abbreviating two words.
+    """
+
+    PROJECT_LIST = DIRECTORY / "project_list.json"
+    """
+    A project's own list, of one abbreviation.
+    """
+
+    PROJECT_NAMES = DIRECTORY / "project_names.py"
+    """
+    Names judged by that list.
+    """
+
+
 class CodeModificationSnippet(PathEnumeration):
     """
     Source files the code modification tests change.

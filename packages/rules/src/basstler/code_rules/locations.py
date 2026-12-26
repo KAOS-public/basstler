@@ -42,10 +42,15 @@ class CodeRulesPackageLocation(PackageFile):
 
 class CodeRulesProjectLocation(ProjectFile):
     """
-    The files the code rules write in a project.
+    The files of a project the code rules write or read.
     """
 
     AGENTS_INSTRUCTIONS = Path("AGENTS.md")
     """
     The instructions agents read, generated from :mod:`basstler.code_rules.rules`.
+    """
+
+    ABBREVIATIONS = Path("basstler_abbreviations.json")
+    """
+    The abbreviations the project's names may not use.
     """
