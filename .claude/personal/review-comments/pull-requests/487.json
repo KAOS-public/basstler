@@ -1,9 +1,9 @@
 {
   "number": 487,
-  "read_at": "2026-12-26T15:49:20.321407Z",
+  "read_at": "2026-12-26T17:30:28.661451Z",
   "threads": {
     "5060853543": {
-      "id": "5060853543",
+      "id": "PRRT_kwDOVMbtZs7JHHNt",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -17,13 +17,12 @@
           "body": "constants belong in enums",
           "diffHunk": "@@ -46,6 +47,24 @@\n \n # %% git's options and output\n \n+OBJECT_HEADER_FIELDS = 3",
           "createdAt": "2026-12-26T13:53:05Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060853543",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060853543"
         }
       ]
     },
     "5060857868": {
-      "id": "5060857868",
+      "id": "PRRT_kwDOVMbtZs7JHH4m",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -37,13 +36,12 @@
           "body": "why do we need that? ",
           "diffHunk": "@@ -470,6 +489,69 @@ def publishing(\n         )\n \n \n+@dataclass(frozen=True, kw_only=True)\n+class ObjectStream:\n+    \"\"\"\n+    One ``git cat-file --batch`` kept running in a checkout, answering object names one\n+    at a time with the objects' contents.\n+    \"\"\"\n+\n+    working_directory: Path\n+    \"\"\"\n+    The checkout whose objects are read.\n+    \"\"\"\n+\n+    @classproperty\n+    def arguments(cls) -> tuple[str, ...]:\n+        \"\"\"\n+        The git subcommand that reads the objects, and its arguments.\n+        \"\"\"\n+        return (\"cat-file\", \"--batch\")\n+\n+    def __getstate__(self) -> dict[str, Path]:",
           "createdAt": "2026-12-26T13:54:13Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060857868",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060857868"
         }
       ]
     },
     "5060859929": {
-      "id": "5060859929",
+      "id": "PRRT_kwDOVMbtZs7JHIM9",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/calls.py",
@@ -57,13 +55,12 @@
           "body": "also enums here",
           "diffHunk": "@@ -0,0 +1,1016 @@\n+\"\"\"\n+The definitions a call may reach: a resolution reads from the call's syntax what it\n+reaches its callee through, as a target that knows which definitions that may be.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import ABC, abstractmethod\n+from collections.abc import Iterable\n+from dataclasses import dataclass, field, replace\n+from enum import Enum, auto\n+\n+from basstler.review_triage.definitions import (\n+    ClassDefinition,\n+    Definition,\n+    DefinitionIndex,\n+    FunctionDefinition,\n+    ReceiverName,\n+)\n+from basstler.review_triage.name_scopes import (\n+    AssignedValue,\n+    DeclaredType,\n+    DefinitionReference,\n+    ImportedDefinition,\n+    IteratedElement,\n+    LocalDefinition,\n+    NameBinding,\n+    NameScope,\n+)\n+from basstler.review_triage.python_source import (\n+    AnnotatedType,\n+    ContainerKind,\n+    PythonSource,\n+)\n+from basstler.review_triage.renames import RenameMap\n+from basstler.review_triage.signatures import (\n+    STATIC_METHOD,\n+    Signature,\n+    SignatureReader,\n+)\n+\n+SELF_TYPE = \"Self\"",
           "createdAt": "2026-12-26T13:54:48Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060859929",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060859929"
         }
       ]
     },
     "5060864872": {
-      "id": "5060864872",
+      "id": "PRRT_kwDOVMbtZs7JHI7u",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/calls.py",
@@ -77,13 +74,12 @@
           "body": "looks like krrood class diagram. should it reuse this?",
           "diffHunk": "",
           "createdAt": "2026-12-26T13:55:53Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060864872",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060864872"
         }
       ]
     },
     "5060868636": {
-      "id": "5060868636",
+      "id": "PRRT_kwDOVMbtZs7JHJel",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
@@ -97,13 +93,12 @@
           "body": "enums",
           "diffHunk": "@@ -73,6 +74,16 @@ class PropertyDecorator(StrEnum):\n     \"\"\"\n \n \n+TYPE_VARIABLE = \"TypeVar\"",
           "createdAt": "2026-12-26T13:56:58Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060868636",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060868636"
         }
       ]
     },
     "5060875075": {
-      "id": "5060875075",
+      "id": "PRRT_kwDOVMbtZs7JHKap",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/keyword_arguments.py",
@@ -117,13 +112,12 @@
           "body": "enums or class properties",
           "diffHunk": "@@ -0,0 +1,590 @@\n+\"\"\"\n+Judging a Python change that passes positional arguments by keyword, makes parameters\n+keyword-only or adds identity decorators as mechanical, once every call is shown to\n+bind the same values to the same parameters as before.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from basstler.class_property import classproperty\n+from basstler.review_triage.calls import (\n+    CALLEE_RESOLUTIONS,\n+    CalleeResolution,\n+    CallTarget,\n+)\n+from basstler.review_triage.comparison import (\n+    ChangeKind,\n+    ChangeKinds,\n+    JudgmentContext,\n+    MechanicalChange,\n+    PythonComparison,\n+    ReviewReason,\n+)\n+from basstler.review_triage.definitions import (\n+    DataclassName,\n+    DefinitionIndex,\n+    SourceDefinitions,\n+)\n+from basstler.review_triage.name_scopes import NameScope\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.renames import RenameMap\n+from basstler.review_triage.signatures import DecoratorPolicy, SignatureReader\n+from basstler.review_triage.tree_matching import DifferenceRule, Finding, TreeMatcher\n+\n+# %% what the change consists of\n+\n+\n+class KeywordChange(ChangeKind):\n+    \"\"\"\n+    The kinds of change of calls, parameters and decorators this judgment finds.\n+    \"\"\"\n+\n+    KEYWORD_ARGUMENTS = \"keyword arguments\"\n+    \"\"\"\n+    Positional arguments are passed by the names of the parameters they were bound to.\n+    \"\"\"\n+\n+    KEYWORD_ONLY = \"keyword-only parameters\"\n+    \"\"\"\n+    Parameters or dataclass fields became keyword-only; a call left passing them\n+    positionally fails instead of binding differently.\n+    \"\"\"\n+\n+    IDENTITY_DECORATORS = \"identity decorators\"\n+    \"\"\"\n+    Decorators that return what they decorate unchanged were added.\n+    \"\"\"\n+\n+\n+# %% why a difference needs review\n+\n+\n+class UnprovenBinding(StrEnum):\n+    \"\"\"\n+    Why a call passing arguments by keyword is not shown to bind them as before.\n+    \"\"\"\n+\n+    RECEIVER_CLASS_UNKNOWN = (\n+        \"the receiver's class is not inferred, and the methods of this name bind the\"\n+        \" arguments differently\"\n+    )\n+    \"\"\"\n+    The method is found by name only, and its definitions disagree.\n+    \"\"\"\n+\n+    SEVERAL_DEFINITIONS = \"the definitions of this name bind the arguments differently\"\n+    \"\"\"\n+    The function is found by name only, and its definitions disagree.\n+    \"\"\"\n+\n+    BINDS_DIFFERENTLY = \"the callee binds the arguments to other parameters\"\n+    \"\"\"\n+    The keywords name other parameters than the arguments were bound to.\n+    \"\"\"\n+\n+    NO_DEFINITION = \"no definition of the callee in the base commit takes the arguments\"\n+    \"\"\"\n+    The callee is defined outside the repository, or takes fewer arguments.\n+    \"\"\"\n+\n+    UNREADABLE_SIGNATURE = \"a definition the call may reach has an unreadable signature\"\n+    \"\"\"\n+    A definition is decorated or built so its parameters cannot be read.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class UnprovenKeywordCall(ReviewReason):\n+    \"\"\"\n+    A call passing arguments by keyword, not shown to bind them as before.\n+    \"\"\"\n+\n+    callee: str\n+    \"\"\"\n+    The name the call refers to its callee by.\n+    \"\"\"\n+\n+    cause: UnprovenBinding\n+    \"\"\"\n+    Why it is not shown.\n+    \"\"\"\n+\n+    @property\n+    def explanation(self) -> str:\n+        return f\"`{self.callee}` - {self.cause}\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class UnprovenDecorator(ReviewReason):\n+    \"\"\"\n+    An added decorator not shown to return what it decorates.\n+    \"\"\"\n+\n+    decorator: str\n+    \"\"\"\n+    The name the decorator is referred to by.\n+    \"\"\"\n+\n+    @property\n+    def explanation(self) -> str:\n+        return f\"`@{self.decorator}` is not shown to return what it decorates\"\n+\n+\n+# %% findings\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordConversion(Finding):\n+    \"\"\"\n+    A call whose trailing positional arguments the head commit passes by keyword.\n+    \"\"\"\n+\n+    target: CallTarget\n+    \"\"\"\n+    What the call reaches its callee through.\n+    \"\"\"\n+\n+    first_position: int\n+    \"\"\"\n+    The position of the first argument now passed by keyword.\n+    \"\"\"\n+\n+    keywords: tuple[str, ...]\n+    \"\"\"\n+    The keywords of the arguments from that position on, in order.\n+    \"\"\"\n+\n+    callee: str\n+    \"\"\"\n+    The name the call refers to its callee by.\n+    \"\"\"\n+\n+    line: int\n+    \"\"\"\n+    The line of the head version the call starts on.\n+    \"\"\"\n+\n+    calls_method: bool\n+    \"\"\"\n+    Whether the callee is an attribute of a receiver.\n+    \"\"\"\n+\n+    @classproperty\n+    def kind(cls) -> ChangeKind:\n+        return KeywordChange.KEYWORD_ARGUMENTS\n+\n+    def unproven_reason(\n+        self, *, reader: SignatureReader, renames: RenameMap\n+    ) -> UnprovenKeywordCall | None:\n+        \"\"\"\n+        ``None`` when every definition the call may reach that takes its positional\n+        arguments binds each to the parameter of its keyword, and at least one takes\n+        them.\n+        \"\"\"\n+        cause = self.unproven_binding(reader=reader, renames=renames)\n+        if cause is None:\n+            return None\n+        return UnprovenKeywordCall(line=self.line, callee=self.callee, cause=cause)\n+\n+    def unproven_binding(\n+        self, *, reader: SignatureReader, renames: RenameMap\n+    ) -> UnprovenBinding | None:\n+        \"\"\"\n+        :param reader: Reads the base commit's signatures.\n+        :param renames: The renames the pull request makes throughout.\n+        :return: Why the call is not shown to bind its arguments as before, ``None``\n+            when it is.\n+        \"\"\"\n+        target = self.target.in_base(renames=renames)\n+        signatures = target.reachable_signatures(reader=reader)\n+        if None in signatures:\n+            return UnprovenBinding.UNREADABLE_SIGNATURE\n+        keywords = tuple(\n+            renames.original_identifier(identifier=keyword) for keyword in self.keywords\n+        )\n+        taking = [\n+            signature\n+            for signature in signatures\n+            if signature.accepts(argument_count=self.first_position + len(keywords))\n+        ]\n+        if not taking:\n+            return UnprovenBinding.NO_DEFINITION\n+        if all(\n+            signature.binds(first_position=self.first_position, keywords=keywords)\n+            for signature in taking\n+        ):\n+            return None\n+        if not target.known_by_name_only(reader=reader):\n+            return UnprovenBinding.BINDS_DIFFERENTLY\n+        if self.calls_method:\n+            return UnprovenBinding.RECEIVER_CLASS_UNKNOWN\n+        return UnprovenBinding.SEVERAL_DEFINITIONS\n+\n+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:\n+        \"\"\"\n+        :meth:`Finding.looked_up_names`: those of the call's target.\n+        \"\"\"\n+        return self.target.in_base(renames=renames).looked_up_names()\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordOnlyDefinition(Finding):\n+    \"\"\"\n+    A definition whose trailing positional parameters, or whose dataclass fields,\n+    became keyword-only.\n+    \"\"\"\n+\n+    @classproperty\n+    def kind(cls) -> ChangeKind:\n+        return KeywordChange.KEYWORD_ONLY\n+\n+    def unproven_reason(\n+        self, *, reader: SignatureReader, renames: RenameMap\n+    ) -> ReviewReason | None:\n+        \"\"\"\n+        Always ``None``: a call still passing such a parameter positionally fails\n+        instead of binding it to another parameter.\n+        \"\"\"\n+        return None\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class AddedDecorator(Finding):\n+    \"\"\"\n+    A decorator, referred to by a plain name, added to a definition.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The name the decorator is referred to by.\n+    \"\"\"\n+\n+    line: int\n+    \"\"\"\n+    The line of the head version the decorator is on.\n+    \"\"\"\n+\n+    @classproperty\n+    def kind(cls) -> ChangeKind:\n+        return KeywordChange.IDENTITY_DECORATORS\n+\n+    def unproven_reason(\n+        self, *, reader: SignatureReader, renames: RenameMap\n+    ) -> UnprovenDecorator | None:\n+        \"\"\"\n+        ``None`` when every definition of the decorator in the base commit returns what\n+        it decorates.\n+        \"\"\"\n+        if reader.definitions.is_identity(\n+            name=renames.original_identifier(identifier=self.name)\n+        ):\n+            return None\n+        return UnprovenDecorator(line=self.line, decorator=self.name)\n+\n+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:\n+        \"\"\"\n+        :meth:`Finding.looked_up_names`: the decorator's name.\n+        \"\"\"\n+        return frozenset({renames.original_identifier(identifier=self.name)})\n+\n+\n+# %% rules\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ArgumentsPassedByKeyword(DifferenceRule):\n+    \"\"\"\n+    Allows a call to pass its trailing positional arguments by keyword, the argument\n+    expressions kept and evaluated in the same order.\n+    \"\"\"\n+\n+    resolutions: tuple[CalleeResolution, ...] = CALLEE_RESOLUTIONS\n+    \"\"\"\n+    The ways a call may reach its callee, the first giving it a target deciding it.\n+    \"\"\"\n+\n+    @classproperty\n+    def node_types(cls) -> tuple[type[ast.AST], ...]:\n+        return (ast.Call,)\n+\n+    def matches(self, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher) -> bool:\n+        kept = len(head.args)\n+        moved = base.args[kept:]\n+        new_keywords = head.keywords[: len(moved)]\n+        if not (\n+            len(new_keywords) == len(moved)\n+            and matcher.matches(base=base.func, head=head.func)\n+            and matcher.matches(base=base.args[:kept], head=head.args)\n+            and matcher.matches(base=base.keywords, head=head.keywords[len(moved) :])\n+        ):\n+            return False\n+        if not moved:\n+            return True\n+        scope = matcher.scope\n+        target = next(\n+            (\n+                found\n+                for resolution in self.resolutions\n+                if (found := resolution.target(function=base.func, scope=scope))\n+                is not None\n+            ),\n+            None,\n+        )\n+        if (\n+            target is None\n+            or any(isinstance(argument, ast.Starred) for argument in base.args)\n+            or any(keyword.arg is None for keyword in new_keywords)\n+            or not matcher.matches(\n+                base=moved, head=[keyword.value for keyword in new_keywords]\n+            )\n+        ):\n+            return False\n+        matcher.record(\n+            finding=KeywordConversion(\n+                target=target,\n+                first_position=kept,\n+                keywords=tuple(keyword.arg for keyword in new_keywords),\n+                callee=PythonSource.referenced_name(expression=head.func) or \"\",\n+                line=head.lineno,\n+                calls_method=isinstance(head.func, ast.Attribute),\n+            )\n+        )\n+        return True\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ParametersMadeKeywordOnly(DifferenceRule):\n+    \"\"\"\n+    Allows a definition to make its trailing positional parameters keyword-only,\n+    keeping their names, annotations and defaults.\n+    \"\"\"\n+\n+    @classproperty\n+    def node_types(cls) -> tuple[type[ast.AST], ...]:\n+        return (ast.arguments,)\n+\n+    def matches(\n+        self, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher\n+    ) -> bool:\n+        kept = len(head.args)\n+        moved = base.args[kept:]\n+        positional = [*base.posonlyargs, *base.args]\n+        defaults = [None] * (len(positional) - len(base.defaults)) + base.defaults\n+        split = len(base.posonlyargs) + kept\n+        if moved and base.vararg is not None:\n+            return False\n+        if not (\n+            matcher.matches(base=base.posonlyargs, head=head.posonlyargs)\n+            and matcher.matches(base=base.args[:kept], head=head.args)\n+            and matcher.matches(base=[*moved, *base.kwonlyargs], head=head.kwonlyargs)\n+            and matcher.matches(base=base.vararg, head=head.vararg)\n+            and matcher.matches(base=base.kwarg, head=head.kwarg)\n+            and matcher.matches(\n+                base=[default for default in defaults[:split] if default is not None],\n+                head=head.defaults,\n+            )\n+            and matcher.matches(\n+                base=[*defaults[split:], *base.kw_defaults], head=head.kw_defaults\n+            )\n+        ):\n+            return False\n+        if moved:\n+            matcher.record(finding=KeywordOnlyDefinition())\n+        return True\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DefinitionDecorators(DifferenceRule):\n+    \"\"\"\n+    Allows a definition to add decorators referred to by plain names, and a class's\n+    dataclass decorator to gain ``kw_only=True``.\n+    \"\"\"\n+\n+    @classproperty\n+    def node_types(cls) -> tuple[type[ast.AST], ...]:\n+        return (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)\n+\n+    def matches(\n+        self,\n+        *,\n+        base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,\n+        head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,\n+        matcher: TreeMatcher,\n+    ) -> bool:\n+        if isinstance(base, ast.ClassDef):\n+            matcher.enclosing_classes.append(base.name)\n+            fields_match = matcher.matches_fields(\n+                base=base, head=head, skipped=frozenset({\"decorator_list\"})\n+            )\n+            matcher.enclosing_classes.pop()\n+        else:\n+            matcher.parameter_types.append(\n+                PythonSource.annotated_parameters(function=base)\n+            )\n+            fields_match = matcher.matches_fields(\n+                base=base, head=head, skipped=frozenset({\"decorator_list\"})\n+            )\n+            matcher.parameter_types.pop()\n+        return fields_match and self.matches_decorators(\n+            base=base, head=head, matcher=matcher\n+        )\n+\n+    def matches_decorators(\n+        self,\n+        *,\n+        base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,\n+        head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,\n+        matcher: TreeMatcher,\n+    ) -> bool:\n+        \"\"\"\n+        :param base: A definition in the base tree.\n+        :param head: The same definition in the head tree.\n+        :param matcher: The comparison in progress.\n+        :return: Whether the head keeps each of the base's decorators in order, but\n+            for allowed additions and the dataclass decorator gaining ``kw_only``.\n+        \"\"\"\n+        remaining = list(base.decorator_list)\n+        for decorator in head.decorator_list:\n+            if remaining and matcher.attempt(base=remaining[0], head=decorator):\n+                remaining.pop(0)\n+            elif remaining and self.adds_keyword_only(\n+                base=remaining[0], head=decorator, matcher=matcher\n+            ):\n+                remaining.pop(0)\n+                matcher.record(finding=KeywordOnlyDefinition())\n+            elif isinstance(decorator, (ast.Name, ast.Attribute)):\n+                matcher.record(\n+                    finding=AddedDecorator(\n+                        name=PythonSource.referenced_name(expression=decorator),\n+                        line=decorator.lineno,\n+                    )\n+                )\n+            else:\n+                return False\n+        return not remaining\n+\n+    @staticmethod\n+    def adds_keyword_only(\n+        *, base: ast.expr, head: ast.expr, matcher: TreeMatcher\n+    ) -> bool:\n+        \"\"\"\n+        :param base: A decorator in the base tree.\n+        :param head: The decorator in its place in the head tree.\n+        :param matcher: The comparison in progress.\n+        :return: Whether the head is the base's standard dataclass decorator with\n+            ``kw_only=True`` added to its options.\n+        \"\"\"\n+        if not (\n+            isinstance(head, ast.Call)\n+            and not head.args\n+            and matcher.head_imports.refers_to(\n+                expression=head.func,\n+                module=DataclassName.MODULE,\n+                member=DataclassName.DECORATOR,\n+            )\n+        ):\n+            return False\n+        added = [\n+            keyword\n+            for keyword in head.keywords\n+            if keyword.arg == DataclassName.KEYWORD_ONLY\n+            and isinstance(keyword.value, ast.Constant)\n+            and keyword.value.value is True\n+        ]\n+        kept = [keyword for keyword in head.keywords if keyword not in added]\n+        if len(added) != 1:\n+            return False\n+        if not isinstance(base, ast.Call):\n+            return not kept and matcher.attempt(base=base, head=head.func)\n+        return (\n+            not base.args\n+            and matcher.attempt(base=base.func, head=head.func)\n+            and matcher.attempt(base=base.keywords, head=kept)\n+        )\n+\n+\n+KEYWORD_RULES: tuple[DifferenceRule, ...] = (",
           "createdAt": "2026-12-26T13:58:44Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060875075",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060875075"
         }
       ]
     },
     "5060878224": {
-      "id": "5060878224",
+      "id": "PRRT_kwDOVMbtZs7JHK5_",
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/markdown_document.py",
@@ -137,27 +131,9 @@
           "body": "same",
           "diffHunk": "",
           "createdAt": "2026-12-26T13:59:27Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060878224",
-          "state": "SUBMITTED"
+          "url": "https://github.com/KAOS-public/basstler/pull/487#discussion_r5060878224"
         }
       ]
     }
-  },
-  "reviews": [
-    {
-      "author": {
-        "login": "tomsch420"
-      },
-      "state": "changes requested",
-      "body": "look through all the constant definitions and group them in enum. krrood also has a dataclass instance enum if its needed",
-      "submittedAt": "2026-12-26T14:00:34Z"
-    }
-  ],
-  "comments": [
-    {
-      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `review-triage/02-moves` into `review-triage/03-keyword-arguments` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `review-triage/02-moves` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/git/src/basstler/git/commands.py`\n- `packages/git/tests/git/test_commands.py`\n- `packages/review-triage/src/basstler/review_triage/commit_tree.py`\n",
-      "author_login": "tomsch420",
-      "created_at": "2026-12-20T16:57:45Z"
-    }
-  ]
+  }
 }
