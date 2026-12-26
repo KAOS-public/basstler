@@ -83,6 +83,7 @@ class PageCollection(StrEnum):
     SETTINGS = "settings"
     SETTING_ANSWERS = "setting_answers"
     WORK_NOTES = "work_notes"
+    REMARKS = "remarks"
 
     @property
     def is_made_for_page(self) -> bool:

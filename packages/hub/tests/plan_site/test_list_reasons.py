@@ -105,6 +105,29 @@ def test_what_was_done_on_the_day_is_kept_beside_what_is_listed(
     assert morning.day.done_points == 2
 
 
+@pytest.mark.parametrize(
+    ("subject", "outcome"),
+    [
+        ("PhD.", "Each Refresh uses it. Your weekly shares stay."),
+        ("Startup.", "It moves no task yet: nothing useful is ready here."),
+    ],
+)
+def test_a_wish_says_whether_it_moves_anything(
+    morning: PrivateMorning, subject: str, outcome: str
+):
+    """
+    The PhD has three tasks listed, the startup has nothing to do.
+    """
+    [area] = [
+        area
+        for area in morning.day_with_answers.list_reasons.areas
+        if area.subject == subject
+    ]
+
+    assert [wish.label for wish in area.wishes] == ["More", "Less"]
+    assert all(wish.confirmation.endswith(f". {outcome}") for wish in area.wishes)
+
+
 def test_left_out_work_gives_way_to_the_word_limit(morning: PrivateMorning):
     """
     The last of it first; the other lines stay.

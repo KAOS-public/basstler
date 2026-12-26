@@ -970,9 +970,9 @@ class OwnerKnowledge:
         """
         :param day: A day.
         :return: The preferences that hold then, without those the owner ended when they
-            were asked.
+            were asked and those a later one of them wants the opposite of.
         """
-        return tuple(
+        holding = tuple(
             preference
             for preference in self.preferences.in_effect_on(day=day)
             if preference.page_answer is None
@@ -983,6 +983,15 @@ class OwnerKnowledge:
             )
             is None
             or answer.option != StillWantedOption.DROP
+        )
+        in_order = sorted(holding, key=lambda wish: wish.stated_on or date.min)
+        return tuple(
+            preference
+            for preference in holding
+            if not any(
+                preference.is_opposite_of(other=later)
+                for later in in_order[in_order.index(preference) + 1 :]
+            )
         )
 
     @cached_property

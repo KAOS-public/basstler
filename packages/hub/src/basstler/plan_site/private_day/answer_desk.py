@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated
@@ -135,8 +135,9 @@ class AnswerDesk:
     def take(self, *, posted: PostedAnswer) -> str | None:
         """
         :param posted: A press of a button.
-        :return: The line to show once the answer is stored, ``None`` when the day does
-            not offer it, it lacks something or is not there to take back.
+        :return: The line to show once the answer is stored, or of the one that holds
+            again once it is taken back; ``None`` when the day does not offer it, it
+            lacks something or is not there to take back.
         """
         with self.lock:
             found = next(
@@ -152,8 +153,13 @@ class AnswerDesk:
                 return None
             offered, group = found
             if posted.undone:
-                is_taken_back = self._take_back(offered=offered)
-                return offered.confirmation if is_taken_back else None
+                if not self._take_back(offered=offered):
+                    return None
+                line_by_answer = {
+                    standing.answer: standing.line for standing in self.standing_answers
+                }
+                lines = (line_by_answer.get(other.identifier) for other in group)
+                return next(filter(None, lines), offered.confirmation)
             kept = self._keep(offered=offered, posted=posted, group=group)
             return None if kept is None else offered.line_of(document=kept)
 
@@ -169,7 +175,7 @@ class AnswerDesk:
             return False
         self.place.keep_answer(
             path=offered.path,
-            answer=replace(standing, undone=True, changed_at=self.clock()),
+            answer=standing.taken_back(at=self.clock()),
         )
         return True
 
@@ -196,6 +202,7 @@ class AnswerDesk:
             changed_at=None if earlier is None else now,
             sentence=posted.sentence,
             day=posted.day if isinstance(posted.day, date) else None,
+            replaced=None if earlier is None or earlier.undone else earlier,
         )
         if not offered.is_complete_with(given=given):
             return None

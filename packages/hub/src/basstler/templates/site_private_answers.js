@@ -52,9 +52,9 @@ function siteAnsweredLine(answer, line, whenTakenBack) {
   undo.textContent = {{ answering_label.UNDO | tojson }};
   undo.addEventListener("click", function () {
     undo.disabled = true;
-    siteSendAnswer(answer, { "{{ posted_answer_field.UNDONE }}": "true" }).then(function () {
+    siteSendAnswer(answer, { "{{ posted_answer_field.UNDONE }}": "true" }).then(function (lineNow) {
       answered.remove();
-      whenTakenBack();
+      whenTakenBack(lineNow);
     }, function () {
       undo.disabled = false;
       siteShowNotSaved(answered);
@@ -64,9 +64,33 @@ function siteAnsweredLine(answer, line, whenTakenBack) {
   return answered;
 }
 
+// Marks the wish that holds, and says so below the buttons, which stay.
+function siteShowWish(card, answer, line) {
+  var answerName = "{{ private_day_attribute.ANSWER }}";
+  var buttons = Array.from(card.querySelectorAll("[" + answerName + "]"));
+  function mark(standing) {
+    buttons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute(answerName) === standing);
+    });
+  }
+  card.querySelectorAll(".answered-line").forEach(function (earlier) { earlier.remove(); });
+  mark(answer);
+  card.append(siteAnsweredLine(answer, line, function (lineNow) {
+    mark(card.getAttribute("{{ private_day_attribute.WISHES }}"));
+    if (lineNow !== line) {
+      var opposite = buttons.find(function (button) { return button.getAttribute(answerName) !== answer; });
+      siteShowWish(card, opposite.getAttribute(answerName), lineNow);
+    }
+  }));
+}
+
 // Shows one line with Undo in place of what was answered.
 function siteGiveWay(card, answer, line) {
   siteForgetProblem(card);
+  if (card.hasAttribute("{{ private_day_attribute.WISHES }}")) {
+    siteShowWish(card, answer, line);
+    return;
+  }
   card.after(siteAnsweredLine(answer, line, function () {
     card.hidden = false;
   }));

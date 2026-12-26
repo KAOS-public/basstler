@@ -804,6 +804,12 @@ basstler plan-site serve --private-folder ~/private-ranking
   each area with a share has of its week, which rule listed each task, and why three pieces
   of work are left out, what you put off first and then what helps most. The startup line
   says that issues of `priority_issue_authors` go first and how many are open.
+- **More** and **Less** beside an area store a wish that each refresh uses. Of two opposite
+  wishes for one area the later one holds, and undoing it brings the earlier one back. The
+  line shown after a press says so when the wish moves no task yet.
+- **What would you change?** takes a sentence, five a day, each with **Undo**. No rule uses
+  them: `basstler recommender collect-answers` prints each one until somebody writes its
+  `outcome`.
 - `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.
 

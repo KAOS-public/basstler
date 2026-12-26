@@ -327,6 +327,9 @@ a.chip:hover { border-color: currentColor; }
 .why-these > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .why-these h3 { font-size: 0.78rem; color: var(--text-muted); margin: var(--space-3) 0 var(--space-1); }
 .why-these p, .why-these ul { margin: 0; padding: 0; list-style: none; }
+.area-reasons .quiet-button { min-width: 40px; text-align: left; padding-left: 0; }
+.area-reasons [aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline; }
+.remark[hidden], .remark:not([hidden]) ~ .remark { display: none; }
 .answered-today ul { margin: 0; padding: 0; list-style: none; }
 .taken-back { margin: var(--space-2) 0 0; font-size: 0.88rem; color: var(--text-muted); }
 .taken-back:empty { display: none; }

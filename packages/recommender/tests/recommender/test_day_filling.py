@@ -1764,6 +1764,36 @@ def wish(*, stated_on: date, last_day: date | None = None) -> Preference:
     )
 
 
+def directions_held(*wishes: Preference) -> list[PreferenceDirection]:
+    """
+    :param wishes: What the owner stated.
+    :return: The direction of each wish that moves work on :data:`MONDAY`.
+    """
+    knowledge = knowing(preferences=Preferences(preferences=wishes))
+    return [held.direction for held in knowledge.preferences_on(day=MONDAY)]
+
+
+def test_the_later_of_two_opposite_wishes_holds_while_it_lasts():
+    """
+    Whichever comes first in the file; the earlier one holds again once the later one
+    has ended, and a wish for another area ends nothing.
+    """
+    more = wish(stated_on=MONDAY - timedelta(days=9))
+    less = replace(more, direction=PreferenceDirection.LESS, stated_on=MONDAY)
+    ended = less.ended_by(day=MONDAY - timedelta(days=1))
+    elsewhere = replace(less, focus_area_names=("tooling",))
+
+    assert directions_held(less, more) == [PreferenceDirection.LESS]
+    assert directions_held(more, replace(less, stated_on=more.stated_on)) == [
+        PreferenceDirection.LESS
+    ]
+    assert directions_held(more, ended) == [PreferenceDirection.MORE]
+    assert directions_held(more, elsewhere) == [
+        PreferenceDirection.MORE,
+        PreferenceDirection.LESS,
+    ]
+
+
 EIGHT_WEEKS_AGO = MONDAY - timedelta(weeks=8)
 """
 The latest day a wish was stated on that is asked about.

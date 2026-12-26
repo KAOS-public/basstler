@@ -394,7 +394,7 @@ def test_why_these_opens_below_the_day_and_fits_a_phone(
     fold.locator("summary").click()
 
     reasons = answered_day.list_reasons
-    assert fold.locator("li").all_inner_texts() == [
+    assert fold.locator("li, .area-reasons > p").all_inner_texts() == [
         f"{line.subject} {line.text}"
         for line in (*reasons.areas, *reasons.listed, *reasons.left_out)
     ]

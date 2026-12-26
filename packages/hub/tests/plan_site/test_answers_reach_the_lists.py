@@ -28,8 +28,10 @@ from basstler.recommender.goals import Goals, GoalState
 from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.page_answers import DecisionOption
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_documents import RemarkDocument
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
+    PreferenceDirection,
     Preferences,
     SetAsideReason,
 )
@@ -455,3 +457,103 @@ def test_a_task_of_an_earlier_list_of_the_day_is_still_noted(
     [shown] = ShownDays.read_from(folder=folder).days
     assert shown.tasks == (finished, *morning.tasks)
     assert len(morning.tasks) == len(morning.works) - 1
+
+
+# %% more and less of an area
+
+
+def wish_of(day: PrivateDay, direction: PreferenceDirection) -> str:
+    """
+    :param day: A day.
+    :param direction: Whether more or less of the PhD is wanted.
+    :return: The answer of that button.
+    """
+    [phd, *_] = day.list_reasons.areas
+    [identifier] = [
+        wish.identifier for wish in phd.wishes if wish.direction is direction
+    ]
+    return identifier
+
+
+def thesis_wishes(answered: AnsweredMorning) -> list[PreferenceDirection]:
+    """
+    :param answered: A morning.
+    :return: What is wanted of the thesis once its answers are collected.
+    """
+    folder = answered.morning.private_folder
+    answered.collect()
+    return [
+        wish.direction
+        for wish in OwnerKnowledge.read_from(folder=folder).preferences_on(day=MONDAY)
+        if "thesis" in wish.focus_area_names
+    ]
+
+
+def test_a_new_less_ends_the_older_more_until_it_is_taken_back(
+    answered: AnsweredMorning,
+):
+    """
+    The files hold a wish for more of the thesis that no button of this page gave, and
+    the page shows it as the one that stands beside the new one.
+    """
+    day = answered.show()
+    more, less = (wish_of(day, direction) for direction in PreferenceDirection)
+    assert day.list_reasons.areas[0].standing_wish == more
+    assert thesis_wishes(answered) == [PreferenceDirection.MORE]
+
+    answered.press(identifier=less)
+    assert thesis_wishes(answered) == [PreferenceDirection.LESS]
+
+    answered.press(identifier=less, undone=True)
+    assert thesis_wishes(answered) == [PreferenceDirection.MORE]
+
+
+def test_a_less_taken_back_brings_back_the_more_of_the_same_buttons(
+    answered: AnsweredMorning,
+):
+    """
+    The desk answers with the line of the wish that holds again.
+    """
+    day = answered.show()
+    more, less = (wish_of(day, direction) for direction in PreferenceDirection)
+    line = answered.desk.take(posted=PostedAnswer(answer=more))
+    answered.press(identifier=less)
+    assert thesis_wishes(answered) == [PreferenceDirection.LESS]
+
+    assert answered.desk.take(posted=PostedAnswer(answer=less, undone=True)) == line
+
+    assert [standing.answer for standing in answered.desk.standing_answers] == [more]
+    answered.press(identifier=more, undone=True)
+    assert answered.desk.standing_answers == ()
+
+
+# %% what the owner would change
+
+
+def test_every_remark_of_a_day_is_kept_until_somebody_read_it(
+    answered: AnsweredMorning, capsys: pytest.CaptureFixture[str]
+):
+    """
+    One can be taken back alone; one with an outcome is not asked for again.
+    """
+    first, second, third, *_ = answered.show().list_reasons.remarks
+    for remark, words in (
+        (first, "Fewer reviews."),
+        (second, "A walk."),
+        (third, "Tea."),
+    ):
+        posted = PostedAnswer(answer=remark.identifier, sentence=words)
+        assert answered.desk.take(posted=posted) is not None
+    answered.press(identifier=second.identifier, undone=True)
+    read = answered.place.read_answer(path=third.path, kind=RemarkDocument)
+    answered.place.keep_answer(
+        path=third.path, answer=replace(read, outcome="No rule.")
+    )
+    capsys.readouterr()
+
+    answered.collect()
+
+    printed = capsys.readouterr().out
+    assert "nobody read it yet: \u201cFewer reviews.\u201d" in printed
+    assert "A walk." not in printed
+    assert "read: No rule." in printed

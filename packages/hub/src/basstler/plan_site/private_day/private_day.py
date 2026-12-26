@@ -185,6 +185,8 @@ class PrivateDay(ValidatedJSONModel):
             yield task.answers
         if self.goal_question is not None:
             yield self.goal_question.answers
+        if self.list_reasons is not None:
+            yield from self.list_reasons.answer_groups
         yield from self.answered_earlier
 
     def following(self, *, answered: Iterable[tuple[OfferedAnswer, ...]]) -> Self:

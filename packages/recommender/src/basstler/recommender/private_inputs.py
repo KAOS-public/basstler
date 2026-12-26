@@ -839,6 +839,17 @@ class Preference(StatedPreference):
             PlanReferenceText().caseless_name_of(reference=plan) for plan in self.plans
         )
 
+    def is_opposite_of(self, *, other: Preference) -> bool:
+        """
+        :param other: Another preference.
+        :return: Whether both are about the same areas or plans and want the opposite.
+        """
+        return (
+            self.direction is not other.direction
+            and set(self.focus_area_names) == set(other.focus_area_names)
+            and self.plan_names == other.plan_names
+        )
+
     def matches(self, *, work: WorkReference, focus_area_name: str | None) -> bool:
         """
         :param work: A piece of work.

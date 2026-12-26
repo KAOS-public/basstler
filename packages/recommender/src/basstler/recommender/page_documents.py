@@ -5,10 +5,10 @@ answers it stores.
 
 from __future__ import annotations
 
-from dataclasses import field
-from datetime import date
+from dataclasses import field, replace
+from datetime import date, datetime
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 from pydantic import AwareDatetime, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -168,6 +168,13 @@ class HasAnswerTimes(PageDocument):
         When it got the words it has.
         """
         return self.changed_at or self.at
+
+    def taken_back(self, *, at: datetime) -> Self:
+        """
+        :param at: When the owner takes it back.
+        :return: What is stored then.
+        """
+        return replace(self, undone=True, changed_at=at)
 
 
 class FeedbackAction(StrEnum):
@@ -355,6 +362,25 @@ class PreferenceDocument(HasAnswerTimes):
     Set once they ended it early.
     """
 
+    replaced_direction: PreferenceDirection | None = None
+    """
+    The direction it had before, ``None`` for none.
+    """
+
+    def taken_back(self, *, at: datetime) -> Self:
+        """
+        :meth:`HasAnswerTimes.taken_back`, with the wish it replaced holding again.
+        """
+        if self.replaced_direction is None:
+            return super().taken_back(at=at)
+        return replace(
+            self,
+            text=self.text.replace(self.direction, self.replaced_direction, 1),
+            direction=self.replaced_direction,
+            replaced_direction=None,
+            changed_at=at,
+        )
+
 
 class PairVerdict(StrEnum):
     """
@@ -508,6 +534,22 @@ class WorkNoteDocument(HasAnswerTimes):
     text: str | None = None
     """
     What it was, in their words.
+    """
+
+
+class RemarkDocument(HasAnswerTimes):
+    """
+    What the owner would change about their list, which no rule reads.
+    """
+
+    text: str
+    """
+    Their words.
+    """
+
+    outcome: str | None = None
+    """
+    What became of it, ``None`` until somebody read it and wrote that here.
     """
 
 

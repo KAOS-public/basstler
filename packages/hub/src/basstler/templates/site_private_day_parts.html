@@ -91,13 +91,29 @@
       {% endif %}
 {% endmacro %}
 
-{# Why the list is as it is, folded. #}
+{# Why the list is as it is, and what the owner would change, folded. #}
 {% macro why_these(reasons) %}
     <details class="why-these">
       <summary>Why these?</summary>
-{{ reason_lines("This week", reasons.areas) }}
+      <h3>This week</h3>
+      {% for area in reasons.areas %}
+      <article class="area-reasons" {{ private_day_attribute.WISHES }}="{{ area.standing_wish or "" }}">
+        <p><strong>{{ area.subject }}</strong> {{ area.text }}</p>
+        {% for wish in area.wishes %}
+        <button type="button" class="quiet-button" {{ private_day_attribute.ANSWER }}="{{ wish.identifier }}" aria-pressed="{{ "true" if wish.identifier == area.standing_wish else "false" }}" onclick="sitePressAnswer(this)">{{ wish.label }}</button>
+        {% endfor %}
+      </article>
+      {% endfor %}
 {{ reason_lines("Today", reasons.listed) }}
 {{ reason_lines("Left out", reasons.left_out) }}
+      {% for remark in reasons.remarks %}
+      <article class="remark">
+        <form class="answer-details" {{ private_day_attribute.ANSWER_DETAILS }}="{{ remark.identifier }}" onsubmit="siteSendDetails(event)">
+          <label>{{ remark.explanation }} <input type="text" name="{{ posted_answer_field.SENTENCE }}" required></label>
+          <button type="submit" class="action-button" {{ private_day_attribute.ANSWER }}="{{ remark.identifier }}">{{ remark.label }}</button>
+        </form>
+      </article>
+      {% endfor %}
     </details>
 {% endmacro %}
 

@@ -21,8 +21,11 @@ from basstler.recommender.page_documents import (
     FeedbackDocument,
     HasAnswerTimes,
     PageDay,
+    PreferenceDocument,
     QuestionAnswerDocument,
+    RemarkDocument,
 )
+from basstler.recommender.private_inputs import PreferenceDirection
 from basstler.recommender.wording import FullDay
 
 CHOSEN_DAY = "{day}"
@@ -89,6 +92,11 @@ class GivenAnswer:
     day: date | None = None
     """
     The day they chose, ``None`` for none.
+    """
+
+    replaced: HasAnswerTimes | None = None
+    """
+    The answer that held in the same document, ``None`` for none.
     """
 
 
@@ -289,8 +297,94 @@ class OfferedOption(OfferedAnswer):
         return self._with_sentence(line=line, sentence=document.note)
 
 
+class OfferedWish(OfferedAnswer):
+    """
+    A button for more or less of one area. Both of an area share a document, so that
+    only one of them holds.
+    """
+
+    direction: PreferenceDirection
+    """
+    Whether more or less of it is wanted.
+    """
+
+    area_name: str
+    """
+    The area, as the policy names it.
+    """
+
+    kind: Literal["wish"] = "wish"
+    """
+    Tells the answer's shape apart in a file.
+    """
+
+    @classproperty
+    def document_kind(cls) -> type[PreferenceDocument]:
+        return PreferenceDocument
+
+    @property
+    def identifier(self) -> str:
+        return f"{self.path.text}/{self.direction}"
+
+    def document_of(self, *, given: GivenAnswer) -> PreferenceDocument:
+        replaced = given.replaced
+        return PreferenceDocument(
+            text=f"{self.direction} {self.area_name}",
+            direction=self.direction,
+            area=self.area_name,
+            at=given.at,
+            changed_at=given.changed_at,
+            replaced_direction=(
+                replaced.direction
+                if isinstance(replaced, PreferenceDocument)
+                and replaced.direction != self.direction
+                else None
+            ),
+        )
+
+    def is_given_by(self, *, document: HasAnswerTimes) -> bool:
+        return (
+            isinstance(document, PreferenceDocument)
+            and document.direction == self.direction
+        )
+
+    def line_of(self, *, document: PreferenceDocument) -> str:
+        return self.confirmation
+
+
+class OfferedRemark(OfferedAnswer):
+    """
+    The field for what the owner would change.
+    """
+
+    kind: Literal["remark"] = "remark"
+    """
+    Tells the answer's shape apart in a file.
+    """
+
+    @classproperty
+    def document_kind(cls) -> type[RemarkDocument]:
+        return RemarkDocument
+
+    @property
+    def identifier(self) -> str:
+        return self.path.text
+
+    def document_of(self, *, given: GivenAnswer) -> RemarkDocument:
+        return RemarkDocument(
+            text=given.sentence.strip(), at=given.at, changed_at=given.changed_at
+        )
+
+    def is_given_by(self, *, document: HasAnswerTimes) -> bool:
+        return True
+
+    def line_of(self, *, document: RemarkDocument) -> str:
+        return self._with_sentence(line=self.confirmation, sentence=document.text)
+
+
 AnyOfferedAnswer = Annotated[
-    OfferedFeedback | OfferedOption, Field(discriminator="kind")
+    OfferedFeedback | OfferedOption | OfferedWish | OfferedRemark,
+    Field(discriminator="kind"),
 ]
 """
 Every answer a day can offer.
