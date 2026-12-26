@@ -4,7 +4,7 @@ One task of the owner's own day, short enough to take in at once.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from basstler.github.repository import Repository
 from basstler.json_model import ValidatedJSONModel
@@ -95,6 +95,21 @@ class PrivateTask(ValidatedJSONModel):
         """
         return "" if self.task_kind is TaskKind.BUILD else self.task_kind.capitalize()
 
+    @property
+    def word_count_beside_title(self) -> int:
+        """
+        How many words it shows besides its title, every button there can be included.
+        """
+        texts = (
+            self.kind_text,
+            self.size_text,
+            self.state.text,
+            self.reason,
+            *self.action.button_labels,
+            *QuietLabel,
+        )
+        return sum(len(text.split()) for text in texts)
+
 
 # %% making one
 
@@ -138,31 +153,35 @@ class PrivateTaskMaker:
         :param goal: How what it is a step of stands, ``None`` without any.
         :return: The task as the page shows it.
         """
+        links = WorkLinks(facts=self.facts)
         at_hand = TaskAtHand(
             task=task,
             is_question=is_question,
-            links=WorkLinks(facts=self.facts).links_of(work=task.work_reference),
+            links=links.links_of(work=task.work_reference),
             repository=self._repository_of(task=task),
         )
         action = at_hand.action_where(are_answers_kept=self.are_answers_kept)
-        state = TaskState(at_hand=at_hand, day=self.facts.day, goal=goal).chip
-        size_text = self._size_text_of(task=task)
+        state = TaskState(
+            at_hand=at_hand,
+            day=self.facts.day,
+            seen_by_url=links.seen_by_url,
+            goal=goal,
+        ).chip
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
-        return PrivateTask(
+        shown = PrivateTask(
             work=task.work_reference,
-            title=self._title_beside(
-                title=title,
-                others=(size_text, state.text, reason, *action.button_labels),
-            ),
+            title=title,
             full_title=task.plain_title,
             task_kind=TaskKind.ANSWER if is_question else task.task_kind,
-            size_text=size_text,
+            size_text=self._size_text_of(task=task),
             state=state,
             reason=reason,
             action=action,
         )
+        room = self.limits.most_words - shown.word_count_beside_title
+        return replace(shown, title=BeginningOfText(words=title, most_words=room).text)
 
     def _repository_of(self, *, task: AssessedTask) -> Repository | None:
         """
@@ -196,18 +215,6 @@ class PrivateTaskMaker:
                 return work.repository
             case ExtraWorkReference():
                 return None
-
-    def _title_beside(self, *, title: str, others: tuple[str, ...]) -> str:
-        """
-        :param title: What the task is.
-        :param others: What else it shows, apart from its kind and the quiet buttons,
-            which are one word each.
-        :return: As much of the title as there is room for.
-        """
-        taken = 1 + len(QuietLabel) + sum(len(text.split()) for text in others)
-        return BeginningOfText(
-            words=title, most_words=self.limits.most_words - taken
-        ).text
 
     @staticmethod
     def _size_text_of(*, task: AssessedTask) -> str:

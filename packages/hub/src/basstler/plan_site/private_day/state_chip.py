@@ -4,8 +4,8 @@ How a piece of work stands, in the few words of one chip.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
@@ -66,6 +66,11 @@ class TaskState:
     The day it is seen on.
     """
 
+    seen_by_url: Mapping[str, SeenPullRequest] = field(default_factory=dict)
+    """
+    Each pull request that was read, under its address in lower case.
+    """
+
     goal: ListedGoal | None = None
     """
     How what it is a step of stands, ``None`` when nothing aims at it.
@@ -86,8 +91,8 @@ class TaskState:
         if self.at_hand.task.open_pull_request is not None:
             yield self._chip_of_seen(pull_request=self.at_hand.task.open_pull_request)
         for link in self.at_hand.links:
-            if link.kind is LinkKind.PULL_REQUEST and not self._is_pull_request_over:
-                yield self._chip_on(link=link, text=f"#{self._number_in(link=link)}")
+            if link.kind is LinkKind.PULL_REQUEST:
+                yield from self._chips_of_pull_request(link=link)
         for link in self.at_hand.links:
             if link.kind is LinkKind.PLAN_ITEM:
                 yield self._chip_in_plan(link=link)
@@ -104,20 +109,19 @@ class TaskState:
                 yield self._chip_on(link=link, text=link.kind.capitalize())
         yield StateChip(text="In no plan", tone=ChipTone.IDLE)
 
-    @property
-    def _is_pull_request_over(self) -> bool:
-        """
-        Whether the pull request seen with the work is merged or closed, so that it says
-        nothing of what is left to do.
-        """
-        observed = self.at_hand.task.observed
-        return (
-            observed is not None
-            and observed.pull_request is not None
-            and not observed.pull_request.is_open
-        )
-
     # %% one chip
+
+    def _chips_of_pull_request(self, *, link: PageLink) -> Iterator[StateChip]:
+        """
+        :param link: A link to a pull request.
+        :return: What holds it, its number alone where it was not read, and nothing once
+            it is merged or closed: that says nothing of what is left to do.
+        """
+        seen = self.seen_by_url.get(link.url.lower())
+        if seen is None:
+            yield self._chip_on(link=link, text=f"#{self._number_in(link=link)}")
+        elif seen.is_open:
+            yield self._chip_of_seen(pull_request=seen)
 
     @staticmethod
     def _number_in(*, link: PageLink) -> str:

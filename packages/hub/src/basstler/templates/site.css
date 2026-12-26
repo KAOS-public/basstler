@@ -329,6 +329,8 @@ a.chip:hover { border-color: currentColor; }
   .private-hub .action-button, .quiet-button, .state-link, .private-hub .hub-tabs a { min-height: 40px; font-size: 0.86rem; }
   .private-hub .hub-tabs a { display: inline-flex; align-items: center; gap: 0.4rem; }
   .private-hub .recommended-tasks { padding-left: var(--space-4); }
+  .private-task .task-line { min-height: 40px; margin: -4px 0 -6px; }
+  .private-task .task-actions { margin-top: 0.6rem; }
   .unjudged-work > summary { padding: 10px 0; }
   .unjudged-work li a { display: block; padding: 10px 0; }
 }

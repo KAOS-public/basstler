@@ -29,7 +29,7 @@ from basstler.playbook.skill import SkillInvocation
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.page_answers import StillWantedOption
 from basstler.recommender.page_documents import LinkKind, PageLink
-from basstler.recommender.wording import FullSentence
+from basstler.recommender.wording import FullSentence, SentenceStart
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind
 
@@ -400,7 +400,9 @@ class SessionPrompt(TextToPaste):
         )
         parts = (
             f"{request}: {FullSentence(words=at_hand.task.plain_title).text}",
-            FullSentence(words=first_step).text if first_step else None,
+            FullSentence(words=SentenceStart(words=first_step).text).text
+            if first_step
+            else None,
             at_hand.url,
             reply,
         )

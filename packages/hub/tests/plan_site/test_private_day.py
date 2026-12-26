@@ -429,7 +429,7 @@ def test_other_work_without_a_command_is_done_by_a_session(
     facts = morning.facts
     entity = task_named(facts, READING).root_persistent_entity
     start = WorkStart(
-        text="Sketch the soup", url="https://github.com/owner/repo/issues/9"
+        text="sketch the soup", url="https://github.com/owner/repo/issues/9"
     )
     extra = replace(entity.extra, task_kind=task_kind, start=start, summary_url=None)
     task = assessed_again(facts=facts, entity=replace(entity, extra=extra))
@@ -520,6 +520,31 @@ def test_a_pull_requests_chip_says_what_holds_it(
     )
 
 
+def test_work_on_the_page_of_a_pull_request_that_was_read_says_what_holds_it(
+    facts: PageFacts,
+):
+    """
+    Answering its threads is in no plan, and only its address names the pull request.
+    """
+    pull_request = replace(OPEN_PULL_REQUEST, open_thread_count=7)
+    observations = replace(
+        facts.knowledge.observations, waiting_pull_requests=(pull_request,)
+    )
+    entity = task_named(facts, READING).root_persistent_entity
+    start = WorkStart(text="Answer them", url=pull_request.reference.url)
+    extra = replace(entity.extra, start=start, summary_url=None)
+    extra_work = replace(facts.knowledge.extra_work, works=(extra,))
+    knowledge = replace(
+        facts.knowledge, observations=observations, extra_work=extra_work
+    )
+    task = assessed_again(facts=facts, entity=replace(entity, extra=extra))
+    seen_facts = replace(facts, knowledge=knowledge, tasks=(task,))
+
+    assert PrivateTaskMaker(facts=seen_facts).task_from(task=task).state.text == (
+        "#41: 7 open threads"
+    )
+
+
 def test_the_chips_of_a_day_name_the_goal_the_plan_the_page_and_the_pull_request(
     day: PrivateDay,
 ):
@@ -575,8 +600,7 @@ def test_every_folded_task_fits_the_limit(facts: PageFacts):
     for task in facts.tasks:
         correction = replace(task.correction, plain_title=long_title)
         shown = maker.task_from(task=replace(task, correction=correction))
-        is_kind_shown = shown.task_kind is not TaskKind.BUILD
-        assert len(folded(shown)) == limits.most_words - 1 + is_kind_shown
+        assert len(folded(shown)) == limits.most_words
         assert shown.title.endswith("\u2026")
         assert shown.full_title == long_title
 

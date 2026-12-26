@@ -110,12 +110,8 @@ class WorkLinks:
         :param work: A piece of work outside the ranking.
         :return: The first of its links, a pull request read since as it stands now.
         """
-        seen_by_url = {
-            reference.url.lower(): pull_request
-            for reference, pull_request in self._seen_by_reference.items()
-        }
         for link in work.links[: self.most_outside_links]:
-            seen = seen_by_url.get(link.url.lower())
+            seen = self.seen_by_url.get(link.url.lower())
             if seen is not None:
                 yield self._link_of_seen(pull_request=seen)
             elif link.title == work.title:
@@ -191,6 +187,16 @@ class WorkLinks:
             ),
         )
         return {pull_request.reference: pull_request for pull_request in seen}
+
+    @cached_property
+    def seen_by_url(self) -> dict[str, SeenPullRequest]:
+        """
+        Each pull request that was read, under its address in lower case.
+        """
+        return {
+            reference.url.lower(): pull_request
+            for reference, pull_request in self._seen_by_reference.items()
+        }
 
     @cached_property
     def _plainly_named(self) -> frozenset[PullRequestReference]:
