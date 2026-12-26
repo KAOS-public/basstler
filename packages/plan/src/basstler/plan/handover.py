@@ -138,7 +138,7 @@ class HandoverPlan:
             )
             for item in self.manifest.items
         ]
-        return replace(self, manifest=self.manifest.with_items(items=items))
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_sessions(self) -> HandoverPlan:
         """
@@ -146,9 +146,9 @@ class HandoverPlan:
             a session can open it.
         """
         items = [
-            item.without_field(key=ManifestKey.SESSION) for item in self.manifest.items
+            item.remove_field(key=ManifestKey.SESSION) for item in self.manifest.items
         ]
-        return replace(self, manifest=self.manifest.with_items(items=items))
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_handover_record(self) -> HandoverPlan:
         """
@@ -156,7 +156,7 @@ class HandoverPlan:
             sender's copy.
         """
         return replace(
-            self, manifest=self.manifest.without_field(key=ManifestKey.HANDED_OVER)
+            self, manifest=self.manifest.remove_field(key=ManifestKey.HANDED_OVER)
         )
 
     def moved_to_repository(self, *, repository: Repository) -> HandoverPlan:
@@ -170,7 +170,7 @@ class HandoverPlan:
         if repository == self.manifest.default_repository:
             return self
         items = [
-            item.with_field(
+            item.set_field(
                 key=ManifestKey.REPOSITORY,
                 value=self.manifest.repository_of(item=item).full_name,
             )
@@ -179,9 +179,9 @@ class HandoverPlan:
             for item in self.manifest.items
         ]
         manifest = (
-            self.manifest.without_field(key=ManifestKey.TRACKING_ISSUE)
-            .with_field(key=ManifestKey.DEFAULT_REPOSITORY, value=repository.full_name)
-            .with_items(items=items)
+            self.manifest.remove_field(key=ManifestKey.TRACKING_ISSUE)
+            .set_field(key=ManifestKey.DEFAULT_REPOSITORY, value=repository.full_name)
+            .set_items(items=items)
         )
         return replace(self, manifest=manifest)
 
@@ -192,14 +192,14 @@ class HandoverPlan:
         :return: This plan with each of those items naming its pull request there.
         """
         items = [
-            item.without_field(key=ManifestKey.REPOSITORY).with_field(
+            item.remove_field(key=ManifestKey.REPOSITORY).set_field(
                 key=ManifestKey.PULL_REQUEST_NUMBER, value=numbers[item.identifier]
             )
             if item.identifier in numbers
             else item
             for item in self.manifest.items
         ]
-        return replace(self, manifest=self.manifest.with_items(items=items))
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     @property
     def anchor(self) -> str:
@@ -614,7 +614,7 @@ class PlanHandover:
             )
             manifest = PlanManifest.from_yaml(text=documents.manifest_text)
             documents.save(
-                manifest_text=manifest.with_field(
+                manifest_text=manifest.set_field(
                     key=ManifestKey.HANDED_OVER, value=record.manifest_entry
                 ).text,
                 roadmap_text=documents.roadmap_text,

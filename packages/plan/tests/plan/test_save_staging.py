@@ -335,7 +335,7 @@ def test_a_save_names_a_field_taken_out_of_the_plan_it_would_remove(
     A field the saved plan no longer has changed as much as one with another value.
     """
     save = finishing_save(plan, tmp_path)
-    plan.manifest.without_field(key=ManifestKey.TRACKING_ISSUE).write(
+    plan.manifest.remove_field(key=ManifestKey.TRACKING_ISSUE).write(
         path=save.destination.manifest
     )
 
@@ -453,7 +453,7 @@ class MergedItemSave:
         :param value: Its new value.
         """
         path = self.save.destination.manifest
-        PlanManifest.from_file(path=path).with_item_field(
+        PlanManifest.from_file(path=path).set_item_field(
             identifiers={self.merged_item.identifier}, key=key, value=value
         ).write(path=path)
 
@@ -489,7 +489,7 @@ def test_a_save_names_an_item_added_since_the_read_that_has_merged(
     for plan_directory in (merged_item_save.save.read, merged_item_save.save.session):
         path = plan_directory / PlanDocument.MANIFEST
         manifest = PlanManifest.from_file(path=path)
-        manifest.with_items(
+        manifest.set_items(
             items=[
                 item for item in manifest.items if item.identifier != added.identifier
             ]

@@ -141,7 +141,7 @@ def version_with_items(items: list[dict[str, Any]]) -> PlanVersion:
     :return: The fixture plan, holding those items instead of its own.
     """
     version = read_version()
-    manifest = PlanManifest(content=version.manifest_content).with_field(
+    manifest = PlanManifest(content=version.manifest_content).set_field(
         key=ManifestKey.ITEMS, value=items
     )
     return replace(version, manifest_text=manifest.text)

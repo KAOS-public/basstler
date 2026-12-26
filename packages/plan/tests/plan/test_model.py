@@ -213,7 +213,7 @@ def test_a_field_set_again_keeps_its_place(first_plan: PlanManifest):
     """
     title = "Another title"
 
-    changed = first_plan.with_field(key=ManifestKey.TITLE, value=title)
+    changed = first_plan.set_field(key=ManifestKey.TITLE, value=title)
 
     assert list(changed.content.items()) == [
         (name, title if name == ManifestKey.TITLE.key else value)
@@ -226,10 +226,10 @@ def test_removing_a_field_undoes_setting_it(first_plan: PlanManifest):
     Only the named field goes, and removing one that is not set changes nothing.
     """
     key = ManifestKey.LANDED_ITEM_COUNT
-    unset = first_plan.without_field(key=key)
+    unset = first_plan.remove_field(key=key)
 
-    assert unset.with_field(key=key, value=1).without_field(key=key) == unset
-    assert unset.without_field(key=key) == unset
+    assert unset.set_field(key=key, value=1).remove_field(key=key) == unset
+    assert unset.remove_field(key=key) == unset
 
 
 def test_a_field_is_set_only_on_the_named_items(first_plan: PlanManifest):
@@ -239,12 +239,12 @@ def test_a_field_is_set_only_on_the_named_items(first_plan: PlanManifest):
     first, *others = first_plan.items
     note = "Tell the users."
 
-    changed = first_plan.with_item_field(
+    changed = first_plan.set_item_field(
         identifiers={first.identifier}, key=ManifestKey.NOTES, value=note
     )
 
     assert changed.items == [
-        first.with_field(key=ManifestKey.NOTES, value=note),
+        first.set_field(key=ManifestKey.NOTES, value=note),
         *others,
     ]
 

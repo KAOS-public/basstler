@@ -964,7 +964,7 @@ class ManifestFields:
     The fields as parsed, every key kept so that writing them back loses nothing.
     """
 
-    def with_field(self, *, key: ManifestKey, value: Any) -> Self:
+    def set_field(self, *, key: ManifestKey, value: Any) -> Self:
         """
         :param key: The field to set.
         :param value: Its value, as a manifest writes it.
@@ -972,7 +972,7 @@ class ManifestFields:
         """
         return dataclasses.replace(self, content={**self.content, key.key: value})
 
-    def without_field(self, *, key: ManifestKey) -> Self:
+    def remove_field(self, *, key: ManifestKey) -> Self:
         """
         :param key: The field to remove.
         :return: A copy without that field, whether it was set or not.
@@ -1142,7 +1142,7 @@ class PlanItem(ManifestFields):
             for dependency in self.dependencies
             if dependency not in identifiers
         ]
-        return self.with_field(key=ManifestKey.DEPENDS_ON, value=remaining)
+        return self.set_field(key=ManifestKey.DEPENDS_ON, value=remaining)
 
 
 class ItemSummaryKey(StrEnum):
@@ -1348,16 +1348,16 @@ class PlanManifest(ManifestFields):
         """
         return yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=88)
 
-    def with_items(self, *, items: list[PlanItem]) -> PlanManifest:
+    def set_items(self, *, items: list[PlanItem]) -> PlanManifest:
         """
         :param items: The items to hold.
         :return: This manifest holding those items instead of its own.
         """
-        return self.with_field(
+        return self.set_field(
             key=ManifestKey.ITEMS, value=[item.content for item in items]
         )
 
-    def with_item_field(
+    def set_item_field(
         self, *, identifiers: set[str], key: ManifestKey, value: Any
     ) -> PlanManifest:
         """
@@ -1366,9 +1366,9 @@ class PlanManifest(ManifestFields):
         :param value: Its value, as a manifest writes it.
         :return: This manifest with that field set on each of those items.
         """
-        return self.with_items(
+        return self.set_items(
             items=[
-                item.with_field(key=key, value=value)
+                item.set_field(key=key, value=value)
                 if item.identifier in identifiers
                 else item
                 for item in self.items
@@ -1380,7 +1380,7 @@ class PlanManifest(ManifestFields):
         :param identifiers: ``depends_on`` entries to stop depending on.
         :return: This manifest with every item's dependency on *identifiers* removed.
         """
-        return self.with_items(
+        return self.set_items(
             items=[
                 item.without_dependencies(identifiers=identifiers)
                 for item in self.items
@@ -1392,7 +1392,7 @@ class PlanManifest(ManifestFields):
         :param identifiers: The ids of the items whose work has landed.
         :return: This manifest with each of those items' status set to done.
         """
-        return self.with_item_field(
+        return self.set_item_field(
             identifiers=identifiers,
             key=ManifestKey.STATUS,
             value=ItemStatus.DONE.value,
@@ -1425,11 +1425,11 @@ class PlanManifest(ManifestFields):
             if item.identifier not in landed
         ]
         counting = (
-            self.with_field(key=ManifestKey.LANDED_ITEM_COUNT, value=count)
+            self.set_field(key=ManifestKey.LANDED_ITEM_COUNT, value=count)
             if count
             else self
         )
-        return counting.with_items(items=remaining)
+        return counting.set_items(items=remaining)
 
 
 @dataclass(kw_only=True)
