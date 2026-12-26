@@ -26,7 +26,6 @@ items:
   difficulty: intricate
   depends_on:
   - review-triage/speed-and-progress
-  - review-triage/script-pull-request-url
   status: in progress
   recommended_model: opus
   kind: feature

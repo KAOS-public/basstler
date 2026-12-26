@@ -56,8 +56,7 @@ items:
   pull_request_number: 300
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
-  depends_on:
-  - review-triage/script-pull-request-url
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
