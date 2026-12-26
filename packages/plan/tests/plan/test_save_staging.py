@@ -364,48 +364,6 @@ def test_a_refused_removal_does_not_say_who_changed_the_plan(
     assert "writer" not in str(refusal.value)
 
 
-def add_comment(plan_directory: Path) -> str:
-    """
-    Add a comment to the manifest in *plan_directory*, after a value.
-
-    :return: The comment.
-    """
-    comment = "# Ask the reviewers before changing this."
-    manifest = TextFile(path=plan_directory / PlanDocument.MANIFEST)
-    title = PlanManifest.from_yaml(text=manifest.read()).content[ManifestKey.TITLE.key]
-    line = f"{ManifestKey.TITLE.key}: {title}"
-    manifest.write(text=manifest.read().replace(line, f"{line}  {comment}"))
-    return comment
-
-
-def test_a_save_names_a_comment_added_to_the_plan_it_would_remove(
-    plan: LandedItemsPlan, tmp_path: Path
-):
-    """
-    A comment, which no field of the plan holds, is not lost without a word.
-    """
-    save = finishing_save(plan, tmp_path)
-    comment = add_comment(save.destination.manifest.parent)
-
-    with pytest.raises(PlanEditedSinceReadError) as refusal:
-        save.stage()
-
-    assert (refusal.value.parts, refusal.value.comments) == ((), (comment,))
-
-
-def test_a_save_that_removes_a_plan_takes_the_comments_it_was_read_with(
-    plan: LandedItemsPlan, tmp_path: Path
-):
-    """
-    A comment the session read is nothing that changed since.
-    """
-    save = finishing_save(plan, tmp_path)
-    for plan_directory in (save.read, save.destination.manifest.parent):
-        add_comment(plan_directory)
-
-    assert save.stage() is StagedPlan.REMOVED
-
-
 # %% an item that merged after another writer changed it
 
 
@@ -463,18 +421,16 @@ def test_a_save_names_an_edit_of_a_merged_item_of_the_plan_it_would_remove(
 ):
     """
     What another writer noted on an item just before it merged is not lost without a
-    word, and a line of the note that opens as a comment does is no comment.
+    word.
     """
     merged_item_save = MergedItemSave.from_plan(plan=plan, directory=tmp_path)
-    merged_item_save.change_merged_item(
-        key=ManifestKey.NOTES, value="# Left to do\nTell the users.\n"
-    )
+    merged_item_save.change_merged_item(key=ManifestKey.NOTES, value="Tell the users.")
 
     with pytest.raises(PlanEditedSinceReadError) as refusal:
         merged_item_save.save.stage()
 
     edited = ItemPart(item_identifier=merged_item_save.merged_item.identifier)
-    assert (refusal.value.parts, refusal.value.comments) == ((edited,), ())
+    assert refusal.value.parts == (edited,)
 
 
 def test_a_save_names_an_item_added_since_the_read_that_has_merged(

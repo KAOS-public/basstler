@@ -61,28 +61,6 @@ class ManifestText:
         return "\n".join(self.lines)
 
     @property
-    def comments(self) -> tuple[str, ...]:
-        """
-        Every comment that says something, from its ``#`` on, in order; a line of a
-        value that opens as a comment does is none.
-        """
-        text, outside_values, end = self.text, "", 0
-        for token in yaml.scan(text, Loader=yaml.SafeLoader):
-            start = token.start_mark.index
-            if start == token.end_mark.index:
-                continue
-            # A block value's token takes in the comment after its opening sign.
-            opening = text[start:].partition("\n")[0] if text[start] in "|>" else ""
-            outside_values += f"{text[end:start]}{opening}\n"
-            end = token.end_mark.index
-        lines = (outside_values + text[end:]).split("\n")
-        return tuple(
-            line[line.index("#") :].strip()
-            for line in lines
-            if line.partition("#")[2].strip()
-        )
-
-    @property
     def items_node(self) -> yaml.Node | None:
         """
         What YAML reads the manifest's items from, ``None`` when it does not set them.

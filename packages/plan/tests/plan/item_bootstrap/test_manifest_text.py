@@ -289,54 +289,6 @@ def test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of():
     assert " the first command" not in comments_of(manifest_text=patched)
 
 
-def test_the_comments_of_a_manifest_leave_out_text_opening_as_one():
-    """
-    Neither ``# and yet part of the title"`` nor ``# the first command`` in a note is
-    one.
-    """
-    manifest_text = TextFile(path=DatasetLocation.PLAN_ITEM_COMMENTS).read()
-
-    assert ManifestText.from_text(manifest_text=manifest_text).comments == (
-        "# below the title",
-        "# below the dependencies",
-        "# below the status",
-        "# below the notes",
-    )
-
-
-def test_a_comment_is_found_in_every_place_it_can_stand():
-    """
-    Text of a value is no comment, wherever its number sign stands.
-    """
-    manifest_text = TextFile(path=DatasetLocation.PLAN_COMMENT_PLACES).read()
-
-    assert ManifestText.from_text(manifest_text=manifest_text).comments == (
-        "# after a directive",
-        "# above the document",
-        "# after the document's start",
-        "# after a number",
-        "# after a quoted value",
-        "# after a value holding a number sign",
-        "# after a folding sign",
-        "# below a block value",
-        "# after a block sign with its indentation",
-        "# after a key",
-        "# after a dash",
-        "# between two entries",
-        "# inside braces",
-        "# after braces",
-        "# inside brackets",
-        "# after an entry in brackets",
-        "# on a line of its own in brackets",
-        "# after an anchor",
-        "# after a tag",
-        "# after a value over two lines",
-        "# after a sign with nothing below it",
-        "# after the document's end",
-        "# at the end of the file",
-    )
-
-
 # %% items written in brackets
 
 

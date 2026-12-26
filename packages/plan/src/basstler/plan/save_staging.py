@@ -165,14 +165,13 @@ class PlanSave:
 
     def check_removal_loses_no_edit(self) -> None:
         """
-        :raises PlanEditedSinceReadError: If a part of the saved plan was edited, or a
-            comment added to it, since the session read it.
+        :raises PlanEditedSinceReadError: If a part of the saved plan was edited since
+            the session read it.
         """
-        merge = self.merge
-        edits, comments = merge.edits_since_read, merge.comments_since_read
-        if edits or comments:
+        edits = self.merge.edits_since_read
+        if edits:
             raise PlanEditedSinceReadError(
-                plan_identifier=self.plan_identifier, parts=edits, comments=comments
+                plan_identifier=self.plan_identifier, parts=edits
             )
 
     def record_merged_items(self, *, manifest: Path) -> None:

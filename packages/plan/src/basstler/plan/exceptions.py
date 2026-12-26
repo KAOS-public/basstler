@@ -113,20 +113,12 @@ class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError)
     """
     Every part changed since, in the order the plan holds them.
     """
-    comments: tuple[str, ...]
-    """
-    Every comment added to the manifest since, in its order.
-    """
 
     def error_message(self) -> str:
-        changes = [
-            *(part.description for part in self.parts),
-            *(f"the comment {comment!r}" for comment in self.comments),
-        ]
         return (
             f"no item of plan {self.plan_identifier!r} is left, so this save would "
             "remove the plan, and with it what changed in it since it was read: "
-            f"{', '.join(changes)}"
+            f"{', '.join(part.description for part in self.parts)}"
         )
 
     def suggest_correction(self) -> str:

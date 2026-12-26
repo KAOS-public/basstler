@@ -6,7 +6,6 @@ session read it, one top-level field, item and roadmap at a time.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
@@ -127,15 +126,6 @@ class PlanVersion:
             item.identifier: item.content
             for item in PlanManifest(content=self.manifest_content).items
         }
-
-    @property
-    def comments(self) -> tuple[str, ...]:
-        """
-        The manifest's comments, in order, which none of its parts holds.
-        """
-        if self.manifest_text is None:
-            return ()
-        return ManifestText.from_text(manifest_text=self.manifest_text).comments
 
 
 # %% the parts a plan is merged by
@@ -510,15 +500,6 @@ class PlanMerge:
                 for version in (self.read, self.session)
             )
         )
-
-    @property
-    def comments_since_read(self) -> tuple[str, ...]:
-        """
-        Every comment added since the session read the plan that the session's edit does
-        not hold.
-        """
-        known = Counter(self.read.comments) | Counter(self.session.comments)
-        return tuple((Counter(self.latest.comments) - known).elements())
 
     @cached_property
     def resolutions(self) -> dict[PlanPart, PartResolution]:
