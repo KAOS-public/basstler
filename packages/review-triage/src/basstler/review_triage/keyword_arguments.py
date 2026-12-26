@@ -231,9 +231,6 @@ class KeywordConversion(Finding):
         return UnprovenBinding.SEVERAL_DEFINITIONS
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: those of the call's target.
-        """
         return self.target.in_base(renames=renames).looked_up_names()
 
 
@@ -256,6 +253,9 @@ class KeywordOnlyDefinition(Finding):
         instead of binding it to another parameter.
         """
         return None
+
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return frozenset()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -292,9 +292,6 @@ class AddedDecorator(Finding):
         return UnprovenDecorator(line=self.line, decorator=self.name)
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: the decorator's name.
-        """
         return frozenset({renames.original_identifier(identifier=self.name)})
 
 

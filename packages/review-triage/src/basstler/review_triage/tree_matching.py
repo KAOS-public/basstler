@@ -9,6 +9,7 @@ import ast
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
+from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -23,7 +24,7 @@ from basstler.review_triage.signatures import SignatureReader
 # %% findings
 
 
-class Finding(ABC):
+class Finding(Interface):
     """
     One allowed difference between the trees, harmless only once :meth:`unproven_reason`
     finds nothing.
@@ -47,13 +48,13 @@ class Finding(ABC):
             cannot.
         """
 
+    @abstractmethod
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
         """
         :param renames: The renames the pull request makes throughout.
         :return: The names whose definitions :meth:`unproven_reason` looks up, to find every
             finding's together in one search.
         """
-        return frozenset()
 
 
 # %% rules
