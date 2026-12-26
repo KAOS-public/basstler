@@ -97,7 +97,7 @@ class InstalledTriage:
     """
 
     @classmethod
-    def create(cls, parent: Path) -> InstalledTriage:
+    def create(cls, *, parent: Path) -> InstalledTriage:
         """
         :param parent: Where to create the home, typically pytest's ``tmp_path``.
         :return: A home whose environment the script takes as installed.
@@ -135,20 +135,27 @@ class InstalledTriage:
         """
         return TextFile(path=self.call_log).read().splitlines()
 
-    def clone(self, repository: str) -> Path:
+    def clone(self, *, repository: str) -> Path:
         """
         :param repository: A repository as ``owner/name``.
         :return: The script's clone of it.
         """
         return self.home / "repositories" / repository
 
-    def origin_url(self, repository: str) -> str:
+    def origin_url(self, *, repository: str) -> str:
         """
         :param repository: A repository as ``owner/name``.
         :return: The URL of the ``origin`` remote of the script's clone of it.
         """
         return subprocess.run(
-            ["git", "-C", str(self.clone(repository)), "remote", "get-url", "origin"],
+            [
+                "git",
+                "-C",
+                str(self.clone(repository=repository)),
+                "remote",
+                "get-url",
+                "origin",
+            ],
             capture_output=True,
             encoding="utf-8",
             check=True,
@@ -161,7 +168,7 @@ def installed_triage(tmp_path: Path) -> InstalledTriage:
     :param tmp_path: pytest's per-test directory.
     :return: A home with basstler taken as installed.
     """
-    return InstalledTriage.create(tmp_path)
+    return InstalledTriage.create(parent=tmp_path)
 
 
 # %% naming the pull request
@@ -181,13 +188,13 @@ def test_a_single_argument_naming_the_pull_request_triages_it(
     """
     A pull request URL or ``owner/name#number`` runs the same as repository and number.
     """
-    by_repository_and_number = InstalledTriage.create(tmp_path / "separate")
+    by_repository_and_number = InstalledTriage.create(parent=tmp_path / "separate")
     by_repository_and_number.run(
         TriagedPullRequest.REPOSITORY,
         TriagedPullRequest.NUMBER,
         ReviewTriageScriptOption.MARK_VIEWED,
     )
-    by_single_argument = InstalledTriage.create(tmp_path / "single")
+    by_single_argument = InstalledTriage.create(parent=tmp_path / "single")
 
     completed = by_single_argument.run(
         pull_request, ReviewTriageScriptOption.MARK_VIEWED
@@ -276,7 +283,7 @@ def test_the_clone_names_the_repository_as_its_origin(
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert installed_triage.origin_url(TriagedPullRequest.REPOSITORY) == (
+    assert installed_triage.origin_url(repository=TriagedPullRequest.REPOSITORY) == (
         f"https://github.com/{TriagedPullRequest.REPOSITORY}.git"
     )
 
@@ -287,7 +294,7 @@ def test_a_clone_with_another_origin_is_pointed_at_the_repository(
     """
     An existing clone with another ``origin`` is pointed at the repository.
     """
-    clone = installed_triage.clone(TriagedPullRequest.REPOSITORY)
+    clone = installed_triage.clone(repository=TriagedPullRequest.REPOSITORY)
     clone.mkdir(parents=True)
     subprocess.run(["git", "-C", str(clone), "init", "--quiet"], check=True)
     subprocess.run(
@@ -300,6 +307,6 @@ def test_a_clone_with_another_origin_is_pointed_at_the_repository(
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert installed_triage.origin_url(TriagedPullRequest.REPOSITORY) == (
+    assert installed_triage.origin_url(repository=TriagedPullRequest.REPOSITORY) == (
         f"https://github.com/{TriagedPullRequest.REPOSITORY}.git"
     )
