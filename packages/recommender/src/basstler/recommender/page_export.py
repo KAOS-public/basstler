@@ -89,17 +89,23 @@ class PageExport:
     The folder.
     """
 
+    is_whole: bool = True
+    """
+    Whether an answer it lacks is on the page no more, rather than on another page.
+    """
+
     @classmethod
-    def read_from(cls, *, folder: Path) -> PageExport:
+    def read_from(cls, *, folder: Path, is_whole: bool = True) -> PageExport:
         """
         :param folder: A folder of documents.
+        :param is_whole: As :attr:`is_whole`.
         :raises PageExportMissing: If there is no such folder.
         :raises PageExportUnreadable: If a file of it was not written to its end.
         :return: What it holds.
         """
         if not folder.is_dir():
             raise PageExportMissing(folder=folder)
-        export = cls(folder=folder)
+        export = cls(folder=folder, is_whole=is_whole)
         broken = [
             path.file.as_posix()
             for path, value in export._value_by_path.items()

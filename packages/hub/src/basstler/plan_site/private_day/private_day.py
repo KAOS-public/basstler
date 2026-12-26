@@ -108,14 +108,21 @@ class PrivateDay(ValidatedJSONModel):
     """
 
     @property
+    def tasks(self) -> tuple[PrivateTask, ...]:
+        """
+        Every task, those of the day first.
+        """
+        return (
+            *self.today,
+            *(task for area in self.other_tasks for task in area.tasks),
+        )
+
+    @property
     def offered_answers(self) -> Iterator[OfferedAnswer]:
         """
         Every answer the page has a button for.
         """
-        for task in (
-            *self.today,
-            *(task for area in self.other_tasks for task in area.tasks),
-        ):
+        for task in self.tasks:
             yield from task.answers
         if self.goal_question is not None:
             yield from self.goal_question.answers

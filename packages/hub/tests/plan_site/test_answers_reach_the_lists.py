@@ -1,0 +1,286 @@
+"""
+Tests for what the answers given on the hub page make of the private files: the same
+reading that collects the other page's answers understands them.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from basstler.github.states import RestPullRequestState
+from basstler.github.repository import Repository
+from basstler.plan_site.private_day.answer_collection import AnswerCollection
+from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
+from basstler.plan_site.private_day.kept_day import DayFiles, KeptDay
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.private_task import PrivateTask
+from basstler.plan_site.private_day.task_actions import ActionLabel, QuietLabel
+from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.goals import Goals, GoalState
+from basstler.recommender.observations import Observations, ObservedWork
+from basstler.recommender.page_answers import DecisionOption
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.private_files import AnsweredFiles
+from basstler.recommender.private_inputs import (
+    Preferences,
+    SetAsideReason,
+    WorkStep,
+)
+from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.shown_days import ShownDays
+from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_task import TaskKind
+
+from .private_day_making import MONDAY, PrivateMorning
+
+PRESSED_AT = datetime(MONDAY.year, MONDAY.month, MONDAY.day, 9, tzinfo=UTC)
+"""
+When a button is pressed.
+"""
+
+
+class AnsweredMorning:
+    """
+    A morning whose day is kept in the private folder and answered there.
+    """
+
+    def __init__(self, *, morning: PrivateMorning) -> None:
+        self.morning = morning
+        self.place = PrivateDayFolder(private_folder=morning.private_folder)
+        self.desk = AnswerDesk(place=self.place, clock=lambda: PRESSED_AT)
+
+    def show(self) -> PrivateDay:
+        """
+        :return: The day, made and kept as the page is made.
+        """
+        kept = KeptDay.made_from(
+            files=DayFiles(
+                daily_list=self.morning.daily_list,
+                recommendations=self.morning.recommendations,
+                private_folder=self.morning.private_folder,
+                policy=self.morning.settings.policy,
+                made_at=PRESSED_AT,
+                export=self.place.read_documents(),
+            )
+        )
+        kept.keep_in(place=self.place)
+        return kept.private_day
+
+    def press(self, *, identifier: str, undone: bool = False) -> None:
+        """
+        :param identifier: An answer the day offers.
+        :param undone: Whether it is taken back.
+        """
+        posted = PostedAnswer(answer=identifier, undone=undone)
+        assert self.desk.take(posted=posted) is not None
+
+    def collect(self) -> AnsweredFiles:
+        """
+        :return: The private files with the answers so far.
+        """
+        AnswerCollection(
+            private_folder=self.morning.private_folder,
+            policy=self.morning.settings.policy,
+            export=self.place.read_documents(),
+            time_zone=ZoneInfo("UTC"),
+            day=MONDAY,
+        ).run()
+        return AnsweredFiles.read_from(folder=self.morning.private_folder)
+
+
+@pytest.fixture
+def answered(tmp_path: Path) -> AnsweredMorning:
+    """
+    An invented person's morning.
+    """
+    return AnsweredMorning(morning=PrivateMorning.in_folder(folder=tmp_path))
+
+
+def name_of(task: PrivateTask) -> str:
+    """
+    :param task: A task.
+    :return: Its work's name in one letter case.
+    """
+    return WorkReferenceText().caseless_name_of(reference=task.work)
+
+
+def identifier_of(task: PrivateTask, label: str) -> str:
+    """
+    :param task: A task.
+    :param label: What one of its buttons reads.
+    :return: The answer that button gives.
+    """
+    [answer] = [answer for answer in task.answers if answer.label == label]
+    return answer.identifier
+
+
+# %% the buttons of a task
+
+
+@pytest.mark.parametrize(
+    "task_among",
+    [lambda day: day.today[0], lambda day: day.other_tasks[0].tasks[0]],
+    ids=["today", "recommended"],
+)
+def test_a_task_put_off_stays_away_for_the_days_the_setting_says(
+    answered: AnsweredMorning, task_among: Callable[[PrivateDay], PrivateTask]
+):
+    """
+    Also one that is on no list of the day.
+    """
+    day = answered.show()
+    task = task_among(day)
+    answered.press(identifier=identifier_of(task, QuietLabel.LATER))
+
+    [put_off] = [
+        snoozed
+        for snoozed in answered.collect().snoozed.works
+        if snoozed.page_answer is not None
+    ]
+    assert put_off.work == task.work
+    assert put_off.until == MONDAY + timedelta(days=day.snooze_days)
+
+
+def test_an_answer_taken_back_after_it_was_collected_has_no_effect_any_more(
+    answered: AnsweredMorning,
+):
+    """
+    The files are as if it was never given.
+    """
+    task = answered.show().today[0]
+    before = AnsweredFiles.read_from(folder=answered.morning.private_folder)
+    answered.press(identifier=identifier_of(task, QuietLabel.LATER))
+    assert answered.collect() != before
+
+    answered.press(identifier=identifier_of(task, QuietLabel.LATER), undone=True)
+
+    assert answered.collect() == before
+
+
+@pytest.mark.parametrize(
+    ("conflicts_with_base", "task_kind"),
+    [(True, TaskKind.BUILD), (False, TaskKind.REVIEW)],
+    ids=["to mend", "to review"],
+)
+def test_done_on_an_open_pull_request_counts_one_step_only(
+    answered: AnsweredMorning, conflicts_with_base: bool, task_kind: TaskKind
+):
+    """
+    The figures' plan item goes on, whatever its pull request needed.
+    """
+    folder = answered.morning.private_folder
+    work = next(task for task in answered.show().today if task.title.count("figure"))
+    observations = Observations.read_from(folder=folder)
+    observed = ObservedWork(
+        work=work.work,
+        pull_request=SeenPullRequest(
+            repository=Repository(owner="owner", name="repo"),
+            number=9,
+            state=RestPullRequestState.OPEN,
+            read_at=PRESSED_AT,
+            conflicts_with_base=conflicts_with_base,
+        ),
+    )
+    replace(observations, works=(*observations.works, observed)).write_to(folder=folder)
+    task = next(shown for shown in answered.show().today if shown.work == work.work)
+    assert task.task_kind is task_kind
+    answered.press(identifier=identifier_of(task, QuietLabel.DONE))
+
+    log = answered.collect().work_log
+
+    step = WorkStep(work_name=name_of(task), task_kind=task_kind)
+    assert log.last_day_by_step[step] == MONDAY
+    knowledge = OwnerKnowledge.read_from(folder=folder)
+    assert name_of(task) not in knowledge.done_day_by_work_name
+
+
+# %% questions
+
+
+@pytest.mark.parametrize(
+    ("label", "set_aside", "still_open_on"),
+    [
+        (ActionLabel.KEEP, None, MONDAY),
+        (ActionLabel.CLOSE, SetAsideReason.DEFERRED, None),
+    ],
+)
+def test_an_answered_question_settles_whether_its_work_is_wanted(
+    answered: AnsweredMorning,
+    label: ActionLabel,
+    set_aside: SetAsideReason | None,
+    still_open_on: date | None,
+):
+    """
+    Kept work is open on the day it was answered, closed work is set aside.
+    """
+    asked = answered.show().today[-1]
+    answered.press(identifier=identifier_of(asked, label))
+
+    answered.collect()
+
+    knowledge = OwnerKnowledge.read_from(folder=answered.morning.private_folder)
+    correction = knowledge.correction_by_work_name[name_of(asked)]
+    assert correction.still_open_on == still_open_on
+    assert (
+        None if correction.set_aside is None else correction.set_aside.reason
+    ) is set_aside
+
+
+def test_a_goal_is_aimed_at_once_the_owner_says_so(answered: AnsweredMorning):
+    """
+    It is not asked about again.
+    """
+    [yes, *_] = answered.show().goal_question.answers
+    assert yes.option == DecisionOption.YES
+    answered.press(identifier=yes.identifier)
+
+    answers = answered.collect().page_answers
+
+    goals = Goals.read_from(folder=answered.morning.private_folder).decided_by(
+        answers=answers
+    )
+    assert GoalState.UNDECIDED not in {goal.state for goal in goals.goals}
+    assert answered.show().goal_question is None
+
+
+# %% beside the other page
+
+
+def test_answers_of_the_other_page_are_left_as_they_are(answered: AnsweredMorning):
+    """
+    That page takes a wish back by deleting it, and the hub page never had it.
+    """
+    folder = answered.morning.private_folder
+    answered.show()
+    wishes = Preferences.read_from(folder=folder)
+    first, *others = wishes.preferences
+    wish = PageDocumentPath(collection=PageCollection.PREFERENCES, identifier="wish")
+    wishes = replace(wishes, preferences=(replace(first, page_answer=wish), *others))
+    wishes.write_to(folder=folder)
+
+    assert answered.collect().preferences == wishes
+
+
+# %% what was shown
+
+
+def test_the_work_of_the_day_is_noted_once_however_often_it_is_made(
+    answered: AnsweredMorning,
+):
+    """
+    So that what was passed over again and again can rest.
+    """
+    day = answered.show()
+    answered.show()
+
+    [shown] = ShownDays.read_from(folder=answered.morning.private_folder).days
+    assert shown.day == MONDAY
+    assert shown.works == tuple(task.work for task in day.today)
+    assert len(shown.questions) == 1

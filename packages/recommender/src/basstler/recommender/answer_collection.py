@@ -410,7 +410,7 @@ class AnswerReader[Document: HasAnswerTimes](ABC):
         """
         :param known: The answers the private files hold entries of.
         :return: What became of each answer of the collection, the earliest first, then
-            of each one that cannot be read and each one the page lacks.
+            of each one that cannot be read and each one a whole page lacks.
         """
         export = self.context.export
         contents = export.documents_in(collection=self.collection)
@@ -451,7 +451,8 @@ class AnswerReader[Document: HasAnswerTimes](ABC):
             *(
                 AnswerOutcome(path=path, reading=self._reading_of_missing(path=path))
                 for path in sorted(known)
-                if path.collection is self.collection
+                if export.is_whole
+                and path.collection is self.collection
                 and path not in contents
                 and path not in without_document
             ),

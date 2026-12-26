@@ -14,6 +14,7 @@ from basstler.plan_site.locations import PrivateFolderLocation
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.recommender.page_document import PageDocumentPath
 from basstler.recommender.page_documents import HasAnswerTimes, QuestionDocument
+from basstler.recommender.page_export import PageExport
 from basstler.text_file import TextFile
 
 # %% what a page needs of it
@@ -91,6 +92,14 @@ class PrivateDayFolder(PrivateDayPlace):
 
     def keep_answer(self, *, path: PageDocumentPath, answer: HasAnswerTimes) -> None:
         self._write(file=self.documents_folder / path.file, content=answer)
+
+    def read_documents(self) -> PageExport:
+        """
+        :raises PageExportUnreadable: If one was not written to its end.
+        :return: The questions and answers so far, only a part of all the owner gave.
+        """
+        self.documents_folder.mkdir(parents=True, exist_ok=True)
+        return PageExport.read_from(folder=self.documents_folder, is_whole=False)
 
     def write_question(
         self, *, path: PageDocumentPath, question: QuestionDocument

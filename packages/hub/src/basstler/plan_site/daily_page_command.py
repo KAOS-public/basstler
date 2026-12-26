@@ -25,13 +25,8 @@ from basstler.plan_site.daily_page.list_sections import (
 )
 from basstler.plan_site.daily_page.questions_section import QuestionsSection
 from basstler.plan_site.daily_page.weeks_section import WeeksSection
+from basstler.plan_site.private_day.answer_collection import AnswerCollection
 from basstler.recommender.comparison_sets import DrawnComparison
-from basstler.recommender.answer_collection import (
-    AnswerContext,
-    AskedPair,
-    CollectedAnswers,
-)
-from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.page_document import PageCollection
 from basstler.recommender.page_documents import (
     QuestionDocument,
@@ -39,12 +34,8 @@ from basstler.recommender.page_documents import (
 )
 from basstler.recommender.page_edition import DocumentChange, PageEdition
 from basstler.recommender.page_export import PageExport
-from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDay, ShownDays
-from basstler.recommender.work_renames import WorkRenames
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
 
 PAGE_SECTIONS: tuple[type[PageSection], ...] = (
     SettingsSection,
@@ -100,36 +91,15 @@ def collect_answers(
     :raises PageExportIncomplete: If the export is not known to hold every document.
     :raises pydantic.ValidationError: If another file read is broken.
     """
-    knowledge = OwnerKnowledge.read_from(folder=private_folder)
-    files = AnsweredFiles.read_from(folder=private_folder)
-    export = PageExport.read_whole_page_from(folder=exported)
-    collected = CollectedAnswers.collected(
-        context=AnswerContext(
-            export=export,
-            policy=PriorityPolicy.from_yaml(text=TextFile(path=policy).read()),
-            settings=knowledge.settings,
-            judgements_by_work_name=knowledge.benefits_by_work_name,
-            asked_pairs=(
-                () if pair_key is None else AskedPair.every_pair_in(file=pair_key)
-            ),
-            time_zone=ZoneInfo(time_zone),
-            shown=knowledge.shown,
-            renames=WorkRenames.seen_in(observations=knowledge.observations),
-            work_by_entry_id=knowledge.work_by_entry_id,
-            points_of_extra_work={
-                extra.reference: {extra.focus_area_name: extra.effort_points}
-                for extra in knowledge.extra_work.works
-            },
-        ),
-        files=files,
-        day=day or datetime.now(tz=ZoneInfo(time_zone)).date(),
-    )
-    written = collected.files.write_changed(folder=private_folder, earlier=files)
-    for line in collected.report_lines():
-        logger.info(line)
-    for name in export.unknown_names:
-        logger.info(f"not used: {name} - the page has no collection of that name")
-    logger.info(f"written: {', '.join(written) or 'nothing changed'}")
+    zone = ZoneInfo(time_zone)
+    AnswerCollection(
+        private_folder=private_folder,
+        policy=policy,
+        export=PageExport.read_whole_page_from(folder=exported),
+        time_zone=zone,
+        day=day or datetime.now(tz=zone).date(),
+        pair_key=pair_key,
+    ).run()
 
 
 @daily_page_app.command(name="daily-page")

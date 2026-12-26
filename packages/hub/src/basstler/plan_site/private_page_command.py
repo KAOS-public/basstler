@@ -14,15 +14,12 @@ from cyclopts import App
 
 from basstler.class_property import classproperty
 from basstler.plan_site.__main__ import SiteFile
-from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.exceptions import PrivatePageInSite
 from basstler.plan_site.hub_page import HubPageVocabulary
 from basstler.plan_site.locations import SiteTemplate
-from basstler.plan_site.private_day.private_day import PrivateDayMaker
+from basstler.plan_site.private_day.kept_day import DayFiles
 from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
-from basstler.plan_site.private_ranking_command import PrivateRankingSettings
 from basstler.plan_site.recommendations import Recommendations
-from basstler.recommender.short_texts import ShortTexts
 from basstler.render_common import TemplatePage
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -126,21 +123,13 @@ def write_private_page(
     :raises ListedWorkUnknown: If the list was made from other files.
     :raises pydantic.ValidationError: If a file read is broken.
     """
-    facts = PageFacts.from_files(
+    day = DayFiles(
         daily_list=daily_list,
         recommendations=recommendations,
         private_folder=private_folder,
         policy=policy,
         made_at=made_at or datetime.now(tz=UTC),
         time_zone=ZoneInfo(time_zone),
-    )
-    settings = PrivateRankingSettings(
-        private_folder=private_folder, policy=policy, day=facts.day
-    )
-    day = PrivateDayMaker(
-        facts=facts,
-        benefit_order=settings.order_catalogue().benefit_order,
-        short_texts=ShortTexts.read_from(folder=private_folder),
     ).private_day
     PrivatePage(
         private_day_panel=PrivateDayPanel(private_day=day),
