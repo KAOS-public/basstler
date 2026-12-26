@@ -173,8 +173,9 @@ class UserService(ServedCommand, ABC):
 
     def uninstall(self) -> None:
         """
-        Stop the service for good, then remove its definition. A refused stop leaves the
-        definition, so the service can be uninstalled again.
+        Stop the service for good, then remove its definition. A refusal leaves the
+        definition, so it can be uninstalled again; on Windows the server is by then
+        stopped.
 
         :raises UserServiceRemovalError: If there is no :attr:`controller` or it
             refuses.

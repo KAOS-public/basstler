@@ -445,7 +445,10 @@ class UserServiceRemovalError(DataclassException):
         return f"the plan site's user service was not removed: {self.reason}"
 
     def suggest_correction(self) -> str:
-        return "Its files were left in place; uninstall it again once that is solved."
+        return (
+            "Its files were left in place, though the site may already be stopped; "
+            "uninstall it again once that is solved."
+        )
 
 
 @dataclass(kw_only=True)

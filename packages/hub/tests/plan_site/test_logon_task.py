@@ -232,6 +232,27 @@ def test_a_task_the_task_scheduler_refused_to_register_can_be_uninstalled(
     assert not service.definition_path.exists()
 
 
+def test_uninstalling_ends_the_running_server_before_deleting_its_task(
+    service: LogonTaskService, schtasks_log: Path
+):
+    """
+    Deleting a task alone leaves the server it started holding its port.
+    """
+    service.install()
+    TextFile(path=schtasks_log).write(text="")
+
+    service.uninstall()
+
+    calls = TextFile(path=schtasks_log).read().splitlines()
+    deleting = (
+        f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{service.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
+    )
+    assert calls.index(" ".join(service.ending_call().arguments)) < calls.index(
+        deleting
+    )
+
+
 def test_a_computer_without_the_task_scheduler_is_told_so(
     service: LogonTaskService, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):
