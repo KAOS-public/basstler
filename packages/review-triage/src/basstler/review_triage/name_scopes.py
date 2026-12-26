@@ -11,6 +11,7 @@ from enum import StrEnum
 from functools import cached_property
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.review_triage.python_source import (
@@ -174,7 +175,7 @@ class Comprehension(ComprehensionSyntax, DataclassInstanceEnum):
 # %% bindings
 
 
-class NameBinding:
+class NameBinding(Interface):
     """
     One way a scope binds a name, telling what the name refers to afterwards.
     """
