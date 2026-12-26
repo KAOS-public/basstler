@@ -1,0 +1,36 @@
+{% extends "site_layout.html" %}
+{% from "site_ranking_parts.html" import ranking_strip with context %}
+{% from "site_private_day_parts.html" import private_today, private_recommended with context %}
+{% block title %}What to work on next{% endblock %}
+{% block page_class %}private-hub{% endblock %}
+
+{# The whole page is one file, so its styles are in it. #}
+{% block stylesheet %}
+<style>
+{% include stylesheet_template %}
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="masthead">
+    <p class="eyebrow">Plan Hub</p>
+    <h1>What to work on next</h1>
+{{ ranking_strip(recommendations, can_refresh=false) }}
+  </header>
+  <div class="hub-layout">
+{{ private_today(private_day_panel.private_day) }}
+    <div class="hub-main">
+      <p class="eyebrow">Recommended <span class="tab-count">{{ private_day_panel.private_day.other_task_count }}</span></p>
+{{ private_recommended(private_day_panel) }}
+    </div>
+  </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block scripts %}
+<script>
+{% include copy_command_script_template %}
+{% include private_day_script_template %}
+</script>
+{% endblock %}

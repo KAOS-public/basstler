@@ -1,0 +1,118 @@
+"""
+Tests for the owner's day as one file: it asks no server for anything, and is never
+written into a site.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Page
+
+from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.exceptions import PrivatePageInSite
+from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
+from basstler.plan_site.private_page_command import write_private_page
+from basstler.text_file import TextFile
+
+from .private_day_making import MONDAY, PrivateMorning
+
+CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
+"""
+Keeps every text the page copies.
+"""
+
+PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
+"""
+Says whether the page needs no scrolling sideways.
+"""
+
+
+@pytest.fixture
+def morning(tmp_path: Path) -> PrivateMorning:
+    """
+    An invented person's morning.
+    """
+    return PrivateMorning.in_folder(folder=tmp_path / "morning")
+
+
+def write_page(morning: PrivateMorning, output: Path) -> None:
+    """
+    :param morning: A morning.
+    :param output: The file its page is written to.
+    """
+    write_private_page(
+        daily_list=morning.daily_list,
+        recommendations=morning.recommendations,
+        private_folder=morning.private_folder,
+        policy=morning.settings.policy,
+        output=output,
+        made_at=datetime(MONDAY.year, MONDAY.month, MONDAY.day, 5, tzinfo=UTC),
+    )
+
+
+def test_the_page_shows_the_day_without_asking_for_anything(
+    browser_page: Page, morning: PrivateMorning, tmp_path: Path
+):
+    """
+    The file itself is all it reads, and its script has no error.
+    """
+    output = tmp_path / "phone" / "day.html"
+    write_page(morning, output)
+    requested, errors = [], []
+    browser_page.on("request", lambda request: requested.append(request.url))
+    browser_page.on("pageerror", lambda error: errors.append(error.message))
+    browser_page.set_viewport_size({"width": 390, "height": 844})
+    browser_page.goto(output.as_uri())
+
+    day = morning.day
+    assert [
+        task.get_attribute(PrivateDayAttribute.WORK)
+        for task in browser_page.locator(".recommended-task").all()
+    ] == [
+        task.written_name
+        for task in (
+            *day.today,
+            *(task for area in day.other_tasks for task in area.tasks),
+        )
+    ]
+    assert (requested, errors) == ([output.as_uri()], [])
+    assert browser_page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+
+
+def test_its_buttons_copy_in_the_file_too(
+    browser_page: Page, morning: PrivateMorning, tmp_path: Path
+):
+    """
+    The first task's, a decision to prepare.
+    """
+    output = tmp_path / "day.html"
+    write_page(morning, output)
+    browser_page.add_init_script(path=CLIPBOARD_RECORDER)
+    browser_page.goto(output.as_uri())
+    [first, *_] = morning.day.today
+    browser_page.get_by_role("button", name=first.action.label).first.click()
+
+    assert browser_page.evaluate("window.copiedTexts") == [first.action.copied_text]
+    assert browser_page.get_by_text(first.action.pasting_hint).is_visible()
+
+
+@pytest.mark.parametrize("marker", [SiteFile.NO_JEKYLL, SiteFile.DIGEST])
+def test_a_site_never_gets_the_page(
+    morning: PrivateMorning, tmp_path: Path, marker: SiteFile
+):
+    """
+    Not in the folder a site was built into, and not below it, where a deploy would
+    publish it.
+    """
+    site_folder = tmp_path / "site"
+    site_folder.mkdir()
+    TextFile(path=site_folder / marker).write(text="")
+    output = site_folder / "owner" / "day.html"
+    with pytest.raises(PrivatePageInSite) as refused:
+        write_page(morning, output)
+
+    assert refused.value == PrivatePageInSite(file=output, site_folder=site_folder)
+    assert not output.exists()

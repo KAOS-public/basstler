@@ -475,3 +475,30 @@ class ListedWorkUnknown(DataclassException, LookupError):
             "make the list again with `basstler recommender daily-list` from the same "
             "ranking and private folder"
         )
+
+
+@dataclass(kw_only=True)
+class PrivatePageInSite(DataclassException, FileExistsError):
+    """
+    Raised when the owner's own day would be written where a site was built, which a
+    deploy could publish.
+    """
+
+    file: Path
+    """
+    The file as named.
+    """
+
+    site_folder: Path
+    """
+    The folder the site was built into.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.file.as_posix()} is inside the site built into "
+            f"{self.site_folder.as_posix()}, and the page is private"
+        )
+
+    def suggest_correction(self) -> str:
+        return "name a file outside that folder"

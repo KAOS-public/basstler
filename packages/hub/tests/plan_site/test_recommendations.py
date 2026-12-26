@@ -64,6 +64,7 @@ from basstler.plan_site.recommendations import (
 )
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_inputs import PrivateInputs
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import (
     IssueTask,
@@ -91,6 +92,8 @@ from basstler_testing.plan.first_plan import (
 from basstler_testing.plan.other_repository_notes import item_in_other_repository
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
+
+from .private_day_making import PrivateMorning
 
 NOTES_REPOSITORY = SiteRepository.NOTES.value
 """
@@ -961,6 +964,46 @@ def test_the_ranking_has_no_page_of_its_own(built_site: Path):
     The hub holds the ranking; only its file is written beside the hub.
     """
     assert not (built_site / "recommendations.html").exists()
+
+
+def test_the_site_never_reads_a_private_folder_nor_holds_a_word_of_it(
+    hub_site: HubSite, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Even one that lies where the site is built from.
+    """
+    monkeypatch.chdir(tmp_path)
+    morning = PrivateMorning.in_folder(folder=tmp_path)
+    private_texts = {
+        text
+        for task in morning.day.today
+        for text in (task.written_name, task.full_title, task.reason)
+    }
+    read_folders = []
+    read_from = PrivateInputs.read_from.__func__
+    monkeypatch.setattr(
+        PrivateInputs,
+        "read_from",
+        classmethod(
+            lambda inputs, *, folder: (
+                read_folders.append(folder) or read_from(inputs, folder=folder)
+            )
+        ),
+    )
+    output = tmp_path / "site"
+    hub_site.build(output=output)
+    written = {
+        path: TextFile(path=path).read() for path in output.rglob("*") if path.is_file()
+    }
+
+    assert read_folders == []
+    assert written
+    assert [
+        (path, text)
+        for path, content in written.items()
+        for text in private_texts
+        if text in content
+    ] == []
 
 
 def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(

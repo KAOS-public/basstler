@@ -79,6 +79,13 @@ class SiteTemplate(PathEnumeration):
     The script that copies what a session is told and says where to paste it.
     """
 
+    PRIVATE_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_private_page.html"
+    )
+    """
+    The owner's own day as one file, which no site holds.
+    """
+
     COPY_COMMAND_SCRIPT = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "site_copy_command.js"
     )
