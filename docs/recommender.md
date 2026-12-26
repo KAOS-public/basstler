@@ -345,9 +345,11 @@ share.
 (a quarter of the change, at least one point) and days with commits in a paper's repository
 (half a day each). A task your list gave you to do counts by itself, with its points on the
 list, on the day its pull request is merged or closed, its issue is closed, or its plan says
-it is done. It counts once, also when you said before that it is done. Lists made before
-`shown.json` had `tasks` count nothing this way. `landed_work` is each merged pull request that is yours, by the lines somebody
-wrote. The page shows both.
+it is done. A review your list gave you leaves the list and counts, with its points on the
+list, once you sent a review of the newest commit: an approval, a request for changes or a
+comment. A newer commit asks you again. Work counts once, also when you said before that it
+is done. Lists made before `shown.json` had `tasks` count nothing this way. `landed_work` is
+each merged pull request that is yours, by the lines somebody wrote. The page shows both.
 
 A merged pull request is yours when one of your `accounts` opened it and you or an
 assistant in your sessions wrote at least one of its commits. A colleague's commits alone

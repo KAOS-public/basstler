@@ -379,6 +379,15 @@ class RestReview(RestResponse, ValidatedJSONModel):
     """
 
     @property
+    def sent_at(self) -> datetime | None:
+        """
+        :attr:`submitted_at` as a moment.
+        """
+        if self.submitted_at is None:
+            return None
+        return datetime.fromisoformat(self.submitted_at)
+
+    @property
     def review(self) -> Review:
         """:return: The review, as the report reads it."""
         return Review(

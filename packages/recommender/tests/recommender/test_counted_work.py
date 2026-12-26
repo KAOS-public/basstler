@@ -497,6 +497,32 @@ def test_a_review_of_listed_work_counts_once(task_kind: TaskKind, origin: CountO
     ] == [origin]
 
 
+@pytest.mark.parametrize("points", [1, 3])
+def test_a_review_a_list_asked_for_counts_as_listed_on_the_day_it_was_sent(
+    points: float,
+):
+    """
+    With the points and the area of the list, whichever name it was listed by, and also
+    when the work was merged that week.
+    """
+    menu = observed(title="Fold the menu")
+    [sent] = KNOWLEDGE.observations.sent_reviews
+    build = listing(work=menu.work, day=sent.day)
+    asked = listing(
+        work=sent.pull_request,
+        day=sent.day,
+        task_kind=TaskKind.REVIEW,
+        points=points,
+    )
+    day = replace(build, tasks=(*build.tasks, *asked.tasks))
+
+    assert points_of(
+        origin=CountOrigin.REVIEW,
+        reviewed=review(knowledge=seen_with(works=(menu,), days=(day,))),
+        counts=ShareCounts.MY_TIME,
+    ) == {sent.day: ("thesis", points)}
+
+
 def test_finished_work_of_a_list_is_no_second_landed_piece():
     """
     The other way to count takes the merge itself.

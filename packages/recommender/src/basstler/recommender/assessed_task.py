@@ -1857,8 +1857,12 @@ class OwnerKnowledge:
             ),
             observed_end=self.aims.end_of(work_name=work_name),
         )
-        if assessed.absence_reason is None and self._was_step_done_lately(
-            step=WorkStep(work_name=work_name, task_kind=assessed.task_kind), day=day
+        if assessed.absence_reason is None and (
+            (pull_request is not None and pull_request.waits_for_others)
+            or self._was_step_done_lately(
+                step=WorkStep(work_name=work_name, task_kind=assessed.task_kind),
+                day=day,
+            )
         ):
             return replace(assessed, absence_reason=AbsenceReason.STEP_DONE)
         return assessed

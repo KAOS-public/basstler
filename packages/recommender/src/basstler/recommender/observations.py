@@ -349,6 +349,19 @@ class SentReview(NamedPolicyEntry):
             reference=self.work or self.pull_request
         )
 
+    @property
+    def names(self) -> frozenset[str]:
+        """
+        What a list can have called the work: :attr:`work_name` and the name of the pull
+        request, in lower case.
+        """
+        return frozenset(
+            (
+                self.work_name,
+                WorkReferenceText().caseless_name_of(reference=self.pull_request),
+            )
+        )
+
 
 class Observations(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.OBSERVATIONS.name)

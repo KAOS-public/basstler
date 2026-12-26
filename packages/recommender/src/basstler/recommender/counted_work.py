@@ -15,9 +15,11 @@ from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.finish_pace import FinishedWork
 from basstler.recommender.listed_finishes import ListedFinishes
 from basstler.recommender.noted_work import CountedPiece, CountOrigin
+from basstler.recommender.observations import SentReview
 from basstler.recommender.owner_settings import ShareCounts, ShareCountsSetting
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import WorkDone
+from basstler.recommender.shown_days import ListedTask
 from basstler.recommender.work_task import TaskKind
 
 # %% both ways to count
@@ -95,8 +97,9 @@ class CountedWork:
             counts=knowledge.settings.in_effect(kind=ShareCountsSetting).value,
         )
 
-    @staticmethod
+    @classmethod
     def _reviews_in(
+        cls,
         *,
         knowledge: OwnerKnowledge,
         listed: ListedFinishes,
@@ -108,20 +111,26 @@ class CountedWork:
         :param listed: The finished work of their lists.
         :param scope: Which work counts for which area.
         :param assumed_size_bucket: What a pull request counts as that nothing sizes.
-        :return: Each review they sent for each area of its work, unless they said on the
-            page that week that this work is done, or a list's work was finished then.
+        :return: Each review they sent for each area of its work, as listed where a list
+            asked for it, unless they said on the page that week that this work is done,
+            or a list's other work on it was finished then.
         """
         days_done = knowledge.work_log.days_by_work_name
         days_finished = listed.days_by_work_name
         for review in knowledge.observations.sent_reviews:
             week = review.day.isocalendar()[:2]
-            if any(
-                day.isocalendar()[:2] == week
-                for day in (
-                    *days_done.get(review.work_name, ()),
-                    *days_finished.get(review.work_name, ()),
-                )
-            ):
+            task = knowledge.shown.last_listed(
+                work_names=review.names, until=review.day, task_kind=TaskKind.REVIEW
+            )
+            counted_days = [
+                day for name in review.names for day in days_done.get(name, ())
+            ]
+            if task is None:
+                counted_days.extend(days_finished.get(review.work_name, ()))
+            if any(day.isocalendar()[:2] == week for day in counted_days):
+                continue
+            if task is not None:
+                yield from cls._listed_review_pieces(review=review, task=task)
                 continue
             bucket = (
                 assumed_size_bucket
@@ -150,6 +159,27 @@ class CountedWork:
                     origin=CountOrigin.REVIEW,
                     text=review.title,
                 )
+
+    @staticmethod
+    def _listed_review_pieces(
+        *, review: SentReview, task: ListedTask
+    ) -> Iterator[CountedPiece]:
+        """
+        :param review: A review.
+        :param task: The task of a list that asked for it.
+        :return: Its points as listed, for each area.
+        """
+        for area_name, points in task.points_by_area.items():
+            yield CountedPiece(
+                done=WorkDone(
+                    focus_area_name=area_name,
+                    day=review.day,
+                    points=points,
+                    task_kind=TaskKind.REVIEW,
+                ),
+                origin=CountOrigin.REVIEW,
+                text=review.title,
+            )
 
     def pieces_by(self, *, counts: ShareCounts) -> tuple[CountedPiece, ...]:
         """

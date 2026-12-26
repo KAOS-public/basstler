@@ -127,6 +127,25 @@ class PullRequestSource(ABC):
         """
         return ()
 
+    def reviews_of(self, *, repository: Repository, number: int) -> list[RestReview]:
+        """
+        :param repository: A repository that can be read.
+        :param number: The number of one of its pull requests.
+        :return: Its reviews, oldest first, with the reading account's unsent one; none
+            unless the source lists them.
+        """
+        return []
+
+    def review_comments_of(
+        self, *, reference: PullRequestReference
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: Each comment on its lines, without when its review was sent; none
+            unless the source lists them.
+        """
+        return ()
+
     def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
         """
         :param reference: A pull request of a repository that can be read.
@@ -568,16 +587,14 @@ class GitHubPullRequestSource(PullRequestSource):
         :return: When each of its reviews was sent, by the review's identifier.
         """
         return {
-            review.identifier: datetime.fromisoformat(review.submitted_at)
+            review.identifier: review.sent_at
             for review in self.reviews_of(repository=repository, number=number)
-            if review.submitted_at is not None
+            if review.sent_at is not None
         }
 
     def reviews_of(self, *, repository: Repository, number: int) -> list[RestReview]:
         """
-        :param repository: A repository that can be read.
-        :param number: The number of one of its pull requests.
-        :return: Its reviews, oldest first, with the reading account's unsent one.
+        :meth:`PullRequestSource.reviews_of`, in one listing.
         """
         return [
             RestReview.from_json(data=entry)
@@ -585,6 +602,18 @@ class GitHubPullRequestSource(PullRequestSource):
                 path=f"/{repository.pull_request_reviews_path(number=number)}"
             )
         ]
+
+    def review_comments_of(
+        self, *, reference: PullRequestReference
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :meth:`PullRequestSource.review_comments_of`, in one listing.
+        """
+        path = reference.repository.pull_request_comments_path(number=reference.number)
+        return tuple(
+            WrittenReviewComment.from_json(data=entry)
+            for entry in self.client.get_entries(path=f"/{path}")
+        )
 
     def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
         """

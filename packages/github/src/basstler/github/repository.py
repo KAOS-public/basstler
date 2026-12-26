@@ -486,6 +486,13 @@ class Repository(GitRepository):
         query = urlencode({"since": moment.isoformat()})
         return f"{self.pull_requests_path}/comments?{query}"
 
+    def pull_request_comments_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing the comments of all its reviews.
+        """
+        return f"{self.pull_request_path(number=number)}/comments"
+
     def review_comments_path(self, *, number: int, review_identifier: int) -> str:
         """
         :param number: The pull request's number.

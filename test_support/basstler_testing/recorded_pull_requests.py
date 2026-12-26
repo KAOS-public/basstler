@@ -17,7 +17,11 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.github.rest_models import CommitAuthor, WrittenReviewComment
+from basstler.github.rest_models import (
+    CommitAuthor,
+    RestReview,
+    WrittenReviewComment,
+)
 from basstler.github.states import RestPullRequestState
 
 # %% the pull requests GitHub reports
@@ -98,9 +102,19 @@ class RecordedPullRequestSource(PullRequestSource):
     The comments posted on the pull requests of each repository that has any.
     """
 
+    reviews: dict[PullRequestReference, list[RestReview]] = field(default_factory=dict)
+    """
+    The reviews of each pull request that has any, oldest first.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
+    """
+
+    reviews_looked_up: list[PullRequestReference] = field(default_factory=list)
+    """
+    Every pull request whose reviews were asked for, in order.
     """
 
     def pull_request(
@@ -138,6 +152,27 @@ class RecordedPullRequestSource(PullRequestSource):
         :attr:`unsent_comment_counts`.
         """
         return self.unsent_comment_counts.get(reference, 0)
+
+    def reviews_of(self, *, repository: Repository, number: int) -> list[RestReview]:
+        """
+        :meth:`PullRequestSource.reviews_of`, answered from :attr:`reviews`.
+        """
+        reference = PullRequestReference(repository=repository, number=number)
+        self.reviews_looked_up.append(reference)
+        return self.reviews.get(reference, [])
+
+    def review_comments_of(
+        self, *, reference: PullRequestReference
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :meth:`PullRequestSource.review_comments_of`, answered from
+        :attr:`review_comments`.
+        """
+        return tuple(
+            comment
+            for comment in self.review_comments.get(reference.repository, ())
+            if comment.pull_request_number == reference.number
+        )
 
     def review_comments_since(
         self, *, repository: Repository, moment: datetime

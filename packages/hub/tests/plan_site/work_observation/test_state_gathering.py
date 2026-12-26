@@ -15,6 +15,7 @@ import yaml
 from pydantic import ValidationError
 
 from basstler.directory_tree import DirectoryTree
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
@@ -22,8 +23,17 @@ from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import IssueReference, PullRequestReference, Repository
-from basstler.github.rest_models import CommitAuthor, WrittenReviewComment
-from basstler.github.states import CombinedCheckState, RestPullRequestState
+from basstler.github.rest_models import (
+    CommitAuthor,
+    RestReview,
+    WrittenReviewComment,
+)
+from basstler.github.review_models import Author
+from basstler.github.states import (
+    CombinedCheckState,
+    RestPullRequestState,
+    ReviewState,
+)
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.recommender_command import recommender_app
@@ -44,6 +54,7 @@ from basstler.recommender.owner_identity import (
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
+from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
@@ -1402,6 +1413,226 @@ def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
             changed_line_count=120,
         ),
     )
+
+
+# %% the reviews a list asked for
+
+NEWEST_COMMIT = GitCommit(object_hash="b" * 40)
+"""
+The newest commit of the pull request a list gave to review.
+"""
+
+EARLIER_COMMIT = GitCommit(object_hash="a" * 40)
+"""
+The commit before it.
+"""
+
+
+def review_of(
+    *,
+    state: ReviewState = ReviewState.APPROVED,
+    commit: GitCommit = NEWEST_COMMIT,
+    days_ago: int = 1,
+    body: str = "",
+    login: str = OWNER_ACCOUNT.login,
+) -> RestReview:
+    """
+    :param state: Its verdict.
+    :param commit: The commit it is of.
+    :param days_ago: How many days before the look it was sent.
+    :param body: What it says.
+    :param login: Whose it is.
+    :return: A review.
+    """
+    return RestReview(
+        author=Author(login=login),
+        state=state,
+        body=body,
+        commit=commit,
+        submitted_at=(
+            None
+            if state is ReviewState.PENDING
+            else (LOOK - timedelta(days=days_ago)).isoformat()
+        ),
+        identifier=days_ago,
+    )
+
+
+def list_review(*, world: ObservedWorld, work: WorkReference, days_ago: int) -> None:
+    """
+    :param world: A world.
+    :param work: What a list gave the owner to review.
+    :param days_ago: How many days before the look it did.
+    """
+    ShownDays(
+        days=(
+            ShownDay(
+                day=(LOOK - timedelta(days=days_ago)).date(),
+                works=(work,),
+                tasks=(
+                    ListedTask(
+                        work=work,
+                        task_kind=TaskKind.REVIEW,
+                        points_by_area={"tooling": 1},
+                    ),
+                ),
+            ),
+        )
+    ).write_to(folder=world.private_folder)
+
+
+@pytest.fixture
+def review_listing_world(reviewing_world: ObservedWorld) -> ObservedWorld:
+    """
+    :return: The world where a list gave the item with pull request 7 to review three
+        days before the look.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    records = reviewing_world.pull_requests.records
+    records[reference] = replace(
+        records[reference], head_commit=NEWEST_COMMIT.object_hash
+    )
+    list_review(
+        world=reviewing_world,
+        work=reviewing_world.reference_of(item_identifier="paint-door"),
+        days_ago=3,
+    )
+    return reviewing_world
+
+
+@pytest.mark.parametrize(
+    ("review", "is_sent"),
+    [
+        (review_of(), True),
+        (review_of(state=ReviewState.CHANGES_REQUESTED), True),
+        (review_of(state=ReviewState.COMMENTED, body="Fine so far."), True),
+        (review_of(state=ReviewState.PENDING), False),
+        (review_of(state=ReviewState.DISMISSED), False),
+        (review_of(login=COLLEAGUE.login), False),
+        (review_of(days_ago=4), False),
+        (review_of(commit=EARLIER_COMMIT), False),
+    ],
+    ids=[
+        "approved",
+        "changes requested",
+        "commented",
+        "not sent",
+        "dismissed",
+        "by a colleague",
+        "before it was listed",
+        "of an earlier commit",
+    ],
+)
+def test_a_listed_review_is_sent_once_the_owner_reviewed_the_newest_commit(
+    review: RestReview, is_sent: bool, review_listing_world: ObservedWorld
+):
+    """
+    Whatever their verdict is, but not while GitHub shows it to them alone.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    review_listing_world.pull_requests.reviews[reference] = [review]
+
+    observed = review_listing_world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.is_review_sent is is_sent
+
+
+@pytest.mark.parametrize(
+    ("body", "is_sent"),
+    [("Why red?", True), ("Important: the red is wrong.", False)],
+    ids=["typed by the owner", "posted by an assistant"],
+)
+def test_a_review_of_comments_alone_is_the_owners_when_they_typed_one(
+    body: str, is_sent: bool, review_listing_world: ObservedWorld
+):
+    """
+    An answer an assistant posts under their account is a review on GitHub too.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = review_listing_world.pull_requests
+    review = review_of(state=ReviewState.COMMENTED)
+    source.reviews[reference] = [review]
+    source.review_comments[FORK] = (
+        replace(comment_on(number=7, body=body), review_identifier=review.identifier),
+    )
+
+    observed = review_listing_world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.is_review_sent is is_sent
+
+
+def test_a_listed_review_is_seen_once_for_each_commit_it_is_of(
+    review_listing_world: ObservedWorld,
+):
+    """
+    On the day it was sent, also when it holds no comment on a line.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    review_listing_world.pull_requests.reviews[reference] = [
+        review_of(commit=EARLIER_COMMIT, days_ago=4),
+        review_of(commit=EARLIER_COMMIT, days_ago=3),
+        review_of(state=ReviewState.CHANGES_REQUESTED, days_ago=2),
+        review_of(days_ago=1),
+    ]
+
+    assert [review.day for review in review_listing_world.look().sent_reviews] == [
+        (LOOK - timedelta(days=days_ago)).date() for days_ago in (3, 2)
+    ]
+
+
+def test_a_pull_request_listed_by_its_number_is_read_and_one_never_listed_is_not(
+    reviewing_world: ObservedWorld,
+):
+    """
+    Both were approved.
+    """
+    source = reviewing_world.pull_requests
+    for number in (11, 12):
+        reference = PullRequestReference(repository=FORK, number=number)
+        source.records[reference] = replace(
+            OPEN, author=OWNER_ACCOUNT, head_commit=NEWEST_COMMIT.object_hash
+        )
+        source.reviews[reference] = [review_of()]
+    list_review(
+        world=reviewing_world,
+        work=IssueReference(repository=FORK, number=11),
+        days_ago=3,
+    )
+
+    waiting = reviewing_world.look().waiting_pull_requests
+
+    assert {seen.number: seen.is_review_sent for seen in waiting} == {
+        11: True,
+        12: False,
+    }
+    assert source.reviews_looked_up == [
+        PullRequestReference(repository=FORK, number=11)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("merged_days_ago", "is_read"), [(2, True), (20, False)], ids=["lately", "before"]
+)
+def test_the_reviews_of_a_merged_pull_request_are_read_only_for_a_while(
+    merged_days_ago: int, is_read: bool, review_listing_world: ObservedWorld
+):
+    """
+    So that a look gets no slower with every list; an open one is always read.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = review_listing_world.pull_requests
+    list_review(
+        world=review_listing_world,
+        work=review_listing_world.reference_of(item_identifier="paint-door"),
+        days_ago=30,
+    )
+    source.records[reference] = replace(
+        MERGED, merged_at=LOOK - timedelta(days=merged_days_ago)
+    )
+
+    review_listing_world.look()
+
+    assert source.reviews_looked_up == ([reference] if is_read else [])
 
 
 def test_an_open_pull_request_is_counted_anew_only_at_a_new_commit(

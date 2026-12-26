@@ -44,6 +44,10 @@ from basstler.plan_site.work_observation.landed_work import (
     Landing,
     LandingMap,
 )
+from basstler.plan_site.work_observation.listed_review import (
+    ListedReview,
+    SubmittedReviews,
+)
 from basstler.plan_site.work_observation.plan_past import (
     BEGUN_STATUSES,
     ItemPast,
@@ -254,9 +258,9 @@ class StateGathering:
     The commits whose saved plans are left out.
     """
 
-    listed_issues: frozenset[IssueReference] = frozenset()
+    shown: ShownDays = ShownDays()
     """
-    The issues and pull requests the owner's lists gave them to do so far.
+    The owner's lists so far.
     """
 
     days_of_merges: int = 70
@@ -309,7 +313,7 @@ class StateGathering:
             pull_requests=pull_requests,
             owner=owner,
             skipped_plan_commits=skipped_plan_commits,
-            listed_issues=ShownDays.read_from(folder=private_folder).listed_issues,
+            shown=ShownDays.read_from(folder=private_folder),
         )
 
     def observations(self) -> Observations:
@@ -765,10 +769,10 @@ class StateGathering:
     ) -> Iterator[ObservedWork]:
         """
         :param seen_elsewhere: The pull requests of no plan that are seen anyway.
-        :return: Each of :attr:`listed_issues` closed or merged lately that no item of a
-            plan names.
+        :return: Each of :attr:`ShownDays.listed_issues` closed or merged lately that no
+            item of a plan names.
         """
-        awaited = self.listed_issues - seen_elsewhere
+        awaited = self.shown.listed_issues - seen_elsewhere
         for repository in self._repositories_with_pull_requests:
             if all(work.repository != repository for work in awaited):
                 continue
@@ -835,10 +839,71 @@ class StateGathering:
                 if reference not in self._reference_by_pull_request:
                     yield self._seen(reference=reference, record=record)
 
+    @cached_property
+    def _listed_reviews(self) -> dict[PullRequestReference, ListedReview]:
+        """
+        What the owner sent on each pull request a list asked them to review: on every
+        open one, and on one merged only for :attr:`days_of_reviews`.
+        """
+        if self._owner_account is None:
+            return {}
+        submitted = SubmittedReviews(
+            source=self.pull_requests, account=self._owner_account
+        )
+        first_day = (self.look.made_at - timedelta(days=self.days_of_reviews)).date()
+        listed: dict[PullRequestReference, ListedReview] = {}
+        for reference, days in self._review_days_by_pull_request.items():
+            if (
+                self.pull_requests.read_failure_of(repository=reference.repository)
+                is not None
+            ):
+                continue
+            record = self.pull_requests.pull_request(reference=reference)
+            if record is None:
+                continue
+            last_day = max(
+                (
+                    *days,
+                    *(() if record.merged_at is None else (record.merged_at.date(),)),
+                )
+            )
+            if record.is_open or last_day >= first_day:
+                listed[reference] = submitted.since(
+                    reference=reference, first_listed=min(days)
+                )
+        return listed
+
+    @property
+    def _review_days_by_pull_request(self) -> dict[PullRequestReference, set[date]]:
+        """
+        The days a list gave the owner each pull request to review, by whichever name.
+        """
+        days_by_pull_request: defaultdict[PullRequestReference, set[date]] = (
+            defaultdict(set)
+        )
+        for work, days in self.shown.review_days_by_work.items():
+            reference = self._pull_request_of(work=work)
+            if reference is not None:
+                days_by_pull_request[reference].update(days)
+        return dict(days_by_pull_request)
+
+    def _pull_request_of(self, *, work: WorkReference) -> PullRequestReference | None:
+        """
+        :param work: What a list held.
+        :return: Its pull request, ``None`` without one.
+        """
+        if isinstance(work, IssueReference):
+            return PullRequestReference(repository=work.repository, number=work.number)
+        piece = self._piece_by_reference.get(work)
+        if piece is None:
+            return self._dropped_pull_requests.get(work)
+        return piece.pull_request
+
     def _sent_reviews(self) -> Iterator[SentReview]:
         """
         :return: What the owner sent on pull requests lately, once a pull request and
-            day; a review without a comment on a line is not seen.
+            day; a review without a comment on a line is seen only where a list asked
+            for it, and there once a commit.
         """
         if self._owner_account is None:
             return
@@ -848,13 +913,28 @@ class StateGathering:
                 repository=repository,
                 moment=self.look.made_at - timedelta(days=self.days_of_reviews),
             )
+            listed = {
+                reference.number: review
+                for reference, review in self._listed_reviews.items()
+                if reference.repository == repository and review.reviews
+            }
+            commented = {
+                (comment.pull_request_number, comment.sent_at.date())
+                for comment in comments
+                if comment.author is not None
+                and comment.author.is_same_account(other=self._owner_account)
+                and rule.is_typed(comment=comment)
+            }
             for number, day in sorted(
                 {
-                    (comment.pull_request_number, comment.sent_at.date())
-                    for comment in comments
-                    if comment.author is not None
-                    and comment.author.is_same_account(other=self._owner_account)
-                    and rule.is_typed(comment=comment)
+                    (number, day)
+                    for number, day in commented
+                    if number not in listed or day < listed[number].first_listed
+                }
+                | {
+                    (number, day)
+                    for number, review in listed.items()
+                    for day in review.days
                 }
             ):
                 yield self._sent_review(
@@ -1101,6 +1181,12 @@ class StateGathering:
         :param record: What GitHub says of it now.
         :return: The same as the observations keep it.
         """
+        head_commit = (
+            None
+            if record.head_commit is None
+            else GitCommit(object_hash=record.head_commit)
+        )
+        listed_review = self._listed_reviews.get(reference)
         return SeenPullRequest(
             repository=reference.repository,
             number=reference.number,
@@ -1112,11 +1198,7 @@ class StateGathering:
             merged_on=None if record.merged_at is None else record.merged_at.date(),
             checks=record.check_state,
             conflicts_with_base=record.mergeable_state is MergeableState.DIRTY,
-            head_commit=(
-                None
-                if record.head_commit is None
-                else GitCommit(object_hash=record.head_commit)
-            ),
+            head_commit=head_commit,
             changed_line_count=(
                 self._open_line_count_of(reference=reference, record=record)
                 if record.is_open
@@ -1126,6 +1208,11 @@ class StateGathering:
                 self.pull_requests.unsent_comment_count(reference=reference)
                 if record.is_open
                 else 0
+            ),
+            is_review_sent=(
+                record.is_open
+                and listed_review is not None
+                and listed_review.is_of(commit=head_commit)
             ),
             open_thread_count=(
                 record.unresolved_review_thread_count if record.is_open else 0

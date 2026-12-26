@@ -69,15 +69,26 @@ class TypedCommentRule:
     How many characters an answer the owner typed has at most.
     """
 
+    @staticmethod
+    def is_typed_text(*, text: str) -> bool:
+        """
+        :param text: What was posted under the owner's account.
+        :return: Whether it says anything and has no mark of an assistant.
+        """
+        text = text.strip()
+        return (
+            bool(text)
+            and not text.startswith(tuple(AssistantOpening))
+            and all(footer not in text for footer in AssistantFooter)
+        )
+
     def is_typed(self, *, comment: WrittenReviewComment) -> bool:
         """
         :param comment: A comment under the owner's account.
         :return: Whether they seem to have typed it themselves.
         """
         text = comment.body.strip()
-        if text.startswith(tuple(AssistantOpening)) or any(
-            footer in text for footer in AssistantFooter
-        ):
+        if not self.is_typed_text(text=text):
             return False
         return comment.answered_comment is None or not (
             COMMIT_HASH.search(text)

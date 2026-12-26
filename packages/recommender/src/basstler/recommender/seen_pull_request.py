@@ -160,6 +160,11 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     these on GitHub.
     """
 
+    is_review_sent: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
+    """
+    Whether the owner reviewed its newest commit after a list asked them to.
+    """
+
     open_thread_count: Annotated[
         int | None, Field(exclude_if=lambda given: given == 0)
     ] = 0
@@ -203,6 +208,17 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         further ones.
         """
         return bool(self.open_thread_count) and self.unsent_comment_count == 0
+
+    @property
+    def waits_for_others(self) -> bool:
+        """
+        Whether the owner has nothing to do with it until something new comes.
+        """
+        return (
+            self.is_review_sent
+            and self.unsent_comment_count == 0
+            and self.needed_task_kind is TaskKind.REVIEW
+        )
 
     @property
     def needed_task_kind(self) -> TaskKind:

@@ -223,6 +223,34 @@ def test_a_comment_is_dated_by_the_day_its_review_was_sent():
     assert read.sent_at == sent_at
 
 
+def test_github_source_lists_the_comments_of_one_pull_request():
+    """
+    Each names the review it is part of.
+    """
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    comment = {
+        "user": {"login": "someone"},
+        "body": "Why?",
+        "created_at": "2030-01-02T10:00:00Z",
+        "pull_request_url": (
+            f"https://api.github.com/{repository.pull_request_path(number=number)}"
+        ),
+        "pull_request_review_id": 5,
+    }
+    path = f"/{repository.pull_request_comments_path(number=number)}"
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(pages={path: [[comment]]})
+    )
+
+    [read] = source.review_comments_of(reference=OPEN_PULL_REQUEST)
+
+    assert (read.body, read.review_identifier, read.pull_request_number) == (
+        comment["body"],
+        comment["pull_request_review_id"],
+        number,
+    )
+
+
 # %% merged pull requests
 
 

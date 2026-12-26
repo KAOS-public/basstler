@@ -1285,6 +1285,40 @@ def test_what_an_open_pull_request_needs_says_what_the_owner_does(
     assert [entry.task.task_kind for entry in plan.entries] == [task_kind]
 
 
+@pytest.mark.parametrize(
+    ("fields", "task_kinds"),
+    [
+        ({"is_review_sent": True}, []),
+        ({"is_review_sent": False}, [TaskKind.REVIEW]),
+        ({"is_review_sent": True, "unsent_comment_count": 2}, [TaskKind.REVIEW]),
+        ({"is_review_sent": True, "open_thread_count": 2}, [TaskKind.BUILD]),
+    ],
+    ids=[
+        "sent",
+        "a newer commit came",
+        "further comments not sent",
+        "its comments not answered",
+    ],
+)
+@pytest.mark.parametrize("identifier", ["shelf", None])
+def test_a_review_the_owner_sent_leaves_the_list(
+    identifier: str | None, fields: dict[str, Any], task_kinds: list[TaskKind]
+):
+    """
+    Until there is something new to read, or a session has something to answer.
+    """
+    seen = open_on(identifier, number=12, title="shelf", **fields)
+    observations = (
+        Observations(waiting_pull_requests=(seen,))
+        if identifier is None
+        else Observations(works=(seen,))
+    )
+
+    plan = plan_day(knowledge=knowing("shelf", observations=observations))
+
+    assert [entry.task.task_kind for entry in plan.entries] == task_kinds
+
+
 @pytest.mark.parametrize("is_planned", [True, False])
 def test_a_session_answers_the_comments_the_owner_sent(is_planned: bool):
     """

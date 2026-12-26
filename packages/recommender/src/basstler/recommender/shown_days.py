@@ -30,6 +30,7 @@ from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.work_reference import (
     IssueReference,
     WorkNamedInFile,
+    WorkReference,
     WorkReferenceText,
 )
 from basstler.recommender.work_task import TaskKind, WrittenTaskKind
@@ -414,12 +415,29 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
             if isinstance(task.work, IssueReference)
         )
 
+    @property
+    def review_days_by_work(self) -> dict[WorkReference, tuple[date, ...]]:
+        """
+        The days a list gave the owner each piece of work to review, the earliest first.
+        """
+        days: defaultdict[WorkReference, tuple[date, ...]] = defaultdict(tuple)
+        for shown in self.days:
+            for task in shown.tasks:
+                if task.task_kind is TaskKind.REVIEW:
+                    days[task.work] += (shown.day,)
+        return dict(days)
+
     def last_listed(
-        self, *, work_names: Iterable[str], until: date
+        self,
+        *,
+        work_names: Iterable[str],
+        until: date,
+        task_kind: TaskKind | None = None,
     ) -> ListedTask | None:
         """
         :param work_names: The names of a piece of work in lower case.
         :param until: The last day of a list that matters.
+        :param task_kind: The only step that matters, ``None`` for any.
         :return: The task as last listed, a step that ends the work before one that
             leaves it open; ``None`` when no list held it.
         """
@@ -427,7 +445,7 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
             (not task.task_kind.leaves_work_open, day, task)
             for name in work_names
             for day, task in self._task_by_day_by_work_name.get(name, {}).items()
-            if day <= until
+            if day <= until and task_kind in (None, task.task_kind)
         ]
         if not listed:
             return None

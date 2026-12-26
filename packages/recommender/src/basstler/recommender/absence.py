@@ -50,7 +50,8 @@ class AbsenceReason(StrEnum):
 
     STEP_DONE = "you did your part of it"
     """
-    The work goes on, and the same step comes back after some days.
+    The work goes on, and the same step comes back after some days, a review that was
+    sent once there is a newer commit.
     """
 
     WAITS_FOR_OWNER = "it waits until you did something else first"
