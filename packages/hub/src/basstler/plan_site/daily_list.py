@@ -17,6 +17,7 @@ from basstler.recommender.day_plan import (
     DayPlanEntry,
     FindOutQuestion,
     LeftOutReason,
+    ListAccount,
     ListingReason,
 )
 from basstler.recommender.goal_outlook import GoalOutlook
@@ -606,6 +607,11 @@ class DailyList(ValidatedJSONModel):
     urgent first.
     """
 
+    account: ListAccount
+    """
+    Why the list is as it is.
+    """
+
     @property
     def tasks(self) -> tuple[ListedTask, ...]:
         """
@@ -668,4 +674,5 @@ class DailyList(ValidatedJSONModel):
             ),
             ends_not_asked_count=plan.ends_not_asked_count,
             plain_findings=words.in_order_of_urgency(findings=plan.findings),
+            account=plan.account,
         )

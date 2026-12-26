@@ -28,6 +28,7 @@ from basstler.recommender.day_plan import (
     DayPlan,
     DayPlanner,
     HiddenReason,
+    LeftOutWork,
     ListingReason,
     ShareShortfallReason,
 )
@@ -417,6 +418,16 @@ def test_a_week_that_is_full_does_not_hold_such_an_issue_back():
     )
 
     assert listed(plan) == [("Issue 8", ListingReason.PRIORITY_ISSUE)]
+
+
+def test_the_list_counts_the_issues_that_go_first_where_an_account_is_named():
+    """
+    Without such an account there is no number, not even none.
+    """
+    issues = (issue_of(number=8, days_old=1), issue_of(number=9, days_old=4))
+
+    assert clients_day(*issues, authors=(CLIENT,)).account.priority_issue_count == 2
+    assert clients_day(*issues, authors=()).account.priority_issue_count is None
 
 
 def test_an_issue_of_an_account_named_no_more_is_not_listed():
@@ -1808,3 +1819,112 @@ def test_a_wish_is_asked_about_once_and_ends_when_the_owner_drops_it(
     assert bool(knowledge.preferences_on(day=MONDAY)) is (
         option is StillWantedOption.KEEP
     )
+
+
+# %% what the list says of what it gave and left out
+
+
+def test_work_done_on_the_day_is_named_as_what_fills_it():
+    """
+    Two of the six points were done for the tooling and four are listed for the thesis.
+    """
+    plan = plan_day(
+        item("chapter", area="thesis", size="L"),
+        item("sweep", area="household"),
+        knowledge=knowing("chapter", "sweep", work_log=done(points=2, area="tooling")),
+        new_work=NewWorkRule.FREE,
+    )
+
+    assert [entry.task.title for entry in plan.entries] == ["chapter"]
+    assert plan.account.done_points == 2
+    assert plan.account.left_out == (
+        LeftOutWork(
+            work=item_reference("sweep"),
+            reason=ShareShortfallReason.OTHER_AREA_FIRST,
+        ),
+    )
+    area_by_name = {area.focus_area_name: area for area in plan.account.areas}
+    thesis, tooling = area_by_name["thesis"], area_by_name["tooling"]
+    assert (thesis.least_points, thesis.listed_count) == (15, 1)
+    assert (tooling.most_points, tooling.counted_points) == (9, 2)
+    assert area_by_name["household"].shortfall_reason is (
+        ShareShortfallReason.OTHER_AREA_FIRST
+    )
+
+
+@pytest.mark.parametrize(
+    ("size", "expected"),
+    [("S", ShareShortfallReason.LIST_FULL), ("L", ShareShortfallReason.NO_ROOM_LEFT)],
+    ids=["the list holds its five tasks", "too large for the day"],
+)
+def test_work_left_out_names_the_rule_that_stopped_it(
+    size: str, expected: ShareShortfallReason
+):
+    """
+    Of sixteen points nine were done for the tooling, and five chapters of a point each
+    are listed in every case.
+    """
+    chapters = [f"chapter-{number}" for number in range(5)]
+    policy = daily_list_policy()
+    order = BenefitOrder(day=MONDAY)
+    plan = DayPlanner(
+        policy=replace(
+            policy,
+            daily_queue=replace(
+                policy.daily_queue, maximum_point_budget_for_the_day=16
+            ),
+        ),
+        knowledge=knowing(
+            "other", best=tuple(chapters), work_log=done(points=9, area="tooling")
+        ),
+        benefit_order=order,
+        orders=(order,),
+    ).plan(
+        tasks=open_tasks(
+            *(item(name, area="thesis") for name in chapters),
+            item("other", area="thesis", size=size),
+        )
+    )
+
+    assert [entry.task.title for entry in plan.entries] == chapters
+    [left_out] = plan.account.left_out
+    assert left_out.reason is expected
+
+
+def test_work_whose_area_is_full_was_no_choice_for_the_day():
+    """
+    The tooling has nine points of at most nine, which the full day does not hide.
+    """
+    plan = plan_day(
+        item("build", area="tooling"),
+        knowledge=knowing("build", work_log=done(points=9, area="tooling")),
+    )
+
+    [left_out] = plan.account.left_out
+    assert left_out.reason is HiddenReason.AREA_AT_MOST_SHARE
+
+
+def test_resting_work_does_not_hide_why_an_area_has_no_task():
+    """
+    The small piece would still fit and rests; the large one is what the day has no room
+    for.
+    """
+    plan = plan_day(
+        item("chapter", area="thesis", size="M"),
+        item("small", area="household"),
+        item("large", area="household", size="L"),
+        knowledge=knowing(
+            "chapter",
+            "small",
+            "large",
+            shown=shown_on(*LAST_WORKING_DAYS, works=("small",)),
+            work_log=done(points=1, area="tooling"),
+        ),
+        new_work=NewWorkRule.FREE,
+    )
+
+    assert [entry.task.title for entry in plan.entries] == ["chapter"]
+    [household] = [
+        area for area in plan.account.areas if area.focus_area_name == "household"
+    ]
+    assert household.shortfall_reason is ShareShortfallReason.OTHER_AREA_FIRST

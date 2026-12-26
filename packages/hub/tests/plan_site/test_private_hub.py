@@ -52,6 +52,11 @@ MOST_WORDS_TODAY = 150
 How many words Today may show with five tasks.
 """
 
+MOST_WORDS_WHY_THESE = 90
+"""
+How many words may say why the day is as it is.
+"""
+
 LOW_TARGETS = Path(__file__).with_name("low_targets.js")
 """
 Lists what can be pressed and is lower than a finger needs.
@@ -355,3 +360,72 @@ def test_a_finger_can_press_everything_on_a_phone(
     open_hub(browser_page, answered_day)
     show_recommended(browser_page)
     assert browser_page.evaluate(TextFile(path=LOW_TARGETS).read()) == []
+
+
+# %% why these
+
+
+def test_the_points_name_what_was_done_on_the_day(
+    browser_page: Page, answered_day: PrivateDay
+):
+    """
+    Only where something was.
+    """
+    line = browser_page.locator(".today .meta-line")
+    open_hub(browser_page, answered_day)
+    assert line.inner_text() == "3 / 6 points"
+
+    open_hub(browser_page, replace(answered_day, done_points=2.0))
+
+    assert line.inner_text() == "2 done and 3 listed of 6 points"
+
+
+def test_why_these_opens_below_the_day_and_fits_a_phone(
+    browser_page: Page, answered_day: PrivateDay
+):
+    """
+    Folded at first; opened, it has at most ninety words.
+    """
+    browser_page.set_viewport_size({"width": PHONE_WIDTH, "height": 800})
+    open_hub(browser_page, answered_day)
+    fold = browser_page.locator(".why-these")
+    assert not fold.get_by_role("listitem").first.is_visible()
+
+    fold.locator("summary").click()
+
+    reasons = answered_day.list_reasons
+    assert fold.locator("li").all_inner_texts() == [
+        f"{line.subject} {line.text}"
+        for line in (*reasons.areas, *reasons.listed, *reasons.left_out)
+    ]
+    assert len(words_a_reader_sees(fold)) == reasons.word_count <= MOST_WORDS_WHY_THESE
+    assert browser_page.evaluate(TextFile(path=LOW_TARGETS).read()) == []
+    assert browser_page.evaluate("document.documentElement.scrollWidth") == PHONE_WIDTH
+
+
+def test_the_question_about_a_goal_is_as_large_as_a_task(
+    browser_page: Page, answered_day: PrivateDay
+):
+    """
+    Its heading leads no more than a task's title does.
+    """
+    open_hub(browser_page, answered_day)
+    [task_size, question_size] = [
+        browser_page.locator(heading).first.evaluate(
+            "shown => getComputedStyle(shown).fontSize"
+        )
+        for heading in (f"{LISTED_TASK} h3", ".goal-question h3")
+    ]
+
+    assert question_size == task_size
+
+
+def test_the_other_tasks_of_the_day_are_numbered_on(
+    browser_page: Page, answered_day: PrivateDay
+):
+    """
+    So that the reasons can name a task by its place.
+    """
+    open_hub(browser_page, answered_day)
+
+    assert browser_page.locator(".today ol").get_attribute("start") == "2"

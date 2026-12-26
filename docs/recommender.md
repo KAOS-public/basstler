@@ -799,6 +799,11 @@ basstler plan-site serve --private-folder ~/private-ranking
 - After a refresh, **Answered today** under the day's tasks holds the answers to what the
   page no longer shows, each with **Undo**, until the day ends.
 - The page names the day of its list, and says so once that day is over.
+- Its points count what you did today too: "4 done and 8 listed of 12 points".
+- **Why these?** under the day says in at most 90 words what the run itself recorded: what
+  each area with a share has of its week, which rule listed each task, and why three pieces
+  of work are left out, what you put off first and then what helps most. The startup line
+  says that issues of `priority_issue_authors` go first and how many are open.
 - `basstler recommender morning --private-folder ~/private-ranking --output day.html` runs
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.
 

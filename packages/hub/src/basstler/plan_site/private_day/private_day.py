@@ -22,6 +22,10 @@ from basstler.plan_site.private_day.goal_question import (
     GoalQuestion,
     GoalQuestionMaker,
 )
+from basstler.plan_site.private_day.list_reasons import (
+    ListReasons,
+    ListReasonsMaker,
+)
 from basstler.plan_site.private_day.offered_answers import (
     AnyOfferedAnswer,
     OfferedAnswer,
@@ -108,6 +112,11 @@ class PrivateDay(ValidatedJSONModel):
     What the tasks of the day take together, questions left out.
     """
 
+    done_points: float
+    """
+    What was done on the day already.
+    """
+
     most_points: int
     """
     What a day may hold.
@@ -137,6 +146,11 @@ class PrivateDay(ValidatedJSONModel):
     goal_question: GoalQuestion | None = None
     """
     What is asked about a goal, ``None`` for nothing or where no answer is kept.
+    """
+
+    list_reasons: ListReasons | None = None
+    """
+    Why the list is as it is, ``None`` where no answer is kept.
     """
 
     answered_earlier: tuple[tuple[AnyOfferedAnswer, ...], ...] = ()
@@ -259,6 +273,7 @@ class PrivateDayMaker:
                 for entry, _ in entries
                 if entry.question is None
             ),
+            done_points=self.facts.daily_list.account.done_points,
             most_points=(
                 self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day
             ),
@@ -274,6 +289,13 @@ class PrivateDayMaker:
             snooze_days=self.facts.snooze_days,
             goal_question=(
                 self.goal_question_maker.question if self.are_answers_kept else None
+            ),
+            list_reasons=(
+                ListReasonsMaker(
+                    facts=self.facts, task_maker=self.task_maker
+                ).list_reasons
+                if self.are_answers_kept
+                else None
             ),
         )
 

@@ -15,6 +15,7 @@ from functools import cached_property
 from krrood.exceptions import DataclassException
 
 from basstler.github.repository import IssueReference
+from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
@@ -47,7 +48,11 @@ from basstler.recommender.open_work import OpenWork
 from basstler.recommender.owner_questions import OwnerQuestion, OwnerQuestions
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.private_inputs import SetAsideReason, WorkStep
+from basstler.recommender.private_inputs import (
+    HasWorkReference,
+    SetAsideReason,
+    WorkStep,
+)
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.work_order import OrderStrategy, PlacingReason, WorkOrder
@@ -177,6 +182,79 @@ Why open work is not on the day's list.
 """
 
 
+class AreaAccount(ValidatedJSONModel):
+    """
+    What one area has of its week, and what the list gave it.
+    """
+
+    focus_area_name: str
+    """
+    The area.
+    """
+
+    least_points: float
+    """
+    The points of its least share of the week, 0 without one.
+    """
+
+    most_points: float | None
+    """
+    Those of its most share, ``None`` without one.
+    """
+
+    counted_points: float
+    """
+    The points done for it this week, before the list.
+    """
+
+    listed_count: int
+    """
+    How many tasks the list gave it, questions left out.
+    """
+
+    shortfall_reason: ShareShortfallReason | None
+    """
+    What kept its next useful task off the list, ``None`` when none was ready.
+    """
+
+
+class LeftOutWork(HasWorkReference):
+    """
+    One piece of work that the list left out.
+    """
+
+    reason: LeftOutReason | ShareShortfallReason
+    """
+    Why, for work the day could have held what kept it off.
+    """
+
+
+class ListAccount(ValidatedJSONModel):
+    """
+    What a day's list gave each area, and what it left out first.
+    """
+
+    done_points: float
+    """
+    What was done on the day already, which takes up room of the day too.
+    """
+
+    areas: tuple[AreaAccount, ...]
+    """
+    Each area, as the policy lists them.
+    """
+
+    left_out: tuple[LeftOutWork, ...]
+    """
+    Some work that is not listed: what the owner put off, then what helps most.
+    """
+
+    priority_issue_count: int | None
+    """
+    How many open issues go before all other work, ``None`` when no account's do.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class DayPlanEntry:
     """
@@ -303,6 +381,11 @@ class DayPlan:
     outlook_by_work_name: dict[str, GoalOutlook]
     """
     For each piece of work aimed at, how the aim with the least slack stands.
+    """
+
+    account: ListAccount
+    """
+    Why the list is as it is.
     """
 
     @property
@@ -469,35 +552,44 @@ class DayPlanDraft:
     def shortfall_reason_of(self, *, area_name: str) -> ShareShortfallReason:
         """
         :param area_name: An area with work in :attr:`unlisted`.
-        :return: What keeps the smallest of its work off the list: the first entry after
-            which it no longer fits, else the number of tasks listed, for which dated
-            work of other areas is named first.
+        :return: What keeps the smallest of its work off the list, of that which neither
+            rests nor is a kept idea where there is any.
         """
-        within_share = [
-            task
-            for task in self.unlisted
-            if task.focus_area_name == area_name and self.fits_week(task=task)
-        ]
+        in_area = [task for task in self.unlisted if task.focus_area_name == area_name]
+        resting = self.last_shown_by_resting_name
+        awake = [task for task in in_area if task.work_name not in resting] or in_area
+        within_share = [task for task in awake if self.fits_week(task=task)]
         if not within_share:
             return ShareShortfallReason.AREA_AT_MOST_SHARE
-        if not any(self._lets_in(task=task) for task in within_share):
+        let_in = [task for task in within_share if self._lets_in(task=task)]
+        if not let_in:
             return ShareShortfallReason.ONLY_IDEAS_LEFT
-        smallest = min(within_share, key=lambda task: task.ledger_points)
-        if not replace(self, entries=[]).fits_day(task=smallest):
+        return self.passing_over_reason_of(
+            task=min(let_in, key=lambda task: task.ledger_points)
+        )
+
+    def passing_over_reason_of(self, *, task: AssessedTask) -> ShareShortfallReason:
+        """
+        :param task: One of :attr:`unlisted` whose area has room for it.
+        :return: What keeps it off the list: the first entry after which it no longer
+            fits, else the number of tasks listed, for which dated work of other areas
+            is named first.
+        """
+        if not replace(self, entries=[]).fits_day(task=task):
             return ShareShortfallReason.NO_ROOM_LEFT
         decisive_entry = next(
             (
                 entry
                 for position, entry in enumerate(self.entries, start=1)
                 if not replace(self, entries=self.entries[:position]).fits_day(
-                    task=smallest
+                    task=task
                 )
             ),
             None,
         )
         if decisive_entry is None:
-            return self._reason_of_full_list(area_name=area_name)
-        if decisive_entry.task.focus_area_name == area_name:
+            return self._reason_of_full_list(area_name=task.focus_area_name)
+        if decisive_entry.task.focus_area_name == task.focus_area_name:
             return ShareShortfallReason.NO_ROOM_LEFT
         if decisive_entry.listed_because.is_about_deadline:
             return ShareShortfallReason.DATED_WORK_FIRST
@@ -1195,6 +1287,77 @@ class DayPlanner:
             ends_not_asked_count=owner_questions.count_ends_not_asked(
                 open_work=open_work
             ),
+            account=self._account(review=review, draft=draft),
+        )
+
+    def _account(self, *, review: GoalReview, draft: DayPlanDraft) -> ListAccount:
+        """
+        :param review: The day before the list.
+        :param draft: The filled list.
+        :return: Why the list is as it is.
+        """
+        listed = Counter(entry.task.focus_area_name for entry in draft.entries)
+        passed_over = {
+            task.focus_area_name
+            for task in draft.unlisted
+            if task.work_name not in draft.last_shown_by_resting_name
+        }
+        return ListAccount(
+            done_points=draft.logged_points,
+            areas=tuple(
+                AreaAccount(
+                    focus_area_name=area_name,
+                    least_points=draft.ledger.least_points_of(area_name=area_name),
+                    most_points=draft.ledger.most_points_of(area_name=area_name),
+                    counted_points=review.ledger.points_of(area_name=area_name),
+                    listed_count=listed[area_name],
+                    shortfall_reason=(
+                        draft.shortfall_reason_of(area_name=area_name)
+                        if area_name in passed_over
+                        else None
+                    ),
+                )
+                for area_name in self.policy.focus_area_names
+            ),
+            left_out=self._first_left_out(assessed=review.tasks, draft=draft),
+            priority_issue_count=(
+                sum(task.priority_issue is not None for task in review.tasks)
+                if self.knowledge.settings.priority_issue_authors
+                else None
+            ),
+        )
+
+    def _first_left_out(
+        self, *, assessed: tuple[AssessedTask, ...], draft: DayPlanDraft, most: int = 3
+    ) -> tuple[LeftOutWork, ...]:
+        """
+        :param assessed: Every task there is.
+        :param draft: The filled list.
+        :param most: How many pieces are named.
+        :return: What the owner put off, then what helps them most of the rest.
+        """
+        left_out = [
+            *(
+                (task, reason)
+                for task, reason in self._absent_with_reasons(assessed=assessed)
+                if reason is AbsenceReason.PUT_OFF
+            ),
+            *(
+                (
+                    task,
+                    (
+                        draft.passing_over_reason_of(task=task)
+                        if reason is HiddenReason.RANKED_LOWER
+                        else reason
+                    ),
+                )
+                for task in self.benefit_order.arrange(tasks=draft.unlisted)
+                for reason in (draft.unlisted_reason_of(task=task),)
+            ),
+        ]
+        return tuple(
+            LeftOutWork(work=task.work_reference, reason=reason)
+            for task, reason in left_out[:most]
         )
 
     def _review_of(

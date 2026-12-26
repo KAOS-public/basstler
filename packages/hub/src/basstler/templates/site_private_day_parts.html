@@ -79,12 +79,34 @@
       </ol>
 {% endmacro %}
 
+{# Lines saying why, each with what it is about. #}
+{% macro reason_lines(heading, lines) %}
+      {% if lines %}
+      <h3>{{ heading }}</h3>
+      <ul>
+        {% for line in lines %}
+        <li><strong>{{ line.subject }}</strong> {{ line.text }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+{% endmacro %}
+
+{# Why the list is as it is, folded. #}
+{% macro why_these(reasons) %}
+    <details class="why-these">
+      <summary>Why these?</summary>
+{{ reason_lines("This week", reasons.areas) }}
+{{ reason_lines("Today", reasons.listed) }}
+{{ reason_lines("Left out", reasons.left_out) }}
+    </details>
+{% endmacro %}
+
 {# The day: the task to do now, then the others. #}
 {% macro private_today(private_day) %}
   <aside class="today" aria-labelledby="today-heading">
     <h2 id="today-heading">Today, {{ private_day.day_text }}</h2>
     <p hidden class="old-day" role="status" {{ private_day_attribute.LIST_DAY }}="{{ private_day.day }}">This list is from {{ private_day.day_text }}.{% if private_day.are_answers_kept %} Press Refresh.{% endif %}</p>
-    <p class="meta-line mono">{{ private_day.points }} / {{ private_day.most_points }} points</p>
+    <p class="meta-line mono">{% if private_day.done_points %}{{ private_day.done_points | int }} done and {{ private_day.points }} listed of{% else %}{{ private_day.points }} /{% endif %} {{ private_day.most_points }} points</p>
     {% if private_day.today %}
     <section class="do-now" aria-label="Do this now">
       <p class="eyebrow">Do this now</p>
@@ -92,13 +114,16 @@
     </section>
     {% if private_day.today | length > 1 %}
     <p class="eyebrow">Then</p>
-{{ private_tasks(private_day.today[1:]) }}
+{{ private_tasks(private_day.today[1:], start=2) }}
     {% endif %}
     {% else %}
     <p class="empty">Nothing today.</p>
     {% endif %}
     {% if private_day.goal_question %}
 {{ goal_question(private_day.goal_question) }}
+    {% endif %}
+    {% if private_day.list_reasons %}
+{{ why_these(private_day.list_reasons) }}
     {% endif %}
     {% if private_day.are_answers_kept %}
     <details hidden class="answered-today" {{ private_day_attribute.ANSWERED_TODAY }}>
