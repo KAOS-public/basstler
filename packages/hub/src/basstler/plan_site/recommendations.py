@@ -403,9 +403,9 @@ class Recommendations(ValidatedJSONModel):
     def text_of(self, *, day: DayQueue) -> str:
         """
         :param day: One of :attr:`day_queues`.
-        :return: The day's tasks for a terminal, first ranked first, each with why it
-            needs the owner and what takes it up; over the review limit, new work says
-            to finish other work first.
+        :return: The day's tasks for a terminal, in the order of the policy's slots,
+            each with why it needs the owner and what takes it up; over the review
+            limit, new work says to finish other work first.
         """
         lines = [
             f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "

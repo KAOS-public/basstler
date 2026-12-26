@@ -278,8 +278,8 @@ def print_next_tasks(
     registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
 ) -> RecommenderExitCode:
     """
-    Print the day's tasks from the ranking the plan site publishes, first ranked first,
-    each with the command or the page that takes it up.
+    Print the day's tasks from the ranking the plan site publishes, in the order of the
+    policy's slots, each with the command or the page that takes it up.
 
     :param registry: The repository whose hub file names the site, by default the
         registry the checkout's notes name.
