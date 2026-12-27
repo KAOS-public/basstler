@@ -17,12 +17,17 @@ from typing import override
 from krrood.patterns.called_positionally import called_positionally
 from krrood.utils import recursive_subclasses
 
-from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
+from basstler.code_rules.checker import (
+    CheckedFile,
+    CodeRuleChecker,
+    CodeRuleViolation,
+)
 from basstler.code_rules.imported_module import (
     ImportedModule,
     InstalledCode,
     QualifiedNamePart,
 )
+from basstler.git.commands import GitCommandRunner
 from basstler.python_source_file import PythonSourceFile
 
 # %% the source vocabulary
@@ -229,7 +234,9 @@ class PositionalFieldsChecker(CodeRuleChecker):
             decorator = DataclassSyntax.decorator_of_class(node=definition.node)
             if decorator is None or self.is_keyword_only(decorator=decorator):
                 continue
-            if self.is_enum_mixin(cls=imported.class_named(scope=definition.scope)):
+            if self.is_enum_mixin(
+                cls=imported.class_named(scope=definition.scope), imported=imported
+            ):
                 continue
             yield CodeRuleViolation(
                 path=path,
@@ -254,15 +261,41 @@ class PositionalFieldsChecker(CodeRuleChecker):
             for keyword in decorator.keywords
         )
 
-    @staticmethod
-    def is_enum_mixin(*, cls: type | None) -> bool:
+    def is_enum_mixin(self, *, cls: type | None, imported: ImportedModule) -> bool:
         """
-        :return: Whether an :class:`~enum.Enum` subclasses *cls*; false when *cls* could
-            not be imported.
+        :param cls: A dataclass; none when it could not be imported.
+        :param imported: The module defining it.
+        :return: Whether an :class:`~enum.Enum` of its repository subclasses it.
         """
         if cls is None:
             return False
-        return any(issubclass(subclass, Enum) for subclass in recursive_subclasses(cls))
+        if any(issubclass(subclass, Enum) for subclass in recursive_subclasses(cls)):
+            return True
+        return any(
+            base.__qualname__ == cls.__qualname__ and imported.defines(cls=base)
+            for enumeration in self.enums_naming(cls=cls, path=imported.path)
+            for base in enumeration.__mro__
+        )
+
+    @staticmethod
+    def enums_naming(*, cls: type, path: Path) -> Iterator[type[Enum]]:
+        """
+        :param cls: A class.
+        :param path: The file defining it.
+        :return: The enums in the importable modules of the repository that name it.
+        """
+        files = GitCommandRunner(working_directory=path.resolve().parent).files_holding(
+            texts=(cls.__name__, Enum.__name__),
+            file_pattern=CheckedFile.PYTHON_SOURCE,
+        )
+        for file in files:
+            candidate = ImportedModule(path=file)
+            if candidate.module is None:
+                continue
+            for definition in SourceClasses(path=file).definitions():
+                found = candidate.class_named(scope=definition.scope)
+                if found is not None and issubclass(found, Enum):
+                    yield found
 
 
 # %% methods

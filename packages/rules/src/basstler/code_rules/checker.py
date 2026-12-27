@@ -55,12 +55,19 @@ class CodeRuleViolation:
     What is wrong and how to fix it, as one sentence fragment.
     """
 
+    cause_lines: frozenset[int] = frozenset()
+    """
+    The lines outside the offending code that make it break the rule.
+    """
+
     def touches(self, *, lines: set[int]) -> bool:
         """
         :param lines: Line numbers in the file.
-        :return: Whether any of them falls within the offending code.
+        :return: Whether any of them falls within the offending code or causes it.
         """
-        return any(self.first_line <= line <= self.last_line for line in lines)
+        return not self.cause_lines.isdisjoint(lines) or any(
+            self.first_line <= line <= self.last_line for line in lines
+        )
 
     def render(self) -> str:
         """

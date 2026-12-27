@@ -90,7 +90,7 @@ Which lines of the files are checked, at most one choice of them.
 
 @code_rules_app.command(name=CodeRulesCommand.CHECK)
 def check(
-    paths: list[ExistingPath] | None = None,
+    paths: tuple[ExistingPath, ...] = (),
     *,
     all_lines: Annotated[bool, Parameter(group=checked_lines)] = False,
     since: Annotated[str | None, Parameter(group=checked_lines)] = None,
@@ -137,7 +137,7 @@ def check(
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)
-def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
+def fix(paths: tuple[Path, ...] = ()) -> CodeRulesExitCode:
     """
     Rewrite each file in *paths* that breaks a rule with a fix its project chose,
     applying the fix to every place that breaks it; a file whose fixes do not come to an
@@ -154,7 +154,7 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
                 EditablePythonSourceFile(path=path) for path in project.paths
             )
         }
-        for project in ProjectFiles.group_by_project(paths=paths or [])
+        for project in ProjectFiles.group_by_project(paths=paths)
     }
     exit_code = CodeRulesExitCode.SUCCESS
     for project, fixes_by_file in module_fixes.items():

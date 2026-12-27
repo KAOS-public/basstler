@@ -345,6 +345,31 @@ def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None
     assert inner.tracks(file=inner.working_directory / "added.txt")
 
 
+def test_files_holding_every_text_are_found_wherever_the_command_runs(tmp_path):
+    """
+    Files not added yet are searched too; ignored ones, those holding only one of the
+    texts and those of another kind are not.
+    """
+    git = GitCommandRunner(working_directory=tmp_path / "nested")
+    git.working_directory.mkdir()
+    git.run("init", "--quiet", tmp_path.as_posix())
+    texts = {
+        "both.py": "first second",
+        "nested/both.py": "second\nfirst",
+        "one.py": "first",
+        "ignored.py": "first second",
+        "both.txt": "first second",
+        ".gitignore": "ignored.py",
+    }
+    for name, text in texts.items():
+        TextFile(path=tmp_path / name).write(text=text)
+
+    assert set(git.files_holding(texts=("first", "second"), file_pattern="*.py")) == {
+        (tmp_path / "both.py").resolve(),
+        (tmp_path / "nested/both.py").resolve(),
+    }
+
+
 # %% merging two commits
 
 

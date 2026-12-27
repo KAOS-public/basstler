@@ -19,7 +19,9 @@ from ruff import find_ruff_bin
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.exceptions import RuffCheckFailed
+from basstler.code_rules.ruff_finding_cause import FindingCause
 from basstler.json_model import ValidatedJSONModel
+from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import UTF_8
 
 # %% ruff's vocabulary
@@ -359,6 +361,11 @@ class RuffLocation(ValidatedJSONModel):
     The line, counting from one.
     """
 
+    column: int
+    """
+    The column, counting from one.
+    """
+
 
 class RuffDiagnostic(ValidatedJSONModel):
     """
@@ -501,12 +508,35 @@ class RuffRuleChecker(CodeRuleChecker):
         for diagnostic in self.find_diagnostics(path=path):
             if diagnostic.code not in self.lint_rules:
                 continue
+            cause = FindingCause(
+                module=PythonSourceFile(path=path).syntax_tree(),
+                line=diagnostic.location.row,
+                column=diagnostic.location.column,
+            )
             yield CodeRuleViolation(
                 path=path,
                 first_line=diagnostic.location.row,
                 last_line=diagnostic.end_location.row,
                 description=f"{diagnostic.message} (ruff {diagnostic.code})",
+                cause_lines=self.cause_lines(
+                    lint_rule=RuffRule(diagnostic.code), cause=cause
+                ),
             )
+
+    @staticmethod
+    def cause_lines(*, lint_rule: RuffRule, cause: FindingCause) -> frozenset[int]:
+        """
+        :param lint_rule: The lint rule broken.
+        :param cause: The place ruff reports.
+        :return: The lines elsewhere in the file that make the code break the rule.
+        """
+        match lint_rule:
+            case RuffRule.RUNTIME_IMPORT_IN_TYPE_CHECKING_BLOCK:
+                return cause.runtime_uses_of_import()
+            case RuffRule.SUPERFLUOUS_ELSE_RETURN | RuffRule.SUPERFLUOUS_ELSE_RAISE:
+                return cause.end_of_branch_before_else()
+            case _:
+                return frozenset()
 
     def find_diagnostics(self, *, path: Path) -> list[RuffDiagnostic]:
         """

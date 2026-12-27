@@ -82,6 +82,15 @@ class ImportedModule:
                 return None
         return found
 
+    def defines(self, *, cls: type) -> bool:
+        """
+        :param cls: A class, of this module or of the same file imported by another name.
+        :return: Whether :attr:`path` is the file defining it.
+        """
+        module = sys.modules.get(cls.__module__)
+        file = None if module is None else vars(module).get("__file__")
+        return file is not None and Path(file).resolve() == self.path.resolve()
+
     def implements_abstract_method(
         self, *, scope: tuple[str, ...], method_name: str
     ) -> bool:

@@ -163,6 +163,26 @@ class GitOption(StrEnum):
     Lists a renamed file as one deleted and one added.
     """
 
+    FILE_NAMES_ONLY = "--files-with-matches"
+    """
+    Lists the files holding a match, not the matching lines.
+    """
+
+    INCLUDE_UNTRACKED = "--untracked"
+    """
+    Searches the files that are neither added nor ignored as well.
+    """
+
+    FIXED_TEXT = "--fixed-strings"
+    """
+    Reads each pattern as the text itself, not as a regular expression.
+    """
+
+    EVERY_PATTERN_IN_FILE = "--all-match"
+    """
+    Takes only the files that hold a match of every pattern.
+    """
+
     FAIL_IF_UNTRACKED = "--error-unmatch"
     """
     Fails if the index holds no file at one of the paths.

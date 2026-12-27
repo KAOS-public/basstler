@@ -10,7 +10,10 @@ from basstler.code_rules.positional_parameters import (
     PositionalParametersChecker,
     SourceClasses,
 )
-from basstler_testing.constants.paths import PositionalParametersSnippet
+from basstler_testing.constants.paths import (
+    EnumMixinSnippet,
+    PositionalParametersSnippet,
+)
 
 from .marked_snippet import MarkedSnippet
 
@@ -39,6 +42,18 @@ def test_a_dataclass_of_an_unimportable_module_is_reported():
     assert snippet.reported_code(checker=PositionalFieldsChecker()) == [
         "@dataclass  # violation"
     ]
+
+
+def test_a_dataclass_an_enum_of_another_module_mixes_in_is_not_reported():
+    """
+    The enum is found although nothing imported its module; the other dataclass its
+    module names is reported.
+    """
+    snippet = MarkedSnippet(path=EnumMixinSnippet.DATACLASSES)
+
+    assert snippet.reported_lines(checker=PositionalFieldsChecker()) == (
+        snippet.marked_lines
+    )
 
 
 def test_a_script_that_exits_on_import_does_not_end_the_check():

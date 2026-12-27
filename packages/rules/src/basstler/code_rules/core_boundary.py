@@ -15,7 +15,12 @@ from functools import cached_property
 from pathlib import Path
 from typing import override
 
-from krrood.source_analysis.import_graph import ModuleGraph
+from krrood.source_analysis.import_graph import (
+    ModuleGraph,
+    ModuleImport,
+    ModuleLevelImportFinder,
+)
+from krrood.source_analysis.import_graph import PythonSourceFile as PythonFileName
 from pydantic import Field
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
@@ -25,6 +30,7 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.locations import PathEnumeration
 from basstler.package_map import RequirementSpecifier
 from basstler.python_module import PythonModule
+from basstler.python_source_file import PythonSourceFile
 
 # %% what a distribution declares
 
@@ -217,23 +223,114 @@ class CoreBoundary:
             names=self.metadata.tool.basstler.core_boundary.dependencies
         ) | {self.distribution}
 
-    def disallowed_distributions(self, *, package: str) -> frozenset[str]:
+    def imports(self, *, module: str) -> tuple[ModuleImport, ...]:
         """
-        :param package: A top-level package outside the distribution.
+        :param module: The dotted name of one of the distribution's modules.
+        :return: What loading it loads: the distribution's own modules, the top-level
+            packages of others, and the modules of others that share its namespace.
+        """
+        path = self.graph.paths[module]
+        finder = ModuleLevelImportFinder()
+        finder.visit(PythonSourceFile(path=path).syntax_tree())
+        package = (
+            module
+            if path.name == PythonFileName.PACKAGE_INITIALIZER
+            else module.rpartition(".")[0]
+        )
+        return tuple(
+            ModuleImport(statement=statement, module=loaded)
+            for statement in finder.imports
+            for loaded in (
+                *self.graph.loaded_modules(statement=statement, package=package),
+                *self.namespace_neighbours(statement=statement),
+            )
+        )
+
+    def namespace_neighbours(
+        self, *, statement: ast.Import | ast.ImportFrom
+    ) -> Iterator[str]:
+        """
+        :param statement: An import statement of one of the distribution's modules.
+        :return: The modules it names that lie in a package of the distribution but are
+            none of its modules, so another distribution has to provide them.
+        """
+        if isinstance(statement, ast.Import):
+            names = [alias.name for alias in statement.names]
+        elif statement.level > 0:
+            return
+        elif self.is_namespace(package=statement.module):
+            names = [f"{statement.module}.{alias.name}" for alias in statement.names]
+        else:
+            names = [statement.module]
+        for name in names:
+            if (
+                name.partition(".")[0] in self.graph.top_level_packages
+                and name not in self.graph.paths
+                and not self.is_namespace(package=name)
+            ):
+                yield name
+
+    def is_namespace(self, *, package: str) -> bool:
+        """
+        :param package: The dotted name of a package.
+        :return: Whether the distribution has modules below it but no initializer of it,
+            so other distributions can add modules to it.
+        """
+        return package not in self.graph.paths and any(
+            module.startswith(f"{package}.") for module in self.graph.paths
+        )
+
+    def disallowed_distributions(self, *, module: str) -> frozenset[str]:
+        """
+        :param module: A top-level package outside the distribution, or a module of
+            another distribution that shares its namespace.
         :return: The canonical names of the installed distributions providing it that
-            core may not load, or the package's own where none is installed; empty for
+            core may not load, or the module's own where none is installed; empty for
             the standard library.
         """
-        if package in sys.stdlib_module_names:
+        if module in sys.stdlib_module_names:
             return frozenset()
-        provided_by = self.installed_libraries.distributions_providing_package(
-            package=PythonModule.from_dotted_name(dotted_name=package)
+        provided_by = self.providing_distributions(
+            module=PythonModule.from_dotted_name(dotted_name=module)
         )
         if provided_by & self.allowed_distributions:
             return frozenset()
         return provided_by or frozenset(
-            {InstalledLibraries.canonical_distribution_name(name=package)}
+            {InstalledLibraries.canonical_distribution_name(name=module)}
         )
+
+    def providing_distributions(self, *, module: PythonModule) -> frozenset[str]:
+        """
+        :param module: A module outside the distribution.
+        :return: The canonical names of the installed distributions providing it.
+        """
+        if str(module.top_level_package) not in self.graph.top_level_packages:
+            return self.installed_libraries.distributions_providing_package(
+                package=module
+            )
+        installed = self.installed_libraries.distributions_providing_module(
+            module=module
+        )
+        return installed or frozenset(
+            InstalledLibraries.canonical_distribution_name(
+                name=project.metadata.project.name
+            )
+            for project in self.source_projects_holding(module=module)
+        )
+
+    @staticmethod
+    def source_projects_holding(*, module: PythonModule) -> Iterator[SourceProject]:
+        """
+        :param module: A module.
+        :return: The projects whose source trees, on Python's import path, hold it.
+        """
+        for directory in sys.path:
+            path = Path(directory).resolve() / module.path
+            if not path.is_dir() and not path.with_suffix(".py").is_file():
+                continue
+            project = SourceProject.from_source_file(path=path)
+            if project is not None:
+                yield project
 
     def distributions_loaded_beyond_core(self, *, module: str) -> frozenset[str]:
         """
@@ -249,11 +346,11 @@ class CoreBoundary:
             if current in visited:
                 continue
             visited.add(current)
-            for loaded in self.graph.imports(module=current):
+            for loaded in self.imports(module=current):
                 if loaded.module in self.graph.paths:
                     pending.append(loaded.module)
                 else:
-                    reached |= self.disallowed_distributions(package=loaded.module)
+                    reached |= self.disallowed_distributions(module=loaded.module)
         return frozenset(reached)
 
     def describe_crossing(self, *, loaded: list[str]) -> str | None:
@@ -273,7 +370,7 @@ class CoreBoundary:
             module: distributions
             for module in loaded
             if module not in self.graph.paths
-            and (distributions := self.disallowed_distributions(package=module))
+            and (distributions := self.disallowed_distributions(module=module))
         }
         if not external:
             return None
@@ -330,7 +427,7 @@ class CoreBoundaryChecker(CodeRuleChecker):
         if module is None or not boundary.includes_module(module=module):
             return
         loaded_by_statement: dict[ast.stmt, list[str]] = {}
-        for loaded in boundary.graph.imports(module=module):
+        for loaded in boundary.imports(module=module):
             loaded_by_statement.setdefault(loaded.statement, []).append(loaded.module)
         for statement, modules in loaded_by_statement.items():
             description = boundary.describe_crossing(loaded=modules)

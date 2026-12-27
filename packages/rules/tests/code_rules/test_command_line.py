@@ -107,7 +107,7 @@ def test_checking_says_when_no_line_was_looked_at(
     ).commit_into(directory=tmp_path)
     monkeypatch.chdir(tmp_path)
 
-    assert check([path] if files_given else None) == CodeRulesExitCode.SUCCESS
+    assert check((path,) if files_given else ()) == CodeRulesExitCode.SUCCESS
     assert capsys.readouterr().out == f"{CheckNotice.NO_LINE_CHECKED}\n"
 
 

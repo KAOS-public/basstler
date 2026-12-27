@@ -19,6 +19,7 @@ from .marked_snippet import MarkedSnippet
     [
         CoreBoundarySnippet.CROSSING_THE_BOUNDARY,
         CoreBoundarySnippet.CORE_WITHOUT_DEPENDENCIES,
+        CoreBoundarySnippet.CORE_IN_SHARED_NAMESPACE,
     ],
 )
 def test_every_import_crossing_the_boundary_is_reported(path: CoreBoundarySnippet):

@@ -1498,6 +1498,22 @@ class PositionalParametersSnippet(PathEnumeration):
     """
 
 
+class EnumMixinSnippet(PathEnumeration):
+    """
+    A package whose enum mixes in a dataclass of another module.
+    """
+
+    PACKAGE = DatasetLocation.DIRECTORY / "enum-mixin" / "mixed_in_package"
+    """
+    The package.
+    """
+
+    DATACLASSES = PACKAGE / "pipe_size.py"
+    """
+    The dataclass mixed in, next to one that is not.
+    """
+
+
 class MethodNameSnippet(PathEnumeration):
     """
     Python sources the leading preposition check reads.
@@ -1566,6 +1582,16 @@ class RuffSnippet(PathEnumeration):
     DIRECTORY = DatasetLocation.DIRECTORY / "ruff-findings"
     """
     The directory holding them.
+    """
+
+    ANNOTATION_ONLY_IMPORT = DIRECTORY / "annotation-only-import.py"
+    """
+    A class imported for type checkers only and used only in annotations.
+    """
+
+    BRANCH_FALLING_THROUGH = DIRECTORY / "branch-falling-through.py"
+    """
+    An ``else`` after a branch that does not leave.
     """
 
     ASSERTION = DIRECTORY / "assertion.py"
@@ -1657,6 +1683,18 @@ class CoreBoundarySnippet(PathEnumeration):
     )
     """
     A core package loading a library although its distribution declares none.
+    """
+
+    CORE_IN_SHARED_NAMESPACE = (
+        DIRECTORY
+        / "shared-namespace"
+        / "src"
+        / "basstler"
+        / "mimic_part"
+        / "__init__.py"
+    )
+    """
+    A core package importing modules of other distributions that share its namespace.
     """
 
     MODULE_OF_UNDECLARED_CORE = (

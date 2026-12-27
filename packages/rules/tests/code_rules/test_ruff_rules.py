@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from basstler.code_rules import ruff_rules
+from basstler.code_rules.checker import CheckerSuite, LinesChangedSince
 from basstler.code_rules.exceptions import RuffCheckFailed
 from basstler.code_rules.ruff_rules import (
     CheckedModules,
@@ -32,9 +33,12 @@ from basstler.code_rules.rules.code_quality import (
     MutabilityRules,
     NamingRules,
 )
+from basstler.git.commands import GitCommandRunner
+from basstler.text_file import TextFile
 from basstler_testing.constants.paths import RuffSnippet
 
 from .marked_snippet import MarkedSnippet
+from .new_repository_file import NewRepositoryFile
 
 # %% where a snippet is checked
 
@@ -227,6 +231,76 @@ def test_a_failing_ruff_run_raises(copy_snippet, monkeypatch):
 
     with pytest.raises(RuffCheckFailed):
         list(checker.violations(path=snippet.path))
+
+
+# %% findings a change elsewhere in the file causes
+
+
+@pytest.mark.parametrize(
+    ("rule", "snippet", "written", "rewritten", "is_reported"),
+    [
+        (
+            CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING,
+            RuffSnippet.ANNOTATION_ONLY_IMPORT,
+            "return directory",
+            "return Path(directory)",
+            True,
+        ),
+        (
+            CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING,
+            RuffSnippet.TYPE_CHECKING_RUNTIME_IMPORT,
+            "return value / 2",
+            "return value / 3",
+            False,
+        ),
+        (
+            CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING,
+            RuffSnippet.TYPE_CHECKING_RUNTIME_IMPORT,
+            "def working_directory() -> Path:",
+            "def current_directory() -> Path:",
+            False,
+        ),
+        (
+            MethodsRules.NO_SUPERFLUOUS_NESTING,
+            RuffSnippet.BRANCH_FALLING_THROUGH,
+            "result = -1",
+            "return -1",
+            True,
+        ),
+        (
+            MethodsRules.NO_SUPERFLUOUS_NESTING,
+            RuffSnippet.SUPERFLUOUS_NESTING,
+            "        return 1",
+            "        return 2",
+            False,
+        ),
+    ],
+)
+def test_a_finding_is_reported_when_the_change_causes_it(
+    rule: AgentRule,
+    snippet: RuffSnippet,
+    written: str,
+    rewritten: str,
+    is_reported: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Ruff places these findings on lines the change does not touch; code that broke the
+    rule before the change is not reported.
+    """
+    path = NewRepositoryFile(source=snippet).commit_into(directory=tmp_path)
+    monkeypatch.chdir(tmp_path)
+    source = TextFile(path=path).read()
+    TextFile(path=path).write(text=source.replace(written, rewritten, 1))
+    suite = CheckerSuite(
+        checkers=(rule.checker,),
+        changed_lines=LinesChangedSince(
+            git=GitCommandRunner(working_directory=tmp_path), revision="HEAD"
+        ),
+    )
+
+    assert bool(suite.violations(paths=[path])) is is_reported
 
 
 # %% the rules ruff enforces
