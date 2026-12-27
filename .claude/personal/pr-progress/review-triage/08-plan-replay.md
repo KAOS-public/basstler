@@ -6,6 +6,6 @@ Done
 - Replaced the generated ReplayedPlanChange enum by MechanicalChange.PLAN_REPLAYED; fixed the README heading that failed the documentation site.
 
 Next
-- Read CI at 085ee66c9.
+- Review and merge #492: every CI check passed at 085ee66c9.
 - #495 is stacked on this branch and needs it merged in.
 - exceptions.py holds three split-mechanical errors only #495 uses; decide whether they move there.
