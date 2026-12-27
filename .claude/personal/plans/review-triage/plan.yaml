@@ -38,7 +38,6 @@ items:
   difficulty: intricate
   depends_on:
   - code-rule-fixes/rule-fix-triage
-  - markdown-binding-renames
   - untokenizable-modules
   status: in progress
   recommended_model: opus
@@ -46,21 +45,6 @@ items:
   notes: 'Closed #241; its work is now draft #495 on #492: piece 11 of #299, what #241 added.
     It also merges #491, #493, #494. Its tree is the head of #299, 4208bfc0. Tests pass per
     package. Next: review.
-
-    '
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-- id: markdown-binding-renames
-  title: Prove binding renames in Markdown code blocks and notebook cells
-  track: triage
-  branch: review-triage/09-markdown-renames
-  pull_request_number: 493
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Closed #254; its work is now draft #493 on #488: piece 9 of #299, what #254 added.
-    Tests pass per package. Next: review.
 
     '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
@@ -112,7 +96,7 @@ items:
     Another organization''s PRs need their own token, which it must allow; set-up says so.
     Settle: 30 comments vs dispatch input limit; no private text in public logs or inputs;
     approve or only comment. First trial: one comment on an own PR, with the owner''s OK.'
-landed_item_count: 14
+landed_item_count: 15
 tracking_issue: 391
 focus:
 - tooling
