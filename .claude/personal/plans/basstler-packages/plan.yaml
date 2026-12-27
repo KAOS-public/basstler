@@ -35,8 +35,11 @@ items:
   title: basstler-rules is the rule engine krrood's development tools build on
   track: rules
   difficulty: intricate
+  branch: claude/krrood-check-into-code-rules
+  pull_request_number: 733
+  session: local:f1ab002d-effb-4ad2-9afa-9c92c65f7df8
   depends_on: []
-  status: not started
+  status: in progress
   recommended_model: sonnet
   kind: feature
   notes: 'Parity with krrood@be69c37d: one module per top-level section, project rules in
