@@ -16,8 +16,10 @@ from pydantic import Field
 
 from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
-from basstler.github.client import HttpMethod, RepositoryWrite
+from basstler.github.client import GitHubReader, HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
+from basstler.github.repository import PullRequestReference
+from basstler.github.review_models import Author
 from basstler.github.web_url import HasWebUrl
 from basstler.json_model import JSONModel, ValidatedJSONModel
 
@@ -101,7 +103,7 @@ class AuthoredIssue(Issue):
     the issues API lists pull requests among the issues.
     """
 
-    def is_assigned_only_to_others(self, account: GitHubAccount | None) -> bool:
+    def is_assigned_only_to_others(self, *, account: GitHubAccount | None) -> bool:
         """
         :param account: The account the ranking is for, ``None`` when it is unknown.
         :return: Whether the issue has assignees and that account is none of them.
@@ -168,7 +170,7 @@ class IssueComment(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_comments_path(self.number)
+        return self.repository.issue_comments_path(number=self.number)
 
 
 class IssueCommentEdit(RepositoryWrite):
@@ -192,7 +194,7 @@ class IssueCommentEdit(RepositoryWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_comment_path(self.comment)
+        return self.repository.issue_comment_path(comment=self.comment)
 
 
 class ListedIssueComment(HasWebUrl):
@@ -216,7 +218,7 @@ class ListedIssueComment(HasWebUrl):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PostedIssueComment(JSONModel):
     """
     A comment GitHub has recorded, with who posted it and when.
@@ -229,7 +231,8 @@ class PostedIssueComment(JSONModel):
 
     author_login: str
     """
-    The GitHub login of whoever posted the comment.
+    The GitHub login of whoever posted the comment, :attr:`Author.unknown_login` when
+    the account is gone.
     """
 
     created_at: str
@@ -238,8 +241,30 @@ class PostedIssueComment(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> PostedIssueComment:
-        return cls(data["body"], data["user"]["login"], data["created_at"])
+    def from_json(cls, *, data: dict[str, Any]) -> PostedIssueComment:
+        return cls(
+            body=data["body"],
+            author_login=Author.from_json(data=data["user"]).login,
+            created_at=data["created_at"],
+        )
+
+    @classmethod
+    def read_all_on(
+        cls, *, pull_request: PullRequestReference, github: GitHubReader
+    ) -> list[PostedIssueComment]:
+        """
+        :param pull_request: The pull request to read.
+        :param github: Lists its comments.
+        :return: Every comment on the pull request itself, oldest first.
+        """
+        return [
+            cls.from_json(data=entry)
+            for entry in github.get_entries(
+                path=pull_request.repository.issue_comments_path(
+                    number=pull_request.number
+                )
+            )
+        ]
 
     def to_json(self) -> dict[str, Any]:
         """
@@ -279,10 +304,10 @@ class IssueClosing(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_path(self.number)
+        return self.repository.issue_path(number=self.number)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IssueListing:
     """
     The query narrowing a listing of a repository's issues.

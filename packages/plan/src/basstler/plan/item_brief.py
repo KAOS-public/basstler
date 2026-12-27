@@ -36,7 +36,7 @@ from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -50,7 +50,7 @@ class ItemSelection(ABC):
     """
 
     @abstractmethod
-    def select(self, manifest: PlanManifest) -> PlanItem:
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
         """
         :param manifest: The plan to choose from.
         :raises ItemNotTrackedError: If the plan has no such item.
@@ -58,7 +58,7 @@ class ItemSelection(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemByIdentifier(ItemSelection):
     """
     The item with a given id.
@@ -69,11 +69,11 @@ class ItemByIdentifier(ItemSelection):
     The item's id.
     """
 
-    def select(self, manifest: PlanManifest) -> PlanItem:
-        return manifest.item_named(self.identifier)
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
+        return manifest.item_named(identifier=self.identifier)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemByBranch(ItemSelection):
     """
     The item worked on a given branch.
@@ -84,8 +84,8 @@ class ItemByBranch(ItemSelection):
     The item's branch.
     """
 
-    def select(self, manifest: PlanManifest) -> PlanItem:
-        return manifest.item_on_branch(self.branch)
+    def select(self, *, manifest: PlanManifest) -> PlanItem:
+        return manifest.item_on_branch(branch=self.branch)
 
 
 # %% the brief
@@ -117,7 +117,7 @@ class ItemBriefKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemBrief:
     """
     Everything already known and decided about one plan item.
@@ -156,6 +156,7 @@ class ItemBrief:
     @classmethod
     def read(
         cls,
+        *,
         project_root: Path,
         plan_identifier: str,
         selection: ItemSelection,
@@ -174,38 +175,46 @@ class ItemBrief:
         :raises PlanValidationError: If the manifest breaks a rule.
         :return: The brief.
         """
-        documents = PlanDocuments.load(plan_identifier, project_root)
-        manifest = PlanManifest(documents.manifest)
-        item = selection.select(manifest)
+        documents = PlanDocuments.load(
+            plan_identifier=plan_identifier, project_root=project_root
+        )
+        manifest = PlanManifest(content=documents.manifest)
+        item = selection.select(manifest=manifest)
         with (
             tempfile.TemporaryDirectory() as scratch,
             tempfile.TemporaryDirectory() as other_notes,
         ):
             plan_directory = NotesBranchPlansReader.plan_directory(
-                ProjectCheckout(project_root)
-                .check_out_manifests(Path(scratch))
+                plans=ProjectCheckout(project_root=project_root)
+                .check_out_manifests(destination=Path(scratch))
                 .directory,
-                project_root,
-                Path(other_notes),
+                project_root=project_root,
+                scratch=Path(other_notes),
             )
-            PlanValidator(manifest.content, plan_directory).validate()
-            plan = Plan.from_mapping(manifest.content)
-            dependencies = DependencyReadiness.of_item(
-                plan,
-                item.identifier,
-                sources.pull_requests.live_pull_requests_of(
-                    DependencyResolver(plan, plan_directory).pull_request_references
+            PlanValidator(
+                manifest=manifest.content, plan_directory=plan_directory
+            ).validate()
+            plan = Plan.from_mapping(data=manifest.content)
+            dependencies = DependencyReadiness.from_item(
+                plan=plan,
+                item_identifier=item.identifier,
+                live_pull_requests=sources.pull_requests.live_pull_requests_of(
+                    references=DependencyResolver(
+                        plan=plan, plan_directory=plan_directory
+                    ).pull_request_references
                 ),
-                plan_directory,
+                plan_directory=plan_directory,
             )
         return cls(
             manifest=manifest,
             item=item,
-            live_state=ItemLiveState.read(manifest, item, sources),
+            live_state=ItemLiveState.read(
+                manifest=manifest, item=item, sources=sources
+            ),
             dependencies=dependencies,
-            roadmap=Roadmap.from_text(documents.roadmap_text),
+            roadmap=Roadmap.from_text(text=documents.roadmap_text),
             repository_rules=RepositoryRulesStore.from_project_root(
-                project_root
+                project_root=project_root
             ).read_fetched(),
         )
 
@@ -228,8 +237,8 @@ class ItemBrief:
             dependencies, the repository's rules and the plan's standing rules.
         """
         return PlanManifest.summary_text(
-            {
-                **self.manifest.item_header(self.item),
+            summary={
+                **self.manifest.item_header(item=self.item),
                 **self.live_state.to_json(),
                 ItemBriefKey.DEPENDENCIES.value: [
                     dependency.to_json() for dependency in self.dependencies
@@ -271,7 +280,7 @@ class ItemBriefOption(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemBriefCommandLine:
     """
     The command a skill runs to brief an item.
@@ -319,12 +328,15 @@ class ItemBriefCommandLine:
         :param branch: The item's branch, in place of its id.
         """
         selection = (
-            ItemByBranch(branch)
+            ItemByBranch(branch=branch)
             if branch is not None
-            else ItemByIdentifier(item_identifier)
+            else ItemByIdentifier(identifier=item_identifier)
         )
         item_brief = ItemBrief.read(
-            self.project_root, plan_identifier, selection, self.sources
+            project_root=self.project_root,
+            plan_identifier=plan_identifier,
+            selection=selection,
+            sources=self.sources,
         )
         logger.info(item_brief.render().rstrip("\n"))
 
@@ -335,9 +347,10 @@ def main() -> int:
 
     :return: The process exit code.
     """
-    ItemBriefCommandLine(LiveStateSources.from_environment(Path.cwd()), Path.cwd()).app(
-        sys.argv[1:], result_action="return_value"
-    )
+    ItemBriefCommandLine(
+        sources=LiveStateSources.from_environment(project_root=Path.cwd()),
+        project_root=Path.cwd(),
+    ).app(sys.argv[1:], result_action="return_value")
     return 0
 
 

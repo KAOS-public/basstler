@@ -14,7 +14,7 @@ from basstler.plan.dependencies import DependencyReference, PlanDirectory
 # %% dependency cycles
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DependencyGraph:
     """
     The ``depends_on`` graph reachable from one plan's own items.
@@ -52,6 +52,7 @@ class DependencyGraph:
     @classmethod
     def reachable_from(
         cls,
+        *,
         plan_id: Any,
         references_by_identifier: dict[str, list[DependencyReference]],
         plan_directory: PlanDirectory | None,
@@ -67,13 +68,15 @@ class DependencyGraph:
         """
         graph = cls(plan_id=plan_id, plan_directory=plan_directory)
         located = {
-            identifier: [reference.qualified_in(plan_id) for reference in references]
+            identifier: [
+                reference.qualified_in(plan_id=plan_id) for reference in references
+            ]
             for identifier, references in references_by_identifier.items()
         }
         for identifier, references in located.items():
-            graph.record_node(identifier, references)
+            graph.record_node(node_key=identifier, references=references)
         for references in located.values():
-            graph.walk_onward(references)
+            graph.walk_onward(references=references)
         return graph
 
     def find_cycle(self) -> list[str] | None:
@@ -91,7 +94,9 @@ class DependencyGraph:
         node_indices = [*cycle[start:], *cycle[:start], cycle[start]]
         return [self.graph[node_index] for node_index in node_indices]
 
-    def record_node(self, node_key: str, references: list[DependencyReference]) -> None:
+    def record_node(
+        self, *, node_key: str, references: list[DependencyReference]
+    ) -> None:
         """
         Record one node's edges.
 
@@ -99,11 +104,15 @@ class DependencyGraph:
         :param references: What the node depends on, each reference naming its plan.
         """
         self.walked_keys.add(node_key)
-        node_index = self.index_of(node_key)
+        node_index = self.index_of(node_key=node_key)
         for reference in references:
-            self.graph.add_edge(node_index, self.index_of(self.key_of(reference)), None)
+            self.graph.add_edge(
+                node_index,
+                self.index_of(node_key=self.key_of(reference=reference)),
+                None,
+            )
 
-    def walk_onward(self, references: list[DependencyReference]) -> None:
+    def walk_onward(self, *, references: list[DependencyReference]) -> None:
         """
         Record what each reference not walked yet names, and walk on from there.
 
@@ -112,14 +121,14 @@ class DependencyGraph:
         if self.plan_directory is None:
             return
         for reference in references:
-            node_key = self.key_of(reference)
+            node_key = self.key_of(reference=reference)
             if node_key in self.walked_keys:
                 continue
-            onward = self.plan_directory.resolve(reference).onward_references
-            self.record_node(node_key, onward)
-            self.walk_onward(onward)
+            onward = self.plan_directory.resolve(reference=reference).onward_references
+            self.record_node(node_key=node_key, references=onward)
+            self.walk_onward(references=onward)
 
-    def key_of(self, reference: DependencyReference) -> str:
+    def key_of(self, *, reference: DependencyReference) -> str:
         """
         :param reference: A reference naming its plan, and its repository when not the
             validated plan's.
@@ -128,9 +137,13 @@ class DependencyGraph:
         notes_repository = (
             self.plan_directory.repository if self.plan_directory is not None else None
         )
-        return reference.relative_to(notes_repository).written_in(self.plan_id).text
+        return (
+            reference.relative_to(notes_repository=notes_repository)
+            .written_in(plan_id=self.plan_id)
+            .text
+        )
 
-    def index_of(self, node_key: str) -> int:
+    def index_of(self, *, node_key: str) -> int:
         """
         The index of one node in :attr:`graph`, adding the node when it is reached for
         the first time.

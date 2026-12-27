@@ -23,6 +23,7 @@ class QueryVariable(StrEnum):
     NUMBER = "number"
     THREAD_CURSOR = "threadCursor"
     REVIEW_CURSOR = "reviewCursor"
+    CHECK_CURSOR = "checkCursor"
     PULL_REQUEST_CURSOR = "pullRequestCursor"
 
 
@@ -37,4 +38,4 @@ class GraphQLDocument(StrEnum):
 
     def read(self) -> str:
         """:return: The document's text."""
-        return TextFile(GitHubPackageLocation.QUERIES / f"{self}.graphql").read()
+        return TextFile(path=GitHubPackageLocation.QUERIES / f"{self}.graphql").read()

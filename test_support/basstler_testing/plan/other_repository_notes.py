@@ -49,7 +49,7 @@ class NotesRepository(StrEnum):
         """
         The repository this member names.
         """
-        return Repository.parse(self)
+        return Repository.parse(text=self)
 
 
 def item_in_other_repository(
@@ -132,9 +132,11 @@ def plans_reading_other_repositories(remote_root: Path, scratch: Path) -> PlanDi
         repositories' plans from *remote_root*.
     """
     return PlanDirectory(
-        DatasetLocation.PLANS,
+        directory=DatasetLocation.PLANS,
         repository=NotesRepository.THIS.repository,
         other_repositories=NotesBranchPlansReader(
-            scratch, PersonalNotesSetting.BRANCH.default, str(remote_root)
+            scratch=scratch,
+            notes_branch_name=PersonalNotesSetting.BRANCH.default,
+            remote_root=str(remote_root),
         ),
     )

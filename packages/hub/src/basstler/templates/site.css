@@ -94,6 +94,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 15px/1.55 var(--font-sans);
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent-strong); }
@@ -187,6 +188,7 @@ a.chip:hover { border-color: currentColor; }
 .next-steps .next-reason { color: var(--text-muted); }
 .roadmap { margin: var(--space-4) 0 0; }
 .roadmap-body { font-size: 0.88rem; max-width: 75ch; }
+.roadmap-body pre, .roadmap-body table { display: block; overflow: auto; overflow-wrap: normal; }
 
 .waves {
   display: grid; gap: var(--space-4);
@@ -230,6 +232,7 @@ a.chip:hover { border-color: currentColor; }
 .promote-reason { font-size: 0.75rem; color: var(--text-muted); }
 .promote-override { font-size: 0.75rem; font-weight: 600; color: var(--bad); cursor: pointer; }
 .item-links { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: 0.78rem; }
+.dependencies .chip { white-space: normal; }
 .dependencies { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--text-muted); }
 .drift, .access-warning { color: var(--warn); font-size: 0.8rem; }
 .blocker, .deferred-dependency { color: var(--bad); font-size: 0.8rem; }

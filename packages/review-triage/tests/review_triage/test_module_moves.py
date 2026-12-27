@@ -17,7 +17,11 @@ from basstler.review_triage.triage import PullRequestTriager
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
-from .samples import ModuleMoveSample
+from .samples import (
+    AmbiguousPackageInitializersSample,
+    ModuleMoveSample,
+    PackageRootMoveSample,
+)
 
 # %% the sample
 
@@ -41,12 +45,12 @@ def test_a_moved_module_is_a_rename_of_its_dotted_path(
     """
     A module moved into a subpackage is renamed from its old dotted path to its new one.
     """
-    assert ModuleMoveDetection().decisions(module_move) == RenameDecisions(
-        (
+    assert ModuleMoveDetection().decisions(changes=module_move) == RenameDecisions(
+        accepted=(
             Rename(
-                "package.repository",
-                "package.storage.repository",
-                ModuleMoveDetection(),
+                old="package.repository",
+                new="package.storage.repository",
+                found_by=ModuleMoveDetection(),
             ),
         )
     )
@@ -58,10 +62,49 @@ def test_imports_following_a_moved_module_are_mechanical(
     """
     A file importing the moved module from its new path changes only its imports.
     """
-    triage = PullRequestTriager().triage(module_move)
+    triage = PullRequestTriager().triage(changes=module_move)
     assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
         PurePosixPath("caller.py"): frozenset({MechanicalChange.IMPORTS}),
         PurePosixPath("package/storage/repository.py"): frozenset(
             {MechanicalChange.MOVE}
         ),
     }
+
+
+# %% a package moved under a directory that is not a package
+
+
+def test_a_package_moved_under_a_plain_directory_keeps_its_relative_imports_mechanical(
+    scratch_repository: ScratchRepository,
+):
+    """
+    Moving a package whole leaves its dotted paths unchanged, so a relative import of a
+    sibling module still reaches the same module.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        PackageRootMoveSample.BASE_TREE,
+        PackageRootMoveSample.HEAD_TREE,
+    )
+    triage = PullRequestTriager().triage(changes=changes)
+    assert triage.files_needing_review == ()
+
+
+# %% empty package initializers git cannot tell apart
+
+
+def test_empty_package_initializers_paired_by_git_do_not_rename_their_packages(
+    scratch_repository: ScratchRepository,
+):
+    """
+    Git pairs identical, empty ``__init__.py`` files in no meaningful order, so a
+    package is not renamed to the package of the file git paired its initializer with.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        AmbiguousPackageInitializersSample.BASE_TREE,
+        AmbiguousPackageInitializersSample.HEAD_TREE,
+    )
+    assert ModuleMoveDetection().decisions(changes=changes) == RenameDecisions(
+        accepted=()
+    )

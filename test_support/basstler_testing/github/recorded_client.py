@@ -21,7 +21,7 @@ from basstler.github.exceptions import GitHubRequestFailed
 # %% the client
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedGitHubClient(GitHubFullClient):
     """
     Answers each read from :attr:`responses` or :attr:`pages`, a listing read on its own
@@ -60,30 +60,32 @@ class RecordedGitHubClient(GitHubFullClient):
     with what it sent.
     """
 
-    def get(self, path: str) -> Any:
-        return self.attempt_get(path).raise_if_failed()
+    def get(self, *, path: str) -> Any:
+        return self.attempt_get(path=path).raise_if_failed()
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
         if path in self.responses:
-            return GitHubResponse(self.responses[path])
+            return GitHubResponse(body=self.responses[path])
         if path in self.pages:
-            return GitHubResponse(self.pages[path][0])
-        return GitHubResponse(None, failure=self._refusal_of(HttpMethod.GET, path))
+            return GitHubResponse(body=self.pages[path][0])
+        return GitHubResponse(
+            body=None, failure=self._refusal_of(method=HttpMethod.GET, path=path)
+        )
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         self.reads.append(path)
         if path not in self.pages:
-            raise self._refusal_of(HttpMethod.GET, path)
+            raise self._refusal_of(method=HttpMethod.GET, path=path)
         return self.pages[path]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
         if self.write_answers:
-            return GitHubResponse(self.write_answers.pop(0))
-        return GitHubResponse(write.to_json())
+            return GitHubResponse(body=self.write_answers.pop(0))
+        return GitHubResponse(body=write.to_json())
 
-    def _refusal_of(self, method: HttpMethod, path: str) -> GitHubRequestFailed:
+    def _refusal_of(self, *, method: HttpMethod, path: str) -> GitHubRequestFailed:
         """
         :return: The refusal of a call with no recording, with :attr:`refusal`.
         """

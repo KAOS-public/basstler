@@ -23,8 +23,10 @@ from basstler.github.pull_request_source import (
     PullRequestSource,
 )
 from basstler.locations import ProjectLocation
+from basstler.plan import model
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.exceptions import PlanEditedSinceReadError
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
 from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.merged_items.plan_items import MergedItems
@@ -35,7 +37,7 @@ from basstler.plan.structure import Plan
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -101,35 +103,43 @@ class PlanSave:
         Where in :attr:`notes_checkout` the plan is saved.
         """
         return PlanFiles(
-            self.notes_checkout
-            / PlanDocument.MANIFEST.path_within_notes_branch(self.plan_identifier),
-            self.notes_checkout
-            / PlanDocument.ROADMAP.path_within_notes_branch(self.plan_identifier),
+            manifest=self.notes_checkout
+            / PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=self.plan_identifier
+            ),
+            roadmap=self.notes_checkout
+            / PlanDocument.ROADMAP.path_within_notes_branch(
+                plan_identifier=self.plan_identifier
+            ),
         )
 
     def stage(self) -> StagedPlan:
         """
-        Merge the session's edit onto the plan in :attr:`notes_checkout`, record its
-        merged items done, check it and write it there without its landed items, then
+        Merge the session's edit onto the plan in :attr:`notes_checkout`, check it,
+        record its merged items done and write it there without its landed items, then
         rewrite the branch index.
 
-        :raises CommandFailure: If the edit cannot be merged, or the merged plan breaks
-            a rule or a size limit; :attr:`notes_checkout` is then left unchanged.
+        :raises CommandFailure: If the edit cannot be merged, the merged plan breaks a
+            rule or a size limit, or removing it would lose what changed in it since
+            it was read; :attr:`notes_checkout` is then left unchanged.
         :return: Whether the plan was written or, every item having landed, removed.
         """
         with TemporaryDirectory() as merged_directory:
             merged = PlanFiles(
-                Path(merged_directory) / PlanDocument.MANIFEST,
-                Path(merged_directory) / PlanDocument.ROADMAP,
+                manifest=Path(merged_directory) / PlanDocument.MANIFEST,
+                roadmap=Path(merged_directory) / PlanDocument.ROADMAP,
             )
-            self.merge_into(Path(merged_directory))
-            self.record_merged_items(merged.manifest)
-            self.validate(merged.manifest)
-            staged = merged.stage(self.destination)
+            self.merge_into(directory=Path(merged_directory))
+            self.validate(manifest=merged.manifest)
+            self.record_merged_items(manifest=merged.manifest)
+            staged_plan = model.PlanManifest.from_file(path=merged.manifest)
+            if not staged_plan.without_landed_items().items:
+                self.check_removal_loses_no_edit()
+            staged = merged.stage(destination=self.destination)
         self.rewrite_branch_index()
         return staged
 
-    def merge_into(self, directory: Path) -> None:
+    def merge_into(self, *, directory: Path) -> None:
         """
         Write the session's edit, merged onto the plan as :attr:`notes_checkout` holds
         it, into *directory*.
@@ -137,39 +147,64 @@ class PlanSave:
         :param directory: The plan directory to write.
         :raises CommandFailure: If another writer changed what the session changed.
         """
-        PlanMerge(
-            read=PlanVersion.from_directory(self.read),
-            session=PlanVersion.from_directory(self.session),
-            latest=PlanVersion.from_directory(
-                self.plans_directory / self.plan_identifier
-            ),
-        ).merged().write(directory)
+        self.merge.merged().write(directory=directory)
 
-    def record_merged_items(self, manifest: Path) -> None:
+    @property
+    def merge(self) -> PlanMerge:
+        """
+        The session's edit and the versions it is merged between, as
+        :attr:`notes_checkout` holds the plan now.
+        """
+        return PlanMerge(
+            read=PlanVersion.from_directory(directory=self.read),
+            session=PlanVersion.from_directory(directory=self.session),
+            latest=PlanVersion.from_directory(
+                directory=self.plans_directory / self.plan_identifier
+            ),
+        )
+
+    def check_removal_loses_no_edit(self) -> None:
+        """
+        :raises PlanEditedSinceReadError: If a part of the saved plan was edited since
+            the session read it.
+        """
+        edits = self.merge.edits_since_read
+        if edits:
+            raise PlanEditedSinceReadError(
+                plan_identifier=self.plan_identifier, parts=edits
+            )
+
+    def record_merged_items(self, *, manifest: Path) -> None:
         """
         Record the items of *manifest* done whose pull requests merged; a failed read
         is warned about and records none.
 
         :param manifest: The ``plan.yaml`` to record them in.
         """
-        recording = MergedItems.record(manifest, self.pull_request_source)
+        recording = MergedItems.record(
+            manifest_path=manifest, pull_request_source=self.pull_request_source
+        )
         if recording != ManifestToolsExitCode.SUCCESS:
             logger.warning(
                 "Saving without recording merged items; the save records them once "
                 "GitHub can be read."
             )
 
-    def validate(self, manifest: Path) -> None:
+    def validate(self, *, manifest: Path) -> None:
         """
         :param manifest: The ``plan.yaml`` to check, against the plans in
             :attr:`notes_checkout` and the repository :attr:`origin_url` names.
         :raises PlanValidationError: If it breaks a rule a plan page is built under.
         """
-        checked = PlanManifest(manifest)
+        checked = PlanManifest(path=manifest)
         checked.validate(
-            self.plans_reading_other_repositories(),
-            PlanManifest.checkout_repository(self.origin_url),
-            checked.saved_item_identifiers(self.plans_directory),
+            plan_directory=self.plans_reading_other_repositories(),
+            checkout_repository=PlanManifest.checkout_repository(
+                origin_url=self.origin_url
+            ),
+            saved_item_identifiers=checked.saved_item_identifiers(
+                plans_directory=self.plans_directory
+            ),
         )
 
     @property
@@ -179,8 +214,10 @@ class PlanSave:
         :attr:`notes_checkout` once the plan is staged there.
         """
         return DeferredDependencyReport(
-            Plan.from_mapping(PlanManifest(self.destination.manifest).content),
-            self.plans_reading_other_repositories(),
+            plan=Plan.from_mapping(
+                data=PlanManifest(path=self.destination.manifest).content
+            ),
+            plan_directory=self.plans_reading_other_repositories(),
         )
 
     def plans_reading_other_repositories(self) -> PlanDirectory:
@@ -189,7 +226,9 @@ class PlanSave:
             repository's live into :attr:`other_notes` the first time a save names it.
         """
         return NotesBranchPlansReader.plan_directory(
-            self.plans_directory, self.notes_checkout, Path(self.other_notes.name)
+            plans=self.plans_directory,
+            project_root=self.notes_checkout,
+            scratch=Path(self.other_notes.name),
         )
 
     def rewrite_branch_index(self) -> None:
@@ -198,9 +237,11 @@ class PlanSave:
         """
         branch_index = self.notes_checkout / ProjectLocation.PLAN_BRANCH_INDEX
         branch_index.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(branch_index).write(
-            BranchIndex(
-                self.notes_checkout, ProjectLocation.PLANS, PlanDocument.MANIFEST
+        TextFile(path=branch_index).write(
+            text=BranchIndex(
+                scratch_directory=self.notes_checkout,
+                plans_directory=ProjectLocation.PLANS,
+                manifest_filename=PlanDocument.MANIFEST,
             ).render()
         )
 

@@ -14,3 +14,6 @@ src/basstler/maintenance-report.json
 
 # The documentation site Sphinx builds from docs/. Built output, never committed.
 docs/_build/
+
+# The project files JetBrains IDEs such as PyCharm write. Personal, never committed.
+.idea/

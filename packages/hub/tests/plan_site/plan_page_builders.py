@@ -27,6 +27,7 @@ from basstler_testing.constants.paths import (
 )
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     FixturePlanId,
     ForeignItemId,
     fixture_pull_request_number,
@@ -42,7 +43,8 @@ The stylesheet address every page under test links.
 """
 
 SITE_PLAN_PAGES = PublishedPlanPages(
-    SiteAddress("https://plans.example/"), Repository.parse("owner/repo")
+    site_address=SiteAddress(site_url="https://plans.example/"),
+    notes_repository=Repository.parse(text="owner/repo"),
 )
 """
 Where a test's site publishes plan pages, the rendered plan's notes being
@@ -84,7 +86,9 @@ def make_renderer(
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository or {}),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository or {}
+        ),
         plan_directory=plan_directory,
         published_plan_pages=published_plan_pages,
     )
@@ -133,12 +137,14 @@ def a_renderer_carding_one_item(record: PullRequestRecord) -> PlanPage:
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests({"owner/repo": {"1": record}}),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository={PLAN_UNDER_TEST_REPOSITORY: {"1": record}}
+        ),
     )
 
 
 FOREIGN_PULL_REQUESTS: PullRequestsByRepository = {
-    fixture_repository(FixturePlanId.OTHER): {
+    Repository.parse(text=fixture_repository(FixturePlanId.OTHER)): {
         fixture_pull_request_number(
             FixturePlanId.OTHER, ForeignItemId.READY
         ): PullRequestRecord(state=RestPullRequestState.OPEN, draft=False),
@@ -170,7 +176,7 @@ def make_renderer_over_plan_directory(
     return make_renderer(
         items,
         pull_requests_by_repository,
-        plan_directory=PlanDirectory(DatasetLocation.PLANS),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         published_plan_pages=published_plan_pages,
     )
 
@@ -200,6 +206,6 @@ def renderer_with_cards(
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
-        plan_directory=PlanDirectory(DatasetLocation.PLANS),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         published_plan_pages=published_plan_pages,
     )

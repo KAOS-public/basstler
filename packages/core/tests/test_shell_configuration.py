@@ -22,7 +22,14 @@ from basstler.shell_configuration import (
     git_value,
 )
 
+from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
+    AddressOfNoRepository,
+    AddressOnThisComputer,
+)
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 FORK_REMOTE_URL = "https://github.com/some-user/some-repository.git"
 """
@@ -80,7 +87,7 @@ def test_a_file_on_the_fetched_branch_is_named_with_slashes_from_a_windows_path(
     """
     windows_path = PureWindowsPath(*ProjectLocation.PERSONAL_STACK_CONFIGURATION.parts)
 
-    assert FetchedBranchReference.PERSONAL_NOTES.file_at(windows_path) == (
+    assert FetchedBranchReference.PERSONAL_NOTES.file_at(path=windows_path) == (
         f"{FetchedBranchReference.PERSONAL_NOTES}:"
         f"{ProjectLocation.PERSONAL_STACK_CONFIGURATION.as_posix()}"
     )
@@ -111,6 +118,33 @@ def test_a_value_git_does_answer_comes_back_trimmed(
     assert git_value(root, "remote", "get-url", "origin") == FORK_REMOTE_URL
 
 
+@pytest.mark.parametrize("start", GitStart)
+def test_a_value_is_the_named_clone_s_whatever_git_s_environment_names(
+    clone_with_fork_remote: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    start: GitStart,
+) -> None:
+    """
+    A command git starts in one repository can be about another.
+    """
+    root = clone_with_fork_remote
+    another = tmp_path_factory.mktemp("another") / "clone"
+    another.mkdir()
+    run_git(another, "init", "--quiet")
+    run_git(another, "remote", "add", "origin", SEPARATE_NOTES_REPOSITORY_URL)
+    identity = ("-c", "user.name=a", "-c", "user.email=a@b")
+    run_git(another, *identity, "commit", "--quiet", "--allow-empty", "-m", "first")
+    worktree = add_linked_worktree(checkout=another, branch="linked")
+
+    with start.start_this_process(checkout=worktree):
+        read = [
+            git_value(clone, "remote", "get-url", "origin")
+            for clone in (root, worktree)
+        ]
+
+    assert read == [FORK_REMOTE_URL, SEPARATE_NOTES_REPOSITORY_URL]
+
+
 @pytest.fixture
 def clone_that_followed_a_pointer(clone: Path) -> Path:
     """
@@ -119,11 +153,65 @@ def clone_that_followed_a_pointer(clone: Path) -> Path:
     """
     record = clone / ".git" / RepositoryStateLocation.NOTES_REPOSITORY_RECORD
     record.parent.mkdir(parents=True)
-    TextFile(record).write(f"{SEPARATE_NOTES_REPOSITORY_URL}\n")
+    TextFile(path=record).write(text=f"{SEPARATE_NOTES_REPOSITORY_URL}\n")
     return clone
 
 
 # %% the personal-notes settings
+
+
+def record_pointer(clone: Path, *, text: str) -> None:
+    """
+    :param clone: The clone session start ran in.
+    :param text: What an earlier release recorded from the pointer, whatever it held.
+    """
+    record = clone / ".git" / RepositoryStateLocation.NOTES_REPOSITORY_RECORD
+    record.parent.mkdir(parents=True)
+    TextFile(path=record).write(text=f"{text}\n")
+
+
+@pytest.mark.parametrize(
+    "text", [AddressOfNoRepository.OPTION, AddressOfNoRepository.MISSING_REMOTE]
+)
+def test_a_recorded_text_that_names_no_repository_is_not_used(
+    clone: Path, text: str
+) -> None:
+    """
+    The notes stay on the default remote.
+    """
+    record_pointer(clone, text=text)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == PersonalNotesSetting.REMOTE.default
+
+
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+def test_a_recorded_address_on_this_computer_is_not_used(
+    clone: Path, form: AddressOnThisComputer
+) -> None:
+    """
+    The notes stay on the default remote.
+    """
+    address = form.in_project(project_root=clone, relative_path=KEPT_NOTES_PATH)
+    record_pointer(clone, text=address)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == PersonalNotesSetting.REMOTE.default
+
+
+def test_a_recorded_name_of_a_remote_of_the_clone_is_used(clone: Path) -> None:
+    """
+    Whatever address the clone gives that remote.
+    """
+    remote_name = AddressOfNoRepository.MISSING_REMOTE
+    run_git(clone, "remote", "add", remote_name, KEPT_NOTES_PATH.as_posix())
+    record_pointer(clone, text=remote_name)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == remote_name
 
 
 def test_git_config_outranks_the_environment(
@@ -136,10 +224,28 @@ def test_git_config_outranks_the_environment(
         clone, "config", PersonalNotesSetting.PATH.git_config_key, "configured/notes.md"
     )
     resolved = PersonalNotesSetting.PATH.resolve(
-        clone,
-        {PersonalNotesSetting.PATH.environment_variable: "environment/notes.md"},
+        project_root=clone,
+        environment={
+            PersonalNotesSetting.PATH.environment_variable: "environment/notes.md"
+        },
     )
     assert resolved == "configured/notes.md"
+
+
+@pytest.mark.parametrize("setting", PersonalNotesSetting)
+def test_a_setting_may_hold_bytes_that_are_no_utf_8(
+    clone: Path, setting: PersonalNotesSetting
+) -> None:
+    """
+    Git takes any bytes, as in the path of a repository; each is kept.
+    """
+    section, _, key = setting.git_config_key.partition(".")
+    with (clone / ".git" / "config").open("ab") as configuration:
+        configuration.write(f"[{section}]\n{key} = ".encode() + b"caf\xe9\n")
+
+    resolved = setting.resolve(project_root=clone, environment={})
+
+    assert resolved == "caf\udce9"
 
 
 def test_the_settings_are_the_ones_the_hooks_resolve() -> None:
@@ -147,7 +253,7 @@ def test_the_settings_are_the_ones_the_hooks_resolve() -> None:
     Every key, variable and default named here is named by resolve-personal-notes-
     config.sh, which is what the hooks themselves read.
     """
-    configuration = TextFile(RESOLVE_CONFIG_SCRIPT).read()
+    configuration = TextFile(path=RESOLVE_CONFIG_SCRIPT).read()
     missing = [
         value
         for setting in PersonalNotesSetting
@@ -170,7 +276,23 @@ def test_the_remote_is_the_repository_origin_s_pointer_named(
     """
     With no setting naming the remote, the package reads the one session start recorded.
     """
-    resolved = PersonalNotesSetting.REMOTE.resolve(clone_that_followed_a_pointer, {})
+    resolved = PersonalNotesSetting.REMOTE.resolve(
+        project_root=clone_that_followed_a_pointer, environment={}
+    )
+    assert resolved == SEPARATE_NOTES_REPOSITORY_URL
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_recorded_pointer_is_found_with_an_old_git(
+    clone_that_followed_a_pointer: Path,
+) -> None:
+    """
+    Missing it would read and save the notes on origin instead.
+    """
+    resolved = PersonalNotesSetting.REMOTE.resolve(
+        project_root=clone_that_followed_a_pointer, environment={}
+    )
     assert resolved == SEPARATE_NOTES_REPOSITORY_URL
 
 
@@ -181,8 +303,8 @@ def test_the_environment_outranks_the_pointer(
     An explicit variable wins over the recorded pointer.
     """
     resolved = PersonalNotesSetting.REMOTE.resolve(
-        clone_that_followed_a_pointer,
-        {PersonalNotesSetting.REMOTE.environment_variable: FORK_REMOTE_URL},
+        project_root=clone_that_followed_a_pointer,
+        environment={PersonalNotesSetting.REMOTE.environment_variable: FORK_REMOTE_URL},
     )
     assert resolved == FORK_REMOTE_URL
 
@@ -199,7 +321,9 @@ def test_git_config_outranks_the_pointer(
         PersonalNotesSetting.REMOTE.git_config_key,
         FORK_REMOTE_URL,
     )
-    resolved = PersonalNotesSetting.REMOTE.resolve(clone_that_followed_a_pointer, {})
+    resolved = PersonalNotesSetting.REMOTE.resolve(
+        project_root=clone_that_followed_a_pointer, environment={}
+    )
     assert resolved == FORK_REMOTE_URL
 
 
@@ -209,7 +333,7 @@ def test_a_clone_that_followed_no_pointer_keeps_its_notes_on_origin(
     """
     Without a setting or a recorded pointer, the notes stay on the default remote.
     """
-    resolved = PersonalNotesSetting.REMOTE.resolve(clone, {})
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
     assert resolved == PersonalNotesSetting.REMOTE.default
 
 
@@ -219,5 +343,7 @@ def test_only_the_remote_follows_the_pointer(
     """
     The pointer names a repository, never the branch or the file the notes are on.
     """
-    resolved = PersonalNotesSetting.BRANCH.resolve(clone_that_followed_a_pointer, {})
+    resolved = PersonalNotesSetting.BRANCH.resolve(
+        project_root=clone_that_followed_a_pointer, environment={}
+    )
     assert resolved == PersonalNotesSetting.BRANCH.default

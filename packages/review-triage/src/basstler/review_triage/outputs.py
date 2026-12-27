@@ -5,8 +5,9 @@ built-in outputs.
 
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Annotated
@@ -14,13 +15,14 @@ from typing import Annotated
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.github.client import GitHubWriter
+from basstler.github.client import GitHubWriter, RetryPolicy
 from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.graphql import GraphQLRequest
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.review_models import PageInfo
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_triage.locations import ReviewTriageLocation
+from basstler.progress import ProgressStep, ProgressUnit
 from basstler.render_common import TemplatePage
 from basstler.review_triage.declaration import TriageDeclaration
 from basstler.review_triage.exceptions import PullRequestHeadMoved
@@ -28,7 +30,7 @@ from basstler.review_triage.triage import TriageOutcome
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which the Markdown report prints through.
 """
@@ -42,7 +44,7 @@ class TriageOutput(ABC):
     """
 
     @abstractmethod
-    def publish(self, outcome: TriageOutcome) -> None:
+    def publish(self, *, outcome: TriageOutcome) -> None:
         """
         :param outcome: The triaged pull request.
         """
@@ -60,7 +62,7 @@ class MarkdownReport(TriageOutput, TemplatePage):
     def template(cls) -> str:
         return ReviewTriageLocation.REPORT_TEMPLATE.name
 
-    def render(self, outcome: TriageOutcome) -> str:
+    def render(self, *, outcome: TriageOutcome) -> str:
         """
         :param outcome: The triaged pull request.
         :return: The report.
@@ -69,11 +71,42 @@ class MarkdownReport(TriageOutput, TemplatePage):
             outcome=outcome, declaration_marker=TriageDeclaration.marker
         )
 
-    def publish(self, outcome: TriageOutcome) -> None:
-        logger.info(self.render(outcome))
+    def publish(self, *, outcome: TriageOutcome) -> None:
+        logger.info(self.render(outcome=outcome))
+
+
+class TriageSummary(MarkdownReport):
+    """
+    Prints only the sentence of :class:`MarkdownReport` counting the files that need
+    review.
+    """
+
+    @classproperty
+    def template(cls) -> str:
+        """
+        The template of that sentence alone.
+        """
+        return ReviewTriageLocation.SUMMARY_TEMPLATE.name
 
 
 # %% marking files viewed
+
+
+class ViewedFilesVariable(StrEnum):
+    """
+    The variables of the mutation marking files of a pull request viewed.
+    """
+
+    PULL_REQUEST = "pullRequestId"
+    """
+    What GitHub's GraphQL API identifies the pull request by.
+    """
+
+    PATH_PREFIX = "file"
+    """
+    What the variable holding each file's path, and the mutation marking it, is named
+    by, followed by the file's position in the request.
+    """
 
 
 class PullRequestVariables(ValidatedJSONModel):
@@ -81,21 +114,11 @@ class PullRequestVariables(ValidatedJSONModel):
     The variables of a GraphQL document about one pull request.
     """
 
-    pull_request_node_identifier: Annotated[str, Field(alias="pullRequestId")]
+    pull_request_node_identifier: Annotated[
+        str, Field(alias=ViewedFilesVariable.PULL_REQUEST)
+    ]
     """
     What GitHub's GraphQL API identifies the pull request by.
-    """
-
-
-class ViewedFile(PullRequestVariables):
-    """
-    The variables of the mutation marking one file of a pull request viewed.
-    """
-
-    path: PurePosixPath
-    """
-    The file's path in the pull request's head commit, which GitHub separates with
-    forward slashes on every platform.
     """
 
 
@@ -175,11 +198,50 @@ class ListedFilesAnswer(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
+class ViewedFiles:
+    """
+    Files of one pull request to mark viewed with one request.
+    """
+
+    pull_request_node_identifier: str
+    """
+    What GitHub's GraphQL API identifies the pull request by.
+    """
+
+    paths: tuple[PurePosixPath, ...]
+    """
+    The files' paths in the pull request's head commit.
+    """
+
+    def request(self) -> GraphQLRequest:
+        """
+        :return: The mutation marking every file of :attr:`paths` viewed, each path
+            sent with forward slashes, as GitHub separates them on every platform.
+        """
+        paths = {
+            f"{ViewedFilesVariable.PATH_PREFIX}{position}": path.as_posix()
+            for position, path in enumerate(self.paths)
+        }
+        document = TemplatePage.render_named_template(
+            template_name=ReviewTriageLocation.MARK_FILES_AS_VIEWED_TEMPLATE.name,
+            pull_request_variable=ViewedFilesVariable.PULL_REQUEST,
+            path_variables=tuple(paths),
+        )
+        return GraphQLRequest(
+            query=document,
+            variables={
+                ViewedFilesVariable.PULL_REQUEST: self.pull_request_node_identifier
+            }
+            | paths,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class ViewedMarking(TriageOutput):
     """
-    Marks every mechanical file GitHub lists in the pull request viewed, for the account
-    whose credential the writer sends.
+    Marks every mechanical file GitHub lists in the pull request viewed, except those
+    left for review as a sample, for the account whose credential the writer sends.
 
     :raises PullRequestHeadMoved: Before marking any file, if the pull request was
         pushed to since it was triaged.
@@ -191,12 +253,23 @@ class ViewedMarking(TriageOutput):
     The writer the requests are sent through.
     """
 
-    def publish(self, outcome: TriageOutcome) -> None:
-        refusals = self.refusals(outcome)
-        if refusals:
-            raise GraphQLErrorsReturned(refusals)
+    files_per_request: int = 50
+    """
+    How many files one request marks at most.
+    """
 
-    def refusals(self, outcome: TriageOutcome) -> tuple[str, ...]:
+    retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
+    """
+    When a request answered with a server error is sent again; reading the files or
+    marking one viewed twice changes nothing, so asking again is safe.
+    """
+
+    def publish(self, *, outcome: TriageOutcome) -> None:
+        refusals = self.refusals(outcome=outcome)
+        if refusals:
+            raise GraphQLErrorsReturned(messages=refusals)
+
+    def refusals(self, *, outcome: TriageOutcome) -> tuple[str, ...]:
         """
         Mark the mechanical files GitHub lists viewed, stopping at the first refusal.
 
@@ -204,7 +277,7 @@ class ViewedMarking(TriageOutput):
         :return: What GitHub refused with, empty once every listed file is marked.
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
-        listing = self.listed_paths(outcome)
+        listing = self.listed_paths(outcome=outcome)
         if listing.refusals:
             return listing.refusals
         mechanical = [file.change.path for file in outcome.mechanical_files]
@@ -214,32 +287,39 @@ class ViewedMarking(TriageOutput):
                 "Not marked viewed, as GitHub does not list them in pull request "
                 f"{outcome.pull_request.number}: {', '.join(map(str, unlisted))}"
             )
-        document = TextFile(ReviewTriageLocation.MARK_FILE_AS_VIEWED).read()
-        for path in mechanical:
-            if path not in listing.result:
-                continue
-            variables = ViewedFile(outcome.pull_request.node_identifier, path)
-            marking = AttemptedGraphQLRequest.send(
-                self.github, GraphQLRequest(document, variables.to_json())
-            )
-            if marking.refusals:
-                return marking.refusals
+        paths = tuple(path for path in mechanical if path in listing.result)
+        with ProgressStep.MARKING_VIEWED.bar(
+            total=len(paths), unit=ProgressUnit.FILE
+        ) as progress:
+            for start in range(0, len(paths), self.files_per_request):
+                batch = ViewedFiles(
+                    pull_request_node_identifier=outcome.pull_request.node_identifier,
+                    paths=paths[start : start + self.files_per_request],
+                )
+                marking = self.attempt(request=batch.request())
+                if marking.refusals:
+                    return marking.refusals
+                progress.update(len(batch.paths))
         return ()
 
-    def listed_paths(self, outcome: TriageOutcome) -> AttemptedGraphQLRequest:
+    def listed_paths(self, *, outcome: TriageOutcome) -> AttemptedGraphQLRequest:
         """
         :param outcome: A triaged pull request.
         :return: The paths of every file GitHub lists in it, as a frozen set.
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
         listing = GraphQLListing(
-            TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read(),
-            lambda result: ListedFilesAnswer.from_json(result).pull_request,
-            {FilesPageVariable.CURSOR: lambda page: page.files.page_info},
-            FilesPageRequest(outcome.pull_request.node_identifier).to_json(),
+            query=TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read(),
+            read_page=lambda result: (
+                ListedFilesAnswer.from_json(data=result).pull_request
+            ),
+            connections={FilesPageVariable.CURSOR: lambda page: page.files.page_info},
+            variables=FilesPageRequest(
+                pullRequestId=outcome.pull_request.node_identifier
+            ).to_json(),
         )
         attempt = listing.attempt_pages(
-            lambda request: AttemptedGraphQLRequest.send(self.github, request)
+            attempt=lambda request: self.attempt(request=request)
         )
         if attempt.refusals:
             return AttemptedGraphQLRequest(refusals=attempt.refusals)
@@ -253,10 +333,26 @@ class ViewedMarking(TriageOutput):
         )
         if moved is not None:
             raise PullRequestHeadMoved(
-                outcome.pull_request.number,
-                outcome.pull_request.head.commit,
-                moved.head_commit,
+                number=outcome.pull_request.number,
+                triaged_commit=outcome.pull_request.head.commit,
+                head_commit=moved.head_commit,
             )
         return AttemptedGraphQLRequest(
-            frozenset(file.path for page in attempt.pages for file in page.files.files)
+            result=frozenset(
+                file.path for page in attempt.pages for file in page.files.files
+            )
         )
+
+    def attempt(self, *, request: GraphQLRequest) -> AttemptedGraphQLRequest:
+        """
+        :param request: The request to send.
+        :return: Its result, or what GitHub refused it with, after sending it again as
+            :attr:`retry_policy` says while GitHub answers with a server error.
+        """
+        response = self.github.attempt_send(write=request)
+        for delay in self.retry_policy.delays():
+            if not response.is_server_error:
+                break
+            time.sleep(delay.total_seconds())
+            response = self.github.attempt_send(write=request)
+        return AttemptedGraphQLRequest.from_response(response=response)

@@ -29,7 +29,7 @@ from .test_live_states import (
 # %% the owner's scale
 
 OWNER_SCALE = ModelScaleSetting.from_file(
-    DatasetLocation.SITE_PLANS.value / ProjectLocation.MODEL_SCALE.name
+    path=DatasetLocation.SITE_PLANS.value / ProjectLocation.MODEL_SCALE.name
 ).scale
 """
 The scale the owner of the dataset's notes picked.
@@ -52,7 +52,7 @@ def open_item_actions(
     :return: The open item's model picker and action button, on the built first plan's
         page.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     browser_page.add_init_script(path=CLIPBOARD_RECORDER)
     open_first_plan_page(
         browser_page,
@@ -80,6 +80,26 @@ def test_the_copied_notice_names_the_model_and_effort_of_the_owners_scale(
     )
 
 
+def test_the_button_reads_as_before_after_it_is_clicked_twice(
+    open_item_actions: Locator,
+):
+    """
+    A second click while the notice still shows does not leave the notice on the button.
+    """
+    button = open_item_actions.locator(".action-button")
+    label = button.inner_text()
+    clock = open_item_actions.page.clock
+    clock.install()
+
+    button.click()
+    expect(button).not_to_have_text(label)
+    clock.run_for(1000)
+    button.click()
+    clock.run_for(5000)
+
+    expect(button).to_have_text(label)
+
+
 @pytest.mark.parametrize("scale", list(ModelScale))
 def test_picking_a_scales_choice_names_its_model_and_effort_instead(
     open_item_actions: Locator, scale: ModelScale
@@ -98,3 +118,63 @@ def test_picking_a_scales_choice_names_its_model_and_effort_instead(
         f"{choice.label} ▾"
     )
     expect(button).to_have_text(copied_notice(choice))
+
+
+@pytest.mark.parametrize("key", ["Enter", "Space"])
+def test_a_scales_choice_is_picked_with_the_keyboard_alone(
+    open_item_actions: Locator, key: str
+):
+    """
+    The choices are reached with the tab key and picked with the keys that press a
+    button.
+    """
+    scale = list(ModelScale)[-1]
+    keyboard = open_item_actions.page.keyboard
+    toggle = open_item_actions.locator(".model-picker-toggle")
+    toggle.focus()
+
+    keyboard.press(key)
+    for _ in ModelScale:
+        keyboard.press("Tab")
+    keyboard.press(key)
+
+    expect(toggle).to_have_text(f"{scale.choices[OPEN_ITEM.difficulty].label} ▾")
+    expect(toggle).to_be_focused()
+
+
+def test_leaving_the_choices_with_escape_returns_to_the_button(
+    open_item_actions: Locator,
+):
+    """
+    The choice that had the focus is hidden, so the next key would start over at the top
+    of the page.
+    """
+    keyboard = open_item_actions.page.keyboard
+    toggle = open_item_actions.locator(".model-picker-toggle")
+    toggle.focus()
+    keyboard.press("Enter")
+    keyboard.press("Tab")
+
+    keyboard.press("Escape")
+
+    expect(open_item_actions.locator(".model-picker-open")).to_have_count(0)
+    expect(toggle).to_be_focused()
+
+
+@pytest.mark.parametrize("key", ["Enter", "Space"])
+def test_a_key_held_down_on_a_choice_does_not_open_the_choices_again(
+    open_item_actions: Locator, key: str
+):
+    """
+    The key repeats while it is held, on the button the focus has moved back to.
+    """
+    keyboard = open_item_actions.page.keyboard
+    open_item_actions.locator(".model-picker-toggle").focus()
+    keyboard.press(key)
+    keyboard.press("Tab")
+
+    keyboard.down(key)
+    keyboard.down(key)
+    keyboard.up(key)
+
+    expect(open_item_actions.locator(".model-picker-open")).to_have_count(0)

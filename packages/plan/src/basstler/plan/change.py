@@ -33,7 +33,7 @@ class PartChangeKind(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PartChange:
     """
     One part of a plan that differs between two versions, and how.
@@ -56,7 +56,7 @@ class PartChange:
 
     @classmethod
     def between(
-        cls, part: PlanPart, before: PlanVersion, after: PlanVersion
+        cls, *, part: PlanPart, before: PlanVersion, after: PlanVersion
     ) -> PartChange:
         """
         :param part: A part whose value differs between the versions.
@@ -64,11 +64,15 @@ class PartChange:
         :param after: The plan after it.
         :return: How the part differs.
         """
-        if part.value_in(before) is Absence.ABSENT:
-            return cls(part, PartChangeKind.ADDED)
-        if part.value_in(after) is Absence.ABSENT:
-            return cls(part, PartChangeKind.REMOVED)
-        return cls(part, PartChangeKind.CHANGED, part.changed_fields(before, after))
+        if part.value_in(version=before) is Absence.ABSENT:
+            return cls(part=part, kind=PartChangeKind.ADDED)
+        if part.value_in(version=after) is Absence.ABSENT:
+            return cls(part=part, kind=PartChangeKind.REMOVED)
+        return cls(
+            part=part,
+            kind=PartChangeKind.CHANGED,
+            changed_fields=part.changed_fields(before=before, after=after),
+        )
 
     @property
     def markdown(self) -> str:
@@ -85,7 +89,7 @@ class PartChange:
 # %% a whole plan's change
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanChange:
     """
     Every part of a plan that differs between two versions.
@@ -97,17 +101,17 @@ class PlanChange:
     """
 
     @classmethod
-    def between(cls, before: PlanVersion, after: PlanVersion) -> PlanChange:
+    def between(cls, *, before: PlanVersion, after: PlanVersion) -> PlanChange:
         """
         :param before: The plan before the change.
         :param after: The plan after it.
         :return: The parts that differ between them.
         """
         return cls(
-            tuple(
-                PartChange.between(part, before, after)
+            parts=tuple(
+                PartChange.between(part=part, before=before, after=after)
                 for part in PlanPart.every_part_of(after, before)
-                if part.value_in(before) != part.value_in(after)
+                if part.value_in(version=before) != part.value_in(version=after)
             )
         )
 
