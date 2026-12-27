@@ -1,7 +1,13 @@
 {
   "number": 490,
-  "read_at": "2026-12-27T08:47:58.126701Z",
+  "read_at": "2026-12-27T09:00:03.502464Z",
   "threads": {},
   "reviews": [],
-  "comments": []
+  "comments": [
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/06-speed-and-progress` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/core/src/basstler/locations.py`\n- `packages/git/src/basstler/git/commands.py`\n- `packages/git/src/basstler/git/commit_range.py`\n- `packages/git/src/basstler/git/commit_tree.py`\n- `packages/git/tests/git/test_commands.py`\n- `packages/github/src/basstler/github/graphql_listing.py`\n- `packages/github/src/basstler/github/rest_models.py`\n- `packages/review-triage/src/basstler/review_triage/calls.py`\n- `packages/review-triage/src/basstler/review_triage/comparison.py`\n- `packages/review-triage/src/basstler/review_triage/definition_moves.py`\n- `packages/review-triage/src/basstler/review_triage/definitions.py`\n- `packages/review-triage/src/basstler/review_triage/detection.py`\n- `packages/review-triage/src/basstler/review_triage/keyword_arguments.py`\n- `packages/review-triage/src/basstler/review_triage/locations.py`\n- `packages/review-triage/src/basstler/review_triage/markdown.py`\n- `packages/review-triage/src/basstler/review_triage/module_moves.py`\n- `packages/review-triage/src/basstler/review_triage/moved_definitions.py`\n- `packages/review-triage/src/basstler/review_triage/name_scopes.py`\n- `packages/review-triage/src/basstler/review_triage/outputs.py`\n- `packages/review-triage/src/basstler/review_triage/python_source.py`\n- `packages/review-triage/src/basstler/review_triage/referents.py`\n- `packages/review-triage/src/basstler/review_triage/subclass_substitutions.py`\n- `packages/review-triage/src/basstler/review_triage/triage.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/test_commit_tree.py`\n- `packages/review-triage/tests/review_triage/test_definition_moves.py`\n- `packages/review-triage/tests/review_triage/test_keyword_arguments.py`\n- `packages/review-triage/tests/review_triage/test_pull_request_triage.py`\n- `packages/review-triage/tests/review_triage/test_rules.py`\n- `packages/review-triage/tests/review_triage/test_subclass_substitutions.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-27T08:51:58Z"
+    }
+  ]
 }
