@@ -5,6 +5,7 @@ The errors raised while checking and fixing code against the rules.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -31,4 +32,30 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
         return (
             "A fix whose replacement still breaks its rule needs correcting; its "
             "examples' tests show which."
+        )
+
+
+@dataclass(kw_only=True)
+class FixedCodeDoesNotCompileError(DataclassException, RuntimeError):
+    """
+    Raised when fixing turns a file into code that is not valid Python.
+    """
+
+    path: Path
+    """
+    The file, which is left as it was.
+    """
+
+    compile_error: SyntaxError | ValueError
+    """
+    What is wrong with the fixed code.
+    """
+
+    def error_message(self) -> str:
+        return f"the fixes would leave {self.path} invalid: {self.compile_error}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Fix the file by hand, and add the code that broke to the examples of the "
+            "fix, so that the fix is corrected."
         )

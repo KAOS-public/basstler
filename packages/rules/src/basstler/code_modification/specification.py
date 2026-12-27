@@ -27,6 +27,14 @@ class Specification:
     The node that has to change.
     """
 
+    @property
+    def reported_location(self) -> CodeRange:
+        """
+        The code range a reader is shown, :attr:`location` where the node itself is what
+        breaks the rule.
+        """
+        return self.location
+
     def overlaps(self, *, other: Specification) -> bool:
         """
         :return: Whether this place and *other* share any character, so that changing
