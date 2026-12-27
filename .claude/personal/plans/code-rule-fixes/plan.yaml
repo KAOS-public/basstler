@@ -44,29 +44,12 @@ items:
   kind: maintenance
   notes: For a file mixing a rule fix and a real change, reverse the fix's actions on the
     head and show the remaining diff against the base in the report.
-- id: action-plan-triage
-  title: Prove a file mechanical when replaying a recorded code modification plan reproduces
-    the head
-  track: pattern-fixes
-  branch: review-triage/08-plan-replay
-  pull_request_number: 492
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Closed #271; its work is now draft #492 on #490: piece 8 of #299, what #271 added.
-    Tests pass per package. Next: review.
-
-    '
 - id: recorded-release-replay
   size: L
   title: Replay a recorded plan with the basstler release its trailer names
   track: pattern-fixes
   difficulty: intricate
-  depends_on:
-  - action-plan-triage
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature
@@ -78,8 +61,7 @@ items:
   title: Trust a plan's commit without replay when the tool's own verified identity made it
   track: pattern-fixes
   difficulty: design
-  depends_on:
-  - action-plan-triage
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature
@@ -94,8 +76,7 @@ items:
   recommended_model: opus
   kind: feature
   difficulty: intricate
-  depends_on:
-  - action-plan-triage
+  depends_on: []
   notes: 'review-triage fix-overrides: for each INCOMPATIBLE_OVERRIDES call (#266), rename
     the flagged overrides'' parameter to the hierarchy''s name in signature, body and in-repo
     keyword calls, as a replayable modification plan action-plan-triage proves mechanical.
@@ -212,7 +193,7 @@ items:
     every fix''s current effect is still right. fixes.py is also changed by #491.
 
     '
-landed_item_count: 3
+landed_item_count: 4
 tracking_issue: 389
 focus:
 - tooling

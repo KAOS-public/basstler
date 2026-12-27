@@ -52,7 +52,6 @@ items:
   difficulty: routine
   depends_on:
   - terminological-action-model
-  - code-rule-fixes/action-plan-triage
   status: not started
   recommended_model: sonnet
   kind: feature

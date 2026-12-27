@@ -37,7 +37,6 @@ items:
   pull_request_number: 495
   difficulty: intricate
   depends_on:
-  - code-rule-fixes/action-plan-triage
   - code-rule-fixes/rule-fix-triage
   - markdown-binding-renames
   - untokenizable-modules
