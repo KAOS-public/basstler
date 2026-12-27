@@ -46,7 +46,7 @@ def test_the_modules_and_skills_a_document_cites_are_read_from_its_text(
     """
     Each text is listed beside the modules and the skills cited in it.
     """
-    cited = CitedNames.in_text(text)
+    cited = CitedNames.in_text(text=text)
 
     assert (set(cited.modules), set(cited.skills)) == (modules, skills)
 
@@ -93,4 +93,4 @@ def test_the_name_of_a_required_distribution_stops_at_its_constraints(
     """
     Each specifier is listed beside the distribution name read from it.
     """
-    assert Dependency(specifier).distribution_name == name
+    assert Dependency(specifier=specifier).distribution_name == name

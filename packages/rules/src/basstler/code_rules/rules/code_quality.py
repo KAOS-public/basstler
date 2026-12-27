@@ -4,18 +4,45 @@ The rules on the quality of the code, whatever the project.
 
 from __future__ import annotations
 
+import ast
 from typing import override
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.called_positionally import called_positionally
+from krrood.patterns.dataclass_field_descriptor import DataclassFieldDescriptor
 
 from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
+from basstler.code_rules.core_boundary import CoreBoundaryChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
+from basstler.code_rules.field_accessor_definition import (
+    HandWrittenFieldAccessorChecker,
+)
+from basstler.code_rules.leading_preposition import (
+    LeadingPreposition,
+    LeadingPrepositionChecker,
+)
+from basstler.code_rules.module_level_constant import (
+    ModuleLevelConstantChecker,
+    TypeDeclaration,
+)
+from basstler.code_rules.nested_main_work import NestedMainWorkChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
+from basstler.code_rules.positional_parameters import (
+    PositionalFieldsChecker,
+    PositionalParametersChecker,
+)
 from basstler.code_rules.prose_length import ProseLengthChecker
+from basstler.code_rules.ruff_rules import (
+    CheckedModules,
+    RuffRule,
+    RuffRuleChecker,
+    RuffSetting,
+)
 from basstler.code_rules.rule import CodeReference, Section
-from basstler.locations import PathEnumeration
+from basstler.locations import PathEnumeration, ProjectLocation
+from basstler.playbook.playbook import PlaybookFileVariable
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
 
 
@@ -33,6 +60,9 @@ class RuleApplicationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     LEAVE_UNTOUCHED_CODE_ALONE = (
@@ -79,6 +109,9 @@ class AskTheDeveloperRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ASK_INSTEAD_OF_INVENTING_REASONS = (
@@ -112,6 +145,9 @@ class TestingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
 
@@ -123,6 +159,9 @@ class WritingTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     WRITE_TESTS_WITH_PYTEST = (
@@ -160,6 +199,9 @@ class AssertionsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     ASSERT_EXACT_EXPECTED_VALUES = (
@@ -200,6 +242,9 @@ class ExternalServicesAndCIRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     EVERY_TEST_RUNS_IN_CI = (
@@ -232,6 +277,9 @@ class RunningTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     RUN_TESTS_WITH_PYTEST = "Run tests with pytest"
@@ -249,6 +297,9 @@ class CodeStyleRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     RUFF_CHECK_PASSES = (
@@ -279,6 +330,42 @@ class CodeStyleRules(Section):
         "`utils.py`; move them onto the class that owns the behaviour"
     )
 
+    KEYWORD_ONLY_DATACLASS_FIELDS = (
+        "Every dataclass is declared with `kw_only=True`, so its fields are passed by "
+        "keyword. A dataclass an `Enum` mixes in is exempt, since the enum passes its "
+        "member values positionally",
+        (),
+        PositionalFieldsChecker(),
+    )
+
+    KEYWORD_ONLY_METHOD_PARAMETERS = (
+        "Every parameter of a method after `self` or `cls` is keyword-only: a `*` "
+        "comes before them, as in `def move_to(self, *, target: Pose)`. Dunder "
+        "methods, property setters and deleters, and methods that a standard library "
+        "or third-party base class defines or dispatches to by name, such as the "
+        f"`visit_` methods of {CodeReference(target=ast.NodeVisitor).path}, are "
+        "exempt, since Python or that library passes their arguments positionally. "
+        "Mark any other method a caller outside our control calls positionally, such "
+        "as a method applied as a decorator, with "
+        f"{CodeReference(target=called_positionally).path}",
+        (),
+        PositionalParametersChecker(),
+    )
+
+    NO_HAND_WRITTEN_FIELD_ACCESSORS = (
+        "Never define `__set__` in a class other than "
+        f"{CodeReference(target=DataclassFieldDescriptor).path}, and never manage a "
+        "dataclass field `value` or `_value` with a property setter `value`",
+        (),
+        HandWrittenFieldAccessorChecker(),
+    )
+
+    NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING = (
+        "Never import under `TYPE_CHECKING` what the module uses when it runs",
+        (),
+        RuffRuleChecker(lint_rules=(RuffRule.RUNTIME_IMPORT_IN_TYPE_CHECKING_BLOCK,)),
+    )
+
     ACCESS_ATTRIBUTES_DIRECTLY = (
         "Access attributes with `.`, never with `getattr`, and never wrap attribute"
         " access in try-except"
@@ -299,6 +386,9 @@ class NamingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeStyleRules`.
+        """
         return CodeStyleRules
 
     CORRECT_SIMPLE_DESCRIPTIVE_NAMES = (
@@ -333,6 +423,14 @@ class NamingRules(Section):
         "A method name is never a bare preposition such as `of`, `for` or `with`: it "
         "says nothing without its class and its arguments beside it. Name what it "
         "builds from or does, as in `RenameMap.from_decisions`"
+    )
+
+    NO_LEADING_PREPOSITIONS = (
+        "Never begin a function or method name with one of the prepositions "
+        + ", ".join(f"`{preposition}_`" for preposition in LeadingPreposition)
+        + ": the phrase it starts is only finished by the class name in front of it",
+        (),
+        LeadingPrepositionChecker(),
     )
 
     USE_PLAIN_WORDS = (
@@ -389,6 +487,18 @@ class NamingRules(Section):
         "silently, not at import"
     )
 
+    NO_REBOUND_NAMES = (
+        "Never assign to a loop variable inside its loop, or reuse a parameter as a "
+        "loop, `with` or `except` target",
+        (),
+        RuffRuleChecker(
+            lint_rules=(
+                RuffRule.REDEFINED_ARGUMENT_FROM_LOCAL,
+                RuffRule.REDEFINED_LOOP_NAME,
+            )
+        ),
+    )
+
     FINISH_RENAMES = (
         "A rename is finished only when every reader of the old name, docstrings "
         "and comments included, uses the new one and the tests pass. A mechanical "
@@ -412,6 +522,9 @@ class DesignPrinciplesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     OBJECT_ORIENTED_AND_SOLID = (
@@ -428,14 +541,31 @@ class DesignPrinciplesRules(Section):
             ),
             (
                 "Interface Segregation: many small interfaces over one large one. "
-                "An interface is an explicit superclass or mixin, never a "
-                "`Protocol`"
+                "An interface is an explicit superclass or mixin"
             ),
             (
                 "Dependency Inversion: depend on abstractions, not concrete "
                 "implementations"
             ),
         ),
+    )
+
+    NO_PROTOCOLS = (
+        "Never declare an interface as a `Protocol`",
+        (),
+        RuffRuleChecker(
+            lint_rules=(RuffRule.BANNED_API,), settings=(RuffSetting.PROTOCOL_BANNED,)
+        ),
+    )
+
+    CORE_LOADS_ONLY_CORE = (
+        "A distribution that declares its core in `[tool.basstler.core-boundary]` of "
+        "its `pyproject.toml` keeps it light: a core module imports a module outside "
+        "core, or a library outside core's `dependencies` and what they require, only "
+        "inside the functions that need it or under `TYPE_CHECKING`, never at module "
+        "level",
+        (),
+        CoreBoundaryChecker(),
     )
 
     MODULAR_AND_DECOUPLED = "Keep code modular and decoupled"
@@ -511,6 +641,9 @@ class MethodsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     EXTRACT_METHODS_THAT_EARN_THEIR_ABSTRACTION = (
@@ -544,6 +677,33 @@ class MethodsRules(Section):
         "abstraction never justifies deep nesting; split the method instead"
     )
 
+    NO_SUPERFLUOUS_NESTING = (
+        "Never put an `else` after a branch that returns or raises, nest an `if` "
+        "whose condition could join its parent's, or nest blocks more than five deep",
+        (),
+        RuffRuleChecker(
+            lint_rules=(
+                RuffRule.SUPERFLUOUS_ELSE_RETURN,
+                RuffRule.SUPERFLUOUS_ELSE_RAISE,
+                RuffRule.COLLAPSIBLE_IF,
+                RuffRule.TOO_MANY_NESTED_BLOCKS,
+            ),
+            settings=(RuffSetting.PREVIEW_ENABLED,),
+        ),
+    )
+
+    NO_MAIN_WORK_IN_A_CONDITION = (
+        "A condition does not hold the main work of its block when its other case "
+        "only leaves: leave first. Main work is "
+        f"{NestedMainWorkChecker.fewest_statements} statements or more and at least "
+        "half of the block's, with an `if`, loop, `with`, `try` or `match` directly "
+        "in the condition. A test with more than one `and` or `or`, or a conditional "
+        "expression, is exempt, and so is a block's last condition after one that "
+        "does its work and goes on",
+        (),
+        NestedMainWorkChecker(),
+    )
+
 
 class ErrorsRules(Section):
     """
@@ -553,11 +713,17 @@ class ErrorsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     NEVER_TRY_EXCEPT = (
         "Never use try-except; a program in an illegal state raises an appropriate "
-        "exception"
+        "exception. The one exception is `GitCommandRunner.attempt` catching "
+        "`subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by "
+        "raising, and a hung git network command has to become a result. It is not a "
+        "precedent for any other boundary"
     )
 
     ONE_EXCEPTION_TYPE_PER_FAILURE = (
@@ -565,6 +731,16 @@ class ErrorsRules(Section):
         "fails, a GitHub request that is refused, a configuration that does not "
         "parse), each a dataclass carrying what the reader needs to fix it. Never a"
         " new class for every place that raises"
+    )
+
+    WORD_MESSAGES_IN_THE_EXCEPTION = (
+        "Never raise `Exception` itself, and never word an exception's message where "
+        "it is raised: its `error_message` words it",
+        (),
+        RuffRuleChecker(
+            lint_rules=(RuffRule.RAISE_VANILLA_CLASS, RuffRule.RAISE_VANILLA_ARGS),
+            modules=CheckedModules.OUTSIDE_TESTS,
+        ),
     )
 
     PLACE_IN_THE_CLOSEST_MODULE = (
@@ -586,7 +762,7 @@ class ErrorsRules(Section):
     )
 
     SUBCLASS_THE_BASE_EXCEPTION = (
-        f"Custom exceptions subclass {CodeReference(DataclassException).path}, "
+        f"Custom exceptions subclass {CodeReference(target=DataclassException).path}, "
         "implementing its `error_message` and `suggest_correction`"
     )
 
@@ -599,11 +775,26 @@ class ConstantsAndClassLevelValuesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
-    TRUE_CONSTANTS_AT_MODULE_LEVEL = (
-        "A true constant - a value no caller would change, such as a limit an "
-        "external API sets - is a plain module-level `UPPER_CASE` constant"
+    NO_MODULE_LEVEL_CONSTANTS = (
+        "Never declare a constant at module level, not even a value no caller would "
+        "change, such as a limit an external API sets: make it an enum member, a "
+        f"{CodeReference(target=classproperty).path}, a field or a parameter. What has "
+        "to stand at module level, such as a `TypeVar` or a type alias, is exempt"
+    )
+
+    NO_CAPITALS_AT_MODULE_LEVEL = (
+        "Never assign a name in capitals at module level. A declaration of a type, "
+        "such as a `TypeVar` or a type alias annotated "
+        f"`{TypeDeclaration.TYPE_ALIAS}`, is exempt, since it has to stand there, and "
+        f"so is `{PlaybookFileVariable.PLAYBOOK}` in a project's "
+        f"`{ProjectLocation.PLAYBOOK.name}`",
+        (),
+        ModuleLevelConstantChecker(),
     )
 
     FIXED_SETS_AS_ENUMS = "A fixed set of related values is a module-level enum"
@@ -617,7 +808,7 @@ class ConstantsAndClassLevelValuesRules(Section):
 
     PER_SUBCLASS_VALUES_AS_CLASSPROPERTIES = (
         "A value each subclass declares for itself is a "
-        f"{CodeReference(classproperty).path}"
+        f"{CodeReference(target=classproperty).path}"
     )
 
     NO_MUTABLE_MODULE_STATE = (
@@ -635,6 +826,9 @@ class MutabilityRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     FROZEN_BY_DEFAULT = (
@@ -650,6 +844,13 @@ class MutabilityRules(Section):
         "advances. It holds only that changing state; what it was built from, such "
         "as what was read from a file or an API, is a frozen class it holds as a "
         "field"
+    )
+
+    NO_MUTABLE_DATACLASS_DEFAULTS = (
+        "Never default a dataclass field to a mutable object; build one for each "
+        "instance with a `default_factory`",
+        (),
+        RuffRuleChecker(lint_rules=(RuffRule.MUTABLE_DATACLASS_DEFAULT,)),
     )
 
     REPLACE_A_FROZEN_VALUE_TO_CHANGE_IT = (
@@ -668,6 +869,9 @@ class StructuredDataRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     PREFER_STRUCTURED_DATA = (
@@ -707,8 +911,8 @@ class StructuredDataRules(Section):
     )
 
     NO_MAGIC_NUMBERS = (
-        "A magic number becomes an enum member, a field default or a named "
-        "constant; a bare literal that carries meaning is unreadable where it is "
+        "A magic number becomes an enum member, a field default or a class "
+        "property; a bare literal that carries meaning is unreadable where it is "
         "used and unsearchable everywhere else"
     )
 
@@ -729,13 +933,13 @@ class StructuredDataRules(Section):
 
     PATTERNS_FROM_NAMED_PARTS = (
         "A regular expression reads as a sentence of what each part means, composed "
-        f"with {CodeReference(RegularExpression).path}: a delimiter or keyword the "
+        f"with {CodeReference(target=RegularExpression).path}: a delimiter or keyword the "
         "matched input holds as written is written as text, adjacent pieces joined "
         "into one string or f-string; pattern syntax - a character class, a repeat, a "
         "lookaround - is a named part; a separator standing as a piece of its own is "
-        f"a {CodeReference(Separator).path} member; text between two delimiters - "
+        f"a {CodeReference(target=Separator).path} member; text between two delimiters - "
         "quotes, a tag, an HTML comment, a code fence - is a "
-        f"{CodeReference(EnclosedPattern).path}; and a group's name is an enum member"
+        f"{CodeReference(target=EnclosedPattern).path}; and a group's name is an enum member"
     )
 
     PATTERN_ALTERNATIVES_AS_ENUMS = (
@@ -747,7 +951,7 @@ class StructuredDataRules(Section):
 
     NO_PATTERN_TEXT = (
         "Never write a regular expression as pattern text: only "
-        f"{CodeReference(regular_expression).path} "
+        f"{CodeReference(target=regular_expression).path} "
         "calls the functions of `re` that take one",
         (),
         HandWrittenPatternChecker(),
@@ -759,7 +963,7 @@ class StructuredDataRules(Section):
     )
 
     PATH_ENUMS_SUBCLASS_PATH_ENUMERATION = (
-        f"A path enum subclasses {CodeReference(PathEnumeration).path}, so every "
+        f"A path enum subclasses {CodeReference(target=PathEnumeration).path}, so every "
         "path derived from a member is a plain `Path`; its members' `name` is the "
         "path's last component, so read the member name as `_name_`"
     )
@@ -773,6 +977,9 @@ class TypeHintsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ACCURATE_TYPE_HINTS = (
@@ -810,6 +1017,9 @@ class DocumentationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     DOCUMENT_EVERY_CONSTRUCT = (
@@ -889,6 +1099,12 @@ class DocumentationRules(Section):
         "(`scripts/format_docstrings.py`)"
     )
 
+    NO_COMMENTED_OUT_CODE = (
+        "Never leave code commented out; delete it",
+        (),
+        RuffRuleChecker(lint_rules=(RuffRule.COMMENTED_OUT_CODE,)),
+    )
+
     SHORT_DOCSTRINGS = (
         f"A docstring holds at most {ProseLengthChecker.docstring_lines} lines of "
         "prose, field lists and literal blocks aside, and a comment block at most "
@@ -906,6 +1122,9 @@ class VersionControlRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     AUTHOR_AS_THE_HUMAN = (

@@ -15,7 +15,7 @@ from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.model_scale_store import ModelScaleStore
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -47,7 +47,9 @@ def show_scale() -> ModelScaleExitCode:
     Print your scale, with the model and effort it chooses for each difficulty: the one
     you picked, else the notes branch's default.
     """
-    store = ModelScaleStore.for_session(Path.cwd(), GitHubRestClient())
+    store = ModelScaleStore.from_session(
+        project_root=Path.cwd(), client=GitHubRestClient()
+    )
     logger.info(store.read_in_force().scale.describe())
     return ModelScaleExitCode.SUCCESS
 
@@ -61,6 +63,11 @@ def set_scale(scale: ModelScale) -> ModelScaleExitCode:
 
     :param scale: The scale to pick: ``max`` on a Claude Max subscription.
     """
-    store = ModelScaleStore.for_session(Path.cwd(), GitHubRestClient())
-    store.write(ModelScaleSetting(scale), f"Set the model scale to {scale}")
+    store = ModelScaleStore.from_session(
+        project_root=Path.cwd(), client=GitHubRestClient()
+    )
+    store.write(
+        document=ModelScaleSetting(scale=scale),
+        message=f"Set the model scale to {scale}",
+    )
     return ModelScaleExitCode.SUCCESS

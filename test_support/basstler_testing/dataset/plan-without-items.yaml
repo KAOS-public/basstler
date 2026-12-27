@@ -1,0 +1,14 @@
+schema_version: 1
+id: new-plan
+title: "A new plan"
+description: >
+  A plan its first item is still to be added to.
+default_repository: example-owner/example-repo
+waves:
+  - id: 1
+    name: "First wave"
+items: []  # the first item comes next
+tracks:
+  - id: a-track
+    name: "A track"
+    wave: 1

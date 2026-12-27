@@ -23,7 +23,7 @@ from basstler.upstream_reviews.action.branch import ActionBranch, ActionFile
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.exceptions import ActionRunNotStarted
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which warns of a refresh the fork refused.
 """
@@ -50,7 +50,7 @@ class MirrorRefresh(ValidatedJSONModel):
 # %% the session's side
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MirrorRefreshes:
     """
     Refreshes of one fork's mirror, each pushed on its fork pull request's refresh
@@ -74,19 +74,25 @@ class MirrorRefreshes:
 
     def installed_commit(self) -> str | None:
         """
-        :return: The Action branch's commit, ``None`` when the fork has no Action branch,
-            it cannot be fetched, or it carries no mirror workflow.
+        :return: The Action branch's commit, ``None`` when the fork has no Action branch
+            or it carries no mirror workflow.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        installed = self.action_branch.fetch_if_reachable()
-        if installed is None:
+        tip = self.action_branch.read_tip()
+        if tip is None or not self.carries_mirror(commit=tip):
             return None
+        return tip
+
+    def carries_mirror(self, *, commit: str) -> bool:
+        """
+        :param commit: A fetched commit of the Action branch.
+        :return: Whether it holds the mirror's workflow.
+        """
         git = self.action_branch.repository.git
-        if git.file_at(installed, ActionFile.MIRROR_WORKFLOW) is None:
-            return None
-        return installed
+        return git.file_at(commit=commit, path=ActionFile.MIRROR_WORKFLOW) is not None
 
     def send(
-        self, fork_pull_requests: Iterable[PullRequestReference]
+        self, *, fork_pull_requests: Iterable[PullRequestReference]
     ) -> dict[PullRequestReference, str]:
         """
         Push a refresh for each fork pull request, replacing any earlier one, without
@@ -95,18 +101,20 @@ class MirrorRefreshes:
         :param fork_pull_requests: The fork pull requests whose upstream review to
             mirror.
         :return: Each pushed refresh commit by its fork pull request; none when the
-            mirror is not installed.
+            mirror is not installed or the fork cannot be reached.
         """
         pull_requests = list(dict.fromkeys(fork_pull_requests))
         if not pull_requests:
             return {}
-        installed = self.installed_commit()
-        if installed is None:
+        installed = self.action_branch.fetch_if_reachable()
+        if installed is None or not self.carries_mirror(commit=installed):
             return {}
         pushed: dict[PullRequestReference, str] = {}
         for pull_request in pull_requests:
-            commit = self.commit_refresh(installed, pull_request)
-            result = self.push_refresh(commit, pull_request)
+            commit = self.commit_refresh(
+                installed=installed, fork_pull_request=pull_request
+            )
+            result = self.push_refresh(commit=commit, fork_pull_request=pull_request)
             if not result.succeeded:
                 logger.warning(
                     f"the fork refused the refresh of #{pull_request.number}: "
@@ -117,32 +125,37 @@ class MirrorRefreshes:
         return pushed
 
     def refresh_branch(
-        self, fork_pull_request: PullRequestReference
+        self, *, fork_pull_request: PullRequestReference
     ) -> RemoteBranch[GitHubRemote]:
         """
         :param fork_pull_request: The fork pull request.
         :return: The branch whose push starts that pull request's run.
         """
         return RemoteBranch(
-            self.action_branch.repository, ActionBranch.for_refresh(fork_pull_request)
+            repository=self.action_branch.repository,
+            name=ActionBranch.name_refresh_branch(fork_pull_request=fork_pull_request),
         )
 
     def commit_refresh(
-        self, installed: str, fork_pull_request: PullRequestReference
+        self, *, installed: str, fork_pull_request: PullRequestReference
     ) -> str:
         """
         :param installed: The Action branch's commit the refresh is committed on.
         :param fork_pull_request: The fork pull request whose upstream review to mirror.
         :return: The refresh commit, not yet pushed.
         """
-        return self.refresh_branch(fork_pull_request).commit_on(
-            installed,
-            {ActionFile.REFRESH: MirrorRefresh(self.upstream, fork_pull_request)},
-            f"Refresh the upstream review of #{fork_pull_request.number}",
+        return self.refresh_branch(fork_pull_request=fork_pull_request).commit_on(
+            parent=installed,
+            files={
+                ActionFile.REFRESH: MirrorRefresh(
+                    upstream=self.upstream, fork_pull_request=fork_pull_request
+                )
+            },
+            message=f"Refresh the upstream review of #{fork_pull_request.number}",
         )
 
     def push_refresh(
-        self, commit: str, fork_pull_request: PullRequestReference
+        self, *, commit: str, fork_pull_request: PullRequestReference
     ) -> GitCommandResult:
         """
         :param commit: The refresh commit.
@@ -152,14 +165,14 @@ class MirrorRefreshes:
         """
         repository = self.action_branch.repository
         return repository.git.push(
-            ProposedPush(
-                repository.location,
-                f"+{commit}:{self.refresh_branch(fork_pull_request).reference}",
+            proposed=ProposedPush(
+                remote=repository.location,
+                refspec=f"+{commit}:{self.refresh_branch(fork_pull_request=fork_pull_request).reference}",
             )
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MirrorRunStart:
     """
     The check that the run one pushed refresh asks for has started.
@@ -190,7 +203,7 @@ class MirrorRunStart:
     How long passes between two looks for the run.
     """
 
-    def started_run(self, commit: str) -> ListedRun:
+    def started_run(self, *, commit: str) -> ListedRun:
         """
         :param commit: The pushed refresh.
         :return: The run GitHub started for it.
@@ -198,21 +211,23 @@ class MirrorRunStart:
         """
         started = time.monotonic()
         while True:
-            run = self.run_for(commit)
+            run = self.run_for(commit=commit)
             if run is not None:
                 return run
             elapsed = time.monotonic() - started
             if elapsed >= self.start_allowance.total_seconds():
-                raise ActionRunNotStarted(self.refreshes.fork, int(elapsed))
+                raise ActionRunNotStarted(fork=self.refreshes.fork, waited=int(elapsed))
             time.sleep(self.poll_interval.total_seconds())
 
-    def run_for(self, commit: str) -> ListedRun | None:
+    def run_for(self, *, commit: str) -> ListedRun | None:
         """
         :param commit: The pushed refresh.
         :return: The run started for it so far, ``None`` while there is none.
         """
         return RunListing.read(
-            self.runs,
-            self.refreshes.fork,
-            self.refreshes.refresh_branch(self.fork_pull_request).name,
-        ).run_for_commit(commit)
+            client=self.runs,
+            repository=self.refreshes.fork,
+            branch=self.refreshes.refresh_branch(
+                fork_pull_request=self.fork_pull_request
+            ).name,
+        ).run_for_commit(commit=commit)

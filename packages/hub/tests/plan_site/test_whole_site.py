@@ -57,15 +57,17 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
     """
     The site built from the hub file the registry's notes carry.
     """
-    hub = PlanHub.from_registry(SiteRepository.NOTES.value, str(remotes))
+    hub = PlanHub.from_registry(
+        registry=SiteRepository.NOTES.value, remote_root=str(remotes)
+    )
     output = tmp_path / "site"
     HubSite(
-        address=SiteAddress(hub.site_url),
+        address=SiteAddress(site_url=hub.site_url),
         pull_request_source=RecordedPullRequestSource(),
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(remotes),
-    ).build(output)
+    ).build(output=output)
     return output
 
 
@@ -98,6 +100,9 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
 def test_the_hub_names_the_plan_and_the_repository_the_build_left_out(
     built_site: Path,
 ):
+    """
+    The hub names the plan and the repository the build left out.
+    """
     hub_page = (built_site / SiteFile.PAGE).read_text(encoding="utf-8")
     assert f"{SiteRepository.NOTES.value}/{SitePlan.BROKEN}" in hub_page
     assert str(SiteRepository.MISSING.value) in hub_page
@@ -109,6 +114,9 @@ def test_the_hub_names_the_plan_and_the_repository_the_build_left_out(
 def test_the_build_fails_when_the_registry_cannot_be_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    The build fails when the registry cannot be read.
+    """
     arguments = [
         "plan_site",
         f"--registry={SiteRepository.MISSING.value}",

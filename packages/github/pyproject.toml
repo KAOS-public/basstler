@@ -15,6 +15,9 @@ dynamic = ["version", "dependencies"]
 "Source" = "https://github.com/KAOS-public/basstler"
 "Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
+[project.entry-points."basstler.contributions"]
+basstler-github = "basstler.github.contribution:GitHubContribution"
+
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"
@@ -39,6 +42,14 @@ packages = ["src/basstler"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".github",
+    "plugin/.claude-plugin",
+]
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

@@ -5,7 +5,8 @@ read builds.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
@@ -31,7 +32,8 @@ from basstler.github.states import (
     ReviewState,
 )
 from basstler.git.branch import Branch
-from basstler.github.wire_form import WireForm
+from basstler.git.commit import GitCommit
+from basstler.github.wire_form import CommitObjectHash, WireForm
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.web_url import AbsentAsEmpty, HasWebUrl
@@ -46,7 +48,7 @@ class RestResponse:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestEnd(Branch[Repository]):
     """
     One end of a pull request - the branch it is opened from or merges into - at the
@@ -63,7 +65,7 @@ class PullRequestEnd(Branch[Repository]):
         """
         :return: The branch itself, apart from the commit it was read at.
         """
-        return Branch(self.repository, self.name)
+        return Branch(repository=self.repository, name=self.name)
 
 
 class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
@@ -76,14 +78,24 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return frozenset({"ref", "sha", "repo", "full_name"})
 
-    def read(self, value: Any, read: HasRepository | None) -> PullRequestEnd:
-        if value["repo"] is None:
-            raise RepositoryUnknown(value["ref"])
+    @staticmethod
+    def names_repository(*, value: dict[str, Any]) -> bool:
+        """
+        :param value: A pull request's end, as REST names it.
+        :return: Whether its repository still exists.
+        """
+        return value["repo"] is not None
+
+    def read(self, *, value: Any, read: HasRepository | None) -> PullRequestEnd:
+        if not self.names_repository(value=value):
+            raise RepositoryUnknown(owned_text=value["ref"])
         return PullRequestEnd(
-            Repository.parse(value["repo"]["full_name"]), value["ref"], value["sha"]
+            repository=Repository.parse(text=value["repo"]["full_name"]),
+            name=value["ref"],
+            commit=value["sha"],
         )
 
-    def write(self, owned: PullRequestEnd) -> dict[str, Any]:
+    def write(self, *, owned: PullRequestEnd) -> dict[str, Any]:
         return {
             "ref": owned.name,
             "sha": owned.commit,
@@ -118,7 +130,7 @@ class PullRequestAtHead(PullRequestNumber):
     The branch it was opened from.
     """
 
-    def is_at(self, other: PullRequestAtHead) -> bool:
+    def is_at(self, *, other: PullRequestAtHead) -> bool:
         """
         :param other: A pull request.
         :return: Whether it is the same pull request at the same head commit.
@@ -150,6 +162,21 @@ class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
     """
     The branch it merges into.
     """
+
+    @classmethod
+    def from_listing(
+        cls, *, entries: Iterable[dict[str, Any]]
+    ) -> list[RestPullRequestSummary]:
+        """
+        :param entries: The entries of a listing of pull requests.
+        :return: The pull requests listed, leaving out each whose head's repository was
+            deleted.
+        """
+        return [
+            cls.from_json(data=entry)
+            for entry in entries
+            if PullRequestEndForm.names_repository(value=entry["head"])
+        ]
 
     @property
     def merged(self) -> bool:
@@ -216,15 +243,20 @@ class RestReview(RestResponse, ValidatedJSONModel):
     The review's summary text.
     """
 
-    submitted_at: str | None
-    """
-    When the review was submitted, as an ISO 8601 timestamp.
-    """
-
-    commit: Annotated[str | None, Field(alias="commit_id")] = None
+    commit: Annotated[GitCommit | None, Field(alias="commit_id"), CommitObjectHash()]
     """
     The head commit the review was submitted against, ``None`` where GitHub no longer
     knows it.
+    """
+
+    submitted_at: str | None = None
+    """
+    When the review was submitted, as an ISO 8601 timestamp, left out while it is not.
+    """
+
+    identifier: Annotated[int | None, Field(alias="id")] = None
+    """
+    GitHub's numeric identifier, which the review's comments name.
     """
 
     @property
@@ -234,7 +266,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
             author=self.author,
             state=self.state,
             body=self.body or "",
-            submitted_at=self.submitted_at or "",
+            submitted_at=self.submitted_at,
         )
 
 
@@ -243,8 +275,9 @@ class RestReviewComment(
     ReviewComment,
     config=ConfigDict(
         alias_generator=RenamedKeys(
-            {
+            keys={
                 "database_identifier": "id",
+                "review_identifier": "pull_request_review_id",
                 "author": "user",
                 "quoted_code": "diff_hunk",
                 "page_url": "html_url",
@@ -256,10 +289,22 @@ class RestReviewComment(
     One review comment, as REST lists every comment on a pull request.
     """
 
+    review_identifier: int | None = None
+    """
+    The review the comment is part of, ``None`` when it names none.
+    """
+
     @property
     def comment(self) -> ThreadComment:
         """:return: The comment, as its thread holds it."""
-        return ThreadComment(**asdict(self))
+        return ThreadComment(
+            database_identifier=self.database_identifier,
+            author=self.author,
+            body=self.body,
+            quoted_code=self.quoted_code,
+            created_at=self.created_at,
+            page_url=self.page_url,
+        )
 
 
 class RestReviewThread(RestResponse, ValidatedJSONModel):
@@ -293,7 +338,7 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
     The comments in the thread, oldest first.
     """
 
-    def thread(self, comments: dict[int, ThreadComment]) -> ReviewThread:
+    def thread(self, *, comments: dict[int, ThreadComment]) -> ReviewThread:
         """
         Fill the thread in with its comments.
 
@@ -367,6 +412,11 @@ class CheckRunAnnotation(ValidatedJSONModel):
     message: str
     """
     What it says.
+    """
+
+    title: str | None = None
+    """
+    What it is about, when the check run gave it a title.
     """
 
     @property

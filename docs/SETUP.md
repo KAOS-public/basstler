@@ -91,8 +91,8 @@ on its fork pull request, which your fork's own Actions keep: its checks, the lo
 each failed check and its unresolved review threads. The workflow lives on a branch of
 basstler's that shares no history with the project, so neither the project nor your
 fork's default branch carries a basstler file. `/setup-personal-notes` installs it once
-an upstream is named, and every session start brings it to the session's release; to do
-it yourself:
+an upstream is named, and every session start brings it to the session's release unless
+it runs a newer one; to do it yourself:
 
 ```bash
 "$BASSTLER_PYTHON" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <a basstler release tag, or main>

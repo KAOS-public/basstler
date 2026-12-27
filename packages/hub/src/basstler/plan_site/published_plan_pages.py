@@ -12,7 +12,7 @@ from basstler.plan_site.hub import SiteAddress
 # %% the addresses
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PublishedPlanPages:
     """
     The plan pages of one repository's notes, and of every other repository the site
@@ -30,7 +30,7 @@ class PublishedPlanPages:
     """
 
     def plan_page_url(
-        self, plan_id: str, notes_repository: Repository | None = None
+        self, *, plan_id: str, notes_repository: Repository | None = None
     ) -> str:
         """
         :param plan_id: The plan's id.
@@ -39,14 +39,15 @@ class PublishedPlanPages:
         :return: The address the plan's page is served from.
         """
         return self.site_address.plan_url(
-            notes_repository or self.notes_repository, plan_id
+            repository=notes_repository or self.notes_repository,
+            plan_identifier=plan_id,
         )
 
 
 # %% the mixin
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HasPublishedPlanPages:
     """
     Links other plans' pages.

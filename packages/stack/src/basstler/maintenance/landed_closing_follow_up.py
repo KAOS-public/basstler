@@ -37,7 +37,7 @@ class LandedClosingFollowUp(ABC):
     """
 
     @abstractmethod
-    def respond_to_closing(self, closed: Sequence[ClosedAsLanded]) -> str | None:
+    def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
         """
         :param closed: The pull requests the pass closed, never empty.
         :return: What became of the work, for the finish summary; ``None`` when there
@@ -45,7 +45,7 @@ class LandedClosingFollowUp(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LandedClosingFollowUps:
     """
     The follow-ups one pass runs after closing landed pull requests.
@@ -65,13 +65,15 @@ class LandedClosingFollowUps:
         """
         registered = entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS)
         return cls(
-            tuple(
+            follow_ups=tuple(
                 entry.load()()
                 for entry in sorted(registered, key=lambda entry: entry.name)
             )
         )
 
-    def respond_to_closing(self, closed: Sequence[ClosedAsLanded]) -> tuple[str, ...]:
+    def respond_to_closing(
+        self, *, closed: Sequence[ClosedAsLanded]
+    ) -> tuple[str, ...]:
         """
         :param closed: The pull requests the pass closed.
         :return: What became of each follow-up that had something to do; empty, with
@@ -80,6 +82,6 @@ class LandedClosingFollowUps:
         if not closed:
             return ()
         outcomes = (
-            follow_up.respond_to_closing(closed) for follow_up in self.follow_ups
+            follow_up.respond_to_closing(closed=closed) for follow_up in self.follow_ups
         )
         return tuple(outcome for outcome in outcomes if outcome is not None)

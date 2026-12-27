@@ -19,6 +19,7 @@ from basstler.review_triage.command_line import (
     review_triage_app,
 )
 from basstler.review_triage.declaration import TriageDeclaration
+from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 
 # %% the start chosen
 
@@ -26,8 +27,8 @@ from basstler.review_triage.declaration import TriageDeclaration
 @pytest.mark.parametrize(
     ("since", "last", "from_merge_base", "start"),
     [
-        ("abc123", None, False, CommitStart("abc123")),
-        (None, 3, False, LastCommitsStart(3)),
+        ("abc123", None, False, CommitStart(reference="abc123")),
+        (None, 3, False, LastCommitsStart(count=3)),
         (None, None, True, MergeBaseStart()),
         (None, None, False, LastReviewStart()),
     ],
@@ -35,8 +36,16 @@ from basstler.review_triage.declaration import TriageDeclaration
 def test_the_options_choose_where_the_triage_starts(
     since, last, from_merge_base, start
 ):
+    """
+    The options choose where the triage starts.
+    """
     publication = TriagePublication.from_arguments(
-        7, None, TriageDeclaration(), since, last, from_merge_base=from_merge_base
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=since,
+        last=last,
+        from_merge_base=from_merge_base,
     )
     assert publication.start == start
 
@@ -56,10 +65,56 @@ def test_the_options_choose_where_the_triage_starts(
     "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
 )
 def test_conflicting_or_empty_starts_are_refused(command, options):
+    """
+    Conflicting or empty starts are refused.
+    """
     with pytest.raises(CycloptsError):
         review_triage_app.parse_args(
             [command, "7", *options], exit_on_error=False, print_error=False
         )
+
+
+# %% the plans named
+
+
+def test_a_plan_argument_is_a_record_of_the_commit_that_applied_it():
+    """
+    A plan given on the command line becomes a record of its commit.
+    """
+    argument = (
+        f"abc123{PlanRecord.separator}{RecordedPlan.WORKSPACE_PACKAGES.recorded_name}"
+    )
+
+    publication = TriagePublication.from_arguments(
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=None,
+        last=None,
+        plans=(argument,),
+    )
+
+    assert publication.plan_records == (
+        PlanRecord(commit="abc123", plan=RecordedPlan.WORKSPACE_PACKAGES),
+    )
+
+
+@pytest.mark.parametrize(
+    "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
+)
+def test_the_plan_option_is_repeatable(command):
+    """
+    Each plan option adds a plan.
+    """
+    arguments = ("abc123=workspace-packages", "def456=workspace-packages")
+
+    _, bound, _ = review_triage_app.parse_args(
+        [command, "7", "--plan", arguments[0], "--plan", arguments[1]],
+        exit_on_error=False,
+        print_error=False,
+    )
+
+    assert bound.kwargs["plan"] == arguments
 
 
 @pytest.mark.parametrize(
@@ -70,6 +125,9 @@ def test_conflicting_or_empty_starts_are_refused(command, options):
     ],
 )
 def test_the_split_refuses_conflicting_starts(options):
+    """
+    The split refuses conflicting starts.
+    """
     with pytest.raises(CycloptsError):
         review_triage_app.parse_args(
             [ReviewTriageCommand.SPLIT_MECHANICAL, "7", *options],

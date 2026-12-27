@@ -1,10 +1,6 @@
 """
-Tests for setup/steps.py: which steps it prints, and the values it fills them with.
-
-The subject is the list a first-time user is left holding, so the assertions are
-about the steps' content - the repository they name, the commands they hand over,
-and which variables they say to paste - rather than about the exact prose framing
-them.
+Tests for setup/steps.py: which steps it prints, and the repository, commands and
+variables it fills them with.
 """
 
 from __future__ import annotations
@@ -76,7 +72,7 @@ def test_the_repository_links_use_the_same_host_as_everything_else() -> None:
     A link that varies with the repository is built rather than listed, and builds from
     the same place the fixed ones do.
     """
-    assert ForkLabels(FORK).labels_url.startswith(Host.GITHUB.url)
+    assert ForkLabels(repository=FORK).labels_url.startswith(Host.GITHUB.url)
 
 
 def test_the_module_writes_the_scheme_once() -> None:
@@ -104,7 +100,7 @@ def test_a_github_remote_url_names_its_repository(url: str) -> None:
     """
     Every URL form git writes a GitHub remote as resolves to the same repository.
     """
-    assert Repository.from_remote_url(url) == FORK
+    assert Repository.from_remote_url(url=url) == FORK
 
 
 @pytest.mark.parametrize(
@@ -158,7 +154,7 @@ def test_each_label_carries_the_description_it_is_created_with() -> None:
     """
     for label in GitHubLabel:
         assert label.purpose
-        assert label.creation_command(FORK) == (
+        assert label.creation_command(repository=FORK) == (
             f"gh label create {label.value} --repo {FORK.full_name} "
             f'--description "{label.purpose}"'
         )
@@ -169,11 +165,11 @@ def test_the_labels_step_leads_with_the_page_that_creates_them_by_hand() -> None
     The ``gh`` CLI is not present everywhere, so the step offers the fork's own labels
     page before the commands that need it.
     """
-    step = ForkLabels(FORK)
+    step = ForkLabels(repository=FORK)
     instructions = step.instructions()
     assert step.labels_url in instructions[0]
     assert [line for line in instructions if line.startswith("gh label create")] == [
-        label.creation_command(FORK) for label in GitHubLabel
+        label.creation_command(repository=FORK) for label in GitHubLabel
     ]
 
 
@@ -182,7 +178,7 @@ def test_the_labels_step_title_counts_the_labels_it_creates() -> None:
     The title states how many labels the step creates, so it has to follow the label
     list rather than a number written when the list was shorter.
     """
-    step = ForkLabels(FORK)
+    step = ForkLabels(repository=FORK)
     created = [
         line for line in step.instructions() if line.startswith("gh label create")
     ]
@@ -198,7 +194,7 @@ def test_the_access_step_names_what_the_authorization_covers() -> None:
     Pushing and opening pull requests come from this one authorization, so the step has
     to say so - a reader who reads it as read-only access has no other step to look for.
     """
-    step = RepositoryAccess(FORK)
+    step = RepositoryAccess(repository=FORK)
     covered = f"{step.reason} {' '.join(step.instructions())}"
     assert "push" in covered
     assert "pull request" in covered
@@ -209,7 +205,7 @@ def test_the_access_step_leads_with_the_authorization_a_user_performs() -> None:
     The owner's connector toggle and the GitHub App are conditions around the
     authorization, not alternatives to it, so it comes first.
     """
-    instructions = RepositoryAccess(FORK).instructions()
+    instructions = RepositoryAccess(repository=FORK).instructions()
     assert SetupLink.GITHUB_AUTHORIZATION in instructions[0]
     assert any(SetupLink.ORGANIZATION_CONNECTORS in line for line in instructions[1:])
 
@@ -220,7 +216,9 @@ def test_the_access_step_says_the_github_app_is_not_the_grant() -> None:
     the access step and must not skip it expecting auto-fix anyway.
     """
     application = [
-        line for line in RepositoryAccess(FORK).instructions() if "App" in line
+        line
+        for line in RepositoryAccess(repository=FORK).instructions()
+        if "App" in line
     ]
     assert len(application) == 1
     assert "auto-fix" in application[0]
@@ -237,7 +235,9 @@ def test_a_clone_left_on_the_defaults_has_nothing_to_paste(
     The variables exist to move a setting off its default, so an untouched clone is told
     there is nothing to carry rather than handed the defaults back.
     """
-    step = PersistentVariables.resolve(scratch_repository.project_root, {})
+    step = PersistentVariables.resolve(
+        project_root=scratch_repository.project_root, environment={}
+    )
     assert step.variable_lines == ()
 
 
@@ -251,7 +251,9 @@ def test_only_the_settings_moved_off_their_defaults_are_listed(
     scratch_repository.run_git(
         "config", PersonalNotesSetting.REMOTE.git_config_key, FORK_REMOTE_URL
     )
-    step = PersistentVariables.resolve(scratch_repository.project_root, {})
+    step = PersistentVariables.resolve(
+        project_root=scratch_repository.project_root, environment={}
+    )
     assert step.variable_lines == (
         f"{PersonalNotesSetting.REMOTE.environment_variable}={FORK_REMOTE_URL}",
     )
@@ -266,8 +268,8 @@ def test_a_setting_already_in_the_environment_is_listed_too(
     """
     branch = "claude/my-own-notes"
     step = PersistentVariables.resolve(
-        scratch_repository.project_root,
-        {PersonalNotesSetting.BRANCH.environment_variable: branch},
+        project_root=scratch_repository.project_root,
+        environment={PersonalNotesSetting.BRANCH.environment_variable: branch},
     )
     assert step.variable_lines == (
         f"{PersonalNotesSetting.BRANCH.environment_variable}={branch}",
@@ -284,8 +286,8 @@ def test_a_value_carrying_a_comment_marker_is_quoted(
     """
     branch = f"claude/notes{PersistentVariables.comment_marker}2"
     step = PersistentVariables.resolve(
-        scratch_repository.project_root,
-        {PersonalNotesSetting.BRANCH.environment_variable: branch},
+        project_root=scratch_repository.project_root,
+        environment={PersonalNotesSetting.BRANCH.environment_variable: branch},
     )
     assert step.variable_lines == (
         f'{PersonalNotesSetting.BRANCH.environment_variable}="{branch}"',
@@ -300,8 +302,8 @@ def test_a_value_with_nothing_to_escape_is_left_bare(
     """
     branch = "claude/my-own-notes"
     step = PersistentVariables.resolve(
-        scratch_repository.project_root,
-        {PersonalNotesSetting.BRANCH.environment_variable: branch},
+        project_root=scratch_repository.project_root,
+        environment={PersonalNotesSetting.BRANCH.environment_variable: branch},
     )
     assert step.variable_lines == (
         f"{PersonalNotesSetting.BRANCH.environment_variable}={branch}",
@@ -312,7 +314,10 @@ def test_a_value_with_nothing_to_escape_is_left_bare(
 
 
 def test_enabling_actions_links_the_fork_s_own_actions_page():
-    instructions = "\n".join(ForkActions(FORK).instructions())
+    """
+    Enabling actions links the fork s own actions page.
+    """
+    instructions = "\n".join(ForkActions(repository=FORK).instructions())
 
     assert f"{Host.GITHUB.url}/{FORK.full_name}/actions" in instructions
 
@@ -324,12 +329,14 @@ def test_a_resolvable_fork_gets_every_step(
     All three steps are printed, with the two repository-specific ones first.
     """
     steps = ForkSetupSteps().steps_for_repository_checkout(
-        RepositoryCheckout(clone_with_fork_remote.project_root, {})
+        repository_checkout=RepositoryCheckout(
+            working_tree=clone_with_fork_remote.project_root, environment={}
+        )
     )
     assert steps == (
-        ForkLabels(FORK),
-        RepositoryAccess(FORK),
-        ForkActions(FORK),
+        ForkLabels(repository=FORK),
+        RepositoryAccess(repository=FORK),
+        ForkActions(repository=FORK),
         PersistentVariables(variable_lines=()),
     )
 
@@ -342,7 +349,9 @@ def test_the_repository_steps_are_dropped_when_no_fork_resolves(
     rather than steps addressed to a repository nobody could name.
     """
     steps = ForkSetupSteps().steps_for_repository_checkout(
-        RepositoryCheckout(scratch_repository.project_root, {})
+        repository_checkout=RepositoryCheckout(
+            working_tree=scratch_repository.project_root, environment={}
+        )
     )
     assert steps == (PersistentVariables(variable_lines=()),)
 
@@ -364,6 +373,9 @@ def test_running_the_module_prints_the_steps_for_its_own_clone(
     ).run()
     assert result.returncode == 0, result.stderr
     expected = SetupChecklist.from_repository_checkout(
-        DefaultPlaybook(), RepositoryCheckout(clone_with_fork_remote.project_root, {})
+        playbook=DefaultPlaybook(),
+        repository_checkout=RepositoryCheckout(
+            working_tree=clone_with_fork_remote.project_root, environment={}
+        ),
     )
     assert result.stdout == expected.render() + "\n"

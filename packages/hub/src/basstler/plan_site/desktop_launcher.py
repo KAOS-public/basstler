@@ -21,7 +21,7 @@ from basstler.text_file import TextFile
 # %% the launcher
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteLauncher(ABC):
     """
     A file among the user's applications that opens an address in their browser.
@@ -53,8 +53,8 @@ class SiteLauncher(ABC):
 
     @classmethod
     @abstractmethod
-    def for_current_user(
-        cls, url: str, environment: Mapping[str, str] = os.environ
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         """
         :param url: The address it opens.
@@ -74,7 +74,7 @@ class SiteLauncher(ABC):
         :return: The text of the launcher's file.
         """
         return TemplatePage.render_named_template(
-            self.template.name, name=self.listed_name, url=self.url
+            template_name=self.template.name, name=self.listed_name, url=self.url
         ).strip()
 
     def install(self) -> None:
@@ -82,7 +82,7 @@ class SiteLauncher(ABC):
         Write the launcher's file, replacing an earlier one.
         """
         self.application_directory.mkdir(parents=True, exist_ok=True)
-        TextFile(self.entry_path).write(f"{self.render()}\n")
+        TextFile(path=self.entry_path).write(text=f"{self.render()}\n")
 
 
 # %% the desktop entry
@@ -98,12 +98,14 @@ class DesktopLauncher(SiteLauncher):
         return SiteTemplate.LAUNCHER
 
     @classmethod
-    def for_current_user(
-        cls, url: str, environment: Mapping[str, str] = os.environ
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         return cls(
-            url,
-            UserDirectoryVariable.DATA_HOME.directory(environment)
+            url=url,
+            application_directory=UserDirectoryVariable.DATA_HOME.directory(
+                environment=environment
+            )
             / LauncherLocation.APPLICATIONS,
         )
 
@@ -126,12 +128,14 @@ class StartMenuShortcut(SiteLauncher):
         return SiteTemplate.START_MENU_SHORTCUT
 
     @classmethod
-    def for_current_user(
-        cls, url: str, environment: Mapping[str, str] = os.environ
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         return cls(
-            url,
-            UserDirectoryVariable.ROAMING_APPLICATION_DATA.directory(environment)
+            url=url,
+            application_directory=UserDirectoryVariable.ROAMING_APPLICATION_DATA.directory(
+                environment=environment
+            )
             / LauncherLocation.START_MENU_PROGRAMS,
         )
 

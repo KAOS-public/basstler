@@ -36,8 +36,9 @@ from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.transcript import SessionTranscript
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -120,7 +121,9 @@ class OwedReview(ValidatedJSONModel):
         """
         The code review the branch owes, on its pull request.
         """
-        return CodeReviewInvocation(self.pull_request_number, self.effort)
+        return CodeReviewInvocation(
+            pull_request_number=self.pull_request_number, effort=self.effort
+        )
 
     @property
     def review_request(self) -> str:
@@ -148,7 +151,7 @@ class OwedReview(ValidatedJSONModel):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OwedReviewLedger:
     """
     The owed reviews of the repository a checkout belongs to, one file per branch,
@@ -160,41 +163,43 @@ class OwedReviewLedger:
     The checkout whose repository keeps the ledger.
     """
 
-    def path_for(self, branch: str) -> Path:
+    def path_for(self, *, branch: str) -> Path:
         """
         :return: The file recording the review *branch* owes.
         """
-        directory = self.git.repository_state_path(PlanStateLocation.OWED_REVIEWS)
+        directory = self.git.repository_state_path(
+            location=PlanStateLocation.OWED_REVIEWS
+        )
         return directory / f"{branch}.json"
 
-    def owe(self, review: OwedReview) -> None:
+    def owe(self, *, review: OwedReview) -> None:
         """
         Record *review* as owed, replacing what its branch owed before.
         """
-        path = self.path_for(review.branch)
+        path = self.path_for(branch=review.branch)
         path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path).write(json.dumps(review.to_json()))
+        TextFile(path=path).write(text=json.dumps(review.to_json()))
 
-    def owed_by(self, branch: str) -> OwedReview | None:
+    def owed_by(self, *, branch: str) -> OwedReview | None:
         """
         :return: The review *branch* owes, ``None`` when it owes none.
         """
-        path = self.path_for(branch)
+        path = self.path_for(branch=branch)
         if not path.is_file():
             return None
-        return OwedReview.from_json(json.loads(TextFile(path).read()))
+        return OwedReview.from_json(data=json.loads(TextFile(path=path).read()))
 
-    def settle(self, branch: str) -> None:
+    def settle(self, *, branch: str) -> None:
         """
         Record that *branch* no longer owes a review.
         """
-        self.path_for(branch).unlink(missing_ok=True)
+        self.path_for(branch=branch).unlink(missing_ok=True)
 
 
 # %% the turn's end
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KickoffEnd:
     """
     The checked-out branch of a checkout, and how far its kickoff's review has got.
@@ -210,7 +215,7 @@ class KickoffEnd:
     The efforts the review is asked for at, matched to the session's within them.
     """
 
-    def answer(self, turn: EndingTurn) -> ContinuedTurn | LaterStepsHeld | None:
+    def answer(self, *, turn: EndingTurn) -> ContinuedTurn | LaterStepsHeld | None:
         """
         Move the checked-out branch's owed review on by what *turn* and the checkout
         show, each request made once.
@@ -222,29 +227,31 @@ class KickoffEnd:
         owed = self.owed_review()
         if owed is None:
             return None
-        ledger = OwedReviewLedger(self.git)
-        if owed.stage is ReviewStage.OWED and not self.is_ready_for_review(owed):
+        ledger = OwedReviewLedger(git=self.git)
+        if owed.stage is ReviewStage.OWED and not self.is_ready_for_review(owed=owed):
             return None
         if owed.stage is ReviewStage.OWED or (
             owed.stage is ReviewStage.HANDED_OUT
-            and not SessionTranscript(turn.transcript_path).ran(owed.review_invocation)
+            and not SessionTranscript(path=turn.transcript_path).ran(
+                invocation=owed.review_invocation
+            )
         ):
             requested = replace(
                 owed,
                 stage=ReviewStage.REQUESTED,
                 effort=self.review_efforts.matching_session(),
             )
-            ledger.owe(requested)
-            return ContinuedTurn(requested.review_request)
+            ledger.owe(review=requested)
+            return ContinuedTurn(reason=requested.review_request)
         if turn.awaits_subagent:
             return LaterStepsHeld()
         if self.is_published():
-            ledger.settle(owed.branch)
+            ledger.settle(branch=owed.branch)
             return None
         if owed.stage is ReviewStage.FIXES_PUSH_REQUESTED:
             return LaterStepsHeld()
-        ledger.owe(replace(owed, stage=ReviewStage.FIXES_PUSH_REQUESTED))
-        return ContinuedTurn(owed.fixes_push_request)
+        ledger.owe(review=replace(owed, stage=ReviewStage.FIXES_PUSH_REQUESTED))
+        return ContinuedTurn(reason=owed.fixes_push_request)
 
     def hand_out(self) -> str | None:
         """
@@ -257,22 +264,22 @@ class KickoffEnd:
         owed = self.owed_review()
         if owed is None or owed.stage is not ReviewStage.OWED:
             return None
-        if not self.is_ready_for_review(owed):
+        if not self.is_ready_for_review(owed=owed):
             return None
         handed_out = replace(
             owed,
             stage=ReviewStage.HANDED_OUT,
             effort=self.review_efforts.matching_session(),
         )
-        OwedReviewLedger(self.git).owe(handed_out)
+        OwedReviewLedger(git=self.git).owe(review=handed_out)
         return handed_out.review_request
 
-    def is_ready_for_review(self, owed: OwedReview) -> bool:
+    def is_ready_for_review(self, *, owed: OwedReview) -> bool:
         """
         :param owed: The checked-out branch's owed review.
         :return: Whether its work is pushed and changes something beyond its base.
         """
-        return self.is_published() and self.differs_from_base(owed)
+        return self.is_published() and self.differs_from_base(owed=owed)
 
     def owed_review(self) -> OwedReview | None:
         """
@@ -280,29 +287,31 @@ class KickoffEnd:
             no branch is checked out.
         """
         branch = self.git.checked_out_branch()
-        return OwedReviewLedger(self.git).owed_by(branch) if branch else None
+        return OwedReviewLedger(git=self.git).owed_by(branch=branch) if branch else None
 
     def is_published(self) -> bool:
         """
         :return: Whether every change to a tracked file is committed and pushed.
         """
-        if self.git.run("status", "--porcelain", "--untracked-files=no"):
+        if self.git.run("status", GitOption.PORCELAIN, GitOption.TRACKED_FILES_ONLY):
             return False
-        return self.git.commit_or_none("@{upstream}") == self.git.commit_at("HEAD")
+        return self.git.commit_or_none(reference="@{upstream}") == self.git.commit_at(
+            reference="HEAD"
+        )
 
-    def differs_from_base(self, owed: OwedReview) -> bool:
+    def differs_from_base(self, *, owed: OwedReview) -> bool:
         """
         :return: Whether the branch of *owed* has changes beyond its published base;
             ``False`` while the checkout has no copy of that base.
         """
-        if self.git.commit_or_none(owed.base_reference) is None:
+        if self.git.commit_or_none(reference=owed.base_reference) is None:
             return False
         return bool(
-            self.git.run("diff", "--name-only", f"{owed.base_reference}...HEAD")
+            self.git.run("diff", GitOption.NAME_ONLY, f"{owed.base_reference}...HEAD")
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KickoffReviewStep(TurnEndStep):
     """
     Asks for the checked-out branch's closing code review, and holds the later steps
@@ -318,17 +327,20 @@ class KickoffReviewStep(TurnEndStep):
     def phase(cls) -> TurnEndPhase:
         return TurnEndPhase.CHANGE_THE_WORK
 
-    def kickoff_end(self, project_root: Path) -> KickoffEnd:
+    def kickoff_end(self, *, project_root: Path) -> KickoffEnd:
         """
         :param project_root: The checkout the session works in.
         :return: The end of its kickoff, asking for the review at this step's efforts.
         """
-        return KickoffEnd(GitCommandRunner(project_root), self.review_efforts)
+        return KickoffEnd(
+            git=GitCommandRunner(working_directory=project_root),
+            review_efforts=self.review_efforts,
+        )
 
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
-        return self.kickoff_end(project_root).answer(turn)
+        return self.kickoff_end(project_root=project_root).answer(turn=turn)
 
 
 # %% the command line
@@ -349,10 +361,10 @@ def request_review() -> StackExitCode:
     :return: :attr:`StackExitCode.SUCCESS`.
     """
     project_root = Path.cwd()
-    steps = PlaybookFile(project_root).read().components_of(KickoffReviewStep) or (
-        KickoffReviewStep(),
-    )
-    request = steps[0].kickoff_end(project_root).hand_out()
+    steps = PlaybookFile(project_root=project_root).read().components_of(
+        kind=KickoffReviewStep
+    ) or (KickoffReviewStep(),)
+    request = steps[0].kickoff_end(project_root=project_root).hand_out()
     logger.info(
         request
         or "No code review to hand out: the branch owes none, its work is not yet "

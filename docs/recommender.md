@@ -22,13 +22,21 @@ thing to do is a task, and a task source draws it:
 
 | Task source | What it draws |
 |---|---|
-| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, merge it. The first stage that applies is the task. |
-| `startable-item` | A plan item that is not started, has no open pull request, and whose dependencies are all ready to build on. |
-| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
+| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. The first stage that applies is the task. |
+| `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
+| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out, also once the plan is gone: its title starts with `[plan-tracking] `. It ranks as a `bug`. |
 
 A pull request only needs merging when it merges into its repository's default branch, is
 out of draft, its checks passed, every review thread is resolved and no reviewer is asked
-for.
+for. When all of that holds but no check tested it - none reported, as in a repository
+without CI, or every one was skipped or neutral - you are asked to test it yourself first,
+and it ranks like any other open pull request, unless GitHub holds it for a review or check
+it requires.
+
+A fork's pull request with an open upstream one lands through that one: whatever its
+checks say, it waits for the review there and is never yours to merge. When GitHub did
+not let the build read the upstream's pull requests, one that would otherwise be yours to
+test or merge waits as well, and its reason says that the upstream could not be read.
 
 Work that waits on someone else is listed and never ranked. A pull request waits when its
 checks still run, when it waits for someone else's review, or when it is stacked on
@@ -39,7 +47,9 @@ assigned only to other accounts. An item set aside is neither a task nor waiting
 counted as waiting on another: a deferred item, and every item of a plan handed over to
 someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
 that depends on handed-over work not done yet waits on its receiver, linking the handover
-pull request where there is one.
+pull request where there is one, else its own card. A blocked item without an open pull request whose
+dependencies are all ready is held by its blocker alone: it is listed apart, with what the
+blocker says, since that can be your own decision.
 
 Six rules order the tasks, and each rule decides only what the rules before it leave equal:
 
@@ -49,6 +59,8 @@ Six rules order the tasks, and each rule decides only what the rules before it l
 4. An open pull request that already has a review comes before one that has none.
 5. Higher leverage first. A task's leverage is the number of items still to be done that
    wait on its item, directly or through other items, in any plan of the same repository.
+   An item waits on the items its `depends_on` names. If its open pull request merges into
+   the branch of another item's open pull request, it waits on that item too.
    A done or deferred item does not count. Nothing is written in `plan.yaml` for it.
 6. The smaller size bucket first. A task that is not sized comes last.
 
@@ -90,13 +102,19 @@ shows it:
 |---|---|
 | The strip | How many plan items' pull requests wait for someone else's review, teammates' included, against the policy's `awaiting_review_limit`; when the ranking was built; and a Refresh button, which waits for a newer ranking (below). |
 | Today | A menu showing the possible day queues. Choosing one shows its queue at once: "Do this now", the day's first task, then the rest of its queue and its points against the budget. The browser keeps the choice for the next visit. Today sits beside the repositories, and above them at phone width. |
-| The Recommended tab | What to fix, folded into one line naming how many tasks need it, every ranked task grouped by kind in rank order, and the work waiting on someone else. `#recommended` at the end of the hub's address opens it. |
+| The Recommended tab | What to fix, folded into one line naming how many tasks need it, every ranked task grouped by kind in rank order, the items held by a blocker, and the work waiting on someone else. `#recommended` at the end of the hub's address opens it. |
 
 Each task shows its reasons as chips, the one naming its pull request linking it, and two
 actions. The first is the one its item's card offers, such as Start now or Resolve, which
 copies its command, or Open for an issue. Why says where the task ranks and what to fix
 about it. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
+
+Beside "committed items waiting on it", a task shows "can start once this lands": how many
+of those items cannot start yet, and can once its work lands. They are not started, have
+neither a blocker nor an open pull request, and everything else their `depends_on` names is
+ready to build on. A task that is ready to build on itself holds none of them. The number
+does not order the tasks.
 
 The hub reads `recommendations.json` past every cache when it opens, and offers the newer
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then

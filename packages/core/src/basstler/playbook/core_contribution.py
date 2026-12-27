@@ -22,6 +22,6 @@ class CoreContribution(PackageContribution):
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(skills_app),
-            StopHook(PackageModuleCommand(basstler.playbook.turn_end)),
+            CommandGroup(app=skills_app),
+            StopHook(command=PackageModuleCommand(module=basstler.playbook.turn_end)),
         )

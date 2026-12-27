@@ -89,15 +89,15 @@ class HeadingShift(IntEnum):
             str(level) for level in range(1, HeadingShift.DEEPEST_LEVEL + 1)
         )
         return MarkupTag(
-            RegularExpression.literal("/")
+            RegularExpression.literal(text="/")
             .optional()
-            .captured_as(HeadingTagGroup.CLOSING_MARK),
+            .captured_as(group=HeadingTagGroup.CLOSING_MARK),
             "h",
-            CharacterSet.any_of(levels).captured_as(HeadingTagGroup.LEVEL),
+            CharacterSet.any_of(levels).captured_as(group=HeadingTagGroup.LEVEL),
         ).compiled()
 
     @classmethod
-    def shifted(cls, heading_tag_match: re.Match[str]) -> str:
+    def shifted(cls, *, heading_tag_match: re.Match[str]) -> str:
         """
         Shift one heading tag match down by :attr:`LEVELS`, capped at
         :attr:`DEEPEST_LEVEL`.
@@ -115,20 +115,15 @@ class HeadingShift(IntEnum):
 
 def create_template_environment() -> jinja2.Environment:
     """
-    Build the Jinja2 environment every template renders through.
-
-    Autoescaping is on for every value substituted into an HTML template - the
-    one deliberately unescaped value either script ever passes in
-    (already-rendered roadmap markdown HTML) is marked with Jinja2's
-    ``| safe`` filter at its point of use in the template itself, rather
-    than disabling escaping globally and trusting every call site to
-    remember to escape by hand. A template of any other format is rendered as
-    written.
+    Build the Jinja2 environment every template renders through, autoescaping every
+    value substituted into an HTML template.
 
     :return: A configured, ready-to-use Jinja2 environment.
     """
     environment = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)),
+        loader=jinja2.FileSystemLoader(
+            INSTALLED_PACKAGE.every(path=ShippedPath.TEMPLATES)
+        ),
         autoescape=jinja2.select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
@@ -161,10 +156,10 @@ class TemplatePage(ABC):
         :param context: The values the template substitutes, by name.
         :return: The page's rendered HTML.
         """
-        return self.render_named_template(self.template, **context)
+        return self.render_named_template(template_name=self.template, **context)
 
     @staticmethod
-    def render_named_template(template_name: str, **context: Any) -> str:
+    def render_named_template(*, template_name: str, **context: Any) -> str:
         """
         :param template_name: The file name of a template in
             :attr:`~basstler.locations.ShippedPath.TEMPLATES` of a distribution.
@@ -177,15 +172,8 @@ class TemplatePage(ABC):
 
 def render_markdown_to_html(markdown_text: str) -> str:
     """
-    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML.
-
-    Delegates to the ``markdown`` library (with its ``tables`` and
-    ``fenced_code`` extensions) rather than a hand-rolled parser, then
-    sanitizes the result with ``nh3`` - the ``markdown`` library passes raw
-    HTML embedded in its source through unchanged, and this function's
-    output is later marked ``| safe`` and embedded directly into a published
-    page, so a ``<script>`` tag or an event-handler attribute in a
-    contributor-authored ``roadmap.md`` must not survive to here.
+    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML, sanitized
+    so no script or event handler in the source survives.
 
     :param markdown_text: The raw markdown source (typically a plan's
         ``roadmap.md``).
@@ -197,7 +185,12 @@ def render_markdown_to_html(markdown_text: str) -> str:
         markdown_text, extensions=["tables", "fenced_code"]
     )
     sanitized_html_text = nh3.clean(html_text, link_rel=None)
-    return HeadingShift.tag_pattern().sub(HeadingShift.shifted, sanitized_html_text)
+    return HeadingShift.tag_pattern().sub(
+        lambda heading_tag_match: HeadingShift.shifted(
+            heading_tag_match=heading_tag_match
+        ),
+        sanitized_html_text,
+    )
 
 
 def sanitize_http_url(url: str | None) -> str | None:

@@ -56,12 +56,17 @@ class MarkViewedInputs(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_pull_request(cls, pull_request: PullRequestReference) -> MarkViewedInputs:
+    def from_pull_request(
+        cls, *, pull_request: PullRequestReference
+    ) -> MarkViewedInputs:
         """
         :param pull_request: The pull request whose files are marked.
         :return: The inputs naming it, as text like every dispatched input.
         """
-        return cls(str(pull_request.number), pull_request.repository.full_name)
+        return cls(
+            pull_request=str(pull_request.number),
+            repository=pull_request.repository.full_name,
+        )
 
 
 class MarkViewedDispatch(WorkflowDispatch):
@@ -75,7 +80,7 @@ class MarkViewedDispatch(WorkflowDispatch):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkViewedRequest:
     """
     Asks the workflow of one repository to mark one pull request's mechanical files
@@ -92,19 +97,21 @@ class MarkViewedRequest:
     The pull request whose files are marked.
     """
 
-    def send(self, client: GitHubAttemptClient) -> str:
+    def send(self, *, client: GitHubAttemptClient) -> str:
         """
         :param client: Reads the workflow repository and sends the dispatch.
         :return: The page listing the workflow's runs, where this one's outcome shows.
         :raises MarkViewedWorkflowRefused: If GitHub refuses either call.
         """
-        refusal = self.start_workflow_and_return_refusal(client)
+        refusal = self.start_workflow_and_return_refusal(client=client)
         if refusal is not None:
-            raise MarkViewedWorkflowRefused(self.workflow_repository, refusal)
+            raise MarkViewedWorkflowRefused(
+                workflow_repository=self.workflow_repository, reason=refusal
+            )
         return self.runs_page
 
     def start_workflow_and_return_refusal(
-        self, client: GitHubAttemptClient
+        self, *, client: GitHubAttemptClient
     ) -> str | None:
         """
         Start the workflow.
@@ -112,15 +119,19 @@ class MarkViewedRequest:
         :param client: Reads the workflow repository and sends the dispatch.
         :return: What GitHub refused either call with, ``None`` once it started.
         """
-        details = RepositoryDetailsRead(self.workflow_repository).attempt(client)
+        details = RepositoryDetailsRead(repository=self.workflow_repository).attempt(
+            client=client
+        )
         if details.resource is None:
             return details.response.failure.error_message()
         dispatch = client.attempt_send(
-            MarkViewedDispatch(
-                self.workflow_repository,
-                WorkflowLocation.MARK_VIEWED,
-                details.resource.default_branch.name,
-                MarkViewedInputs.from_pull_request(self.pull_request),
+            write=MarkViewedDispatch(
+                repository=self.workflow_repository,
+                workflow_path=WorkflowLocation.MARK_VIEWED,
+                ref=details.resource.default_branch.name,
+                inputs=MarkViewedInputs.from_pull_request(
+                    pull_request=self.pull_request
+                ),
             )
         )
         if dispatch.failure is not None:
@@ -132,7 +143,9 @@ class MarkViewedRequest:
         """
         The page listing the workflow's runs.
         """
-        return self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)
+        return self.workflow_repository.workflow_page_url(
+            workflow=WorkflowLocation.MARK_VIEWED
+        )
 
 
 # %% marking by whichever route works
@@ -152,7 +165,7 @@ class DirectMarkingRefusal(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ViewedMarkingRoutes:
     """
     Marks a pull request's mechanical files viewed directly, and where that fails or
@@ -184,7 +197,7 @@ class ViewedMarkingRoutes:
     Whether to mark them only directly, never through Actions.
     """
 
-    def mark(self, outcome: TriageOutcome) -> str:
+    def mark(self, *, outcome: TriageOutcome) -> str:
         """
         :param outcome: The triaged pull request.
         :return: What was done, as one line.
@@ -194,7 +207,7 @@ class ViewedMarkingRoutes:
         if self.in_cloud_session:
             direct_refusal = DirectMarkingRefusal.IN_CLOUD_SESSION
         else:
-            direct_refusal = "; ".join(self.marking.refusals(outcome))
+            direct_refusal = "; ".join(self.marking.refusals(outcome=outcome))
         pull_request = self.request.pull_request
         if not direct_refusal:
             return (
@@ -202,14 +215,16 @@ class ViewedMarkingRoutes:
                 f"{pull_request.url} viewed"
             )
         if self.directly:
-            raise GraphQLErrorsReturned((direct_refusal,))
-        workflow_refusal = self.request.start_workflow_and_return_refusal(self.client)
+            raise GraphQLErrorsReturned(messages=(direct_refusal,))
+        workflow_refusal = self.request.start_workflow_and_return_refusal(
+            client=self.client
+        )
         if workflow_refusal is not None:
             raise FilesNotMarkedViewed(
-                pull_request,
-                direct_refusal,
-                self.request.workflow_repository,
-                workflow_refusal,
+                pull_request=pull_request,
+                direct_refusal=direct_refusal,
+                workflow_repository=self.request.workflow_repository,
+                workflow_refusal=workflow_refusal,
             )
         return (
             f"Marking directly failed ({direct_refusal}), so "

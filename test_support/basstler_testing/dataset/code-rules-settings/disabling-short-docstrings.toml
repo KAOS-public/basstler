@@ -1,0 +1,3 @@
+# A project not following the rule on long docstrings.
+[tool.basstler.code-rules]
+disabled-rules = ["DocumentationRules.SHORT_DOCSTRINGS"]

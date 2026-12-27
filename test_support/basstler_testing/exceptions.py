@@ -14,7 +14,7 @@ from basstler.package_map import Distribution
 # %% the suite's own environment
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IncompleteSuiteEnvironmentError(DataclassException, RuntimeError):
     """
     Raised when a stand-in for the package's environment would run an interpreter that
@@ -39,3 +39,31 @@ class IncompleteSuiteEnvironmentError(DataclassException, RuntimeError):
             f"run the test in the tests of the {Distribution.META_PACKAGE} distribution, "
             "whose environment holds every distribution"
         )
+
+
+# %% fixture plans
+
+
+@dataclass(kw_only=True)
+class UnknownFixtureItemError(DataclassException, KeyError):
+    """
+    Raised when a fixture plan's manifest holds no item of the id asked for.
+    """
+
+    plan_identifier: str
+    """
+    The fixture plan searched.
+    """
+
+    item_identifier: str
+    """
+    The id no item of it holds.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no item {self.item_identifier!r} in fixture plan {self.plan_identifier!r}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "add the item to the fixture plan's manifest, or ask for one it holds"

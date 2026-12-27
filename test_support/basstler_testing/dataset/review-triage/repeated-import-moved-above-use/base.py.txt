@@ -1,0 +1,6 @@
+from math import e as value
+value = 3
+
+print(value)
+from math import e as value
+from math import e as value

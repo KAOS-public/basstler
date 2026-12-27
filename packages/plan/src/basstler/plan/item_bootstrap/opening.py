@@ -4,9 +4,6 @@ Opening an item's work: its branch and its draft pull request.
 
 from __future__ import annotations
 
-import json
-import urllib.error
-import urllib.request
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,6 +11,12 @@ from pathlib import Path
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable
+from basstler.github.client import (
+    GitHubHttpClient,
+    GitHubRestClient,
+    UnauthenticatedGitHubRestClient,
+)
+from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -27,14 +30,17 @@ from basstler.plan.item_bootstrap.exceptions import (
     BranchAlreadyPublishedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
+    UnknownBaseBranchError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.kickoff_review import OwedReview, OwedReviewLedger
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
 )
+from basstler.git.command_options import GitOption
 
 # %% opening the work
 
@@ -46,17 +52,20 @@ class PullRequestOpener(ABC):
     """
 
     @abstractmethod
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Create *pull_request*.
 
         :param pull_request: The pull request to create.
         :raises PullRequestRefusedError: If the remote declines it.
+        :raises PullRequestUnconfirmedError: If the remote does not answer.
         :return: The created pull request.
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubPullRequestOpener(PullRequestOpener):
     """
     Opens pull requests through GitHub's REST API.
@@ -70,40 +79,31 @@ class GitHubPullRequestOpener(PullRequestOpener):
     The API host, overridable for a GitHub Enterprise deployment.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
-        http_request = urllib.request.Request(
-            f"{self.api_root}/{pull_request.path}",
-            data=json.dumps(pull_request.to_json()).encode(),
-            method="POST",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "application/json",
-                **self.authorization_headers(),
-            },
-        )
-        try:
-            with urllib.request.urlopen(http_request) as response:
-                created = json.loads(response.read())
-        except urllib.error.HTTPError as error:
-            raise PullRequestRefusedError(
-                detail=f"{error.code} {error.read().decode(errors='replace').strip()}"
-            ) from error
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
+        response = self.client.attempt_send(write=pull_request)
+        if isinstance(response.failure, GitHubUnreachableError):
+            raise PullRequestUnconfirmedError(detail=response.failure.error_message())
+        if response.failure is not None:
+            raise PullRequestRefusedError(detail=response.failure.error_message())
         return PullRequestReference(
-            pull_request.base.repository, created[PullRequestField.NUMBER.key]
+            repository=pull_request.base.repository,
+            number=response.body[PullRequestField.NUMBER.key],
         )
 
-    @staticmethod
-    def authorization_headers() -> dict[str, str]:
+    @property
+    def client(self) -> GitHubHttpClient:
         """
-        The ``Authorization`` header, when the environment carries a token to send.
-
-        :return: The header, or an empty mapping when there is no token.
+        What the creation is sent through, sending the environment's token if it carries
+        one.
         """
-        token = GitHubCredentialVariable.first_token()
-        return {"Authorization": f"Bearer {token}"} if token else {}
+        if GitHubCredentialVariable.first_set() is None:
+            return UnauthenticatedGitHubRestClient(api_root=self.api_root)
+        return GitHubRestClient(api_root=self.api_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkOpenRequest:
     """
     What opening an item's work needs: the branch to create and the pull request to open
@@ -150,16 +150,12 @@ class WorkOpenRequest:
 
     pull_request_number: int | None = None
     """
-    A pull request the caller has already created, recorded instead of creating one.
-
-    A pull request this module creates is attributed to the app the request is proxied
-    through rather than to the person whose work it is, so a caller that can create one
-    under its own identity should, and hand the number here. Left unset, the module
-    creates it - which is what an unattended run with no session has to do.
+    A pull request the caller has already created, so that it is attributed to them;
+    ``None`` to have this module create it.
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorkOpener:
     """
     The git half of opening an item's work: branch from the base, mark the start, and
@@ -176,7 +172,7 @@ class WorkOpener:
     The remote the branch is published to.
     """
 
-    def publish(self, request: WorkOpenRequest) -> None:
+    def publish(self, *, request: WorkOpenRequest) -> None:
         """
         Create the branch from its base and push it, so a pull request has a head.
 
@@ -185,36 +181,57 @@ class WorkOpener:
         a commit its base does not have.
 
         :param request: The work being opened.
+        :raises UnknownBaseBranchError: If this clone has no branch of the base's name.
         """
-        checkout = ProjectCheckout(self.project_root)
-        checkout.run_git("checkout", "-b", request.branch, request.base_branch)
+        checkout = ProjectCheckout(project_root=self.project_root)
+        base_reference = f"{Branch.namespace}/{request.base_branch}"
+        if not checkout.attempt_git(
+            "show-ref", GitOption.VERIFY, GitOption.QUIET, base_reference
+        ).succeeded:
+            raise UnknownBaseBranchError(base_branch=request.base_branch)
+        checkout.run_git(
+            "checkout", GitOption.NEW_BRANCH, request.branch, base_reference
+        )
         checkout.run_git(
             "commit",
-            "--allow-empty",
-            "--quiet",
-            "-m",
+            GitOption.ALLOW_EMPTY,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
-        checkout.run_git("push", "-u", self.remote, request.branch)
+        branch_reference = f"{Branch.namespace}/{request.branch}"
+        checkout.run_git(
+            "push",
+            GitOption.SET_UPSTREAM,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
+            f"{branch_reference}:{branch_reference}",
+        )
 
     def open(
         self,
+        *,
         request: WorkOpenRequest,
         pull_request_opener: PullRequestOpener | None = None,
     ) -> BootstrapReport:
         """
         Create the item's branch and draft pull request, record both on the item, and
         record the code review its pull request is owed. A pull request the remote
-        declines leaves the published branch but not the manifest; every other refusal
-        leaves nothing behind.
+        declines or does not answer leaves the published branch; a refused save leaves
+        the pull request too. Every other refusal leaves nothing behind.
 
         :param request: The work to open.
         :param pull_request_opener: What creates the pull request, defaulting to GitHub.
         :raises UnknownItemError: If the plan does not track the item yet.
+        :raises ItemInBracketsError: If the item is not written over lines of its own.
         :raises PullRequestDetailsMissingError: If it must create a pull request but was
             given nothing to create one from.
         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
+        :raises UnknownBaseBranchError: If it must create the branch and this clone has
+            no branch of the base's name.
         :raises PullRequestRefusedError: If the pull request could not be created.
+        :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
+        :raises PlanSaveRefusedError: If the edited plan breaks a rule or a size limit.
         :return: What was opened.
         """
         opener = pull_request_opener or GitHubPullRequestOpener()
@@ -224,44 +241,61 @@ class WorkOpener:
             raise PullRequestDetailsMissingError(
                 item_identifier=request.item_identifier
             )
-        documents = PlanDocuments.load(request.plan_identifier, self.project_root)
-        repository = documents.repository_for(request.item_identifier)
+        documents = PlanDocuments.load(
+            plan_identifier=request.plan_identifier, project_root=self.project_root
+        )
+        repository = documents.repository_for(item_identifier=request.item_identifier)
+        manifest_text = ManifestText.from_text(manifest_text=documents.manifest_text)
+        # An item whose lines cannot be edited is refused before anything is published.
+        manifest_text.locate_item_block(
+            plan_identifier=request.plan_identifier,
+            item_identifier=request.item_identifier,
+        )
 
-        if not ProjectCheckout(self.project_root).branch_is_published(
-            request.branch, self.remote
+        if not ProjectCheckout(project_root=self.project_root).branch_is_published(
+            branch=request.branch, remote=self.remote
         ):
-            self.publish(request)
+            self.publish(request=request)
         elif request.pull_request_number is None:
             raise BranchAlreadyPublishedError(branch=request.branch, remote=self.remote)
 
         created = (
-            PullRequestReference(repository, request.pull_request_number)
+            PullRequestReference(
+                repository=repository, number=request.pull_request_number
+            )
             if request.pull_request_number is not None
             else opener.open_pull_request(
-                NewPullRequest(
-                    base=Branch(repository, request.base_branch),
-                    head=Branch(repository, request.branch),
+                pull_request=NewPullRequest(
+                    base=Branch(repository=repository, name=request.base_branch),
+                    head=Branch(repository=repository, name=request.branch),
                     title=request.pull_request_title,
                     body=request.pull_request_body,
                 )
             )
         )
 
-        manifest_text = ManifestText.from_text(
-            documents.manifest_text
-        ).with_item_fields(
-            request.plan_identifier,
-            request.item_identifier,
-            {
+        opened_manifest_text = manifest_text.set_item_fields(
+            plan_identifier=request.plan_identifier,
+            item_identifier=request.item_identifier,
+            values_by_key={
                 ManifestKey.BRANCH: request.branch,
                 ManifestKey.PULL_REQUEST_NUMBER: created.number,
                 ManifestKey.SESSION: request.session_url,
                 ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value,
             },
         )
-        documents.save(manifest_text, documents.roadmap_text, self.project_root)
-        OwedReviewLedger(GitCommandRunner(self.project_root)).owe(
-            OwedReview(request.branch, request.base_branch, self.remote, created.number)
+        saved = documents.save(
+            manifest_text=opened_manifest_text,
+            roadmap_text=documents.roadmap_text,
+            project_root=self.project_root,
+        )
+        OwedReviewLedger(git=GitCommandRunner(working_directory=self.project_root)).owe(
+            review=OwedReview(
+                branch=request.branch,
+                base_branch=request.base_branch,
+                remote=self.remote,
+                pull_request_number=created.number,
+            )
         )
         return BootstrapReport(
             plan_identifier=request.plan_identifier,
@@ -270,5 +304,8 @@ class WorkOpener:
             pull_request_number=created.number,
             pull_request_url=(
                 created.url if request.pull_request_number is None else None
+            ),
+            removal=LandedRemoval.from_saved_plan(
+                saved=saved, item_identifier=request.item_identifier
             ),
         )

@@ -18,7 +18,8 @@ def plugin():
     The repository's plugin, as the default playbook defines it.
     """
     return PluginFiles.from_playbook(
-        PluginRoot(RepositoryLocation.PLUGIN), DefaultPlaybook()
+        plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN),
+        playbook=DefaultPlaybook(),
     )
 
 

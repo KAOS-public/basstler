@@ -18,7 +18,7 @@ class AbsentAsEmpty(RawValueReader):
     Reads a text GitHub reports as null as empty text.
     """
 
-    def read(self, value: str | None) -> str:
+    def read(self, *, value: str | None) -> str:
         return value or ""
 
 
