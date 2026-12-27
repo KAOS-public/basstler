@@ -9,12 +9,13 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.commit_tree import PythonFileName
+from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
@@ -210,9 +211,9 @@ class JudgmentContext:
     Classes a file may replace by a subclass the pull request adds, as renames.
     """
 
-    rules: frozenset[TriageRule] = frozenset()
+    rules: frozenset[TriageRule] = TriageRule.on_by_default
     """
-    The opt-in rules in force.
+    The rules in force.
     """
 
     member_renamer: MemberRenamer | None = None
@@ -233,6 +234,30 @@ class JudgmentContext:
     """
     The reasons for review the judgments of the file being judged found so far.
     """
+
+    base_modules: CommitModules | None = field(default=None)
+    """
+    The base commit's modules, which say the package each version of a file is in;
+    ``None`` leaves that to the directories holding the file.
+    """
+
+    head_modules: CommitModules | None = field(default=None)
+    """
+    The head commit's modules, as :attr:`base_modules`.
+    """
+
+    @staticmethod
+    def package_of(
+        *, modules: CommitModules | None, path: PurePosixPath
+    ) -> tuple[str, ...]:
+        """
+        :param modules: The modules of the commit holding the file, if known.
+        :param path: The file's path.
+        :return: The package its relative imports start from.
+        """
+        if modules is None:
+            return path.parent.parts
+        return modules.package(path=path)
 
     @cached_property
     def substituted(self) -> JudgmentContext:
@@ -374,8 +399,8 @@ class PythonComparison(ContentComparison):
         self, *, base_text: str, head_text: str, context: JudgmentContext
     ) -> ChangeKinds | None:
         return self.source_changes(
-            base=PythonSource(text=base_text),
-            head=PythonSource(text=head_text),
+            base=PythonSource.from_text(text=base_text),
+            head=PythonSource.from_text(text=head_text),
             context=context,
         )
 
@@ -384,12 +409,22 @@ class PythonComparison(ContentComparison):
     ) -> ChangeKinds | None:
         """
         :meth:`ContentComparison.changes`, resolving each version's relative imports
-        against the directory holding it.
+        against the package it is in.
         """
         base_path = change.previous_path or change.path
         return self.source_changes(
-            base=PythonSource(text=change.base_text, package=base_path.parent.parts),
-            head=PythonSource(text=change.head_text, package=change.path.parent.parts),
+            base=PythonSource.from_text(
+                text=change.base_text,
+                package=context.package_of(
+                    modules=context.base_modules, path=base_path
+                ),
+            ),
+            head=PythonSource.from_text(
+                text=change.head_text,
+                package=context.package_of(
+                    modules=context.head_modules, path=change.path
+                ),
+            ),
             context=context,
         )
 

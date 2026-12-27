@@ -17,7 +17,7 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.member_resolver import MemberResolver, PossibleSubclass
 from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -50,17 +50,22 @@ class RenameDetection(RenameSource):
         for change in changes.files:
             if PythonComparison.applies(change=change):
                 self.collect(
-                    base=PythonSource(text=change.base_text),
-                    head=PythonSource(text=change.head_text),
+                    base=PythonSource.from_text(text=change.base_text),
+                    head=PythonSource.from_text(text=change.head_text),
                     candidates=candidates,
                 )
-        base = changes.commits.base_tree
-        head = changes.commits.head_tree
+        consistent = candidates.consistent()
+        kept_in_head = changes.commits.head_tree.mentioned_words(
+            words=frozenset(consistent)
+        )
+        already_in_base = changes.commits.base_tree.mentioned_words(
+            words=frozenset(consistent.values())
+        )
         return RenameDecisions(
             accepted=tuple(
                 Rename(old=old, new=new, found_by=self)
-                for old, new in sorted(candidates.consistent().items())
-                if not head.mentions(word=old) and not base.mentions(word=new)
+                for old, new in sorted(consistent.items())
+                if old not in kept_in_head and new not in already_in_base
             )
         )
 
@@ -154,8 +159,8 @@ class MemberRenameDetection(RenameSource):
         ]
         sources = {
             change.path: (
-                PythonSource(text=change.base_text),
-                PythonSource(text=change.head_text),
+                PythonSource.from_text(text=change.base_text),
+                PythonSource.from_text(text=change.head_text),
             )
             for change in modules
         }
@@ -290,9 +295,9 @@ class HierarchyCheck:
     What the base commit's names refer to.
     """
 
-    subclasses: dict[
-        ModuleMember, list[tuple[ModuleMember | None, ast.ClassDef]] | None
-    ] = field(default_factory=dict)
+    subclasses: dict[ModuleMember, list[PossibleSubclass] | None] = field(
+        default_factory=dict
+    )
     """
     The classes that may inherit from each class looked up so far.
     """
@@ -339,11 +344,13 @@ class HierarchyCheck:
             != ()
         ):
             return False
-        for identity, definition in subclasses:
-            names = ClassStatement(definition=definition).attribute_names
+        for subclass in subclasses:
+            names = subclass.statement.attribute_names
             if rename.new_name in names or (
                 rename.old_name in names
-                and not self.is_renamed_alike(member=identity, rename=rename, kept=kept)
+                and not self.is_renamed_alike(
+                    member=subclass.identity, rename=rename, kept=kept
+                )
             ):
                 return False
         return all(

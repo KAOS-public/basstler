@@ -418,6 +418,21 @@ class GitOption(StrEnum):
     Prints each commit's parents after it.
     """
 
+    NO_FILE_NAMES = "-h"
+    """
+    Prints each match without the file it is in.
+    """
+
+    PATTERN_FILE = "-f"
+    """
+    The file holding the patterns to search for, one a line.
+    """
+
+    STANDARD_INPUT = "-"
+    """
+    Stands for the command's stdin where a file is named.
+    """
+
     PATTERN = "-e"
     """
     Takes the next argument as the pattern, even when it starts with ``-``.

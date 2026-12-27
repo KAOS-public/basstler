@@ -5,6 +5,7 @@ Tests for running git in a checkout.
 from __future__ import annotations
 
 import os
+import pickle
 import random
 import signal
 import subprocess
@@ -27,6 +28,7 @@ from basstler.git.commands import (
 from basstler.git.command_options import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
+from basstler.git.commit_tree import CommitTree
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
@@ -122,6 +124,89 @@ def test_a_missing_object_fails_the_read(tmp_path: Path) -> None:
 
     with pytest.raises(GitCommandFailed):
         git.object_texts(names=(f"{commit}:notes.txt", f"{commit}:absent.txt"))
+
+
+def test_existing_object_texts_leave_out_a_missing_object(tmp_path: Path) -> None:
+    """
+    Naming a file the commit does not have leaves it out, the others read as alone.
+    """
+    git, commit = committed_repository(
+        tmp_path, {"notes.txt": "notes", "lines.txt": "first\nsecond"}
+    )
+    present = (f"{commit}:notes.txt", f"{commit}:lines.txt")
+
+    texts = git.existing_object_texts(
+        names=(present[0], f"{commit}:absent.txt", present[1])
+    )
+
+    assert texts == {name: git.run("show", name) for name in present}
+
+
+def test_a_runner_that_read_objects_reads_them_in_another_process_too(
+    tmp_path: Path,
+) -> None:
+    """
+    A runner sent to another process leaves the command it reads objects through behind
+    and starts one of its own there.
+    """
+    git, commit = committed_repository(tmp_path, {"notes.txt": "notes"})
+    names = (f"{commit}:notes.txt",)
+    texts = git.object_texts(names=names)
+
+    sent = pickle.loads(pickle.dumps(git))
+
+    assert sent.object_texts(names=names) == texts
+    assert sent.object_stream.process.pid != git.object_stream.process.pid
+
+
+# %% what a command reads
+
+
+def test_a_command_reads_the_standard_input_it_is_given(tmp_path: Path) -> None:
+    """
+    Git reads the text from its stdin as it was given.
+    """
+    text = TextFile(path=DatasetLocation.NON_ASCII_TEXT).read()
+    git, commit = committed_repository(tmp_path, {"notes.txt": text})
+
+    hashed = git.attempt("hash-object", "--stdin", standard_input=f"{text}\n")
+
+    assert hashed.output == git.run("rev-parse", f"{commit}:notes.txt")
+
+
+# %% searching a commit for words
+
+
+def test_mentioned_words_are_those_a_whole_word_search_finds(tmp_path: Path) -> None:
+    """
+    Of several words, those found are exactly those each search alone finds: a word only
+    part of a longer one, a dotted path and the name of a file included.
+    """
+    git, commit = committed_repository(
+        tmp_path,
+        {
+            "module.py": "from package.other import Name\nNameSuffix = Other\n",
+            "notes.md": "Other and Third",
+        },
+    )
+    tree = CommitTree(git=git, commit=commit)
+    words = frozenset(
+        {
+            "Name",
+            "Name2",
+            "Suffix",
+            "Other",
+            "Third",
+            "module",
+            "package.other",
+            "other.Name",
+        }
+    )
+
+    assert tree.mentioned_words(words=words) == frozenset(
+        word for word in words if tree.mentions(word=word)
+    )
+    assert "module" in tree.mentioned_words(words=words)
 
 
 # %% whitespace around a file's text

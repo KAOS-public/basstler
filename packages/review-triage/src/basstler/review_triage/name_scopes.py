@@ -8,7 +8,7 @@ import ast
 from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum, StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -181,6 +181,64 @@ class Comprehension(ComprehensionSyntax, DataclassInstanceEnum):
             ),
             None,
         )
+
+
+class BranchingStatement(Enum):
+    """
+    The statements whose code may run in part, or more than once, by their nodes' types.
+    """
+
+    IF = ast.If
+    """
+    An ``if`` statement.
+    """
+
+    FOR = ast.For
+    """
+    A ``for`` loop.
+    """
+
+    ASYNCHRONOUS_FOR = ast.AsyncFor
+    """
+    An ``async for`` loop.
+    """
+
+    WHILE = ast.While
+    """
+    A ``while`` loop.
+    """
+
+    WITH = ast.With
+    """
+    A ``with`` statement, whose context may swallow an exception.
+    """
+
+    ASYNCHRONOUS_WITH = ast.AsyncWith
+    """
+    An ``async with`` statement.
+    """
+
+    TRY = ast.Try
+    """
+    A ``try`` statement.
+    """
+
+    TRY_EXCEPT_GROUP = ast.TryStar
+    """
+    A ``try`` statement with ``except*`` handlers.
+    """
+
+    MATCH = ast.Match
+    """
+    A ``match`` statement.
+    """
+
+    @classproperty
+    def node_types(cls) -> tuple[type[ast.stmt], ...]:
+        """
+        The types of the statements' nodes.
+        """
+        return tuple(statement.value for statement in cls)
 
 
 # %% bindings
@@ -444,6 +502,12 @@ class NameScope:
     Its ``from module import *`` statements, which may bind names they do not list.
     """
 
+    statement_order: StatementOrder | None = None
+    """
+    Its statements in the order they run, ``None`` for a scope whose code is one
+    expression.
+    """
+
     @property
     def imports_everything(self) -> bool:
         """
@@ -485,6 +549,9 @@ class NameScope:
             bindings=reader.bindings_by_name(),
             class_body=isinstance(node, ast.ClassDef),
             star_imports=tuple(reader.star_imports),
+            statement_order=(
+                StatementOrder(code=node.body) if isinstance(node.body, list) else None
+            ),
         )
 
     @classmethod
@@ -518,6 +585,18 @@ class ScopeReader:
     """
     The ``from module import *`` statements found so far.
     """
+
+    @classmethod
+    def statement_bindings(
+        cls, *, statement: ast.stmt
+    ) -> dict[str, tuple[NameBinding, ...]]:
+        """
+        :param statement: A statement of a scope.
+        :return: The bindings it makes in the scope, by name.
+        """
+        reader = cls()
+        reader.read(code=[statement])
+        return reader.bindings_by_name()
 
     def bindings_by_name(self) -> dict[str, tuple[NameBinding, ...]]:
         """
@@ -589,8 +668,7 @@ class ScopeReader:
                 self.bindings.extend(self.named_bindings(node=node))
         self.bindings.extend(
             (name, UnknownValue())
-            for root in code
-            for node in ast.walk(root)
+            for node in self.nested_statements(code=code)
             if isinstance(node, (ast.Global, ast.Nonlocal))
             for name in node.names
         )
@@ -700,6 +778,38 @@ class ScopeReader:
             yield node.rest, UnknownValue()
 
 
+# %% the order statements run in
+
+
+@dataclass(frozen=True, kw_only=True)
+class StatementPosition:
+    """
+    Where a statement stands among the statements of a scope.
+    """
+
+    block: list[ast.stmt]
+    """
+    The statements it runs among, in the order they run.
+    """
+
+    index: int
+    """
+    Its index in :attr:`block`.
+    """
+
+    owner: ast.stmt | None
+    """
+    The statement whose block it is, ``None`` for the scope's own code.
+    """
+
+    @property
+    def statement(self) -> ast.stmt:
+        """
+        The statement standing here.
+        """
+        return self.block[self.index]
+
+
 @dataclass(frozen=True, kw_only=True)
 class StatementOrder:
     """
@@ -713,6 +823,39 @@ class StatementOrder:
     """
 
     @cached_property
+    def positions(self) -> dict[ast.AST, StatementPosition]:
+        """
+        For each node of the code, nested scopes left out, the position of the innermost
+        statement holding it, or of itself for a statement.
+        """
+        positions: dict[ast.AST, StatementPosition] = {}
+        blocks: list[tuple[list[ast.stmt], ast.stmt | None]] = [(self.code, None)]
+        while blocks:
+            block, owner = blocks.pop()
+            for index, statement in enumerate(block):
+                position = StatementPosition(block=block, index=index, owner=owner)
+                pending: list[ast.AST] = [statement]
+                while pending:
+                    node = pending.pop()
+                    positions[node] = position
+                    scoped = NameScope.code_fields(node=node)
+                    for field_name, value in ast.iter_fields(node):
+                        if field_name in scoped:
+                            continue
+                        if (
+                            isinstance(value, list)
+                            and value
+                            and all(isinstance(child, ast.stmt) for child in value)
+                        ):
+                            blocks.append((value, statement))
+                            continue
+                        children = value if isinstance(value, list) else [value]
+                        pending.extend(
+                            child for child in children if isinstance(child, ast.AST)
+                        )
+        return positions
+
+    @cached_property
     def declared_names(self) -> frozenset[str]:
         """
         The names a ``global`` or ``nonlocal`` statement declares anywhere in the code,
@@ -723,4 +866,48 @@ class StatementOrder:
             for node in ScopeReader.nested_statements(code=self.code)
             if isinstance(node, (ast.Global, ast.Nonlocal))
             for name in node.names
+        )
+
+    def reaching_bindings(self, *, use: ast.Name) -> tuple[NameBinding, ...] | None:
+        """
+        :param use: A name the code reads.
+        :return: The bindings of the last statement to bind it before the use, when
+            that statement always runs completely and nothing may rebind the name in
+            between; ``None`` when the order of the statements proves no such thing.
+        """
+        name = use.id
+        if name in self.declared_names:
+            return None
+        position = self.positions.get(use)
+        while position is not None:
+            if self.may_rebind_before_use(statement=position.statement, name=name):
+                return None
+            for earlier in reversed(position.block[: position.index]):
+                bindings = ScopeReader.statement_bindings(statement=earlier).get(name)
+                if bindings is None:
+                    continue
+                if isinstance(earlier, BranchingStatement.node_types):
+                    return None
+                return bindings
+            if position.owner is None:
+                return None
+            position = self.positions[position.owner]
+        return None
+
+    @staticmethod
+    def may_rebind_before_use(*, statement: ast.stmt, name: str) -> bool:
+        """
+        :param statement: A statement holding a use of the name.
+        :param name: The name used.
+        :return: Whether the statement may bind the name before the use runs, which
+            only an assignment expression does in a statement that runs once in order.
+        """
+        if isinstance(statement, BranchingStatement.node_types) and not isinstance(
+            statement, ast.If
+        ):
+            return name in ScopeReader.statement_bindings(statement=statement)
+        checked = statement.test if isinstance(statement, ast.If) else statement
+        return any(
+            isinstance(node, ast.NamedExpr) and node.target.id == name
+            for node in ScopeReader.scope_nodes(code=[checked])
         )

@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from basstler.review_triage.definitions import DefinitionIndex
-from basstler.review_triage.name_scopes import NameScope
+from basstler.review_triage.name_scopes import ImportedDefinition, NameScope
 from basstler.review_triage.python_source import PythonSource
 
 # %% where a call is made
@@ -49,3 +49,14 @@ class CallScope:
     """
     The base version of the file holding the call, ``None`` when unknown.
     """
+
+    def defined_class_name(self, *, name: str) -> str:
+        """
+        :param name: A class name as the file spells it.
+        :return: The name the class is defined under, which differs from *name* when
+            the file imports it under another name.
+        """
+        bindings = self.imports.bindings.get(name, ())
+        if len(bindings) == 1 and isinstance(bindings[0], ImportedDefinition):
+            return bindings[0].defined_name
+        return name

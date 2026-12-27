@@ -136,8 +136,9 @@ class ParameterMethod(CalleeResolution):
             and function.value.id in scope.parameter_types
         ):
             return None
+        annotated = scope.parameter_types[function.value.id]
         return MethodTarget(
-            callee=function.attr, class_name=scope.parameter_types[function.value.id]
+            callee=function.attr, class_name=scope.defined_class_name(name=annotated)
         )
 
 

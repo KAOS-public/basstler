@@ -129,6 +129,33 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
     assert removed.removeprefix("-") != inserted.removeprefix("+")
 
 
+def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRange):
+    """
+    A submodule's commit is another repository's, so there is no text of it to read.
+    """
+    git = commit_range.git
+    submodule = PurePosixPath("submodule")
+    head = commit_range.head_commit
+    commit_elsewhere = "1" * len(head.object_hash)
+    git.run("reset", "--quiet", "--hard", head.object_hash)
+    git.run(
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        f"160000,{commit_elsewhere},{submodule}",
+    )
+    git.run("commit", "--quiet", "--message", "Add a submodule")
+    added = CommitRange(
+        git=git,
+        base_commit=head,
+        head_commit=GitCommit(object_hash=git.commit_at(reference="HEAD")),
+    )
+
+    assert {
+        file.path: (file.base_text, file.head_text) for file in added.file_versions()
+    } == {submodule: (None, None)}
+
+
 # %% the trees of both ends
 
 

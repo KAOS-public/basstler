@@ -24,11 +24,11 @@ class ReviewTriageLocation(PathEnumeration):
     The files the review triage reads beside its modules.
     """
 
-    MARK_FILE_AS_VIEWED = INSTALLED_PACKAGE.shipped(
-        path=Path("review_triage") / "mark_file_as_viewed.graphql"
+    MARK_FILES_AS_VIEWED_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "review_triage_mark_files_viewed.graphql.jinja"
     )
     """
-    The GraphQL mutation marking one file of a pull request viewed.
+    The GraphQL mutation marking several files of a pull request viewed in one request.
     """
 
     REPORT_TEMPLATE = INSTALLED_PACKAGE.shipped(

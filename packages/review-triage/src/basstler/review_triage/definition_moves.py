@@ -143,6 +143,9 @@ class DefinitionMoveDetection(RenameSource):
                     name=name,
                     source_path=source.previous_path or source.path,
                     source_text=source.base_text,
+                    source_package=base.package(
+                        path=source.previous_path or source.path
+                    ),
                     target_path=target.path,
                     old_path=DottedPath.parse(text=rename.old),
                     new_path=DottedPath.parse(text=rename.new),
@@ -158,10 +161,10 @@ class DefinitionMoveDetection(RenameSource):
         """
         if change.head_text is None:
             return frozenset()
-        head_names = PythonSource(text=change.head_text).defined_names
+        head_names = PythonSource.from_text(text=change.head_text).defined_names
         if change.base_text is None:
             return head_names
-        return head_names - PythonSource(text=change.base_text).defined_names
+        return head_names - PythonSource.from_text(text=change.base_text).defined_names
 
     @staticmethod
     def removed_names(
@@ -177,8 +180,8 @@ class DefinitionMoveDetection(RenameSource):
             return
         module = base.module_path(path=change.previous_path or change.path)
         removed = (
-            PythonSource(text=change.base_text).defined_names
-            - PythonSource(text=change.head_text).defined_names
+            PythonSource.from_text(text=change.base_text).defined_names
+            - PythonSource.from_text(text=change.head_text).defined_names
         )
         for name in sorted(removed):
             yield module, name
@@ -231,8 +234,14 @@ class DefinitionMoveComparison(KeywordArgumentComparison):
             if change.base_text is None:
                 return None
             return super().changes(change=change, context=context)
-        head = PythonSource(text=change.head_text, package=change.path.parent.parts)
-        base = PythonSource(text=change.base_text or "", package=base_path.parent.parts)
+        head = PythonSource.from_text(
+            text=change.head_text,
+            package=context.package_of(modules=context.head_modules, path=change.path),
+        )
+        base = PythonSource.from_text(
+            text=change.base_text or "",
+            package=context.package_of(modules=context.base_modules, path=base_path),
+        )
         head_rest = head.without(
             spans=self.spans(source=head, definitions=arriving, other_version=base)
         )

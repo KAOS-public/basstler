@@ -17,6 +17,7 @@ from basstler.review_triage.python_source import (
     AnnotationName,
     PythonSource,
 )
+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
 
 # %% names the reading recognises
 
@@ -122,6 +123,13 @@ class Definition(ABC):
     reference.
     """
 
+    @property
+    def qualified_name(self) -> str:
+        """
+        Its name, after the name of the class defining it for a method.
+        """
+        return self.name
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FunctionDefinition(Definition):
@@ -165,6 +173,15 @@ class FunctionDefinition(Definition):
     The parameter annotated ``type[T]`` whose argument's class it returns an instance
     of, its return annotation being the type variable ``T``.
     """
+
+    @property
+    def qualified_name(self) -> str:
+        """
+        :attr:`Definition.qualified_name`, which for a method starts with its class.
+        """
+        if self.owner is None:
+            return self.name
+        return f"{self.owner}{DOTTED_NAME_SEPARATOR}{self.name}"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -681,7 +698,7 @@ class DefinitionIndex:
             dict.fromkeys(file for file in files if file not in self.by_file)
         )
         for file, text in self.search.texts_of(files=unread).items():
-            source = PythonSource(text=text)
+            source = PythonSource.from_text(text=text)
             if not source.parses:
                 self.unparsable_files.add(file)
             self.by_file[file] = (

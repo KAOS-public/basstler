@@ -80,6 +80,11 @@ class ObjectHeaderStatus(StrEnum):
     The repository has no object of that name.
     """
 
+    SUBMODULE = "submodule"
+    """
+    The name is a submodule's, whose commit another repository holds.
+    """
+
 
 class GitOutputMarker(StrEnum):
     """
@@ -537,6 +542,12 @@ class ObjectStream:
             stderr=subprocess.PIPE,
         )
 
+    def __getstate__(self) -> dict[str, Path]:
+        """
+        :return: The state another process is sent, which starts a command of its own.
+        """
+        return {"working_directory": self.working_directory}
+
     def content(self, *, name: str) -> bytes | None:
         """
         :param name: An object git names, such as ``<commit>:<path>`` for a file.
@@ -548,7 +559,7 @@ class ObjectStream:
         self.process.stdin.flush()
         header_line = self.process.stdout.readline()
         header = header_line.split()
-        if header and header[-1].decode(UTF_8) == ObjectHeaderStatus.MISSING:
+        if header and header[-1].decode(UTF_8) in set(ObjectHeaderStatus):
             return None
         if len(header) != len(ObjectHeaderField):
             detail = header_line or self.process.stderr.read()
@@ -643,6 +654,7 @@ class GitCommandRunner:
         *arguments: str,
         environment: Mapping[str, str] | None = None,
         strip_output: bool = True,
+        standard_input: str | None = None,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -651,13 +663,17 @@ class GitCommandRunner:
         :param environment: Variables to set for this command on top of the process's
             own.
         :param strip_output: Whether to leave out the whitespace around git's stdout.
+        :param standard_input: What the command reads from its stdin, this process's own
+            when ``None``.
         :return: The finished command.
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
         has_no_limit = self.silence_limit is None and self.network_time_limit is None
         if not talks_to_remote or has_no_limit:
-            process = self._start(*arguments, environment=variables)
+            process = self._start(
+                *arguments, environment=variables, standard_input=standard_input
+            )
             output, error_output = process.communicate()
             return GitCommandResult.of_exited_process(
                 arguments=arguments,
@@ -676,6 +692,7 @@ class GitCommandRunner:
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                standard_input=standard_input,
                 output=output.file,
                 error_output=error_output.file,
                 inherited_descriptors=traffic.inherited_descriptors,
@@ -720,6 +737,7 @@ class GitCommandRunner:
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        standard_input: str | None = None,
         output: IO[bytes] | int = subprocess.PIPE,
         error_output: IO[bytes] | int = subprocess.PIPE,
         inherited_descriptors: tuple[int, ...] = (),
@@ -728,6 +746,8 @@ class GitCommandRunner:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param standard_input: What it reads from its stdin, this process's own when
+            ``None``.
         :param output: Where its stdout goes.
         :param error_output: Where its stderr goes.
         :param inherited_descriptors: This process's file descriptors it can use, the
@@ -738,17 +758,21 @@ class GitCommandRunner:
         variables = {**self._inherited_environment(arguments=arguments), **environment}
         for setting in self.settings:
             variables |= setting.variables(environment=variables)
-        return subprocess.Popen(
-            ["git", *arguments],
-            cwd=self.working_directory,
-            stdout=output,
-            stderr=error_output,
-            encoding=UTF_8,
-            errors="surrogateescape",
-            env=variables,
-            pass_fds=inherited_descriptors,
-            start_new_session=has_own_session,
-        )
+        with tempfile.TemporaryFile() as input_file:
+            input_file.write((standard_input or "").encode(UTF_8))
+            input_file.seek(0)
+            return subprocess.Popen(
+                ["git", *arguments],
+                cwd=self.working_directory,
+                stdin=None if standard_input is None else input_file,
+                stdout=output,
+                stderr=error_output,
+                encoding=UTF_8,
+                errors="surrogateescape",
+                env=variables,
+                pass_fds=inherited_descriptors,
+                start_new_session=has_own_session,
+            )
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """
@@ -1561,12 +1585,18 @@ class CommitTrailer(StrEnum):
 
 
 class IntegrationStrategy(StrEnum):
-    """How a branch integrates its parent's moved tip during a restack."""
+    """
+    How a branch integrates its parent's moved tip during a restack.
+    """
 
     MERGE = "merge"
-    """Merge the parent's tip in, replacing the merges earlier restacks left that only
-    brought in an older state of the parent, so the branch carries one such merge."""
+    """
+    Merge the parent's tip in, replacing the merges earlier restacks left that only
+    brought in an older state of the parent, so the branch carries one such merge.
+    """
 
     REBASE = "rebase"
-    """Replay the branch onto the parent's tip, which rewrites published history and is
-    authorised only by the branch's own rebase label."""
+    """
+    Replay the branch onto the parent's tip, which rewrites published history and is
+    authorised only by the branch's own rebase label.
+    """

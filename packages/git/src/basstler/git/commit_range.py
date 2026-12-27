@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from functools import cached_property
+from io import StringIO
 from pathlib import PurePosixPath
 
 from basstler.git.command_options import GitOption
@@ -211,7 +212,12 @@ class CommitRange:
         :return: The file's text, ``None`` when the commit has no such file or the file
             is not UTF-8.
         """
-        text = self.git.file_at(commit=commit.object_hash, path=path)
-        if text is None or text.encode(UTF_8, errors="ignore").decode(UTF_8) != text:
+        content = self.git.object_stream.content(
+            name=f"{commit.object_hash}:{path.as_posix()}"
+        )
+        if content is None:
             return None
-        return text
+        text = content.decode(UTF_8, errors="ignore")
+        if text.encode(UTF_8) != content:
+            return None
+        return StringIO(text, newline=None).getvalue().removesuffix("\n")

@@ -354,6 +354,13 @@ class RenameMap:
     The renames, ordered by their old identifier.
     """
 
+    renamed_identifiers: dict[str, str] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """
+    :meth:`renamed_identifier` of each identifier asked for so far.
+    """
+
     @classmethod
     def from_decisions(cls, *, decisions: Iterable[RenameDecisions]) -> RenameMap:
         """
@@ -467,18 +474,22 @@ class RenameMap:
         :return: It with its longest renamed module prefix replaced, then every
             other component that is renamed.
         """
-        prefix = ""
+        if identifier in self.renamed_identifiers:
+            return self.renamed_identifiers[identifier]
+        prefix, rest = "", identifier
         for module in self.renamed_modules:
             if identifier == module or identifier.startswith(
                 module + DOTTED_NAME_SEPARATOR
             ):
                 prefix = self.replacements[module]
-                identifier = identifier.removeprefix(module)
+                rest = identifier.removeprefix(module)
                 break
-        return prefix + DOTTED_NAME_SEPARATOR.join(
+        renamed = prefix + DOTTED_NAME_SEPARATOR.join(
             self.replacements.get(component, component)
-            for component in identifier.split(DOTTED_NAME_SEPARATOR)
+            for component in rest.split(DOTTED_NAME_SEPARATOR)
         )
+        self.renamed_identifiers[identifier] = renamed
+        return renamed
 
     def original_identifier(self, *, identifier: str) -> str:
         """

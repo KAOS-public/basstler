@@ -128,7 +128,7 @@ class ReviewSampling:
         """
         if file.change.path.suffix not in (FileSuffix.PYTHON, FileSuffix.PYTHON_STUB):
             return frozenset()
-        tree = PythonSource(text=file.change.head_text).tree
+        tree = PythonSource.from_text(text=file.change.head_text).tree
         blocks = [tree.body] + [
             node.body for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
         ]

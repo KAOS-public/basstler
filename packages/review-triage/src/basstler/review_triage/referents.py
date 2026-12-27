@@ -227,7 +227,9 @@ class ModuleNames:
         """
         components = tuple(module.split(DOTTED_NAME_SEPARATOR)) if module else ()
         package = components if is_package else components[:-1]
-        return cls(module=module, source=PythonSource(text=text, package=package))
+        return cls(
+            module=module, source=PythonSource.from_text(text=text, package=package)
+        )
 
     def overrides_star_imports(
         self, *, name: str, star_imports: tuple[ast.ImportFrom, ...]

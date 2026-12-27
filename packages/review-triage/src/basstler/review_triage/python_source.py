@@ -10,6 +10,7 @@ import io
 import itertools
 import keyword
 import tokenize
+import warnings
 from bisect import bisect_left
 from collections import Counter
 from collections.abc import Iterator
@@ -61,7 +62,7 @@ class IdentifierField(StrEnum):
 
     MODULE = "module"
     """
-    The module an ``import ... from`` reads.
+    The module a ``from`` import reads.
     """
 
     NAMES = "names"
@@ -627,6 +628,13 @@ class IdentifierRenamer(ast.NodeVisitor):
     The renames to apply.
     """
 
+    @cached_property
+    def identifier_field_names(self) -> frozenset[str]:
+        """
+        The name of every :class:`IdentifierField`.
+        """
+        return frozenset(IdentifierField)
+
     def generic_visit(self, node: ast.AST) -> None:
         """
         Rename the identifiers *node* holds, then visit its children.
@@ -634,7 +642,7 @@ class IdentifierRenamer(ast.NodeVisitor):
         :param node: The node visited.
         """
         for field_name, value in ast.iter_fields(node):
-            if field_name not in IdentifierField:
+            if field_name not in self.identifier_field_names:
                 continue
             if isinstance(value, str):
                 setattr(
@@ -893,7 +901,17 @@ class PythonSource:
 
         :raises SyntaxError: If the file is not valid Python.
         """
-        return ast.parse(self.text)
+        return self.parse()
+
+    def parse(self) -> ast.Module:
+        """
+        :return: A new syntax tree of the file, without the warnings Python gives about
+            the code it parses.
+        :raises SyntaxError: If the file is not valid Python.
+        """
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return ast.parse(self.text)
 
     @staticmethod
     def every_version_parses(*, change: FileVersions) -> bool:
@@ -924,16 +942,17 @@ class PythonSource:
             rename replaced.
         :raises SyntaxError: If the file is not valid Python.
         """
-        tree = ast.parse(self.text)
-        IdentifierRenamer(renames=renames).visit(tree)
+        tree = self.parse()
+        if renames.renames:
+            IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
     def code_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply first.
-        :return: The file's syntax tree without its imports, other than those of
-            ``__future__`` and those whose place matters, and with every documentation
-            string emptied; not to be modified, as it is kept for the next call.
+        :return: The file's syntax tree without its imports, other than those whose
+            place matters, and with every documentation string emptied; not to be
+            modified, as it is kept for the next call.
         """
         if renames in self.code_trees:
             return self.code_trees[renames]
@@ -1003,12 +1022,8 @@ class PythonSource:
         :return: Its other statements but imports, each documentation string emptied.
         """
         for statement in statements:
-            if statement not in fixed_nodes and (
-                isinstance(statement, ast.Import)
-                or (
-                    isinstance(statement, ast.ImportFrom)
-                    and statement.module != SpecialImportName.FUTURE_MODULE
-                )
+            if statement not in fixed_nodes and isinstance(
+                statement, (ast.Import, ast.ImportFrom)
             ):
                 continue
             if PythonSource.is_documentation(statement=statement):
@@ -1239,17 +1254,13 @@ class PythonSource:
     @cached_property
     def import_statements(self) -> str:
         """
-        The file's import statements, other than those of ``__future__``, dumped as text
+        The file's import statements, those of ``__future__`` included, dumped as text
         in the order they occur.
         """
         return "\n".join(
             ast.dump(node)
             for node in self.nodes_in_order(tree=self.tree)
-            if isinstance(node, ast.Import)
-            or (
-                isinstance(node, ast.ImportFrom)
-                and node.module != SpecialImportName.FUTURE_MODULE
-            )
+            if isinstance(node, (ast.Import, ast.ImportFrom))
         )
 
     @cached_property
@@ -1273,8 +1284,8 @@ class PythonSource:
     @cached_property
     def without_module_documentation(self) -> PythonSource:
         """
-        The file without the documentation string at the top, itself when it has none
-        or shares its lines with other code.
+        The file without the documentation string at the top, itself when it has none or
+        shares its lines with other code.
         """
         first = next(iter(self.tree.body), None)
         if first is None or not self.is_documentation(statement=first):
@@ -1488,4 +1499,4 @@ class PythonSource:
             for number, text in enumerate(self.text.splitlines(), start=1)
             if number not in removed
         ]
-        return PythonSource(text="\n".join(kept) + "\n", package=self.package)
+        return PythonSource.from_text(text="\n".join(kept) + "\n", package=self.package)

@@ -11,7 +11,7 @@ import pytest
 
 from basstler.git.commit_tree import CommitTree
 from basstler.review_triage.commit_tree import CommitModules
-from basstler.review_triage.call_targets import ClassTarget
+from basstler.review_triage.call_targets import ClassTarget, ReachableDefinition
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.signatures import SignatureReader
 
@@ -173,6 +173,6 @@ def test_a_class_whose_hierarchy_cannot_be_read_has_an_unreadable_signature(
         definitions=DefinitionIndex(search=conflicted_class_headers)
     )
 
-    assert ClassTarget(class_name=ShapeClass.SHAPE).reachable_signatures(
+    assert ClassTarget(class_name=ShapeClass.SHAPE).reachable_definitions(
         reader=reader
-    ) == [None]
+    ) == [ReachableDefinition(qualified_name=ShapeClass.SHAPE, signature=None)]

@@ -14,10 +14,27 @@ from krrood.patterns.interface import Interface
 from basstler.review_triage.call_scope import CallScope
 from basstler.review_triage.definitions import ClassDefinition
 from basstler.review_triage.receiver_inference import ReceiverInference
-from basstler.review_triage.renames import RenameMap
+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
 
 # %% targets
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReachableDefinition:
+    """
+    One definition a call may reach, with the signature of calling it.
+    """
+
+    qualified_name: str
+    """
+    Its name, after the name of the class defining it for a method.
+    """
+
+    signature: Signature | None
+    """
+    The signature of calling it, ``None`` when it cannot be read.
+    """
 
 
 class CallTarget(Interface):
@@ -26,13 +43,12 @@ class CallTarget(Interface):
     """
 
     @abstractmethod
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         """
         :param reader: Reads the base commit's signatures.
-        :return: The signature of each definition the call may reach, ``None`` for
-            one that cannot be read.
+        :return: Each definition the call may reach.
         """
 
     @abstractmethod
@@ -69,14 +85,18 @@ class NamedTarget(CallTarget):
     The last name of the called expression.
     """
 
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         if self.callee.startswith("__"):
             return []
         definitions = reader.definitions.definitions_of(name=self.callee)
         return [
-            reader.signature_of(definition=definition) for definition in definitions
+            ReachableDefinition(
+                qualified_name=definition.qualified_name,
+                signature=reader.signature_of(definition=definition),
+            )
+            for definition in definitions
         ]
 
     def in_base(self, *, renames: RenameMap) -> CallTarget:
@@ -127,12 +147,19 @@ class MethodTarget(CallTarget):
     Which related classes may define the method reached.
     """
 
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         index = reader.definitions
         if not index.reads_hierarchy_of(name=self.class_name):
-            return [None]
+            return [
+                ReachableDefinition(
+                    qualified_name=self.qualified_method_name(
+                        class_name=self.class_name
+                    ),
+                    signature=None,
+                )
+            ]
         lower = [
             *index.classes_named(name=self.class_name),
             *index.subclasses_of(name=self.class_name),
@@ -142,10 +169,22 @@ class MethodTarget(CallTarget):
         if self.reach is ClassReach.ANCESTORS:
             classes = [definition for definition in upper if definition not in lower]
         return [
-            reader.method_signature(definition=definition, name=self.callee)
+            ReachableDefinition(
+                qualified_name=self.qualified_method_name(class_name=definition.name),
+                signature=reader.method_signature(
+                    definition=definition, name=self.callee
+                ),
+            )
             for definition in classes
             if reader.defines(definition=definition, name=self.callee)
         ]
+
+    def qualified_method_name(self, *, class_name: str) -> str:
+        """
+        :param class_name: The name of a class the method may be defined in.
+        :return: The method's name after the class's.
+        """
+        return f"{class_name}{DOTTED_NAME_SEPARATOR}{self.callee}"
 
     def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
@@ -172,17 +211,23 @@ class ClassTarget(CallTarget):
     The class's name.
     """
 
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         index = reader.definitions
         if not index.reads_hierarchy_of(name=self.class_name):
-            return [None]
+            return [ReachableDefinition(qualified_name=self.class_name, signature=None)]
         classes: list[ClassDefinition] = [
             *index.classes_named(name=self.class_name),
             *index.subclasses_of(name=self.class_name),
         ]
-        return [reader.signature_of(definition=definition) for definition in classes]
+        return [
+            ReachableDefinition(
+                qualified_name=definition.qualified_name,
+                signature=reader.signature_of(definition=definition),
+            )
+            for definition in classes
+        ]
 
     def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
@@ -218,17 +263,17 @@ class AttributeMethodTarget(CallTarget):
     The attribute's name.
     """
 
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         declared = reader.attribute_class(
             class_name=self.owner_class, attribute=self.attribute
         )
         if declared is None:
-            return NamedTarget(callee=self.callee).reachable_signatures(reader=reader)
+            return NamedTarget(callee=self.callee).reachable_definitions(reader=reader)
         return MethodTarget(
             callee=self.callee, class_name=declared
-        ).reachable_signatures(reader=reader)
+        ).reachable_definitions(reader=reader)
 
     def in_base(self, *, renames: RenameMap) -> CallTarget:
         return replace(
@@ -298,13 +343,13 @@ class InferredMethodTarget(CallTarget):
             return None
         return found
 
-    def reachable_signatures(
+    def reachable_definitions(
         self, *, reader: SignatureReader
-    ) -> list[Signature | None]:
+    ) -> list[ReachableDefinition]:
         owner = self.receiver_class(reader=reader)
         if owner is None:
-            return NamedTarget(callee=self.callee).reachable_signatures(reader=reader)
-        return MethodTarget(callee=self.callee, class_name=owner).reachable_signatures(
+            return NamedTarget(callee=self.callee).reachable_definitions(reader=reader)
+        return MethodTarget(callee=self.callee, class_name=owner).reachable_definitions(
             reader=reader
         )
 

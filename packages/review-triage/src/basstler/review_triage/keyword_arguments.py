@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.call_targets import CallTarget
+from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
 from basstler.review_triage.callee_resolutions import (
     AttributeMethod,
     CalleeResolution,
@@ -89,7 +89,17 @@ class UnprovenBinding(StrEnum):
 
     BINDS_DIFFERENTLY = "the callee binds the arguments to other parameters"
     """
-    The keywords name other parameters than the arguments were bound to.
+    Every definition taking the arguments binds them to other parameters than the
+    keywords name.
+    """
+
+    INCOMPATIBLE_OVERRIDES = (
+        "these overrides name the parameters otherwise than the rest of the class"
+        " hierarchy, so they cannot stand in for it (a Liskov substitution violation)"
+    )
+    """
+    The receiver's class is known, and some definitions in its hierarchy bind the
+    arguments to the parameters the keywords name while others do not.
     """
 
     NO_DEFINITION = "no definition of the callee in the base commit takes the arguments"
@@ -119,9 +129,18 @@ class UnprovenKeywordCall(ReviewReason):
     Why it is not shown.
     """
 
+    unproven_definitions: tuple[str, ...]
+    """
+    The qualified names of the definitions the call may reach that bind its arguments
+    otherwise or have an unreadable signature.
+    """
+
     @property
     def explanation(self) -> str:
-        return f"`{self.callee}` - {self.cause}"
+        if not self.unproven_definitions:
+            return f"`{self.callee}` - {self.cause}"
+        listed = ", ".join(f"`{name}`" for name in self.unproven_definitions)
+        return f"`{self.callee}` - {self.cause}: {listed}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -191,44 +210,62 @@ class KeywordConversion(Finding):
         arguments binds each to the parameter of its keyword, and at least one takes
         them.
         """
-        cause = self.unproven_binding(reader=reader, renames=renames)
-        if cause is None:
-            return None
-        return UnprovenKeywordCall(line=self.line, callee=self.callee, cause=cause)
-
-    def unproven_binding(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> UnprovenBinding | None:
-        """
-        :param reader: Reads the base commit's signatures.
-        :param renames: The renames the pull request makes throughout.
-        :return: Why the call is not shown to bind its arguments as before, ``None``
-            when it is.
-        """
         target = self.target.in_base(renames=renames)
-        signatures = target.reachable_signatures(reader=reader)
-        if None in signatures:
-            return UnprovenBinding.UNREADABLE_SIGNATURE
+        definitions = target.reachable_definitions(reader=reader)
+        unreadable = [found for found in definitions if found.signature is None]
+        if unreadable:
+            return self.reason(
+                cause=UnprovenBinding.UNREADABLE_SIGNATURE, unproven=unreadable
+            )
         keywords = tuple(
             renames.original_identifier(identifier=keyword) for keyword in self.keywords
         )
         taking = [
-            signature
-            for signature in signatures
-            if signature.accepts(argument_count=self.first_position + len(keywords))
+            found
+            for found in definitions
+            if found.signature.accepts(
+                argument_count=self.first_position + len(keywords)
+            )
         ]
         if not taking:
-            return UnprovenBinding.NO_DEFINITION
-        if all(
-            signature.binds(first_position=self.first_position, keywords=keywords)
-            for signature in taking
-        ):
+            return self.reason(cause=UnprovenBinding.NO_DEFINITION, unproven=[])
+        differing = [
+            found
+            for found in taking
+            if not found.signature.binds(
+                first_position=self.first_position, keywords=keywords
+            )
+        ]
+        if not differing:
             return None
-        if not target.known_by_name_only(reader=reader):
-            return UnprovenBinding.BINDS_DIFFERENTLY
-        if self.calls_method:
-            return UnprovenBinding.RECEIVER_CLASS_UNKNOWN
-        return UnprovenBinding.SEVERAL_DEFINITIONS
+        if target.known_by_name_only(reader=reader):
+            cause = (
+                UnprovenBinding.RECEIVER_CLASS_UNKNOWN
+                if self.calls_method
+                else UnprovenBinding.SEVERAL_DEFINITIONS
+            )
+        elif len(differing) < len(taking):
+            cause = UnprovenBinding.INCOMPATIBLE_OVERRIDES
+        else:
+            cause = UnprovenBinding.BINDS_DIFFERENTLY
+        return self.reason(cause=cause, unproven=differing)
+
+    def reason(
+        self, *, cause: UnprovenBinding, unproven: list[ReachableDefinition]
+    ) -> UnprovenKeywordCall:
+        """
+        :param cause: Why the call is not shown to bind its arguments as before.
+        :param unproven: The definitions it may reach that are not shown to.
+        :return: The reason for review naming them.
+        """
+        return UnprovenKeywordCall(
+            line=self.line,
+            callee=self.callee,
+            cause=cause,
+            unproven_definitions=tuple(
+                sorted({found.qualified_name for found in unproven})
+            ),
+        )
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
         return self.target.in_base(renames=renames).looked_up_names()

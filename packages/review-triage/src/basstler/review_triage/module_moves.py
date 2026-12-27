@@ -4,11 +4,12 @@ Finding the modules a pull request moves, as renames of their dotted paths.
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 
 
 from basstler.class_property import classproperty
-from basstler.review_triage.commit_tree import CommitModules
+from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -46,12 +47,22 @@ class ModuleMoveDetection(RenameSource):
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         base = CommitModules(tree=changes.commits.base_tree)
         head = CommitModules(tree=changes.commits.head_tree)
+        initializer_texts = Counter(
+            change.base_text
+            for change in changes.files
+            if change.previous_path is not None
+            and change.previous_path.name == PythonFileName.PACKAGE_INITIALIZER
+        )
         renames: list[Rename] = []
         for change in changes.files:
             if change.previous_path is None or {
                 change.previous_path.suffix,
                 change.path.suffix,
             } != {FileSuffix.PYTHON}:
+                continue
+            if change.path.name == PythonFileName.PACKAGE_INITIALIZER and (
+                not change.base_text.strip() or initializer_texts[change.base_text] > 1
+            ):
                 continue
             old = base.module_path(path=change.previous_path)
             new = head.module_path(path=change.path)

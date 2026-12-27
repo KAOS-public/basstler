@@ -30,6 +30,54 @@ from basstler.review_triage.renames import (
     Referent,
 )
 
+# %% what is read of the commit
+
+
+@dataclass(frozen=True, kw_only=True)
+class ParsedFile:
+    """
+    A file of the commit that parses.
+    """
+
+    path: PurePosixPath
+    """
+    Where the commit holds it.
+    """
+
+    tree: ast.Module
+    """
+    Its syntax tree.
+    """
+
+    @cached_property
+    def class_statements(self) -> tuple[ClassStatement, ...]:
+        """
+        Every class statement of the file at any depth, in :func:`ast.walk` order.
+        """
+        return tuple(
+            ClassStatement(definition=node)
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.ClassDef)
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PossibleSubclass:
+    """
+    A class that may inherit from another, judged by the names its bases spell.
+    """
+
+    statement: ClassStatement
+    """
+    The statement defining it.
+    """
+
+    identity: ModuleMember | None
+    """
+    What it is, ``None`` unless it is a module's top-level class.
+    """
+
+
 # %% resolving names across the commit
 
 
@@ -51,7 +99,7 @@ class MemberResolver:
     Each module read so far, ``None`` when no single parsable file is that module.
     """
 
-    read_files: dict[str, ast.Module | None] = field(default_factory=dict)
+    read_files: dict[str, ParsedFile | None] = field(default_factory=dict)
     """
     Each file read so far by its key, ``None`` when it does not parse.
     """
@@ -389,63 +437,65 @@ class MemberResolver:
 
     def possible_subclasses(
         self, *, member: ModuleMember
-    ) -> list[tuple[ModuleMember | None, ast.ClassDef]] | None:
+    ) -> list[PossibleSubclass] | None:
         """
         :param member: A class of the commit.
-        :return: Every class of the commit that may inherit from it at any depth, judged
-            by the names its bases spell, with its identity when it is a module's
-            top-level class; ``None`` when a file that may define one does not parse.
+        :return: Every class of the commit that may inherit from it at any depth;
+            ``None`` when a file that may define one does not parse.
         """
-        found: list[tuple[ModuleMember | None, ast.ClassDef]] = []
+        found: list[PossibleSubclass] = []
         pending = [member.member_name]
         seen_names = {member.member_name}
-        seen: set[tuple[str, int]] = set()
+        seen: set[ast.ClassDef] = set()
         while pending:
             name = pending.pop()
-            for key in self.modules.files_subclassing(name=name):
-                tree = self.file_tree(key=key)
-                if tree is None:
+            for file in self.parsed_files(
+                keys=self.modules.files_subclassing(name=name)
+            ):
+                if file is None:
                     return None
-                for node in ast.walk(tree):
-                    if (
-                        not isinstance(node, ast.ClassDef)
-                        or (key, node.lineno) in seen
-                        or name not in ClassStatement(definition=node).base_words
-                    ):
+                for statement in file.class_statements:
+                    definition = statement.definition
+                    if definition in seen or name not in statement.base_words:
                         continue
-                    seen.add((key, node.lineno))
-                    identity = self.top_level_class(key=key, tree=tree, node=node)
+                    seen.add(definition)
+                    identity = self.top_level_class(file=file, node=definition)
                     if identity == member:
                         continue
-                    found.append((identity, node))
-                    if node.name not in seen_names:
-                        seen_names.add(node.name)
-                        pending.append(node.name)
+                    found.append(
+                        PossibleSubclass(statement=statement, identity=identity)
+                    )
+                    if definition.name not in seen_names:
+                        seen_names.add(definition.name)
+                        pending.append(definition.name)
         return found
 
-    def file_tree(self, *, key: str) -> ast.Module | None:
+    def parsed_files(self, *, keys: tuple[str, ...]) -> list[ParsedFile | None]:
         """
-        :param key: A file of the commit.
-        :return: Its syntax tree, ``None`` when it does not parse.
+        :param keys: Files of the commit, those not read yet being read together.
+        :return: Each file, ``None`` for one that does not parse.
         """
-        if key not in self.read_files:
-            source = PythonSource(text=self.modules.texts_of(files=(key,))[key])
-            self.read_files[key] = source.tree if source.parses else None
-        return self.read_files[key]
+        unread = tuple(key for key in keys if key not in self.read_files)
+        for key, text in self.modules.texts_of(files=unread).items():
+            source = PythonSource.from_text(text=text)
+            self.read_files[key] = (
+                ParsedFile(path=PurePosixPath(key.partition(":")[2]), tree=source.tree)
+                if source.parses
+                else None
+            )
+        return [self.read_files[key] for key in keys]
 
     def top_level_class(
-        self, *, key: str, tree: ast.Module, node: ast.ClassDef
+        self, *, file: ParsedFile, node: ast.ClassDef
     ) -> ModuleMember | None:
         """
-        :param key: A file of the commit.
-        :param tree: Its syntax tree.
+        :param file: A file of the commit.
         :param node: A class it defines.
         :return: The class, when it is a top-level class of the only file of its
             module.
         """
-        if node not in tree.body:
+        if node not in file.tree.body:
             return None
-        path = key.partition(":")[2]
-        module = self.modules.module_path(path=PurePosixPath(path))
+        module = self.modules.module_path(path=file.path)
         member = ModuleMember(module=module, member_name=node.name)
         return member if self.class_definition(member=member) is not None else None

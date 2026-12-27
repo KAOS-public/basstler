@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pydantic import Field
 
+from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import WorkspaceLocation
 from basstler.text_file import TextFile
@@ -27,6 +28,13 @@ class TriageRule(StrEnum):
     """
     Any change to the documentation at the top of a module is mechanical.
     """
+
+    @classproperty
+    def on_by_default(cls) -> frozenset[TriageRule]:
+        """
+        The rules on unless a project or the command line turns them off.
+        """
+        return frozenset({cls.MODULE_DOCUMENTATION})
 
 
 # %% choosing rules
@@ -51,9 +59,9 @@ class RuleSelection:
     @property
     def enabled(self) -> frozenset[TriageRule]:
         """
-        The rules left on.
+        The rules left on, the default rules among them unless ignored.
         """
-        return self.select - self.ignore
+        return (TriageRule.on_by_default | self.select) - self.ignore
 
     def applied_to(self, *, base: RuleSelection) -> frozenset[TriageRule]:
         """
