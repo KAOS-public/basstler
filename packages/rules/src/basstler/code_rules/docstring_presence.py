@@ -4,15 +4,10 @@ Finds modules, classes, functions and fields that have no docstring.
 
 from __future__ import annotations
 
-import abc
-import importlib
-import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import cached_property
 from pathlib import Path
-from types import ModuleType
 from typing import override
 
 import libcst
@@ -20,6 +15,7 @@ import libcst
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.syntax import BodySyntax
 from basstler.code_rules.checker import CodeRuleViolation
+from basstler.code_rules.imported_module import ImportedModule, QualifiedNamePart
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 
 # %% what is documented
@@ -49,72 +45,6 @@ class DocumentedKind(StrEnum):
     """
     An annotated assignment in a class body.
     """
-
-
-@dataclass(frozen=True, kw_only=True)
-class ImportedModule:
-    """
-    A source file as the module Python imports it, which tells whether a method
-    implements an abstract method of a base class.
-    """
-
-    path: Path
-    """
-    The source file of the module.
-    """
-
-    @cached_property
-    def module(self) -> ModuleType | None:
-        """
-        The module imported from :attr:`path`; none when it cannot be imported.
-        """
-        source = self.path.resolve()
-        root = source.parent
-        while (root / "__init__.py").is_file():
-            root = root.parent
-        if str(root) not in sys.path:
-            sys.path.insert(0, str(root))
-        name = ".".join(source.relative_to(root).with_suffix("").parts)
-        try:
-            module = importlib.import_module(name.removesuffix(".__init__"))
-        except Exception:
-            # Handle unimportable modules gracefully: whatever the import raises, only
-            # the methods of this module go unchecked.
-            return None
-        if module.__file__ is None or Path(module.__file__).resolve() != source:
-            return None
-        return module
-
-    def class_named(self, *, scope: tuple[str, ...] | None) -> type | None:
-        """
-        :param scope: The names of a class and the classes enclosing it; none for a
-            class defined inside a function.
-        :return: The class; none when it cannot be found.
-        """
-        if scope is None or self.module is None:
-            return None
-        found: ModuleType | type | None = self.module
-        for name in scope:
-            found = vars(found).get(name)
-            if not isinstance(found, type):
-                return None
-        return found
-
-    def implements_abstract_method(
-        self, *, scope: tuple[str, ...] | None, method_name: str
-    ) -> bool:
-        """
-        :param scope: The names of a class and the classes enclosing it.
-        :param method_name: The name of a method of the class.
-        :return: Whether the first base class defining *method_name* leaves it abstract.
-        """
-        for base in self.class_named(scope=scope).__mro__[1:]:
-            if method_name in vars(base):
-                return (
-                    isinstance(base, abc.ABCMeta)
-                    and method_name in base.__abstractmethods__
-                )
-        return False
 
 
 # %% the check
@@ -150,15 +80,15 @@ class MissingDocstringChecker(SyntaxTreeChecker):
         path: Path,
         module: PositionedModule,
         parent: libcst.CSTNode,
-        scope: tuple[str, ...] | None,
+        scope: tuple[str, ...],
         imported: ImportedModule,
         methods: frozenset[libcst.CSTNode] = frozenset(),
     ) -> Iterator[CodeRuleViolation]:
         """
         :param module: The module of *path*.
         :param parent: A node whose descendants are checked.
-        :param scope: The names of the classes enclosing *parent*; none inside a
-            function, where a class cannot be looked up.
+        :param scope: The parts of the qualified name of what encloses *parent*; empty
+            at module level.
         :param imported: The module of *path* as Python imports it.
         :param methods: The functions defined directly in the body of the class
             enclosing *parent*.
@@ -178,7 +108,7 @@ class MissingDocstringChecker(SyntaxTreeChecker):
                         kind=DocumentedKind.CLASS,
                         definition=node,
                     )
-                class_scope = None if scope is None else (*scope, node.name.value)
+                class_scope = (*scope, node.name.value)
                 members = frozenset(
                     statement
                     for statement in BodySyntax(body=node.body).statements
@@ -213,14 +143,18 @@ class MissingDocstringChecker(SyntaxTreeChecker):
                     definition=node,
                 )
             yield from self.undocumented_definitions(
-                path=path, module=module, parent=node, scope=None, imported=imported
+                path=path,
+                module=module,
+                parent=node,
+                scope=(*scope, node.name.value, QualifiedNamePart.LOCALS),
+                imported=imported,
             )
 
     @staticmethod
     def is_exempt_method(
         *,
         methods: frozenset[libcst.CSTNode],
-        scope: tuple[str, ...] | None,
+        scope: tuple[str, ...],
         node: libcst.FunctionDef,
         imported: ImportedModule,
     ) -> bool:

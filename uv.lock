@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -623,7 +623,10 @@ dependencies = [
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "cyclopts" },
+    { name = "krrood-core" },
     { name = "libcst" },
+    { name = "pydantic" },
+    { name = "ruff" },
 ]
 
 [package.dev-dependencies]
@@ -639,7 +642,10 @@ requires-dist = [
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "cyclopts", specifier = ">=5.3" },
+    { name = "krrood-core", specifier = ">=26.12.1" },
     { name = "libcst", specifier = ">=1.8" },
+    { name = "pydantic", specifier = ">=2.12" },
+    { name = "ruff", specifier = ">=0.17.2" },
 ]
 
 [package.metadata.requires-dev]

@@ -5,14 +5,16 @@ The code rules a project is held to, as rulesets its playbook holds.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
 
 from basstler.code_rules.checker import CodeRuleChecker
+from basstler.code_rules.exceptions import UnknownDisabledRules
 from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule
+from basstler.code_rules.settings import CodeRulesSettings
 from basstler.git.commands import GitCommandRunner
 from basstler.playbook.playbook import DefaultPlaybook, Playbook, PlaybookFile
 from basstler.playbook.ruleset import Ruleset
@@ -37,7 +39,7 @@ class CodeRuleset(Ruleset[type[Section]]):
 @dataclass(frozen=True, kw_only=True)
 class ProjectCodeRules:
     """
-    Every code ruleset in a project's playbook.
+    Every code ruleset in a project's playbook, but for the rules the project disables.
     """
 
     rulesets: tuple[CodeRuleset, ...]
@@ -45,14 +47,36 @@ class ProjectCodeRules:
     The rulesets, in playbook order.
     """
 
+    disabled_rules: tuple[Section, ...] = ()
+    """
+    The rules the project does not follow.
+    """
+
     @classmethod
     def from_project(cls, *, project_root: Path) -> ProjectCodeRules:
         """
         :param project_root: The project's root.
-        :return: The code rulesets of the playbook the project runs basstler with.
+        :return: The code rulesets of the playbook the project runs basstler with,
+            without the rules its settings disable.
+        :raises UnknownDisabledRules: If it disables a rule none of them checks.
         """
-        return cls.from_playbook(
+        every_rule = cls.from_playbook(
             playbook=PlaybookFile(project_root=project_root).read()
+        )
+        disabled_names = CodeRulesSettings.from_project(
+            project_root=project_root
+        ).disabled_rule_names
+        rules_by_name = {rule.qualified_name: rule for rule in every_rule.checked_rules}
+        unknown_names = tuple(
+            name for name in disabled_names if name not in rules_by_name
+        )
+        if unknown_names:
+            raise UnknownDisabledRules(
+                unknown_names=unknown_names, checked_names=tuple(rules_by_name)
+            )
+        return replace(
+            every_rule,
+            disabled_rules=tuple(rules_by_name[name] for name in disabled_names),
         )
 
     @classmethod
@@ -71,15 +95,24 @@ class ProjectCodeRules:
         return [section for ruleset in self.rulesets for section in ruleset.rules]
 
     @property
-    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+    def checked_rules(self) -> tuple[Section, ...]:
         """
-        The checker of every rule in every ruleset.
+        Every rule in every ruleset that has a checker and is not among
+        :attr:`disabled_rules`.
         """
         return tuple(
-            checker
+            rule
             for ruleset in self.rulesets
-            for checker in ruleset.rule_module.checkers
+            for rule in ruleset.rule_module.checked_rules
+            if rule not in self.disabled_rules
         )
+
+    @property
+    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+        """
+        The checker of every rule in :attr:`checked_rules`.
+        """
+        return tuple(rule.checker for rule in self.checked_rules)
 
     @property
     def fixable_checkers(self) -> tuple[FixableChecker, ...]:
@@ -87,9 +120,7 @@ class ProjectCodeRules:
         The checkers among :attr:`checkers` whose rule has a fix.
         """
         return tuple(
-            checker
-            for ruleset in self.rulesets
-            for checker in ruleset.rule_module.fixable_checkers
+            checker for checker in self.checkers if isinstance(checker, FixableChecker)
         )
 
 
@@ -115,16 +146,34 @@ class ProjectFiles:
     def group_by_project(cls, *, paths: Sequence[Path]) -> tuple[ProjectFiles, ...]:
         """
         :param paths: Files of any projects.
-        :return: The files of each project, projects and files in the order given.
+        :return: The files of each project but the excluded ones, projects and files in
+            the order given.
         """
         paths_by_playbook_file: dict[PlaybookFile, list[Path]] = {}
         for path in paths:
-            paths_by_playbook_file.setdefault(
-                PlaybookFile.from_project_file(path=path), []
-            ).append(path)
+            playbook_file = PlaybookFile.from_project_file(path=path)
+            if cls.is_excluded(path=path, project_root=playbook_file.project_root):
+                continue
+            paths_by_playbook_file.setdefault(playbook_file, []).append(path)
         return tuple(
             cls(playbook_file=playbook_file, paths=tuple(project_paths))
             for playbook_file, project_paths in paths_by_playbook_file.items()
+        )
+
+    @staticmethod
+    def is_excluded(*, path: Path, project_root: Path) -> bool:
+        """
+        :param path: A file of a project.
+        :param project_root: The project's root.
+        :return: Whether the project, or the repository holding it, leaves the file
+            unchecked.
+        """
+        repository_root = PlaybookFile.repository_root_above(directory=path.parent)
+        return any(
+            CodeRulesSettings.from_project(project_root=root).excludes(
+                path=path, project_root=root
+            )
+            for root in {project_root, repository_root or project_root}
         )
 
     @property

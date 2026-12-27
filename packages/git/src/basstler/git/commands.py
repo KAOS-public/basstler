@@ -1328,6 +1328,37 @@ class GitCommandRunner:
             file.absolute().as_posix(),
         ).succeeded
 
+    def files_holding(
+        self, *, texts: tuple[str, ...], file_pattern: str
+    ) -> tuple[Path, ...]:
+        """
+        :param texts: Texts, at least one.
+        :param file_pattern: The pattern the files' names match, such as ``*.py``.
+        :return: The files anywhere in the repository of the working directory that hold
+            every one of the texts, without the ignored ones; none in no repository.
+        """
+        patterns = [
+            argument for text in texts for argument in (GitOption.PATTERN, text)
+        ]
+        found = self.attempt(
+            GitOption.CONFIGURATION,
+            "core.quotePath=false",
+            "grep",
+            GitOption.FILE_NAMES_ONLY,
+            GitOption.INCLUDE_UNTRACKED,
+            GitOption.FIXED_TEXT,
+            GitOption.EVERY_PATTERN_IN_FILE,
+            *patterns,
+            GitOption.END_OF_OPTIONS,
+            f":(top){file_pattern}",
+        )
+        if not found.succeeded:
+            return ()
+        return tuple(
+            (self.working_directory / name).resolve()
+            for name in found.output.splitlines()
+        )
+
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.

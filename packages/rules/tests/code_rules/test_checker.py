@@ -14,14 +14,15 @@ import pytest
 
 from basstler.class_property import classproperty
 from basstler.code_rules import rules
+from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import (
     CheckedFile,
-    CodeRuleChecker,
     CheckerSuite,
+    CodeRuleChecker,
     CodeRuleViolation,
+    LinesChangedSince,
     StagedLines,
 )
-from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.file_uri import FileUriChecker
 from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
 from basstler.code_rules.home_variable import HomeVariableChecker
@@ -30,10 +31,9 @@ from basstler.code_rules.pattern_examples import PatternExampleChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
-
 from basstler_testing.constants.paths import (
     DatasetLocation,
     DownstreamRequirementSnippet,
@@ -73,7 +73,7 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
     GitCommandRunner(working_directory=repository).run("add", "module.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[path])
@@ -150,12 +150,73 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     GitCommandRunner(working_directory=repository).run("mv", "module.py", "moved.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[repository / "moved.py"])
 
     assert violations == []
+
+
+# %% the change since a revision
+
+
+def test_only_code_changed_since_the_revision_is_reported(repository):
+    """
+    Code appended without staging it is compared with the revision, and so reported.
+    """
+    path = repository / "module.py"
+    committed_lines = len(TextFile(path=path).read().splitlines())
+    with path.open("a", encoding="utf-8") as source:
+        source.write(
+            f"\n{TextFile(path=ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING).read()}"
+        )
+    checker_suite = CheckerSuite(
+        checkers=(ProseLengthChecker(),),
+        changed_lines=LinesChangedSince(
+            git=GitCommandRunner(working_directory=repository), revision="HEAD"
+        ),
+    )
+
+    violations = checker_suite.violations(paths=[path])
+
+    assert [violation.first_line > committed_lines for violation in violations] == [
+        True
+    ]
+
+
+def test_the_files_changed_since_a_revision_are_those_modified_or_added(repository):
+    """
+    Deleted and untracked files are left out.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    deleted, added, untracked = (
+        repository / name for name in ("deleted.py", "added.py", "untracked.py")
+    )
+    TextFile(path=deleted).write(text="first = 1\n")
+    git.run("add", deleted.name)
+    git.run("commit", "--quiet", "--message", "Add a module to delete")
+    deleted.unlink()
+    with (repository / "module.py").open("a", encoding="utf-8") as source:
+        source.write("\n")
+    TextFile(path=added).write(text="second = 2\n")
+    git.run("add", added.name)
+    TextFile(path=untracked).write(text="third = 3\n")
+
+    assert sorted(LinesChangedSince(git=git, revision="HEAD").files) == [
+        added.resolve(),
+        (repository / "module.py").resolve(),
+    ]
+
+
+def test_comparing_with_an_unknown_revision_is_an_error(repository):
+    """
+    The check never passes for want of a change it could not read.
+    """
+    git = GitCommandRunner(working_directory=repository)
+
+    with pytest.raises(GitCommandFailed):
+        LinesChangedSince(git=git, revision="no-such-revision").files
 
 
 # %% the kind of file each checker reads

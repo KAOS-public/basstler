@@ -59,17 +59,21 @@ class RuleModule:
         return sorted(sections, key=lambda section: section.title)
 
     @property
-    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+    def checked_rules(self) -> tuple[Section, ...]:
         """
-        The checker of every rule in :attr:`sections` and the sections nested in them.
+        Every rule in :attr:`sections` and the sections nested in them that has a
+        checker.
         """
         return tuple(
-            rule.checker
-            for top_level_section in self.sections
-            for section in top_level_section.descendants
-            for rule in section
-            if rule.checker is not None
+            rule for section in self.sections for rule in section.checked_rules
         )
+
+    @property
+    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+        """
+        The checker of every rule in :attr:`checked_rules`.
+        """
+        return tuple(rule.checker for rule in self.checked_rules)
 
     @property
     def fixable_checkers(self) -> tuple[FixableChecker, ...]:

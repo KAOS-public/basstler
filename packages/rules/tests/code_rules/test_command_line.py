@@ -5,11 +5,12 @@ Tests for the ``basstler code-rules`` commands.
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 
 import pytest
 
 from basstler.code_rules.command_line import (
-    NO_LINE_CHECKED_MESSAGE,
+    CheckNotice,
     CodeRulesExitCode,
     check,
     code_rules_app,
@@ -25,12 +26,6 @@ from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
 from basstler.git.commands import GitCommandRunner
 from basstler.text_file import TextFile
-
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
 from basstler_testing.constants.paths import (
     CodeModificationSnippet,
     DocstringSnippet,
@@ -40,6 +35,11 @@ from basstler_testing.constants.paths import (
     RuleFixExampleFile,
 )
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 
 from .fix_example import FixExample
 from .new_repository_file import NewRepositoryFile
@@ -48,13 +48,13 @@ from .test_fixes import PrintCallChecker
 # %% checking
 
 
-def test_checking_fails_when_code_breaks_a_rule():
+def test_checking_fails_when_code_breaks_a_rule(tmp_path):
     """
     An overlong comment block breaks a checked rule.
     """
-    assert check([ProseSnippet.COMMENT_BLOCKS], all_lines=True) == (
-        CodeRulesExitCode.CHANGES_NEEDED
-    )
+    path = Path(shutil.copyfile(ProseSnippet.COMMENT_BLOCKS, tmp_path / "module.py"))
+
+    assert check([path], all_lines=True) == (CodeRulesExitCode.CHANGES_NEEDED)
 
 
 def test_checking_passes_when_nothing_breaks_a_rule():
@@ -107,8 +107,8 @@ def test_checking_says_when_no_line_was_looked_at(
     ).commit_into(directory=tmp_path)
     monkeypatch.chdir(tmp_path)
 
-    assert check([path] if files_given else None) == CodeRulesExitCode.SUCCESS
-    assert capsys.readouterr().out == f"{NO_LINE_CHECKED_MESSAGE}\n"
+    assert check((path,) if files_given else ()) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == f"{CheckNotice.NO_LINE_CHECKED}\n"
 
 
 @pytest.mark.parametrize("all_lines", [True, False])
@@ -125,6 +125,40 @@ def test_checking_prints_nothing_when_clean_lines_were_looked_at(
 
     assert check([path], all_lines=all_lines) == CodeRulesExitCode.SUCCESS
     assert capsys.readouterr().out == ""
+
+
+def test_checking_since_a_revision_checks_the_files_changed_since(
+    tmp_path, monkeypatch
+):
+    """
+    A module added after the revision fails the check run with no paths, though nothing
+    is staged.
+    """
+    monkeypatch.chdir(tmp_path)
+    NewRepositoryFile(source=DocstringSnippet.DOCUMENTED_MODULE).commit_into(
+        directory=tmp_path
+    )
+    git = GitCommandRunner(working_directory=tmp_path)
+    shutil.copyfile(PatternSnippet.HAND_WRITTEN, tmp_path / "added.py")
+    git.run("add", "added.py")
+    git.run("commit", "--quiet", "--message", "Add a module breaking a rule")
+
+    assert check(since="HEAD^") == CodeRulesExitCode.CHANGES_NEEDED
+    assert check(since="HEAD") == CodeRulesExitCode.SUCCESS
+
+
+def test_checking_every_line_and_those_since_a_revision_is_refused(
+    tmp_path, monkeypatch
+):
+    """
+    Only one choice of lines can be meant.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as refusal:
+        code_rules_app([CodeRulesCommand.CHECK, "--all-lines", "--since", "HEAD"])
+
+    assert refusal.value.code != CodeRulesExitCode.SUCCESS
 
 
 # %% fixing

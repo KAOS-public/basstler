@@ -30,7 +30,10 @@ raw-options = {root = "../.."}
 family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
+    "krrood-core>=26.12.1",
     "libcst>=1.8",
+    "pydantic>=2.12",
+    "ruff>=0.17.2",
     "basstler-core",
     "basstler-git",
 ]

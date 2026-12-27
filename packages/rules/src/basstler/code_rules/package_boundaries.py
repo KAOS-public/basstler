@@ -357,6 +357,22 @@ class InstalledLibraries:
         """
         return self.distributions_by_package.get(str(package), frozenset())
 
+    def distributions_providing_module(self, *, module: PythonModule) -> frozenset[str]:
+        """
+        :param module: A module of a package that several distributions may share.
+        :return: The distributions whose installed files hold it; none for one installed
+            from its source tree, which lists no files.
+        """
+        path = module.path
+        return frozenset(
+            self.canonical_distribution_name(name=distribution.metadata["Name"])
+            for distribution in importlib.metadata.distributions()
+            if any(
+                file.is_relative_to(path) or file == path.with_suffix(".py")
+                for file in distribution.files or ()
+            )
+        )
+
     def resolve_required_distributions(self, *, names: Iterable[str]) -> frozenset[str]:
         """
         :param names: Names of distributions, as a ``pyproject.toml`` spells them.
