@@ -336,21 +336,27 @@ class LogonTaskService(UserService):
         )
 
     def ending_steps(self) -> tuple[ProgramCall, ...]:
+        return (self.ending_call(), self.deleting_call())
+
+    def deleting_call(self) -> ProgramCall:
+        """
+        :return: The call that makes the Task Scheduler forget the task.
+        """
+        return self.controller_call(
+            ScheduledTaskWord.DELETE,
+            ScheduledTaskWord.TASK_NAME,
+            self.task_name,
+            ScheduledTaskWord.WITHOUT_ASKING,
+        )
+
+    @property
+    def removal_by_hand(self) -> str:
         return (
-            self.ending_call(),
-            self.controller_call(
-                ScheduledTaskWord.DELETE,
-                ScheduledTaskWord.TASK_NAME,
-                self.task_name,
-                ScheduledTaskWord.WITHOUT_ASKING,
-            ),
+            f"Or run `{' '.join(self.deleting_call().words)}` in a terminal started as "
+            "administrator, then uninstall it again."
         )
 
     def is_known_unregistered(self) -> bool:
-        """
-        :meth:`UserService.is_known_unregistered`, told by an exit code, since Windows
-        translates the message.
-        """
         query = self.controller_call(
             ScheduledTaskWord.QUERY,
             ScheduledTaskWord.TASK_NAME,

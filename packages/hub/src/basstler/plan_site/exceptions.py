@@ -441,9 +441,9 @@ class UserServiceRemovalError(DataclassException):
     What the program controlling the service answered, or that there is none.
     """
 
-    files: tuple[Path, ...]
+    removal_by_hand: str
     """
-    The files defining the service, all left in place.
+    How to remove the service without this command, as a sentence.
     """
 
     def error_message(self) -> str:
@@ -453,10 +453,9 @@ class UserServiceRemovalError(DataclassException):
         )
 
     def suggest_correction(self) -> str:
-        files = " and ".join(file.as_posix() for file in self.files)
         return (
             "Uninstall it again once that is solved; the site may already be stopped. "
-            f"If the service never started, deleting {files} removes it."
+            f"{self.removal_by_hand}"
         )
 
 

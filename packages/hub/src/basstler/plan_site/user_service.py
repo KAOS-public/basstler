@@ -128,12 +128,19 @@ class UserService(ServedCommand, ABC):
             started at a login.
         """
 
+    @abstractmethod
     def is_known_unregistered(self) -> bool:
         """
-        :return: Whether :attr:`controller` surely has no such service, as after an
-            installation it refused; ``False`` when it cannot tell.
+        :return: Whether :attr:`controller` surely has no such service to start.
         """
-        return False
+
+    @property
+    @abstractmethod
+    def removal_by_hand(self) -> str:
+        """
+        How the user removes the service where :meth:`uninstall` is refused, as a
+        sentence.
+        """
 
     def controller_call(self, *arguments: str) -> ProgramCall:
         """
@@ -181,19 +188,21 @@ class UserService(ServedCommand, ABC):
     def uninstall(self) -> None:
         """
         Stop the service for good, then remove its definition. A refusal leaves the
-        definition, so it can be uninstalled again; on Windows the server is by then
-        stopped.
+        definition, so it can be uninstalled again.
 
         :raises UserServiceRemovalError: If there is no :attr:`controller` or it
             refuses.
         """
         if shutil.which(self.controller) is None:
             raise UserServiceRemovalError(
-                reason=f"{self.controller} is not on PATH", files=self.definition_files
+                reason=f"{self.controller} is not on PATH",
+                removal_by_hand=self.removal_by_hand,
             )
         refusal = self.first_refusal(steps=self.ending_steps())
         if refusal is not None and not self.is_known_unregistered():
-            raise UserServiceRemovalError(reason=refusal, files=self.definition_files)
+            raise UserServiceRemovalError(
+                reason=refusal, removal_by_hand=self.removal_by_hand
+            )
         for file in self.definition_files:
             file.unlink(missing_ok=True)
 
@@ -439,6 +448,16 @@ class SystemdUserService(UserService):
     @property
     def definition_files(self) -> tuple[Path, ...]:
         return (self.unit_path,)
+
+    def is_known_unregistered(self) -> bool:
+        return not self.unit_path.is_file()
+
+    @property
+    def removal_by_hand(self) -> str:
+        return (
+            "If the service never started, deleting "
+            f"{self.unit_path.as_posix()} removes it."
+        )
 
     def ending_steps(self) -> tuple[ProgramCall, ...]:
         return (

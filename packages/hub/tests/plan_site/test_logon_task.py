@@ -272,6 +272,23 @@ def test_a_task_whose_deletion_is_refused_keeps_its_files(
     assert all(file.exists() for file in service.definition_files)
 
 
+def test_a_refused_deletion_says_how_to_remove_the_task_not_its_files(
+    service: LogonTaskService, refused_deletion: dict[ScheduledTaskWord, int]
+):
+    """
+    Without its files the task would still start at every login.
+    """
+    with pytest.raises(UserServiceRemovalError) as refused:
+        service.uninstall()
+
+    correction = refused.value.suggest_correction()
+    assert (
+        f"{service.controller} {ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{service.task_name} {ScheduledTaskWord.WITHOUT_ASKING}" in correction
+    )
+    assert service.definition_path.as_posix() not in correction
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="needs the Task Scheduler")
 def test_the_task_scheduler_itself_says_that_a_task_was_never_registered(
     service: LogonTaskService,
