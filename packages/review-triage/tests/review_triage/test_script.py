@@ -13,6 +13,10 @@ from pathlib import Path
 
 import pytest
 
+from basstler.environment import GitHubCredentialVariable
+from basstler.git.commands import GitCommandRunner
+from basstler.git.environment import GitVariable
+from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (
     FileMode,
     RecordingPythonStubVariable,
@@ -112,9 +116,13 @@ class InstalledTriage:
         )
         return cls(home=environment.parent, call_log=parent / "python-calls.log")
 
-    def run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+    def run(
+        self, *arguments: str, git_protocol: NetworkScheme = NetworkScheme.HTTPS
+    ) -> subprocess.CompletedProcess[str]:
         """
         :param arguments: The script's arguments.
+        :param git_protocol: How git is to reach the repository, given so that the
+            machine's own ``gh`` configuration does not decide it.
         :return: The finished script.
         """
         return BashScriptRunner(
@@ -125,6 +133,7 @@ class InstalledTriage:
             **{
                 ReviewTriageScriptVariable.HOME: str(self.home),
                 ReviewTriageScriptVariable.REFERENCE: BasstlerCommit.PINNED,
+                ReviewTriageScriptVariable.GIT_PROTOCOL: git_protocol,
                 RecordingPythonStubVariable.CALL_LOG: str(self.call_log),
             },
         )
@@ -310,3 +319,79 @@ def test_a_clone_with_another_origin_is_pointed_at_the_repository(
     assert installed_triage.origin_url(repository=TriagedPullRequest.REPOSITORY) == (
         f"https://github.com/{TriagedPullRequest.REPOSITORY}.git"
     )
+
+
+def test_the_clone_reaches_the_repository_over_ssh_when_asked_to(
+    installed_triage: InstalledTriage,
+) -> None:
+    """
+    With the SSH protocol, a clone's ``origin`` is the repository's SSH address.
+    """
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY,
+        TriagedPullRequest.NUMBER,
+        git_protocol=NetworkScheme.SSH,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert installed_triage.origin_url(repository=TriagedPullRequest.REPOSITORY) == (
+        f"git@github.com:{TriagedPullRequest.REPOSITORY}.git"
+    )
+
+
+def test_an_unknown_protocol_is_refused(installed_triage: InstalledTriage) -> None:
+    """
+    A protocol that is neither SSH nor HTTPS stops the script before the triage.
+    """
+    completed = installed_triage.run(
+        TriagedPullRequest.REPOSITORY,
+        TriagedPullRequest.NUMBER,
+        git_protocol=NetworkScheme.GIT,
+    )
+
+    assert completed.returncode == 1
+    assert not installed_triage.call_log.exists()
+
+
+# %% the clone's credential
+
+
+def test_git_answers_github_with_the_token_of_the_api_calls(
+    installed_triage: InstalledTriage, tmp_path: Path
+) -> None:
+    """
+    Git in the clone, prepared twice, gets the GitHub token from the environment, also
+    where the user's own git configuration names another credential helper.
+    """
+    token = "token-of-the-api-calls"
+    for _ in range(2):
+        completed = installed_triage.run(
+            TriagedPullRequest.REPOSITORY, TriagedPullRequest.NUMBER
+        )
+        assert completed.returncode == 0, completed.stderr
+    git = GitCommandRunner(
+        working_directory=installed_triage.clone(
+            repository=TriagedPullRequest.REPOSITORY
+        )
+    )
+    user_configuration = tmp_path / "user.gitconfig"
+    git.run(
+        "config",
+        "--file",
+        user_configuration.as_posix(),
+        "credential.helper",
+        "!echo username=someone; echo password=of-another-helper; :",
+    )
+
+    credential = git.attempt(
+        "credential",
+        "fill",
+        environment={
+            GitHubCredentialVariable.GH_TOKEN: token,
+            GitVariable.GLOBAL_CONFIGURATION: user_configuration.as_posix(),
+        },
+        standard_input="protocol=https\nhost=github.com\n\n",
+    )
+
+    assert credential.succeeded
+    assert f"password={token}" in credential.output.splitlines()

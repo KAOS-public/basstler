@@ -173,8 +173,10 @@ readonly token_credential_helper='!f() {
 
 # basstler falls back to the clone's origin for the repositories it is not given.
 prepare_clone() {
-    local remote_url="https://github.com/$repository.git"
-    if [[ "$(git_protocol)" == "ssh" ]]; then
+    local protocol remote_url="https://github.com/$repository.git"
+    # Assigned on its own, so a refused protocol stops the script.
+    protocol="$(git_protocol)"
+    if [[ "$protocol" == "ssh" ]]; then
         remote_url="git@github.com:$repository.git"
     fi
     if [[ ! -d "$clone/.git" ]]; then
