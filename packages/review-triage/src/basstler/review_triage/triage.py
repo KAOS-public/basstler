@@ -260,23 +260,19 @@ class PullRequestTriager(ChangeKindDetector):
     """
     The rules in force.
     """
-
     plan_records: tuple[PlanRecord, ...] = ()
     """
     Plans commits applied beyond those their messages record.
     """
-
     workers: int | None = None
     """
     The most processes judging files at once, ``None`` for one per processor.
     """
-
     files_per_worker: int = 25
     """
     The fewest files each process judging them is started for; fewer files are judged in
     this process alone.
     """
-
     files_per_batch: int = 10
     """
     The files a judging process is handed at a time.

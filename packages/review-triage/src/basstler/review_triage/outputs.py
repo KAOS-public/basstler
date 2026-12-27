@@ -83,6 +83,9 @@ class TriageSummary(MarkdownReport):
 
     @classproperty
     def template(cls) -> str:
+        """
+        The template of that sentence alone.
+        """
         return ReviewTriageLocation.SUMMARY_TEMPLATE.name
 
 

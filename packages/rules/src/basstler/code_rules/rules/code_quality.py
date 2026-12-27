@@ -656,9 +656,11 @@ class ConstantsAndClassLevelValuesRules(Section):
         """
         return DesignPrinciplesRules
 
-    TRUE_CONSTANTS_AT_MODULE_LEVEL = (
-        "A true constant - a value no caller would change, such as a limit an "
-        "external API sets - is a plain module-level `UPPER_CASE` constant"
+    NO_MODULE_LEVEL_CONSTANTS = (
+        "Never declare a constant at module level, not even a value no caller would "
+        "change, such as a limit an external API sets: make it an enum member, a "
+        f"{CodeReference(target=classproperty).path}, a field or a parameter. What has "
+        "to stand at module level, such as a `TypeVar` or a type alias, is exempt"
     )
 
     FIXED_SETS_AS_ENUMS = "A fixed set of related values is a module-level enum"
@@ -768,8 +770,8 @@ class StructuredDataRules(Section):
     )
 
     NO_MAGIC_NUMBERS = (
-        "A magic number becomes an enum member, a field default or a named "
-        "constant; a bare literal that carries meaning is unreadable where it is "
+        "A magic number becomes an enum member, a field default or a class "
+        "property; a bare literal that carries meaning is unreadable where it is "
         "used and unsearchable everywhere else"
     )
 
