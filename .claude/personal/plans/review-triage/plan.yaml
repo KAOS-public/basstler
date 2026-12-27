@@ -81,21 +81,6 @@ items:
 
     '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-- id: speed-and-progress
-  title: Make review triage 4x faster, show its progress and keep mark-viewed quiet
-  track: triage
-  branch: review-triage/06-speed-and-progress
-  pull_request_number: 490
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Closed #266; its work is now draft #490 on #488: piece 6 of #299, what #266 added.
-    Tests pass per package. Next: review.
-
-    '
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: mark-viewed-own-pull-requests
   size: M
   title: Mark viewed on every open pull request of the owner's in one run
@@ -128,7 +113,7 @@ items:
     Another organization''s PRs need their own token, which it must allow; set-up says so.
     Settle: 30 comments vs dispatch input limit; no private text in public logs or inputs;
     approve or only comment. First trial: one comment on an own PR, with the owner''s OK.'
-landed_item_count: 13
+landed_item_count: 14
 tracking_issue: 391
 focus:
 - tooling

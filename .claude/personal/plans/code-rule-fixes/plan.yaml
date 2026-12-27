@@ -24,8 +24,7 @@ items:
   pull_request_number: 491
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
-  depends_on:
-  - review-triage/speed-and-progress
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -53,8 +52,7 @@ items:
   pull_request_number: 492
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
-  depends_on:
-  - review-triage/speed-and-progress
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
