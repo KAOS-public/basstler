@@ -35,7 +35,6 @@ items:
   track: gaps
   difficulty: design
   depends_on:
-  - basstler-packages/krrood-sync
   - basstler-packages/project-plugin-files
   status: not started
   recommended_model: opus
