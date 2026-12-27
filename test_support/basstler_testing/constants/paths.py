@@ -1453,9 +1453,243 @@ class DocstringSnippet(PathEnumeration):
     A module without a docstring holding one documented function.
     """
 
+    UNDOCUMENTED_CLASSPROPERTIES = DIRECTORY / "undocumented-classproperties.py"
+    """
+    A documented module whose class implements an abstract classproperty and overrides an
+    implemented one, both undocumented.
+    """
+
     DOCUMENTED_MODULE = DIRECTORY / "documented-module.py"
     """
     A module breaking no rule a checker enforces.
+    """
+
+
+class PositionalParametersSnippet(PathEnumeration):
+    """
+    Python sources the checks of positional fields and parameters read.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "positional-parameters"
+    """
+    The directory holding them.
+    """
+
+    POSITIONAL_DEFINITIONS = DIRECTORY / "positional-definitions.py"
+    """
+    Dataclasses and methods taking fields and parameters positionally, next to those
+    accepted or exempt.
+    """
+
+    UNIMPORTABLE_DEFINITIONS = DIRECTORY / "unimportable-definitions.py"
+    """
+    A module that raises on import, with a positional dataclass and a positional method
+    in a class without bases and in one with a base.
+    """
+
+
+class MethodNameSnippet(PathEnumeration):
+    """
+    Python sources the leading preposition check reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "leading-prepositions"
+    """
+    The directory holding them.
+    """
+
+    PREPOSITIONAL_NAMES = DIRECTORY / "prepositional-names.py"
+    """
+    A function, a classmethod and methods whose names begin with a preposition.
+    """
+
+    VERB_PHRASE_NAMES = DIRECTORY / "verb-phrase-names.py"
+    """
+    Alternative constructors, conversions and verbs beginning like a preposition.
+    """
+
+
+class FieldAccessorSnippet(PathEnumeration):
+    """
+    Python sources the hand written field accessor check reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "field-accessors"
+    """
+    The directory holding them.
+    """
+
+    HAND_WRITTEN_ACCESSORS = DIRECTORY / "hand-written-accessors.py"
+    """
+    A data descriptor and a dataclass property setter written by hand, next to accessors
+    that may stay.
+    """
+
+
+class ModuleLevelConstantSnippet(PathEnumeration):
+    """
+    Python sources the module-level constant check reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "module-level-constants"
+    """
+    The directory holding them.
+    """
+
+    CONSTANTS = DIRECTORY / "constants.py"
+    """
+    A plain constant, an annotated private one, two at once and one in each branch of a
+    condition.
+    """
+
+    OTHER_DECLARATIONS = DIRECTORY / "other-declarations.py"
+    """
+    Type parameters, a new type, type aliases and a logger, next to an enum.
+    """
+
+
+class RuffSnippet(PathEnumeration):
+    """
+    Python sources the checkers built on ruff read, each named for the rule it breaks.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "ruff-findings"
+    """
+    The directory holding them.
+    """
+
+    ASSERTION = DIRECTORY / "assertion.py"
+    """
+    A precondition checked with ``assert``.
+    """
+
+    COMMENTED_OUT_CODE = DIRECTORY / "commented-out-code.py"
+    """
+    Code left in a comment, next to a comment that explains.
+    """
+
+    MUTABLE_DATACLASS_DEFAULT = DIRECTORY / "mutable-dataclass-default.py"
+    """
+    A dataclass field defaulting to a list, next to one with a factory.
+    """
+
+    PROTOCOL_INTERFACE = DIRECTORY / "protocol-interface.py"
+    """
+    Interfaces declared as protocols, by name and through the module.
+    """
+
+    REBOUND_NAMES = DIRECTORY / "rebound-names.py"
+    """
+    A loop variable assigned to inside its loop, and a parameter reused as one.
+    """
+
+    SUPERFLUOUS_NESTING = DIRECTORY / "superfluous-nesting.py"
+    """
+    An ``else`` after leaving, conditions that could join and blocks nested six deep.
+    """
+
+    SUPPRESSED_FINDING = DIRECTORY / "suppressed-finding.py"
+    """
+    Conditions that could join, marked as a deliberate exception.
+    """
+
+    TYPE_CHECKING_RUNTIME_IMPORT = DIRECTORY / "type-checking-runtime-import.py"
+    """
+    A class used at runtime but imported for type checkers only.
+    """
+
+    VANILLA_EXCEPTIONS = DIRECTORY / "vanilla-exceptions.py"
+    """
+    ``Exception`` itself raised, and a message worded where it is raised.
+    """
+
+
+class CoreBoundarySnippet(PathEnumeration):
+    """
+    Distributions the core boundary check reads, and modules of them.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "core-boundary"
+    """
+    The directory holding them.
+    """
+
+    DECLARED_CORE = DIRECTORY / "declared-core"
+    """
+    A distribution whose core may load jinja2.
+    """
+
+    CROSSING_THE_BOUNDARY = (
+        DECLARED_CORE / "src" / "mimic_package" / "core" / "crossing_the_boundary.py"
+    )
+    """
+    A core module loading modules outside core and an undeclared library.
+    """
+
+    INSIDE_THE_BOUNDARY = (
+        DECLARED_CORE / "src" / "mimic_package" / "core" / "inside_the_boundary.py"
+    )
+    """
+    A core module loading only what core may load.
+    """
+
+    MODULE_OUTSIDE_CORE = DECLARED_CORE / "src" / "mimic_package" / "drawing.py"
+    """
+    A module outside core loading matplotlib.
+    """
+
+    CORE_WITHOUT_DEPENDENCIES = (
+        DIRECTORY
+        / "dependency-free-core"
+        / "src"
+        / "dependency_free_package"
+        / "__init__.py"
+    )
+    """
+    A core package loading a library although its distribution declares none.
+    """
+
+    MODULE_OF_UNDECLARED_CORE = (
+        DIRECTORY / "undeclared-core" / "src" / "undeclared_package" / "drawing.py"
+    )
+    """
+    A module loading matplotlib in a distribution that declares no core.
+    """
+
+
+class CodeRulesSettingsSnippet(PathEnumeration):
+    """
+    ``pyproject.toml`` files stating settings of the code rules check.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "code-rules-settings"
+    """
+    The directory holding them.
+    """
+
+    EXCLUDING = DIRECTORY / "excluding.toml"
+    """
+    Leaves the files under ``excluded/`` unchecked.
+    """
+
+    DISABLING_SHORT_DOCSTRINGS = DIRECTORY / "disabling-short-docstrings.toml"
+    """
+    Disables the rule on long docstrings.
+    """
+
+    DISABLING_AN_UNKNOWN_RULE = DIRECTORY / "disabling-an-unknown-rule.toml"
+    """
+    Disables a rule that does not exist.
+    """
+
+    DISABLING_AN_UNCHECKED_RULE = DIRECTORY / "disabling-an-unchecked-rule.toml"
+    """
+    Disables a rule no checker enforces.
+    """
+
+    TEXT_INSTEAD_OF_LIST = DIRECTORY / "text-instead-of-list.toml"
+    """
+    States the excluded files as one text.
     """
 
 

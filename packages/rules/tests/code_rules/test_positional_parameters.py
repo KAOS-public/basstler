@@ -1,0 +1,71 @@
+"""
+Tests for :mod:`basstler.code_rules.positional_parameters`: the dataclasses and methods
+it reports.
+"""
+
+from __future__ import annotations
+
+from basstler.code_rules.positional_parameters import (
+    PositionalFieldsChecker,
+    PositionalParametersChecker,
+)
+from basstler_testing.constants.paths import PositionalParametersSnippet
+
+from .marked_snippet import MarkedSnippet
+
+# %% dataclasses
+
+
+def test_dataclasses_taking_fields_positionally_are_reported():
+    """
+    Whether the decorator is imported or reached through :mod:`dataclasses`; a dataclass
+    an enum mixes in is not reported.
+    """
+    snippet = MarkedSnippet(path=PositionalParametersSnippet.POSITIONAL_DEFINITIONS)
+
+    assert snippet.reported_code(checker=PositionalFieldsChecker()) == [
+        "@dataclass  # violation",
+        "@dataclasses.dataclass(frozen=True)  # violation",
+    ]
+
+
+def test_a_dataclass_of_an_unimportable_module_is_reported():
+    """
+    Its module cannot be asked whether an enum mixes it in.
+    """
+    snippet = MarkedSnippet(path=PositionalParametersSnippet.UNIMPORTABLE_DEFINITIONS)
+
+    assert snippet.reported_code(checker=PositionalFieldsChecker()) == [
+        "@dataclass  # violation"
+    ]
+
+
+# %% methods
+
+
+def test_methods_taking_parameters_positionally_are_reported():
+    """
+    Static methods and overrides of the repository's own methods too; not dunder
+    methods, setters, overrides of a library's method, methods it dispatches to by name
+    and methods marked as called positionally.
+    """
+    snippet = MarkedSnippet(path=PositionalParametersSnippet.POSITIONAL_DEFINITIONS)
+
+    assert snippet.reported_code(checker=PositionalParametersChecker()) == [
+        "def positional(self, value: int) -> int:  # violation",
+        "def positional_static(value: int) -> int:  # violation",
+        "def positional(self, value: int) -> int:  # violation",
+        "def positional(self, value: int) -> int:  # violation",
+    ]
+
+
+def test_in_an_unimportable_module_a_method_of_a_class_with_bases_is_left_out():
+    """
+    It might override a method an installed base class calls positionally.
+    """
+    snippet = MarkedSnippet(path=PositionalParametersSnippet.UNIMPORTABLE_DEFINITIONS)
+    _, method_without_bases = snippet.marked_lines
+
+    assert snippet.reported_lines(checker=PositionalParametersChecker()) == [
+        method_without_bases
+    ]

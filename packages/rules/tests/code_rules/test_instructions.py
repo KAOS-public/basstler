@@ -108,10 +108,23 @@ def test_the_checkers_are_those_of_the_checked_rules():
     The checkers the repository's rules declare, in the order the rules are listed.
     """
     assert RuleModule(module=rules).checkers == (
+        code_quality.CodeStyleRules.KEYWORD_ONLY_DATACLASS_FIELDS.checker,
+        code_quality.CodeStyleRules.KEYWORD_ONLY_METHOD_PARAMETERS.checker,
+        code_quality.CodeStyleRules.NO_HAND_WRITTEN_FIELD_ACCESSORS.checker,
+        code_quality.CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING.checker,
+        code_quality.NamingRules.NO_LEADING_PREPOSITIONS.checker,
+        code_quality.NamingRules.NO_REBOUND_NAMES.checker,
+        code_quality.DesignPrinciplesRules.NO_PROTOCOLS.checker,
+        code_quality.DesignPrinciplesRules.CORE_LOADS_ONLY_CORE.checker,
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
+        code_quality.MethodsRules.NO_SUPERFLUOUS_NESTING.checker,
         code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
+        code_quality.ErrorsRules.WORD_MESSAGES_IN_THE_EXCEPTION.checker,
+        code_quality.ConstantsAndClassLevelValuesRules.NO_CAPITALS_AT_MODULE_LEVEL.checker,
+        code_quality.MutabilityRules.NO_MUTABLE_DATACLASS_DEFAULTS.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
+        DocumentationRules.NO_COMMENTED_OUT_CODE.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
         PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,
         PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES.checker,
