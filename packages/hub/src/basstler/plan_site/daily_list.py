@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import StrEnum
+from typing import Annotated
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.work_classification import WorkKind
@@ -26,6 +27,7 @@ from basstler.recommender.owner_questions import OwnerQuestion
 from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.page_documents import PlainFinding
 from basstler.recommender.plain_findings import FindingWords
+from basstler.recommender.priority_policy import FALSE_LEFT_OUT
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
@@ -471,6 +473,11 @@ class DailyListEntry(ValidatedJSONModel):
     owner.
     """
 
+    is_judged_by_plan: Annotated[bool, FALSE_LEFT_OUT] = False
+    """
+    Whether whom it helps is known only of its whole plan.
+    """
+
     @classmethod
     def from_plan_entry(
         cls, *, entry: DayPlanEntry, place: int, outlook: GoalOutlook | None
@@ -524,6 +531,7 @@ class DailyListEntry(ValidatedJSONModel):
             page_url=entry.start.url,
             first_step=entry.start.text,
             proposed_by=entry.proposed_by,
+            is_judged_by_plan=task.is_judged_by_plan,
         )
 
 

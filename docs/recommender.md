@@ -213,7 +213,10 @@ Your judgements are private: keep the folder and the written list outside every 
 repository, and the list and the policy outside the folder. Each file of the folder is
 optional, and a missing one means nothing is known; a file of any other name is a finding.
 A file that breaks a rule is refused, naming the place. Work is named
-`owner/repo:plan/item` or `owner/repo#12`, in any letter case.
+`owner/repo:plan/item` or `owner/repo#12`, in any letter case. `benefits.json` and
+`corrections.json` may name a whole plan, `owner/repo:plan`: its judgement holds for each
+item without one of its own, and its `focus_area_name`, all that counts of its correction,
+for each item to which neither a correction nor the plan's `focus` gives an area.
 
 | File | What it holds |
 |---|---|

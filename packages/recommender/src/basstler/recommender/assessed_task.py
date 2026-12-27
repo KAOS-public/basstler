@@ -98,7 +98,6 @@ from basstler.recommender.work_reference import (
 from basstler.recommender.work_state import WorkAims, WorkState
 from basstler.recommender.wording import (
     CountedNoun,
-    FullDay,
 )
 from basstler.recommender.work_task import (
     TaskKind,
@@ -399,7 +398,15 @@ class AssessedTask(Role[JudgedTask]):
             isinstance(self.root_persistent_entity, ExtraWorkTask)
             or bool(self.phd_reasons)
             or self.correction.focus_area_name is not None
+            or not (self.focus_area_names or self.priority_issue)
         )
+
+    @property
+    def is_judged_by_plan(self) -> bool:
+        """
+        Whether whom it helps is known only of its whole plan.
+        """
+        return any(benefit.is_about_plan for benefit in self.benefits)
 
     @property
     def points_for_each_area(self) -> float:
@@ -932,7 +939,7 @@ class OwnerKnowledge:
     @cached_property
     def correction_by_work_name(self) -> dict[str, Correction]:
         """
-        Each correction by its :attr:`~HasWorkReference.work_name`.
+        Each correction by its :attr:`~HasWorkOrPlanReference.work_name`.
         """
         return {
             correction.work_name: correction
@@ -992,24 +999,52 @@ class OwnerKnowledge:
         at most a little of what the owner said their work goes on without.
         """
         lowered = {
-            work_name: tuple(
-                benefit.at_most_little(
-                    reason=(
-                        f"You said on {FullDay(day=answer.day).text} that your work "
-                        f"goes on without it: \u201c{answer.words}\u201d"
-                    )
-                )
-                for benefit in self._judged_by_work_name.get(work_name, ())
+            work_name: answer.lowered(
+                judgements=self._judged_by_work_name.get(work_name, ())
             )
             for work_name, answer in self.not_needed_by_work_name.items()
         }
         return {**self._judged_by_work_name, **lowered}
 
+    def benefits_of(self, *, work: WorkReference) -> tuple[BenefitJudgement, ...]:
+        """
+        :param work: A piece of work.
+        :return: Its own judgements, those of its plan for a plan item without any.
+        """
+        work_name = WorkReferenceText().caseless_name_of(reference=work)
+        own = self.benefits_by_work_name.get(work_name, ())
+        if (
+            own
+            or not isinstance(work, ItemReference)
+            or self.outside_benefits.only_shown_of(work_name=work_name)
+        ):
+            return own
+        plan_name = PlanReferenceText().caseless_name_holding(item=work)
+        judgements = self._judged_by_work_name.get(plan_name, ())
+        answer = self.not_needed_by_work_name.get(work_name)
+        return judgements if answer is None else answer.lowered(judgements=judgements)
+
+    def planned_area_of(
+        self, *, work: WorkReference | None, label: str | None
+    ) -> str | None:
+        """
+        :param work: A piece of work, ``None`` when nothing names it.
+        :param label: The area its plan's manifest or its issue gives, ``None`` without
+            one.
+        :return: That area, else the one the owner gave the whole plan, ``None`` when
+            nothing says.
+        """
+        if label is not None or not isinstance(work, ItemReference):
+            return label
+        plan_name = PlanReferenceText().caseless_name_holding(item=work)
+        correction = self.correction_by_work_name.get(plan_name)
+        return None if correction is None else correction.focus_area_name
+
     @cached_property
     def _judged_by_work_name(self) -> dict[str, tuple[BenefitJudgement, ...]]:
         """
-        The judgements of each piece of work by its :attr:`~HasWorkReference.work_name`;
-        one of :attr:`benefits` replaces what the extra work says of itself.
+        The judgements of each piece of work and each whole plan by its
+        :attr:`~HasWorkOrPlanReference.work_name`; one of :attr:`benefits` replaces what the extra work says of itself.
         """
         judgements = (
             *(
@@ -1527,14 +1562,17 @@ class OwnerKnowledge:
             for reference in references
             if isinstance(reference, ItemReference)
         }
+        ready_names = work_names | plan_names
         judgements, corrections = (
-            [given for given in inputs if given.work_name not in work_names]
+            [given for given in inputs if given.work_name not in ready_names]
             for inputs in (self.benefits.judgements, self.corrections.corrections)
         )
         dated = [
             correction
             for correction in corrections
-            if correction.deadline is not None and correction.set_aside is None
+            if correction.deadline is not None
+            and correction.set_aside is None
+            and not correction.is_about_plan
         ]
         waiting_urls = {work.page_url.lower() for work in waiting}
         named_elsewhere = {
@@ -1811,7 +1849,7 @@ class OwnerKnowledge:
         """
         correction = self._correction_of(task=task)
         work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
-        benefits = self.benefits_by_work_name.get(work_name, ())
+        benefits = self.benefits_of(work=task.work_reference)
         solved_problem_ids = {
             problem_id
             for benefit in benefits
@@ -1850,9 +1888,12 @@ class OwnerKnowledge:
             correction=correction,
             counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,
-                label=next(
-                    iter(task.focus_area_names),
-                    priority_issue and priority_issue.focus_area_name,
+                label=self.planned_area_of(
+                    work=task.work_reference,
+                    label=next(
+                        iter(task.focus_area_names),
+                        priority_issue and priority_issue.focus_area_name,
+                    ),
                 ),
                 work_name=work_name,
             ),

@@ -154,7 +154,9 @@ class CountedWork:
                 judged_area_name=(
                     None if correction is None else correction.focus_area_name
                 ),
-                label=review.focus_area_name,
+                label=knowledge.planned_area_of(
+                    work=review.work, label=review.focus_area_name
+                ),
                 work_name=review.work_name,
             )
             for area_name in area_names:

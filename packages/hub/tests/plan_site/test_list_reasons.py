@@ -19,7 +19,8 @@ from basstler.recommender.observations import (
     RepositoryListing,
 )
 from basstler.recommender.owner_settings import OwnerSettings
-from basstler.recommender.private_inputs import WorkDone, WorkLog
+from basstler.recommender.private_inputs import BenefitJudgements, WorkDone, WorkLog
+from basstler.recommender.work_reference import PlanReferenceText, WorkReferenceText
 
 from .private_day_making import MONDAY, PrivateMorning
 
@@ -27,6 +28,18 @@ from .private_day_making import MONDAY, PrivateMorning
 BAKERY, GARDEN = (Repository(owner="bakery", name=name) for name in ("bread", "garden"))
 """
 Two repositories.
+"""
+
+FIGURE_SCRIPT = WorkReferenceText().read(
+    value="owner/repo:thesis/figure-script", read=None
+)
+"""
+The dataset's next step of the defence.
+"""
+
+THESIS = PlanReferenceText().read(value="owner/repo:thesis", read=None)
+"""
+The plan holding it.
 """
 
 
@@ -75,6 +88,30 @@ def test_each_line_says_what_the_run_recorded(morning: PrivateMorning):
         "Make the build\u2026: Put off by you.",
         "Calendar export loses\u2026: Your rule keeps new ideas back.",
     ]
+
+
+def test_a_task_known_to_help_only_by_its_plan_says_so(morning: PrivateMorning):
+    """
+    The figure script, which has no judgement of its own then.
+    """
+    folder = morning.private_folder
+    benefits = BenefitJudgements.read_from(folder=folder)
+    replace(
+        benefits,
+        judgements=tuple(
+            replace(judgement, work=THESIS)
+            if judgement.work == FIGURE_SCRIPT
+            else judgement
+            for judgement in benefits.judgements
+        ),
+    ).write_to(folder=folder)
+    rewrite_list(morning=morning)
+
+    assert [
+        line
+        for line in lines_of(morning.day_with_answers.list_reasons)
+        if "judged" in line.casefold()
+    ] == ["2. PhD is furthest behind. The defence first. Judged by its plan."]
 
 
 def test_the_startup_line_says_how_many_issues_go_first(morning: PrivateMorning):

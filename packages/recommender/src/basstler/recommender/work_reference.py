@@ -39,6 +39,13 @@ type WorkReference = ItemReference | IssueReference | ExtraWorkReference
 One piece of work the owner can take up: a plan item, an issue or work no plan holds.
 """
 
+type WorkOrPlanReference = (
+    ItemReference | IssueReference | ExtraWorkReference | PlanReference
+)
+"""
+One piece of work, or a whole plan.
+"""
+
 # %% the text form
 
 
@@ -64,7 +71,7 @@ class ExtraWorkReferenceSyntax(StrEnum):
     """
 
 
-class ReferenceText[Reference: (PlanReference, WorkReference)](
+class ReferenceText[Reference: (PlanReference, WorkReference, WorkOrPlanReference)](
     WireForm[Reference], ABC
 ):
     """
@@ -88,14 +95,24 @@ class PlanReferenceText(ReferenceText[PlanReference]):
         """
         :raises MalformedWorkReference: If the text does not name a whole plan.
         """
-        reference = DependencyReference.from_text(text=str(value))
+        plan = self.plan_named_by(text=str(value))
+        if plan is None:
+            raise MalformedWorkReference(text=str(value))
+        return plan
+
+    def plan_named_by(self, *, text: str) -> PlanReference | None:
+        """
+        :param text: Some text.
+        :return: The whole plan it names, ``None`` when it names none.
+        """
+        reference = DependencyReference.from_text(text=text)
         if (
             isinstance(reference, PlanReference)
             and reference.is_well_formed
             and reference.names_another_repository
         ):
             return reference
-        raise MalformedWorkReference(text=str(value))
+        return None
 
     def write(self, *, owned: PlanReference) -> str:
         return owned.text
@@ -156,11 +173,41 @@ class WorkReferenceText(
         )
 
 
+class WorkOrPlanReferenceText(
+    ReferenceText[ItemReference | IssueReference | ExtraWorkReference | PlanReference]
+):
+    """
+    A piece of work written as :class:`WorkReferenceText` writes it, or a whole plan
+    written as :class:`PlanReferenceText` does.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> WorkOrPlanReference:
+        """
+        :raises MalformedWorkReference: If the text names neither.
+        """
+        plan = PlanReferenceText().plan_named_by(text=str(value))
+        return plan or WorkReferenceText().read(value=value, read=read)
+
+    def write(self, *, owned: WorkOrPlanReference) -> str:
+        if isinstance(owned, PlanReference):
+            return PlanReferenceText().write(owned=owned)
+        return WorkReferenceText().write(owned=owned)
+
+
 type WorkNamedInFile = Annotated[
     ItemReference | IssueReference | ExtraWorkReference, WorkReferenceText()
 ]
 """
 A :data:`WorkReference` a private input holds as :class:`WorkReferenceText` writes it.
+"""
+
+type WorkOrPlanNamedInFile = Annotated[
+    ItemReference | IssueReference | ExtraWorkReference | PlanReference,
+    WorkOrPlanReferenceText(),
+]
+"""
+A :data:`WorkOrPlanReference` a private input holds as :class:`WorkOrPlanReferenceText`
+writes it.
 """
 
 type IssueNamedInFile = Annotated[IssueReference, WorkReferenceText()]

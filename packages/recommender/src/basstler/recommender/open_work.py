@@ -156,5 +156,8 @@ class OpenWork:
                 is_begun=False,
                 day=self.day,
             ),
-            focus_area_name=corrected_area_name or observed.focus_area_name,
+            focus_area_name=corrected_area_name
+            or self.knowledge.planned_area_of(
+                work=observed.work, label=observed.focus_area_name
+            ),
         )

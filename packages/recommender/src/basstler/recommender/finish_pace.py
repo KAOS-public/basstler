@@ -229,7 +229,9 @@ class FinishedWork:
                 judged_area_name=(
                     None if correction is None else correction.focus_area_name
                 ),
-                label=work.focus_area_name,
+                label=knowledge.planned_area_of(
+                    work=work.work, label=work.focus_area_name
+                ),
                 work_name=work.work_name if judged is None else None,
             )
         )

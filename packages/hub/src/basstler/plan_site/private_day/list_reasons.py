@@ -237,14 +237,17 @@ class ListReasonsMaker:
     def _text_of(self, *, entry: DailyListEntry) -> str:
         """
         :param entry: An entry of the list.
-        :return: Why the list took it, and the goal whose next step it is.
+        :return: Why the list took it, the goal whose next step it is, and whether only
+            its plan was judged.
         """
         word = self.facts.areas.word_of(area_name=entry.focus_area_name)
-        text = self._sentence(words=entry.listed_because.replace("its area", word))
-        if entry.placed_because is not PlacingReason.NEXT_STEP or entry.goal is None:
-            return text
-        goal_name, *_ = entry.goal.title.split(":")
-        return f"{text} {self._sentence(words=f'{self._short(words=goal_name)} first')}"
+        reasons = [entry.listed_because.replace("its area", word)]
+        if entry.placed_because is PlacingReason.NEXT_STEP and entry.goal is not None:
+            goal_name, *_ = entry.goal.title.split(":")
+            reasons.append(f"{self._short(words=goal_name)} first")
+        if entry.is_judged_by_plan:
+            reasons.append("judged by its plan")
+        return " ".join(self._sentence(words=reason) for reason in reasons)
 
     def _left_out(self) -> Iterator[ReasonLine]:
         """

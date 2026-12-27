@@ -5,6 +5,7 @@ given.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 from enum import StrEnum
 from typing import Annotated
@@ -15,11 +16,13 @@ from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_document import HasPageAnswer
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT
 from basstler.recommender.private_inputs import (
+    BenefitJudgement,
     CalendarDayText,
     HasWorkReference,
     PrivateInputs,
 )
 from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
+from basstler.recommender.wording import FullDay
 
 # %% the place in the list
 
@@ -91,6 +94,21 @@ class NotNeededAnswer(HasWorkReference, HasPageAnswer):
     """
     What they wrote.
     """
+
+    def lowered(
+        self, *, judgements: Iterable[BenefitJudgement]
+    ) -> tuple[BenefitJudgement, ...]:
+        """
+        :param judgements: How much the work helps whom.
+        :return: They with a little at most.
+        """
+        reason = (
+            f"You said on {FullDay(day=self.day).text} that your work goes on without "
+            f"it: \u201c{self.words}\u201d"
+        )
+        return tuple(
+            judgement.at_most_little(reason=reason) for judgement in judgements
+        )
 
 
 class SentenceAnswer(HasWorkReference, HasPageAnswer):

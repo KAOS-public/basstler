@@ -51,6 +51,8 @@ from basstler.recommender.work_reference import (
     ExtraWorkReference,
     PlanReferenceText,
     WorkNamedInFile,
+    WorkOrPlanNamedInFile,
+    WorkOrPlanReferenceText,
     WorkReference,
     WorkReferenceText,
 )
@@ -110,12 +112,12 @@ class CalendarDayText(WireForm[date]):
         return owned.isoformat()
 
 
-class HasWorkReference(PolicySection):
+class HasWorkOrPlanReference(PolicySection):
     """
-    An input about one piece of work.
+    An input about one piece of work or about a whole plan.
     """
 
-    work: WorkNamedInFile
+    work: WorkOrPlanNamedInFile
     """
     What it is about.
     """
@@ -123,16 +125,23 @@ class HasWorkReference(PolicySection):
     @property
     def written_name(self) -> str:
         """
-        The work as a file names it.
+        The work or the plan as a file names it.
         """
-        return WorkReferenceText().write(owned=self.work)
+        return WorkOrPlanReferenceText().write(owned=self.work)
 
     @property
     def work_name(self) -> str:
         """
         :attr:`written_name`, the same whichever letter case it is written in.
         """
-        return WorkReferenceText().caseless_name_of(reference=self.work)
+        return WorkOrPlanReferenceText().caseless_name_of(reference=self.work)
+
+    @property
+    def is_about_plan(self) -> bool:
+        """
+        Whether it is about a whole plan.
+        """
+        return isinstance(self.work, PlanReference)
 
     @property
     def issue_url(self) -> str | None:
@@ -143,6 +152,17 @@ class HasWorkReference(PolicySection):
         if not isinstance(self.work, IssueReference):
             return None
         return self.work.repository.issue_url(number=self.work.number).lower()
+
+
+class HasWorkReference(HasWorkOrPlanReference):
+    """
+    An input about one piece of work.
+    """
+
+    work: WorkNamedInFile
+    """
+    What it is about.
+    """
 
 
 # %% problems
@@ -528,9 +548,10 @@ class JudgedText(StrEnum):
     """
 
 
-class BenefitJudgement(NamedPolicyEntry, HasWorkReference):
+class BenefitJudgement(NamedPolicyEntry, HasWorkOrPlanReference):
     """
-    How much one piece of work helps one beneficiary, and why it may not.
+    How much one piece of work helps one beneficiary, and why it may not; one of a whole
+    plan holds for each of its items nobody judged.
     """
 
     beneficiary: Beneficiary
@@ -605,7 +626,7 @@ class BenefitJudgements(
         AfterValidator(NamedPolicyEntry.refuse_repeated_names),
     ] = ()
     """
-    At most one judgement of a piece of work for a beneficiary.
+    At most one judgement of a piece of work or a whole plan for a beneficiary.
     """
 
 
@@ -648,9 +669,11 @@ class SettingAside(PolicySection):
     """
 
 
-class Correction(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
+class Correction(NamedPolicyEntry, HasWorkOrPlanReference, HasPageAnswer):
     """
     What the plan or issue does not say, or says wrongly, about one piece of work.
+
+    .. note:: Of one about a whole plan only :attr:`focus_area_name` counts.
     """
 
     focus_area_name: str | None = None
@@ -745,7 +768,7 @@ class Corrections(
         tuple[Correction, ...], AfterValidator(NamedPolicyEntry.refuse_repeated_names)
     ] = ()
     """
-    At most one correction of a piece of work.
+    At most one correction of a piece of work or a whole plan.
     """
 
 
