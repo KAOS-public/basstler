@@ -81,6 +81,7 @@ from basstler.recommender.private_inputs import (
     WorkStep,
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.session_judgements import SessionJudgements
 from basstler.recommender.shown_days import Rest, RestRule, ShownDays
 from basstler.recommender.snoozed_work import (
     SnoozedWork,
@@ -655,6 +656,11 @@ class OwnerKnowledge:
     How much work helps whom.
     """
 
+    session_judgements: SessionJudgements = SessionJudgements()
+    """
+    What a session judged of the work nobody else judged.
+    """
+
     corrections: Corrections = Corrections()
     """
     What plans and issues leave out or say wrongly.
@@ -812,6 +818,7 @@ class OwnerKnowledge:
         stated = cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),
+            session_judgements=SessionJudgements.read_from(folder=folder),
             corrections=Corrections.read_from(folder=folder),
             preferences=Preferences.read_from(folder=folder),
             work_log=WorkLog.read_from(folder=folder),
@@ -891,6 +898,10 @@ class OwnerKnowledge:
             *(extra.focus_area_name for extra in self.extra_work.works),
             *(work.focus_area_name for work in self.outside_works.items),
             *(goal.focus_area_name for goal in self.goals.goals),
+            *(
+                judgement.focus_area_name
+                for judgement in self.session_judgements.judgements
+            ),
         )
         undeclared = tuple(
             dict.fromkeys(
@@ -1038,20 +1049,38 @@ class OwnerKnowledge:
         :param work: A piece of work, ``None`` when nothing names it.
         :param label: The area its plan's manifest or its issue gives, ``None`` without
             one.
-        :return: That area, else the one the owner gave the whole plan, ``None`` when
-            nothing says.
+        :return: That area, else the one the owner gave the whole plan, else the one a
+            session gave the work or its plan, ``None`` when nothing says.
         """
-        if label is not None or not isinstance(work, ItemReference):
+        if label is not None or work is None:
             return label
+        work_name = WorkReferenceText().caseless_name_of(reference=work)
+        session_area = self.session_judgements.area_of(work_name=work_name)
+        if not isinstance(work, ItemReference):
+            return session_area
         plan_name = PlanReferenceText().caseless_name_holding(item=work)
         correction = self.correction_by_work_name.get(plan_name)
-        return None if correction is None else correction.focus_area_name
+        return (
+            (correction and correction.focus_area_name)
+            or session_area
+            or self.session_judgements.area_of(work_name=plan_name)
+        )
+
+    def is_judged(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work or a whole plan, its name in lower case.
+        :return: Whether anybody judged whom it helps, apart from its plan.
+        """
+        return work_name in self._judged_by_work_name or bool(
+            self.outside_benefits.only_shown_of(work_name=work_name)
+        )
 
     @cached_property
     def _judged_by_work_name(self) -> dict[str, tuple[BenefitJudgement, ...]]:
         """
         The judgements of each piece of work and each whole plan by its
-        :attr:`~HasWorkOrPlanReference.work_name`; one of :attr:`benefits` replaces what the extra work says of itself.
+        :attr:`~HasWorkOrPlanReference.work_name`; one of :attr:`benefits` replaces what
+        the extra work says of itself, and a session's counts where there is no other.
         """
         judgements = (
             *(
@@ -1068,7 +1097,11 @@ class OwnerKnowledge:
         benefits: defaultdict[str, tuple[BenefitJudgement, ...]] = defaultdict(tuple)
         for benefit in last_judgements.values():
             benefits[benefit.work_name] += (benefit,)
-        return dict(benefits)
+        judged_by_session = {
+            work_name: judgement.benefits
+            for work_name, judgement in self.session_judgements.by_work_name.items()
+        }
+        return {**judged_by_session, **benefits}
 
     @cached_property
     def priority_issue_by_work_name(self) -> dict[str, PriorityIssue]:

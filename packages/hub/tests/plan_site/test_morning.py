@@ -22,7 +22,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
-from basstler.plan.dependencies import ItemReference
+from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan_site import local_build, local_morning
 from basstler.plan_site.__main__ import SiteFile
@@ -49,6 +49,7 @@ from basstler.recommender.locations import (
     RecommenderProjectLocation,
 )
 from basstler.recommender.observations import Observations
+from basstler.recommender.page_words import WORDS_BY_NO_ANSWER_REASON
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
@@ -58,11 +59,15 @@ from basstler.recommender.private_inputs import (
     BenefitSize,
     EvidenceBasis,
 )
+from basstler.recommender.session_judgements import NoAnswerReason
+from basstler.recommender.work_reference import PlanReferenceText
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.claude_stand_in import ClaudeStandIn
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
 from basstler_testing.constants.site import SiteSampleText
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -280,6 +285,7 @@ def garden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> GardenMorning:
         "from_environment",
         lambda **_: RecordedPullRequestSource(),
     )
+    ClaudeStandIn.take_off_path(monkeypatch=monkeypatch)
     garden = GardenMorning(folder=tmp_path)
     garden.place.private_folder.mkdir()
     garden.judge_items()
@@ -434,6 +440,89 @@ def test_the_settings_read_back_from_what_they_are_written_as():
 
     assert read != MorningSettings()
     assert MorningSettings.from_json(data=read.to_json()) == read
+
+
+# %% new work
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_new_work_is_judged_before_the_list_is_chosen(
+    published_garden: GardenMorning, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Only what the session finds useful is listed; the fence helps nobody.
+    """
+    folder = published_garden.place.private_folder
+    BenefitJudgements().write_to(folder=folder)
+    stand_in = ClaudeStandIn.put_on_path(parent=tmp_path, monkeypatch=monkeypatch)
+    plan = PlanReference(notes_repository=REGISTRY, plan_id=GARDEN_PLAN)
+    names = {
+        PlanReferenceText().write(owned=plan): BenefitSize.NONE,
+        **{
+            f"{REGISTRY}:{GARDEN_PLAN}/{identifier}": (
+                BenefitSize.NONE if identifier == "fence" else BenefitSize.SOME
+            )
+            for identifier in ITEM_TITLES
+        },
+    }
+    stand_in.answer(
+        pieces=[
+            {
+                "work": name,
+                "sizes": [
+                    {"beneficiary": beneficiary, "size": size}
+                    for beneficiary in Beneficiary
+                ],
+                "reason": "Your garden gives more.",
+                "counter_argument": "It could wait a year.",
+            }
+            for name, size in names.items()
+        ]
+    )
+
+    published_garden.morning.run()
+
+    assert stand_in.names_asked_about == list(names)
+    day = published_garden.place.read_day()
+    assert titles_of(day) == set(ITEM_TITLES.values()) - {ITEM_TITLES["fence"]}
+    assert day.new_work_text is None
+
+
+@pytest.mark.parametrize(
+    ("answer", "why"),
+    [
+        (None, WORDS_BY_NO_ANSWER_REASON[NoAnswerReason.NO_PROGRAM]),
+        pytest.param(
+            "Please run /login",
+            f"{WORDS_BY_NO_ANSWER_REASON[NoAnswerReason.REFUSED]} (Please run /login)",
+            marks=NEEDS_SCRIPT_AS_EXECUTABLE,
+        ),
+    ],
+    ids=["no program", "an error"],
+)
+def test_the_day_is_made_without_judgements_and_the_page_says_why(
+    published_garden: GardenMorning,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    answer: str | None,
+    why: str,
+):
+    """
+    Of the plan and its items; the day asks about one of them, as it always did.
+    """
+    BenefitJudgements().write_to(folder=published_garden.place.private_folder)
+    if answer is not None:
+        ClaudeStandIn.put_on_path(parent=tmp_path, monkeypatch=monkeypatch).refuse(
+            saying=answer
+        )
+
+    published_garden.morning.run()
+
+    line = f"{len(ITEM_TITLES) + 1} pieces of new work not judged today: {why}."
+    assert published_garden.place.read_day().new_work_text == line
+    assert line in published_garden.page
+    [asked] = published_garden.place.read_day().today
+    assert asked.full_title in ITEM_TITLES.values()
 
 
 # %% where it stops

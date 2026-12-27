@@ -42,6 +42,11 @@ class PrivateInputFile(PathEnumeration):
     How much each piece of work helps whom.
     """
 
+    SESSION_JUDGEMENTS = Path("session-judgements.json")
+    """
+    What a session judged of new work nobody had judged.
+    """
+
     CORRECTIONS = Path("corrections.json")
     """
     What a plan or issue leaves out or says wrongly.
@@ -227,6 +232,19 @@ class PageExportFile(PathEnumeration):
     STATEMENT = Path("export.json")
     """
     How many documents each collection had, and whether every one was copied.
+    """
+
+
+class RecommenderPromptFile(PathEnumeration):
+    """
+    The instructions the recommender gives a session.
+    """
+
+    JUDGE_NEW_WORK = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "prompts" / "judge-new-work.md"
+    )
+    """
+    How to judge whom new work helps, and how much.
     """
 
 

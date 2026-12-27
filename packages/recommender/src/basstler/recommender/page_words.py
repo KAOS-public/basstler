@@ -1,5 +1,6 @@
 """
-The words the owner's page uses for the policy's areas and for what a list leaves out.
+The words the owner's page uses for the policy's areas, for what a list leaves out and
+for why new work is not judged.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.day_plan import HiddenReason, LeftOutReason
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import BenefitSize, SetAsideReason
+from basstler.recommender.session_judgements import NoAnswerReason
 from basstler.recommender.work_task import WaitingReason
 
 # %% areas
@@ -82,6 +84,18 @@ PLAIN_SIZES: dict[BenefitSize, str] = {
 }
 """
 How a sentence says how much work helps.
+"""
+
+# %% why new work is not judged
+
+WORDS_BY_NO_ANSWER_REASON: dict[NoAnswerReason, str] = {
+    NoAnswerReason.NO_PROGRAM: "the program claude was not found",
+    NoAnswerReason.TOO_SLOW: "claude took too long to answer",
+    NoAnswerReason.REFUSED: "claude ended with an error",
+    NoAnswerReason.UNREADABLE: "claude gave no usable answer",
+}
+"""
+How a sentence says why a session judged nothing.
 """
 
 # %% what a list leaves out

@@ -33,9 +33,10 @@ from basstler.plan_site.private_day.offered_answers import (
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
+from basstler.recommender.page_words import WORDS_BY_NO_ANSWER_REASON
 from basstler.recommender.priority_policy import WeeklyTarget
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
-from basstler.recommender.wording import PlainDay, SentenceStart
+from basstler.recommender.wording import CountedNoun, PlainDay, SentenceStart
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 
 # %% what the page shows
@@ -163,6 +164,11 @@ class PrivateDay(ValidatedJSONModel):
     """
     Why nothing took the place of a task that was answered, ``None`` where something did
     or none was.
+    """
+
+    new_work_text: str | None = None
+    """
+    That new work was not judged on the day and why, ``None`` where all of it was.
     """
 
     @property
@@ -312,6 +318,29 @@ class PrivateDayMaker:
                 if self.are_answers_kept
                 else None
             ),
+            new_work_text=self._new_work_text,
+        )
+
+    @property
+    def _new_work_text(self) -> str | None:
+        """
+        What :attr:`PrivateDay.new_work_text` says.
+        """
+        knowledge = self.facts.knowledge
+        causes = [
+            cause
+            for work_name, cause in knowledge.session_judgements.causes_on(
+                day=self.facts.day
+            ).items()
+            if not knowledge.is_judged(work_name=work_name)
+        ]
+        if not causes:
+            return None
+        *_, last = causes
+        said = "" if last.said is None else f" ({last.said})"
+        return (
+            f"{CountedNoun(count=len(causes), singular='piece').text} of new work not "
+            f"judged today: {WORDS_BY_NO_ANSWER_REASON[last.reason]}{said}."
         )
 
     @cached_property

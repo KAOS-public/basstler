@@ -10,12 +10,13 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Self, get_args
+from typing import Annotated, Any, Self, get_args
 
 from pydantic import (
     AliasChoices,
     AliasPath,
     ConfigDict,
+    Field,
     GetCoreSchemaHandler,
     TypeAdapter,
 )
@@ -109,6 +110,17 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         :raises pydantic.ValidationError: If the object does not have the model's shape.
         """
         return TypeAdapter(cls).validate_python(data, context=read)
+
+    @classmethod
+    def from_json_if_valid(cls, *, data: Any) -> Self | None:
+        """
+        :param data: What may be the object.
+        :return: The model of it, ``None`` where it does not have the model's shape.
+        """
+        read = TypeAdapter(
+            Annotated[cls | Any, Field(union_mode="left_to_right")]
+        ).validate_python(data)
+        return read if isinstance(read, cls) else None
 
     def to_json(self) -> dict[str, Any]:
         """

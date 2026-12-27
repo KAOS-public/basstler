@@ -135,6 +135,9 @@
     {% if private_day.free_place_text %}
     <p class="free-place">{{ private_day.free_place_text }}</p>
     {% endif %}
+    {% if private_day.new_work_text %}
+    <p class="new-work">{{ private_day.new_work_text }}</p>
+    {% endif %}
     {% if private_day.goal_question %}
 {{ goal_question(private_day.goal_question) }}
     {% endif %}

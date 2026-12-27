@@ -46,6 +46,7 @@ from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.plan.dependencies import (
     DependencyResolver,
     PlanDirectory,
+    PlanReference,
     RepositoryPlansReader,
 )
 from basstler.plan.exceptions import PlanValidationError
@@ -573,6 +574,18 @@ class RepositorySite(SiteSection[RepositorySummary]):
             locate_item_card=lambda plan, item: self.item_url_of(plan=plan, item=item),
         )
 
+    @property
+    def plan_by_reference(self) -> dict[PlanReference, Plan]:
+        """
+        Each plan :meth:`build` rendered, by what names it.
+        """
+        return {
+            PlanReference(
+                notes_repository=self.notes.repository, plan_id=plan.directory_name
+            ): plan.dependencies.plan
+            for plan in self.published_plans.values()
+        }
+
     def item_url_of(self, *, plan: Plan, item: Item) -> str:
         """
         :param plan: A plan :meth:`build` rendered.
@@ -802,6 +815,17 @@ class HubSite(SiteSection[SiteSummary]):
         return (
             None if policy_text is None else PriorityPolicy.from_yaml(text=policy_text)
         )
+
+    @property
+    def plan_by_reference(self) -> dict[PlanReference, Plan]:
+        """
+        Each plan of the built repositories, by what names it.
+        """
+        return {
+            reference: plan
+            for site in self.built_repositories.values()
+            for reference, plan in site.plan_by_reference.items()
+        }
 
     @property
     def recommendations_url(self) -> str:

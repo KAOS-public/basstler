@@ -25,7 +25,12 @@ from basstler.plan_site.private_ranking_command import (
     PrivateRankingSettings,
     write_daily_list,
 )
+from basstler.plan_site.published_task import PublishedTask
+from basstler.plan_site.recommendations import Recommendations
 from basstler.plan_site.state_gathering_command import gather_state
+from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.claude_program import ClaudeProgram
+from basstler.recommender.new_work_judging import NewWorkJudging, WorkTexts
 from basstler.recommender.observations import Observations
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.standard_streams import StandardStreamHandler
@@ -47,6 +52,7 @@ class MorningStep(StrEnum):
     COLLECT_ANSWERS = "Collecting your answers"
     LOOK_AT_STATE = "Looking at the state of the work"
     RANK_WORK = "Ranking the work"
+    JUDGE_NEW_WORK = "Judging new work"
     CHOOSE_LIST = "Choosing the day's list"
     MAKE_PAGE = "Making the page"
 
@@ -115,8 +121,9 @@ class Morning:
 
     def run(self) -> DayFiles:
         """
-        Collect the answers, look at the state, rank, choose the day's list, and show
-        the day on the site's hub page. An error ends the run at the step it named last.
+        Take each :class:`MorningStep` in order.
+
+        An error ends the run at the step it named last.
 
         :return: What the day was made from.
         """
@@ -126,6 +133,8 @@ class Morning:
         self._look_at_state()
         MorningStep.RANK_WORK.begin()
         site = self._build_site()
+        MorningStep.JUDGE_NEW_WORK.begin()
+        self._judge_new_work(site=site)
         MorningStep.CHOOSE_LIST.begin()
         self._choose_list()
         MorningStep.MAKE_PAGE.begin()
@@ -215,6 +224,40 @@ class Morning:
                 text=TextFile(path=self.policy_file).read()
             ),
             built_at=self.made_at,
+        )
+
+    def _judge_new_work(self, *, site: HubSite) -> None:
+        """
+        Have a session judge the ready work nobody judged, and keep what it says in the
+        private folder.
+
+        :param site: The site as built, whose plans say what the work is.
+        """
+        folder = self.place.private_folder
+        knowledge = OwnerKnowledge.read_from(folder=folder)
+        ranking = Recommendations.read_from(file=self.recommendations)
+        judging = NewWorkJudging(
+            knowledge=knowledge,
+            policy=knowledge.settings.applied_to(
+                policy=PriorityPolicy.from_yaml(
+                    text=TextFile(path=self.policy_file).read()
+                )
+            ),
+            tasks=knowledge.own_tasks(
+                ranked=PublishedTask.every_task_of(recommendations=ranking),
+                waiting=ranking.waiting,
+            ),
+            texts=WorkTexts(plans=site.plan_by_reference, issues=knowledge.issues),
+            day=self.day,
+            claude=ClaudeProgram.on_search_path(),
+        )
+        judged = judging.judged()
+        if judged == knowledge.session_judgements:
+            return
+        judged.write_to(folder=folder)
+        logger.info(
+            f"{len(judged.judgements)} judged by a session so far, no answer today "
+            f"about {len(judged.not_judged)}"
         )
 
     def _choose_list(self) -> None:

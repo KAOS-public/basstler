@@ -124,3 +124,25 @@ def test_a_shape_digest_changes_with_a_key():
     A renamed key is read from other data.
     """
     assert CamelCasedGreeting.shape_digest != Greeting.shape_digest
+
+
+# %% what may not be the object
+
+
+@pytest.mark.parametrize(
+    ("data", "read"),
+    [
+        (
+            {"sender_name": "Ada", "text": "hello"},
+            Greeting(sender_name="Ada", text="hello"),
+        ),
+        ({"sender_name": "Ada"}, None),
+        ("hello", None),
+        (None, None),
+    ],
+)
+def test_what_is_not_the_object_is_read_as_nothing(data: Any, read: Greeting | None):
+    """
+    No error is raised for it.
+    """
+    assert Greeting.from_json_if_valid(data=data) == read

@@ -223,6 +223,7 @@ for each item to which neither a correction nor the plan's `focus` gives an area
 | `problems.json` | Problems you met, each with its dated occurrences. |
 | `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. The page shows you the reasons and counter arguments, so they say "you"; one that says "the owner" is refused. |
 | `short-texts.json` | A short `title` and `reason` for a piece of `work`, the day they were `written_on` and what they were `written_from`; see [the short page](#the-short-page). |
+| `session-judgements.json` | What a session judged of new work you had not: `sizes`, a `reason`, a `counter_argument` and a `focus_area_name`, with the day and the text it was judged from; and in `not_judged` the work it gave no answer about, and why. Only a Refresh of your hub page writes it. |
 | `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. `is_experiment_of_submitted_paper` marks an experiment for a paper you sent in already; the setting `paper_experiments` gives its area. `entry_id` names the entry somebody wrote on the page by hand about it, so an answer to that entry is about the work, whose own entry takes its place. |
 | `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | What you answered "I did it" about, day by day. Only `collect-answers` writes it; merged work and reviews are counted without it. |
@@ -791,6 +792,13 @@ basstler plan-site serve --private-folder ~/private-ranking
   takes long, and otherwise again at the work your lists held that is not over and at the
   work of no plan the page showed last. If a step fails, the page stays and says which one
   until the next refresh.
+- Before it chooses the list, a Refresh asks the program `claude`, if it is on the `PATH`,
+  once about ready work nobody judged and its plans: whom each piece helps, how much, and
+  its area. It asks about at most 25, the nearest deadline first, and sends their titles
+  and notes, your `problem.json` and six of your judgements. The answer counts as an
+  opinion, after `benefits.json` and your corrections, until the title or the notes change.
+  Without an answer the day is made all the same, and one line says why; what failed is
+  asked about again on the next day.
 - **Later** stores the answer and leaves one line with **Undo**, which takes it back. So do
   the options of a question: work you **Keep** is not asked about for eight weeks, and work
   you **Drop** is gone from the page. Nothing is closed on GitHub.
