@@ -21,6 +21,7 @@ from basstler.plan_site.private_day.offered_answers import (
 from basstler.plan_site.private_day.state_chip import StateChip, TaskState
 from basstler.plan_site.private_day.task_actions import (
     AnyTaskAction,
+    PageToOpen,
     QuietLabel,
     TaskAtHand,
 )
@@ -229,6 +230,11 @@ class PrivateTaskMaker:
             seen_by_url=links.seen_by_url,
             goal=goal,
         ).chip
+        review_pull_request = self._open_pull_request_of(at_hand=at_hand)
+        if isinstance(action, PageToOpen) and review_pull_request is not None:
+            action = action.beside_review(
+                pull_request=review_pull_request, chip_url=state.url
+            )
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
@@ -248,7 +254,7 @@ class PrivateTaskMaker:
             reason=reason,
             action=action,
             is_question=is_question,
-            review_pull_request=self._open_pull_request_of(at_hand=at_hand),
+            review_pull_request=review_pull_request,
         )
         room = self.limits.most_words - shown.word_count_beside_title
         named = replace(shown, title=BeginningOfText(words=title, most_words=room).text)

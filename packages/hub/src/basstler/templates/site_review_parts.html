@@ -1,8 +1,8 @@
 {# Reviewing an open pull request: a button, and what it unfolds. #}
 
-{% macro review_toggle(review) %}
+{% macro review_toggle(review, is_main_action=False) %}
 {% if review %}
-          <button type="button" class="quiet-button review-toggle" aria-expanded="false" onclick="siteToggleReview(this)">{{ review.label }}</button>
+          <button type="button" class="{{ "action-button" if is_main_action else "quiet-button" }} review-toggle" aria-expanded="false" onclick="siteToggleReview(this)">{{ review.label }} <span class="review-arrow" aria-hidden="true">▾</span></button>
 {% endif %}
 {% endmacro %}
 

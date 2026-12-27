@@ -5,14 +5,14 @@ What the owner presses to take one task up.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.contribution import AddPlanItemSkill
@@ -48,6 +48,7 @@ class ActionLabel(StrEnum):
     DRAFT = "Draft it"
     REVIEW = "Review"
     READ = "Read"
+    OPEN = "Open"
 
 
 class QuietLabel(StrEnum):
@@ -177,6 +178,27 @@ class QuestionToAnswer(TaskAction):
         return tuple(option.label for option in self.options)
 
 
+# %% reviewing
+
+
+class ReviewChoices(TaskAction):
+    """
+    Choosing how the review page of its pull request is built.
+    """
+
+    kind: Literal["review"] = "review"
+    """
+    Tells the action's shape apart in a file.
+    """
+
+    @property
+    def button_labels(self) -> tuple[str, ...]:
+        """
+        None of its own: the task's review button is the one.
+        """
+        return ()
+
+
 # %% opening a page
 
 LABEL_BY_OPENED_KIND: dict[TaskKind, ActionLabel] = {
@@ -209,6 +231,22 @@ class PageToOpen(OfferedAction):
         if label is None or at_hand.url is None:
             return None
         return cls(label=label, url=at_hand.url)
+
+    def beside_review(
+        self, *, pull_request: PullRequestReference, chip_url: str | None
+    ) -> PageToOpen | ReviewChoices:
+        """
+        :param pull_request: The pull request the task's review button is for.
+        :param chip_url: The page the task's state chip opens, ``None`` without one.
+        :return: The action beside that button: none of its own where the chip opens
+            the same pull request, else a link not reading as the button does.
+        """
+        if self.label != ActionLabel.REVIEW:
+            return self
+        pages = {url.lower() for url in (self.url, chip_url) if url is not None}
+        if chip_url is not None and pages == {pull_request.url.lower()}:
+            return ReviewChoices()
+        return replace(self, label=ActionLabel.OPEN)
 
 
 # %% telling a session
@@ -432,7 +470,7 @@ Every way to take up a task to work on, the first that is offered being its acti
 """
 
 AnyTaskAction = Annotated[
-    QuestionToAnswer | AnyOfferedAction, Field(discriminator="kind")
+    QuestionToAnswer | ReviewChoices | AnyOfferedAction, Field(discriminator="kind")
 ]
 """
 Every action a task can have.

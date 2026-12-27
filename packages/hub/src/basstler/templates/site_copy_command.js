@@ -65,6 +65,7 @@ function siteToggleReview(button) {
   var choices = button.closest("article").querySelector(".review-choices");
   choices.hidden = !choices.hidden;
   button.setAttribute("aria-expanded", String(!choices.hidden));
+  button.querySelector(".review-arrow").textContent = choices.hidden ? "\u25be" : "\u25b4";
 }
 
 // Copies the command of the pair of ticked boxes; the page holds every command.

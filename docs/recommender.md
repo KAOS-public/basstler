@@ -108,7 +108,7 @@ Each task shows its reasons as chips, the one naming its pull request linking it
 actions. The first is the one its item's card offers, such as Start now or Resolve, which
 copies its command, or Open for an issue. Why says where the task ranks and what to fix
 about it. Work with an open pull request, here, in the owner's own day and on a plan item's
-card, also has Review page: it copies the `review-page` command for a session or a terminal, with
+card, also has Review ▾: it copies the `review-page` command for a session or a terminal, with
 values and agents unless their boxes are cleared. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
 
@@ -834,7 +834,7 @@ basstler plan-site serve --private-folder ~/private-ranking
   the same steps in a terminal. Its file has no buttons to answer, for nothing keeps them.
 
 The button copies a command or a request, and a line says in which session to paste it. A
-review and a reading open their page.
+reading opens its page. A review's chip opens its pull request, and its button is Review ▾.
 
 A task shows at most 25 words, its reason at most 8. `short-texts.json` holds the short
 titles and reasons:

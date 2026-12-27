@@ -32,6 +32,7 @@ from basstler.plan_site.private_day.task_actions import (
     PlanningCommand,
     QuestionToAnswer,
     QuietLabel,
+    ReviewChoices,
     SessionPrompt,
     SessionReply,
     TaskAtHand,
@@ -396,12 +397,35 @@ def test_an_issue_is_given_its_place_in_a_plan(day: PrivateDay):
 
 def test_a_review_opens_the_pull_request(facts: PageFacts):
     """
-    Nothing holds it, so it waits to be read.
+    Nothing holds it, so it waits to be read; its chip opens it, so no second button
+    does.
     """
     task = replace(task_named(facts, COURSE_PAGE), open_pull_request=OPEN_PULL_REQUEST)
-    assert action_of(facts, task) == PageToOpen(
-        label=ActionLabel.REVIEW, url=OPEN_PULL_REQUEST.reference.url
-    )
+    shown = PrivateTaskMaker(facts=facts).task_from(task=task)
+
+    assert shown.action == ReviewChoices()
+    assert shown.state.url == OPEN_PULL_REQUEST.reference.url
+    assert shown.review_pull_request == OPEN_PULL_REQUEST.reference
+
+
+@pytest.mark.parametrize(
+    "chip_url",
+    [None, "https://github.com/owner/repo/issues/4"],
+    ids=["no page", "an issue"],
+)
+def test_a_review_keeps_its_link_where_the_chip_does_not_open_the_pull_request(
+    chip_url: str | None,
+):
+    """
+    Under another name than the review page's button.
+    """
+    pull_request = OPEN_PULL_REQUEST.reference
+    link = PageToOpen(label=ActionLabel.REVIEW, url=pull_request.url)
+
+    action = link.beside_review(pull_request=pull_request, chip_url=chip_url)
+
+    assert action == PageToOpen(label=ActionLabel.OPEN, url=pull_request.url)
+    assert ActionLabel.OPEN != PullRequestReview.label
 
 
 def test_something_to_read_opens_its_summary(day: PrivateDay):

@@ -1,5 +1,5 @@
 """
-Tests for the Review page button: the commands it copies, and which work offers it.
+Tests for the Review button: the commands it copies, and which work offers it.
 """
 
 from __future__ import annotations
@@ -221,8 +221,10 @@ def choices_of(shown: Locator) -> Locator:
     """
     button = shown.get_by_role("button", name=PullRequestReview.label, exact=True)
     expect(button).to_have_attribute("aria-expanded", "false")
+    expect(button).to_contain_text("\u25be")
     button.click()
     expect(button).to_have_attribute("aria-expanded", "true")
+    expect(button).to_contain_text("\u25b4")
     return shown.locator(".review-choices")
 
 
@@ -261,7 +263,7 @@ def test_the_copied_commands_follow_the_boxes(
     browser_page: Page, morning: PrivateMorning
 ):
     """
-    Both boxes are ticked at first, and pressing Review page again folds them away.
+    Both boxes are ticked at first, and pressing Review again folds them away.
     """
     browser_page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     browser_page.reload()
@@ -321,3 +323,27 @@ def test_a_plan_card_copies_the_commands(browser_page: Page):
     assert copied_by(browser_page, choices_of(browser_page.locator(".item"))) == (
         expected(f"{PLAN_UNDER_TEST_REPOSITORY}#1", values=True, agents=True)
     )
+
+
+@pytest.mark.parametrize(
+    ("pull_request_state", "look"),
+    [(OPEN_PULL_REQUEST, "action-button"), (None, "quiet-button")],
+    ids=["it is the action", "beside another action"],
+)
+def test_the_button_looks_like_the_main_action_where_it_is_one(
+    browser_page: Page,
+    morning: PrivateMorning,
+    pull_request_state: SeenPullRequest | None,
+    look: str,
+):
+    """
+    A review's only button, else a quiet one.
+    """
+    task = assessed(morning, WITH_PULL_REQUEST)
+    shown_task = made(morning, replace(task, open_pull_request=pull_request_state))
+    open_hub(browser_page, replace(morning.day, today=(shown_task,)))
+    button = browser_page.locator(".today").get_by_role(
+        "button", name=PullRequestReview.label, exact=True
+    )
+
+    expect(button).to_have_class(f"{look} review-toggle")

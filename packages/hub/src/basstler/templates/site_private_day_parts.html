@@ -5,7 +5,7 @@
 {% macro task_action(action) %}
 {% if action.kind == "page" %}
           <a class="action-button" href="{{ action.url }}" target="_blank" rel="noopener">{{ action.label }} ↗</a>
-{% elif action.kind != "question" %}
+{% elif action.kind not in ("question", "review") %}
           <button type="button" class="action-button" data-action-command="{{ action.copied_text }}" title="{{ action.copied_text }}" onclick="siteCopyForSession(this)">▸ {{ action.label }}</button>
 {% endif %}
 {% endmacro %}
@@ -60,7 +60,7 @@
         <p class="task-reason">{{ task.reason }}</p>
         <div class="task-actions">
 {{ task_action(task.action) }}
-{{ review_toggle(task.review) }}
+{{ review_toggle(task.review, is_main_action=task.action.kind == "review") }}
 {{ answer_buttons(task.answers) }}
         </div>
 {{ review_choices(task.review) }}

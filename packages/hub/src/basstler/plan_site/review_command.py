@@ -70,7 +70,7 @@ class PullRequestReview:
         """
         What the button offering the review reads.
         """
-        return "Review page"
+        return "Review"
 
     def command(
         self, *, program: ReviewProgram, with_values: bool, with_agents: bool
