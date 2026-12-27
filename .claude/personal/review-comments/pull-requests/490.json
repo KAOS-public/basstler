@@ -1,13 +1,13 @@
 {
   "number": 490,
-  "read_at": "2026-12-27T10:40:53.814461Z",
+  "read_at": "2026-12-27T11:10:29.679495Z",
   "threads": {
     "5065802106": {
-      "id": "PRRT_kwDOVMbtZs7JSgUf",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5065802106",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_tree.py",
-      "line": 16,
+      "line": null,
       "comments": [
         {
           "databaseId": 5065802106,
@@ -19,11 +19,22 @@
           "createdAt": "2026-12-27T10:36:16Z",
           "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065802106",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5065899870,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in f99747536: the pattern is `SearchedWordPattern.SINGLE_WORD`, an enum of compiled patterns like `ManifestLinePattern`.",
+          "diffHunk": "@@ -8,10 +8,20 @@\n from functools import cached_property\n from pathlib import PurePosixPath\n \n+from basstler.regular_expression import CharacterRange, CharacterSet\n from basstler.exit_codes import ExitCode\n-from basstler.git.commands import GitCommandRunner\n+from basstler.git.commands import GitCommandRunner, GitSubcommand\n from basstler.git.command_options import GitOption\n \n+WORD = (",
+          "createdAt": "2026-12-27T11:01:10Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065899870",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5065803120": {
-      "id": "PRRT_kwDOVMbtZs7JSgeE",
+      "id": "5065803120",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -39,15 +50,26 @@
           "createdAt": "2026-12-27T10:36:31Z",
           "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065803120",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5065900348,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Yes, it is needed. Files are judged in several processes, and each process is sent the `FileTriager`. Through its judgment context that holds the git runner, whose `ObjectStream` keeps a running `git cat-file --batch`. A running process cannot be pickled: with `__getstate__` removed, `test_files_judged_in_other_processes_get_the_same_verdicts` fails with `cannot pickle '_thread.lock' object`. With it, only the working directory is sent and each process starts its own `cat-file`. Left open in case you would rather have it solved differently.",
+          "diffHunk": "@@ -537,6 +542,12 @@ def process(self) -> subprocess.Popen[bytes]:\n             stderr=subprocess.PIPE,\n         )\n \n+    def __getstate__(self) -> dict[str, Path]:",
+          "createdAt": "2026-12-27T11:01:18Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065900348",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5065810493": {
-      "id": "PRRT_kwDOVMbtZs7JShi-",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5065810493",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/member_resolver.py",
-      "line": 59,
+      "line": null,
       "comments": [
         {
           "databaseId": 5065810493,
@@ -59,15 +81,26 @@
           "createdAt": "2026-12-27T10:38:19Z",
           "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065810493",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5065900002,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in f99747536: `read_files` holds `ParsedFile` objects, which know their own class statements, so `classes_by_file` is gone. `possible_subclasses` returns `PossibleSubclass` objects instead of pairs.",
+          "diffHunk": "@@ -56,6 +56,14 @@ class MemberResolver:\n     Each file read so far by its key, ``None`` when it does not parse.\n     \"\"\"\n \n+    classes_by_file: dict[str, dict[ast.ClassDef, frozenset[str]]] = field(",
+          "createdAt": "2026-12-27T11:01:12Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065900002",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5065811703": {
-      "id": "PRRT_kwDOVMbtZs7JShtr",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5065811703",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/name_scopes.py",
-      "line": 186,
+      "line": null,
       "comments": [
         {
           "databaseId": 5065811703,
@@ -79,15 +112,26 @@
           "createdAt": "2026-12-27T10:38:39Z",
           "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065811703",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5065900099,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in f99747536: they are the members of the enum `BranchingStatement`.",
+          "diffHunk": "@@ -183,6 +183,21 @@ def from_node(cls, *, node: ast.AST) -> Comprehension | None:\n         )\n \n \n+BRANCHING_STATEMENTS = (",
+          "createdAt": "2026-12-27T11:01:14Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065900099",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5065816521": {
-      "id": "PRRT_kwDOVMbtZs7JSice",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5065816521",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/rules.py",
-      "line": 32,
+      "line": null,
       "comments": [
         {
           "databaseId": 5065816521,
@@ -98,6 +142,17 @@
           "diffHunk": "@@ -29,6 +29,12 @@ class TriageRule(StrEnum):\n     \"\"\"\n \n \n+DEFAULT_RULES = frozenset({TriageRule.MODULE_DOCUMENTATION})",
           "createdAt": "2026-12-27T10:39:52Z",
           "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065816521",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5065900209,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in f99747536: this is the class property `TriageRule.on_by_default` now.",
+          "diffHunk": "@@ -29,6 +29,12 @@ class TriageRule(StrEnum):\n     \"\"\"\n \n \n+DEFAULT_RULES = frozenset({TriageRule.MODULE_DOCUMENTATION})",
+          "createdAt": "2026-12-27T11:01:16Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/490#discussion_r5065900209",
           "state": "SUBMITTED"
         }
       ]
