@@ -37,6 +37,7 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation
 from basstler.plan_site.private_day.answer_desk import AnswerDesk
+from basstler.plan_site.private_day.day_chooser import RefreshedDayChooser
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
@@ -251,6 +252,17 @@ class ServeSettings(CheckoutRegistry):
             return None
         return AnswerDesk(place=PrivateDayFolder(private_folder=self.private_folder))
 
+    @property
+    def day_chooser(self) -> RefreshedDayChooser | None:
+        """
+        What chooses the owner's day again, ``None`` without a private folder.
+        """
+        if self.private_folder is None:
+            return None
+        return RefreshedDayChooser(
+            place=PrivateDayFolder(private_folder=self.private_folder)
+        )
+
     def service_command(self) -> ProgramCall:
         """
         :return: The command that serves with these settings from any directory.
@@ -463,6 +475,7 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         release_notice=notice,
         release_update=update,
         answer_desk=settings.answer_desk,
+        day_chooser=settings.day_chooser,
     ) as server:
         site.start()
         logger.info(f"The plan site is served at {server.url}")

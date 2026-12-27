@@ -409,6 +409,13 @@ class AssessedTask(Role[JudgedTask]):
         return any(benefit.is_about_plan for benefit in self.benefits)
 
     @property
+    def is_new_idea(self) -> bool:
+        """
+        Whether it is work nobody began, aims at or waits for an answer about.
+        """
+        return self.state is WorkState.IDEA and self.priority_issue is None
+
+    @property
     def points_for_each_area(self) -> float:
         """
         What the task counts towards each of :attr:`counted_area_names`.

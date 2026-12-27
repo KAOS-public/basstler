@@ -1,4 +1,4 @@
-<form hidden method="post" action="{{ answers_path }}" {{ private_day_attribute.ANSWERS_FORM }}>
+<form hidden method="post" action="{{ answers_path }}" {{ private_day_attribute.ANSWERS_FORM }}{% if day_path %} {{ private_day_attribute.DAY_PATH }}="{{ day_path }}"{% endif %}>
   <input type="hidden" name="{{ update_field.TOKEN }}" value="{{ form_token }}">
 {% for standing in standing_answers %}
   <span {{ private_day_attribute.STANDING_ANSWER }}="{{ standing.answer }}">{{ standing.line }}</span>

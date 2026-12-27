@@ -17,6 +17,7 @@ from basstler.plan_site.local_build import build_local_site, pull_requests_as_vi
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.answer_collection import AnswerCollection
+from basstler.plan_site.private_day.day_chooser import RefreshedDay
 from basstler.plan_site.private_day.kept_day import DayFiles, KeptDay
 from basstler.plan_site.private_day.owner_policy import OwnerPolicy
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -246,6 +247,7 @@ class Morning:
             time_zone=self.settings.time_zone,
             export=self.place.read_documents(),
         )
+        RefreshedDay.keep(files=files, place=self.place)
         KeptDay(files=files).keep_in(place=self.place)
         site.show_private_day(output=self.site_directory, private_day=files.private_day)
         return files

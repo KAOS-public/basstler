@@ -5,7 +5,6 @@ what the owner's private folder says.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -16,7 +15,7 @@ from typing import Annotated
 from cyclopts import App, Parameter
 from cyclopts.validators import Number
 
-from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.daily_list import DailyList, DailyListEntry
 from basstler.plan_site.published_task import PublishedTask
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
@@ -190,6 +189,69 @@ class ComparisonSettings(PrivateRankingSettings):
         )
 
 
+# %% the day's list
+
+
+@dataclass(frozen=True, kw_only=True)
+class DailyListMaker:
+    """
+    Chooses a day's list.
+    """
+
+    settings: PrivateRankingSettings
+    """
+    What orders the work.
+    """
+
+    recommendations: Path
+    """
+    The ranking a site build wrote, ``recommendations.json``.
+    """
+
+    strategies: tuple[OrderStrategy, ...] = (OrderStrategy.BENEFIT,)
+    """
+    Each order proposing entries; several take turns.
+    """
+
+    standing: tuple[DailyListEntry, ...] = ()
+    """
+    The entries of an earlier list of the day: each whose work may still be listed stays
+    as it is, in its order, before what comes in.
+    """
+
+    @property
+    def daily_list(self) -> DailyList:
+        """
+        The list.
+
+        :raises PrivateFolderMissing: If there is no private folder.
+        :raises pydantic.ValidationError: If a file read is broken.
+        """
+        knowledge = OwnerKnowledge.read_from(folder=self.settings.private_folder)
+        ranking = Recommendations.read_from(file=self.recommendations)
+        catalogue = self.settings.order_catalogue()
+        policy = knowledge.settings.applied_to(policy=catalogue.policy)
+        plan = DayPlanner(
+            policy=policy,
+            knowledge=knowledge,
+            benefit_order=catalogue.benefit_order,
+            orders=tuple(
+                catalogue.order_by_strategy[chosen] for chosen in self.strategies
+            ),
+            most_tasks_a_day=knowledge.settings.in_effect(kind=EntriesADay).value,
+            new_work=knowledge.settings.in_effect(kind=NewWorkSetting).value,
+            fallback=ExtraWork.next_step_under(policy=policy),
+            standing=tuple(entry.standing for entry in self.standing),
+        ).plan(
+            tasks=PublishedTask.every_task_of(recommendations=ranking),
+            waiting=ranking.waiting,
+            built_on=ranking.built_at.date(),
+        )
+        return DailyList.from_day_plan(
+            plan=plan, words=FindingWords(areas=AreaWords(policy=policy))
+        ).keeping(standing=self.standing)
+
+
 # %% the commands
 
 private_ranking_app = App(name="private-ranking")
@@ -217,29 +279,10 @@ def write_daily_list(
     :raises pydantic.ValidationError: If a file read is broken.
     """
     output.unlink(missing_ok=True)
-    knowledge = OwnerKnowledge.read_from(folder=settings.private_folder)
-    ranking = Recommendations.read_from(file=recommendations)
-    catalogue = settings.order_catalogue()
-    policy = knowledge.settings.applied_to(policy=catalogue.policy)
-    plan = DayPlanner(
-        policy=policy,
-        knowledge=knowledge,
-        benefit_order=catalogue.benefit_order,
-        orders=tuple(catalogue.order_by_strategy[chosen] for chosen in strategy),
-        most_tasks_a_day=knowledge.settings.in_effect(kind=EntriesADay).value,
-        new_work=knowledge.settings.in_effect(kind=NewWorkSetting).value,
-        fallback=ExtraWork.next_step_under(policy=policy),
-    ).plan(
-        tasks=PublishedTask.every_task_of(recommendations=ranking),
-        waiting=ranking.waiting,
-        built_on=ranking.built_at.date(),
-    )
-    daily_list = DailyList.from_day_plan(
-        plan=plan, words=FindingWords(areas=AreaWords(policy=policy))
-    )
-    TextFile(path=output).write_whole(
-        text=f"{json.dumps(daily_list.to_json(), indent=2, ensure_ascii=False)}\n"
-    )
+    daily_list = DailyListMaker(
+        settings=settings, recommendations=recommendations, strategies=strategy
+    ).daily_list
+    daily_list.write_to(file=output)
     logger.info(
         f"{daily_list.shown} listed of {daily_list.ready_or_waiting} ready or waiting, "
         f"in {output.as_posix()}"

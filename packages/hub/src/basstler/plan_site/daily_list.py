@@ -4,8 +4,11 @@ The day's short list as it is written to a file, private to the owner.
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from datetime import date
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 from basstler.json_model import ValidatedJSONModel
@@ -20,6 +23,7 @@ from basstler.recommender.day_plan import (
     LeftOutReason,
     ListAccount,
     ListingReason,
+    StandingEntry,
 )
 from basstler.recommender.goal_outlook import GoalOutlook
 from basstler.recommender.goals import GoalFit, WorkResult
@@ -37,9 +41,10 @@ from basstler.recommender.shown_days import ListedTask
 from basstler.recommender.snoozed_work import ReturnCondition
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
-from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind
+from basstler.text_file import TextFile
 
 
 class UnjudgedBenefit(StrEnum):
@@ -478,6 +483,25 @@ class DailyListEntry(ValidatedJSONModel):
     Whether whom it helps is known only of its whole plan.
     """
 
+    @property
+    def work_name(self) -> str:
+        """
+        The name of its work in lower case.
+        """
+        return WorkReferenceText().caseless_name_of(reference=self.work)
+
+    @property
+    def standing(self) -> StandingEntry:
+        """
+        It, to be kept in a later list of the day.
+        """
+        return StandingEntry(
+            work_name=self.work_name,
+            proposed_by=self.proposed_by,
+            listed_because=self.listed_because,
+            placed_because=self.placed_because,
+        )
+
     @classmethod
     def from_plan_entry(
         cls, *, entry: DayPlanEntry, place: int, outlook: GoalOutlook | None
@@ -683,4 +707,34 @@ class DailyList(ValidatedJSONModel):
             ends_not_asked_count=plan.ends_not_asked_count,
             plain_findings=words.in_order_of_urgency(findings=plan.findings),
             account=plan.account,
+        )
+
+    @classmethod
+    def read_from(cls, *, file: Path) -> DailyList:
+        """
+        :param file: A file :meth:`write_to` wrote.
+        :raises pydantic.ValidationError: If it holds something else.
+        :return: The list it holds.
+        """
+        return cls.from_json(data=json.loads(TextFile(path=file).read()))
+
+    def write_to(self, *, file: Path) -> None:
+        """
+        :param file: The file to write whole, which then holds private judgements.
+        """
+        text = json.dumps(self.to_json(), indent=2, ensure_ascii=False)
+        TextFile(path=file).write_whole(text=f"{text}\n")
+
+    def keeping(self, *, standing: tuple[DailyListEntry, ...]) -> DailyList:
+        """
+        :param standing: The entries of an earlier list of the day.
+        :return: The list, saying of each entry they have what they say of it.
+        """
+        earlier = {entry.work_name: entry for entry in standing}
+        return replace(
+            self,
+            entries=tuple(
+                replace(earlier.get(entry.work_name, entry), order=entry.order)
+                for entry in self.entries
+            ),
         )

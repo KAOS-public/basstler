@@ -120,7 +120,7 @@ class PrivateDayFolder(PrivateDayPlace):
         return self.private_folder / PrivateFolderLocation.DAILY_LIST
 
     def read_day(self) -> PrivateDay | None:
-        written = self._read(
+        written = self.read_content(
             file=self.private_folder / PrivateFolderLocation.DAY, kind=WrittenDay
         )
         return None if written is None else written.day
@@ -128,10 +128,10 @@ class PrivateDayFolder(PrivateDayPlace):
     def read_answer[Document: HasAnswerTimes](
         self, *, path: PageDocumentPath, kind: type[Document]
     ) -> Document | None:
-        return self._read(file=self.documents_folder / path.file, kind=kind)
+        return self.read_content(file=self.documents_folder / path.file, kind=kind)
 
     def keep_answer(self, *, path: PageDocumentPath, answer: HasAnswerTimes) -> None:
-        self._write(file=self.documents_folder / path.file, content=answer)
+        self.write_content(file=self.documents_folder / path.file, content=answer)
 
     def read_documents(self) -> PageExport:
         """
@@ -151,19 +151,19 @@ class PrivateDayFolder(PrivateDayPlace):
         :param path: A question's document.
         :param question: The question, as the day asks it.
         """
-        self._write(file=self.documents_folder / path.file, content=question)
+        self.write_content(file=self.documents_folder / path.file, content=question)
 
     def write_day(self, *, day: PrivateDay) -> None:
         """
         :param day: The day to show from now on.
         """
-        self._write(
+        self.write_content(
             file=self.private_folder / PrivateFolderLocation.DAY,
             content=WrittenDay.from_day(day=day),
         )
 
     @staticmethod
-    def _read[Content: ValidatedJSONModel](
+    def read_content[Content: ValidatedJSONModel](
         *, file: Path, kind: type[Content]
     ) -> Content | None:
         """
@@ -177,7 +177,7 @@ class PrivateDayFolder(PrivateDayPlace):
         return kind.from_json(data=json.loads(TextFile(path=file).read()))
 
     @staticmethod
-    def _write(*, file: Path, content: ValidatedJSONModel) -> None:
+    def write_content(*, file: Path, content: ValidatedJSONModel) -> None:
         """
         :param file: The file to write whole.
         :param content: What it is to hold.

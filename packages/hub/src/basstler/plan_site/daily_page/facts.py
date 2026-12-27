@@ -5,7 +5,6 @@ collection's documents have in common.
 
 from __future__ import annotations
 
-import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -125,9 +124,7 @@ class PageFacts:
         :return: What the files say.
         """
         ranking = Recommendations.read_from(file=recommendations)
-        written_list = DailyList.from_json(
-            data=json.loads(TextFile(path=daily_list).read())
-        )
+        written_list = DailyList.read_from(file=daily_list)
         knowledge = OwnerKnowledge.read_from(folder=private_folder)
         written_policy = PriorityPolicy.from_yaml(text=TextFile(path=policy).read())
         return cls(

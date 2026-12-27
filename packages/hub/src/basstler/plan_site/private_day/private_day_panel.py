@@ -71,6 +71,36 @@ class PrivateDayAttribute(StrEnum):
     On the line saying that an answer of that fold was taken back.
     """
 
+    DAY_PATH = "data-day-path"
+    """
+    On :attr:`ANSWERS_FORM`, holding where the day that follows from the answers is
+    asked for; missing where nothing chooses one.
+    """
+
+    ANSWERED = "data-answered"
+    """
+    On the line in place of what was answered, naming the answer.
+    """
+
+    ANSWERED_WORK = "data-answered-work"
+    """
+    On the same line, naming the work of the task it stands for.
+    """
+
+    CHOICE_NOTE = "data-choice-note"
+    """
+    On the words in such a line that say how choosing the day again goes.
+    """
+
+
+class TodayMark(StrEnum):
+    """
+    What encloses the day in a page, so that the local server finds it there.
+    """
+
+    START = "<!-- today -->"
+    END = "<!-- end of today -->"
+
 
 NOT_SAVED_TEXT = "Not saved. Reload the page and try again."
 """
@@ -80,6 +110,21 @@ What a task says when its answer was not stored.
 TAKEN_BACK_TEXT = "Taken back. Press Refresh to see it again."
 """
 What the page says once an answer to a task it no longer shows was taken back.
+"""
+
+CHOOSING_TEXT = "Choosing the list again\N{HORIZONTAL ELLIPSIS}"
+"""
+What the page says while the day is chosen again after an answer.
+"""
+
+NOT_CHOSEN_TEXT = "The list was not chosen again. Press Refresh."
+"""
+What it says when that failed, with the answer kept.
+"""
+
+UNDONE_TEXT = "Taken back."
+"""
+What stands where an answer was, until its task is back.
 """
 
 
@@ -111,6 +156,10 @@ class PrivateDayPanel:
             "answer_need": AnswerNeed,
             "not_saved_text": NOT_SAVED_TEXT,
             "taken_back_text": TAKEN_BACK_TEXT,
+            "choosing_text": CHOOSING_TEXT,
+            "not_chosen_text": NOT_CHOSEN_TEXT,
+            "undone_text": UNDONE_TEXT,
+            "today_mark": TodayMark,
             "posted_answer_field": PostedAnswerField,
             "private_day_script_template": SiteTemplate.PRIVATE_DAY_SCRIPT.name,
             "private_answers_script_template": (

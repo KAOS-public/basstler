@@ -35,6 +35,7 @@ from basstler.recommender.day_plan import (
     LeftOutWork,
     ListingReason,
     ShareShortfallReason,
+    StandingEntry,
 )
 from basstler.recommender.exceptions import (
     GoalNoLongerFits,
@@ -337,12 +338,14 @@ def plan_day(
     knowledge: OwnerKnowledge,
     new_work: NewWorkRule = NewWorkRule.ONE_OUT_ONE_IN,
     day: date = MONDAY,
+    standing: tuple[StandingEntry, ...] = (),
 ) -> DayPlan:
     """
     :param items: The open items.
     :param knowledge: What the owner knows of them.
     :param new_work: When a new idea may be listed.
     :param day: The day of the list.
+    :param standing: What an earlier list of the day had.
     :return: Its list, of six points.
     """
     order = BenefitOrder(day=day)
@@ -352,6 +355,7 @@ def plan_day(
         benefit_order=order,
         orders=(order,),
         new_work=new_work,
+        standing=standing,
     ).plan(tasks=open_tasks(*items))
 
 
@@ -1874,6 +1878,112 @@ def test_a_wish_is_asked_about_once_and_ends_when_the_owner_drops_it(
     assert bool(knowledge.preferences_on(day=MONDAY)) is (
         option is StillWantedOption.KEEP
     )
+
+
+# %% a list chosen again on its day
+
+SMALL_ITEMS = tuple(item(name) for name in ("a", "b", "c", "d", "e", "f", "g"))
+"""
+More small items than a day takes.
+"""
+
+SMALL_WORK = tuple(item["id"] for item in SMALL_ITEMS)
+"""
+Their identifiers.
+"""
+
+
+def standing_of(plan: DayPlan) -> tuple[StandingEntry, ...]:
+    """
+    :param plan: A day's list.
+    :return: Its entries, to be kept in a later list of the day.
+    """
+    return tuple(StandingEntry.of_entry(entry=entry) for entry in plan.entries)
+
+
+def test_a_list_chosen_again_with_nothing_changed_is_the_same():
+    """
+    Each entry with the reasons it was taken for, though it was taken by no order now.
+    """
+    items = (*SMALL_ITEMS, item("unjudged"))
+    knowledge = knowing(*SMALL_WORK[:3], best=("e", "g"))
+    first = plan_day(*items, knowledge=knowledge, new_work=NewWorkRule.FREE)
+
+    again = plan_day(
+        *items,
+        knowledge=knowledge,
+        standing=standing_of(first),
+        new_work=NewWorkRule.FREE,
+    )
+
+    assert [
+        (entry.task.title, entry.listed_because, entry.placed_because, entry.question)
+        for entry in again.entries
+    ] == [
+        (entry.task.title, entry.listed_because, entry.placed_because, entry.question)
+        for entry in first.entries
+    ]
+    assert again.account == first.account
+
+
+@pytest.mark.parametrize("place", range(5))
+def test_what_is_put_off_gives_its_place_to_the_next_after_all_others(place: int):
+    """
+    The others stand as they stood, the question among them, and one task comes in.
+    """
+    items = (*SMALL_ITEMS, item("unjudged"))
+    knowledge = knowing(*SMALL_WORK, commitments=wanted("c", day=MONDAY))
+    first = plan_day(*items, knowledge=knowledge, new_work=NewWorkRule.FREE)
+    titles = [entry.task.title for entry in first.entries]
+
+    again = plan_day(
+        *items,
+        knowledge=replace(
+            knowledge,
+            snoozed=put_off_since_yesterday(item_reference(titles[place])),
+        ),
+        standing=standing_of(first),
+        new_work=NewWorkRule.FREE,
+    )
+
+    *kept, incoming = [entry.task.title for entry in again.entries]
+    assert titles[-1] == "unjudged"
+    assert kept == [title for title in titles if title != titles[place]]
+    assert incoming in set(SMALL_WORK).difference(titles)
+
+
+def test_a_task_too_large_for_what_is_left_does_not_come_in():
+    """
+    The entry put off was small, and only a large task is left.
+    """
+    items = (item("a"), item("b", size="L"), item("c", size="L"))
+    knowledge = knowing("a", "b", "c")
+    first = plan_day(*items[:2], knowledge=knowledge, new_work=NewWorkRule.FREE)
+
+    again = plan_day(
+        *items,
+        knowledge=replace(
+            knowledge, snoozed=put_off_since_yesterday(item_reference("a"))
+        ),
+        standing=standing_of(first),
+        new_work=NewWorkRule.FREE,
+    )
+
+    assert [entry.task.title for entry in again.entries] == ["b"]
+
+
+def test_an_entry_that_may_be_listed_no_more_does_not_stand():
+    """
+    Its place is given away like that of an answered one.
+    """
+    knowledge = knowing("a", "b")
+    first = plan_day(*SMALL_ITEMS[:2], knowledge=knowledge)
+
+    again = plan_day(
+        *SMALL_ITEMS[:2], knowledge=knowing("b"), standing=standing_of(first)
+    )
+
+    assert [entry.task.title for entry in again.entries if not entry.question] == ["b"]
 
 
 # %% what the list says of what it gave and left out

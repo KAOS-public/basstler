@@ -72,9 +72,7 @@ class AnswerCollection:
         :raises pydantic.ValidationError: If a file read is broken.
         """
         files = AnsweredFiles.read_from(folder=self.private_folder)
-        collected = CollectedAnswers.collected(
-            context=self._context, files=files, day=self.day
-        )
+        collected = self.answers_into(files=files)
         written = collected.files.write_changed(
             folder=self.private_folder, earlier=files
         )
@@ -83,6 +81,17 @@ class AnswerCollection:
         for name in self.export.unknown_names:
             logger.info(f"not used: {name} - the page has no collection of that name")
         logger.info(f"written: {', '.join(written) or 'nothing changed'}")
+
+    def answers_into(self, *, files: AnsweredFiles) -> CollectedAnswers:
+        """
+        :param files: The files as they are.
+        :raises PrivateFolderMissing: If there is no private folder.
+        :raises pydantic.ValidationError: If a file read is broken.
+        :return: The answers brought into them, with nothing written yet.
+        """
+        return CollectedAnswers.collected(
+            context=self._context, files=files, day=self.day
+        )
 
     @property
     def _context(self) -> AnswerContext:

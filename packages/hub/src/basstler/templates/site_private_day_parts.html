@@ -115,6 +115,7 @@
 
 {# The day: the task to do now, then the others. #}
 {% macro private_today(private_day) %}
+{{ today_mark.START | safe }}
   <aside class="today" aria-labelledby="today-heading">
     <h2 id="today-heading">Today, {{ private_day.day_text }}</h2>
     <p hidden class="old-day" role="status" {{ private_day_attribute.LIST_DAY }}="{{ private_day.day }}">This list is from {{ private_day.day_text }}.{% if private_day.are_answers_kept %} Press Refresh.{% endif %}</p>
@@ -131,6 +132,9 @@
     {% else %}
     <p class="empty">Nothing today.</p>
     {% endif %}
+    {% if private_day.free_place_text %}
+    <p class="free-place">{{ private_day.free_place_text }}</p>
+    {% endif %}
     {% if private_day.goal_question %}
 {{ goal_question(private_day.goal_question) }}
     {% endif %}
@@ -145,6 +149,7 @@
     <p class="taken-back" role="status" {{ private_day_attribute.TAKEN_BACK }}></p>
     {% endif %}
   </aside>
+{{ today_mark.END | safe }}
 {% endmacro %}
 
 {# All other ready work by area, and the work nobody judged, folded. #}

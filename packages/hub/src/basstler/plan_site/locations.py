@@ -73,6 +73,13 @@ class SiteTemplate(PathEnumeration):
     The owner's own day: tasks in a few words, each with one action.
     """
 
+    PRIVATE_TODAY = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "private_today.html"
+    )
+    """
+    The day alone, which the local server sends once it chose it again.
+    """
+
     PRIVATE_ANSWERS = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "private_answers.html"
     )
@@ -379,6 +386,43 @@ class PrivateFolderLocation(PathEnumeration):
     """
     The questions asked there and the answers given, laid out as a copy of the owner's
     other page is.
+    """
+
+    REFRESHED_DAY = HUB_PAGE / "refreshed"
+    """
+    What the last Refresh made its list from, which the day is chosen from again after
+    an answer.
+    """
+
+
+class RefreshedDayLocation(PathEnumeration):
+    """
+    What :attr:`PrivateFolderLocation.REFRESHED_DAY` holds, relative to it.
+    """
+
+    MOMENT = Path("moment.json")
+    """
+    When that Refresh ran.
+    """
+
+    RECOMMENDATIONS = Path("recommendations.json")
+    """
+    The ranking its list was made from.
+    """
+
+    PRIORITY_POLICY = Path(RecommenderProjectLocation.PRIORITY_POLICY.name)
+    """
+    The priority policy it used.
+    """
+
+    PRIVATE_FOLDER = Path("private-folder")
+    """
+    The private folder as it was then, its list among it.
+    """
+
+    LISTS = Path("lists")
+    """
+    The list of every state of the answers seen since, so that no list is chosen twice.
     """
 
 

@@ -36,6 +36,7 @@ from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocat
 from basstler.plan_site.morning import Morning, MorningStep
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
+from basstler.plan_site.private_day.day_chooser import RefreshedDayChooser
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -337,6 +338,21 @@ def test_an_answer_counts_for_the_list_made_after_it(published_garden: GardenMor
     assert titles_of(place.read_day()) == set(ITEM_TITLES.values()) - {
         put_off.full_title
     }
+
+
+def test_a_day_can_be_chosen_again_from_what_a_morning_leaves(
+    published_garden: GardenMorning,
+):
+    """
+    Without an answer it is the same day.
+    """
+    published_garden.morning.run()
+    place = published_garden.place
+    before = place.read_day()
+
+    assert RefreshedDayChooser(place=place).choose()
+
+    assert place.read_day() == before
 
 
 @pytest.mark.parametrize(

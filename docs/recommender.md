@@ -799,7 +799,13 @@ basstler plan-site serve --private-folder ~/private-ranking
   nothing without. Its points count from the next refresh. Work of no plan that builds
   nothing, such as something to read, has it too unless a refresh can see its end.
 - The title of a question names its answers, and the line after an answer says what it did.
-- After a refresh, **Answered today** under the day's tasks holds the answers to what the
+- Every one of these answers changes the day on the page within a few seconds, without a
+  refresh: the other tasks keep their places, and another task comes in after them, chosen
+  by the same rules from what the last refresh saw. **Undo** gives the day back as it was.
+  Where nothing fits, one line says why the place stays free. If the day cannot be chosen
+  again, the answer is kept and the line says to press **Refresh**. What a day is chosen
+  from is kept in `hub-page/refreshed/` of the private folder.
+- On a page opened again, **Answered today** under the day's tasks holds the answers to what the
   page no longer shows, each with **Undo**, until the day ends.
 - The page names the day of its list, and says so once that day is over.
 - Its points count what you did today too: "4 done and 8 listed of 12 points".

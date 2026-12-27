@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import secrets
 import socket
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from enum import StrEnum
 from functools import partial
@@ -39,7 +39,12 @@ from basstler.plan_site.local_site import (
 )
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
-from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
+from basstler.plan_site.private_day.day_chooser import DayChooser
+from basstler.plan_site.private_day.private_day_panel import (
+    PrivateDayAttribute,
+    PrivateDayPanel,
+    TodayMark,
+)
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import (
     PluginUpdateCommand,
@@ -102,6 +107,18 @@ class BuiltPage:
             return f"{build_status}{self.markup}"
         return f"{opening}{body_start}{build_status}{content}"
 
+    def show_today(self, *, today: str) -> BuiltPage:
+        """
+        :param today: The markup of the owner's day as it is now, empty without one.
+        :return: The page with it in place of the day it was built with, unchanged when
+            there is none or it was built without one.
+        """
+        before, _, rest = self.markup.partition(TodayMark.START)
+        _, end, after = rest.partition(TodayMark.END)
+        if not today or not end:
+            return self
+        return replace(self, markup=f"{before}{today}{after}")
+
 
 @dataclass(eq=False, kw_only=True)
 class LocalSiteServer(ThreadingHTTPServer):
@@ -145,6 +162,11 @@ class LocalSiteServer(ThreadingHTTPServer):
     answer_desk: AnswerDesk | None = None
     """
     What takes the owner's answers to their own day, ``None`` where nothing keeps them.
+    """
+
+    day_chooser: DayChooser | None = None
+    """
+    What chooses their day anew after an answer, ``None`` where only Refresh does.
     """
 
     form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
@@ -208,6 +230,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path an answer of the owner is posted to.
         """
         return "/private-answers"
+
+    @classproperty
+    def private_day_path(cls) -> str:
+        """
+        The path the day that follows from the answers is asked for at.
+        """
+        return "/private-day"
 
     @classmethod
     def api_root_under(cls, *, site_url: str) -> str:
@@ -470,6 +499,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if urlsplit(self.path).path == LocalSiteServer.private_answers_path:
             self.take_private_answer(origin=origin)
             return
+        if urlsplit(self.path).path == LocalSiteServer.private_day_path:
+            self.choose_private_day(origin=origin)
+            return
         self.server.site.refresh_on_request()
         self.send_back_to(page=self.path)
 
@@ -514,6 +546,29 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             return
         self.send_text(
             status=HTTPStatus.OK, content_type="text/plain; charset=utf-8", text=line
+        )
+
+    def choose_private_day(self, *, origin: str | None) -> None:
+        """
+        Choose the owner's day anew, if the post carries the server's token, and answer
+        with its markup; a conflict when only a Refresh can.
+
+        :param origin: As :meth:`start_release_update` takes it.
+        """
+        chooser = self.server.day_chooser
+        if chooser is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        if self.fields_posted_by_page(origin=origin) is None:
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
+        if not chooser.choose():
+            self.send_error(HTTPStatus.CONFLICT)
+            return
+        self.send_text(
+            status=HTTPStatus.OK,
+            content_type="text/html; charset=utf-8",
+            text=f"{self.today_markup()}{self.private_answers_markup()}",
         )
 
     def fields_posted_by_page(self, *, origin: str | None) -> dict[str, str] | None:
@@ -632,26 +687,52 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
+        built = BuiltPage(markup=page)
+        if self.is_hub_page:
+            built = built.show_today(today=self.today_markup())
+            build_status += self.private_answers_markup()
         self.send_text(
             status=status,
             content_type="text/html; charset=utf-8",
-            text=BuiltPage(markup=page).add_build_status(
-                build_status=f"{build_status}{self.private_answers_markup()}"
-            ),
+            text=built.add_build_status(build_status=build_status),
+        )
+
+    @property
+    def is_hub_page(self) -> bool:
+        """
+        Whether the hub page is asked for, the only one that shows anything private.
+        """
+        return urlsplit(self.path).path in ("/", f"/{SiteFile.PAGE.as_posix()}")
+
+    def today_markup(self) -> str:
+        """
+        :return: The owner's day as it is now, empty where nothing keeps one.
+        """
+        desk = self.server.answer_desk
+        day = None if desk is None else desk.place.read_day()
+        if day is None:
+            return ""
+        return TemplatePage.render_named_template(
+            template_name=SiteTemplate.PRIVATE_TODAY.name,
+            **PrivateDayPanel(private_day=day).template_context,
         )
 
     def private_answers_markup(self) -> str:
         """
-        :return: What the hub page posts the owner's answers with, empty for any other
-            page and where nothing keeps them.
+        :return: What the hub page posts the owner's answers with, empty where nothing
+            keeps them.
         """
         desk = self.server.answer_desk
-        path = urlsplit(self.path).path
-        if desk is None or path not in ("/", f"/{SiteFile.PAGE.as_posix()}"):
+        if desk is None:
             return ""
         return TemplatePage.render_named_template(
             template_name=SiteTemplate.PRIVATE_ANSWERS.name,
             answers_path=LocalSiteServer.private_answers_path,
+            day_path=(
+                None
+                if self.server.day_chooser is None
+                else LocalSiteServer.private_day_path
+            ),
             standing_answers=desk.standing_answers,
             form_token=self.server.form_token,
             update_field=ReleaseUpdateField,

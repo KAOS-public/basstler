@@ -159,6 +159,12 @@ class PrivateDay(ValidatedJSONModel):
     those about one thing together, one of them given.
     """
 
+    free_place_text: str | None = None
+    """
+    Why nothing took the place of a task that was answered, ``None`` where something did
+    or none was.
+    """
+
     @property
     def day_text(self) -> str:
         """
@@ -203,6 +209,17 @@ class PrivateDay(ValidatedJSONModel):
             for group in answered
         )
         return replace(self, answered_earlier=tuple(filter(None, left_over)))
+
+    @property
+    def reason_for_free_place(self) -> str:
+        """
+        Why nothing comes in where the list has a free place.
+        """
+        if not self.other_task_count:
+            return "Nothing takes the free place: no other useful task is ready."
+        if self.points + self.done_points >= self.most_points:
+            return "Nothing takes the free place: the day's points are used up."
+        return "Nothing takes the free place: no other task fits what is left."
 
     @property
     def other_task_count(self) -> int:

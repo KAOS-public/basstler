@@ -73,6 +73,11 @@ class DayFiles:
     The questions asked and the answers given so far, ``None`` where none are kept.
     """
 
+    first_entry_count: int = 0
+    """
+    How many entries the first list of a day chosen again had, 0 for a day that was not.
+    """
+
     @cached_property
     def facts(self) -> PageFacts:
         """
@@ -115,7 +120,10 @@ class DayFiles:
 
         :raises ListedWorkUnknown: If the list was made from other files.
         """
-        return self.day_maker.private_day
+        day = self.day_maker.private_day
+        if len(day.today) >= self.first_entry_count:
+            return day
+        return replace(day, free_place_text=day.reason_for_free_place)
 
     @property
     def day_without_answers(self) -> PrivateDay:

@@ -349,6 +349,47 @@ class DayPlanEntry:
 
 
 @dataclass(frozen=True, kw_only=True)
+class StandingEntry:
+    """
+    An entry of an earlier list of the same day, which keeps its place while its work
+    may still be listed.
+    """
+
+    work_name: str
+    """
+    The name of its work in lower case.
+    """
+
+    proposed_by: OrderStrategy
+    """
+    The strategy of the order that proposed it.
+    """
+
+    listed_because: ListingReason
+    """
+    Why that list took it.
+    """
+
+    placed_because: PlacingReason
+    """
+    What put it before the next task that list could have taken.
+    """
+
+    @classmethod
+    def of_entry(cls, *, entry: DayPlanEntry) -> StandingEntry:
+        """
+        :param entry: An entry of a day's list.
+        :return: It, to be kept in a later list of the day.
+        """
+        return cls(
+            work_name=entry.task.work_name,
+            proposed_by=entry.proposed_by,
+            listed_because=entry.listed_because,
+            placed_because=entry.placed_because,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class DayPlan:
     """
     One day's list.
@@ -695,16 +736,14 @@ class DayPlanDraft:
             listed_because = ListingReason.FREES_DATED_WORK
         contributions = self.benefit_order.explain(task=task)
         idea_case = None
-        is_idea = task.state is WorkState.IDEA and task.priority_issue is None
-        if is_idea and not listed_because.is_about_deadline:
+        if task.is_new_idea and not listed_because.is_about_deadline:
             idea_case = NewIdeaCase(
                 task=task,
                 admission=self._admission_of(task=task, listed_because=listed_because),
                 contributions=contributions,
             )
-        self.unlisted.remove(task)
-        self.entries.append(
-            DayPlanEntry(
+        self._append(
+            entry=DayPlanEntry(
                 task=task,
                 proposed_by=order.strategy,
                 listed_because=listed_because,
@@ -713,13 +752,44 @@ class DayPlanDraft:
                 idea_case=idea_case,
             )
         )
-        if is_idea and not task.is_about_existing_work and self.ideas_left:
+        return True
+
+    def keep(self, *, standing: StandingEntry) -> None:
+        """
+        List a task that an earlier list of the day had, whatever comes before it now.
+
+        :param standing: That entry, without effect when its task is not in
+            :attr:`unlisted`.
+        """
+        task = next(
+            (task for task in self.unlisted if task.work_name == standing.work_name),
+            None,
+        )
+        if task is None:
+            return
+        self._append(
+            entry=DayPlanEntry(
+                task=task,
+                proposed_by=standing.proposed_by,
+                listed_because=standing.listed_because,
+                placed_because=standing.placed_because,
+                contributions=self.benefit_order.explain(task=task),
+            )
+        )
+
+    def _append(self, *, entry: DayPlanEntry) -> None:
+        """
+        :param entry: The next entry, whose task is in :attr:`unlisted`.
+        """
+        task = entry.task
+        self.unlisted.remove(task)
+        self.entries.append(entry)
+        if task.is_new_idea and not task.is_about_existing_work and self.ideas_left:
             self.ideas_left -= 1
         for area_name, points in task.points_by_area.items():
             self.ledger = self.ledger.with_planned(
                 area_name=area_name, points=points, task_kind=task.task_kind
             )
-        return True
 
     def _choice_of_priority_issue(self) -> ListingChoice | None:
         """
@@ -1210,6 +1280,12 @@ class DayPlanner:
     How long the owner is not asked about work they said they still want.
     """
 
+    standing: tuple[StandingEntry, ...] = ()
+    """
+    What an earlier list of the day had, in its order: what is still ready of it stands
+    before everything that comes in, none for the day's first list.
+    """
+
     @property
     def day(self) -> date:
         """
@@ -1282,7 +1358,10 @@ class DayPlanner:
             held_off_names=held_off,
             next_held_off_names=next_held_off,
         )
-        entries = (*draft.entries, *questions) or self._fallback_entries()
+        entries = (
+            self._in_standing_order(entries=(*draft.entries, *questions))
+            or self._fallback_entries()
+        )
         return DayPlan(
             day=self.day,
             entries=entries,
@@ -1392,6 +1471,25 @@ class DayPlanner:
                 else None
             ),
             unread_repository_count=self.knowledge.observations.unread_repository_count,
+        )
+
+    def _in_standing_order(
+        self, *, entries: tuple[DayPlanEntry, ...]
+    ) -> tuple[DayPlanEntry, ...]:
+        """
+        :param entries: What the day shows.
+        :return: The entries of :attr:`standing` in their order, then the others.
+        """
+        place_by_name = {
+            entry.work_name: place for place, entry in enumerate(self.standing)
+        }
+        return tuple(
+            sorted(
+                entries,
+                key=lambda entry: place_by_name.get(
+                    entry.task.work_name, len(place_by_name)
+                ),
+            )
         )
 
     def _review_of(
@@ -1536,7 +1634,9 @@ class DayPlanner:
                 listable=listable, review=review
             ),
         )
-        for position in range(self.most_tasks_a_day):
+        for entry in self.standing:
+            draft.keep(standing=entry)
+        for position in range(len(draft.entries), self.most_tasks_a_day):
             if not draft.add_next(order=self.orders[position % len(self.orders)]):
                 break
         return draft
@@ -1579,7 +1679,8 @@ class DayPlanner:
         :param short_areas: The areas missing points of their least share, the one with
             the most of them out of reach first.
         :return: The one question of the day, about a task of unknown benefit the owner
-            has not answered about: the one the day asked about already, else in an area
+            has not answered about: the one :attr:`standing` or an earlier list of the
+            day asked about already, else in an area
             below its most share one of the nearest deadline, else of the area whose
             least share is furthest out of reach, else any; none without such a task.
         """
@@ -1593,11 +1694,18 @@ class DayPlanner:
             and task.work_name not in answered_names
             and not self._was_kept_lately(work_name=task.work_name)
         }
-        for name in self.knowledge.shown.names_asked_on(day=self.day):
+        placing_reason_by_name = {
+            **{entry.work_name: entry.placed_because for entry in self.standing},
+            **dict.fromkeys(
+                self.knowledge.shown.names_asked_on(day=self.day),
+                PlacingReason.ASKED_TODAY,
+            ),
+        }
+        for name, placed_because in placing_reason_by_name.items():
             if name in unanswered:
                 return (
                     self._question_about(
-                        task=unanswered[name], placed_because=PlacingReason.ASKED_TODAY
+                        task=unanswered[name], placed_because=placed_because
                     ),
                 )
         askable = [
