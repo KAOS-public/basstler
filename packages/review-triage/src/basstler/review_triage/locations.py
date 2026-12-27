@@ -46,6 +46,13 @@ class ReviewTriageLocation(PathEnumeration):
     with its head commit.
     """
 
+    SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
+    )
+    """
+    The sentence of the report counting the files that need review.
+    """
+
     MARK_VIEWED_SETUP_TEMPLATE = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "review_triage_mark_viewed_setup.md.jinja"
     )

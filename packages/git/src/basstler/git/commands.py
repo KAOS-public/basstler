@@ -174,6 +174,11 @@ class GitSubcommand(StrEnum):
     Lists the files of a commit.
     """
 
+    REVISION_LIST = "rev-list"
+    """
+    Lists the hashes of commits.
+    """
+
     REVISION_PARSE = "rev-parse"
     """
     Resolves a reference, or reports where the repository is.

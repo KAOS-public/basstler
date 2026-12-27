@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
 
 from basstler.git.commit_range import FileVersions
@@ -38,6 +38,8 @@ from basstler.review_triage.markdown import MarkdownComparison as MarkdownCompar
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
+from basstler.review_triage.plan_replay import PlanReplay
+from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
@@ -160,9 +162,8 @@ class FileTriager(ChangeKindDetector):
         )
         return None if kinds is None else kinds | {MechanicalChange.RENAME}
 
-    @staticmethod
     def judged_changes(
-        *, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> frozenset[ChangeKind] | None:
         """
         :param change: A file the pull request changes.
@@ -191,6 +192,42 @@ class FileTriager(ChangeKindDetector):
         return substituted - {MechanicalChange.RENAME} | {
             MechanicalChange.SUBCLASS_SUBSTITUTED
         }
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReplayingFileTriager(FileTriager):
+    """
+    Judges a file a replayed plan changed against the replayed tree instead of the base.
+    """
+
+    replay: PlanReplay = field(default_factory=PlanReplay)
+    """
+    The plans the triaged commits record, replayed on their base.
+    """
+
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        """
+        :attr:`FileTriager.kinds`, and the replay of a recorded plan.
+        """
+        return FileTriager.kinds | {MechanicalChange.PLAN_REPLAYED}
+
+    def judged_changes(
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :meth:`FileTriager.judged_changes`, judging a text file a replayed plan changed
+        against the replayed tree and naming the replay among its kinds.
+        """
+        if change.is_binary or not self.replay.changes_file(change=change):
+            return super().judged_changes(change=change, context=context)
+        kinds = frozenset({MechanicalChange.PLAN_REPLAYED})
+        if self.replay.reproduces_deletion(change=change):
+            return kinds
+        judged = super().judged_changes(
+            change=self.replay.replayed_version(change=change), context=context
+        )
+        return None if judged is None else judged | kinds
 
 
 # %% triaging
@@ -222,18 +259,19 @@ class PullRequestTriager(ChangeKindDetector):
     """
     The rules in force.
     """
-
+    plan_records: tuple[PlanRecord, ...] = ()
+    """
+    Plans commits applied beyond those their messages record.
+    """
     workers: int | None = None
     """
     The most processes judging files at once, ``None`` for one per processor.
     """
-
     files_per_worker: int = 25
     """
     The fewest files each process judging them is started for; fewer files are judged in
     this process alone.
     """
-
     files_per_batch: int = 10
     """
     The files a judging process is handed at a time.
@@ -247,25 +285,41 @@ class PullRequestTriager(ChangeKindDetector):
         """
         :param changes: A pull request and the files it changes.
         :return: The verdict on each of its files, a file only merges of the base branch
-            changed mechanical without being judged.
+            changed mechanical without being judged, and a file a recorded plan changed
+            judged against the plan's replay.
         """
         separated = BaseBranchMergeDetection().separate(changes=changes)
-        own_changes = separated.own
-        context = self.context(changes=own_changes)
+        triager = self.file_triager(changes=separated.own)
         verdicts: dict[PurePosixPath, FileVerdict] = {
             change.path: MechanicalFile(
                 change=change, kinds=frozenset({MechanicalChange.BASE_BRANCH_MERGE})
             )
             for change in separated.merged
         }
-        verdicts |= self.judged_files(
-            triager=FileTriager(context=context), changes=own_changes.files
-        )
+        verdicts |= self.judged_files(triager=triager, changes=separated.own.files)
         return TriageOutcome(
             pull_request=changes.pull_request,
-            renames=context.renames,
+            renames=triager.context.renames,
             files=tuple(verdicts[change.path] for change in changes.files),
             start=changes.start,
+        )
+
+    def file_triager(self, *, changes: PullRequestChanges) -> ReplayingFileTriager:
+        """
+        :param changes: A pull request's own changes, those of base branch merges
+            aside.
+        :return: What judges each of its files, with its renames, moves and
+            substitutions, and the replays of the plans its commits record.
+        """
+        return ReplayingFileTriager(
+            context=self.context(changes=changes),
+            replay=PlanReplay.from_records(
+                records=(
+                    *PlanRecord.recorded_in(commits=changes.commits),
+                    *self.plan_records,
+                ),
+                commits=changes.commits,
+            ),
         )
 
     def judged_files(

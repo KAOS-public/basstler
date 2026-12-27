@@ -1,5 +1,5 @@
 """
-Searching the files of one commit.
+Reading and searching the files of one commit.
 """
 
 from __future__ import annotations
@@ -13,6 +13,26 @@ from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner, GitSubcommand
 from basstler.git.command_options import GitOption
+
+# %% the files
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommittedFile:
+    """
+    One file as a commit holds it.
+    """
+
+    content: bytes
+    """
+    The file's bytes.
+    """
+
+    is_executable: bool
+    """
+    Whether the commit holds the file as executable.
+    """
+
 
 # %% the words searched for
 
@@ -156,3 +176,22 @@ class CommitTree:
         :return: Whether the commit has a file there.
         """
         return path in self.file_paths
+
+    @cached_property
+    def committed_files(self) -> dict[PurePosixPath, CommittedFile]:
+        """
+        Every file of the commit, by its path from the commit's root; a submodule is
+        left out.
+
+        :raises GitCommandFailed: If git cannot list or read the commit.
+        """
+        executable_paths = self.git.executable_paths(commit=self.commit)
+        contents = {
+            path: self.git.object_stream.content(name=f"{self.commit}:{path}")
+            for path in sorted(self.file_paths)
+        }
+        return {
+            path: CommittedFile(content=content, is_executable=path in executable_paths)
+            for path, content in contents.items()
+            if content is not None
+        }

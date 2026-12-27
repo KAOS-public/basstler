@@ -37,6 +37,7 @@ from basstler.review_triage.keyword_arguments import (
 )
 from basstler.review_triage.outputs import (
     MarkdownReport,
+    TriageSummary,
     ViewedFiles,
     ViewedFilesVariable,
     ViewedMarking,
@@ -332,6 +333,20 @@ def test_the_report_names_why_a_file_needs_review(sample_changes: PullRequestCha
     )
     line = f"  - line {reason.line}: {reason.explanation}"
     assert line in MarkdownReport().render(outcome=triage).splitlines()
+
+
+def test_the_summary_is_the_reports_count_of_files_needing_review(
+    sample_changes: PullRequestChanges,
+):
+    """
+    The summary is the line of the report counting the files that need review.
+    """
+    triage = PullRequestTriager().triage(changes=sample_changes)
+    summary = TriageSummary().render(outcome=triage)
+    assert summary in MarkdownReport().render(outcome=triage).splitlines()
+    assert summary.startswith(
+        f"**{len(triage.files_needing_review)} of {len(triage.files)} files"
+    )
 
 
 def test_every_mechanical_file_is_marked_viewed_in_one_request(

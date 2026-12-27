@@ -5,7 +5,7 @@ pull request's commits record.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
@@ -32,7 +32,7 @@ class ReplayablePlan:
     The name a commit records the plan under.
     """
 
-    builder: PlanBuilder[SourceTree]
+    builder: PlanBuilder[SourceTree] = field(hash=False)
     """
     Builds the plan for the tree it is replayed on.
     """

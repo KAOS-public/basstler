@@ -552,3 +552,27 @@ class MarkdownSample(PathEnumeration):
     """
     The definitions the code blocks call.
     """
+
+
+# %% the workspace packages plan
+
+
+class WorkspacePackagesSample(SampleTrees):
+    """
+    A pull request splitting one package into a directory per distribution, as the
+    workspace packages plan does.
+    """
+
+    BASE_TREE = "base"
+    """
+    The single package.
+    """
+
+    HEAD_TREE = "head"
+    """
+    The package split.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "workspace-packages"

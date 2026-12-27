@@ -75,6 +75,18 @@ class FileVersions(FileChange):
     UTF-8.
     """
 
+    @staticmethod
+    def decoded_text(*, content: bytes) -> str | None:
+        """
+        :param content: A file's bytes.
+        :return: The text a version of the file holds for them, ``None`` when they are
+            not UTF-8.
+        """
+        text = content.decode(UTF_8, errors="ignore")
+        if text.encode(UTF_8) != content:
+            return None
+        return StringIO(text, newline=None).getvalue().removesuffix("\n")
+
 
 # %% the changed files
 
@@ -217,7 +229,4 @@ class CommitRange:
         )
         if content is None:
             return None
-        text = content.decode(UTF_8, errors="ignore")
-        if text.encode(UTF_8) != content:
-            return None
-        return StringIO(text, newline=None).getvalue().removesuffix("\n")
+        return FileVersions.decoded_text(content=content)

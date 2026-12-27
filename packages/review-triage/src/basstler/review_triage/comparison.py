@@ -70,6 +70,12 @@ class MechanicalChange(ChangeKind):
     The file was moved to another path.
     """
 
+    PLAN_REPLAYED = "recorded plan replayed"
+    """
+    Replaying the code modification plans the pull request's commits record reproduces
+    the change.
+    """
+
     IMPORTS = "imports"
     """
     Imports were added, removed or reordered, and each place that reads a name still has
