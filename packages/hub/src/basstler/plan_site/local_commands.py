@@ -519,15 +519,16 @@ def uninstall_service() -> None:
     launcher = desktop.launcher_kind.from_current_user(
         url=LocalSiteServer.url_on_port(port=settings.port)
     )
-    if any(file.is_file() for file in service.definition_files):
+    has_files = any(file.is_file() for file in service.definition_files)
+    if has_files or not service.is_known_unregistered():
         service.uninstall()
         logger.info("Removed the service.")
     elif launcher.entry_path.is_file():
         logger.info(
             f"Removed the launcher {launcher.entry_path.as_posix()} alone: the files "
             "defining the service were already gone, so nothing was stopped. If the "
-            f"site is still served, run {LocalSiteCommand.INSTALL_SERVICE}, then this "
-            "command again."
+            f"site is still served, run `basstler plan-site "
+            f"{LocalSiteCommand.INSTALL_SERVICE}`, then this command again."
         )
     else:
         logger.info("The plan site is not installed as a service; nothing to remove.")

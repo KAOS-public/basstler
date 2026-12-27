@@ -407,7 +407,9 @@ def test_a_service_deleted_by_hand_leaves_no_launcher(
     uninstall_service()
 
     assert not launcher.entry_path.exists()
-    assert launcher.entry_path.as_posix() in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert launcher.entry_path.as_posix() in printed
+    assert f"`basstler plan-site {LocalSiteCommand.INSTALL_SERVICE}`" in printed
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
@@ -621,6 +623,23 @@ def test_uninstalling_on_windows_removes_the_logon_task_and_the_start_menu_short
     assert not shortcut.entry_path.exists()
     assert not installed.definition_path.exists()
     assert not installed.record_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_logon_task_whose_files_are_gone_is_still_uninstalled(
+    schtasks_log: Path, windows_desktop: Desktop
+):
+    """
+    The Task Scheduler, not the files, knows whether the task still starts.
+    """
+    install_service(settings=ServeSettings(port=free_port()))
+    for file in LogonTaskService.installed_for_current_user().definition_files:
+        file.unlink()
+
+    uninstall_service()
+
+    last_call = TextFile(path=schtasks_log).read().splitlines()[-1]
+    assert last_call.startswith(ScheduledTaskWord.DELETE)
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
