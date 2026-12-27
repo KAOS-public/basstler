@@ -41,7 +41,8 @@ from basstler.code_rules.ruff_rules import (
     RuffSetting,
 )
 from basstler.code_rules.rule import CodeReference, Section
-from basstler.locations import PathEnumeration
+from basstler.locations import PathEnumeration, ProjectLocation
+from basstler.playbook.playbook import PlaybookFileVariable
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
 
 
@@ -789,7 +790,9 @@ class ConstantsAndClassLevelValuesRules(Section):
     NO_CAPITALS_AT_MODULE_LEVEL = (
         "Never assign a name in capitals at module level. A declaration of a type, "
         "such as a `TypeVar` or a type alias annotated "
-        f"`{TypeDeclaration.TYPE_ALIAS}`, is exempt, since it has to stand there",
+        f"`{TypeDeclaration.TYPE_ALIAS}`, is exempt, since it has to stand there, and "
+        f"so is `{PlaybookFileVariable.PLAYBOOK}` in a project's "
+        f"`{ProjectLocation.PLAYBOOK.name}`",
         (),
         ModuleLevelConstantChecker(),
     )

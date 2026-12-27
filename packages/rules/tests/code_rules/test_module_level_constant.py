@@ -5,7 +5,8 @@ Tests for :mod:`basstler.code_rules.module_level_constant`: the constants it rep
 from __future__ import annotations
 
 from basstler.code_rules.module_level_constant import ModuleLevelConstantChecker
-from basstler_testing.constants.paths import ModuleLevelConstantSnippet
+from basstler.locations import ProjectLocation
+from basstler_testing.constants.paths import ModuleLevelConstantSnippet, PlaybookSnippet
 
 from .marked_snippet import MarkedSnippet
 
@@ -34,5 +35,14 @@ def test_types_loggers_and_enum_members_are_not_reported():
     a name in a class is not declared there.
     """
     snippet = MarkedSnippet(path=ModuleLevelConstantSnippet.OTHER_DECLARATIONS)
+
+    assert snippet.reported_code(checker=ModuleLevelConstantChecker()) == []
+
+
+def test_the_playbook_a_project_declares_is_not_reported():
+    """
+    Basstler reads the playbook under a module-level name in capitals.
+    """
+    snippet = MarkedSnippet(path=PlaybookSnippet.DECLARED / ProjectLocation.PLAYBOOK)
 
     assert snippet.reported_code(checker=ModuleLevelConstantChecker()) == []

@@ -5,14 +5,13 @@ What a project's ``pyproject.toml`` states for the check of its code.
 from __future__ import annotations
 
 import re
-import tomllib
 from pathlib import Path
 
 from pydantic import Field
 
+from basstler.code_rules.source_project import SourceProject
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import WorkspaceLocation
-from basstler.text_file import TextFile
 
 # %% the settings
 
@@ -43,11 +42,10 @@ class CodeRulesSettings(ValidatedJSONModel):
         :raises pydantic.ValidationError: If a setting is no list of texts, or an
             excluded path is no regular expression.
         """
-        metadata = project_root / WorkspaceLocation.METADATA
-        if not metadata.is_file():
+        if not (project_root / WorkspaceLocation.METADATA).is_file():
             return cls()
         return ProjectMetadata.from_json(
-            data=tomllib.loads(TextFile(path=metadata).read())
+            data=SourceProject(directory=project_root).tables
         ).tool.basstler.code_rules
 
     def excludes(self, *, path: Path, project_root: Path) -> bool:

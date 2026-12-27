@@ -18,7 +18,11 @@ from krrood.patterns.called_positionally import called_positionally
 from krrood.utils import recursive_subclasses
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
-from basstler.code_rules.imported_module import ImportedModule, InstalledCode
+from basstler.code_rules.imported_module import (
+    ImportedModule,
+    InstalledCode,
+    QualifiedNamePart,
+)
 from basstler.python_source_file import PythonSourceFile
 
 # %% the source vocabulary
@@ -127,10 +131,9 @@ class ClassDefinition:
     The definition's syntax tree.
     """
 
-    scope: tuple[str, ...] | None
+    scope: tuple[str, ...]
     """
-    The names of the class and the classes enclosing it; none for a class inside a
-    function, which cannot be looked up.
+    The parts of the class's qualified name.
     """
 
 
@@ -145,10 +148,9 @@ class FunctionDefinition:
     The definition's syntax tree.
     """
 
-    class_scope: tuple[str, ...] | None
+    class_scope: tuple[str, ...]
     """
-    The names of the class it is a method of and the classes enclosing that; none for a
-    function, or a method of a class that cannot be looked up.
+    The parts of the qualified name of the class it is a method of; empty for a function.
     """
 
 
@@ -184,25 +186,25 @@ class SourceClasses:
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
                 yield FunctionDefinition(
-                    node=node, class_scope=scope_by_method.get(node)
+                    node=node, class_scope=scope_by_method.get(node, ())
                 )
 
     def definitions_below(
-        self, *, parent: ast.AST, scope: tuple[str, ...] | None
+        self, *, parent: ast.AST, scope: tuple[str, ...]
     ) -> Iterator[ClassDefinition]:
         """
-        :param scope: The names of the classes enclosing *parent*; none inside a
-            function.
+        :param scope: The parts of the qualified name of what encloses *parent*; empty
+            at module level.
         :return: The class definitions below *parent*.
         """
         for node in ast.iter_child_nodes(parent):
             if isinstance(node, ast.ClassDef):
-                class_scope = None if scope is None else (*scope, node.name)
+                class_scope = (*scope, node.name)
                 yield ClassDefinition(node=node, scope=class_scope)
                 yield from self.definitions_below(parent=node, scope=class_scope)
                 continue
             inner_scope = (
-                None
+                (*scope, node.name, QualifiedNamePart.LOCALS)
                 if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
                 else scope
             )
@@ -290,15 +292,13 @@ class PositionalParametersChecker(CodeRuleChecker):
                 if not self.takes_positional_parameters(method=method):
                     continue
                 if self.may_be_called_positionally(
-                    definition=definition,
-                    method=method,
-                    cls=imported.class_named(scope=definition.scope),
+                    definition=definition, method=method, imported=imported
                 ):
                     continue
                 yield CodeRuleViolation(
                     path=path,
                     first_line=method.lineno,
-                    last_line=method.lineno,
+                    last_line=self.last_parameter_line(method=method),
                     description=f"method {definition.node.name}.{method.name} takes "
                     "parameters positionally; put a `*` before them",
                 )
@@ -323,16 +323,29 @@ class PositionalParametersChecker(CodeRuleChecker):
         positional = [*method.args.posonlyargs, *method.args.args]
         return len(positional) > implicit_arguments
 
+    @staticmethod
+    def last_parameter_line(*, method: ast.FunctionDef | ast.AsyncFunctionDef) -> int:
+        """
+        :param method: A method taking a parameter.
+        :return: The line its last parameter ends on.
+        """
+        return max(
+            node.end_lineno
+            for node in ast.walk(method.args)
+            if isinstance(node, ast.arg | ast.expr)
+        )
+
     def may_be_called_positionally(
         self,
         *,
         definition: ClassDefinition,
         method: ast.FunctionDef | ast.AsyncFunctionDef,
-        cls: type | None,
+        imported: ImportedModule,
     ) -> bool:
         """
         :param definition: The class defining *method*.
-        :param cls: The class *definition* defines; none when it cannot be imported.
+        :param imported: The module defining the class, imported only where the source
+            alone does not tell.
         :return: Whether Python or an installed base class may call *method* with
             positional arguments. For a class with bases that cannot be imported, this
             cannot be ruled out.
@@ -352,6 +365,7 @@ class PositionalParametersChecker(CodeRuleChecker):
                 return True
         if not definition.node.bases:
             return False
+        cls = imported.class_named(scope=definition.scope)
         if cls is None:
             return True
         return self.installed_code.defines_inherited_method(

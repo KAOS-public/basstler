@@ -15,7 +15,7 @@ import libcst
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.syntax import BodySyntax
 from basstler.code_rules.checker import CodeRuleViolation
-from basstler.code_rules.imported_module import ImportedModule
+from basstler.code_rules.imported_module import ImportedModule, QualifiedNamePart
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 
 # %% what is documented
@@ -80,15 +80,15 @@ class MissingDocstringChecker(SyntaxTreeChecker):
         path: Path,
         module: PositionedModule,
         parent: libcst.CSTNode,
-        scope: tuple[str, ...] | None,
+        scope: tuple[str, ...],
         imported: ImportedModule,
         methods: frozenset[libcst.CSTNode] = frozenset(),
     ) -> Iterator[CodeRuleViolation]:
         """
         :param module: The module of *path*.
         :param parent: A node whose descendants are checked.
-        :param scope: The names of the classes enclosing *parent*; none inside a
-            function, where a class cannot be looked up.
+        :param scope: The parts of the qualified name of what encloses *parent*; empty
+            at module level.
         :param imported: The module of *path* as Python imports it.
         :param methods: The functions defined directly in the body of the class
             enclosing *parent*.
@@ -108,7 +108,7 @@ class MissingDocstringChecker(SyntaxTreeChecker):
                         kind=DocumentedKind.CLASS,
                         definition=node,
                     )
-                class_scope = None if scope is None else (*scope, node.name.value)
+                class_scope = (*scope, node.name.value)
                 members = frozenset(
                     statement
                     for statement in BodySyntax(body=node.body).statements
@@ -143,14 +143,18 @@ class MissingDocstringChecker(SyntaxTreeChecker):
                     definition=node,
                 )
             yield from self.undocumented_definitions(
-                path=path, module=module, parent=node, scope=None, imported=imported
+                path=path,
+                module=module,
+                parent=node,
+                scope=(*scope, node.name.value, QualifiedNamePart.LOCALS),
+                imported=imported,
             )
 
     @staticmethod
     def is_exempt_method(
         *,
         methods: frozenset[libcst.CSTNode],
-        scope: tuple[str, ...] | None,
+        scope: tuple[str, ...],
         node: libcst.FunctionDef,
         imported: ImportedModule,
     ) -> bool:

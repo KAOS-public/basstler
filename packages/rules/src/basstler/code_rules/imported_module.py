@@ -20,6 +20,17 @@ from types import ModuleType
 # %% the imported module
 
 
+class QualifiedNamePart(StrEnum):
+    """
+    The parts of a qualified name that Python writes itself.
+    """
+
+    LOCALS = "<locals>"
+    """
+    Follows a function's name, in front of what is defined inside the function.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class ImportedModule:
     """
@@ -46,21 +57,23 @@ class ImportedModule:
         name = ".".join(source.relative_to(root).with_suffix("").parts)
         try:
             module = importlib.import_module(name.removesuffix(".__init__"))
-        except Exception:
-            # Handle unimportable modules gracefully: whatever the import raises, only
-            # the methods of this module go unchecked.
+        except KeyboardInterrupt:
+            raise
+        except BaseException:
+            # Whatever the import raises, the exit of a script or pytest's skip included,
+            # only the methods of this module go unchecked.
             return None
         if module.__file__ is None or Path(module.__file__).resolve() != source:
             return None
         return module
 
-    def class_named(self, *, scope: tuple[str, ...] | None) -> type | None:
+    def class_named(self, *, scope: tuple[str, ...]) -> type | None:
         """
-        :param scope: The names of a class and the classes enclosing it; none for a
-            class defined inside a function.
-        :return: The class; none when it cannot be found.
+        :param scope: The parts of a class's qualified name.
+        :return: The class; none when it cannot be found, as for a class defined inside
+            a function, or when *scope* is empty.
         """
-        if scope is None or self.module is None:
+        if not scope or self.module is None:
             return None
         found: ModuleType | type | None = self.module
         for name in scope:
@@ -70,10 +83,10 @@ class ImportedModule:
         return found
 
     def implements_abstract_method(
-        self, *, scope: tuple[str, ...] | None, method_name: str
+        self, *, scope: tuple[str, ...], method_name: str
     ) -> bool:
         """
-        :param scope: The names of a class and the classes enclosing it.
+        :param scope: The parts of a class's qualified name.
         :param method_name: The name of a method of the class.
         :return: Whether the first base class defining *method_name* leaves it abstract.
         """

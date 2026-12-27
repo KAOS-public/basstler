@@ -96,6 +96,15 @@ class Methods:
         """
         return value
 
+    def positional_over_several_lines(  # violation
+        self,
+        value: int,
+    ) -> int:
+        """
+        A method whose positional parameter is on a line of its own.
+        """
+        return value
+
     def keyword_only(self, *, value: int) -> int:
         """
         A method taking a keyword-only parameter.

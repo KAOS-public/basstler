@@ -9,7 +9,6 @@ from __future__ import annotations
 import ast
 import functools
 import sys
-import tomllib
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -23,10 +22,9 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.package_boundaries import InstalledLibraries
 from basstler.code_rules.source_project import SourceProject
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import PathEnumeration, WorkspaceLocation
+from basstler.locations import PathEnumeration
 from basstler.package_map import RequirementSpecifier
 from basstler.python_module import PythonModule
-from basstler.text_file import TextFile
 
 # %% what a distribution declares
 
@@ -150,9 +148,7 @@ class CoreBoundary:
         :return: The boundary it declares; none if it declares no core.
         """
         metadata = DistributionMetadata.from_json(
-            data=tomllib.loads(
-                TextFile(path=directory / WorkspaceLocation.METADATA).read()
-            )
+            data=SourceProject(directory=directory).tables
         )
         core = metadata.tool.basstler.core_boundary.core
         if not core:

@@ -5,6 +5,7 @@ check and the rules it disables.
 
 from __future__ import annotations
 
+import codecs
 import shutil
 from pathlib import Path
 
@@ -74,6 +75,20 @@ def test_only_the_files_a_project_excludes_are_left_unchecked(
     path = copy_into(project_root, ProseSnippet.COMMENT_BLOCKS, Path(relative_path))
 
     assert check([path], all_lines=True) == exit_code
+
+
+def test_settings_after_a_byte_order_mark_are_read(project_root: Path):
+    """
+    Some editors write the mark before the text of a ``pyproject.toml``.
+    """
+    (project_root / WorkspaceLocation.METADATA).write_bytes(
+        codecs.BOM_UTF8 + CodeRulesSettingsSnippet.EXCLUDING.read_bytes()
+    )
+    path = copy_into(
+        project_root, ProseSnippet.COMMENT_BLOCKS, Path("excluded/module.py")
+    )
+
+    assert check([path], all_lines=True) == CodeRulesExitCode.SUCCESS
 
 
 def test_a_file_a_project_excludes_is_not_fixed(project_root: Path):

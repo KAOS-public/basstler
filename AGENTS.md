@@ -129,7 +129,7 @@
 ### Constants and class level values
 <!-- from ConstantsAndClassLevelValuesRules in basstler/code_rules/rules/code_quality.py -->
 - Never declare a constant at module level, not even a value no caller would change, such as a limit an external API sets: make it an enum member, a `basstler.class_property.classproperty`, a field or a parameter. What has to stand at module level, such as a `TypeVar` or a type alias, is exempt
-- Never assign a name in capitals at module level. A declaration of a type, such as a `TypeVar` or a type alias annotated `TypeAlias`, is exempt, since it has to stand there (checked by `basstler code-rules check`)
+- Never assign a name in capitals at module level. A declaration of a type, such as a `TypeVar` or a type alias annotated `TypeAlias`, is exempt, since it has to stand there, and so is `BASSTLER_PLAYBOOK` in a project's `basstler_playbook.py` (checked by `basstler code-rules check`)
 - A fixed set of related values is a module-level enum
 - A default a caller may want to change is a parameter of the method that uses it if only that method does, otherwise a dataclass field with that default. For example, a `Heater` takes `target_temperature: float = 20.0` as a field instead of declaring `DEFAULT_TARGET_TEMPERATURE = 20.0`
 - A value each subclass declares for itself is a `basstler.class_property.classproperty`

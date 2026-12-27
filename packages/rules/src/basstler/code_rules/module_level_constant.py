@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import override
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
+from basstler.locations import ProjectLocation
+from basstler.playbook.playbook import PlaybookFileVariable
 from basstler.python_source_file import PythonSourceFile
 
 # %% what has to be declared at module level
@@ -81,7 +83,8 @@ class TypeDeclaration(StrEnum):
 class ModuleLevelConstantChecker(CodeRuleChecker):
     """
     Finds every assignment at module level to a name in capitals, the way constants are
-    named, except those declaring a type as :class:`TypeDeclaration` lists them.
+    named, except those declaring a type as :class:`TypeDeclaration` lists them and the
+    one declaring a project's playbook.
     """
 
     @override
@@ -90,7 +93,11 @@ class ModuleLevelConstantChecker(CodeRuleChecker):
         for statement in self.module_level_statements(module=module):
             if not isinstance(statement, ast.Assign | ast.AnnAssign):
                 continue
-            names = self.constant_names(statement=statement)
+            names = [
+                name
+                for name in self.constant_names(statement=statement)
+                if not self.declares_playbook(path=path, name=name)
+            ]
             if not names or TypeDeclaration.declares_type(statement=statement):
                 continue
             listed = ", ".join(f"`{name}`" for name in names)
@@ -101,6 +108,18 @@ class ModuleLevelConstantChecker(CodeRuleChecker):
                 description=f"{listed} declared at module level; make it an enum member, "
                 "a class property, a field or a parameter",
             )
+
+    @staticmethod
+    def declares_playbook(*, path: Path, name: str) -> bool:
+        """
+        :param path: The file assigning *name* at module level.
+        :param name: A name in capitals.
+        :return: Whether basstler reads a project's playbook under that name there.
+        """
+        return (
+            path.name == ProjectLocation.PLAYBOOK.name
+            and name == PlaybookFileVariable.PLAYBOOK
+        )
 
     @staticmethod
     def module_level_statements(*, module: ast.Module) -> Iterator[ast.stmt]:

@@ -1487,6 +1487,16 @@ class PositionalParametersSnippet(PathEnumeration):
     in a class without bases and in one with a base.
     """
 
+    NESTED_CLASSES = DIRECTORY / "nested-classes.py"
+    """
+    A class inside a class and one inside a function.
+    """
+
+    EXITING_SCRIPT = DIRECTORY / "exiting-script.py"
+    """
+    A script that exits on import, with a positional dataclass.
+    """
+
 
 class MethodNameSnippet(PathEnumeration):
     """
