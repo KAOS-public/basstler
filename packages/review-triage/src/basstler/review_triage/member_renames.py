@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import RegularExpression
 from basstler.review_triage.commit_tree import PythonFileName
+from basstler.review_triage.markdown_document import MarkdownCode
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.occurrence_search import OccurrenceSearch
 from basstler.review_triage.referents import ModuleNames
@@ -67,25 +68,52 @@ class MemberRenamer:
             commit.
         :return: Its base version with the proven occurrences renamed.
         """
+        path = change.previous_path or change.path
+        return self.renamed_code(
+            text=change.base_text,
+            code=change.base_text,
+            module=self.resolver.modules.module_path(path=path),
+            is_package=path.name == PythonFileName.PACKAGE_INITIALIZER,
+        )
+
+    def renamed_documentation(self, *, change: FileVersions) -> RenamedBase:
+        """
+        :param change: A Markdown file the pull request changes, present in the base
+            commit.
+        :return: Its base version with the proven occurrences in its python code
+            blocks renamed, the blocks read as one module run in order.
+        """
         text = change.base_text
+        return self.renamed_code(
+            text=text,
+            code=MarkdownCode(text=text).module_text,
+            module="",
+            is_package=False,
+        )
+
+    def renamed_code(
+        self, *, text: str, code: str, module: str, is_package: bool
+    ) -> RenamedBase:
+        """
+        :param text: A file's base version.
+        :param code: Its Python code, each character at its offset in *text*.
+        :param module: The dotted path of the module the code is.
+        :param is_package: Whether the module is a package initializer.
+        :return: *text* with the proven occurrences in *code* renamed.
+        """
         mentioned = [
             rename
             for rename in self.renames
             if RegularExpression.whole_word(text=rename.old_name)
             .compiled()
-            .search(text)
+            .search(code)
         ]
         if not mentioned:
             return RenamedBase(text=text)
-        path = change.previous_path or change.path
-        names = ModuleNames.from_text(
-            module=self.resolver.modules.module_path(path=path),
-            text=text,
-            is_package=path.name == PythonFileName.PACKAGE_INITIALIZER,
-        )
+        names = ModuleNames.from_text(module=module, text=code, is_package=is_package)
         if not names.source.parses:
             return RenamedBase(text=text)
-        tokens = tuple(tokenize.generate_tokens(io.StringIO(text).readline))
+        tokens = tuple(tokenize.generate_tokens(io.StringIO(code).readline))
         used_names = {token.string for token in tokens if token.type == tokenize.NAME}
         renames: dict[str, tuple[BindingRename, ...]] = {}
         for rename in mentioned:
@@ -94,7 +122,7 @@ class MemberRenamer:
                 renames[old] = (*renames.get(old, ()), rename)
         if not renames:
             return RenamedBase(text=text)
-        positions = SourcePositions(text=text)
+        positions = SourcePositions(text=code)
         edits = OccurrenceSearch(
             resolver=self.resolver, names=names, renames=renames, positions=positions
         ).search()

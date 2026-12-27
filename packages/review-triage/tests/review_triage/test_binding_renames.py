@@ -71,13 +71,14 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
 ):
     """
     Each file the sample lists changes only by the rename: the defining module, its re-
-    export, imports by alias, through a module, after a star import or unused, a
-    fallback import, a function's own class, a docstring and documentation references.
+    export, every kind of import, a function's own class, a docstring, documentation
+    references and code blocks or notebook cells using a class an earlier one imports.
     """
     assert {
         file.change.path: file.kinds for file in binding_rename_triage.mechanical_files
-    } | dict.fromkeys(
+    } == dict.fromkeys(
         (
+            PurePosixPath("README.md"),
             PurePosixPath("app/import_fallback.py"),
             PurePosixPath("app/module_alias.py"),
             PurePosixPath("app/planner.py"),
@@ -87,6 +88,9 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
             PurePosixPath("app/star_imported_after_code.py"),
             PurePosixPath("app/star_imported_unrelated_last.py"),
             PurePosixPath("app/via_api.py"),
+            PurePosixPath("docs/notebook.md"),
+            PurePosixPath("docs/notebook_options.md"),
+            PurePosixPath("docs/usage.md"),
             PurePosixPath("geometry/api.py"),
             PurePosixPath("geometry/spatial.py"),
         ),
