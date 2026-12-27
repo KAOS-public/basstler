@@ -47,7 +47,11 @@ if ($LASTEXITCODE -ne 0) { throw "install-service failed with status $LASTEXITCO
 schtasks /Query /TN $taskName /V /FO LIST
 if ($LASTEXITCODE -ne 0) { throw "the Task Scheduler does not know $taskName" }
 
-if (-not (Test-Path -LiteralPath $shortcut)) { throw "no shortcut at $shortcut" }
+if (-not (Test-Path -LiteralPath $shortcut)) {
+    Write-Output "Failed: no shortcut at $shortcut"
+    Uninstall-AndCheck
+    throw "no shortcut at $shortcut"
+}
 Get-Content -LiteralPath $shortcut
 
 if ($WithoutLogon) {
@@ -67,4 +71,8 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 1
 }
 schtasks /Query /TN $taskName /V /FO LIST
-throw "the plan site did not answer on port $Port within $WaitSeconds seconds"
+$timeout = "the plan site did not answer on port $Port within $WaitSeconds seconds"
+# Said first, since the removal may fail too.
+Write-Output "Failed: $timeout"
+Uninstall-AndCheck
+throw $timeout
