@@ -38,7 +38,7 @@ class WorkKind(StrEnum):
 # %% new item requirements
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NewItemRequirement(PlaybookComponent):
     """
     A key every item a save adds to a plan must carry; a playbook without it leaves the
@@ -55,4 +55,4 @@ class NewItemRequirement(PlaybookComponent):
         """
         The requirements basstler itself makes of a new item beyond its model.
         """
-        return (cls(ManifestKey.KIND),)
+        return (cls(key=ManifestKey.KIND),)

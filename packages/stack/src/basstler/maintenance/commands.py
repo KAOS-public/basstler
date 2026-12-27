@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.class_property import classproperty
 from basstler.command_line import Command
@@ -50,7 +51,6 @@ from basstler.maintenance.upstream_review_refreshes import (
     UpstreamReviewRefreshSelection,
 )
 from basstler.stack.commit_move import (
-    BranchAncestry,
     CommitMoveAction,
     CommitMoveChecks,
     ProposedCommitMove,
@@ -67,13 +67,13 @@ from basstler.upstream_reviews.action.open_pull_requests import (
 from basstler.upstream_reviews.action.read import ActionRead
 from basstler.upstream_reviews.mirror.refresh import MirrorRefreshes
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MaintenancePass:
     """
     What one run has resolved so far, built lazily as a command asks for it.
@@ -128,38 +128,49 @@ class MaintenancePass:
 
     def fork(self) -> GitHubRepository:
         """:return: The fork, as this run's credential can read and write it."""
-        return GitHubRepository.from_environment(self.configuration.fork_repository)
+        return GitHubRepository.from_environment(
+            repository=self.configuration.fork_repository
+        )
 
     def upstream(self) -> PullRequestReader:
         """:return: The upstream, as this run's credential can read it."""
-        return GitHubRepository.from_environment(self.configuration.upstream_repository)
+        return GitHubRepository.from_environment(
+            repository=self.configuration.upstream_repository
+        )
 
     def upstream_pull_requests(self) -> UpstreamPullRequests:
         """
         :return: The upstream's open pull requests opened from the fork's branches, read
             the way :attr:`upstream_read` names; none for a project with no upstream.
         :raises ActionUnavailable: If that is the fork's Action and it cannot answer.
+        :raises GitCommandFailed: If the fork, which holds its answers, cannot be read.
         """
         fork = self.configuration.fork_repository
         if not self.configuration.has_upstream:
             logger.warning(MaintenanceNotice.NO_UPSTREAM)
-            return UpstreamPullRequests(fork, {})
+            return UpstreamPullRequests(fork=fork, pull_request_by_branch={})
         if self.upstream_read is UpstreamReadRoute.DIRECT:
             return UpstreamPullRequests.from_api_records(
-                self.upstream().open_pull_requests(), fork
+                records=self.upstream().open_pull_requests(), fork=fork
             )
         read = ActionRead(
-            RemoteBranch(
-                GitHubRemote(self.git, self.configuration.fork_remote),
-                ActionBranch.NAME,
+            branch=RemoteBranch(
+                repository=GitHubRemote(
+                    git=self.git, location=self.configuration.fork_remote
+                ),
+                name=ActionBranch.NAME,
             ),
-            OpenPullRequestsRequest.fresh(self.configuration.upstream_repository, fork),
-            GitHubRestClient(),
+            request=OpenPullRequestsRequest.fresh(
+                upstream=self.configuration.upstream_repository, fork=fork
+            ),
+            runs=GitHubRestClient(),
         )
-        return read.wait(self.action_timeout, read.send()).upstream_pull_requests
+        return read.wait(
+            timeout=self.action_timeout, commit=read.send()
+        ).upstream_pull_requests
 
     def refresh_upstream_reviews(
-        self, pull_requests: Sequence[BranchPullRequest]
+        self, *, pull_requests: Sequence[BranchPullRequest]
     ) -> tuple[BranchPullRequest, ...]:
         """
         Ask the fork's mirror to refresh each pull request's upstream review, without
@@ -173,15 +184,21 @@ class MaintenancePass:
             return ()
         fork = self.configuration.fork_repository
         pushed = MirrorRefreshes(
-            fork,
-            RemoteBranch(
-                GitHubRemote(self.git, self.configuration.fork_remote),
-                ActionBranch.NAME,
+            fork=fork,
+            action_branch=RemoteBranch(
+                repository=GitHubRemote(
+                    git=self.git, location=self.configuration.fork_remote
+                ),
+                name=ActionBranch.NAME,
             ),
-            self.configuration.upstream_repository,
+            upstream=self.configuration.upstream_repository,
         ).send(
-            PullRequestReference(fork, pull_request.pull_request_number)
-            for pull_request in pull_requests
+            fork_pull_requests=(
+                PullRequestReference(
+                    repository=fork, number=pull_request.pull_request_number
+                )
+                for pull_request in pull_requests
+            )
         )
         pushed_numbers = {reference.number for reference in pushed}
         return tuple(
@@ -198,13 +215,17 @@ class MaintenancePass:
         fork = self.fork()
         upstream_pull_requests = self.upstream_pull_requests()
         return BoardExport.from_api_records(
-            fork.open_pull_requests(), upstream_pull_requests, fork
+            records=fork.open_pull_requests(),
+            upstream_pull_requests=upstream_pull_requests,
+            checks=fork,
         )
 
     def fresh_stack(self) -> Stack:
         """:return: The stack derived from a board exported just now, never from a file
         an earlier command left behind."""
-        return Stack.from_pull_requests(list(self.export_board().pull_requests))
+        return Stack.from_pull_requests(
+            pull_requests=list(self.export_board().pull_requests)
+        )
 
 
 class PreparationKey(StrEnum):
@@ -223,7 +244,7 @@ class PreparationKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MaintenanceCommand(Command):
     """
     One command this executor answers.
@@ -231,7 +252,7 @@ class MaintenanceCommand(Command):
 
     @abstractmethod
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """
         Perform the command.
@@ -242,7 +263,7 @@ class MaintenanceCommand(Command):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BoardCommand(MaintenanceCommand):
     """
     Fetches the fork's open pull requests and exports them as the board, each with the
@@ -259,7 +280,7 @@ class BoardCommand(MaintenanceCommand):
             "checks"
         )
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """:param parser: The subparser to declare ``--write`` on."""
         parser.add_argument(
             "--write",
@@ -268,16 +289,16 @@ class BoardCommand(MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
         :return: The process exit code."""
         export = maintenance.export_board()
         if not arguments.write:
-            logger.info(export.as_json())
+            logger.info(export.to_json_text())
             return StackExitCode.SUCCESS
-        written_to = export.write(maintenance.board)
+        written_to = export.write(path=maintenance.board)
         logger.info(f"{len(export.pull_requests)} open pull request(s) -> {written_to}")
         return StackExitCode.SUCCESS
 
@@ -288,7 +309,7 @@ class StackScopeArgument:
     or only over one branch's stack.
     """
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """:param parser: The subparser to declare ``--stacked-on`` on."""
         parser.add_argument(
             "--stacked-on",
@@ -299,7 +320,7 @@ class StackScopeArgument:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PrepareCommand(StackScopeArgument, MaintenanceCommand):
     """
     Exports the board and lists everything a session does before the pass: the bases
@@ -317,14 +338,14 @@ class PrepareCommand(StackScopeArgument, MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
         :return: The process exit code."""
-        stack = maintenance.fresh_stack().scoped_to(arguments.stacked_on)
+        stack = maintenance.fresh_stack().scoped_to(branch_name=arguments.stacked_on)
         contexts = PromotionContextReader(
-            stack, maintenance.git, maintenance.fork()
+            stack=stack, git=maintenance.git, fork=maintenance.fork()
         ).read()
         document = {
             PreparationKey.REPARENTS: [asdict(entry) for entry in stack.reparents()],
@@ -334,7 +355,7 @@ class PrepareCommand(StackScopeArgument, MaintenanceCommand):
         return StackExitCode.SUCCESS
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FastForwardCommand(MaintenanceCommand):
     """
     Moves the fork's base branch onto the upstream, refusing to force.
@@ -348,7 +369,7 @@ class FastForwardCommand(MaintenanceCommand):
         return "move the fork's base branch onto the upstream"
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
@@ -364,7 +385,7 @@ class FastForwardCommand(MaintenanceCommand):
         return report.exit_code
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestackCommand(MaintenanceCommand):
     """
     Integrates every moved parent and publishes what merged cleanly.
@@ -377,7 +398,7 @@ class RestackCommand(MaintenanceCommand):
         """
         return "integrate every moved parent and publish the result"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """:param parser: The subparser to declare ``--stacked-on`` on."""
         parser.add_argument(
             "--stacked-on",
@@ -389,7 +410,7 @@ class RestackCommand(MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
@@ -401,16 +422,20 @@ class RestackCommand(MaintenanceCommand):
         report = MaintenanceReport(
             restacked=tuple(restacked),
             upstream_review_refreshes=maintenance.refresh_upstream_reviews(
-                UpstreamReviewRefreshSelection(stack).restacked(restacked)
+                pull_requests=UpstreamReviewRefreshSelection(stack=stack).restacked(
+                    outcomes=restacked
+                )
             ),
         )
         if not report.restacked:
-            logger.info(RestackCommand.nothing_to_restack(arguments.stacked_on))
+            logger.info(
+                RestackCommand.nothing_to_restack(stacked_on=arguments.stacked_on)
+            )
         report.print_summary()
         return report.exit_code
 
     @staticmethod
-    def nothing_to_restack(stacked_on: str | None) -> str:
+    def nothing_to_restack(*, stacked_on: str | None) -> str:
         """
         :param stacked_on: The branch whose stack was asked for, ``None`` for every
             branch.
@@ -421,7 +446,7 @@ class RestackCommand(MaintenanceCommand):
         return f"no open pull request is stacked on {stacked_on}; nothing to carry"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PushCommand(MaintenanceCommand):
     """
     Publishes the checked-out branch to the same branch on the fork, only once the move
@@ -439,7 +464,7 @@ class PushCommand(MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
@@ -448,14 +473,14 @@ class PushCommand(MaintenanceCommand):
         git = maintenance.git
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
+        # Named in full, so a tag of the same name is not published.
+        reference = f"{Branch.namespace}/{branch}"
         fork_remote = stack.configuration.fork_remote
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch=branch,
-            is_ancestor=BranchAncestry(stack.configuration, git).is_ancestor,
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=git, checked_out_branch=branch
         )
         verdict = checks.print_verdict(
-            ProposedCommitMove(
+            move=ProposedCommitMove(
                 action=CommitMoveAction.PUSH,
                 source=branch,
                 destination=branch,
@@ -465,18 +490,22 @@ class PushCommand(MaintenanceCommand):
         if verdict is not StackExitCode.SUCCESS:
             return verdict
         git.push(
-            ProposedPush(remote=fork_remote, refspec=f"{branch}:{branch}")
+            proposed=ProposedPush(
+                remote=fork_remote, refspec=f"{reference}:{reference}"
+            )
         ).raise_if_failed()
         logger.info(f"pushed {branch} to {fork_remote}/{branch}")
         MaintenanceReport(
             upstream_review_refreshes=maintenance.refresh_upstream_reviews(
-                UpstreamReviewRefreshSelection(stack).pushed([branch])
+                pull_requests=UpstreamReviewRefreshSelection(stack=stack).pushed(
+                    branches=[branch]
+                )
             )
         ).print_upstream_review_refreshes()
         return StackExitCode.SUCCESS
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromoteCommand(MaintenanceCommand):
     """
     Records the upstream link on every branch ready to be promoted, and keeps every
@@ -490,7 +519,7 @@ class PromoteCommand(MaintenanceCommand):
         """
         return "record the upstream link on every promotable branch"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """:param parser: The subparser to declare ``--summaries`` on."""
         parser.add_argument(
             "--summaries",
@@ -503,7 +532,7 @@ class PromoteCommand(MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
@@ -511,23 +540,27 @@ class PromoteCommand(MaintenanceCommand):
         stack = maintenance.fresh_stack()
         fork = maintenance.fork()
         promoted = promote(
-            stack, fork, PromotionSummaries.read_from(arguments.summaries)
+            stack, fork, PromotionSummaries.read_from(path=arguments.summaries)
         )
         labels_cleared = clear_spent_promotion_labels(stack, fork)
-        synchronization = UpstreamPullRequestSynchronization(stack, fork).apply()
+        synchronization = UpstreamPullRequestSynchronization(
+            stack=stack, fork=fork
+        ).apply()
         report = MaintenanceReport(
             promoted=tuple(promoted),
             promotion_labels_cleared=tuple(labels_cleared),
             upstream_pull_request_synchronization_changes=tuple(synchronization),
             upstream_review_refreshes=maintenance.refresh_upstream_reviews(
-                UpstreamReviewRefreshSelection.contributed(synchronization)
+                pull_requests=UpstreamReviewRefreshSelection.contributed(
+                    changes=synchronization
+                )
             ),
         )
         report.print_summary()
         return report.exit_code
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChecksCommand(MaintenanceCommand):
     """
     Exports the board and reports the verdict over every open branch's checks.
@@ -543,17 +576,19 @@ class ChecksCommand(MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """:param maintenance: What this run has resolved.
         :param arguments: The parsed command line.
         :return: The process exit code."""
-        logger.info("\n".join(CheckOverview(maintenance.fresh_stack()).as_lines()))
+        logger.info(
+            "\n".join(CheckOverview(stack=maintenance.fresh_stack()).to_lines())
+        )
         maintenance.board.unlink(missing_ok=True)
         return StackExitCode.SUCCESS
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RunReportCommand(StackScopeArgument, MaintenanceCommand):
     """
     Performs the whole pass and reports it as one document.
@@ -566,11 +601,11 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         """
         return "perform the whole pass and report it"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """:param parser: The subparser to declare ``--json``, ``--stacked-on`` and the
         promotion's own arguments on."""
-        super().declare_arguments(parser)
-        PromoteCommand().declare_arguments(parser)
+        super().declare_arguments(parser=parser)
+        PromoteCommand().declare_arguments(parser=parser)
         parser.add_argument(
             "--json",
             action="store_true",
@@ -578,7 +613,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         )
 
     def run(
-        self, maintenance: MaintenancePass, arguments: argparse.Namespace
+        self, *, maintenance: MaintenancePass, arguments: argparse.Namespace
     ) -> StackExitCode:
         """
         :param maintenance: What this run has resolved.
@@ -586,33 +621,26 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         :return: The process exit code.
         """
         return self.perform(
-            maintenance,
-            as_json=arguments.json,
-            summaries=PromotionSummaries.read_from(arguments.summaries),
+            maintenance=maintenance,
+            print_json=arguments.json,
+            summaries=PromotionSummaries.read_from(path=arguments.summaries),
             stacked_on=arguments.stacked_on,
         ).exit_code
 
     def perform(
         self,
+        *,
         maintenance: MaintenancePass,
-        as_json: bool,
+        print_json: bool,
         summaries: PromotionSummaries,
         stacked_on: str | None = None,
     ) -> MaintenanceReport:
         """
-        Export the board, perform every step of the pass, write the whole report and
-        print its summary, then discard the board.
-
-        The board is a snapshot of one moment's open pull requests, and a stale one read
-        by a later run is worse than none at all - so a whole pass begins by exporting
-        one and ends without it.
-
-        The checks on the board are those on each branch's tip as the pass found it, so
-        what an earlier pass pushed has finished being checked by now; what this pass
-        pushes is read by the next.
+        Export the board, perform every step of the pass, write the whole report and print its
+        summary, then discard the board, which a later run must not read stale.
 
         :param maintenance: What this run has resolved.
-        :param as_json: Whether to print the machine-readable document rather than the
+        :param print_json: Whether to print the machine-readable document rather than the
             finish summary.
         :param summaries: What each upstream pull request opens with, where anybody wrote
             it.
@@ -620,7 +648,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
             branch.
         :return: What the pass did.
         """
-        stack = maintenance.fresh_stack().scoped_to(stacked_on)
+        stack = maintenance.fresh_stack().scoped_to(branch_name=stacked_on)
         fork = maintenance.fork()
         fast_forward_report = fast_forward(
             stack.configuration, maintenance.git, maintenance.visibility_reader
@@ -628,32 +656,39 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         restacked = restack(stack, maintenance.git, fork)
         promoted = promote(stack, fork, summaries)
         labels_cleared = clear_spent_promotion_labels(stack, fork)
-        synchronization = UpstreamPullRequestSynchronization(stack, fork).apply()
-        closed_as_landed = LandedPullRequestClosing(stack, fork).apply()
+        synchronization = UpstreamPullRequestSynchronization(
+            stack=stack, fork=fork
+        ).apply()
+        closed_as_landed = LandedPullRequestClosing(stack=stack, fork=fork).apply()
         closing_follow_ups = maintenance.closing_follow_ups.respond_to_closing(
-            closed_as_landed
+            closed=closed_as_landed
         )
-        selection = UpstreamReviewRefreshSelection(stack)
+        selection = UpstreamReviewRefreshSelection(stack=stack)
         upstream_review_refreshes = maintenance.refresh_upstream_reviews(
-            selection.restacked(restacked) + selection.contributed(synchronization)
+            pull_requests=selection.restacked(outcomes=restacked)
+            + selection.contributed(changes=synchronization)
         )
-        report = MaintenanceReport.of_pass(
-            stack,
-            fast_forward_report,
-            restacked,
-            promoted,
-            labels_cleared,
-            synchronization,
-            closed_as_landed,
-            closing_follow_ups,
-            upstream_review_refreshes,
+        report = MaintenanceReport.from_pass(
+            stack=stack,
+            fast_forward_report=fast_forward_report,
+            restacked=restacked,
+            promoted=promoted,
+            promotion_labels_cleared=labels_cleared,
+            upstream_pull_request_synchronization_changes=synchronization,
+            closed_as_landed=closed_as_landed,
+            closing_follow_ups=closing_follow_ups,
+            upstream_review_refreshes=upstream_review_refreshes,
         )
         maintenance.board.unlink(missing_ok=True)
-        TextFile(maintenance.full_report).write(report.as_json() + "\n")
-        if as_json:
-            logger.info(report.as_json())
+        TextFile(path=maintenance.full_report).write(text=report.to_json_text() + "\n")
+        if print_json:
+            logger.info(report.to_json_text())
             return report
-        logger.info(FinishSummary(report, stack, maintenance.full_report).as_markdown())
+        logger.info(
+            FinishSummary(
+                report=report, stack=stack, full_report=maintenance.full_report
+            ).to_markdown()
+        )
         return report
 
 

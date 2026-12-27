@@ -25,21 +25,21 @@ class ReviewTriageLocation(PathEnumeration):
     """
 
     MARK_FILES_AS_VIEWED_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_mark_files_viewed.graphql.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_mark_files_viewed.graphql.jinja"
     )
     """
     The GraphQL mutation marking several files of a pull request viewed in one request.
     """
 
     REPORT_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_report.md.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_report.md.jinja"
     )
     """
     The Markdown report of which files of a pull request need review.
     """
 
     PULL_REQUEST_FILES = INSTALLED_PACKAGE.shipped(
-        Path("review_triage") / "pull_request_files.graphql"
+        path=Path("review_triage") / "pull_request_files.graphql"
     )
     """
     The GraphQL query reading one page of the files GitHub lists in a pull request,
@@ -47,21 +47,21 @@ class ReviewTriageLocation(PathEnumeration):
     """
 
     SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
     )
     """
     The sentence of the report counting the files that need review.
     """
 
     MARK_VIEWED_SETUP_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_mark_viewed_setup.md.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_mark_viewed_setup.md.jinja"
     )
     """
     The report of setting a repository's Actions up to mark files viewed.
     """
 
     MARK_VIEWED_CALLER_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_mark_viewed_caller.yml"
+        path=ShippedPath.TEMPLATES / "review_triage_mark_viewed_caller.yml"
     )
     """
     The workflow installed on a user's repository that calls basstler's reusable

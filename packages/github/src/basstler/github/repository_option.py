@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Annotated
 
 from cyclopts import Parameter, Token
+from krrood.patterns.called_positionally import called_positionally
 
 from basstler.github.repository import Repository
 
@@ -18,6 +19,7 @@ class RepositoryConverter:
     Converts what the command line was given for a repository option into repositories.
     """
 
+    @called_positionally
     @staticmethod
     def convert_one(_: type, tokens: tuple[Token, ...]) -> Repository:
         """
@@ -25,8 +27,9 @@ class RepositoryConverter:
         :return: The repository it names.
         :raises MalformedRepositoryError: If the value is not ``owner/name``.
         """
-        return Repository.parse(tokens[0].value)
+        return Repository.parse(text=tokens[0].value)
 
+    @called_positionally
     @staticmethod
     def convert_each(_: type, tokens: tuple[Token, ...]) -> tuple[Repository, ...]:
         """
@@ -34,7 +37,7 @@ class RepositoryConverter:
         :return: The repositories they name, in the order given.
         :raises MalformedRepositoryError: If a value is not ``owner/name``.
         """
-        return tuple(Repository.parse(token.value) for token in tokens)
+        return tuple(Repository.parse(text=token.value) for token in tokens)
 
 
 # %% the parameters

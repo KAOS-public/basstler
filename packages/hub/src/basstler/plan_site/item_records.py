@@ -45,7 +45,7 @@ class ItemRecordField(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemRecord(JSONSerializable):
     """
     What the manifest states of one item that its card shows.
@@ -67,7 +67,7 @@ class ItemRecord(JSONSerializable):
     """
 
     @classmethod
-    def from_item(cls, plan: Plan, item: Item) -> ItemRecord:
+    def from_item(cls, *, plan: Plan, item: Item) -> ItemRecord:
         """
         :param plan: The plan holding *item*.
         :param item: An item as the manifest states it.
@@ -77,7 +77,8 @@ class ItemRecord(JSONSerializable):
             None
             if item.pull_request_number is None
             else PullRequestReference(
-                plan.repository_of(item), item.pull_request_number
+                repository=plan.repository_of(item=item),
+                number=item.pull_request_number,
             )
         )
         return cls(anchor=item.anchor, status=item.status, pull_request=pull_request)
@@ -95,7 +96,7 @@ class ItemRecord(JSONSerializable):
 # %% a plan's records
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemRecords(JSONSerializable):
     """
     The records of every item of one plan, in manifest order.
@@ -107,20 +108,24 @@ class PlanItemRecords(JSONSerializable):
     """
 
     @classmethod
-    def from_plan(cls, plan: Plan) -> PlanItemRecords:
+    def from_plan(cls, *, plan: Plan) -> PlanItemRecords:
         """
         :param plan: The plan as its manifest states it, before any live state is read.
         :return: Its items' records.
         """
-        return cls(tuple(ItemRecord.from_item(plan, item) for item in plan.items))
+        return cls(
+            records=tuple(
+                ItemRecord.from_item(plan=plan, item=item) for item in plan.items
+            )
+        )
 
     @classmethod
-    def from_manifest(cls, manifest_text: str) -> PlanItemRecords:
+    def from_manifest(cls, *, manifest_text: str) -> PlanItemRecords:
         """
         :param manifest_text: A plan's ``plan.yaml``.
         :return: Its items' records.
         """
-        return cls.from_plan(Plan.from_mapping(yaml.safe_load(manifest_text)))
+        return cls.from_plan(plan=Plan.from_mapping(data=yaml.safe_load(manifest_text)))
 
     def to_json(self) -> dict[str, Any]:
         """

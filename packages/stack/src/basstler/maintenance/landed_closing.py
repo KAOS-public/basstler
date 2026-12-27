@@ -15,7 +15,7 @@ from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.model import StackBranch
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -23,7 +23,7 @@ This module's logger, which is also what its command prints through.
 # %% what was closed
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClosedAsLanded(BranchPullRequest):
     """
     One fork pull request closed because its work had landed upstream.
@@ -33,7 +33,7 @@ class ClosedAsLanded(BranchPullRequest):
 # %% closing them
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LandedPullRequestClosing(ForkPullRequestAction):
     """
     Closes every open fork pull request whose commits are all in the upstream base.
@@ -46,18 +46,22 @@ class LandedPullRequestClosing(ForkPullRequestAction):
     def apply(self) -> tuple[ClosedAsLanded, ...]:
         closed = []
         for branch in self.stack.landed_branches():
-            if not self.has_commits_of_its_own(branch):
+            if not self.has_commits_of_its_own(branch=branch):
                 continue
-            self.fork.close_pull_request(branch.pull_request_number)
+            self.fork.close_pull_request(number=branch.pull_request_number)
             self.fork.add_comment(
-                branch.pull_request_number,
-                LandedClosingPost(
+                number=branch.pull_request_number,
+                post=LandedClosingPost(
                     closed_as_landed=MaintenanceText.LANDED_COMMENT.format(
                         branch=branch.name, base=self.upstream_base
                     )
                 ),
             )
-            closed.append(ClosedAsLanded(branch.name, branch.pull_request_number))
+            closed.append(
+                ClosedAsLanded(
+                    branch=branch.name, pull_request_number=branch.pull_request_number
+                )
+            )
         return tuple(closed)
 
     @property
@@ -68,16 +72,16 @@ class LandedPullRequestClosing(ForkPullRequestAction):
         configuration = self.stack.configuration
         return f"{configuration.upstream_remote}/{configuration.upstream_base}"
 
-    def has_commits_of_its_own(self, branch: StackBranch) -> bool:
+    def has_commits_of_its_own(self, *, branch: StackBranch) -> bool:
         """
         :param branch: A landed branch of the stack.
         :return: Whether the fork's copy of it has a commit its base lacks; ``False``
             when either cannot be read, which is warned about.
         """
         configuration = self.stack.configuration
-        base = configuration.reference_on_fork(branch.parent)
-        head = configuration.reference_on_fork(branch.name)
-        ahead = CurrentCheckout.commit_count(f"{base}..{head}")
+        base = configuration.reference_on_fork(name=branch.parent)
+        head = configuration.reference_on_fork(name=branch.name)
+        ahead = CurrentCheckout.commit_count(revision_range=f"{base}..{head}")
         if ahead is None:
             logger.warning(
                 MaintenanceNotice.LANDED_BRANCH_UNREADABLE.format(

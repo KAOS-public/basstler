@@ -89,7 +89,7 @@ class ToolDirective(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProseBlock:
     """
     One docstring or run of comment lines in a source file.
@@ -118,7 +118,7 @@ class ProseBlock:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceProse:
     """
     The docstrings and comment blocks of one Python source.
@@ -174,24 +174,26 @@ class SourceProse:
         :return: The docstring of the module and of every class and function, and every
             attribute docstring directly below an assignment in a module or class body.
         """
-        module = PositionedModule(libcst.parse_module(self.source))
+        module = PositionedModule(module=libcst.parse_module(self.source))
         for node in module.positions:
             if not isinstance(node, libcst.ClassDef | libcst.FunctionDef):
                 continue
-            yield from self.docstrings_of_body(module, node, BodySyntax(node.body))
+            yield from self.docstrings_of_body(
+                module=module, owner=node, body=BodySyntax(body=node.body)
+            )
         yield from self.docstrings_of_body(
-            module, module.module, BodySyntax(module.module)
+            module=module, owner=module.module, body=BodySyntax(body=module.module)
         )
 
     def docstrings_of_body(
-        self, module: PositionedModule, owner: libcst.CSTNode, body: BodySyntax
+        self, *, module: PositionedModule, owner: libcst.CSTNode, body: BodySyntax
     ) -> Iterator[ProseBlock]:
         """
         :param owner: The module, class or function whose body *body* is.
         :return: The docstrings among the statements of *body*.
         """
         for index, statement in enumerate(body.statements):
-            if not BodySyntax.is_string(statement):
+            if not BodySyntax.is_string(statement=statement):
                 continue
             follows_assignment = index > 0 and isinstance(
                 body.statements[index - 1], libcst.Assign | libcst.AnnAssign
@@ -201,12 +203,12 @@ class SourceProse:
                 and isinstance(owner, libcst.Module | libcst.ClassDef)
             ):
                 yield self.docstring_block(
-                    libcst.ensure_type(statement, libcst.Expr),
-                    module.positions[statement],
+                    statement=libcst.ensure_type(statement, libcst.Expr),
+                    location=module.positions[statement],
                 )
 
     @staticmethod
-    def docstring_block(statement: libcst.Expr, location: CodeRange) -> ProseBlock:
+    def docstring_block(*, statement: libcst.Expr, location: CodeRange) -> ProseBlock:
         """
         :param statement: A bare string literal.
         :param location: Where it lies in the source.
@@ -214,7 +216,7 @@ class SourceProse:
         """
         prose_lines = 0
         in_example = False
-        text = ExpressionSyntax(statement.value).literal_text
+        text = ExpressionSyntax(expression=statement.value).literal_text
         for line in inspect.cleandoc(text or "").splitlines():
             if SourceProse.field_list_item.match(line):
                 break
@@ -222,7 +224,10 @@ class SourceProse:
             if line.strip() and not line[0].isspace() and not in_example:
                 prose_lines += 1
         return ProseBlock(
-            ProseKind.DOCSTRING, location.start.line, location.end.line, prose_lines
+            kind=ProseKind.DOCSTRING,
+            first_line=location.start.line,
+            last_line=location.end.line,
+            prose_lines=prose_lines,
         )
 
     def comment_blocks(self) -> Iterator[ProseBlock]:
@@ -239,17 +244,27 @@ class SourceProse:
             ):
                 continue
             if lines and token.start[0] != lines[-1] + 1:
-                yield ProseBlock(ProseKind.COMMENT, lines[0], lines[-1], len(lines))
+                yield ProseBlock(
+                    kind=ProseKind.COMMENT,
+                    first_line=lines[0],
+                    last_line=lines[-1],
+                    prose_lines=len(lines),
+                )
                 lines = []
             lines.append(token.start[0])
         if lines:
-            yield ProseBlock(ProseKind.COMMENT, lines[0], lines[-1], len(lines))
+            yield ProseBlock(
+                kind=ProseKind.COMMENT,
+                first_line=lines[0],
+                last_line=lines[-1],
+                prose_lines=len(lines),
+            )
 
 
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProseLengthChecker(CodeRuleChecker):
     """
     Finds the docstrings and comment blocks holding more prose lines than their limit.
@@ -265,7 +280,7 @@ class ProseLengthChecker(CodeRuleChecker):
     The most lines a comment block may hold.
     """
 
-    def limit_for(self, kind: ProseKind) -> int:
+    def limit_for(self, *, kind: ProseKind) -> int:
         """
         :return: The most prose lines a block of *kind* may hold.
         """
@@ -274,15 +289,15 @@ class ProseLengthChecker(CodeRuleChecker):
         )
 
     @override
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        for block in SourceProse(TextFile(path).read()).blocks:
-            limit = self.limit_for(block.kind)
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        for block in SourceProse(source=TextFile(path=path).read()).blocks:
+            limit = self.limit_for(kind=block.kind)
             if block.prose_lines <= limit:
                 continue
             yield CodeRuleViolation(
-                path,
-                block.first_line,
-                block.last_line,
-                f"{block.kind} has {block.prose_lines} lines of prose, more than "
+                path=path,
+                first_line=block.first_line,
+                last_line=block.last_line,
+                description=f"{block.kind} has {block.prose_lines} lines of prose, more than "
                 f"{limit}; shorten it",
             )

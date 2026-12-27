@@ -1,11 +1,6 @@
 """
-A pass over a large stack, built without git or a network, for the tests that bound how
-much a pass prints.
-
-Its shape is that of a fork with about 150 open stacked pull requests: most branches
-already up to date, a couple of dozen pushed, a few conflicting on hundreds of files, a
-handful promoted with full-length create-links, and a backlog of links from earlier
-passes.
+A pass over a fork with about 150 open stacked pull requests, built without git or a
+network, for the tests that bound how much a pass prints.
 """
 
 from __future__ import annotations
@@ -53,7 +48,7 @@ class OutputBudget(IntEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LargeBoard:
     """
     The counts a large pass is built from, each a part of the pass that grows with the
@@ -123,7 +118,7 @@ class LargeBoard:
         )
 
     @staticmethod
-    def branch_name(index: int) -> str:
+    def branch_name(*, index: int) -> str:
         """
         :param index: The branch's position on the board.
         :return: A branch name as long as a session's own usually are.
@@ -131,7 +126,7 @@ class LargeBoard:
         return f"claude/implement-the-stacked-feature-number-{index:03d}-a1b2c3"
 
     @staticmethod
-    def title(index: int) -> str:
+    def title(*, index: int) -> str:
         """
         :param index: The branch's position on the board.
         :return: A pull request title as long as they usually are.
@@ -153,18 +148,18 @@ class LargeBoard:
         return [
             a_board_entry(
                 index,
-                self.branch_name(index),
+                self.branch_name(index=index),
                 (
                     UPSTREAM_BASE
                     if index == 0 or linked_end <= index < failing_end
-                    else self.branch_name(index - 1)
+                    else self.branch_name(index=index - 1)
                 ),
                 labels=(
                     [GitHubLabel.PROMOTION_LINK_SENT]
                     if self.promoted <= index < linked_end
                     else []
                 ),
-                title=self.title(index),
+                title=self.title(index=index),
                 session=A_SESSION_LINK,
                 check_state=(
                     CombinedCheckState.FAILURE
@@ -185,10 +180,10 @@ class LargeBoard:
             landed.
         """
         return Stack.build(
-            make_configuration(),
-            self.board(),
-            lambda branch: branch == UPSTREAM_BASE,
-            lambda candidate, container: False,
+            configuration=make_configuration(),
+            pull_requests=self.board(),
+            is_merged=lambda branch: branch == UPSTREAM_BASE,
+            is_contained_by=lambda candidate, container: False,
         )
 
     def restacked(self) -> tuple[BranchOutcome, ...]:
@@ -198,25 +193,29 @@ class LargeBoard:
         """
         outcomes = []
         for index in range(self.pull_requests):
-            name = self.branch_name(index)
+            name = self.branch_name(index=index)
             conflict = index - len(self.conflicting_files)
             withheld = conflict - self.withheld
             if index < len(self.conflicting_files):
-                outcome = self.conflict(name, self.conflicting_files[index])
+                outcome = self.conflict(
+                    branch=name, files=self.conflicting_files[index]
+                )
             elif conflict < self.withheld:
-                outcome = self.outcome(name, RestackOutcome.WITHHELD)
+                outcome = self.outcome(branch=name, outcome=RestackOutcome.WITHHELD)
             elif withheld < self.pushed:
                 outcome = self.outcome(
-                    name, RestackOutcome.PUSHED, pushed_commit=f"{index:040d}"
+                    branch=name,
+                    outcome=RestackOutcome.PUSHED,
+                    pushed_commit=f"{index:040d}",
                 )
             else:
-                outcome = self.outcome(name, RestackOutcome.UP_TO_DATE)
+                outcome = self.outcome(branch=name, outcome=RestackOutcome.UP_TO_DATE)
             outcomes.append(outcome)
         return tuple(outcomes)
 
     @staticmethod
     def outcome(
-        branch: str, outcome: RestackOutcome, **detail: object
+        *, branch: str, outcome: RestackOutcome, **detail: object
     ) -> BranchOutcome:
         """
         :param branch: The branch it is about.
@@ -225,18 +224,22 @@ class LargeBoard:
         :return: The outcome, integrating the parent by merge.
         """
         return BranchOutcome(
-            branch, UPSTREAM_BASE, IntegrationStrategy.MERGE, outcome, **detail
+            branch=branch,
+            parent=UPSTREAM_BASE,
+            strategy=IntegrationStrategy.MERGE,
+            outcome=outcome,
+            **detail,
         )
 
-    def conflict(self, branch: str, files: int) -> BranchOutcome:
+    def conflict(self, *, branch: str, files: int) -> BranchOutcome:
         """
         :param branch: The branch that conflicts.
         :param files: How many files it conflicts on.
         :return: The conflict, reported in a comment.
         """
         return self.outcome(
-            branch,
-            RestackOutcome.CONFLICT,
+            branch=branch,
+            outcome=RestackOutcome.CONFLICT,
             conflicting_paths=tuple(
                 f"src/package/subpackage/module_number_{number:03d}.py"
                 for number in range(files)
@@ -244,7 +247,7 @@ class LargeBoard:
             reported_at=f"https://github.com/owner/repository/pull/1#issuecomment-{files}",
         )
 
-    def promotions(self, stack: Stack) -> tuple[Promotion, ...]:
+    def promotions(self, *, stack: Stack) -> tuple[Promotion, ...]:
         """
         :param stack: The stack the links are built for.
         :return: One promotion per promoted branch, each prefilling a description long
@@ -252,20 +255,20 @@ class LargeBoard:
         """
         return tuple(
             Promotion(
-                branch=self.branch_name(index),
+                branch=self.branch_name(index=index),
                 pull_request_number=index,
                 url=PromotionLink.build(
-                    stack.configuration,
-                    self.branch_name(index),
-                    self.title(index),
-                    "A point an upstream reviewer reads. " * 400,
+                    configuration=stack.configuration,
+                    branch=self.branch_name(index=index),
+                    title=self.title(index=index),
+                    body="A point an upstream reviewer reads. " * 400,
                 ).url,
                 body_was_truncated=True,
             )
             for index in range(self.promoted)
         )
 
-    def report(self, stack: Stack) -> MaintenanceReport:
+    def report(self, *, stack: Stack) -> MaintenanceReport:
         """
         :param stack: The stack the pass ran over.
         :return: Everything the pass did.
@@ -273,32 +276,32 @@ class LargeBoard:
         other_fork = PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value
         return MaintenanceReport(
             fast_forward=FastForwardReport(
-                FastForwardOutcome.PUSHED,
-                f"upstream/{UPSTREAM_BASE}",
-                f"origin/{UPSTREAM_BASE}",
-                "0" * 40,
+                outcome=FastForwardOutcome.PUSHED,
+                upstream_reference=f"upstream/{UPSTREAM_BASE}",
+                fork_reference=f"origin/{UPSTREAM_BASE}",
+                commit="0" * 40,
             ),
             restacked=self.restacked(),
-            promoted=self.promotions(stack),
+            promoted=self.promotions(stack=stack),
             reparents=tuple(
                 Reparent(
-                    self.branch_name(index),
-                    index,
-                    self.branch_name(index - 1),
-                    UPSTREAM_BASE,
+                    branch=self.branch_name(index=index),
+                    pull_request_number=index,
+                    current_base=self.branch_name(index=index - 1),
+                    target_base=UPSTREAM_BASE,
                 )
                 for index in range(1, self.reparents + 1)
             ),
             skipped=tuple(
                 SkippedPullRequest(
-                    PullRequest(
+                    pull_request=PullRequest(
                         number=self.pull_requests + index,
-                        head=self.branch_name(self.pull_requests + index),
+                        head=self.branch_name(index=self.pull_requests + index),
                         base=UPSTREAM_BASE,
                         draft=False,
                         head_repository=other_fork.full_name,
                     ),
-                    SkipReason.HEAD_ON_ANOTHER_FORK,
+                    reason=SkipReason.HEAD_ON_ANOTHER_FORK,
                 )
                 for index in range(self.skipped)
             ),

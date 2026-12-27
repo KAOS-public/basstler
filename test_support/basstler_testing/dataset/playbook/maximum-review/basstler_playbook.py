@@ -9,7 +9,11 @@ from basstler.playbook.playbook import Playbook
 from basstler.plan.kickoff_review import KickoffReviewStep
 
 BASSTLER_PLAYBOOK = Playbook(
-    (KickoffReviewStep(ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)),)
+    components=(
+        KickoffReviewStep(
+            review_efforts=ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)
+        ),
+    )
 )
 """
 The playbook the project runs basstler with.

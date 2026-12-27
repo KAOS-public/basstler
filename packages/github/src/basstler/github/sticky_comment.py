@@ -19,7 +19,7 @@ from basstler.github.repository import IssueReference
 # %% the comment
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StickyComment[PostType: GitHubPost]:
     """
     The comment of one post kind on an issue or pull request, which posting again edits
@@ -36,28 +36,28 @@ class StickyComment[PostType: GitHubPost]:
     The kind of post the comment holds.
     """
 
-    def find(self, github: GitHubReader) -> ListedIssueComment | None:
+    def find(self, *, github: GitHubReader) -> ListedIssueComment | None:
         """
         :param github: What lists the comments.
         :return: The oldest comment holding a post of :attr:`post_type`, ``None`` when
             none does.
         """
         comments = (
-            ListedIssueComment.from_json(entry)
+            ListedIssueComment.from_json(data=entry)
             for entry in github.get_entries(
-                self.issue.repository.issue_comments_path(self.issue.number)
+                path=self.issue.repository.issue_comments_path(number=self.issue.number)
             )
         )
         return next(
             (
                 comment
                 for comment in comments
-                if self.post_type.opens_with_marker(comment.body)
+                if self.post_type.opens_with_marker(markdown=comment.body)
             ),
             None,
         )
 
-    def publish(self, github: GitHubClient, post: PostType) -> None:
+    def publish(self, *, github: GitHubClient, post: PostType) -> None:
         """
         Edit the comment to hold *post*, or post it when there is none yet.
 
@@ -65,8 +65,18 @@ class StickyComment[PostType: GitHubPost]:
         :param post: The comment's body.
         :raises GitHubRequestFailed: If GitHub refuses the read or the write.
         """
-        found = self.find(github)
+        found = self.find(github=github)
         if found is None:
-            github.send(IssueComment(self.issue.repository, self.issue.number, post))
+            github.send(
+                write=IssueComment(
+                    repository=self.issue.repository,
+                    number=self.issue.number,
+                    body=post,
+                )
+            )
             return
-        github.send(IssueCommentEdit(self.issue.repository, found.identifier, post))
+        github.send(
+            write=IssueCommentEdit(
+                repository=self.issue.repository, comment=found.identifier, body=post
+            )
+        )

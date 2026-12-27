@@ -1,0 +1,4 @@
+300  stat("pyproject.toml", 0x7ffd4c1e2a40) = 0
+301  openat(AT_FDCWD, "run.sh", O_RDONLY|O_CLOEXEC) = 3
+301  access(".pdbrc", R_OK) = -1 ENOENT (No such file or directory)
+300  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|SIGCHLD) = 301

@@ -18,7 +18,7 @@ from basstler.code_rules.checker import CodeRuleChecker
 # %% code named by rules
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CodeReference:
     """
     A module, class or function a rule names, rendered as inline Markdown code, so the
@@ -101,7 +101,7 @@ class Section(AgentRule, Enum):
         ``CIPipelineRules``.
         """
         first_word, *other_words = ClassNameWords.split(
-            cls.__name__.removesuffix("Rules")
+            name=cls.__name__.removesuffix("Rules")
         )
         return " ".join(
             [

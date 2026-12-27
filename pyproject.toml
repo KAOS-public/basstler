@@ -20,6 +20,18 @@ basstler-notes = { workspace = true }
 basstler-plan = { workspace = true }
 basstler-hub = { workspace = true }
 basstler-recommender = { workspace = true }
+basstler-orchestration = { workspace = true }
+
+# What the tests of test_support read in the repository besides test_support;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".github/workflows",
+    "docker/windows",
+    "docs",
+    "plugin/hooks",
+    "uv.lock",
+]
 
 [dependency-groups]
 dev = [
@@ -108,3 +120,14 @@ ban-relative-imports = "all"
 # imported from test_support.
 [tool.pytest.ini_options]
 pythonpath = ["test_support"]
+
+[tool.krrood.check]
+# The code samples the rule checkers are tested on break the rules on purpose.
+exclude = ["^test_support/basstler_testing/dataset/"]
+disabled-rules = [
+    # basstler imports typing constructs from typing: typing_extensions is no dependency.
+    "TypeHintsRules.BUILTIN_GENERICS",
+    # krrood counts only pytest's test modules as tests, not the helpers in test_support;
+    # ruff's S101 keeps assert out of everything else, test_support excepted.
+    "ExceptionModellingRules.NO_ASSERT_OUTSIDE_TESTS",
+]

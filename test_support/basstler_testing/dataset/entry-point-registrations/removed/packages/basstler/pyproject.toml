@@ -1,0 +1,3 @@
+# No longer declares an entry point the installed distribution has.
+[project]
+name = "basstler"

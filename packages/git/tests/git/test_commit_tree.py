@@ -27,4 +27,4 @@ def test_a_commit_holds_only_its_files(tmp_path: Path, path: str, held: bool):
     """
     git, commit = committed_repository(tmp_path, {"package/__init__.py": ""})
 
-    assert CommitTree(git, commit).holds(PurePosixPath(path)) is held
+    assert CommitTree(git=git, commit=commit).holds(path=PurePosixPath(path)) is held

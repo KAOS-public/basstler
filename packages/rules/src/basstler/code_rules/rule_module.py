@@ -14,7 +14,7 @@ from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RuleModule:
     """
     A module, or a package with all of its modules, declaring sections of ``AGENTS.md``.

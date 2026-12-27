@@ -27,7 +27,7 @@ from basstler.code_modification.source_tree import SourceTree
 # %% module names
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportRoots:
     """
     The directories of a tree that modules are imported from, as on ``sys.path``.
@@ -39,7 +39,7 @@ class ImportRoots:
     holding it.
     """
 
-    def module_name(self, path: Path) -> str | None:
+    def module_name(self, *, path: Path) -> str | None:
         """
         :param path: A file of the tree, relative to its root.
         :return: The dotted name *path* is imported by; none for a file that is not a
@@ -53,7 +53,7 @@ class ImportRoots:
         return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleLocation:
     """
     Where one module of the tree lies, before and after a relocation.
@@ -74,7 +74,7 @@ class ModuleLocation:
     Whether the module is a package's ``__init__``, from which relative imports start.
     """
 
-    def base_of(self, statement: libcst.ImportFrom, importer_name: str) -> str:
+    def base_of(self, *, statement: libcst.ImportFrom, importer_name: str) -> str:
         """
         :param statement: An import in this module.
         :param importer_name: This module's name, before or after the relocation.
@@ -94,7 +94,7 @@ class ModuleLocation:
 # %% the relocation
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleRelocation(Action[SourceTree]):
     """
     Moves files of a tree and rewrites, as an absolute import, every import that would
@@ -111,9 +111,9 @@ class ModuleRelocation(Action[SourceTree]):
     The directories the tree's modules are imported from, before and after the moves.
     """
 
-    def apply(self, target: SourceTree) -> AppliedAction[SourceTree]:
-        rewrites = tuple(self.import_rewrites(target))
-        return ActionPlan((*self.moves, *rewrites)).apply(target)
+    def apply(self, *, target: SourceTree) -> AppliedAction[SourceTree]:
+        rewrites = tuple(self.import_rewrites(tree=target))
+        return ActionPlan(actions=(*self.moves, *rewrites)).apply(target=target)
 
     @cached_property
     def destinations(self) -> Mapping[Path, Path]:
@@ -122,7 +122,7 @@ class ModuleRelocation(Action[SourceTree]):
         """
         return {move.source: move.destination for move in self.moves}
 
-    def locations(self, tree: SourceTree) -> dict[str, ModuleLocation]:
+    def locations(self, *, tree: SourceTree) -> dict[str, ModuleLocation]:
         """
         :param tree: The tree before the moves.
         :return: Where each module of *tree* lies before and after the moves, by its
@@ -130,30 +130,36 @@ class ModuleRelocation(Action[SourceTree]):
         """
         locations = {}
         for path in tree.files:
-            old_name = self.import_roots.module_name(path)
-            new_name = self.import_roots.module_name(self.destinations.get(path, path))
+            old_name = self.import_roots.module_name(path=path)
+            new_name = self.import_roots.module_name(
+                path=self.destinations.get(path, path)
+            )
             if old_name is not None and new_name is not None:
                 locations[old_name] = ModuleLocation(
-                    old_name, new_name, path.name == "__init__.py"
+                    old_name=old_name,
+                    new_name=new_name,
+                    is_package=path.name == "__init__.py",
                 )
         return locations
 
-    def import_rewrites(self, tree: SourceTree) -> Iterator[ModuleEdit]:
+    def import_rewrites(self, *, tree: SourceTree) -> Iterator[ModuleEdit]:
         """
         :param tree: The tree before the moves.
         :return: An edit of each module, at its path after the moves, rewriting the
             imports the moves break.
         """
-        locations = self.locations(tree)
+        locations = self.locations(tree=tree)
         for path, content in tree.files.items():
-            importer = locations.get(self.import_roots.module_name(path) or "")
+            importer = locations.get(self.import_roots.module_name(path=path) or "")
             if importer is None:
                 continue
             module = PositionedModule(
-                libcst.parse_module(content.decode(encoding="utf-8"))
+                module=libcst.parse_module(content.decode(encoding="utf-8"))
             )
             replacements = sorted(
-                ImportRewriter(path, importer, locations).replacements(module),
+                ImportRewriter(
+                    path=path, importer=importer, locations=locations
+                ).replacements(module=module),
                 key=lambda replacement: (
                     replacement.location.start.line,
                     replacement.location.start.column,
@@ -162,14 +168,15 @@ class ModuleRelocation(Action[SourceTree]):
             )
             if replacements:
                 yield ModuleEdit(
-                    self.destinations.get(path, path), ActionPlan(tuple(replacements))
+                    path=self.destinations.get(path, path),
+                    action=ActionPlan(actions=tuple(replacements)),
                 )
 
 
 # %% rewriting one module's imports
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportRewriter:
     """
     Finds the imports of one module that a relocation breaks, and their rewrites.
@@ -190,7 +197,7 @@ class ImportRewriter:
     Where every module of the tree lies, by its name before the relocation.
     """
 
-    def replacements(self, module: PositionedModule) -> Iterator[NodeReplacement]:
+    def replacements(self, *, module: PositionedModule) -> Iterator[NodeReplacement]:
         """
         :param module: The module, as it is before the relocation.
         :return: A replacement of each import of it that the relocation breaks.
@@ -199,12 +206,14 @@ class ImportRewriter:
         """
         for node, location in module.positions.items():
             if isinstance(node, libcst.ImportFrom):
-                yield from self.from_import_replacements(node, location)
+                yield from self.from_import_replacements(
+                    statement=node, location=location
+                )
             if isinstance(node, libcst.Import):
-                yield from self.import_replacements(node, location)
+                yield from self.import_replacements(statement=node, location=location)
 
     def from_import_replacements(
-        self, statement: libcst.ImportFrom, location: CodeRange
+        self, *, statement: libcst.ImportFrom, location: CodeRange
     ) -> Iterator[NodeReplacement]:
         """
         :param statement: A ``from`` import of the module.
@@ -213,24 +222,26 @@ class ImportRewriter:
             longer reaches that module where it is written.
         """
         imported = self.locations.get(
-            self.importer.base_of(statement, self.importer.old_name)
+            self.importer.base_of(
+                statement=statement, importer_name=self.importer.old_name
+            )
         )
         if imported is None:
             return
-        if self.importer.base_of(statement, self.importer.new_name) == (
-            imported.new_name
-        ):
+        if self.importer.base_of(
+            statement=statement, importer_name=self.importer.new_name
+        ) == (imported.new_name):
             return
         yield NodeReplacement(
-            location,
-            statement,
-            statement.with_changes(
+            location=location,
+            original=statement,
+            replacement=statement.with_changes(
                 module=libcst.parse_expression(imported.new_name), relative=()
             ),
         )
 
     def import_replacements(
-        self, statement: libcst.Import, location: CodeRange
+        self, *, statement: libcst.Import, location: CodeRange
     ) -> Iterator[NodeReplacement]:
         """
         :param statement: A plain import in the module.
@@ -246,11 +257,15 @@ class ImportRewriter:
                 names.append(alias)
                 continue
             if alias.asname is None:
-                raise UnrewritableImportError(self.path, location.start.line, name)
+                raise UnrewritableImportError(
+                    path=self.path, line=location.start.line, module=name
+                )
             names.append(
                 alias.with_changes(name=libcst.parse_expression(imported.new_name))
             )
         if names != list(statement.names):
             yield NodeReplacement(
-                location, statement, statement.with_changes(names=names)
+                location=location,
+                original=statement,
+                replacement=statement.with_changes(names=names),
             )

@@ -6,28 +6,30 @@ pull request's commits record.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
-from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
+from basstler.git.commands import GitSubcommand, CommitTrailer
 from basstler.git.commit_range import CommitRange
+from basstler.package_map import Distribution
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
-from basstler.review_triage.workspace_packages import NAMESPACE, WorkspacePackagesPlan
-
-PLAN_TRAILER = "Code-Modification-Plan"
-"""
-The trailer of a commit message naming a plan the commit applied.
-"""
+from basstler.review_triage.workspace_packages import WorkspacePackagesPlan
 
 # %% the plans
 
 
-class RecordedPlan(StrEnum):
+@dataclass(frozen=True, kw_only=True)
+class ReplayablePlan:
     """
-    A code modification plan the triage rebuilds on a pull request's base and replays,
-    by the name a commit records it under.
+    A code modification plan the triage rebuilds on a pull request's base and replays.
+    """
+
+    recorded_name: str
+    """
+    The name a commit records the plan under.
     """
 
     builder: PlanBuilder[SourceTree]
@@ -35,37 +37,39 @@ class RecordedPlan(StrEnum):
     Builds the plan for the tree it is replayed on.
     """
 
-    def __new__(cls, name: str, builder: PlanBuilder[SourceTree]) -> Self:
-        """
-        :param name: The name a commit records the plan under, the member's value.
-        :param builder: Builds the plan.
-        """
-        member = str.__new__(cls, name)
-        member._value_ = name
-        member.builder = builder
-        return member
 
-    WORKSPACE_PACKAGES = "workspace-packages", WorkspacePackagesPlan()
+class RecordedPlan(ReplayablePlan, DataclassInstanceEnum):
+    """
+    The plans a commit can record having applied.
+    """
+
+    WORKSPACE_PACKAGES = ReplayablePlan(
+        recorded_name="workspace-packages", builder=WorkspacePackagesPlan()
+    )
     """
     Splits the single package into a directory per distribution.
     """
 
     @classmethod
-    def named(cls, name: str) -> RecordedPlan:
+    def named(cls, *, name: str) -> RecordedPlan:
         """
         :param name: A plan's name.
         :return: The plan of that name.
         :raises UnknownRecordedPlanError: If no plan has that name.
         """
-        if name not in cls._value2member_map_:
-            raise UnknownRecordedPlanError(name, tuple(cls))
-        return cls(name)
+        plan = next((plan for plan in cls if plan.recorded_name == name), None)
+        if plan is None:
+            raise UnknownRecordedPlanError(
+                plan_name=name,
+                known_names=tuple(plan.recorded_name for plan in cls),
+            )
+        return plan
 
 
 # %% the records
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRecord:
     """
     A commit's record of a plan it applied.
@@ -92,7 +96,7 @@ class PlanRecord:
         """
         What precedes the release in a trailer, as a requirement on basstler.
         """
-        return f"{NAMESPACE}=="
+        return f"{Distribution.META_PACKAGE}=="
 
     @classproperty
     def separator(cls) -> str:
@@ -102,7 +106,7 @@ class PlanRecord:
         return "="
 
     @classmethod
-    def from_argument(cls, argument: str) -> PlanRecord:
+    def from_argument(cls, *, argument: str) -> PlanRecord:
         """
         :param argument: A record as ``commit=plan``.
         :return: The record the argument makes.
@@ -110,31 +114,33 @@ class PlanRecord:
         :raises UnknownRecordedPlanError: If it names no known plan.
         """
         commit, name = argument.split(cls.separator, 1)
-        return cls(commit, RecordedPlan.named(name))
+        return cls(commit=commit, plan=RecordedPlan.named(name=name))
 
     @classmethod
-    def recorded_in(cls, commits: CommitRange) -> tuple[PlanRecord, ...]:
+    def recorded_in(cls, *, commits: CommitRange) -> tuple[PlanRecord, ...]:
         """
         :param commits: A range of commits.
-        :return: The plans the messages of its commits name in :data:`PLAN_TRAILER`,
+        :return: The plans the messages of its commits name in :attr:`CommitTrailer.CODE_MODIFICATION_PLAN`,
             each as its name and optionally the release that applied it, newest commit
             first.
         :raises UnknownRecordedPlanError: If a trailer names no known plan.
         """
         listing = commits.git.run(
-            "log",
-            f"--format=%H%x1f%(trailers:key={PLAN_TRAILER},valueonly,separator=%x1f)",
-            f"{commits.base_commit}..{commits.head_commit}",
+            GitSubcommand.LOG,
+            GitOption.FORMAT.join_value(
+                value=f"%H%x1f%(trailers:key={CommitTrailer.CODE_MODIFICATION_PLAN},valueonly,separator=%x1f)"
+            ),
+            f"{commits.base_commit.object_hash}..{commits.head_commit.object_hash}",
         )
         return tuple(
-            cls.from_trailer(commit, value)
+            cls.from_trailer(commit=commit, value=value)
             for commit, *values in (line.split("\x1f") for line in listing.splitlines())
             for value in values
             if value.strip()
         )
 
     @classmethod
-    def from_trailer(cls, commit: str, value: str) -> PlanRecord:
+    def from_trailer(cls, *, commit: str, value: str) -> PlanRecord:
         """
         :param commit: The commit whose message holds the trailer.
         :param value: The trailer's value: a plan's name, then optionally
@@ -151,4 +157,4 @@ class PlanRecord:
             ),
             None,
         )
-        return cls(commit, RecordedPlan.named(name), release)
+        return cls(commit=commit, plan=RecordedPlan.named(name=name), release=release)

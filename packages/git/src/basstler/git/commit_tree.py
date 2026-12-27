@@ -10,15 +10,8 @@ from pathlib import PurePosixPath
 
 from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitCommandRunner
-
-
-# %% the search
-
-PATH_TERMINATOR = "\0"
-"""
-What ``git ls-tree -z`` ends each path it lists with.
-"""
+from basstler.git.commands import GitCommandRunner, GitSubcommand
+from basstler.git.command_options import GitOption
 
 WORD = (
     CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_").one_or_more().compiled()
@@ -28,6 +21,8 @@ A run of the characters ``git grep --word-regexp`` counts as part of a word, whi
 regular expression matches literally: whole-word matches of two such runs never overlap,
 so one search for their alternation finds each a search for it alone finds.
 """
+
+# %% the search
 
 
 class GitGrepExitCode(ExitCode):
@@ -46,7 +41,7 @@ class GitGrepExitCode(ExitCode):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitTree:
     """
     The files of one commit, searched for words and paths.
@@ -65,27 +60,38 @@ class CommitTree:
     @cached_property
     def file_paths(self) -> frozenset[PurePosixPath]:
         """
-        The path of every file of the commit, from its root, listed by one command.
+        The path of every file of the commit, from its root.
 
-        :raises GitCommandFailed: If the listing fails.
+        :raises GitCommandFailed: If listing the files fails.
         """
-        listing = self.git.run("ls-tree", "-r", "--name-only", "-z", self.commit)
+        return frozenset(self.git.paths_at(commit=self.commit))
+
+    @cached_property
+    def path_names(self) -> frozenset[str]:
+        """
+        The name of every directory and the stem of every file in the commit.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
         return frozenset(
-            PurePosixPath(path) for path in listing.split(PATH_TERMINATOR) if path
+            name for path in self.file_paths for name in (*path.parent.parts, path.stem)
         )
 
-    def mentions(self, word: str) -> bool:
+    def mentions(self, *, word: str) -> bool:
         """
         :param word: A name or any other fixed string.
-        :return: Whether any file of the commit holds it as a whole word.
+        :return: Whether any file of the commit holds it as a whole word, or one of
+            :attr:`path_names` is it.
         :raises GitCommandFailed: If the search itself fails.
         """
+        if word in self.path_names:
+            return True
         search = self.git.attempt(
             "grep",
-            "--quiet",
-            "--word-regexp",
-            "--fixed-strings",
-            "-e",
+            GitOption.QUIET,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
             word,
             self.commit,
         )
@@ -93,35 +99,38 @@ class CommitTree:
             return False
         return search.raise_if_failed().succeeded
 
-    def mentioned_words(self, words: frozenset[str]) -> frozenset[str]:
+    def mentioned_words(self, *, words: frozenset[str]) -> frozenset[str]:
         """
         :param words: Names or any other fixed strings.
-        :return: Those of *words* some file of the commit holds as a whole word, as
-            :meth:`mentions` decides each.
+        :return: Those of *words* the commit holds, as :meth:`mentions` decides each.
         :raises GitCommandFailed: If a search itself fails.
         """
-        identifiers = frozenset(word for word in words if WORD.fullmatch(word))
-        others = frozenset(word for word in words - identifiers if self.mentions(word))
+        named_by_path = words & self.path_names
+        searched = words - named_by_path
+        identifiers = frozenset(word for word in searched if WORD.fullmatch(word))
+        found = named_by_path | {
+            word for word in searched - identifiers if self.mentions(word=word)
+        }
         if not identifiers:
-            return others
+            return found
         search = self.git.attempt(
-            "grep",
-            "--only-matching",
-            "-h",
-            "--word-regexp",
-            "--extended-regexp",
-            "-f",
-            "-",
+            GitSubcommand.GREP,
+            GitOption.ONLY_MATCHING,
+            GitOption.NO_FILE_NAMES,
+            GitOption.WHOLE_WORDS,
+            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PATTERN_FILE,
+            GitOption.STANDARD_INPUT,
             self.commit,
             standard_input=f"{'|'.join(sorted(identifiers))}\n",
         )
         if search.exit_status == GitGrepExitCode.NO_MATCH:
-            return others
-        return others | (
-            frozenset(search.raise_if_failed().output.splitlines()) & identifiers
+            return found
+        return found | (
+            identifiers & frozenset(search.raise_if_failed().output.splitlines())
         )
 
-    def holds(self, path: PurePosixPath) -> bool:
+    def holds(self, *, path: PurePosixPath) -> bool:
         """
         :param path: A path from the commit's root.
         :return: Whether the commit has a file there.
