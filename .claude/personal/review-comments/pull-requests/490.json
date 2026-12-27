@@ -1,9 +1,9 @@
 {
   "number": 490,
-  "read_at": "2026-12-27T11:10:29.679495Z",
+  "read_at": "2026-12-27T12:23:40.234385Z",
   "threads": {
     "5065802106": {
-      "id": "5065802106",
+      "id": "PRRT_kwDOVMbtZs7JSgUf",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_tree.py",
@@ -34,7 +34,7 @@
       ]
     },
     "5065803120": {
-      "id": "5065803120",
+      "id": "PRRT_kwDOVMbtZs7JSgeE",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -65,7 +65,7 @@
       ]
     },
     "5065810493": {
-      "id": "5065810493",
+      "id": "PRRT_kwDOVMbtZs7JShi-",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/member_resolver.py",
@@ -96,7 +96,7 @@
       ]
     },
     "5065811703": {
-      "id": "5065811703",
+      "id": "PRRT_kwDOVMbtZs7JShtr",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/name_scopes.py",
@@ -127,7 +127,7 @@
       ]
     },
     "5065816521": {
-      "id": "5065816521",
+      "id": "PRRT_kwDOVMbtZs7JSice",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/rules.py",
