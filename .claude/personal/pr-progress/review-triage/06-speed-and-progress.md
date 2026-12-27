@@ -2,9 +2,9 @@
 - Bring #490 back onto main and get it merged.
 
 **Done**
-- Merged main (dea4cf554) in 5e4a0dfd8, pushed: main's design kept, this branch's behaviour ported onto it. Every suite passes on neem-4.
+- Merged main in 5e4a0dfd8; review answered and test-only code removed up to f99747536. CI's Linux test matrix passes on neem-4.
 
 **Next**
-- CI of 5e4a0dfd8 to the end; fix what fails.
-- Ask whether `TriageSummary` and `RenameCandidates.add_all`, which only tests use, can go.
-- #491, #492, #494, #495 and #238 are stacked on this branch and need the next maintenance pass.
+- CI of f99747536 to the end; fix what fails.
+- The review thread on `ObjectStream.__getstate__` waits for the reviewer.
+- #491, #492, #494 and #495 need the next maintenance pass. #492 and #495 have to add `TriageSummary` back, #494 and #495 `RenameCandidates.add_all`.
