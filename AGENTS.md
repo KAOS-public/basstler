@@ -118,7 +118,7 @@
 
 ### Constants and class level values
 <!-- from ConstantsAndClassLevelValuesRules in basstler/code_rules/rules/code_quality.py -->
-- A true constant - a value no caller would change, such as a limit an external API sets - is a plain module-level `UPPER_CASE` constant
+- Never declare a constant at module level, not even a value no caller would change, such as a limit an external API sets: make it an enum member, a `basstler.class_property.classproperty`, a field or a parameter. What has to stand at module level, such as a `TypeVar` or a type alias, is exempt
 - A fixed set of related values is a module-level enum
 - A default a caller may want to change is a parameter of the method that uses it if only that method does, otherwise a dataclass field with that default. For example, a `Heater` takes `target_temperature: float = 20.0` as a field instead of declaring `DEFAULT_TARGET_TEMPERATURE = 20.0`
 - A value each subclass declares for itself is a `basstler.class_property.classproperty`
@@ -137,7 +137,7 @@
 - A payload is a dataclass, and its keys are spelled only inside that dataclass: as its field names where they match the payload, otherwise as a field's alias or inside the method that parses or writes it. Never declare an enum of payload keys, or of the values a payload tags its shapes with, that nothing beyond the parser reads, and never declare one key in two places
 - When the same thing arrives in several shapes - a check run and a commit status, a GraphQL node and its REST resource - each shape is a model of its own subclassing a common base that declares the shared fields, and the payload's tag (`kind: Annotated[Literal["CheckRun"], Field(alias="__typename")]`) or the endpoint picks the model. Never one model listing every shape's keys as alias choices
 - When the values are more than text - paths, numbers - give the enum values of that type, mixing the type in (`IntEnum`, `StrEnum`)
-- A magic number becomes an enum member, a field default or a named constant; a bare literal that carries meaning is unreadable where it is used and unsearchable everywhere else
+- A magic number becomes an enum member, a field default or a class property; a bare literal that carries meaning is unreadable where it is used and unsearchable everywhere else
 - Data whose shape someone else controls - an API response, a configuration file - is parsed at the boundary into subclasses of `basstler.json_model.ValidatedJSONModel`, so it is validated once and the field names and the access path into the payload are written once. A subclass is a frozen pydantic dataclass already: give it no dataclass decorator, and pass the pydantic settings it needs as the class keyword `config`
 - A tuple whose positions carry meaning becomes a dataclass, or an enum when the positions are a fixed set of alternatives rather than fields
 - A regular expression reads as a sentence of what each part means, composed with `basstler.regular_expression.RegularExpression`: a delimiter or keyword the matched input holds as written is written as text, adjacent pieces joined into one string or f-string; pattern syntax - a character class, a repeat, a lookaround - is a named part; a separator standing as a piece of its own is a `basstler.regular_expression.Separator` member; text between two delimiters - quotes, a tag, an HTML comment, a code fence - is a `basstler.regular_expression.EnclosedPattern`; and a group's name is an enum member
