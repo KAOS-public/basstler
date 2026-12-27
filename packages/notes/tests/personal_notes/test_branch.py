@@ -5,6 +5,7 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -896,6 +897,25 @@ def test_a_push_rejected_every_time_is_refused(notes_repository):
         writer.write(edit=edit, message="Save notes")
 
     assert raised.value.attempts == writer.push_attempts
+
+
+def test_a_refused_push_reports_what_git_printed(notes_repository):
+    """
+    The error carries the remote's refusal, which names why the push failed.
+    """
+    refusal = "pushes to this repository are refused for this credential"
+    remote = notes_repository.notes_remote_path
+    shutil.copy(DatasetLocation.MESSAGE_REFUSING_HOOK, remote / "hooks" / "pre-receive")
+    notes_repository.run_git("config", "refusal.message", refusal, cwd=remote)
+
+    with pytest.raises(NotesPushRejectedError) as raised:
+        write_a_note(notes_repository)
+
+    printed_lines = [
+        line.rstrip() for line in raised.value.push_error_output.splitlines()
+    ]
+    assert f"remote: {refusal}" in printed_lines
+    assert raised.value.push_error_output in raised.value.error_message()
 
 
 # %% the worktree the notes are written in

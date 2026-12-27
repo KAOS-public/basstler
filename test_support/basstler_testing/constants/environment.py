@@ -410,6 +410,11 @@ class ReviewTriageScriptVariable(StrEnum):
     The basstler branch, tag or commit the script runs.
     """
 
+    GIT_PROTOCOL = "BASSTLER_GIT_PROTOCOL"
+    """
+    How git reaches the repository, ``ssh`` or ``https``.
+    """
+
 
 class ShellExitStatus(IntEnum):
     """

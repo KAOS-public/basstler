@@ -30,7 +30,7 @@ from basstler.personal_notes.exceptions import (
     PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.personal_notes.pointer import (
@@ -457,6 +457,7 @@ class NotesBranchWriter:
         """
         notes = NotesToSave(branch=self.branch)
         fetched = notes.already_fetched() if self.has_fetched_notes else None
+        push_error_output = ""
         for _ in range(self.push_attempts):
             fetched = fetched or notes.fetch()
             with ScratchWorktree(
@@ -476,13 +477,15 @@ class NotesBranchWriter:
                     GitOption.MESSAGE,
                     message,
                 )
-                if self._push(worktree=worktree, remote=fetched.remote):
+                push = self._push(worktree=worktree, remote=fetched.remote)
+                if push.succeeded:
                     notes.keep(
                         fetched=replace(
                             fetched, commit=worktree.commit_at(reference="HEAD")
                         )
                     )
                     return NotesWriteOutcome.PUSHED
+                push_error_output = push.error_output
                 after_push = notes.attempt_fetch()
                 if after_push.notes is None:
                     raise NotesPushUnconfirmedError(
@@ -496,17 +499,19 @@ class NotesBranchWriter:
                 if self._is_edit_held(worktree=worktree, commit=fetched.commit):
                     return NotesWriteOutcome.UNCHANGED
         raise NotesPushRejectedError(
-            branch=self.branch.location.branch, attempts=self.push_attempts
+            branch=self.branch.location.branch,
+            attempts=self.push_attempts,
+            push_error_output=push_error_output,
         )
 
-    def _push(self, *, worktree: GitCommandRunner, remote: str) -> bool:
+    def _push(self, *, worktree: GitCommandRunner, remote: str) -> GitCommandResult:
         """
         Push the commit made in *worktree*. The project's pre-push hook runs, but for the
         push of a write that hook starts.
 
         :param worktree: The checkout holding the commit.
         :param remote: The remote to push it to.
-        :return: Whether the remote took it.
+        :return: The finished push.
         """
         is_started_by_a_push = NotesBasstlerVariable.PUSHING_NOTES.is_true()
         return worktree.attempt(
@@ -517,7 +522,7 @@ class NotesBranchWriter:
             remote,
             f"HEAD:{self.branch.location.branch}",
             environment={NotesBasstlerVariable.PUSHING_NOTES: EnvironmentFlag.TRUE},
-        ).succeeded
+        )
 
     @staticmethod
     def _is_edit_held(*, worktree: GitCommandRunner, commit: str) -> bool:
