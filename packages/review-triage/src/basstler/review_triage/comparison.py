@@ -20,7 +20,7 @@ from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
-from basstler.review_triage.rules import DEFAULT_RULES, TriageRule
+from basstler.review_triage.rules import TriageRule
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.locations import FileSuffix
 
@@ -211,7 +211,7 @@ class JudgmentContext:
     Classes a file may replace by a subclass the pull request adds, as renames.
     """
 
-    rules: frozenset[TriageRule] = DEFAULT_RULES
+    rules: frozenset[TriageRule] = TriageRule.on_by_default
     """
     The rules in force.
     """

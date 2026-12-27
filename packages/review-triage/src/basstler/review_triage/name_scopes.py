@@ -8,7 +8,7 @@ import ast
 from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum, StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -183,20 +183,63 @@ class Comprehension(ComprehensionSyntax, DataclassInstanceEnum):
         )
 
 
-BRANCHING_STATEMENTS = (
-    ast.If,
-    ast.For,
-    ast.AsyncFor,
-    ast.While,
-    ast.With,
-    ast.AsyncWith,
-    ast.Try,
-    ast.TryStar,
-    ast.Match,
-)
-"""
-The statements whose code may run in part, or more than once.
-"""
+class BranchingStatement(Enum):
+    """
+    The statements whose code may run in part, or more than once, by their nodes' types.
+    """
+
+    IF = ast.If
+    """
+    An ``if`` statement.
+    """
+
+    FOR = ast.For
+    """
+    A ``for`` loop.
+    """
+
+    ASYNCHRONOUS_FOR = ast.AsyncFor
+    """
+    An ``async for`` loop.
+    """
+
+    WHILE = ast.While
+    """
+    A ``while`` loop.
+    """
+
+    WITH = ast.With
+    """
+    A ``with`` statement, whose context may swallow an exception.
+    """
+
+    ASYNCHRONOUS_WITH = ast.AsyncWith
+    """
+    An ``async with`` statement.
+    """
+
+    TRY = ast.Try
+    """
+    A ``try`` statement.
+    """
+
+    TRY_EXCEPT_GROUP = ast.TryStar
+    """
+    A ``try`` statement with ``except*`` handlers.
+    """
+
+    MATCH = ast.Match
+    """
+    A ``match`` statement.
+    """
+
+    @classproperty
+    def node_types(cls) -> tuple[type[ast.stmt], ...]:
+        """
+        The types of the statements' nodes.
+        """
+        return tuple(statement.value for statement in cls)
+
 
 # %% bindings
 
@@ -843,7 +886,7 @@ class StatementOrder:
                 bindings = ScopeReader.statement_bindings(statement=earlier).get(name)
                 if bindings is None:
                     continue
-                if isinstance(earlier, BRANCHING_STATEMENTS):
+                if isinstance(earlier, BranchingStatement.node_types):
                     return None
                 return bindings
             if position.owner is None:
@@ -859,7 +902,7 @@ class StatementOrder:
         :return: Whether the statement may bind the name before the use runs, which
             only an assignment expression does in a statement that runs once in order.
         """
-        if isinstance(statement, BRANCHING_STATEMENTS) and not isinstance(
+        if isinstance(statement, BranchingStatement.node_types) and not isinstance(
             statement, ast.If
         ):
             return name in ScopeReader.statement_bindings(statement=statement)

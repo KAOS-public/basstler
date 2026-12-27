@@ -17,7 +17,7 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.member_resolver import MemberResolver, PossibleSubclass
 from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -295,9 +295,9 @@ class HierarchyCheck:
     What the base commit's names refer to.
     """
 
-    subclasses: dict[
-        ModuleMember, list[tuple[ModuleMember | None, ast.ClassDef]] | None
-    ] = field(default_factory=dict)
+    subclasses: dict[ModuleMember, list[PossibleSubclass] | None] = field(
+        default_factory=dict
+    )
     """
     The classes that may inherit from each class looked up so far.
     """
@@ -344,11 +344,13 @@ class HierarchyCheck:
             != ()
         ):
             return False
-        for identity, definition in subclasses:
-            names = ClassStatement(definition=definition).attribute_names
+        for subclass in subclasses:
+            names = subclass.statement.attribute_names
             if rename.new_name in names or (
                 rename.old_name in names
-                and not self.is_renamed_alike(member=identity, rename=rename, kept=kept)
+                and not self.is_renamed_alike(
+                    member=subclass.identity, rename=rename, kept=kept
+                )
             ):
                 return False
         return all(

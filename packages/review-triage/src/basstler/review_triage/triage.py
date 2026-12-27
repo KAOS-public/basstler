@@ -42,7 +42,7 @@ from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameDecisions, RenameMap
-from basstler.review_triage.rules import DEFAULT_RULES, TriageRule
+from basstler.review_triage.rules import TriageRule
 from basstler.class_property import classproperty
 from basstler.review_triage.definitions import DefinitionIndex
 
@@ -218,7 +218,7 @@ class PullRequestTriager(ChangeKindDetector):
     """
     The sources of the pull request's renames, a later source outranking an earlier.
     """
-    rules: frozenset[TriageRule] = DEFAULT_RULES
+    rules: frozenset[TriageRule] = TriageRule.on_by_default
     """
     The rules in force.
     """

@@ -5,6 +5,7 @@ Searching the files of one commit.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
@@ -13,14 +14,30 @@ from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner, GitSubcommand
 from basstler.git.command_options import GitOption
 
-WORD = (
-    CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_").one_or_more().compiled()
-)
-"""
-A run of the characters ``git grep --word-regexp`` counts as part of a word, which a
-regular expression matches literally: whole-word matches of two such runs never overlap,
-so one search for their alternation finds each a search for it alone finds.
-"""
+# %% the words searched for
+
+
+class SearchedWordPattern(Enum):
+    """
+    The searched strings one search finds together.
+    """
+
+    SINGLE_WORD = (
+        CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_")
+        .one_or_more()
+        .compiled()
+    )
+    """
+    Matches a run of the characters ``git grep --word-regexp`` counts as part of a word:
+    whole-word matches of two such runs never overlap, so a search for their alternation
+    finds each a search for it alone finds.
+
+    >>> SearchedWordPattern.SINGLE_WORD.value.fullmatch("old_name") is not None
+    True
+    >>> SearchedWordPattern.SINGLE_WORD.value.fullmatch("package.old_name") is None
+    True
+    """
+
 
 # %% the search
 
@@ -107,7 +124,10 @@ class CommitTree:
         """
         named_by_path = words & self.path_names
         searched = words - named_by_path
-        identifiers = frozenset(word for word in searched if WORD.fullmatch(word))
+        single_word = SearchedWordPattern.SINGLE_WORD.value
+        identifiers = frozenset(
+            word for word in searched if single_word.fullmatch(word)
+        )
         found = named_by_path | {
             word for word in searched - identifiers if self.mentions(word=word)
         }

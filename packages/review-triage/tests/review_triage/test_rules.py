@@ -10,7 +10,6 @@ from pydantic import ValidationError
 from basstler.review_triage.command_line import TriagePublication
 from basstler.review_triage.declaration import TriageDeclaration
 from basstler.review_triage.rules import (
-    DEFAULT_RULES,
     ReviewTriageSettings,
     RuleSelection,
     TriageRule,
@@ -77,14 +76,14 @@ def test_the_default_rules_are_on_when_nothing_chooses():
     """
     With no choice made by the project or the options, the default rules are on.
     """
-    assert RuleSelection().applied_to(base=RuleSelection()) == DEFAULT_RULES
+    assert RuleSelection().applied_to(base=RuleSelection()) == TriageRule.on_by_default
 
 
 def test_a_project_ignores_a_default_rule():
     """
     A project ignoring a default rule turns it off.
     """
-    project = RuleSelection(ignore=DEFAULT_RULES)
+    project = RuleSelection(ignore=TriageRule.on_by_default)
     assert RuleSelection().applied_to(base=project) == frozenset()
 
 
