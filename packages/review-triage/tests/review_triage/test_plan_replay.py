@@ -18,7 +18,6 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import PathEnumeration
 from basstler.review_triage.comparison import MechanicalChange, MechanicalFile
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
-from basstler.review_triage.plan_replay import ReplayedPlanChange
 from basstler.review_triage.recorded_plans import (
     PlanRecord,
     RecordedPlan,
@@ -190,7 +189,7 @@ def replayed_paths(
     return {
         verdict.change.path
         for verdict in triager.triage(changes=changes).mechanical_files
-        if ReplayedPlanChange[RecordedPlan.WORKSPACE_PACKAGES.name] in verdict.kinds
+        if MechanicalChange.PLAN_REPLAYED in verdict.kinds
     }
 
 
@@ -301,7 +300,7 @@ def test_a_moved_file_whose_imports_the_plan_rewrote_is_a_replayed_move(
         change=verdict.change,
         kinds=frozenset(
             {
-                ReplayedPlanChange[RecordedPlan.WORKSPACE_PACKAGES.name],
+                MechanicalChange.PLAN_REPLAYED,
                 MechanicalChange.MOVE,
             }
         ),

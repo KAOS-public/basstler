@@ -38,7 +38,7 @@ from basstler.review_triage.markdown import MarkdownComparison as MarkdownCompar
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
-from basstler.review_triage.plan_replay import PlanReplay, ReplayedPlanChange
+from basstler.review_triage.plan_replay import PlanReplay
 from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
@@ -208,21 +208,20 @@ class ReplayingFileTriager(FileTriager):
     @classproperty
     def kinds(cls) -> ChangeKinds:
         """
-        :attr:`FileTriager.kinds`, and the replay of each plan.
+        :attr:`FileTriager.kinds`, and the replay of a recorded plan.
         """
-        return FileTriager.kinds | frozenset(ReplayedPlanChange)
+        return FileTriager.kinds | {MechanicalChange.PLAN_REPLAYED}
 
     def judged_changes(
         self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :meth:`FileTriager.judged_changes`, judging a text file a replayed plan changed
-        against the replayed tree and naming the plan among its kinds.
+        against the replayed tree and naming the replay among its kinds.
         """
-        plans = self.replay.plans_changing(change=change)
-        if not plans or change.is_binary:
+        if change.is_binary or not self.replay.changes_file(change=change):
             return super().judged_changes(change=change, context=context)
-        kinds = frozenset(ReplayedPlanChange[plan.name] for plan in plans)
+        kinds = frozenset({MechanicalChange.PLAN_REPLAYED})
         if self.replay.reproduces_deletion(change=change):
             return kinds
         judged = super().judged_changes(
