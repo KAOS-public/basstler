@@ -1,0 +1,19 @@
+{# Reviewing an open pull request: a button, and what it unfolds. #}
+
+{% macro review_toggle(review) %}
+{% if review %}
+          <button type="button" class="quiet-button review-toggle" aria-expanded="false" onclick="siteToggleReview(this)">{{ review.label }}</button>
+{% endif %}
+{% endmacro %}
+
+{% macro review_choices(review) %}
+{% if review %}
+        <div class="review-choices" hidden>
+          <label title="Runs the pull request's tests on the computer that builds the page"><input type="checkbox" data-review-values checked> With values</label>
+          <label title="Uses your Claude usage"><input type="checkbox" data-review-agents checked> With agents</label>
+          {% for button in review.copy_buttons %}
+          <button type="button" class="action-button" title="{{ button.explanation }}" data-review-commands="{{ button.commands | tojson | forceescape }}" onclick="siteCopyReviewCommand(this)">{{ button.label }}</button>
+          {% endfor %}
+        </div>
+{% endif %}
+{% endmacro %}

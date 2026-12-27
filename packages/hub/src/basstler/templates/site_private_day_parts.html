@@ -1,4 +1,5 @@
 {# The owner's own day: tasks in a few words, each with one action. #}
+{% from "site_review_parts.html" import review_toggle, review_choices %}
 
 {# One button, or the link that opens the page a task is done on; a question has only its answers. #}
 {% macro task_action(action) %}
@@ -59,8 +60,10 @@
         <p class="task-reason">{{ task.reason }}</p>
         <div class="task-actions">
 {{ task_action(task.action) }}
+{{ review_toggle(task.review) }}
 {{ answer_buttons(task.answers) }}
         </div>
+{{ review_choices(task.review) }}
 {{ answer_forms(task.answers) }}
         {% if task.action.pasting_hint %}
         <p class="pasting-hint" role="status" {{ private_day_attribute.PASTING_HINT }}="{{ task.action.pasting_hint }}"></p>

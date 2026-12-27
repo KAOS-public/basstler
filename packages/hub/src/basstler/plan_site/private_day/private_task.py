@@ -5,8 +5,10 @@ One task of the owner's own day, short enough to take in at once.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from typing import Annotated
 
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.wire_form import PullRequestAddress
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_list import ListedGoal
@@ -23,8 +25,10 @@ from basstler.plan_site.private_day.task_actions import (
     TaskAtHand,
 )
 from basstler.plan_site.private_day.task_answers import TaskAnswers
+from basstler.plan_site.review_command import PullRequestReview
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
+from basstler.recommender.page_documents import LinkKind
 from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.private_inputs import BenefitSize
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
@@ -107,6 +111,22 @@ class PrivateTask(ValidatedJSONModel):
     kept.
     """
 
+    review_pull_request: Annotated[
+        PullRequestReference | None, PullRequestAddress()
+    ] = None
+    """
+    The open pull request with the work, ``None`` without one.
+    """
+
+    @property
+    def review(self) -> PullRequestReview | None:
+        """
+        The review of :attr:`review_pull_request`, ``None`` without one.
+        """
+        if self.review_pull_request is None:
+            return None
+        return PullRequestReview(pull_request=self.review_pull_request)
+
     @property
     def written_name(self) -> str:
         """
@@ -147,6 +167,7 @@ class PrivateTask(ValidatedJSONModel):
             self.reason,
             *self.action.button_labels,
             *QuietLabel,
+            *((PullRequestReview.label,) if self.review_pull_request else ()),
         )
         words_around_title = len(self.heading.split()) - len(self.title.split())
         return words_around_title + sum(len(text.split()) for text in texts)
@@ -227,6 +248,7 @@ class PrivateTaskMaker:
             reason=reason,
             action=action,
             is_question=is_question,
+            review_pull_request=self._open_pull_request_of(at_hand=at_hand),
         )
         room = self.limits.most_words - shown.word_count_beside_title
         named = replace(shown, title=BeginningOfText(words=title, most_words=room).text)
@@ -246,6 +268,32 @@ class PrivateTaskMaker:
             full_title=task.full_title,
             action=task.action,
         )
+
+    def _open_pull_request_of(
+        self, *, at_hand: TaskAtHand
+    ) -> PullRequestReference | None:
+        """
+        :param at_hand: A task.
+        :return: The open pull request with its work: the one read, else the one the
+            ranking names that was not since read as over.
+        """
+        task = at_hand.task
+        if task.open_pull_request is not None:
+            return task.open_pull_request.reference
+        ranked_url = task.root_persistent_entity.pull_request_url
+        linked_urls = (
+            link.url for link in at_hand.links if link.kind is LinkKind.PULL_REQUEST
+        )
+        seen_by_url = WorkLinks(facts=self.facts).seen_by_url
+        for url in (ranked_url, *linked_urls):
+            if url is None:
+                continue
+            seen = seen_by_url.get(url.lower())
+            if seen is not None and seen.is_open:
+                return seen.reference
+            if seen is None and url == ranked_url:
+                return PullRequestReference.from_url(url=url)
+        return None
 
     def _repository_of(self, *, task: AssessedTask) -> Repository | None:
         """

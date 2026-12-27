@@ -1,5 +1,6 @@
 {% extends "site_layout.html" %}
 {% from "site_parts.html" import blocker_text, dependency_chip, action_button, promotion_button with context %}
+{% from "site_review_parts.html" import review_toggle, review_choices %}
 {% block title %}{{ plan.title }}{% endblock %}
 {% block page_class %}hide-done{% endblock %}
 {% block page_id %}plan-page{% endblock %}
@@ -74,7 +75,9 @@
         {% endif %}
         {{ action_button(card.action) }}
         {{ action_button(card.pending_start_action, hidden=True) }}
+        {{ review_toggle(card.review) }}
         {{ promotion_button(card.promotion) }}
+        {{ review_choices(card.review) }}
       </article>
 {% endmacro %}
 

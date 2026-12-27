@@ -34,6 +34,12 @@ from .test_answering_on_the_local_site import WHY_THESE, DayBuild, card_of, line
 from .test_local_server import answering
 from .test_local_site import SettableClock, run_at_once
 from .test_private_hub import PHONE_WIDTH, names_of, show_recommended
+from .test_review_command import (
+    WITH_PULL_REQUEST,
+    choices_of,
+    copied_by,
+    expected,
+)
 
 TODAY = "aside.today"
 """
@@ -397,4 +403,31 @@ def test_only_the_sites_own_page_gets_the_day(server: LocalSiteServer):
     assert (
         ask_for_day(server, token=server.form_token, origin="http://elsewhere.example")
         is HTTPStatus.FORBIDDEN
+    )
+
+
+# %% reviewing what came in
+
+
+def test_review_works_in_a_day_put_in_the_old_ones_place(
+    page: Page, server: LocalSiteServer
+):
+    """
+    After an answer chose the day again.
+    """
+    page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
+    page.goto(server.url)
+    work = PrivateDayAttribute.WORK
+    [first, *_] = [
+        card
+        for card in listed_on(page).all()
+        if card.get_attribute(work) != WITH_PULL_REQUEST
+    ]
+    before = page.locator(TODAY).element_handle()
+    later(first).click()
+    page.wait_for_function("element => !element.isConnected", arg=before)
+    shown = page.locator(f'{TODAY} [{work}="{WITH_PULL_REQUEST}"]')
+
+    assert copied_by(page, choices_of(shown)) == expected(
+        "owner/repo#41", values=True, agents=True
     )

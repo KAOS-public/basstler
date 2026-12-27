@@ -73,6 +73,13 @@ class SiteTemplate(PathEnumeration):
     The owner's own day: tasks in a few words, each with one action.
     """
 
+    REVIEW_PARTS = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_review_parts.html"
+    )
+    """
+    The button reviewing an open pull request, and what it unfolds.
+    """
+
     PRIVATE_TODAY = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "private_today.html"
     )

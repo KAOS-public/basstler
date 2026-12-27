@@ -1,5 +1,6 @@
 {# The hub's view of the ranking of what to work on next. #}
 {% from "site_parts.html" import blocker_text %}
+{% from "site_review_parts.html" import review_toggle, review_choices %}
 
 {# What to fix about one task, each finding with how to fix it. #}
 {% macro findings_of(task) %}
@@ -33,12 +34,14 @@
         </div>
         <div class="task-actions">
 {{ take_up_action(task, recommendations) }}
+{{ review_toggle(task.review) }}
           <details class="ranking-why">
             <summary>Why</summary>
             <p>Ranked {{ task.rank }} of {{ recommendations.tasks | length }} by your priority policy: a pull request that only needs merging first, then the kind order, then moving an open pull request on before starting new work, then a pull request reviewed before, then what more committed items wait on, then the smaller change.</p>
 {{ findings_of(task) }}
           </details>
         </div>
+{{ review_choices(task.review) }}
       </article>
 {% endmacro %}
 

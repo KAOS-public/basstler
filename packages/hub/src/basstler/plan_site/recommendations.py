@@ -14,6 +14,7 @@ from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
+from basstler.github.repository import PullRequestReference
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
@@ -22,6 +23,7 @@ from basstler.plan_site.cards import (
     ResolveAction,
     ResolveLabel,
 )
+from basstler.plan_site.review_command import PullRequestReview
 from basstler.recommender.priority_policy import SizeBucket
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
@@ -193,6 +195,17 @@ class RecommendedTask(LinkedWork):
     """
     What the owner should fix about the task for the policy to rank it well.
     """
+
+    @property
+    def review(self) -> PullRequestReview | None:
+        """
+        The review of :attr:`pull_request_url`, ``None`` without one.
+        """
+        if self.pull_request_url is None:
+            return None
+        return PullRequestReview(
+            pull_request=PullRequestReference.from_url(url=self.pull_request_url)
+        )
 
     @classmethod
     def from_ranked_task(

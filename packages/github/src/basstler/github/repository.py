@@ -21,6 +21,7 @@ from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
 from basstler.github.account import GitHubAccount
+from basstler.github.exceptions import MalformedPullRequestAddressError
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
@@ -671,6 +672,19 @@ class PullRequestReference(IssueReference):
     Identity only: what a pull request currently *is* - open, merged, labelled - is read
     into a record of its own by whichever caller needs it.
     """
+
+    @classmethod
+    def from_url(cls, *, url: str) -> PullRequestReference:
+        """
+        :param url: A pull request's page on GitHub.
+        :raises MalformedPullRequestAddressError: If it is no such page.
+        :return: The pull request.
+        """
+        match urlsplit(url).path.strip("/").split("/"):
+            case [owner, name, "pull", number] if number.isdecimal():
+                repository = Repository(owner=owner, name=name)
+                return cls(repository=repository, number=int(number))
+        raise MalformedPullRequestAddressError(url=url)
 
     @property
     def url(self) -> str:

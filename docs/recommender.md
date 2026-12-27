@@ -107,7 +107,9 @@ shows it:
 Each task shows its reasons as chips, the one naming its pull request linking it, and two
 actions. The first is the one its item's card offers, such as Start now or Resolve, which
 copies its command, or Open for an issue. Why says where the task ranks and what to fix
-about it. Once more pull requests wait for review than the limit allows, a task that starts
+about it. Work with an open pull request, here, in the owner's own day and on a plan item's
+card, also has Review page: it copies the `review-page` command for a session or a terminal, with
+values and agents unless their boxes are cleared. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
 
 Beside "committed items waiting on it", a task shows "can start once this lands": how many

@@ -767,3 +767,21 @@ class UnboundTypeArgumentError(DataclassException, TypeError):
             f"subclass {self.generic_base.__name__}[ConcreteType] in "
             f"{self.binding_class.__name__} or one of its bases"
         )
+
+
+@dataclass(kw_only=True)
+class MalformedPullRequestAddressError(DataclassException):
+    """
+    Raised when an address is not that of a pull request's page.
+    """
+
+    url: str
+    """
+    The address.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.url!r} is not the address of a pull request's page"
+
+    def suggest_correction(self) -> str:
+        return "Give the address as https://github.com/owner/name/pull/number."

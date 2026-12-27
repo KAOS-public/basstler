@@ -37,6 +37,7 @@ from basstler.plan_site.private_day.task_actions import (
     TaskAtHand,
     WorkCommand,
 )
+from basstler.plan_site.review_command import PullRequestReview
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.extra_work import ExtraWorkTask
 from basstler.recommender.observations import Observations
@@ -149,6 +150,7 @@ def folded(task: PrivateTask) -> list[str]:
         task.reason,
         *task.action.button_labels,
         *QuietLabel,
+        *((PullRequestReview.label,) if task.review_pull_request else ()),
     )
     return [word for text in texts for word in text.split()]
 

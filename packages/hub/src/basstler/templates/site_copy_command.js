@@ -59,3 +59,19 @@ function siteCopyCommand(button, command, succeededLabel, missingLabel) {
     copyViaTemporaryTextarea();
   }
 }
+
+// Unfolds or folds what a Review button offers.
+function siteToggleReview(button) {
+  var choices = button.closest("article").querySelector(".review-choices");
+  choices.hidden = !choices.hidden;
+  button.setAttribute("aria-expanded", String(!choices.hidden));
+}
+
+// Copies the command of the pair of ticked boxes; the page holds every command.
+function siteCopyReviewCommand(button) {
+  var choices = button.closest(".review-choices");
+  var values = Number(choices.querySelector("[data-review-values]").checked);
+  var agents = Number(choices.querySelector("[data-review-agents]").checked);
+  var commands = JSON.parse(button.getAttribute("data-review-commands"));
+  siteCopyCommand(button, commands[values][agents], "Copied!");
+}

@@ -16,6 +16,7 @@ from basstler.plan.dependencies import DependencyWithoutTarget, PlanDependency
 from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.model import SetAside
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
+from basstler.plan_site.review_command import PullRequestReview
 from basstler.stack.promotability import PromotionBlocker
 
 if TYPE_CHECKING:
@@ -538,6 +539,15 @@ class ItemCard:
         The CSS class the card of an item set aside carries.
         """
         return "set-aside"
+
+    @property
+    def review(self) -> PullRequestReview | None:
+        """
+        The review of the item's pull request, ``None`` unless it is open.
+        """
+        if not self.item.has_open_pull_request:
+            return None
+        return PullRequestReview(pull_request=self.item.pull_request_reference)
 
     @property
     def deferred_dependency_chips(self) -> list[DependencyChip]:

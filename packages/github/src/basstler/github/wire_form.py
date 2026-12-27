@@ -168,6 +168,18 @@ class PullRequestNumber(WireForm[PullRequestReference]):
         return owned.number
 
 
+class PullRequestAddress(WireForm[PullRequestReference]):
+    """
+    A pull request written as the address of its page.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> PullRequestReference:
+        return PullRequestReference.from_url(url=value)
+
+    def write(self, *, owned: PullRequestReference) -> str:
+        return owned.url
+
+
 # %% a repository named by its full name
 
 

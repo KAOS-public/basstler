@@ -354,6 +354,15 @@ a.chip:hover { border-color: currentColor; }
   .unjudged-work li a { display: block; padding: 10px 0; }
 }
 
+/* %% review */
+.review-choices { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin-top: var(--space-2); font-size: 0.86rem; }
+.review-choices[hidden] { display: none; }
+.review-choices label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; }
+.review-choices .action-button, .review-toggle { min-height: 40px; }
+@media (min-width: 960px) {
+  .hub-main .private-task > .review-choices { grid-column: 2; }
+}
+
 /* %% local build status */
 
 .local-build-status {
