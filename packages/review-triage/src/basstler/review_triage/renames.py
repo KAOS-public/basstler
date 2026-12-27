@@ -587,15 +587,6 @@ class RenameCandidates:
         """
         self.replacements.setdefault(old, Counter())[new] += 1
 
-    def add_all(self, *, other: RenameCandidates) -> None:
-        """
-        Record every substitution *other* has seen, as often as it has seen it.
-
-        :param other: Substitutions seen elsewhere.
-        """
-        for old, news in other.replacements.items():
-            self.replacements.setdefault(old, Counter()).update(news)
-
     def consistent(self) -> dict[str, str]:
         """
         :return: The replacement of each old identifier only ever replaced by one.

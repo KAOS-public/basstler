@@ -75,17 +75,6 @@ class MarkdownReport(TriageOutput, TemplatePage):
         logger.info(self.render(outcome=outcome))
 
 
-class TriageSummary(MarkdownReport):
-    """
-    Prints only the sentence of :class:`MarkdownReport` counting the files that need
-    review.
-    """
-
-    @classproperty
-    def template(cls) -> str:
-        return ReviewTriageLocation.SUMMARY_TEMPLATE.name
-
-
 # %% marking files viewed
 
 

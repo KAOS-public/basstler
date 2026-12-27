@@ -176,6 +176,9 @@ class FunctionDefinition(Definition):
 
     @property
     def qualified_name(self) -> str:
+        """
+        :attr:`Definition.qualified_name`, which for a method starts with its class.
+        """
         if self.owner is None:
             return self.name
         return f"{self.owner}{DOTTED_NAME_SEPARATOR}{self.name}"
