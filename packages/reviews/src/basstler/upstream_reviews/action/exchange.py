@@ -45,7 +45,7 @@ class ActionRequestKey(StrEnum):
 # %% the exchange
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionAnswer(JSONModel, JSONSerializable, ABC):
     """
     What the Action commits for one request.
@@ -57,7 +57,7 @@ class ActionAnswer(JSONModel, JSONSerializable, ABC):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionRequest(JSONModel, ABC):
     """
     One read a session pushes to the Action branch, which starts a run answering it.
@@ -79,12 +79,12 @@ class ActionRequest(JSONModel, ABC):
     def to_json(self) -> dict[str, Any]:
         """:return: The request's own fields."""
 
-    def as_sent(self) -> dict[str, Any]:
+    def to_sent_json(self) -> dict[str, Any]:
         """:return: The request as pushed: its fields and its kind."""
         return {ActionRequestKey.KIND: self.kind, **self.to_json()}
 
     @staticmethod
-    def kind_of(data: dict[str, Any]) -> ActionRequestKind:
+    def kind_of(*, data: dict[str, Any]) -> ActionRequestKind:
         """
         :param data: A pushed request.
         :return: The read it asks for.

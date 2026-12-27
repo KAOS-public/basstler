@@ -37,7 +37,7 @@ A pull request GitHub reports still open.
 # %% recorded pull request state
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedPullRequestSource(PullRequestSource):
     """
     Pull request state answered from a fixed record, noting every lookup made.
@@ -78,20 +78,30 @@ class RecordedPullRequestSource(PullRequestSource):
     Every pull request asked for, in order.
     """
 
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
         self.looked_up.append(reference)
         return self.records.get(reference)
 
-    def issue_url(self, repository: Repository, number: int) -> str | None:
-        return self.issue_urls.get(PullRequestReference(repository, number))
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
+        return self.issue_urls.get(
+            PullRequestReference(repository=repository, number=number)
+        )
 
-    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+    def read_failure_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :meth:`PullRequestSource.read_failure_of`, answered from :attr:`read_failures`.
+        """
         return self.read_failures.get(repository)
 
-    def fork_lineage_of(self, repository: Repository) -> ForkLineage | None:
+    def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
+        """
+        :meth:`PullRequestSource.fork_lineage_of`, answered from :attr:`fork_lineages`.
+        """
         return self.fork_lineages.get(repository)
 
-    def open_issues(self, repository: Repository) -> list[AuthoredIssue]:
+    def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
         """
@@ -107,7 +117,7 @@ class RecordedPullRequestSource(PullRequestSource):
 # %% an unreachable GitHub
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnreachablePullRequestSource(PullRequestSource):
     """
     A source whose every read gets no answer from GitHub.
@@ -118,8 +128,10 @@ class UnreachablePullRequestSource(PullRequestSource):
     What every read raises.
     """
 
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
         raise self.failure
 
-    def issue_url(self, repository: Repository, number: int) -> str | None:
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
         raise self.failure

@@ -64,7 +64,9 @@ def test_a_literal_matches_only_its_text_and_takes_a_repeat():
     """
     A literal is a single piece of text that can be repeated or made optional.
     """
-    pattern = RegularExpression.literal(ExampleWord.OPTIONAL_MARK).optional().compiled()
+    pattern = (
+        RegularExpression.literal(text=ExampleWord.OPTIONAL_MARK).optional().compiled()
+    )
 
     assert [
         pattern.fullmatch(text) is not None
@@ -138,7 +140,7 @@ def test_a_bounded_repeat_matches_only_within_its_bounds():
     """
     Both bounds count as within.
     """
-    pattern = CharacterClass.DIGIT.repeated(2, 3).compiled()
+    pattern = CharacterClass.DIGIT.repeated(minimum=2, maximum=3).compiled()
     assert [
         pattern.fullmatch(text) is not None for text in ("1", "12", "123", "1234")
     ] == [False, True, True, False]
@@ -150,7 +152,7 @@ def test_the_shortest_repeat_stops_at_the_first_text_that_follows():
     """
     pattern = RegularExpression.sequence(
         Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
-            ExampleGroup.NUMBER
+            group=ExampleGroup.NUMBER
         ),
         ExampleWord.VERSION,
     ).compiled()
@@ -167,7 +169,7 @@ def test_a_captured_part_is_read_back_under_its_name():
     """
     pattern = RegularExpression.sequence(
         ExampleWord.VERSION,
-        CharacterClass.DIGIT.one_or_more().captured_as(ExampleGroup.NUMBER),
+        CharacterClass.DIGIT.one_or_more().captured_as(group=ExampleGroup.NUMBER),
     ).compiled()
     assert pattern.fullmatch(f"{ExampleWord.VERSION}42")[ExampleGroup.NUMBER] == "42"
 
@@ -177,7 +179,7 @@ def test_a_lookahead_needs_its_part_to_follow_without_consuming_it():
     The matched text ends before the part looked ahead for.
     """
     pattern = RegularExpression.sequence(
-        CharacterClass.DIGIT, RegularExpression.lookahead(ExampleWord.VERSION)
+        CharacterClass.DIGIT, RegularExpression.lookahead(piece=ExampleWord.VERSION)
     ).compiled()
     assert pattern.match(f"7{ExampleWord.VERSION}").group() == "7"
     assert pattern.match("7x") is None
@@ -188,7 +190,8 @@ def test_a_negative_lookahead_refuses_the_part_that_follows():
     The match fails where the refused part comes next.
     """
     pattern = RegularExpression.sequence(
-        CharacterClass.DIGIT, RegularExpression.negative_lookahead(CharacterClass.DIGIT)
+        CharacterClass.DIGIT,
+        RegularExpression.negative_lookahead(piece=CharacterClass.DIGIT),
     ).compiled()
     assert [pattern.match(text) is not None for text in ("7x", "77")] == [True, False]
 
@@ -198,7 +201,7 @@ def test_a_lookbehind_needs_its_part_to_come_before():
     The matched text starts after the part looked behind for.
     """
     pattern = RegularExpression.sequence(
-        RegularExpression.lookbehind(ExampleWord.VERSION), CharacterClass.DIGIT
+        RegularExpression.lookbehind(piece=ExampleWord.VERSION), CharacterClass.DIGIT
     ).compiled()
     assert pattern.search(f"{ExampleWord.VERSION}7").group() == "7"
     assert pattern.search("x7") is None
@@ -209,7 +212,7 @@ def test_a_negative_lookbehind_refuses_the_part_that_comes_before():
     Only a digit with no digit before it is found.
     """
     pattern = RegularExpression.sequence(
-        RegularExpression.negative_lookbehind(CharacterClass.DIGIT),
+        RegularExpression.negative_lookbehind(piece=CharacterClass.DIGIT),
         CharacterClass.DIGIT,
     ).compiled()
     assert pattern.findall("x78") == ["7"]
@@ -220,9 +223,9 @@ def test_a_backreference_matches_the_text_its_group_captured():
     The same text must recur, not just text of the same kind.
     """
     pattern = RegularExpression.sequence(
-        CharacterClass.DIGIT.captured_as(ExampleGroup.NUMBER),
+        CharacterClass.DIGIT.captured_as(group=ExampleGroup.NUMBER),
         ExampleWord.VERSION,
-        RegularExpression.backreference(ExampleGroup.NUMBER),
+        RegularExpression.backreference(group=ExampleGroup.NUMBER),
     ).compiled()
     assert [
         pattern.fullmatch(f"7{ExampleWord.VERSION}{last}") is not None

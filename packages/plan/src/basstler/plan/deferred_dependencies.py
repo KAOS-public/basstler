@@ -20,7 +20,7 @@ from basstler.plan.structure import Item, Plan
 # %% one item depending on a deferred item
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DeferredDependency:
     """
     An item depending on a deferred item, with what the deferred item depends on, so the
@@ -45,6 +45,7 @@ class DeferredDependency:
     @classmethod
     def from_deferred_item(
         cls,
+        *,
         dependent: DependencyReference,
         deferred_item: Item,
         plan: Plan,
@@ -66,9 +67,9 @@ class DeferredDependency:
                 notes_repository=notes_repository,
             ),
             deferred_dependencies=tuple(
-                DependencyReference.from_text(entry)
-                .qualified_in(plan.id)
-                .in_notes_of(notes_repository)
+                DependencyReference.from_text(text=entry)
+                .qualified_in(plan_id=plan.id)
+                .in_notes_of(notes_repository=notes_repository)
                 for entry in deferred_item.depends_on
             ),
         )
@@ -81,12 +82,12 @@ class DeferredDependency:
         """
         dependent_plan_id = self.dependent.plan_id
         deferred_dependencies = ", ".join(
-            reference.written_in(dependent_plan_id).text
+            reference.written_in(plan_id=dependent_plan_id).text
             for reference in self.deferred_dependencies
         )
         return (
             f"{self.dependent.text} depends on "
-            f"{self.deferred.written_in(dependent_plan_id).text}, which is deferred and "
+            f"{self.deferred.written_in(plan_id=dependent_plan_id).text}, which is deferred and "
             f"depends on {deferred_dependencies or 'nothing'}"
         )
 
@@ -94,7 +95,7 @@ class DeferredDependency:
 # %% the report
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DeferredDependencyReport:
     """
     The items depending on a deferred item that a plan leaves: its own, and those of
@@ -124,16 +125,20 @@ class DeferredDependencyReport:
         The plan's own items that depend on a deferred item of any plan, named alone or
         through a plan whose every item is deferred.
         """
-        resolver = DependencyResolver(self.plan, self.plan_directory)
+        resolver = DependencyResolver(
+            plan=self.plan, plan_directory=self.plan_directory
+        )
         return [
             DeferredDependency.from_deferred_item(
-                ItemReference(item_identifier=item.identifier, plan_id=self.plan.id),
-                item_dependency.item,
-                item_dependency.plan,
-                item_dependency.reference.notes_repository,
+                dependent=ItemReference(
+                    item_identifier=item.identifier, plan_id=self.plan.id
+                ),
+                deferred_item=item_dependency.item,
+                plan=item_dependency.plan,
+                notes_repository=item_dependency.reference.notes_repository,
             )
             for item in self.plan.items
-            for dependency in resolver.dependencies_of(item)
+            for dependency in resolver.dependencies_of(item=item)
             if dependency.is_deferred
             for item_dependency in dependency.item_dependencies
         ]
@@ -148,15 +153,21 @@ class DeferredDependencyReport:
             return []
         return [
             DeferredDependency.from_deferred_item(
-                DependencyReference.from_text(dependent), item, self.plan
+                dependent=DependencyReference.from_text(text=dependent),
+                deferred_item=item,
+                plan=self.plan,
             )
             for item in self.plan.items
             if item.is_deferred
-            for reference in self.references_waiting_on(item)
-            for dependent in self.plan_directory.items_naming(reference.text)
+            for reference in self.references_waiting_on(deferred_item=item)
+            for dependent in self.plan_directory.items_naming(
+                reference_text=reference.text
+            )
         ]
 
-    def references_waiting_on(self, deferred_item: Item) -> list[DependencyReference]:
+    def references_waiting_on(
+        self, *, deferred_item: Item
+    ) -> list[DependencyReference]:
         """
         :param deferred_item: A deferred item of the plan.
         :return: The entries through which another plan's item waits on it: its own,

@@ -65,7 +65,7 @@ class EncodedContent(ValidatedJSONModel):
         return base64.b64decode(self.content).decode()
 
     @staticmethod
-    def encode(text: str) -> str:
+    def encode(*, text: str) -> str:
         """
         :param text: A file's whole content.
         :return: *text*, base64-encoded as the contents API takes it.

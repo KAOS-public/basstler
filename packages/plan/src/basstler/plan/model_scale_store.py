@@ -23,7 +23,7 @@ from basstler.plan.model_scale import ModelScaleSetting
 from basstler.plan.notes_document import NotesDocumentStore
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
     """
     Reads and writes the model-scale setting every person on a notes branch reads until
@@ -35,21 +35,21 @@ class ModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
         return PurePosixPath(ProjectLocation.MODEL_SCALE)
 
     @classmethod
-    def for_session(cls, project_root: Path, client: GitHubAttemptClient) -> Self:
+    def from_session(cls, *, project_root: Path, client: GitHubAttemptClient) -> Self:
         """
         :param project_root: The clone whose settings say where the notes are.
         :param client: Asks GitHub whose credential the session holds.
         :return: The store of the account the session works as; the branch's default
             store when GitHub does not say who that is.
         """
-        record = GitIdentityRecord.of_session(
+        record = GitIdentityRecord.from_session(
             project_root=project_root, environment=os.environ, client=client
         )
-        branch = cls.from_project_root(project_root).branch
+        branch = cls.from_project_root(project_root=project_root).branch
         if record.login is None:
-            return cls(branch)
+            return cls(branch=branch)
         return PersonalModelScaleStore(
-            branch, record.login, owns_notes_branch=record.is_owner
+            branch=branch, login=record.login, owns_notes_branch=record.is_owner
         )
 
     def read_in_force(self) -> ModelScaleSetting:
@@ -62,10 +62,10 @@ class ModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
         self.branch.fetch()
         if self.has_fetched_document():
             return self.read_fetched()
-        return ModelScaleStore(self.branch).read_fetched()
+        return ModelScaleStore(branch=self.branch).read_fetched()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersonalModelScaleStore(ModelScaleStore):
     """
     Reads and writes the model-scale setting one person picked on a notes branch shared
@@ -85,11 +85,14 @@ class PersonalModelScaleStore(ModelScaleStore):
 
     @property
     def document_path(self) -> PurePosixPath:
+        """
+        :attr:`ModelScaleStore.document_path`: the scale file of :attr:`login`.
+        """
         return PurePosixPath(
             ProjectLocation.PERSONAL_MODEL_SCALES
-        ) / ModelScaleSetting.personal_file_name(self.login)
+        ) / ModelScaleSetting.personal_file_name(login=self.login)
 
-    def write(self, document: ModelScaleSetting, message: str) -> NotesWriteOutcome:
+    def write(self, *, document: ModelScaleSetting, message: str) -> NotesWriteOutcome:
         """
         See :meth:`NotesDocumentStore.write`.
 
@@ -98,4 +101,6 @@ class PersonalModelScaleStore(ModelScaleStore):
         changes = {self.document_path: document.render()}
         if self.owns_notes_branch:
             changes[ModelScaleStore.document_path] = document.render()
-        return NotesBranchWriter(self.branch).write(NotesFileChanges(changes), message)
+        return NotesBranchWriter(branch=self.branch).write(
+            edit=NotesFileChanges(changes=changes), message=message
+        )

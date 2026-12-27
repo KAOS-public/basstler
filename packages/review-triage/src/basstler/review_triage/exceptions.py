@@ -29,8 +29,8 @@ class MarkingRoutes:
         Where both routes are described, readable from any terminal.
         """
         return BasstlerProject.repository.file_url(
-            BasstlerProject.default_branch,
-            ReviewTriageRepositoryLocation.README.as_posix(),
+            branch=BasstlerProject.default_branch,
+            file_path=ReviewTriageRepositoryLocation.README.as_posix(),
         )
 
     @classproperty
@@ -53,7 +53,7 @@ class MarkingRoutes:
 # %% errors
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MarkViewedWorkflowRefused(DataclassException):
     """
     Raised when GitHub refuses to start the workflow marking files viewed.
@@ -79,7 +79,7 @@ class MarkViewedWorkflowRefused(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FilesNotMarkedViewed(DataclassException):
     """
     Raised when neither marking files viewed directly nor through a repository's Actions
@@ -117,7 +117,7 @@ class FilesNotMarkedViewed(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestHeadMoved(DataclassException):
     """
     Raised when a pull request's head commit is no longer the one its files were triaged
@@ -149,7 +149,7 @@ class PullRequestHeadMoved(DataclassException):
         return "Run mark-viewed again to triage the new head commit."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownRecordedPlanError(DataclassException):
     """
     Raised when a commit trailer or an argument names a code modification plan the
@@ -178,7 +178,7 @@ class UnknownRecordedPlanError(DataclassException):
 # %% splitting the mechanical changes out
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnprovenSplitError(DataclassException, RuntimeError):
     """
     Raised when the commit making a pull request's mechanical changes changes a file the
@@ -196,7 +196,7 @@ class UnprovenSplitError(DataclassException, RuntimeError):
     """
 
     def error_message(self) -> str:
-        listed = ", ".join(str(path) for path in self.files)
+        listed = ", ".join(path.as_posix() for path in self.files)
         return (
             f"the commit making the mechanical changes of #{self.pull_request} is not "
             f"proven mechanical; the triage leaves {listed} for review"
@@ -209,7 +209,7 @@ class UnprovenSplitError(DataclassException, RuntimeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BaseBranchMergedError(DataclassException, RuntimeError):
     """
     Raised when the base branch was merged into a pull request after the commit its
@@ -239,7 +239,7 @@ class BaseBranchMergedError(DataclassException, RuntimeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingHeadRepositoryError(DataclassException, LookupError):
     """
     Raised when the repository a pull request's branch lives in no longer exists, so its

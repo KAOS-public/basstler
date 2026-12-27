@@ -27,13 +27,15 @@ from basstler_testing.constants.paths import (
 )
 from basstler_testing.manifest_builders import minimal_plan
 
-REPOSITORY = Repository("owner", "repo")
+REPOSITORY = Repository(owner="owner", name="repo")
 """
 The repository whose notes hold the plans under test, which their pull requests are on.
 """
 
 OWNER = GitHubAccount.from_json(
-    json.loads(TextFile(RecordedRankedWorkAnswer.AUTHENTICATED_ACCOUNT.value).read())
+    data=json.loads(
+        TextFile(path=RecordedRankedWorkAnswer.AUTHENTICATED_ACCOUNT.value).read()
+    )
 )
 """
 The account the work under test is ranked for.
@@ -51,7 +53,9 @@ def ranking_policy() -> PriorityPolicy:
     """
     :return: The dataset's policy with slots for every task source.
     """
-    return PriorityPolicy.from_yaml(TextFile(PriorityPolicyFile.RANKING.value).read())
+    return PriorityPolicy.from_yaml(
+        text=TextFile(path=PriorityPolicyFile.RANKING.value).read()
+    )
 
 
 # %% plans
@@ -68,8 +72,8 @@ def resolved_plan(
     :param overrides: Top-level manifest keys to replace.
     :return: The plan with its dependencies resolved.
     """
-    plan = Plan.from_mapping(minimal_plan(items=list(items), **overrides))
-    return DependencyResolver(plan, plan_directory)
+    plan = Plan.from_mapping(data=minimal_plan(items=list(items), **overrides))
+    return DependencyResolver(plan=plan, plan_directory=plan_directory)
 
 
 def open_pull_request_on(item: Item, **record_fields: Any) -> PullRequestRecord:
@@ -84,7 +88,7 @@ def open_pull_request_on(item: Item, **record_fields: Any) -> PullRequestRecord:
     item.live_state = LiveState.OPEN_DRAFT if record.draft else LiveState.OPEN_READY
     item.pull_request_record = record
     item.pull_request_reference = PullRequestReference(
-        REPOSITORY, item.pull_request_number
+        repository=REPOSITORY, number=item.pull_request_number
     )
     return record
 
@@ -97,13 +101,15 @@ def repository_work(
     :param issues: Its open issues.
     :return: Its work, ranked for :data:`OWNER`.
     """
-    return RepositoryWork(REPOSITORY, plans, issues, OWNER)
+    return RepositoryWork(
+        repository=REPOSITORY, plans=plans, open_issues=issues, owner=OWNER
+    )
 
 
 # %% issues
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedIssues:
     """
     The dataset's open issues, by who they are assigned to.
@@ -135,6 +141,14 @@ class RecordedIssues:
         :return: The dataset's issues, its pull request left out.
         """
         recorded = json.loads(
-            TextFile(RecordedRankedWorkAnswer.OPEN_ISSUES.value).read()
+            TextFile(path=RecordedRankedWorkAnswer.OPEN_ISSUES.value).read()
         )
-        return cls(*(AuthoredIssue.from_json(issue) for issue in recorded[:4]))
+        unassigned, assigned_to_another, opened_by_owner, assigned_to_owner = (
+            AuthoredIssue.from_json(data=issue) for issue in recorded[:4]
+        )
+        return cls(
+            unassigned=unassigned,
+            assigned_to_another=assigned_to_another,
+            opened_by_owner=opened_by_owner,
+            assigned_to_owner=assigned_to_owner,
+        )

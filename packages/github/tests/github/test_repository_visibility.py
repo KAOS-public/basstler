@@ -19,17 +19,17 @@ from basstler_testing.github.visibility_client import (
 
 # %% reading visibility
 
-PUBLIC_REPOSITORY = Repository("owner", "public")
+PUBLIC_REPOSITORY = Repository(owner="owner", name="public")
 """
 A repository GitHub describes as public.
 """
 
-PRIVATE_REPOSITORY = Repository("owner", "private")
+PRIVATE_REPOSITORY = Repository(owner="owner", name="private")
 """
 A repository GitHub describes as private.
 """
 
-UNDESCRIBED_REPOSITORY = Repository("owner", "undescribed")
+UNDESCRIBED_REPOSITORY = Repository(owner="owner", name="undescribed")
 """
 A repository GitHub refuses to describe.
 """
@@ -46,20 +46,25 @@ A repository GitHub refuses to describe.
 def test_reads_each_repository_s_visibility(
     repository: Repository, visibility: RepositoryVisibility
 ):
+    """Reads each repository s visibility."""
     github = visibility_client(public=[PUBLIC_REPOSITORY], private=[PRIVATE_REPOSITORY])
-    assert RepositoryVisibility.read_from(github, repository) is visibility
+    assert (
+        RepositoryVisibility.read_from(github=github, repository=repository)
+        is visibility
+    )
 
 
 def test_reads_visibility_as_unknown_without_a_credential():
+    """Reads visibility as unknown without a credential."""
     visibility = RepositoryVisibility.read_from(
-        ReaderWithoutCredential(), PUBLIC_REPOSITORY
+        github=ReaderWithoutCredential(), repository=PUBLIC_REPOSITORY
     )
     assert visibility is RepositoryVisibility.UNREADABLE
 
 
 # %% reading an upstream's visibility from its fork
 
-FORK_REPOSITORY = Repository("owner", "fork")
+FORK_REPOSITORY = Repository(owner="owner", name="fork")
 """
 A public fork of :data:`UNDESCRIBED_REPOSITORY`.
 """
@@ -72,6 +77,7 @@ A public fork of :data:`UNDESCRIBED_REPOSITORY`.
 def test_reads_an_undescribed_upstream_s_visibility_from_its_fork(
     parent_is_private: bool, visibility: RepositoryVisibility
 ):
+    """Reads an undescribed upstream s visibility from its fork."""
     github = visibility_client(
         forks={
             FORK_REPOSITORY: ForkedRepository(
@@ -80,12 +86,13 @@ def test_reads_an_undescribed_upstream_s_visibility_from_its_fork(
         }
     )
     read = RepositoryVisibility.read_from_fork(
-        github, upstream=UNDESCRIBED_REPOSITORY, fork=FORK_REPOSITORY
+        github=github, upstream=UNDESCRIBED_REPOSITORY, fork=FORK_REPOSITORY
     )
     assert read is visibility
 
 
 def test_reads_visibility_as_unknown_from_a_fork_of_another_repository():
+    """Reads visibility as unknown from a fork of another repository."""
     github = visibility_client(
         forks={
             FORK_REPOSITORY: ForkedRepository(
@@ -94,13 +101,16 @@ def test_reads_visibility_as_unknown_from_a_fork_of_another_repository():
         }
     )
     read = RepositoryVisibility.read_from_fork(
-        github, upstream=UNDESCRIBED_REPOSITORY, fork=FORK_REPOSITORY
+        github=github, upstream=UNDESCRIBED_REPOSITORY, fork=FORK_REPOSITORY
     )
     assert read is RepositoryVisibility.UNREADABLE
 
 
 def test_reads_visibility_as_unknown_from_an_undescribed_fork():
+    """Reads visibility as unknown from an undescribed fork."""
     read = RepositoryVisibility.read_from_fork(
-        visibility_client(), upstream=UNDESCRIBED_REPOSITORY, fork=FORK_REPOSITORY
+        github=visibility_client(),
+        upstream=UNDESCRIBED_REPOSITORY,
+        fork=FORK_REPOSITORY,
     )
     assert read is RepositoryVisibility.UNREADABLE

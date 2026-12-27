@@ -1,5 +1,5 @@
 {% extends "site_layout.html" %}
-{% from "site_parts.html" import dependency_chip, action_button, promotion_button with context %}
+{% from "site_parts.html" import blocker_text, dependency_chip, action_button, promotion_button with context %}
 {% block title %}{{ plan.title }}{% endblock %}
 {% block page_class %}hide-done{% endblock %}
 {% block page_id %}plan-page{% endblock %}
@@ -10,12 +10,12 @@
       <article id="{{ item.anchor }}" class="item {{ item.status_and_drift_css_class }}{% if card.set_aside %} {{ card.set_aside_css_class }}{% endif %}" {{ vocabulary.live_state_attribute.ITEM_STATUS }}="{{ item.status.value }}">
         <h3>{{ item.title }}</h3>
         <div class="chips">
-          <span class="chip {{ vocabulary.chip_tone.of_status(item.status) }}" {{ vocabulary.live_state_attribute.STATUS_CHIP }}>{{ item.status.value | capitalize }}</span>
+          <span class="chip {{ vocabulary.chip_tone.from_status(status=item.status) }}" {{ vocabulary.live_state_attribute.STATUS_CHIP }}>{{ item.status.value | capitalize }}</span>
           {% if item.pull_request_reference %}
-          <a class="chip {{ vocabulary.chip_tone.of_live_state(item.live_state) }}" href="{{ item.pull_request_reference.url }}" {{ vocabulary.live_state_attribute.PULL_REQUEST }}="{{ item.pull_request_reference.api_url }}">#{{ item.pull_request_number }} · {{ item.live_state.display_label }}</a>
+          <a class="chip {{ vocabulary.chip_tone.from_live_state(live_state=item.live_state) }}" href="{{ item.pull_request_reference.url }}" {{ vocabulary.live_state_attribute.PULL_REQUEST }}="{{ item.pull_request_reference.api_url }}">#{{ item.pull_request_number }} · {{ item.live_state.display_label }}</a>
           {% endif %}
           {% if record and record.check_state %}
-          <span class="chip {{ vocabulary.chip_tone.of_check_state(record.check_state) }}">CI {{ record.check_state.value }}</span>
+          <span class="chip {{ vocabulary.chip_tone.from_check_state(check_state=record.check_state) }}">CI {{ record.check_state.value }}</span>
           {% endif %}
           {% if item.is_experiment %}
           <span class="chip {{ vocabulary.chip_tone.ACTIVE }}" title="{{ item.experiment_questions | join('\n') }}">{{ vocabulary.experiment_label.EXPERIMENT }}</span>
@@ -78,12 +78,12 @@
       </article>
 {% endmacro %}
 
-{% macro next_step_list(heading, items, reason) %}
+{% macro next_step_list(heading, items, reason, names_blockers=False) %}
 {% if items %}
     <h2>{{ heading }} ({{ items | length }})</h2>
     <ul>
     {% for item in items %}
-      <li><a href="#{{ item.anchor }}" data-item-identifier="{{ item.identifier }}" onclick="planPageHighlightItem(event, this)">{{ item.title }}</a> <span class="next-reason">{{ reason or item.drift_description }}</span></li>
+      <li><a href="#{{ item.anchor }}" data-item-identifier="{{ item.identifier }}" onclick="planPageHighlightItem(event, this)">{{ item.title }}</a> <span class="next-reason">{{ blocker_text(item.blockers) if names_blockers else reason or item.drift_description }}</span></li>
     {% endfor %}
     </ul>
 {% endif %}
@@ -147,11 +147,12 @@
     {% endif %}
   </header>
 
-  {% if drift_items or ready_to_start or blocker_maybe_cleared or ready_to_review %}
+  {% if drift_items or ready_to_start or blocker_maybe_cleared or held_by_blocker or ready_to_review %}
   <section class="next-steps" id="next-steps-card">
     {{ next_step_list("Fix the manifest", drift_items, None) }}
     {{ next_step_list("Ready to start", ready_to_start, "every dependency is at least ready for review") }}
     {{ next_step_list("Blocker may be cleared", blocker_maybe_cleared, "a dependency is now ready for review") }}
+    {{ next_step_list("Held by a blocker", held_by_blocker, None, names_blockers=True) }}
     {{ next_step_list("Ready to review", ready_to_review, "open draft pull request") }}
   </section>
   {% endif %}

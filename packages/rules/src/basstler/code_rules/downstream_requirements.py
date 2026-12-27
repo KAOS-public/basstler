@@ -52,14 +52,14 @@ class TomlQuote(StrEnum):
 # %% the checker
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DownstreamRequirementChecker(CodeRuleChecker):
     """
     Reports a distribution's requirement of a :class:`DownstreamDistribution`.
     """
 
     workspace: Workspace = field(
-        default_factory=lambda: Workspace(PackageLocation.SOURCE_TREE.value)
+        default_factory=lambda: Workspace(root=PackageLocation.SOURCE_TREE.value)
     )
     """
     The distributions checked; any other ``pyproject.toml`` is not.
@@ -73,17 +73,17 @@ class DownstreamRequirementChecker(CodeRuleChecker):
         """
         return CheckedFile.DISTRIBUTION_METADATA
 
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         if path.resolve().parent not in {
             directory.resolve() for directory in self.workspace.package_directories
         }:
             return
-        text = TextFile(path).read()
-        metadata = DistributionMetadata.from_json(tomllib.loads(text))
+        text = TextFile(path=path).read()
+        metadata = DistributionMetadata.from_json(data=tomllib.loads(text))
         lines = text.splitlines()
         for requirement in metadata.requirements:
             name = InstalledLibraries.canonical_distribution_name(
-                requirement.distribution_name
+                name=requirement.distribution_name
             )
             if name not in set(DownstreamDistribution):
                 continue
@@ -96,10 +96,10 @@ class DownstreamRequirementChecker(CodeRuleChecker):
                 )
             )
             yield CodeRuleViolation(
-                path,
-                line,
-                line,
-                f"{metadata.project.name} requires {name}, which requires basstler; "
+                path=path,
+                first_line=line,
+                last_line=line,
+                description=f"{metadata.project.name} requires {name}, which requires basstler; "
                 "drop the requirement and keep what it provides in basstler or "
                 "krrood-core",
             )

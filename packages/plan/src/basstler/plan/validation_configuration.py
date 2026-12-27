@@ -13,7 +13,7 @@ from basstler.playbook.playbook import Playbook, PlaybookFile
 # %% playbook configuration
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ValidationConfiguration:
     """
     What a playbook configures about a plan's validation.
@@ -27,21 +27,23 @@ class ValidationConfiguration:
     """
 
     @classmethod
-    def from_playbook(cls, playbook: Playbook) -> ValidationConfiguration:
+    def from_playbook(cls, *, playbook: Playbook) -> ValidationConfiguration:
         """
         :param playbook: The playbook a project runs basstler with.
         :return: The configuration its components give.
         """
-        return cls(playbook.components_of(NewItemRequirement))
+        return cls(
+            new_item_requirements=playbook.components_of(kind=NewItemRequirement)
+        )
 
     @classmethod
-    def from_project(cls, project_root: Path) -> ValidationConfiguration:
+    def from_project(cls, *, project_root: Path) -> ValidationConfiguration:
         """
         :param project_root: The root of a project.
         :return: The configuration of the playbook the project declares, or the
             default one when it declares none, which loads no distribution.
         """
-        playbook_file = PlaybookFile(project_root)
+        playbook_file = PlaybookFile(project_root=project_root)
         if not playbook_file.path.is_file():
             return cls()
-        return cls.from_playbook(playbook_file.read())
+        return cls.from_playbook(playbook=playbook_file.read())

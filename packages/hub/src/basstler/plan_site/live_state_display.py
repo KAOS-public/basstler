@@ -14,7 +14,7 @@ from basstler.plan_site.chip_tone import ChipTone
 # %% what a chip shows
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChipDisplay:
     """
     What a chip shows.
@@ -31,7 +31,7 @@ class ChipDisplay:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemStatusDisplay(ChipDisplay):
     """
     How an item card shows its status: its status chip, and what the card carries.
@@ -51,7 +51,7 @@ class ItemStatusDisplay(ChipDisplay):
 # %% the script's display data
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LiveStateDisplay:
     """
     The labels, tones, classes and stages the site's scripts give a chip or card, the
@@ -65,7 +65,8 @@ class LiveStateDisplay:
         """
         return {
             state: ChipDisplay(
-                label=state.display_label, tone=ChipTone.of_live_state(state)
+                label=state.display_label,
+                tone=ChipTone.from_live_state(live_state=state),
             )
             for state in LiveState
         }
@@ -78,9 +79,9 @@ class LiveStateDisplay:
         return {
             status: ItemStatusDisplay(
                 label=status.value.capitalize(),
-                tone=ChipTone.of_status(status),
+                tone=ChipTone.from_status(status=status),
                 status=status,
-                css_class=Item.status_css_class(status),
+                css_class=Item.status_css_class(status=status),
             )
             for status in ItemStatus
         }

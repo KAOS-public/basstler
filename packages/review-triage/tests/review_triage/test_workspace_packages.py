@@ -14,12 +14,12 @@ from basstler.review_triage.workspace_packages import WorkspacePackagesPlan
 
 from .samples import WorkspacePackagesSample
 
-BASE = SourceTree.of_directory(WorkspacePackagesSample.BASE_TREE.path)
+BASE = SourceTree.from_directory(root=WorkspacePackagesSample.BASE_TREE.path)
 """
 The sample's single package, before the plan.
 """
 
-HEAD = SourceTree.of_directory(WorkspacePackagesSample.HEAD_TREE.path)
+HEAD = SourceTree.from_directory(root=WorkspacePackagesSample.HEAD_TREE.path)
 """
 The sample split into a directory per distribution, as the plan has to leave it.
 """
@@ -30,7 +30,7 @@ def replayed() -> SourceTree:
     """
     :return: The sample's base tree once the plan built from it is applied.
     """
-    return WorkspacePackagesPlan().build(BASE).apply(BASE).result
+    return WorkspacePackagesPlan().build(target=BASE).apply(target=BASE).result
 
 
 # %% where each file goes
@@ -58,6 +58,6 @@ def test_undoing_the_plan_restores_the_base_exactly():
     """
     The plan's inverse turns the split tree back into the single package.
     """
-    applied = WorkspacePackagesPlan().build(BASE).apply(BASE)
+    applied = WorkspacePackagesPlan().build(target=BASE).apply(target=BASE)
 
-    assert applied.inverse.apply(applied.result).result == BASE
+    assert applied.inverse.apply(target=applied.result).result == BASE

@@ -44,6 +44,18 @@ packages = ["src/basstler"]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
 
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    "AGENTS.md",
+    "basstler_playbook.py",
+    "packages",
+    "scripts",
+    "tests",
+]
+git = true
+
 # What this distribution's tests need besides itself.
 [dependency-groups]
 dev = [

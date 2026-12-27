@@ -18,7 +18,7 @@ def undocumented_first_lines(snippet: DocstringSnippet) -> list[int]:
     """
     return sorted(
         violation.first_line
-        for violation in MissingDocstringChecker().violations(snippet)
+        for violation in MissingDocstringChecker().violations(path=snippet)
     )
 
 

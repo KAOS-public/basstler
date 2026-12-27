@@ -1,0 +1,4 @@
+[commit]
+	gpgsign = true
+[maintenance]
+	auto = true

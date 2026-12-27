@@ -49,6 +49,7 @@ from .recorded_fork import (
 
 
 def test_an_unknown_command_is_a_usage_error(fork_checkout: ForkCheckout):
+    """An unknown command is a usage error."""
     fork_checkout.name_the_upstream()
 
     result = maintenance_runner(fork_checkout).run("not-a-command")
@@ -83,9 +84,11 @@ def test_a_command_that_omits_its_description_cannot_be_built():
     subclass - so one that never says cannot reach the parser at all.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class CommandWithoutADescription(MaintenanceCommand):
-        def run(self, maintenance, arguments):
+        """A maintenance command that leaves out its description."""
+
+        def run(self, *, maintenance, arguments):
             return StackExitCode.SUCCESS
 
     with pytest.raises(TypeError, match="description"):
@@ -99,20 +102,22 @@ def test_a_fork_client_that_cannot_make_one_of_the_writes_cannot_be_built():
     is built, rather than when the first conflict needs reporting.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class ForkThatCannotComment(ForkPullRequests):
+        """A fork's pull requests that cannot be commented on."""
+
         def open_pull_requests(self) -> list[dict]:
             return []
 
-        def pull_request(self, number: int) -> dict:
+        def pull_request(self, *, number: int) -> dict:
             return {}
 
-        def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+        def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
             """
             Recorded nowhere, since this fork is never expected to be built.
             """
 
-        def set_description(self, number: int, body: str) -> None:
+        def set_description(self, *, number: int, body: str) -> None:
             """
             Recorded nowhere, since this fork is never expected to be built.
             """
@@ -127,8 +132,10 @@ def test_a_restack_step_that_does_nothing_cannot_be_built():
     would silently pass every branch along to the next step.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class StepWithoutAnAttempt(RestackStep):
+        """A restack step that leaves out its attempt."""
+
         pass
 
     with pytest.raises(TypeError, match="attempt"):
@@ -149,6 +156,7 @@ def test_every_command_is_reachable_from_the_command_line(fork_checkout: ForkChe
 def test_a_whole_pass_command_takes_the_branch_whose_stack_it_passes_over(
     command: type[MaintenanceCommand],
 ):
+    """A whole pass command takes the branch whose stack it passes over."""
     arguments = basstler.maintenance.__main__._argument_parser().parse_args(
         [command.invoked_as, "--stacked-on", StackBranch.CHILD]
     )
@@ -170,7 +178,7 @@ def test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status(
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PassCountingItsExports(MaintenancePass):
     """
     A pass whose export is served from memory, counting how often it is asked for.
@@ -191,7 +199,7 @@ class PassCountingItsExports(MaintenancePass):
         :return: The recorded pull requests, counting the export.
         """
         self.exports_made.append(len(self.exports_made) + 1)
-        return BoardExport(self.exported_pull_requests)
+        return BoardExport(pull_requests=self.exported_pull_requests)
 
 
 def test_each_stack_is_derived_from_an_export_made_for_it_never_from_the_board_file(
@@ -231,6 +239,7 @@ def test_each_stack_is_derived_from_an_export_made_for_it_never_from_the_board_f
 def test_each_list_filter_names_the_pull_request_states_it_covers(
     list_state: PullRequestListState, states: tuple[RestPullRequestState, ...]
 ) -> None:
+    """Each list filter names the pull request states it covers."""
     assert list_state.states == states
 
 
@@ -241,6 +250,7 @@ def test_each_list_filter_names_the_pull_request_states_it_covers(
 def test_a_single_state_list_filter_asks_for_that_state(
     list_state: PullRequestListState,
 ) -> None:
+    """A single state list filter asks for that state."""
     (state,) = list_state.states
     assert list_state.state_parameter_value == state.value
 
@@ -317,6 +327,6 @@ def test_a_board_in_a_repository_naming_no_upstream_reads_no_upstream(
     upstream_pull_requests = maintenance.upstream_pull_requests()
 
     assert upstream_pull_requests == UpstreamPullRequests(
-        configuration.fork_repository, {}
+        fork=configuration.fork_repository, pull_request_by_branch={}
     )
     assert MaintenanceNotice.NO_UPSTREAM in capsys.readouterr().err

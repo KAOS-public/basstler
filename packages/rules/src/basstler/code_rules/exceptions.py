@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from krrood.exceptions import DataclassException
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FixDoesNotConvergeError(DataclassException, RuntimeError):
     """
     Raised when applying fixes leaves at least as many places breaking rules as there

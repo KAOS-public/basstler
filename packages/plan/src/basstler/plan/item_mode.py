@@ -1,44 +1,12 @@
 #!/usr/bin/env python3
 """
-Resolve how a plan-item skill starts an item: by asking, by planning, or on its own.
-
-``plan-item-kickoff`` and ``plan-item-resolve`` both gather their context and then hand
-the user a plan to approve. That gate is worth keeping where a plan genuinely needs a
-decision; what is wrong is that it is unconditional, so it costs the same round trip on
-an item whose notes and roadmap section already settle every design call.
-
-Three modes, one of which only decides who picks:
-
-``plan``
-    Present the plan and stop until it is approved.
-
-``auto``
-    Draft the plan, record it, and implement it without asking. The planning phase still
-    happens and is still written down; it stops blocking. The default.
-
-``ask``
-    Put the choice to the user, with the skill's own recommendation.
-
-Precedence is invocation argument > personal setting > committed default, so one run can
-depart from the setting without changing it. What each mode obliges a skill to do is
-``plan-item-mode/execution-modes.md``'s to say; this module only answers which one is in
-force.
-
-Prints a one-line JSON report led by ``status`` and ``exit_code``, so a caller acting on
-the document never has to decode an integer back into a meaning.
+Resolve how a plan-item skill starts an item: by asking (``ask``), by presenting a plan
+and waiting for approval (``plan``), or on its own (``auto``, the default). An argument
+outranks the personal setting, which outranks the committed default.
 
 .. note::
    An absent personal settings file, or an unreachable notes branch, resolves to the
-   committed default rather than failing: someone who has never set personal notes up
-   still gets a working skill. A setting that is *present but unreadable* - a value
-   outside the enum, or TOML that will not parse - is refused instead. A silent fall back
-   there would be indistinguishable from the setting having worked, and the point of the
-   setting is that the user does not have to watch a run to know what it will do.
-
-.. note::
-   ``resolve-personal-notes-config.sh`` is the one path spelled literally here. It is the
-   bootstrap seam every script and skill in this system sources to find every other path:
-   something has to name it before anything can ask it where things are.
+   committed default; a setting that is present but unreadable is refused.
 """
 
 from __future__ import annotations
@@ -62,21 +30,19 @@ from krrood.exceptions import DataclassException
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.locations import (
     ClaudeCodeVariable,
     PluginLocation,
     ProjectLocation,
 )
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    ShellConfigurationFunction,
-)
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -208,7 +174,7 @@ class PlanItemModeExitCode(ExitCode):
 # %% settings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModeSetting:
     """
     One mode as it was given, together with what gave it.
@@ -242,7 +208,7 @@ class ModeSetting:
             raise UnknownModeError(setting=self) from None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SettingsFile:
     """
     A modes file, together with the path a refusal about it should name.
@@ -267,7 +233,7 @@ class SettingsFile:
         :return: The parsed settings.
         """
         try:
-            return tomllib.loads(TextFile(self.path).read())
+            return tomllib.loads(TextFile(path=self.path).read())
         except tomllib.TOMLDecodeError as error:
             raise MalformedModeSettingsError(file=self, detail=str(error)) from None
 
@@ -275,19 +241,14 @@ class SettingsFile:
 # %% failures
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ModeError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal this tool reports, each carrying its own exit status.
-
-    Where one of these translates a library exception - ``ValueError`` from an enum,
-    ``TOMLDecodeError`` from a parse - the refusal is raised ``from None``: everything the
-    original said is already folded into these fields, so chaining it would print a second
-    traceback saying the same thing in the library's words instead of ours.
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownModeError(ModeError):
     """
     Raised when a mode is named that :class:`ExecutionMode` does not define.
@@ -310,7 +271,7 @@ class UnknownModeError(ModeError):
         return f"Use one of: {', '.join(ExecutionMode)}."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedModeSettingsError(ModeError):
     """
     Raised when a settings file exists but cannot be read as the modes it should hold.
@@ -337,11 +298,11 @@ class MalformedModeSettingsError(ModeError):
     def suggest_correction(self) -> str:
         return (
             "Fix the file, or delete it to fall back to "
-            f"{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}'s defaults."
+            f"{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS.as_posix()}'s defaults."
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SettingsWriteRefusedError(ModeError):
     """
     Raised when the personal settings file could not be pushed to the notes branch.
@@ -358,7 +319,7 @@ class SettingsWriteRefusedError(ModeError):
     """
 
     def error_message(self) -> str:
-        return f"{PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES} was not written: {self.detail}"
+        return f"{PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix()} was not written: {self.detail}"
 
     def suggest_correction(self) -> str:
         return "Check the personal-notes branch is set up: run /setup-personal-notes."
@@ -404,47 +365,20 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
     :raises MalformedModeSettingsError: If the file exists but will not parse.
     :return: The parsed overrides, empty when there is no file or no notes branch.
     """
-    if not fetch_notes_branch(project_root):
-        return {}
-    shown = subprocess.run(
-        [
-            "git",
-            "show",
-            FetchedBranchReference.PERSONAL_NOTES.file_at(
-                PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
-            ),
-        ],
-        cwd=project_root,
-        capture_output=True,
-        encoding="utf-8",
+    branch = PersonalNotesBranch.from_clone(
+        git=GitCommandRunner(working_directory=project_root), environment=os.environ
     )
-    if shown.returncode != 0:
+    if branch.fetch_if_present() is None:
+        return {}
+    settings = branch.text_of(path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)
+    if settings is None:
         return {}
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "personal-plan-item-modes.toml"
-        TextFile(scratch_file).write(shown.stdout)
+        TextFile(path=scratch_file).write(text=settings)
         return SettingsFile(
             path=scratch_file, origin=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
         ).read()
-
-
-def fetch_notes_branch(project_root: Path) -> bool:
-    """
-    Fetch the personal-notes branch into :attr:`FetchedBranchReference.PERSONAL_NOTES`.
-
-    Sources the shell configuration and calls its own fetch function rather than
-    re-deriving the remote and branch precedence, so this and the hook scripts can never
-    disagree about which branch a setting is on.
-
-    :param project_root: The repository to fetch within.
-    :return: Whether the branch was reachable.
-    """
-    return (
-        ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root
-        ).returncode
-        == 0
-    )
 
 
 # %% reports
@@ -519,14 +453,6 @@ class ReportKey(StrEnum):
 class Report(ABC):
     """
     What an operation prints, and the status it exits with.
-
-    Declared rather than left to a convention each report is trusted to have followed,
-    since ``main`` prints and exits through this pair without knowing which operation
-    produced it.
-
-    ``to_json`` is the name and signature
-    :class:`krrood.adapters.json_serializer.SubclassJSONSerializer` gives the same
-    operation, so a report can inherit it wherever that dependency becomes available.
     """
 
     @property
@@ -546,7 +472,7 @@ class Report(ABC):
 # %% resolving
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModeResolution(Report):
     """
     Which mode a skill runs in, and what decided it.
@@ -583,9 +509,7 @@ class ModeResolution(Report):
             ReportKey.MODE: str(self.mode),
             ReportKey.SOURCE: str(self.source),
             ReportKey.SETTING_KEY: self.skill.setting_key,
-            ReportKey.PERSONAL_SETTING_PATH: str(
-                PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
-            ),
+            ReportKey.PERSONAL_SETTING_PATH: PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix(),
         }
 
 
@@ -629,7 +553,7 @@ def resolve_mode(
 # %% writing
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SettingsWriteReport(Report):
     """
     What ``set`` pinned, and where.
@@ -659,9 +583,7 @@ class SettingsWriteReport(Report):
             ReportKey.EXIT_CODE: int(self.exit_code),
             ReportKey.SKILLS: [str(skill) for skill in self.skills],
             ReportKey.MODE: str(self.mode),
-            ReportKey.PERSONAL_SETTING_PATH: str(
-                PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
-            ),
+            ReportKey.PERSONAL_SETTING_PATH: PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix(),
         }
 
 
@@ -674,7 +596,7 @@ def render_settings(modes: dict[str, ExecutionMode]) -> str:
     """
     header = (
         "# Personal plan-item execution modes, layered over the committed defaults\n"
-        f"# at {PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}. Rewritten in full by plan/item_mode.py's\n"
+        f"# at {PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS.as_posix()}. Rewritten in full by plan/item_mode.py's\n"
         "# set command, so anything other than the keys below is not preserved.\n"
     )
     body = "".join(
@@ -721,11 +643,11 @@ def write_mode(
     pinned = ", ".join(skill.setting_key for skill in requested)
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "plan-item-modes.toml"
-        TextFile(scratch_file).write(render_settings(modes))
+        TextFile(path=scratch_file).write(text=render_settings(modes))
         written = subprocess.run(
-            Bash.locate(os.environ).command(
-                PluginRoot.locate(os.environ).path_of(
-                    PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
+            Bash.locate(environment=os.environ).command(
+                PluginRoot.locate(environment=os.environ).path_of(
+                    location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
                 ),
                 "--source",
                 str(scratch_file),

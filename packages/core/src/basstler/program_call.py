@@ -10,7 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProgramCall:
     """
     A program and the arguments it is started with.
@@ -27,17 +27,17 @@ class ProgramCall:
     """
 
     @classmethod
-    def from_words(cls, words: Iterable[str]) -> ProgramCall:
+    def from_words(cls, *, words: Iterable[str]) -> ProgramCall:
         """
         :param words: The program, then each of its arguments.
         :return: The call those words make.
         """
         program, *arguments = words
-        return cls(program, tuple(arguments))
+        return cls(program=program, arguments=tuple(arguments))
 
     @classmethod
     def from_command_line(
-        cls, arguments: Sequence[str], description: str
+        cls, *, arguments: Sequence[str], description: str
     ) -> ProgramCall:
         """
         :param arguments: A command line's arguments: the program to run, then its own
@@ -51,7 +51,7 @@ class ProgramCall:
             nargs=argparse.REMAINDER,
             help="the program to run, then its arguments",
         )
-        return cls.from_words(parser.parse_args(arguments).words)
+        return cls.from_words(words=parser.parse_args(arguments).words)
 
     @property
     def words(self) -> tuple[str, ...]:
@@ -67,7 +67,7 @@ class ProgramCall:
         return subprocess.run(self.words, capture_output=True, encoding="utf-8")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HasCommand:
     """
     Something that runs one command.
