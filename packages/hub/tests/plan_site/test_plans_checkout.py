@@ -20,6 +20,7 @@ from basstler.plan_site.hub import (
     SiteAddress,
 )
 from basstler.setup.steps import PersonalNotesSetting
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler_testing.started_by_git import (
     CheckoutState,
     GitStart,
@@ -164,6 +165,7 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
         ),
         publication_scope=EveryRepository(),
         remote_root=str(tmp_path / "remotes"),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=tmp_path / "site")
 
     [card] = summary.repositories

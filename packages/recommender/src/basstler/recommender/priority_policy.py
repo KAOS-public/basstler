@@ -15,6 +15,7 @@ import pydantic
 import yaml
 from pydantic import AfterValidator, ConfigDict, Field
 
+from basstler.class_property import classproperty
 from basstler.github.repository import Repository
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
@@ -32,6 +33,11 @@ from basstler.recommender.exceptions import (
     SizeWithoutBucket,
     UndeclaredFocusArea,
 )
+from basstler.recommender.locations import (
+    RecommenderPackageLocation,
+    RecommenderProjectLocation,
+)
+from basstler.text_file import TextFile
 
 # %% sections
 
@@ -426,6 +432,14 @@ class PriorityPolicy(PolicySection):
             )
         return self
 
+    @classproperty
+    def default_policy_notice(cls) -> str | None:
+        """
+        What tells the owner that the default policy ranks and how to replace it,
+        ``None`` for a policy of the owner's own.
+        """
+        return None
+
     @property
     def focus_area_names(self) -> tuple[str, ...]:
         """
@@ -434,7 +448,7 @@ class PriorityPolicy(PolicySection):
         return tuple(area.name for area in self.focus_areas)
 
     @classmethod
-    def from_yaml(cls, *, text: str) -> PriorityPolicy:
+    def from_yaml(cls, *, text: str) -> Self:
         """
         :param text: The policy file's YAML.
         :raises pydantic.ValidationError: If the YAML does not hold a valid policy.
@@ -485,6 +499,19 @@ class PriorityPolicy(PolicySection):
             if area_name not in self.focus_area_names
         )
 
+    def unknown_size_of_item(self, *, item: Item) -> tuple[UnknownManifestValue, ...]:
+        """
+        :param item: An item whose size estimate names none of :attr:`size_buckets`.
+        :return: What to report of that estimate.
+        """
+        return (
+            UnknownManifestValue(
+                key=ManifestKey.SIZE,
+                value=item.size_estimate,
+                item_identifier=item.identifier,
+            ),
+        )
+
     def size_bucket_holding(self, *, changed_line_count: int) -> SizeBucket:
         """
         :param changed_line_count: How many lines a change adds and deletes together.
@@ -514,3 +541,48 @@ class PriorityPolicy(PolicySection):
         return yaml.safe_dump(
             self.to_json(), sort_keys=False, allow_unicode=True, width=line_width
         )
+
+
+class DefaultPriorityPolicy(PriorityPolicy):
+    """
+    The policy the recommender ships, ranking for an owner who has written none.
+    """
+
+    @classproperty
+    def default_policy_notice(cls) -> str:
+        """
+        :attr:`PriorityPolicy.default_policy_notice`, always given.
+        """
+        return (
+            "This is the default priority policy. To set your own, save what "
+            "'basstler recommender show-policy' prints as "
+            f"{RecommenderProjectLocation.PRIORITY_POLICY.name} beside your registry's "
+            "hub file."
+        )
+
+    @classmethod
+    def read_shipped(cls) -> Self:
+        """
+        :return: The policy as the installed recommender ships it.
+        """
+        return cls.from_yaml(
+            text=TextFile(
+                path=RecommenderPackageLocation.DEFAULT_PRIORITY_POLICY
+            ).read()
+        )
+
+    def _undeclared_areas_among(
+        self, *, focus: list[str], item_identifier: str | None
+    ) -> tuple[UnknownManifestValue, ...]:
+        """
+        :meth:`PriorityPolicy._undeclared_areas_among`: none, since declaring areas is
+        left to the owner's own policy.
+        """
+        return ()
+
+    def unknown_size_of_item(self, *, item: Item) -> tuple[UnknownManifestValue, ...]:
+        """
+        :meth:`PriorityPolicy.unknown_size_of_item`: none, since the owner chose none of
+        the buckets.
+        """
+        return ()

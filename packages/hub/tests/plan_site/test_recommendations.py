@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+import pydantic
 import pytest
 import yaml
 from playwright.sync_api import Locator, Page, Route, expect
@@ -63,7 +64,10 @@ from basstler.plan_site.recommendations import (
     Recommendations,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import (
     IssueTask,
@@ -277,7 +281,9 @@ def test_the_registrys_policy_is_read_from_its_notes(registry_remotes: Path):
     assert policy == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
+def test_a_registry_without_a_policy_file_gives_the_default_policy(
+    dataset_remotes: Path,
+):
     """
     The dataset's notes hold plans and no policy.
     """
@@ -285,8 +291,28 @@ def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
         HubSite.read_priority_policy(
             registry=NOTES_REPOSITORY, remote_root=str(dataset_remotes)
         )
-        is None
+        == DefaultPriorityPolicy.read_shipped()
     )
+
+
+def test_a_registrys_invalid_policy_is_refused(tmp_path: Path):
+    """
+    The default never stands in for a file that breaks a rule.
+    """
+    publish_notes(
+        tmp_path,
+        NOTES_REPOSITORY,
+        {
+            Path(RecommenderProjectLocation.PRIORITY_POLICY.name): TextFile(
+                path=PriorityPolicyFile.REPEATED_KIND.value
+            ).read()
+        },
+    )
+
+    with pytest.raises(pydantic.ValidationError):
+        HubSite.read_priority_policy(
+            registry=NOTES_REPOSITORY, remote_root=str(tmp_path)
+        )
 
 
 # %% the published ranking
@@ -395,6 +421,24 @@ def test_an_issues_task_links_the_issue_and_gives_no_command(
         None,
         None,
     )
+
+
+def test_an_issue_title_cut_inside_an_emoji_ends_in_a_question_mark(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+):
+    """
+    JSON can hold half of a character pair, which no page written as UTF-8 can.
+    """
+    cut_title = "Cut here "
+    pull_request_source.issues[NOTES_REPOSITORY] = [
+        dataclasses.replace(UNASSIGNED_ISSUE, title=f"{cut_title}\ud83d")
+    ]
+
+    hub_site.build(output=tmp_path / "site")
+
+    assert f"{cut_title}?" in TextFile(path=tmp_path / "site" / SiteFile.PAGE).read()
 
 
 def test_a_pull_requests_task_links_its_pull_request(
@@ -977,24 +1021,36 @@ def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     )
 
 
-def test_a_build_without_a_policy_publishes_no_ranking(
+def test_a_build_ranking_by_the_default_policy_says_so(
     hub_site: HubSite, registry_remotes: Path, tmp_path: Path
 ):
     """
-    The file is not written, and the hub shows no ranking.
+    The file and the hub both say that the default ranks and how to replace it.
     """
-    output = tmp_path / "site-without-ranking"
+    output = tmp_path / "site-ranked-by-default"
     HubSite(
         address=hub_site.address,
         pull_request_source=hub_site.pull_request_source,
         hub=hub_site.hub,
         publication_scope=EveryRepository(),
         remote_root=str(registry_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
-    assert not (output / SiteFile.RECOMMENDATIONS).exists()
-    assert (
-        hub_site.recommendations_url not in TextFile(path=output / SiteFile.PAGE).read()
-    )
+    notice = DefaultPriorityPolicy.default_policy_notice
+    assert published_recommendations(output).default_policy_notice == notice
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert notice in html.unescape(page)
+
+
+def test_a_build_by_the_owners_policy_shows_no_notice_of_the_default(
+    built_site: Path, recommendations: Recommendations
+):
+    """
+    The registry's notes hold a policy of their own.
+    """
+    assert recommendations.default_policy_notice is None
+    page = TextFile(path=built_site / SiteFile.PAGE).read()
+    assert DefaultPriorityPolicy.default_policy_notice not in html.unescape(page)
 
 
 # %% the local site and private repositories
@@ -1010,11 +1066,13 @@ def test_the_local_selection_reads_the_registrys_policy(registry_remotes: Path):
     assert selection.priority_policy() == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_local_selection_without_a_registry_has_no_policy():
+def test_a_local_selection_without_a_registry_ranks_by_the_default_policy():
     """
     Without a registry there are no notes to read a policy from.
     """
-    assert RepositorySelection().priority_policy() is None
+    assert RepositorySelection().priority_policy() == (
+        DefaultPriorityPolicy.read_shipped()
+    )
 
 
 @pytest.fixture
@@ -1508,15 +1566,3 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
     assert served.page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
-
-
-def test_a_hub_site_without_a_policy_has_no_panel(
-    hub_site: HubSite, browser_page: Page, tmp_path: Path
-):
-    """
-    The hub shows only its repositories.
-    """
-    output = tmp_path / "site-without-ranking"
-    dataclasses.replace(hub_site, priority_policy=None).build(output=output)
-    ServedSite(page=browser_page, site_directory=output).open_page()
-    expect(browser_page.locator(".today")).to_have_count(0)

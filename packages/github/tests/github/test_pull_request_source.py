@@ -35,6 +35,7 @@ from basstler.github.repository_access import (
     GitHubRepository,
     GitHubRepositoryPath,
 )
+from basstler.github.review_models import Author
 from basstler.github.states import (
     CombinedCheckState,
     RestPullRequestState,
@@ -369,6 +370,54 @@ def test_github_source_reading_no_changed_lines_leaves_them_unread():
     assert source.pull_request(reference=OPEN_PULL_REQUEST).changed_line_count is None
 
 
+def test_github_source_leaves_changed_lines_it_may_not_read_unknown(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    The draft is listed, and its read on its own is refused as over the rate limit is.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={listing_path(repository): [[draft]]},
+            refusal=HTTPStatus.FORBIDDEN,
+        ),
+        reads_check_states=False,
+        reads_mergeable_states=True,
+        reads_changed_line_counts=True,
+    )
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert record.changed_line_count is None
+    assert str(OPEN_PULL_REQUEST) in caplog.text
+
+
+@pytest.mark.parametrize(
+    "own_read",
+    [None, [], {}, {PullRequestField.ADDITIONS.key: "many"}],
+    ids=["null", "a list", "no field", "a text for a number"],
+)
+def test_github_source_leaves_changed_lines_of_an_odd_answer_unknown(
+    own_read: Any, caplog: pytest.LogCaptureFixture
+):
+    """
+    Nothing but the line count of a draft is read out of its read on its own.
+    """
+    source = a_source_reading_mergeable_states(
+        listed=api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True}),
+        own_read=own_read,
+    )
+    source.reads_changed_line_counts = True
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert record.changed_line_count is None
+    assert str(OPEN_PULL_REQUEST) in caplog.text
+
+
 # %% reading unresolved review threads
 
 
@@ -520,6 +569,32 @@ def test_github_source_leaves_review_threads_unread_when_their_listing_is_refuse
     assert str(OPEN_PULL_REQUEST.repository) in caplog.text
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        None,
+        [],
+        {},
+        {"data": {"repository": None}},
+        {"data": {"repository": {"pullRequests": {"nodes": None}}}},
+    ],
+    ids=["null", "a list", "no data", "no repository", "no pull requests"],
+)
+def test_github_source_leaves_review_threads_of_an_odd_answer_unread(
+    answer: Any, caplog: pytest.LogCaptureFixture
+):
+    """
+    An answer of another shape is reported as a refused one is.
+    """
+    source = a_source_reading_review_threads(OPEN_PULL_REQUEST, [])
+    source.client.write_answers = [answer]
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert (record.unresolved_review_thread_count, record.review_count) == (None, None)
+    assert str(OPEN_PULL_REQUEST.repository) in caplog.text
+
+
 def test_github_source_reading_no_review_threads_sends_no_listing():
     """
     Reading review threads is off unless asked for.
@@ -570,21 +645,107 @@ def test_github_source_lists_the_open_issues_that_are_no_pull_requests():
     assert issues == [AuthoredIssue.from_json(data=entry) for entry in listed[:4]]
 
 
+@pytest.mark.parametrize(
+    "status",
+    [
+        HTTPStatus.GONE,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+        HTTPStatus.BAD_GATEWAY,
+        HTTPStatus.UNAUTHORIZED,
+        HTTPStatus.TOO_MANY_REQUESTS,
+        HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS,
+    ],
+)
 def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
-    caplog: pytest.LogCaptureFixture,
+    status: HTTPStatus, caplog: pytest.LogCaptureFixture
 ):
     """
-    A repository with its issues turned off answers the listing with a refusal.
+    Whatever the refusal is, it is reported, and nothing else of the repository is read.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    source = GitHubPullRequestSource(client=RecordedGitHubClient(refusal=status))
+
+    assert source.open_issues(repository=repository) == []
+    assert str(repository) in caplog.text
+    assert source.client.reads == [issue_listing_path(repository)]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [None, {}, [None], [{"number": 1}]],
+    ids=["null", "an object", "a null issue", "an issue without its title"],
+)
+def test_github_source_lists_no_issues_of_an_odd_answer(
+    page: Any, caplog: pytest.LogCaptureFixture
+):
+    """
+    A part of the issues would read as all of them, so none are listed.
     """
     repository = OPEN_PULL_REQUEST.repository
     source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(pages={issue_listing_path(repository): [page]})
+    )
+
+    assert source.open_issues(repository=repository) == []
+    assert str(repository) in caplog.text
+
+
+def test_github_source_keeps_an_issue_whose_people_are_null():
+    """
+    The account that opened it is gone, and nobody is assigned to it.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    entry, *_ = recorded_answer(RecordedRankedWorkAnswer.OPEN_ISSUES)
+    entry |= {"user": None, "assignees": None}
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(pages={issue_listing_path(repository): [[entry]]})
+    )
+
+    (issue,) = source.open_issues(repository=repository)
+
+    assert (issue.number, issue.author.login, issue.assignees) == (
+        entry["number"],
+        Author.unknown_login,
+        (),
+    )
+
+
+def test_github_source_lists_no_issues_when_a_later_page_is_refused(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    A part of the issues would read as all of them, so none are listed.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    path = issue_listing_path(repository)
+    source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
-            responses=details_of(repository), refusal=HTTPStatus.GONE
+            responses=details_of(repository),
+            pages={path: [recorded_answer(RecordedRankedWorkAnswer.OPEN_ISSUES)]},
+            listings_cut_short=frozenset({path}),
+            refusal=HTTPStatus.FORBIDDEN,
         )
     )
 
     assert source.open_issues(repository=repository) == []
     assert str(repository) in caplog.text
+
+
+def test_github_source_asks_for_the_issue_listing_once():
+    """
+    Finding out whether the listing is refused reads no page a second time.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    path = issue_listing_path(repository)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository), pages={path: [[]]}
+        )
+    )
+
+    source.open_issues(repository=repository)
+
+    assert source.client.reads.count(path) == 1
 
 
 def test_github_source_reads_the_account_it_reads_github_with():
@@ -599,6 +760,23 @@ def test_github_source_reads_the_account_it_reads_github_with():
     )
 
     assert source.account() == GitHubAccount.from_json(data=account)
+
+
+@pytest.mark.parametrize("answer", [None, [], {"login": None}])
+def test_github_source_reads_no_account_from_an_odd_answer(
+    answer: Any, caplog: pytest.LogCaptureFixture
+):
+    """
+    An answer naming no account is reported as a refused one is.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={str(GitHubPath.AUTHENTICATED_USER): answer}
+        )
+    )
+
+    assert source.account() is None
+    assert "which account" in caplog.text
 
 
 def test_github_source_reads_no_account_when_github_names_none(

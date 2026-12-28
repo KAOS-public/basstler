@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Build the plan site from the registry's hub file: the hub, each repository's plans with
-their pull requests' live state, and what to work on next ranked by the registry's
-priority policy, if any. What cannot be read is reported and left out. It writes::
+their pull requests' live state, and what to work on next, ranked by the registry's or
+the default priority policy. What cannot be read is reported and left out. It writes::
 
     <site>/                          the hub, one card per repository
     <site>/<owner>/<repo>/           that repository's plans
@@ -87,7 +87,10 @@ from basstler.plan_site.recommendations import (
 )
 from basstler.plan_site.site_assets import SiteAssets
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.recommender.task_source import RepositoryWork
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import IssueTask, PlanItemTask, WorkTask
@@ -97,7 +100,7 @@ from basstler.regular_expression import (
     RegularExpression,
 )
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -351,10 +354,12 @@ class SiteSection[SectionCard: ProgressCard](ABC):
     def write_page(*, directory: Path, html: str) -> None:
         """
         :param directory: The directory the page is served from.
-        :param html: The page's rendered HTML.
+        :param html: The page's rendered HTML, whose characters UTF-8 cannot hold, such
+            as half of an emoji, are written as question marks.
         """
         directory.mkdir(parents=True, exist_ok=True)
-        TextFile(path=directory / SiteFile.PAGE).write(text=html)
+        writable_html = html.encode(UTF_8, errors="replace").decode(UTF_8)
+        TextFile(path=directory / SiteFile.PAGE).write(text=writable_html)
 
 
 @dataclass(kw_only=True)
@@ -640,9 +645,9 @@ class HubSite(SiteSection[SiteSummary]):
     :meth:`Repository.clone_url_under` takes it.
     """
 
-    priority_policy: PriorityPolicy | None = None
+    priority_policy: PriorityPolicy
     """
-    The policy what to work on next is ranked by, ``None`` to publish no ranking.
+    The policy what to work on next is ranked by.
     """
 
     built_repositories: dict[Repository, RepositorySite] = field(
@@ -653,19 +658,16 @@ class HubSite(SiteSection[SiteSummary]):
     """
 
     @cached_property
-    def builder_login(self) -> str | None:
+    def builder(self) -> GitHubAccount | None:
         """
-        The login of the account the site is read from GitHub with, ``None`` when it is
-        unknown.
+        The account the site is read from GitHub with, ``None`` when it is unknown.
         """
-        account = self.pull_request_source.account()
-        return None if account is None else account.login
+        return self.pull_request_source.account()
 
     def build(self, *, output: Path) -> SiteSummary:
         """
-        Render every repository, then the ranking of what to work on next when
-        :attr:`priority_policy` is given, the hub linking them, the stylesheet and logo
-        every page links, then the site's digest.
+        Render every repository, then the ranking of what to work on next, the hub
+        linking them, the stylesheet and logo every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's
@@ -688,15 +690,9 @@ class HubSite(SiteSection[SiteSummary]):
                 for site in prepared
             ]
         summary = SiteSummary.over_repositories(repositories=repositories)
-        ranking_panel = (
-            None
-            if self.priority_policy is None
-            else RankingPanel(
-                recommendations=self.write_recommendations(
-                    output=output, policy=self.priority_policy
-                ),
-                file_url=self.recommendations_url,
-            )
+        ranking_panel = RankingPanel(
+            recommendations=self.write_recommendations(output=output),
+            file_url=self.recommendations_url,
         )
         self.write_page(
             directory=output,
@@ -753,7 +749,7 @@ class HubSite(SiteSection[SiteSummary]):
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
-                builder_login=self.builder_login,
+                builder_login=None if self.builder is None else self.builder.login,
                 other_repositories=listed,
             )
         except PlansCheckoutFailedError as failure:
@@ -780,7 +776,7 @@ class HubSite(SiteSection[SiteSummary]):
     @staticmethod
     def read_priority_policy(
         *, registry: Repository, remote_root: str = GitHubAddress.WEB
-    ) -> PriorityPolicy | None:
+    ) -> PriorityPolicy:
         """
         :param registry: The repository whose notes hold the hub file.
         :param remote_root: Where repositories are fetched from, as
@@ -788,16 +784,16 @@ class HubSite(SiteSection[SiteSummary]):
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
-        :return: The policy the registry's notes hold, ``None`` when they hold none.
+        :return: The policy the registry's notes hold, else the default one.
         """
         policy_text = NotesBranch.read_registry_file(
             registry=registry,
             path=RecommenderProjectLocation.PRIORITY_POLICY,
             remote_root=remote_root,
         )
-        return (
-            None if policy_text is None else PriorityPolicy.from_yaml(text=policy_text)
-        )
+        if policy_text is None:
+            return DefaultPriorityPolicy.read_shipped()
+        return PriorityPolicy.from_yaml(text=policy_text)
 
     @property
     def recommendations_url(self) -> str:
@@ -806,29 +802,27 @@ class HubSite(SiteSection[SiteSummary]):
         """
         return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS.as_posix()}"
 
-    def write_recommendations(
-        self, *, output: Path, policy: PriorityPolicy
-    ) -> Recommendations:
+    def write_recommendations(self, *, output: Path) -> Recommendations:
         """
         Rank what the built repositories hold to work on and write the ranking as
         :attr:`SiteFile.RECOMMENDATIONS`.
 
         :param output: The site's root directory.
-        :param policy: The policy to rank by.
         :return: The ranking as written.
         """
-        owner = self.pull_request_source.account()
-        ranked_work = WorkRanker(policy=policy).rank(
+        ranked_work = WorkRanker(policy=self.priority_policy).rank(
             repositories=(
-                site.work_for(owner=owner) for site in self.built_repositories.values()
+                site.work_for(owner=self.builder)
+                for site in self.built_repositories.values()
             )
         )
         recommendations = Recommendations.from_ranked_work(
             ranked_work=ranked_work,
             locate_entry_point=lambda task: self.entry_point_of(task=task),
-            awaiting_review_limit=policy.awaiting_review_limit,
+            policy=self.priority_policy,
             built_at=self.built_at,
         )
+        output.mkdir(parents=True, exist_ok=True)
         TextFile(path=output / SiteFile.RECOMMENDATIONS).write(
             text=f"{json.dumps(recommendations.to_json(), indent=2)}\n"
         )
@@ -903,8 +897,8 @@ def main() -> int:
         pull_request_source=GitHubPullRequestSource(
             client=GitHubRestClient(response_store=response_store),
             reads_mergeable_states=True,
-            reads_changed_line_counts=priority_policy is not None,
-            reads_review_threads=priority_policy is not None,
+            reads_changed_line_counts=True,
+            reads_review_threads=True,
         ),
         hub=hub,
         publication_scope=PublicRepositoriesOnly(),

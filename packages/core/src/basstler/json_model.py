@@ -19,7 +19,7 @@ from pydantic import (
 )
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.fields import FieldInfo
-from pydantic_core import core_schema
+from pydantic_core import SchemaValidator, core_schema
 
 from basstler.class_property import classproperty
 from basstler.exceptions import DuplicateKeyError
@@ -106,6 +106,20 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         :raises pydantic.ValidationError: If the object does not have the model's shape.
         """
         return TypeAdapter(cls).validate_python(data, context=read)
+
+    @classmethod
+    def from_json_if_valid(cls, *, data: Any, read: object = None) -> Self | None:
+        """
+        :meth:`from_json` for data the program can go on without.
+
+        :param data: What may be the object.
+        :return: The object, ``None`` if it does not have the model's shape.
+        """
+        return SchemaValidator(
+            core_schema.with_default_schema(
+                TypeAdapter(cls).core_schema, default=None, on_error="default"
+            )
+        ).validate_python(data, context=read)
 
     def to_json(self) -> dict[str, Any]:
         """

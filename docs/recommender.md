@@ -2,8 +2,9 @@
 
 The recommender decides what to implement and in which order, across every plan of every
 repository a plan hub lists. It is a personal feature of the plan site: each person ranks
-by a policy they keep themselves. It is not part of a project's playbook, which configures
-a repository's hooks, skills and tools for everyone who works on it.
+by a policy they keep themselves, or by the default one until they write it. It is not part
+of a project's playbook, which configures a repository's hooks, skills and tools for
+everyone who works on it.
 
 ## How it is built
 
@@ -12,8 +13,8 @@ a repository's hooks, skills and tools for everyone who works on it.
 | The engine | `basstler-recommender` (`basstler.recommender`) | The policy model, the task sources and the ranking. It reads plans through basstler-plan and pull requests through basstler-github, and knows nothing of the site or of a playbook. |
 | The site | `basstler-hub` (`basstler.plan_site`) | Reads the policy from the registry's notes, runs the ranking in the site build, publishes its result and mounts the `basstler recommender` commands. |
 
-The engine installs with basstler and does nothing until a policy file exists. With one,
-every build of the plan site ranks what to work on next.
+The engine installs with basstler, and every build of the plan site ranks what to work on
+next.
 
 ## The ranking
 
@@ -119,15 +120,24 @@ does not order the tasks.
 The hub reads `recommendations.json` past every cache when it opens, and offers the newer
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then
 shows it; it starts no build on the published site. The site served on your own computer
-(`basstler plan-site serve`) ranks too when its registry's notes hold a policy, private
-repositories included, and its Refresh builds the site anew first. The published site
-ranks only the public repositories it publishes.
+(`basstler plan-site serve`) ranks too, private repositories included, and its Refresh builds
+the site anew first. The published site ranks only the public repositories it publishes.
 
 ## The policy file
 
 Every rule the ranking follows comes from one file, `_priorities.yaml`, in the plans
 directory of the notes branch of a person's own registry, next to `_hub.yaml`. The
 recommender itself names no repository, plan, topic or focus area.
+
+Until that file exists, the ranking follows the default policy basstler ships
+([`default-priorities.yaml`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/default-priorities.yaml)),
+and the hub says so. It declares no focus areas, so it never reports a `focus` as
+undeclared, nor a `size` that names none of its buckets. Your own file replaces it whole:
+nothing of the default is merged in. To start from the default, print it with
+`basstler recommender show-policy` and save it as your file. Once the file is yours, declare your
+`focus_areas` in it, or `basstler recommender check-focus` reports each `focus`, and size
+items by its bucket names, or the ranking reports each other `size`. Your file is read from
+the registry's notes, so a site served without a registry always ranks by the default.
 
 A policy that breaks a rule is refused with an error naming the rule and how to fix it,
 and a key no section reads is refused rather than ignored.
@@ -175,7 +185,7 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
-| `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
+| `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. Prints the default when the registry holds no policy or no registry is named. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 

@@ -282,21 +282,22 @@ class GitHubRequestTimedOut(GitHubUnreachableError):
 @dataclass(kw_only=True)
 class GraphQLErrorsReturned(DataclassException):
     """
-    Raised when GitHub answers a GraphQL request with errors.
+    Raised when GitHub refuses a GraphQL request, or answers one so that the rest of a
+    listing cannot be asked for.
     """
 
     messages: tuple[str, ...]
     """
-    Every message GitHub reported.
+    Every message GitHub reported, or why the listing ended early.
     """
 
     def error_message(self) -> str:
-        return "GitHub answered with errors: " + "; ".join(self.messages)
+        return "GitHub did not answer in full: " + "; ".join(self.messages)
 
     def suggest_correction(self) -> str:
         return (
             "Check that what the request names exists and that the account gh is "
-            "logged in as may read or change it: gh auth status"
+            "logged in as may read or change it (gh auth status), then try again"
         )
 
 
