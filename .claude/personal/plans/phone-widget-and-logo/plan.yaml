@@ -66,6 +66,7 @@ items:
   title: A page of the plan site that shows a command and copies it
   track: widget
   branch: claude/copy-command-page
+  pull_request_number: 740
   status: in progress
   difficulty: routine
   kind: feature
