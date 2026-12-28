@@ -157,9 +157,15 @@ details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 .scale.gap { border: 1.5px dashed var(--edge); }
 .scale.gap i { background: none; }
 .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: start; margin-top: 0.5rem; }
-.command code { padding: 0.6875rem 0.75rem; border-radius: 10px; background: var(--tint); font: 0.875rem/1.45 ui-monospace, monospace; white-space: pre-wrap; }
+.command code, .review-choices code { padding: 0.6875rem 0.75rem; border-radius: 10px; background: var(--tint); font: 0.875rem/1.45 ui-monospace, monospace; white-space: pre-wrap; }
 .start { margin: 0; white-space: pre-wrap; }
 .start + .start, .command + .start { margin-top: 4px; }
+
+/* %% reviewing a pull request */
+.review { margin-top: 0.5rem; }
+.review-choices { margin-top: 0.25rem; }
+.review-choices .choices { column-gap: 1.25rem; }
+.review-choices code { display: block; margin-top: 0.5rem; }
 
 /* %% links to the work that is named */
 .links { list-style: none; margin: 0; padding: 0; }
@@ -1825,6 +1831,81 @@ class SentenceAnswer extends Answer {
 
 const ANSWER_CLASSES = { needed: NeededAnswer, not_now: NotNowAnswer, wrong_rank: WrongRankAnswer, done: Answer, answer: SentenceAnswer };
 
+// %% reviewing a pull request
+
+const PULL_REQUEST_ADDRESS = /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/pull\/([1-9]\d*)$/;
+/** Each place a review command is pasted: its button, its explanation, the program and the options it always has. */
+const REVIEW_COPIES = [
+  ["Copy for a session", "Paste it in any Claude Code session", "/review-page", []],
+  ["Copy for a terminal", "Paste it in a terminal that has review-page; it opens the page in your browser", "review-page", ["--serve"]],
+];
+
+/** The first open pull request among the links, as OWNER/REPO#N, or nothing. */
+function openPullRequestOf(links) {
+  for (const { kind, url, state } of listOf(links)) {
+    const address = kind === "pull_request" && textOf(state).startsWith("open") && PULL_REQUEST_ADDRESS.exec(textOf(url));
+    if (address) return `${address[1]}/${address[2]}#${address[3]}`;
+  }
+  return "";
+}
+
+/** Copy the text of an element; where the browser refuses, the element is shown and selected. */
+async function copyText(button, label, element) {
+  try {
+    await navigator.clipboard.writeText(element.textContent);
+    button.textContent = "Copied";
+  } catch {
+    element.hidden = false;
+    getSelection().selectAllChildren(element);
+    button.textContent = "Selected";
+  }
+  setTimeout(() => { button.textContent = label; }, 2_000);
+}
+
+/** An entry's button to review its pull request, and the choices it unfolds. */
+class Review {
+  constructor() {
+    this.pullRequest = "";
+    this.arrow = build("span", { attributes: { "aria-hidden": "true" } }, "\u25be");
+    this.opener = build("button", { type: "button", onclick: () => this.toggle(), attributes: { "aria-expanded": "false" } }, "Review ", this.arrow);
+    this.values = build("input", { type: "checkbox", checked: true });
+    this.agents = build("input", { type: "checkbox", checked: true });
+    this.code = build("code", { hidden: true });
+    const boxes = [
+      build("label", { className: "tick", title: "Runs the pull request's tests on the computer that builds the page" }, this.values, "With values"),
+      build("label", { className: "tick", title: "Uses your Claude usage" }, this.agents, "With agents"),
+    ];
+    const buttons = REVIEW_COPIES.map(([label, title, program, options]) => {
+      const button = build("button", { type: "button", className: "main", title }, label);
+      button.onclick = () => this.copy(button, label, program, options);
+      return button;
+    });
+    this.choices = build("div", { className: "review-choices", hidden: true },
+      build("div", { className: "choices" }, ...boxes), build("div", { className: "choices" }, ...buttons), this.code);
+    this.element = build("div", { className: "review", hidden: true }, this.opener, this.choices);
+  }
+
+  show(pullRequest) {
+    if (pullRequest !== this.pullRequest) this.code.hidden = true;
+    this.pullRequest = pullRequest;
+    this.element.hidden = !pullRequest;
+  }
+
+  toggle() {
+    tapGuard.ignoreSecondTap();
+    this.choices.hidden = !this.choices.hidden;
+    this.opener.setAttribute("aria-expanded", String(!this.choices.hidden));
+    this.arrow.textContent = this.choices.hidden ? "\u25be" : "\u25b4";
+  }
+
+  copy(button, label, program, options) {
+    const flags = [...options, this.values.checked && "--values", !this.agents.checked && "--no-agents"];
+    this.code.textContent = [program, this.pullRequest, ...flags].filter(Boolean).join(" ");
+    this.code.hidden = true;
+    copyText(button, label, this.code);
+  }
+}
+
 // %% one recommendation
 
 const isLikely = ({ certainty }) => certainty === "likely";
@@ -1845,6 +1926,7 @@ class Recommendation {
     this.later = build("p", { className: "later", hidden: true });
     this.firstStep = build("p", { className: "first-step", hidden: true });
     this.links = build("div");
+    this.review = new Review();
     this.origin = build("div");
     this.summary = build("summary");
     this.more = build("div");
@@ -1852,7 +1934,7 @@ class Recommendation {
     this.element = build("li", {}, this.facts, this.title, this.firstStep, this.goal, this.firstReason, this.given,
       ...this.answers.map((answer) => answer.asked).filter((asked) => asked.childElementCount),
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
-      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.later, this.links, this.origin, this.fold);
+      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.later, this.links, this.review.element, this.origin, this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
   }
 
@@ -1911,6 +1993,8 @@ class Recommendation {
     this.firstStep.replaceChildren((step && linkTo(place, step)) || step);
     this.firstStep.hidden = !step;
     this.links.replaceChildren(...linkList(content.links));
+    const pullRequest = openPullRequestOf(content.links);
+    this.review.show(pullRequest);
     this.origin.replaceChildren(...Recommendation.origin(content));
     this.summary.textContent = others.length ? "More reasons, what it helps, how to start" : "What it helps, how to start";
     const novelty = textsOf(content.why_new);
@@ -1920,7 +2004,7 @@ class Recommendation {
     const details = textOf(content.details) ? [build("h3", {}, "Details"), build("p", { className: "start" }, textOf(content.details))] : [];
     this.more.replaceChildren(...choice, ...reasons,
       build("h3", {}, "What it helps"), Recommendation.helps(fieldsOf(content.helps)),
-      build("h3", {}, "How to start"), ...Recommendation.start({ ...start, action }), ...details);
+      build("h3", {}, "How to start"), ...Recommendation.start({ ...start, action }, Boolean(pullRequest)), ...details);
   }
 
   /** A goal in one line: its name, its day, the days left and whether there is enough time. */
@@ -1965,30 +2049,23 @@ class Recommendation {
     }));
   }
 
-  static start({ action, command, url, text }) {
+  static start({ action, command, url, text }, isReviewOffered) {
+    const isRepeated = isReviewOffered && textOf(command).startsWith("/review-page ");
     const link = linkTo(url, "Open the page");
     const parts = [
       action && build("p", { className: "start" }, action),
       textOf(text) !== action && textOf(text) && build("p", { className: "start" }, textOf(text)),
-      textOf(command) && Recommendation.command(textOf(command)),
+      !isRepeated && textOf(command) && Recommendation.command(textOf(command)),
       link && build("p", { className: "start" }, link),
     ].filter(Boolean);
-    return parts.length ? parts : [build("p", { className: "start soft" }, "Nothing was given for this one.")];
+    if (parts.length) return parts;
+    return [build("p", { className: "start soft" }, isRepeated ? "With the Review button above." : "Nothing was given for this one.")];
   }
 
   static command(command) {
     const code = build("code", {}, command);
     const button = build("button", {}, "Copy");
-    button.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(command);
-        button.textContent = "Copied";
-      } catch {
-        getSelection().selectAllChildren(code);
-        button.textContent = "Selected";
-      }
-      setTimeout(() => { button.textContent = "Copy"; }, 2_000);
-    };
+    button.onclick = () => copyText(button, "Copy", code);
     return build("div", { className: "command" }, code, button);
   }
 }
