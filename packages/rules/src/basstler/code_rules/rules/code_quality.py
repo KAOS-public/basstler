@@ -10,11 +10,14 @@ from typing import override
 from krrood.exceptions import DataclassException
 from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.dataclass_field_descriptor import DataclassFieldDescriptor
+from krrood.patterns.interface import Interface
+from krrood.patterns.mixin import Mixin
 
 from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.core_boundary import CoreBoundaryChecker
+from basstler.code_rules.declared_class_kind import DeclaredClassKindChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.field_accessor_definition import (
     HandWrittenFieldAccessorChecker,
@@ -41,6 +44,7 @@ from basstler.code_rules.ruff_rules import (
     RuffSetting,
 )
 from basstler.code_rules.rule import CodeReference, Section
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.playbook.playbook import PlaybookFileVariable
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -312,6 +316,19 @@ class CodeStyleRules(Section):
         "Use dataclasses: a `ValidatedJSONModel` for data parsed from outside the "
         "program (an API response, a configuration file, a command's input), plain "
         "dataclasses everywhere else"
+    )
+
+    DECLARED_CLASS_KINDS = (
+        "Every class outside the tests is a dataclass, an interface or a mixin: it "
+        "has the `@dataclass` decorator itself, or names "
+        f"{CodeReference(target=Interface).path} or "
+        f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
+        "from one the project does not control, such as an `Enum`, a metaclass or a "
+        "class of an installed library, is exempt, and so are one its base makes a "
+        f"dataclass, as {CodeReference(target=ValidatedJSONModel).path} does, and one "
+        "an `Enum` mixes in",
+        (),
+        DeclaredClassKindChecker(),
     )
 
     DIVIDE_FILES_INTO_SECTIONS = (

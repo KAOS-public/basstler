@@ -1465,6 +1465,27 @@ class DocstringSnippet(PathEnumeration):
     """
 
 
+class DeclaredClassKindSnippet(PathEnumeration):
+    """
+    Python sources the check of what kind each class is declared as reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "declared-class-kinds"
+    """
+    The directory holding them.
+    """
+
+    CLASSES = DIRECTORY / "classes.py"
+    """
+    Classes of every declared kind and of none.
+    """
+
+    UNIMPORTABLE = DIRECTORY / "unimportable.py"
+    """
+    Classes of a module importing one that is not installed.
+    """
+
+
 class PositionalParametersSnippet(PathEnumeration):
     """
     Python sources the checks of positional fields and parameters read.
