@@ -10,11 +10,12 @@
   </header>
 
   <p class="empty" {{ copy_page_attribute.NO_COMMAND }}>This address holds no command to copy.</p>
-  <div {{ copy_page_attribute.COMMAND_PANEL }} hidden>
+  <div {{ copy_page_attribute.COMMAND_PLACE }}></div>
+  <template {{ copy_page_attribute.COMMAND_TEMPLATE }}>
     <pre class="copy-page-command" {{ copy_page_attribute.COMMAND }}></pre>
     <button type="button" class="action-button copy-page-button" {{ copy_page_attribute.COPY_BUTTON }}>Copy</button>
     <p class="lede">Read the command, copy it, then paste it into Claude Code. This page sends it nowhere.</p>
-  </div>
+  </template>
 {% endblock %}
 
 {% block scripts %}

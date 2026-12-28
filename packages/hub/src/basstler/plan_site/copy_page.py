@@ -21,9 +21,15 @@ class CopyPageAttribute(StrEnum):
     The data attributes marking what the copy page's script reads and rewrites.
     """
 
-    COMMAND_PANEL = "data-copy-page-panel"
+    COMMAND_PLACE = "data-copy-page-place"
     """
-    On the command together with its button, hidden while the address holds none.
+    On the element holding the command and its button, empty while the address holds no
+    command.
+    """
+
+    COMMAND_TEMPLATE = "data-copy-page-template"
+    """
+    On the markup :attr:`COMMAND_PLACE` is filled with, anew for each command.
     """
 
     COMMAND = "data-copy-page-command"

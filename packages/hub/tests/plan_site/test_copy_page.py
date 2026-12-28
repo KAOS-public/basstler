@@ -91,6 +91,23 @@ def test_opening_another_command_in_the_same_tab_starts_afresh(
     assert button.text_content() == label
 
 
+def test_another_command_is_shown_without_loading_the_page_again(
+    browser_page: Page, copy_page_url: str
+):
+    """
+    A phone without a connection still shows the next command, and never the one before.
+    """
+    browser_page.goto(f"{copy_page_url}#first")
+    browser_page.evaluate("window.isSameDocument = true")
+
+    browser_page.goto(f"{copy_page_url}#second")
+
+    expect(part(page=browser_page, attribute=CopyPageAttribute.COMMAND)).to_have_text(
+        "second"
+    )
+    assert browser_page.evaluate("window.isSameDocument")
+
+
 def test_nothing_is_copied_before_the_button_is_pressed(
     browser_page: Page, copy_page_url: str
 ):
