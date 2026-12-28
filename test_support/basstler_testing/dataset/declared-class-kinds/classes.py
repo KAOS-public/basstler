@@ -5,7 +5,7 @@ Classes of every declared kind, next to those that are of none.
 from __future__ import annotations
 
 import dataclasses
-from abc import ABC, abstractmethod
+from abc import ABC, ABCMeta, abstractmethod
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from http.server import BaseHTTPRequestHandler
@@ -76,6 +76,22 @@ class HandlerChild(Handler):
 
 
 class HandlerWithOwnBase(Decorated, BaseHTTPRequestHandler):
+    pass
+
+
+class Registering(type):
+    pass
+
+
+class RegisteringChild(Registering):
+    pass
+
+
+class AbstractRegistering(ABCMeta):
+    pass
+
+
+class Registered(metaclass=Registering):  # violation
     pass
 
 
