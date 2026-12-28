@@ -772,7 +772,7 @@ class LiveProgressPage(HasSiteAssets, TemplatePage, ABC):
 class HubPage(LiveProgressPage):
     """
     The hub page: a card per registered repository, and the ranking of what to work on
-    next when the site publishes one.
+    next.
     """
 
     site: SiteSummary
@@ -780,9 +780,9 @@ class HubPage(LiveProgressPage):
     The whole site, whose repositories are listed in the order they should appear.
     """
 
-    ranking_panel: RankingPanel | None = field(default=None, kw_only=True)
+    ranking_panel: RankingPanel
     """
-    The ranking of what to work on next, ``None`` when the site publishes none.
+    The ranking of what to work on next.
     """
 
     @classproperty

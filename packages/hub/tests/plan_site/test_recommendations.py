@@ -1003,7 +1003,7 @@ def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     )
 
 
-def test_a_build_given_no_policy_ranks_by_the_default_and_says_so(
+def test_a_build_ranking_by_the_default_policy_says_so(
     hub_site: HubSite, registry_remotes: Path, tmp_path: Path
 ):
     """
@@ -1016,6 +1016,7 @@ def test_a_build_given_no_policy_ranks_by_the_default_and_says_so(
         hub=hub_site.hub,
         publication_scope=EveryRepository(),
         remote_root=str(registry_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
     notice = DefaultPriorityPolicy.default_policy_notice
     assert published_recommendations(output).default_policy_notice == notice

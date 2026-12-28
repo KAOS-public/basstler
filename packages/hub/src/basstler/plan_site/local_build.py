@@ -32,10 +32,7 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import SiteBuild
 from basstler.plan_site.publication_scope import EveryRepository
-from basstler.recommender.priority_policy import (
-    DefaultPriorityPolicy,
-    PriorityPolicy,
-)
+from basstler.recommender.priority_policy import PriorityPolicy
 
 # %% building
 
@@ -54,17 +51,16 @@ def build_local_site(
     address: SiteAddress,
     pull_request_source: PullRequestSource,
     output: Path,
+    priority_policy: PriorityPolicy,
     github: GitHubWriter | None = None,
-    priority_policy: PriorityPolicy | None = None,
 ) -> None:
     """
     :param selection: Which repositories to publish.
     :param address: The address the site is served from.
     :param pull_request_source: Where the live pull request state comes from.
     :param output: The directory to write the site into.
+    :param priority_policy: The policy to rank what to work on next by.
     :param github: What lists the viewer's repositories.
-    :param priority_policy: The policy to rank what to work on next by, ``None`` for
-        the default one.
     """
     hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
     HubSite(
@@ -73,7 +69,7 @@ def build_local_site(
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=selection.remote_root,
-        priority_policy=priority_policy or DefaultPriorityPolicy.read_shipped(),
+        priority_policy=priority_policy,
     ).build(output=output)
 
 

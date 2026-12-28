@@ -369,6 +369,31 @@ def test_github_source_reading_no_changed_lines_leaves_them_unread():
     assert source.pull_request(reference=OPEN_PULL_REQUEST).changed_line_count is None
 
 
+def test_github_source_leaves_changed_lines_it_may_not_read_unknown(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    The draft is listed, and its read on its own is refused as over the rate limit is.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={listing_path(repository): [[draft]]},
+            refusal=HTTPStatus.FORBIDDEN,
+        ),
+        reads_check_states=False,
+        reads_mergeable_states=True,
+        reads_changed_line_counts=True,
+    )
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert record.changed_line_count is None
+    assert str(OPEN_PULL_REQUEST) in caplog.text
+
+
 # %% reading unresolved review threads
 
 
@@ -585,6 +610,44 @@ def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
 
     assert source.open_issues(repository=repository) == []
     assert str(repository) in caplog.text
+
+
+def test_github_source_lists_no_issues_when_a_later_page_is_refused(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    A part of the issues would read as all of them, so none are listed.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    path = issue_listing_path(repository)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={path: [recorded_answer(RecordedRankedWorkAnswer.OPEN_ISSUES)]},
+            listings_cut_short=frozenset({path}),
+            refusal=HTTPStatus.FORBIDDEN,
+        )
+    )
+
+    assert source.open_issues(repository=repository) == []
+    assert str(repository) in caplog.text
+
+
+def test_github_source_asks_for_the_issue_listing_once():
+    """
+    Finding out whether the listing is refused reads no page a second time.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    path = issue_listing_path(repository)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository), pages={path: [[]]}
+        )
+    )
+
+    source.open_issues(repository=repository)
+
+    assert source.client.reads.count(path) == 1
 
 
 def test_github_source_reads_the_account_it_reads_github_with():

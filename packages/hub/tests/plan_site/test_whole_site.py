@@ -17,6 +17,7 @@ from basstler.plan_site.exceptions import RegistryUnreadableError
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.plan_site.hub import PlanHub, SiteAddress
 
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -67,6 +68,7 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
     return output
 

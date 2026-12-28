@@ -643,9 +643,7 @@ class HubSite(SiteSection[SiteSummary]):
     :meth:`Repository.clone_url_under` takes it.
     """
 
-    priority_policy: PriorityPolicy = field(
-        default_factory=DefaultPriorityPolicy.read_shipped
-    )
+    priority_policy: PriorityPolicy = field(kw_only=True)
     """
     The policy what to work on next is ranked by.
     """

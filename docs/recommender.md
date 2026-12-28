@@ -132,8 +132,10 @@ recommender itself names no repository, plan, topic or focus area.
 Until that file exists, the ranking follows the default policy basstler ships
 ([`default-priorities.yaml`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/default-priorities.yaml)),
 and the hub says so. It declares no focus areas, so it never reports a `focus` as
-undeclared. Your own file replaces it whole: nothing of the default is merged in. To start
-from the default, print it with `basstler recommender show-policy` and save it as your file.
+undeclared, nor a `size` that names none of its buckets. Your own file replaces it whole:
+nothing of the default is merged in. To start from the default, print it with
+`basstler recommender show-policy` and save it as your file. Your file is read from the
+registry's notes, so a site served without a registry always ranks by the default.
 
 A policy that breaks a rule is refused with an error naming the rule and how to fix it,
 and a key no section reads is refused rather than ignored.
@@ -181,7 +183,7 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
-| `basstler recommender show-policy` | Reads the registry's policy, or the default one without it, checks it and prints it. |
+| `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. Prints the default when the registry holds no policy or no registry is named. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 

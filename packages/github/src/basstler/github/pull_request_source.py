@@ -234,11 +234,9 @@ class GitHubPullRequestSource(PullRequestSource):
     repository; off, they stay unknown.
     """
 
-    own_reads: dict[PullRequestReference, PullRequestRecord | None] = field(
-        default_factory=dict
-    )
+    own_reads: dict[PullRequestReference, GitHubResponse] = field(default_factory=dict)
     """
-    Every pull request read on its own so far, ``None`` for one that cannot be read.
+    GitHub's answer to every pull request read on its own so far.
     """
 
     review_states: dict[
@@ -397,34 +395,35 @@ class GitHubPullRequestSource(PullRequestSource):
         :return: What reading it on its own says about its conflicts - a listing leaves
             that out - or ``None`` when it cannot be read or GitHub reports none.
         """
-        own_read = self.read_on_its_own(reference=reference)
-        return None if own_read is None else own_read.mergeable_state
+        body = self.body_if_present(answer=self.read_on_its_own(reference=reference))
+        if body is None:
+            return None
+        return PullRequestRecord.from_api(api_record=body).mergeable_state
 
     def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
         """
         :param reference: An open pull request.
         :return: How many lines reading it on its own says it adds and deletes - a
-            listing leaves that out - or ``None`` when it cannot be read.
+            listing leaves that out - or ``None`` when it cannot be read, which is
+            reported.
         """
-        own_read = self.read_on_its_own(reference=reference)
-        return None if own_read is None else own_read.changed_line_count
+        answer = self.read_on_its_own(reference=reference)
+        if answer.failure is not None:
+            logger.warning(
+                f"cannot read how many lines {reference} changes, so it stays unknown: "
+                f"{answer.failure.error_message()}"
+            )
+            return None
+        return PullRequestRecord.from_api(api_record=answer.body).changed_line_count
 
-    def read_on_its_own(
-        self, *, reference: PullRequestReference
-    ) -> PullRequestRecord | None:
+    def read_on_its_own(self, *, reference: PullRequestReference) -> GitHubResponse:
         """
         :param reference: A pull request.
-        :return: It as GitHub answers a read of it alone, asked once, or ``None`` when
-            it cannot be read.
+        :return: GitHub's answer to a read of it alone, asked once.
         """
         if reference not in self.own_reads:
-            api_record = self.read_if_present(
+            self.own_reads[reference] = self.client.attempt_get(
                 path=f"/{reference.repository.pull_request_path(number=reference.number)}"
-            )
-            self.own_reads[reference] = (
-                None
-                if api_record is None
-                else PullRequestRecord.from_api(api_record=api_record)
             )
         return self.own_reads[reference]
 
@@ -595,7 +594,8 @@ class GitHubPullRequestSource(PullRequestSource):
         if self.read_failure_of(repository=repository) is not None:
             return []
         listing_path = f"/{repository.issue_listing_path(query=IssueListing().query)}"
-        refusal = self.client.attempt_get(path=listing_path).failure
+        pages = self.client.attempt_pages(path=listing_path)
+        refusal = pages[-1].failure
         if refusal is not None:
             logger.warning(
                 f"cannot list the issues of {repository}, so they are left out: "
@@ -603,8 +603,7 @@ class GitHubPullRequestSource(PullRequestSource):
             )
             return []
         listed = (
-            AuthoredIssue.from_json(data=entry)
-            for entry in self.client.get_entries(path=listing_path)
+            AuthoredIssue.from_json(data=entry) for page in pages for entry in page.body
         )
         return [issue for issue in listed if issue.pull_request_links is None]
 
@@ -647,7 +646,16 @@ class GitHubPullRequestSource(PullRequestSource):
         :return: The response, or ``None`` if the repository does not have it.
         :raises GitHubRequestFailed: If the API refused the read for any other reason.
         """
-        answer = self.client.attempt_get(path=path)
+        return self.body_if_present(answer=self.client.attempt_get(path=path))
+
+    @staticmethod
+    def body_if_present(*, answer: GitHubResponse) -> Mapping[str, Any] | None:
+        """
+        :param answer: GitHub's answer to the read of an issue or pull request.
+        :return: The issue or pull request, or ``None`` if the repository does not have
+            it.
+        :raises GitHubCallFailed: If the read failed for any other reason.
+        """
         if (
             isinstance(answer.failure, GitHubRequestFailed)
             and answer.failure.status in ABSENT_NUMBER_STATUSES

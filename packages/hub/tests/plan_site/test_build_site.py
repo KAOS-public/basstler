@@ -43,6 +43,7 @@ from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
@@ -484,6 +485,7 @@ def hub_site(
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(dataset_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
 

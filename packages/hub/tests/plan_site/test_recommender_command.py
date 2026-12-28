@@ -145,16 +145,34 @@ def test_a_registry_without_a_policy_shows_the_default_and_how_to_replace_it(
     )
 
 
-def test_a_checkout_naming_no_registry_is_refused_for_that(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_the_default_policy_is_shown_where_no_registry_is_named(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ):
     """
     Outside any checkout there are no notes to name a registry.
     """
     monkeypatch.chdir(tmp_path)
 
+    status = show_policy()
+
+    assert (status, capsys.readouterr().out.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        DefaultPriorityPolicy.read_shipped().render().strip(),
+    )
+
+
+def test_the_focus_check_is_refused_where_no_registry_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    With no registry no plan is checked, which is not a pass.
+    """
+    monkeypatch.chdir(tmp_path)
+
     with pytest.raises(NoRegistryNamed) as refused:
-        show_policy()
+        check_focus()
 
     assert refused.value.working_directory == tmp_path
 
@@ -169,17 +187,19 @@ def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
     assert refused.value.registry == REGISTRY
 
 
-def test_a_registry_without_a_hub_file_shows_no_policy(tmp_path: Path):
+def test_a_registry_without_a_hub_file_shows_its_policy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
     """
-    Notes holding a policy but no hub file are not a registry's.
+    The policy can be written and checked before the hub file is.
     """
     publish_registry(tmp_path)
 
-    with pytest.raises(RegistryFileMissing) as refused:
-        show_policy(REGISTRY, str(tmp_path))
+    status = show_policy(REGISTRY, str(tmp_path))
 
-    assert refused.value == RegistryFileMissing(
-        registry=REGISTRY, path=SiteProjectLocation.PLAN_HUB
+    assert (status, capsys.readouterr().out.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        POLICY.render().strip(),
     )
 
 

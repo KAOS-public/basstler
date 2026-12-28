@@ -153,6 +153,24 @@ def test_paging_asks_for_each_page_by_number_until_no_next_page_is_linked(
     ]
 
 
+def test_attempted_paging_ends_at_the_page_github_refuses(api_server, client):
+    """
+    The pages before the refused one are answered as they were read.
+    """
+    first = [{"number": 1}]
+    api_server.responses[str(LISTING.page(number=1))] = CannedResponse(
+        body=first, next_page_link=True
+    )
+    api_server.responses[str(LISTING.page(number=2))] = CannedResponse(
+        body=None, status=HTTPStatus.FORBIDDEN
+    )
+
+    answered, refused = client.attempt_pages(path=LISTING.target)
+
+    assert (answered.body, answered.failure) == (first, None)
+    assert refused.is_forbidden
+
+
 def test_paging_a_path_with_no_query_adds_the_page_as_the_only_parameter(
     api_server, client
 ):

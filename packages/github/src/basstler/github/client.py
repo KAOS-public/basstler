@@ -196,6 +196,17 @@ class GitHubFullClient(GitHubClient, GitHubAttemptClient, GitHubFullReader, ABC)
     as the caller chooses.
     """
 
+    @abstractmethod
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
+        """
+        :param path: The listing's path, without a page number.
+        :return: The answer to each page, first page first, ending at the first one
+            refused, whose answer carries the refusal.
+        """
+
+    def get_pages(self, *, path: str) -> list[Any]:
+        return [page.raise_if_failed() for page in self.attempt_pages(path=path)]
+
 
 # %% the implementation
 
@@ -600,16 +611,14 @@ class GitHubHttpClient(GitHubFullClient, ABC):
     def attempt_get(self, *, path: str) -> GitHubResponse:
         return self._read(path=path)
 
-    def get_pages(self, *, path: str) -> list[Any]:
-        pages: list[Any] = []
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
+        pages: list[GitHubResponse] = []
         for page_number in itertools.count(1):
-            response = self._read(
-                path=self._page_path(path=path, page_number=page_number)
-            )
-            pages.append(response.raise_if_failed())
-            if not response.has_next_page:
+            page = self._read(path=self._page_path(path=path, page_number=page_number))
+            pages.append(page)
+            if not page.has_next_page:
                 break
-        return pages
+        return tuple(pages)
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return self._exchange(

@@ -161,6 +161,18 @@ def test_a_focus_is_never_undeclared_under_the_default_policy(
     ) == ((), ())
 
 
+def test_a_size_naming_no_bucket_is_never_unknown_under_the_default_policy(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    The owner chose none of the default's buckets, so no estimate is a mistake.
+    """
+    items = [manifest_item("a", size="XXL")]
+    plan = Plan.from_mapping(data=minimal_plan(items=items))
+
+    assert default_policy.unknown_size_of_item(item=plan.items[0]) == ()
+
+
 def test_an_owners_policy_declaring_no_area_still_reports_a_focus():
     """
     Only the default leaves a focus unreported, not every policy without areas.

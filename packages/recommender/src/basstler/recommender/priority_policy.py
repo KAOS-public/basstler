@@ -499,6 +499,24 @@ class PriorityPolicy(PolicySection):
             if area_name not in self.focus_area_names
         )
 
+    def unknown_size_of_item(self, *, item: Item) -> tuple[UnknownManifestValue, ...]:
+        """
+        :param item: An item of a valid plan.
+        :return: The item's size estimate when it names none of :attr:`size_buckets`.
+        """
+        if (
+            item.size_estimate is None
+            or self.size_bucket_named(bucket_name=item.size_estimate) is not None
+        ):
+            return ()
+        return (
+            UnknownManifestValue(
+                key=ManifestKey.SIZE,
+                value=item.size_estimate,
+                item_identifier=item.identifier,
+            ),
+        )
+
     def size_bucket_holding(self, *, changed_line_count: int) -> SizeBucket:
         """
         :param changed_line_count: How many lines a change adds and deletes together.
@@ -541,10 +559,10 @@ class DefaultPriorityPolicy(PriorityPolicy):
         :attr:`PriorityPolicy.default_policy_notice`, always given.
         """
         return (
-            "This is basstler's default priority policy. To rank by your own, save it as "
-            f"{RecommenderProjectLocation.PRIORITY_POLICY.as_posix()} on the notes branch "
-            "of the repository holding your hub file; it replaces the default whole. "
-            "`basstler recommender show-policy` prints the default to start from."
+            "This is the default priority policy. To set your own, save what "
+            "'basstler recommender show-policy' prints as "
+            f"{RecommenderProjectLocation.PRIORITY_POLICY.name} beside your registry's "
+            "hub file."
         )
 
     @classmethod
@@ -564,5 +582,12 @@ class DefaultPriorityPolicy(PriorityPolicy):
         """
         :meth:`PriorityPolicy._undeclared_areas_among`: none, since declaring areas is
         left to the owner's own policy.
+        """
+        return ()
+
+    def unknown_size_of_item(self, *, item: Item) -> tuple[UnknownManifestValue, ...]:
+        """
+        :meth:`PriorityPolicy.unknown_size_of_item`: none, since the owner chose none of
+        the buckets.
         """
         return ()
