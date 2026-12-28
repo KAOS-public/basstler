@@ -111,6 +111,11 @@ copies its command, or Open for an issue. Why says where the task ranks and what
 about it. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
 
+The site also has a page at `copy/` for a surface that can open a link but not copy text,
+such as a widget on a phone. It shows the command that stands URL-encoded after the `#` of
+its address, as in `<site>/copy/#%2Fplan-item-kickoff%20my-plan%20my-item`, with a button
+that copies it. A browser never sends that part of an address to a server.
+
 Beside "committed items waiting on it", a task shows "can start once this lands": how many
 of those items cannot start yet, and can once its work lands. They are not started, have
 neither a blocker nor an open pull request, and everything else their `depends_on` names is

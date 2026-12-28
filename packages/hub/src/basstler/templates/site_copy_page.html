@@ -1,0 +1,25 @@
+{% extends "site_layout.html" %}
+{% from "site_parts.html" import site_logo with context %}
+{% block title %}Copy a command{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+  <header class="masthead">
+    <p class="crumbs"><a href="{{ hub_url }}">All repositories</a> › Copy a command</p>
+    {{ site_logo() }}<p class="eyebrow">Plan Hub</p>
+    <h1>Copy a command</h1>
+  </header>
+
+  <p class="empty" {{ copy_page_attribute.NO_COMMAND }}>This address holds no command to copy.</p>
+  <div {{ copy_page_attribute.COMMAND_PANEL }} hidden>
+    <pre class="copy-page-command" {{ copy_page_attribute.COMMAND }}></pre>
+    <button type="button" class="action-button copy-page-button" {{ copy_page_attribute.COPY_BUTTON }}>Copy</button>
+    <p class="lede">Read the command, copy it, then paste it into Claude Code. It stays on this device.</p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% include copy_command_script_template %}
+{% include copy_page_script_template %}
+</script>
+{% endblock %}

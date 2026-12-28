@@ -96,6 +96,7 @@ from basstler_testing.plan.other_repository_notes import item_in_other_repositor
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
+from .browser_script import BrowserScript
 from .plan_page_builders import SampleSiteAssets
 
 NOTES_REPOSITORY = SiteRepository.NOTES.value
@@ -1144,11 +1145,6 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
     assert PRIVATE_ITEM_TITLE not in ranking
 
 
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-The script standing in for the browser's clipboard, recording what is copied.
-"""
-
 PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
 """
 The script saying whether the page is no wider than the browser's window.
@@ -1349,7 +1345,7 @@ def test_a_tasks_action_button_copies_its_command(
     The open item's pull request stage leads the day's queue; its action copies its
     command.
     """
-    served.page.add_init_script(path=CLIPBOARD_RECORDER)
+    served.page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     served.open_page()
     served.page.locator(".do-now .task-actions .action-button:visible").click()
     assert served.page.evaluate("window.copiedTexts") == [
