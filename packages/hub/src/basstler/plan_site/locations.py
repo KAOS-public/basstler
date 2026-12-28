@@ -27,6 +27,11 @@ class SiteTemplate(PathEnumeration):
     The one stylesheet every page of the site links.
     """
 
+    LOGO = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "logo.svg")
+    """
+    basstler's logo as drawn for small sizes, in the colours of the reader's scheme.
+    """
+
     LAYOUT = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_layout.html")
     """
     The document every page of the site fills in.

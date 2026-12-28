@@ -189,6 +189,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         return "/local-build"
 
     @classproperty
+    def logo_path(cls) -> str:
+        """
+        The path the site's logo is served under.
+        """
+        return f"/{SiteFile.LOGO.as_posix()}"
+
+    @classproperty
     def release_update_path(cls) -> str:
         """
         The path the page's Update button posts to.
@@ -407,6 +414,11 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if item_records is not None:
             self.send_json(body=item_records.to_json())
             return
+        if path == LocalSiteServer.logo_path:
+            # The page shown before the first build has the logo as its icon too.
+            self.directory = SiteTemplate.LOGO.parent.as_posix()
+            super().do_GET()
+            return
         is_page = path.endswith(("/", f"/{SiteFile.PAGE.as_posix()}"))
         if is_page:
             self.server.site.refresh_if_stale()
@@ -563,6 +575,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             failure=state.failure,
             rebuilding=state.rebuilding,
             build_state_path=LocalSiteServer.build_state_path,
+            logo_path=LocalSiteServer.logo_path,
             poll_milliseconds=round(
                 self.server.rebuild_poll_interval / timedelta(milliseconds=1)
             ),

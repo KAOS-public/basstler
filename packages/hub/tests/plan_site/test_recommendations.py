@@ -92,6 +92,8 @@ from basstler_testing.plan.other_repository_notes import item_in_other_repositor
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
+from .plan_page_builders import SampleSiteAssets
+
 NOTES_REPOSITORY = SiteRepository.NOTES.value
 """
 The repository whose notes hold the dataset's plans, the hub file and the policy.
@@ -105,11 +107,6 @@ A policy giving daily slots to every task source the ranking has.
 RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS.as_posix()}"
 """
 Where the site under test serves the ranking's file.
-"""
-
-STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET.as_posix()}"
-"""
-Where the site under test serves its stylesheet.
 """
 
 OPEN_ITEM = FIRST_PLAN.items[1]
@@ -882,7 +879,7 @@ def test_the_hub_shows_how_many_items_can_start_once_a_task_lands(
     )
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(
             recommendations=with_waiting_items, file_url=RANKING_FILE_URL
         ),
@@ -912,7 +909,7 @@ def test_the_hub_lists_an_item_held_by_a_blocker_apart_from_what_waits_on_others
 
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(recommendations=ranking, file_url=RANKING_FILE_URL),
     ).render()
 
@@ -937,7 +934,7 @@ def test_the_hub_shows_a_finding_with_how_to_fix_it(
     )
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(
             recommendations=with_finding, file_url=RANKING_FILE_URL
         ),
@@ -1182,7 +1179,9 @@ def write_hub(site_directory: Path, summary: SiteSummary, panel: RankingPanel) -
     """
     TextFile(path=site_directory / SiteFile.PAGE).write(
         text=HubPage(
-            site=summary, stylesheet_url=STYLESHEET_URL, ranking_panel=panel
+            site=summary,
+            site_assets=SampleSiteAssets.SAMPLE_SITE.value,
+            ranking_panel=panel,
         ).render()
     )
 

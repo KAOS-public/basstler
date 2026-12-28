@@ -75,6 +75,7 @@ from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -84,6 +85,7 @@ from basstler.plan_site.recommendations import (
     RankingPanel,
     TaskEntryPoint,
 )
+from basstler.plan_site.site_assets import SiteAssets
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.task_source import RepositoryWork
@@ -132,6 +134,11 @@ class SiteFile(PathEnumeration):
     STYLESHEET = Path("site.css")
     """
     The one stylesheet every page links, at the site's root.
+    """
+
+    LOGO = Path(SiteTemplate.LOGO.name)
+    """
+    The logo every page shows, at the site's root.
     """
 
     RECOMMENDATIONS = Path("recommendations.json")
@@ -322,11 +329,14 @@ class SiteSection[SectionCard: ProgressCard](ABC):
     """
 
     @property
-    def stylesheet_url(self) -> str:
+    def site_assets(self) -> SiteAssets:
         """
-        The address of the site's one stylesheet, which every page links.
+        Where the site serves the stylesheet and logo every page links.
         """
-        return f"{self.address.hub_url}{SiteFile.STYLESHEET.as_posix()}"
+        return SiteAssets(
+            stylesheet_url=f"{self.address.hub_url}{SiteFile.STYLESHEET.as_posix()}",
+            logo_url=f"{self.address.hub_url}{SiteFile.LOGO.as_posix()}",
+        )
 
     @abstractmethod
     def build(self, *, output: Path) -> SectionCard:
@@ -461,7 +471,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
         index = RepositoryIndexPage(
             repository=repository,
             hub_url=self.address.hub_url,
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
             api_root=self.address.api_root,
         )
         self.write_page(directory=repository_directory, html=index.render())
@@ -513,7 +523,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
                 f"{ItemClassifier.access_warning_of(repository=repository, refusal=failure)}"
             )
         renderer = PlanPage(
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
             api_root=self.address.api_root,
             plan=plan,
             roadmap_text=source.roadmap_text,
@@ -654,8 +664,8 @@ class HubSite(SiteSection[SiteSummary]):
     def build(self, *, output: Path) -> SiteSummary:
         """
         Render every repository, then the ranking of what to work on next when
-        :attr:`priority_policy` is given, the hub linking them and the stylesheet every
-        page links, then the site's digest.
+        :attr:`priority_policy` is given, the hub linking them, the stylesheet and logo
+        every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's
@@ -692,13 +702,16 @@ class HubSite(SiteSection[SiteSummary]):
             directory=output,
             html=HubPage(
                 site=summary,
-                stylesheet_url=self.stylesheet_url,
+                site_assets=self.site_assets,
                 api_root=self.address.api_root,
                 ranking_panel=ranking_panel,
             ).render(),
         )
         TextFile(path=output / SiteFile.STYLESHEET).write(
             text=SiteStylesheet().render()
+        )
+        TextFile(path=output / SiteFile.LOGO).write(
+            text=TextFile(path=SiteTemplate.LOGO).read()
         )
         (output / SiteFile.NO_JEKYLL).touch()
         SiteDigest(site_directory=output).write()

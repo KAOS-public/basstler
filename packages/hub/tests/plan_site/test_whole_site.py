@@ -92,6 +92,7 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
         *pages,
         *item_records,
         Path(SiteFile.STYLESHEET),
+        Path(SiteFile.LOGO),
         Path(SiteFile.NO_JEKYLL),
         Path(SiteFile.DIGEST),
     }

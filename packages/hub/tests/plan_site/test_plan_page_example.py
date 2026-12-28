@@ -20,7 +20,7 @@ from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 
 from .plan_page_builders import (
     EXAMPLE_DIRECTORY,
-    STYLESHEET_URL,
+    SampleSiteAssets,
 )
 
 # %% example-walkthrough.md's committed sample plan
@@ -42,7 +42,7 @@ def _render_example_plan() -> RenderedPlanPage:
         )
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text=(EXAMPLE_DIRECTORY / "roadmap.md").read_text(encoding="utf-8"),
         live_pull_requests=LivePullRequests(
