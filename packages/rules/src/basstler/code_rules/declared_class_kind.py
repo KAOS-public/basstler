@@ -22,6 +22,7 @@ from basstler.code_rules.positional_parameters import (
     DataclassSyntax,
     SourceClasses,
 )
+from basstler.code_rules.ruff_rules import CheckedModules
 
 # %% dataclasses
 
@@ -52,9 +53,14 @@ class DataclassAttribute(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class DeclaredClassKindChecker(CodeRuleChecker):
     """
-    Finds every class of the project that is neither made a dataclass itself nor names
-    an interface or mixin marker among its own bases, classes with a base the project
-    does not control aside.
+    Finds every class outside the project's tests that is neither made a dataclass
+    itself nor names an interface or mixin marker among its own bases, classes with a
+    base the project does not control aside.
+    """
+
+    modules: CheckedModules = CheckedModules.OUTSIDE_TESTS
+    """
+    The modules whose classes the rule covers.
     """
 
     installed_code: InstalledCode = field(default_factory=InstalledCode)
@@ -74,6 +80,8 @@ class DeclaredClassKindChecker(CodeRuleChecker):
 
     @override
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        if not self.modules.includes(path=path):
+            return
         imported = ImportedModule(path=path)
         for definition in SourceClasses(path=path).definitions():
             if self.may_have_declared_kind(definition=definition, imported=imported):

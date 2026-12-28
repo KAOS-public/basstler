@@ -4,7 +4,12 @@ Tests for :mod:`basstler.code_rules.declared_class_kind`: the classes it reports
 
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+
 from basstler.code_rules.declared_class_kind import DeclaredClassKindChecker
+from basstler.locations import WorkspaceLocation
+
 from basstler_testing.constants.paths import DeclaredClassKindSnippet
 
 from .marked_snippet import MarkedSnippet
@@ -44,3 +49,17 @@ def test_in_an_unimportable_module_only_a_class_without_bases_is_reported():
     assert snippet.reported_code(checker=DeclaredClassKindChecker()) == [
         "class WithoutBases:  # violation"
     ]
+
+
+# %% test suites
+
+
+def test_a_class_of_a_test_suite_is_not_reported(tmp_path: Path):
+    """
+    The classes reported elsewhere are left alone in a directory of tests.
+    """
+    tests = tmp_path / WorkspaceLocation.TESTS
+    tests.mkdir()
+    module = Path(shutil.copy(DeclaredClassKindSnippet.CLASSES, tests))
+
+    assert list(DeclaredClassKindChecker().violations(path=module)) == []

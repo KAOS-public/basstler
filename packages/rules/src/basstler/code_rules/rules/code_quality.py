@@ -319,8 +319,9 @@ class CodeStyleRules(Section):
     )
 
     DECLARED_CLASS_KINDS = (
-        "Every class is a dataclass, an interface or a mixin: it has the `@dataclass` "
-        f"decorator itself, or names {CodeReference(target=Interface).path} or "
+        "Every class outside the tests is a dataclass, an interface or a mixin: it "
+        "has the `@dataclass` decorator itself, or names "
+        f"{CodeReference(target=Interface).path} or "
         f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
         "from one the project does not control, such as an `Enum`, a metaclass or a "
         "class of an installed library, is exempt, and so is one its base makes a "
