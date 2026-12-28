@@ -8,6 +8,7 @@ import dataclasses
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum, StrEnum
+from http.server import BaseHTTPRequestHandler
 from typing import NamedTuple
 
 import pydantic
@@ -62,6 +63,22 @@ class PydanticDataclass:
     value: int
 
 
+class Pair(NamedTuple):
+    first: int
+
+
+class Handler(BaseHTTPRequestHandler):
+    pass
+
+
+class HandlerChild(Handler):
+    pass
+
+
+class HandlerWithOwnBase(Decorated, BaseHTTPRequestHandler):
+    pass
+
+
 class ModelBase:
     __pydantic_config__ = pydantic.ConfigDict(frozen=True)
 
@@ -93,8 +110,8 @@ class InheritsMixin(  # violation
     pass
 
 
-class Pair(NamedTuple):  # violation
-    first: int
+class Box[Content]:  # violation
+    pass
 
 
 class Outer:  # violation

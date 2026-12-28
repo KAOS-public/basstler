@@ -321,8 +321,10 @@ class CodeStyleRules(Section):
     DECLARED_CLASS_KINDS = (
         "Every class is a dataclass, an interface or a mixin: it has the `@dataclass` "
         f"decorator itself, or names {CodeReference(target=Interface).path} or "
-        f"{CodeReference(target=Mixin).path} among its own bases. Enums and pydantic "
-        f"models, such as a {CodeReference(target=ValidatedJSONModel).path}, are exempt",
+        f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
+        "from one the project does not control, such as an `Enum` or a class of an "
+        "installed library, is exempt, and so is a pydantic model, such as a "
+        f"{CodeReference(target=ValidatedJSONModel).path}",
         (),
         DeclaredClassKindChecker(),
     )

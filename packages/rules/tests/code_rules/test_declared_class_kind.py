@@ -15,7 +15,8 @@ from .marked_snippet import MarkedSnippet
 def test_classes_that_are_no_dataclass_interface_or_mixin_are_reported():
     """
     Each class declares its own kind, so subclassing a dataclass, an interface or a
-    mixin is not enough; enums and pydantic models are left out.
+    mixin is not enough; a class with a base the project does not control, such as an
+    enum, and a pydantic model are left out.
     """
     snippet = MarkedSnippet(path=DeclaredClassKindSnippet.CLASSES)
 
@@ -25,7 +26,7 @@ def test_classes_that_are_no_dataclass_interface_or_mixin_are_reported():
         "class SubclassOfDataclass(Decorated):  # violation",
         "class ImplementsInterface(Readable):  # violation",
         "class InheritsMixin(  # violation\n    Loud,",
-        "class Pair(NamedTuple):  # violation",
+        "class Box[Content]:  # violation",
         "class Outer:  # violation",
         "class Inner:  # violation",
         "class Local:  # violation",
@@ -34,7 +35,7 @@ def test_classes_that_are_no_dataclass_interface_or_mixin_are_reported():
 
 def test_in_an_unimportable_module_only_a_class_without_bases_is_reported():
     """
-    A class with bases might be an enum or a pydantic model.
+    A class with bases might have one the project does not control.
     """
     snippet = MarkedSnippet(path=DeclaredClassKindSnippet.UNIMPORTABLE)
 

@@ -5,19 +5,19 @@ Finds classes that are declared neither as a dataclass nor as an interface or a 
 from __future__ import annotations
 
 import ast
+from abc import ABC
 from collections.abc import Iterator
-from dataclasses import dataclass
-from enum import Enum, StrEnum
+from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
-from typing import override
+from typing import Generic, override
 
-import pydantic
 from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
 from pydantic.dataclasses import is_pydantic_dataclass
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
-from basstler.code_rules.imported_module import ImportedModule
+from basstler.code_rules.imported_module import ImportedModule, InstalledCode
 from basstler.code_rules.positional_parameters import (
     ClassDefinition,
     DataclassSyntax,
@@ -43,10 +43,8 @@ class PydanticAttribute(StrEnum):
         :param candidate: A class.
         :return: Whether pydantic validates it, or the subclasses it is the base of.
         """
-        return (
-            issubclass(candidate, pydantic.BaseModel)
-            or is_pydantic_dataclass(candidate)
-            or any(cls.CONFIGURATION in vars(base) for base in candidate.__mro__)
+        return is_pydantic_dataclass(candidate) or any(
+            cls.CONFIGURATION in vars(base) for base in candidate.__mro__
         )
 
 
@@ -56,10 +54,24 @@ class PydanticAttribute(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class DeclaredClassKindChecker(CodeRuleChecker):
     """
-    Finds every class that neither has a dataclass decorator nor names
-    :class:`~krrood.patterns.interface.Interface` or
-    :class:`~krrood.patterns.mixin.Mixin` among its own bases, enums and pydantic models
-    aside.
+    Finds every class of the project that neither has a dataclass decorator nor names an
+    interface or mixin marker among its own bases, pydantic models and classes with a
+    base the project does not control aside.
+    """
+
+    installed_code: InstalledCode = field(default_factory=InstalledCode)
+    """
+    The code the project does not control.
+    """
+
+    kind_markers: tuple[type, ...] = (Interface, Mixin)
+    """
+    The bases that declare a class naming them an interface or a mixin.
+    """
+
+    neutral_bases: tuple[type, ...] = (object, ABC, Generic)
+    """
+    The installed bases that leave a class free to be of any declared kind.
     """
 
     @override
@@ -85,9 +97,9 @@ class DeclaredClassKindChecker(CodeRuleChecker):
         :param definition: A class definition.
         :param imported: The module defining the class, imported only where no
             decorator tells.
-        :return: Whether the class is a dataclass, an interface, a mixin, an enum or a
-            pydantic model, which cannot be ruled out for one with bases that cannot be
-            imported.
+        :return: Whether the class is a dataclass, an interface, a mixin, a pydantic model or
+            has a base the project does not control, which cannot be ruled out for one
+            with bases that cannot be imported.
         """
         if DataclassSyntax.decorator_of_class(node=definition.node) is not None:
             return True
@@ -95,10 +107,21 @@ class DeclaredClassKindChecker(CodeRuleChecker):
         if cls is None:
             return bool(definition.node.bases or definition.node.decorator_list)
         return (
-            Interface in cls.__bases__
-            or Mixin in cls.__bases__
-            or issubclass(cls, Enum)
+            any(marker in cls.__bases__ for marker in self.kind_markers)
             or PydanticAttribute.makes_model(candidate=cls)
+            or self.has_installed_base(cls=cls)
+        )
+
+    def has_installed_base(self, *, cls: type) -> bool:
+        """
+        :param cls: A class of the project.
+        :return: Whether it inherits, at any depth, from an installed class besides the
+            :attr:`kind_markers` and :attr:`neutral_bases`.
+        """
+        return any(
+            self.installed_code.contains(cls=base)
+            for base in cls.__mro__[1:]
+            if base not in self.kind_markers and base not in self.neutral_bases
         )
 
     @staticmethod
