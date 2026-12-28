@@ -6,6 +6,7 @@ its base version.
 from __future__ import annotations
 
 import ast
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
@@ -105,8 +106,11 @@ class RuleFixComparison(DefinitionMoveComparison):
             return kinds
         base = self.source_file(path=change.path, text=change.base_text)
         head = self.source_file(path=change.path, text=change.head_text)
-        fixed_rules = self.broken_rules(source_file=base) - self.broken_rules(
-            source_file=head
+        broken_rules = self.broken_rules(
+            source_file=base, candidates=self.fixable_rules
+        )
+        fixed_rules = broken_rules - self.broken_rules(
+            source_file=head, candidates=broken_rules
         )
         if not fixed_rules:
             return None
@@ -135,15 +139,18 @@ class RuleFixComparison(DefinitionMoveComparison):
         """
         return CommittedSourceFile(path=Path(path), text=text)
 
-    def broken_rules(self, *, source_file: CommittedSourceFile) -> frozenset[Section]:
+    @staticmethod
+    def broken_rules(
+        *, source_file: CommittedSourceFile, candidates: Collection[Section]
+    ) -> frozenset[Section]:
         """
         :param source_file: One version of a changed file.
-        :return: The rules among :attr:`fixable_rules` that it breaks in a place their
-            fix removes.
+        :param candidates: Rules whose checker has a fix.
+        :return: Those of *candidates* that it breaks in a place their fix removes.
         """
         suspected = [
             rule
-            for rule in self.fixable_rules
+            for rule in candidates
             if rule.checker.checks(path=source_file.path)
             and rule.checker.may_be_broken_in(source_file=source_file)
         ]
