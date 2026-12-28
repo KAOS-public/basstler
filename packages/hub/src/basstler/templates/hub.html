@@ -1,5 +1,5 @@
 {% extends "site_layout.html" %}
-{% from "site_parts.html" import health_banner, progress_card, progress_line, live_progress_scripts with context %}
+{% from "site_parts.html" import health_banner, progress_card, progress_line, live_progress_scripts, site_logo with context %}
 {% from "site_ranking_parts.html" import ranking_strip, today, recommended with context %}
 {% block title %}Plan Hub{% endblock %}
 
@@ -16,7 +16,7 @@
 
 {% block content %}
   <header class="masthead">
-    <p class="eyebrow">Plan Hub</p>
+    {{ site_logo() }}<p class="eyebrow">Plan Hub</p>
     <h1>{% if ranking_panel %}What to work on next{% else %}Repositories{% endif %}</h1>
     <p class="lede">{% if ranking_panel %}Today's tasks from every repository, ranked by your priority policy. {% endif %}Each repository keeps its plans on its own notes branch. Pick one to open its plans.</p>
 {{ progress_line(site) }}

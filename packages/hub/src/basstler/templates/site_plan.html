@@ -1,5 +1,5 @@
 {% extends "site_layout.html" %}
-{% from "site_parts.html" import blocker_text, dependency_chip, action_button, promotion_button with context %}
+{% from "site_parts.html" import blocker_text, dependency_chip, action_button, promotion_button, site_logo with context %}
 {% block title %}{{ plan.title }}{% endblock %}
 {% block page_class %}hide-done{% endblock %}
 {% block page_id %}plan-page{% endblock %}
@@ -96,7 +96,7 @@
 {% block content %}
   <header class="masthead">
     <p class="crumbs">{% if header.hub_url %}<a href="{{ header.hub_url }}">All repositories</a> › {% endif %}{% if header.index_url %}<a href="{{ header.index_url }}">{{ plan.default_repository }}</a>{% else %}{{ plan.default_repository }}{% endif %} › {{ plan.title }}</p>
-    <p class="eyebrow">Plan{% if plan.is_experiment %} · <span title="{{ plan.experiment_questions | join('\n') }}">{{ vocabulary.experiment_label.EXPERIMENT }}</span>{% endif %}</p>
+    {{ site_logo() }}<p class="eyebrow">Plan{% if plan.is_experiment %} · <span title="{{ plan.experiment_questions | join('\n') }}">{{ vocabulary.experiment_label.EXPERIMENT }}</span>{% endif %}</p>
     <h1>{{ plan.title }}</h1>
     <p class="lede">{{ plan.description }}</p>
     <p class="meta-line">

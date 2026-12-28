@@ -29,6 +29,7 @@ from basstler.github.client import (
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter, PullRequestListState
+from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.local_server import (
     BuiltPage,
     LocalSiteServer,
@@ -40,6 +41,7 @@ from basstler.plan_site.local_site import (
     LocalBuildStateField,
     LocalSite,
 )
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import (
     PluginUpdateCommand,
@@ -194,6 +196,23 @@ def test_with_no_build_yet_the_failure_is_served(
 
     assert status == HTTPStatus.SERVICE_UNAVAILABLE
     assert "no credential" in body
+
+
+def test_the_page_before_the_first_build_shows_the_logo_as_its_icon(
+    server: LocalSiteServer, numbered_build: NumberedBuild
+):
+    """
+    The page shown before any build succeeds links the logo, which is served as an SVG.
+    """
+    numbered_build.failure = "no credential"
+    logo_path = f"/{SiteFile.LOGO.as_posix()}"
+
+    _, page, _ = request(server)
+    status, logo, headers = request(server, path=logo_path)
+
+    assert f'<link rel="icon" type="image/svg+xml" href="{logo_path}">' in page
+    assert (status, headers["Content-Type"]) == (HTTPStatus.OK, "image/svg+xml")
+    assert logo == TextFile(path=SiteTemplate.LOGO).read()
 
 
 def test_a_request_naming_another_host_is_refused(

@@ -39,9 +39,11 @@ from basstler.plan.model_scale import ModelScale
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -400,7 +402,28 @@ def test_every_page_links_the_site_stylesheet(site: RepositorySite, tmp_path: Pa
     """
     site.build(output=tmp_path)
     for plan in (None, *PUBLISHED_PLANS):
-        assert link_to(site.stylesheet_url) in page_of(tmp_path, plan)
+        assert link_to(site.site_assets.stylesheet_url) in page_of(tmp_path, plan)
+
+
+def assert_shows_logo(*, page: str, logo_url: str) -> None:
+    """
+    Assert that *page* has the logo at *logo_url* as its icon and in its masthead.
+    """
+    head, body = page.split("</head>")
+    assert f'<link rel="icon" type="image/svg+xml" {link_to(logo_url)}>' in head
+    masthead = body.split('<header class="masthead">')[1].split("</header>")[0]
+    assert f'src="{logo_url}" alt=""' in masthead
+
+
+def test_every_page_shows_the_site_logo(site: RepositorySite, tmp_path: Path):
+    """
+    A repository's index and each plan's page show the logo.
+    """
+    site.build(output=tmp_path)
+    for plan in (None, *PUBLISHED_PLANS):
+        assert_shows_logo(
+            page=page_of(tmp_path, plan), logo_url=site.site_assets.logo_url
+        )
 
 
 def test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request(
@@ -525,9 +548,21 @@ def test_the_site_build_writes_the_stylesheet_its_pages_link(
     assert (output / SiteFile.STYLESHEET).read_text(
         encoding="utf-8"
     ) == SiteStylesheet().render()
-    assert link_to(hub_site.stylesheet_url) in (output / SiteFile.PAGE).read_text(
-        encoding="utf-8"
-    )
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert link_to(hub_site.site_assets.stylesheet_url) in page
+
+
+def test_the_site_build_writes_the_logo_its_pages_show(
+    hub_site: HubSite, tmp_path: Path
+):
+    """
+    The site build writes the logo that the hub shows beside its name and as its icon.
+    """
+    output = tmp_path / "site"
+    hub_site.build(output=output)
+    assert (output / SiteFile.LOGO).read_bytes() == SiteTemplate.LOGO.read_bytes()
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert_shows_logo(page=page, logo_url=hub_site.site_assets.logo_url)
 
 
 def test_the_site_build_writes_its_digest(hub_site: HubSite, tmp_path: Path):

@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/basstler-dark.svg">
+  <img src="docs/_static/logo/basstler.svg" alt="basstler's logo" width="120">
+</picture>
+
 # basstler
 
 Workflow tooling for Claude Code sessions: personal notes that follow you across sessions,

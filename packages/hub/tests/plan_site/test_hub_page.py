@@ -21,6 +21,8 @@ from basstler.plan.structure import Plan, ProgressStage
 
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 
+from .plan_page_builders import SampleSiteAssets
+
 
 def summary(
     done: int = 1, total: int = 4, started: int = 0, reviewed: int = 0
@@ -267,7 +269,7 @@ def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
     html = RepositoryIndexPage(
         repository=repository,
         hub_url="https://example.org/",
-        stylesheet_url="https://example.org/site.css",
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
     ).render()
 
     hidden_card = html.split(f"<div {SetAsidePlanAttribute.PLAN} hidden>")[1]
@@ -289,7 +291,7 @@ def test_an_index_without_a_handed_over_plan_has_no_checkbox():
     html = RepositoryIndexPage(
         repository=repository,
         hub_url="https://example.org/",
-        stylesheet_url="https://example.org/site.css",
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
     ).render()
 
     assert SetAsidePlanAttribute.TOGGLE not in html
@@ -321,7 +323,7 @@ def test_the_card_of_a_repository_left_out_says_why_and_counts_nothing():
 
     html = HubPage(
         site=SiteSummary.over_repositories(repositories=[left_out]),
-        stylesheet_url="https://example.org/site.css",
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
     ).render()
 
     card = html.split(f"<h2>{left_out.name}</h2>")[1].split('<div class="bar">')[0]
