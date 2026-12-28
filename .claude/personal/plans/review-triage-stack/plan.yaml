@@ -61,7 +61,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Draft #300 at 01d872e5, rebuilt on #489. The docs show the curl one-liner with BASSTLER_REF for an unmerged branch.'
+  notes: 'Ready #300 at 55e0352b, main merged in. The docs show uvx for a release and the curl one-liner for unreleased code.'
 - id: namespace-packages
   title: Resolve a namespace package's modules by their project's src directory
   track: stack
