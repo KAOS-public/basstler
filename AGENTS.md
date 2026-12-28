@@ -53,7 +53,7 @@
 <!-- from CodeStyleRules in basstler/code_rules/rules/code_quality.py -->
 - `ruff check .` passes on every change. The rules it enforces are configured in `pyproject.toml` and not repeated here; never silence a finding with `noqa` or a new ignore without asking
 - Use dataclasses: a `ValidatedJSONModel` for data parsed from outside the program (an API response, a configuration file, a command's input), plain dataclasses everywhere else
-- Every class is a dataclass, an interface or a mixin: it has the `@dataclass` decorator itself, or names `krrood.patterns.interface.Interface` or `krrood.patterns.mixin.Mixin` among its own bases. A class inheriting from one the project does not control, such as an `Enum`, a metaclass or a class of an installed library, is exempt, and so is a pydantic model, such as a `basstler.json_model.ValidatedJSONModel` (checked by `basstler code-rules check`)
+- Every class is a dataclass, an interface or a mixin: it has the `@dataclass` decorator itself, or names `krrood.patterns.interface.Interface` or `krrood.patterns.mixin.Mixin` among its own bases. A class inheriting from one the project does not control, such as an `Enum`, a metaclass or a class of an installed library, is exempt, and so is one its base makes a dataclass, as `basstler.json_model.ValidatedJSONModel` does (checked by `basstler code-rules check`)
 - Divide every file, source and test, into sections with `# %% <short description>` headers (e.g. `# %% same-noun disambiguation`), never decorative box-drawing dividers
 - A group of primitives that travels together, or a return type that keeps being repeated, becomes a dataclass
 - Never duplicate code. Never put methods in a catch-all module such as `utils.py`; move them onto the class that owns the behaviour

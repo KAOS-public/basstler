@@ -23,26 +23,27 @@ from basstler.code_rules.positional_parameters import (
     SourceClasses,
 )
 
-# %% pydantic models
+# %% dataclasses
 
 
-class PydanticAttribute(StrEnum):
+class DataclassAttribute(StrEnum):
     """
-    The class attributes pydantic reads.
+    The class attributes that making a class a dataclass sets.
     """
 
-    CONFIGURATION = "__pydantic_config__"
+    FIELDS = "__dataclass_fields__"
     """
-    The settings of a pydantic dataclass, or of a base making its subclasses one.
+    The fields of the dataclass.
     """
 
     @classmethod
-    def makes_model(cls, *, candidate: type) -> bool:
+    def marks_class(cls, *, candidate: type) -> bool:
         """
         :param candidate: A class.
-        :return: Whether pydantic validates it, or the subclasses it is the base of.
+        :return: Whether it was made a dataclass itself, by a decorator or by its base,
+            and does not only inherit from one.
         """
-        return any(cls.CONFIGURATION in vars(base) for base in candidate.__mro__)
+        return cls.FIELDS in vars(candidate)
 
 
 # %% the check
@@ -51,9 +52,9 @@ class PydanticAttribute(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class DeclaredClassKindChecker(CodeRuleChecker):
     """
-    Finds every class of the project that neither has a dataclass decorator nor names an
-    interface or mixin marker among its own bases, pydantic models and classes with a
-    base the project does not control aside.
+    Finds every class of the project that is neither made a dataclass itself nor names
+    an interface or mixin marker among its own bases, classes with a base the project
+    does not control aside.
     """
 
     installed_code: InstalledCode = field(default_factory=InstalledCode)
@@ -94,8 +95,8 @@ class DeclaredClassKindChecker(CodeRuleChecker):
         :param definition: A class definition.
         :param imported: The module defining the class, imported only where no
             decorator tells.
-        :return: Whether the class is a dataclass, an interface, a mixin, a pydantic model or
-            has a base the project does not control, which cannot be ruled out for one
+        :return: Whether the class is a dataclass, an interface, a mixin or has a
+            base the project does not control, which cannot be ruled out for one
             with bases that cannot be imported.
         """
         if DataclassSyntax.decorator_of_class(node=definition.node) is not None:
@@ -105,7 +106,7 @@ class DeclaredClassKindChecker(CodeRuleChecker):
             return bool(definition.node.bases or definition.node.decorator_list)
         return (
             any(marker in cls.__bases__ for marker in self.kind_markers)
-            or PydanticAttribute.makes_model(candidate=cls)
+            or DataclassAttribute.marks_class(candidate=cls)
             or self.has_installed_base(cls=cls)
         )
 

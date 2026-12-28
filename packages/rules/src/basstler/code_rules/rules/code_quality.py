@@ -323,8 +323,8 @@ class CodeStyleRules(Section):
         f"decorator itself, or names {CodeReference(target=Interface).path} or "
         f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
         "from one the project does not control, such as an `Enum`, a metaclass or a "
-        "class of an installed library, is exempt, and so is a pydantic model, such as a "
-        f"{CodeReference(target=ValidatedJSONModel).path}",
+        "class of an installed library, is exempt, and so is one its base makes a "
+        f"dataclass, as {CodeReference(target=ValidatedJSONModel).path} does",
         (),
         DeclaredClassKindChecker(),
     )

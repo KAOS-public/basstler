@@ -16,12 +16,13 @@ def test_classes_that_are_no_dataclass_interface_or_mixin_are_reported():
     """
     Each class declares its own kind, so subclassing a dataclass, an interface or a
     mixin is not enough; a class with a base the project does not control, such as an
-    enum or a metaclass, and a pydantic model are left out.
+    enum or a metaclass, and one its base makes a dataclass are left out.
     """
     snippet = MarkedSnippet(path=DeclaredClassKindSnippet.CLASSES)
 
     assert snippet.reported_code(checker=DeclaredClassKindChecker()) == [
         "class Registered(metaclass=Registering):  # violation",
+        "class MakesDataclasses:  # violation",
         "class Plain:  # violation",
         "class Abstract(ABC):  # violation",
         "class SubclassOfDataclass(Decorated):  # violation",

@@ -95,11 +95,13 @@ class Registered(metaclass=Registering):  # violation
     pass
 
 
-class ModelBase:
-    __pydantic_config__ = pydantic.ConfigDict(frozen=True)
-
+class MakesDataclasses:  # violation
     def __init_subclass__(cls) -> None:
-        pydantic.dataclasses.dataclass(cls)
+        dataclass(cls)
+
+
+class MadeDataclass(MakesDataclasses):
+    value: int
 
 
 class Plain:  # violation
