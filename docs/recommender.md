@@ -116,6 +116,10 @@ such as a widget on a phone. It shows the command that stands URL-encoded after 
 its address, as in `<site>/copy/#%2Fplan-item-kickoff%20my-plan%20my-item`, with a button
 that copies it. A browser never sends that part of an address to a server.
 
+The page at `open/` does the same for a surface that may not link claude.ai: with the last
+part of a Claude artifact's address after the `#`, as in `<site>/open/#<identifier>`, it
+shows a button that opens the artifact. A private artifact stays private.
+
 Beside "committed items waiting on it", a task shows "can start once this lands": how many
 of those items cannot start yet, and can once its work lands. They are not started, have
 neither a blocker nor an open pull request, and everything else their `depends_on` names is
