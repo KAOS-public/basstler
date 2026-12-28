@@ -62,6 +62,13 @@ class PydanticDataclass:
     value: int
 
 
+class ModelBase:
+    __pydantic_config__ = pydantic.ConfigDict(frozen=True)
+
+    def __init_subclass__(cls) -> None:
+        pydantic.dataclasses.dataclass(cls)
+
+
 class Plain:  # violation
     value = 1
 

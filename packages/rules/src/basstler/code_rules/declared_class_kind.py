@@ -7,7 +7,7 @@ from __future__ import annotations
 import ast
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from pathlib import Path
 from typing import override
 
@@ -23,7 +23,32 @@ from basstler.code_rules.positional_parameters import (
     DataclassSyntax,
     SourceClasses,
 )
-from basstler.json_model import ValidatedJSONModel
+
+# %% pydantic models
+
+
+class PydanticAttribute(StrEnum):
+    """
+    The class attributes pydantic reads.
+    """
+
+    CONFIGURATION = "__pydantic_config__"
+    """
+    The settings of a pydantic dataclass, or of a base making its subclasses one.
+    """
+
+    @classmethod
+    def makes_model(cls, *, candidate: type) -> bool:
+        """
+        :param candidate: A class.
+        :return: Whether pydantic validates it, or the subclasses it is the base of.
+        """
+        return (
+            issubclass(candidate, pydantic.BaseModel)
+            or is_pydantic_dataclass(candidate)
+            or any(cls.CONFIGURATION in vars(base) for base in candidate.__mro__)
+        )
+
 
 # %% the check
 
@@ -58,24 +83,22 @@ class DeclaredClassKindChecker(CodeRuleChecker):
     ) -> bool:
         """
         :param definition: A class definition.
-        :param imported: The module defining the class, imported only where the source
-            alone does not tell.
+        :param imported: The module defining the class, imported only where no
+            decorator tells.
         :return: Whether the class is a dataclass, an interface, a mixin, an enum or a
             pydantic model, which cannot be ruled out for one with bases that cannot be
             imported.
         """
         if DataclassSyntax.decorator_of_class(node=definition.node) is not None:
             return True
-        if not definition.node.bases and not definition.node.decorator_list:
-            return False
         cls = imported.class_named(scope=definition.scope)
         if cls is None:
-            return True
+            return bool(definition.node.bases or definition.node.decorator_list)
         return (
             Interface in cls.__bases__
             or Mixin in cls.__bases__
-            or issubclass(cls, (Enum, pydantic.BaseModel, ValidatedJSONModel))
-            or is_pydantic_dataclass(cls)
+            or issubclass(cls, Enum)
+            or PydanticAttribute.makes_model(candidate=cls)
         )
 
     @staticmethod
