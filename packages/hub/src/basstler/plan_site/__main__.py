@@ -8,6 +8,7 @@ the default priority policy. What cannot be read is reported and left out. It wr
     <site>/<owner>/<repo>/           that repository's plans
     <site>/<owner>/<repo>/<plan>/    a plan's page
     <site>/copy/                     the command its address holds, to copy
+    <site>/open/                     a link to the artifact its address names
     <site>/recommendations.json      the ranking the hub shows
 
 Usage::
@@ -57,6 +58,7 @@ from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.playbook.playbook import DefaultPlaybook
+from basstler.plan_site.artifact_page import ArtifactPage
 from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.copy_page import CopyPage
 from basstler.plan_site.exceptions import PlansCheckoutFailedError
@@ -124,6 +126,11 @@ class SiteFile(PathEnumeration):
     PAGE = Path("index.html")
     """
     The page a directory serves, for the hub, every index and every plan alike.
+    """
+
+    ARTIFACT_PAGE = Path("open") / "index.html"
+    """
+    The :class:`~basstler.plan_site.artifact_page.ArtifactPage`, served at ``open/``.
     """
 
     COPY_PAGE = Path("copy") / "index.html"
@@ -674,8 +681,8 @@ class HubSite(SiteSection[SiteSummary]):
     def build(self, *, output: Path) -> SiteSummary:
         """
         Render every repository, then the ranking of what to work on next, the hub
-        linking them, the page copying a command, the stylesheet and logo every page
-        links, then the site's digest.
+        linking them, the pages showing what their address holds, the stylesheet and
+        logo every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's
@@ -711,12 +718,16 @@ class HubSite(SiteSection[SiteSummary]):
                 ranking_panel=ranking_panel,
             ).render(),
         )
-        self.write_page(
-            directory=(output / SiteFile.COPY_PAGE).parent,
-            html=CopyPage(
-                site_assets=self.site_assets, hub_url=self.address.hub_url
-            ).render(),
-        )
+        for file, page in (
+            (SiteFile.COPY_PAGE, CopyPage),
+            (SiteFile.ARTIFACT_PAGE, ArtifactPage),
+        ):
+            self.write_page(
+                directory=(output / file).parent,
+                html=page(
+                    site_assets=self.site_assets, hub_url=self.address.hub_url
+                ).render(),
+            )
         TextFile(path=output / SiteFile.STYLESHEET).write(
             text=SiteStylesheet().render()
         )

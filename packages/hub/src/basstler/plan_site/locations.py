@@ -77,6 +77,27 @@ class SiteTemplate(PathEnumeration):
     The script that copies a command to the clipboard and says whether it did.
     """
 
+    ADDRESS_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_address_page.js"
+    )
+    """
+    The script showing what stands after the ``#`` of a page's address.
+    """
+
+    ARTIFACT_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_artifact_page.html"
+    )
+    """
+    The page linking the Claude artifact its own address names.
+    """
+
+    ARTIFACT_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_artifact_page.js"
+    )
+    """
+    The script of :attr:`ARTIFACT_PAGE` that builds the link.
+    """
+
     COPY_PAGE = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "site_copy_page.html"
     )
@@ -88,7 +109,7 @@ class SiteTemplate(PathEnumeration):
         path=ShippedPath.TEMPLATES / "site_copy_page.js"
     )
     """
-    The script of :attr:`COPY_PAGE` that reads the command off the page's address.
+    The script of :attr:`COPY_PAGE` that shows the command and copies it.
     """
 
     PLAN = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_plan.html")

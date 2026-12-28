@@ -82,6 +82,7 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
     pages = {
         Path(SiteFile.PAGE),
         Path(SiteFile.COPY_PAGE),
+        Path(SiteFile.ARTIFACT_PAGE),
         repository / SiteFile.PAGE,
         *(repository / plan / SiteFile.PAGE for plan in PUBLISHED_PLANS),
     }
