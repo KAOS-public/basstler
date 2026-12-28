@@ -14,7 +14,6 @@ from typing import Generic, override
 
 from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
-from pydantic.dataclasses import is_pydantic_dataclass
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.imported_module import ImportedModule, InstalledCode
@@ -43,9 +42,7 @@ class PydanticAttribute(StrEnum):
         :param candidate: A class.
         :return: Whether pydantic validates it, or the subclasses it is the base of.
         """
-        return is_pydantic_dataclass(candidate) or any(
-            cls.CONFIGURATION in vars(base) for base in candidate.__mro__
-        )
+        return any(cls.CONFIGURATION in vars(base) for base in candidate.__mro__)
 
 
 # %% the check
