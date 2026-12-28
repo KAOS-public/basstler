@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 1
+landed_item_count: 2
 items:
 - id: viewed-state-start
   title: Start each file's triage from where its reviewer last viewed it
@@ -50,18 +50,6 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: script-workspace-install
-  title: Install basstler from a clone of its workspace in review-triage.sh
-  track: stack
-  branch: review-triage-script-workspace-install
-  pull_request_number: 300
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: 'Ready #300 at 55e0352b, main merged in. The docs show uvx for a release and the curl one-liner for unreleased code.'
 - id: namespace-packages
   title: Resolve a namespace package's modules by their project's src directory
   track: stack
@@ -69,8 +57,7 @@ items:
   pull_request_number: 301
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
-  depends_on:
-  - script-workspace-install
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
