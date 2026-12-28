@@ -61,7 +61,7 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Draft #301 at eee5dc99, based on #299 while #300 sits on #489, so its diff also shows the old #300. After #495 lands: merge main in and retarget it to main.'
+  notes: 'Ready #301 at e81adc4f, rebuilt on main as one commit without #299. #302 still sits on the old branch and needs the same rebuild.'
 - id: member-moves
   title: Prove a class attribute moved into a like class mechanical where it is read
   track: stack
