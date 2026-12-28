@@ -3,7 +3,7 @@
 
 ## Done
 - Left out, as the user decided: tests, classes with a base the project does not control, classes their base makes dataclasses, classes an enum mixes in. The check knows nothing about pydantic.
-- `ValidatedJSONModel`, `JSONModel` and `JSONSerializable` comply. Pushed to #737 at d09612e66, every affected suite run on the laptop.
+- `ValidatedJSONModel`, `JSONModel` and `JSONSerializable` comply. Pushed to #737 at 442162fc0; CI was green at d09612e66, before a rename.
 
 ## Next
 - CI and review.
