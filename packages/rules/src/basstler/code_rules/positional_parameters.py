@@ -220,7 +220,7 @@ class SourceClasses:
 
 
 @dataclass(frozen=True, kw_only=True)
-class EnumMixin:
+class EnumMixinCandidate:
     """
     A class that an :class:`~enum.Enum` of its repository may mix in.
     """
@@ -290,7 +290,10 @@ class PositionalFieldsChecker(CodeRuleChecker):
             if decorator is None or self.is_keyword_only(decorator=decorator):
                 continue
             cls = imported.class_named(scope=definition.scope)
-            if cls is not None and EnumMixin(cls=cls, imported=imported).is_used:
+            if (
+                cls is not None
+                and EnumMixinCandidate(cls=cls, imported=imported).is_used
+            ):
                 continue
             yield CodeRuleViolation(
                 path=path,

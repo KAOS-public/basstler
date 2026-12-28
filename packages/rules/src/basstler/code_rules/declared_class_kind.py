@@ -20,7 +20,7 @@ from basstler.code_rules.imported_module import ImportedModule, InstalledCode
 from basstler.code_rules.positional_parameters import (
     ClassDefinition,
     DataclassSyntax,
-    EnumMixin,
+    EnumMixinCandidate,
     SourceClasses,
 )
 from basstler.code_rules.ruff_rules import CheckedModules
@@ -117,7 +117,7 @@ class DeclaredClassKindChecker(CodeRuleChecker):
             any(marker in cls.__bases__ for marker in self.kind_markers)
             or DataclassAttribute.marks_class(candidate=cls)
             or self.has_installed_base(cls=cls)
-            or EnumMixin(cls=cls, imported=imported).is_used
+            or EnumMixinCandidate(cls=cls, imported=imported).is_used
         )
 
     def has_installed_base(self, *, cls: type) -> bool:
