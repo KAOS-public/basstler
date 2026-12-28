@@ -77,6 +77,20 @@ class SiteTemplate(PathEnumeration):
     The script that copies a command to the clipboard and says whether it did.
     """
 
+    COPY_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_copy_page.html"
+    )
+    """
+    The page showing the command its own address holds, with a button copying it.
+    """
+
+    COPY_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_copy_page.js"
+    )
+    """
+    The script of :attr:`COPY_PAGE` that reads the command off the page's address.
+    """
+
     PLAN = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_plan.html")
     """
     One plan's page: a column per wave, a card per item.
