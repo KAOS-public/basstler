@@ -17,7 +17,7 @@ tracks:
 - id: widget
   name: The phone widget
   wave: present
-landed_item_count: 2
+landed_item_count: 3
 items:
 - id: widget-summary-file
   title: The site build writes a small file with only what a phone widget shows
@@ -26,7 +26,7 @@ items:
   difficulty: routine
   kind: feature
   size: M
-  depends_on: [copy-command-page]
+  depends_on: []
   notes: The published ranking is too near the 512 KB a widget may fetch. The small file holds the
     day's tasks with a title short enough for a phone, their links and counts. The published site
     ranks public repositories only.
@@ -61,17 +61,4 @@ items:
   size: S
   depends_on: [phone-widget-skill]
   notes: A short section with a picture of the widget made from invented data.
-
-- id: copy-command-page
-  title: A page of the plan site that shows a command and copies it
-  track: widget
-  branch: claude/copy-command-page
-  pull_request_number: 740
-  status: in progress
-  difficulty: routine
-  kind: feature
-  size: M
-  depends_on: []
-  notes: A phone's widget can open a link but not copy text. The command stands in the
-    fragment of the page's address, which a browser never sends to a server.
 
