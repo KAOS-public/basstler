@@ -37,11 +37,21 @@ def test_the_max_scale_chooses_level_by_level():
     The scale for a Claude Max subscription, level by level.
     """
     assert ModelScale.MAX.choices == {
-        ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-        ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-        ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-        ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
-        ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
+        ItemDifficulty.MECHANICAL: ModelChoice(
+            model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.ROUTINE: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.INTRICATE: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+        ),
+        ItemDifficulty.DESIGN: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH
+        ),
+        ItemDifficulty.OPEN_ENDED: ModelChoice(
+            model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
+        ),
     }
 
 
@@ -63,7 +73,7 @@ def test_a_choice_is_labelled_by_its_model_and_its_effort():
     """
     The label a picker shows names both halves of the choice.
     """
-    choice = ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH)
+    choice = ModelChoice(model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH)
 
     assert choice.label == f"{ModelAlias.OPUS.label} · {EffortLevel.EXTRA_HIGH}"
 
@@ -91,7 +101,9 @@ def test_no_setting_is_the_standard_scale():
     """
     A person who picked no scale is on the standard one.
     """
-    assert ModelScaleSetting.from_yaml("") == ModelScaleSetting(ModelScale.STANDARD)
+    assert ModelScaleSetting.from_yaml(text="") == ModelScaleSetting(
+        scale=ModelScale.STANDARD
+    )
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
@@ -99,26 +111,29 @@ def test_a_setting_reads_back_what_it_renders(scale: ModelScale):
     """
     The file a setting writes is one it reads.
     """
-    setting = ModelScaleSetting(scale)
+    setting = ModelScaleSetting(scale=scale)
 
-    assert ModelScaleSetting.from_yaml(setting.render()) == setting
+    assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
 
 
 def test_a_setting_naming_no_shipped_scale_is_refused():
     """
     A scale basstler does not ship is an error, not a fallback to the default.
     """
-    rendered = ModelScaleSetting(ModelScale.MAX).render()
+    rendered = ModelScaleSetting(scale=ModelScale.MAX).render()
 
     with pytest.raises(pydantic.ValidationError):
-        ModelScaleSetting.from_yaml(rendered.replace(ModelScale.MAX, "unlimited"))
+        ModelScaleSetting.from_yaml(text=rendered.replace(ModelScale.MAX, "unlimited"))
 
 
 def test_a_missing_setting_file_is_the_default_setting(tmp_path: Path):
     """
     The plan site builds for an owner who never picked a scale.
     """
-    assert ModelScaleSetting.from_file(tmp_path / "absent.yaml") == ModelScaleSetting()
+    assert (
+        ModelScaleSetting.from_file(path=tmp_path / "absent.yaml")
+        == ModelScaleSetting()
+    )
 
 
 # %% a person's own setting in a checked-out plans directory
@@ -146,14 +161,14 @@ def plans_directory(tmp_path: Path) -> Path:
     :return: A plans directory whose branch default is :data:`BRANCH_DEFAULT` and whose
         builder picked :data:`OWN_PICK`.
     """
-    TextFile(tmp_path / ProjectLocation.MODEL_SCALE.name).write(
-        ModelScaleSetting(BRANCH_DEFAULT).render()
+    TextFile(path=tmp_path / ProjectLocation.MODEL_SCALE.name).write(
+        text=ModelScaleSetting(scale=BRANCH_DEFAULT).render()
     )
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
-    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
-        ModelScaleSetting(OWN_PICK).render()
-    )
+    TextFile(
+        path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
+    ).write(text=ModelScaleSetting(scale=OWN_PICK).render())
     return tmp_path
 
 
@@ -176,7 +191,10 @@ def test_a_plans_directory_gives_a_person_their_own_scale_else_the_default(
     The person's own file wins; with none, or with no login, the branch default applies.
     """
     assert (
-        ModelScaleSetting.from_plans_directory(plans_directory, login).scale == expected
+        ModelScaleSetting.from_plans_directory(
+            plans_directory=plans_directory, login=login
+        ).scale
+        == expected
     )
 
 
@@ -195,6 +213,8 @@ def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one
     side, the standard scale.
     """
     assert (
-        ModelScaleSetting.from_plans_directory(tmp_path, login).scale
+        ModelScaleSetting.from_plans_directory(
+            plans_directory=tmp_path, login=login
+        ).scale
         == ModelScale.STANDARD
     )

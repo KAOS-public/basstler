@@ -35,10 +35,10 @@ class GeneratedFile(ABC):
         """
         if not self.path.is_file():
             return False
-        return TextFile(self.path).read() == self.text
+        return TextFile(path=self.path).read() == self.text
 
     def write(self) -> None:
         """
         Write :attr:`text` to the file, replacing whatever it held.
         """
-        TextFile(self.path).write(self.text)
+        TextFile(path=self.path).write(text=self.text)

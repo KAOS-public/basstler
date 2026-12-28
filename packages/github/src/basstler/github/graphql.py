@@ -21,7 +21,7 @@ class GraphQLNodes(RawValueReader):
     ``nodes``, as those entries.
     """
 
-    def read(self, value: dict[str, Any] | list[Any]) -> list[Any]:
+    def read(self, *, value: dict[str, Any] | list[Any]) -> list[Any]:
         if isinstance(value, list):
             return value
         return value["nodes"]
@@ -97,5 +97,7 @@ class GraphQLResponse(ValidatedJSONModel):
         :raises GraphQLErrorsReturned: If GitHub reported errors instead.
         """
         if self.errors:
-            raise GraphQLErrorsReturned(tuple(error.message for error in self.errors))
+            raise GraphQLErrorsReturned(
+                messages=tuple(error.message for error in self.errors)
+            )
         return self.data or {}

@@ -18,7 +18,10 @@ def fork_remote(checkout: ForkCheckout) -> GitHubRemote:
     """
     :return: The checkout's fork remote.
     """
-    return GitHubRemote(GitCommandRunner(checkout.project_root), RemoteName.ORIGIN)
+    return GitHubRemote(
+        git=GitCommandRunner(working_directory=checkout.project_root),
+        location=RemoteName.ORIGIN,
+    )
 
 
 # %% the repository
@@ -31,7 +34,7 @@ def test_the_remote_names_the_repository_its_url_points_at(fork_checkout):
     remote = fork_remote(fork_checkout)
 
     assert remote.github_repository == Repository.from_remote_url(
-        fork_checkout.fork_path.as_uri()
+        url=fork_checkout.fork_path.as_uri()
     )
 
 
@@ -48,7 +51,9 @@ def test_a_remote_naming_no_repository_is_described_by_its_location(tmp_path):
     """
     A remote given as a local path names no repository, so its location describes it.
     """
-    remote = GitHubRemote(GitCommandRunner(tmp_path), str(tmp_path))
+    remote = GitHubRemote(
+        git=GitCommandRunner(working_directory=tmp_path), location=str(tmp_path)
+    )
 
     assert remote.github_repository is None
     assert remote.description == str(tmp_path)

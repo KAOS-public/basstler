@@ -1,0 +1,12 @@
+Using Python 3.13.18 environment at: v1
+   Updating http://127.0.0.1:1/r.git (HEAD)
+  × Failed to download and build `somepkg @ git+http://127.0.0.1:1/r.git`
+  ├─▶ Git operation failed
+  ├─▶ failed to clone into: /tmp/example/cache/git-v0/db/6ffaddbe509f79d8
+  ╰─▶ process didn't exit successfully: `/usr/bin/git fetch
+      --force --update-head-ok 'http://127.0.0.1:1/r.git'
+      '+HEAD:refs/remotes/origin/HEAD'` (exit status: 128)
+      --- stderr
+      fatal: unable to access 'http://127.0.0.1:1/r.git/': Failed to connect
+      to 127.0.0.1 port 1 after 0 ms: Couldn't connect to server
+

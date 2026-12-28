@@ -26,7 +26,7 @@ from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import StackRestack
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -44,7 +44,7 @@ The parameters a stack is named by, exactly one of which is given.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StackRequest:
     """
     The stack a command is asked about, named by one of its branches or pull requests,
@@ -64,6 +64,7 @@ class StackRequest:
     @classmethod
     def from_command_line(
         cls,
+        *,
         branch_name: str | None,
         pull_request_number: int | None,
         repository_name: str | None,
@@ -78,22 +79,33 @@ class StackRequest:
         :param remote_name: The remote of the current checkout holding the branches.
         :return: The request.
         """
-        git = GitCommandRunner(Path.cwd())
-        remote = Remote(git, remote_name)
-        repository = Repository.from_name_or_remote(repository_name, git, remote_name)
+        git = GitCommandRunner(working_directory=Path.cwd())
+        remote = Remote(git=git, location=remote_name)
+        repository = Repository.from_name_or_remote(
+            name=repository_name, git=git, remote=remote_name
+        )
         if branch_name is not None:
-            return cls(remote, Branch(repository, branch_name))
-        return cls(remote, PullRequestReference(repository, pull_request_number))
+            return cls(
+                remote=remote, member=Branch(repository=repository, name=branch_name)
+            )
+        return cls(
+            remote=remote,
+            member=PullRequestReference(
+                repository=repository, number=pull_request_number
+            ),
+        )
 
-    def read(self, client: GitHubReader) -> PullRequestStack:
+    def read(self, *, client: GitHubReader) -> PullRequestStack:
         """
         :param client: The client the stack is read through.
         :return: The stack.
         """
-        reader = PullRequestStackReader(client, self.member.repository)
+        reader = PullRequestStackReader(
+            client=client, repository=self.member.repository
+        )
         if isinstance(self.member, PullRequestReference):
-            return reader.read_from_pull_request(self.member)
-        return reader.read_from_branch(self.member)
+            return reader.read_from_pull_request(pull_request=self.member)
+        return reader.read_from_branch(branch=self.member)
 
 
 # %% the commands
@@ -130,9 +142,12 @@ def show(
     :return: :attr:`StackExitCode.SUCCESS`; a failure raises instead.
     """
     request = StackRequest.from_command_line(
-        branch_name, pull_request_number, repository_name, remote_name
+        branch_name=branch_name,
+        pull_request_number=pull_request_number,
+        repository_name=repository_name,
+        remote_name=remote_name,
     )
-    stack = request.read(GitHubRestClient())
+    stack = request.read(client=GitHubRestClient())
     logger.info(json.dumps(to_json(stack), indent=2))
     return StackExitCode.SUCCESS
 
@@ -163,10 +178,15 @@ def restack(
         behind what it builds on, :attr:`StackExitCode.SUCCESS` otherwise.
     """
     request = StackRequest.from_command_line(
-        branch_name, pull_request_number, repository_name, remote_name
+        branch_name=branch_name,
+        pull_request_number=pull_request_number,
+        repository_name=repository_name,
+        remote_name=remote_name,
     )
     client = GitHubRestClient()
-    report = StackRestack(request.read(client), request.remote, client).run()
+    report = StackRestack(
+        stack=request.read(client=client), remote=request.remote, client=client
+    ).run()
     logger.info(json.dumps(to_json(report), indent=2))
     if report.needs_attention:
         return StackExitCode.BRANCH_NEEDS_ATTENTION

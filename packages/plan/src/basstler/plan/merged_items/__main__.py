@@ -20,7 +20,7 @@ from basstler.plan.merged_items.every_plan import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -36,7 +36,10 @@ The command, whose one subcommand records every plan's merged items.
 
 @app.command(name=MergedItemsCommand.EVERY_PLAN.value)
 def record_merged_items_in_every_plan(
-    *, project_root: ExistingDirectory = Path(), push_attempts: int = 5
+    *,
+    project_root: ExistingDirectory = Path(),
+    push_attempts: int = 5,
+    has_fetched_notes: bool = False,
 ) -> None:
     """
     Record every plan's merged items done on the clone's notes branch, drop the landed
@@ -45,12 +48,19 @@ def record_merged_items_in_every_plan(
     :param project_root: The clone whose settings say where the notes are.
     :param push_attempts: How many pushes to make before giving up on a branch that
         keeps moving.
+    :param has_fetched_notes: Start from the notes the clone holds, fetched just now.
     """
     recording = MergedItemsInEveryPlan(
-        GitHubPullRequestSource.from_environment(reads_check_states=False)
+        pull_request_source=GitHubPullRequestSource.from_environment(
+            reads_check_states=False
+        )
     )
     logger.info(
-        recording.record_on_notes_branch(project_root, push_attempts=push_attempts)
+        recording.record_on_notes_branch(
+            project_root=project_root,
+            push_attempts=push_attempts,
+            has_fetched_notes=has_fetched_notes,
+        )
     )
 
 

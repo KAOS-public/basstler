@@ -30,8 +30,8 @@ class PathEnumeration(Path, ReprEnum):
 
     def __hash__(self) -> int:
         """
-        Hash as the path does, so a member and its path are one key; the enumeration's own
-        hash would tell them apart.
+        Hash as the path does, so a member and its path are one key; the enumeration's
+        own hash would tell them apart.
         """
         return hash(self.value)
 
@@ -40,7 +40,8 @@ class PathEnumeration(Path, ReprEnum):
         The value of the Enum should be equal to an equivalent Path instance.
 
         :param value: A Path instance to compare.
-        :return: True if the value is equal to an equivalent Path instance, False otherwise.
+        :return: True if the value is equal to an equivalent Path instance, False
+            otherwise.
         """
         return self.value == value
 
@@ -76,7 +77,7 @@ class ShippedPath(PathEnumeration):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamespacePackage:
     """
     The parts of the ``basstler`` namespace package, one for each installed distribution
@@ -88,7 +89,7 @@ class NamespacePackage:
     Each part's directory, in the order imports search them.
     """
 
-    def shipped(self, path: Path) -> Path:
+    def shipped(self, *, path: Path) -> Path:
         """
         :param path: A path relative to the package.
         :return: *path* in the first part shipping it; in the first part when none does.
@@ -102,7 +103,7 @@ class NamespacePackage:
             self.directories[0] / path,
         )
 
-    def every(self, path: Path) -> tuple[Path, ...]:
+    def every(self, *, path: Path) -> tuple[Path, ...]:
         """
         :param path: A path relative to the package.
         :return: *path* in every part shipping it, in the order imports search them.
@@ -114,7 +115,9 @@ class NamespacePackage:
         )
 
 
-INSTALLED_PACKAGE = NamespacePackage(tuple(Path(entry) for entry in basstler.__path__))
+INSTALLED_PACKAGE = NamespacePackage(
+    directories=tuple(Path(entry) for entry in basstler.__path__)
+)
 """
 The parts of the ``basstler`` package this interpreter imports.
 """
@@ -168,6 +171,27 @@ class WorkspaceLocation(PathEnumeration):
     The fixtures the tests of every distribution share, relative to the root.
     """
 
+    SUITE_ENVIRONMENTS = Path(".venv") / "suites"
+    """
+    The environments each suite of tests runs in, one per distribution.
+    """
+
+    GIT_DIRECTORY = Path(".git")
+    """
+    Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class SystemLocation(PathEnumeration):
+    """
+    The operating system's own paths.
+    """
+
+    FILE_DESCRIPTORS = Path("/dev/fd")
+    """
+    A file for each descriptor the reading process holds open, named by its number.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
@@ -194,7 +218,9 @@ class PackageLocation(PackageFile):
     Meaningless for a package installed as a copy.
     """
 
-    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(ShippedPath.STACK_CONFIGURATION)
+    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.STACK_CONFIGURATION
+    )
     """
     :attr:`ShippedPath.STACK_CONFIGURATION`, where the github distribution ships it.
     """
@@ -216,7 +242,7 @@ class PackageLocation(PackageFile):
     """
 
     REGULAR_EXPRESSION_MODULE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.REGULAR_EXPRESSION_MODULE
+        path=ShippedPath.REGULAR_EXPRESSION_MODULE
     )
     """
     :attr:`ShippedPath.REGULAR_EXPRESSION_MODULE`, where the core distribution ships it.
@@ -242,21 +268,52 @@ class RepositoryStateLocation(RepositoryStateFile):
 
     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
     """
-    The personal-notes commit this clone last read plan state at. The shell
-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    The personal-notes commit every plan was last read at, unless
+    :attr:`CHECKED_PLAN_STAMPS` holds a later one. The shell configuration's
+    ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    """
+
+    CHECKED_PLAN_STAMPS = DIRECTORY / "checked-plan-shas"
+    """
+    The personal-notes commit each plan checked for updates since then was read at, in
+    a file named by its plan id. The shell configuration's ``CHECKED_PLAN_STAMPS``
+    spells the same name.
     """
 
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
     """
     The hash of the personal settings last synced into, or saved out of, this clone's
-    local settings. The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells
-    the same name.
+    local settings.
+
+    The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells the same name.
     """
 
     NOTES_REPOSITORY_RECORD = DIRECTORY / "notes-repository"
     """
     The notes repository origin's pointer named when session start last followed it.
     The shell configuration's ``NOTES_REPOSITORY_RECORD`` spells the same name.
+    """
+
+
+class WorktreeStateLocation(PathEnumeration):
+    """
+    Scratch state kept per worktree, relative to that worktree's own git directory.
+    session-start.sh spells the same names.
+    """
+
+    WRITTEN_LOCAL_INSTRUCTIONS_HASH = (
+        RepositoryStateLocation.DIRECTORY / "written-local-instructions-hash"
+    )
+    """
+    The hash of the ``CLAUDE.local.md`` the last session start wrote.
+    """
+
+    UNSAVED_LOCAL_INSTRUCTIONS = (
+        RepositoryStateLocation.DIRECTORY / "unsaved-local-instructions"
+    )
+    """
+    Copies of each ``CLAUDE.local.md`` that may have held unsaved edits when a session
+    start replaced it.
     """
 
 
@@ -322,8 +379,8 @@ class PluginLocation(PluginFile):
 
     ENTRY_POINT_SCRIPT = HOOKS / "basstler.sh"
     """
-    Runs one module of the package once the package is ready to run, saying in one
-    line why when it cannot be.
+    Runs one module of the package once the package is ready to run, saying in one line
+    why when it cannot be.
     """
 
     SESSION_START_SCRIPT = HOOKS / "session-start.sh"
@@ -345,8 +402,8 @@ class PluginLocation(PluginFile):
 
     PERSONAL_NOTES_SAVING_SCRIPT = HOOKS / "save-personal-notes.sh"
     """
-    Saves the personal notes in the project's local instructions back to the
-    personal-notes branch.
+    Saves the personal notes in the project's local instructions back to the personal-
+    notes branch.
     """
 
     PULL_REQUEST_PROGRESS_SAVING_SCRIPT = HOOKS / "save-pr-progress.sh"
@@ -370,7 +427,7 @@ class PluginLocation(PluginFile):
         This file as bash spells it under :attr:`BasstlerVariable.PLUGIN_ROOT`, for a
         message that names it without knowing the root.
         """
-        return f"${BasstlerVariable.PLUGIN_ROOT}/{self}"
+        return f'"${BasstlerVariable.PLUGIN_ROOT}/{self.as_posix()}"'
 
 
 class BasstlerRepositoryFile(PathEnumeration):
@@ -422,7 +479,7 @@ class InstructionsTemplate(InstructionsTemplateFile):
     The template of every skill's ``SKILL.md``.
     """
 
-    SKILL = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "skill.md.jinja")
+    SKILL = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "skill.md.jinja")
     """
     The content of a skill's ``SKILL.md``: its frontmatter and title above its body.
     """
@@ -452,6 +509,26 @@ class FileSuffix(StrEnum):
     MARKDOWN = ".md"
     """
     A Markdown document.
+    """
+
+    RESTRUCTURED_TEXT = ".rst"
+    """
+    A reStructuredText document.
+    """
+
+    TEXT = ".txt"
+    """
+    Plain text.
+    """
+
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
+    PYTHON_STUB = ".pyi"
+    """
+    A Python stub, holding type hints only.
     """
 
 
@@ -534,6 +611,12 @@ class ProjectLocation(ProjectFile):
     The module declaring the project's own playbook, where it has one.
     """
 
+    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    """
+    The clone's private instructions, which the session start writes and save-plan.sh
+    reads a plan out of.
+    """
+
     PLAN_BRANCH_INDEX = PLANS / "_generated" / "branch-index.tsv"
     """
     The generated index naming the plan each item branch belongs to.
@@ -555,6 +638,32 @@ class ProjectLocation(ProjectFile):
     repository, naming that repository in git's config format.
 
     Mirrors ``NOTES_REPOSITORY_POINTER_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class WholeRunLocation(BasstlerRepositoryFile):
+    """
+    What every suite installs or runs with, so a change to it runs every suite.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.value
+    """
+    The versions every suite installs.
+    """
+
+    TEST_SUPPORT = WorkspaceLocation.TEST_SUPPORT.value
+    """
+    The helpers every suite's tests share.
+    """
+
+    ACTIONS = Path(".github")
+    """
+    The workflows that run the suites and their settings.
+    """
+
+    SCRIPTS = Path("scripts")
+    """
+    The scripts the workflows and the development tools run.
     """
 
 
@@ -601,6 +710,7 @@ class ClaudeCodeVariable(EnvironmentVariable):
     """
     The root of the project the session runs in.
     """
+
     PLUGIN_ROOT = "CLAUDE_PLUGIN_ROOT"
     """
     The plugin's installation directory, which Claude Code also substitutes into a
@@ -609,8 +719,8 @@ class ClaudeCodeVariable(EnvironmentVariable):
 
     REMOTE = "CLAUDE_CODE_REMOTE"
     """
-    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session, whose proxy answers GitHub's REST API but
-    not its GraphQL API.
+    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session,
+    whose proxy answers GitHub's REST API but not its GraphQL API.
     """
 
     EFFORT = "CLAUDE_EFFORT"
@@ -623,10 +733,12 @@ class ClaudeCodeVariable(EnvironmentVariable):
     """
     The session's own identifier, which names its transcript file.
     """
+
     CONFIGURATION_DIRECTORY = "CLAUDE_CONFIG_DIR"
     """
     Where Claude Code keeps its state, transcripts included, when not ``~/.claude``.
     """
+
     GIT_BASH_PATH = "CLAUDE_CODE_GIT_BASH_PATH"
     """
     The bash Claude Code runs its commands in on Windows, when set.

@@ -39,14 +39,23 @@ class OneKind(Kind):
 
 
 def test_the_value_is_read_from_the_class_itself():
+    """
+    The value is read from the class itself.
+    """
     assert OneKind.value == 1
 
 
 def test_an_instance_reads_the_same_value_as_its_class():
+    """
+    An instance reads the same value as its class.
+    """
     assert OneKind().value == OneKind.value
 
 
 def test_a_class_that_names_no_value_stays_abstract():
+    """
+    A class that names no value stays abstract.
+    """
     assert inspect.isabstract(Kind)
     assert not inspect.isabstract(OneKind)
     with pytest.raises(TypeError):
@@ -60,6 +69,9 @@ class SilentKind(Kind):
 
 
 def test_a_subclass_that_names_no_value_stays_abstract():
+    """
+    A subclass that names no value stays abstract.
+    """
     assert inspect.isabstract(SilentKind)
     with pytest.raises(TypeError):
         SilentKind()

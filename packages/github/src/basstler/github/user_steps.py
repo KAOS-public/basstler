@@ -51,7 +51,7 @@ class UserStep(ABC):
 # %% repository settings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AllowActions(HasRepository, UserStep):
     """
     Allowing a repository to run Actions.
@@ -79,7 +79,7 @@ class AllowActions(HasRepository, UserStep):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
     """
     Enabling one disabled workflow of a repository.
@@ -92,7 +92,7 @@ class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
     @property
     def browser_steps(self) -> tuple[str, ...]:
         return (
-            f"Open {self.repository.workflow_page_url(self.workflow_path)}.",
+            f"Open {self.repository.workflow_page_url(workflow=self.workflow_path)}.",
             "Click Enable workflow.",
         )
 
@@ -100,7 +100,7 @@ class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
 # %% pull requests
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergePullRequest(UserStep):
     """
     Reviewing and merging an open pull request.
@@ -125,7 +125,7 @@ class MergePullRequest(UserStep):
         return (f"Open {self.page_url}.", "Review it, then merge it.")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestFromForm(MergePullRequest):
     """
     Opening a pull request from its filled-in form, then merging it.
@@ -133,10 +133,16 @@ class OpenPullRequestFromForm(MergePullRequest):
 
     @property
     def description(self) -> str:
+        """
+        :attr:`MergePullRequest.description`, opening the pull request first.
+        """
         return f"open and {super().description}"
 
     @property
     def browser_steps(self) -> tuple[str, ...]:
+        """
+        :attr:`MergePullRequest.browser_steps`, starting from the form that opens it.
+        """
         return (
             f"Open {self.page_url} - its title and description are filled in.",
             "Click Create pull request, review it, then merge it.",
@@ -146,7 +152,7 @@ class OpenPullRequestFromForm(MergePullRequest):
 # %% forks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SyncFork(UserStep):
     """
     Bringing a fork's default branch up to date with its parent's.
@@ -167,4 +173,7 @@ class SyncFork(UserStep):
 
     @property
     def command(self) -> str | None:
+        """
+        :attr:`UserStep.command`: syncing the fork with GitHub's command line.
+        """
         return f"gh repo sync {self.fork.full_name}"

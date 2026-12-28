@@ -27,7 +27,7 @@ The branch the session works on, which the dataset's pull request is opened from
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BranchSearchReader(GitHubReader):
     """
     Answers the search for the open pull requests of one branch with the pull requests
@@ -44,10 +44,10 @@ class BranchSearchReader(GitHubReader):
     The listing's pull requests, as REST describes them.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         raise AssertionError(f"no single resource is read, but {path}")
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         return [self.pull_requests if path == self.searched_path else []]
 
 
@@ -69,9 +69,9 @@ def session(scratch_repository: ScratchRepository) -> SessionPullRequest:
     :return: The session working on :data:`SESSION_BRANCH`, whose pull request is open
         at one commit.
     """
-    scratch_repository.serve_origin_as(SAMPLE_REPOSITORY.clone_url)
-    scratch_repository.write("work.txt", "work")
-    scratch_repository.commit_everything("work")
+    scratch_repository.serve_origin_as(clone_url=SAMPLE_REPOSITORY.clone_url)
+    scratch_repository.write(relative_path="work.txt", content="work")
+    scratch_repository.commit_everything(message="work")
     scratch_repository.run_git("switch", "--create", SESSION_BRANCH)
     return session_reading(scratch_repository, "a" * 40)
 
@@ -88,8 +88,10 @@ def session_reading(
         repository=SAMPLE_REPOSITORY,
         git=scratch_repository.git,
         client=BranchSearchReader(
-            SAMPLE_REPOSITORY.open_pull_requests_from_branch_path(SESSION_BRANCH),
-            [pull_request_at(head_commit)],
+            searched_path=SAMPLE_REPOSITORY.open_pull_requests_from_branch_path(
+                branch=SESSION_BRANCH
+            ),
+            pull_requests=[pull_request_at(head_commit)],
         ),
     )
 
@@ -100,25 +102,29 @@ def session_reading(
 def test_the_open_pull_request_of_the_checked_out_branch_is_to_be_marked(
     session: SessionPullRequest,
 ):
+    """The open pull request of the checked out branch is to be marked."""
     assert session.unmarked().number == pull_request_at("a" * 40)["number"]
 
 
 def test_a_branch_without_an_open_pull_request_marks_nothing(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
+    """A branch without an open pull request marks nothing."""
     scratch_repository.run_git("switch", "--detach")
     assert session.unmarked() is None
 
 
 def test_a_head_already_marked_is_not_marked_again(session: SessionPullRequest):
-    session.record_marked(session.unmarked())
+    """A head already marked is not marked again."""
+    session.record_marked(pull_request=session.unmarked())
     assert session.unmarked() is None
 
 
 def test_a_head_pushed_since_is_marked_again(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
-    session.record_marked(session.unmarked())
+    """A head pushed since is marked again."""
+    session.record_marked(pull_request=session.unmarked())
     pushed = session_reading(scratch_repository, "b" * 40)
     assert pushed.unmarked().head.commit == "b" * 40
 
@@ -126,7 +132,8 @@ def test_a_head_pushed_since_is_marked_again(
 def test_the_mark_is_kept_where_the_checkout_keeps_its_scratch_state(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
-    session.record_marked(session.unmarked())
+    """The mark is kept where the checkout keeps its scratch state."""
+    session.record_marked(pull_request=session.unmarked())
     assert session.stamp.parent == scratch_repository.git.repository_state_path(
-        RepositoryStateLocation.DIRECTORY
+        location=RepositoryStateLocation.DIRECTORY
     )

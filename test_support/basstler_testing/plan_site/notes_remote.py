@@ -16,7 +16,9 @@ from basstler.text_file import TextFile
 # %% publishing a notes branch
 
 
-def publish_notes(remote_root: Path, repository: Repository, files: dict[Path, str]):
+def publish_notes(
+    remote_root: Path, repository: Repository, files: dict[Path, str]
+) -> None:
     """
     Create a bare repository standing in for one on GitHub, whose notes branch holds
     ``files``.
@@ -26,17 +28,17 @@ def publish_notes(remote_root: Path, repository: Repository, files: dict[Path, s
     :param repository: The repository to create under it.
     :param files: File contents, keyed by their path inside the plans directory.
     """
-    remote = Path(repository.clone_url_under(str(remote_root)))
+    remote = Path(repository.clone_url_under(root=str(remote_root)))
     work = remote.with_suffix(".work")
     for directory in (remote, work):
         directory.mkdir(parents=True)
-        GitCommandRunner(directory).run("init", "--quiet")
-    GitCommandRunner(remote).run("config", "core.bare", "true")
+        GitCommandRunner(working_directory=directory).run("init", "--quiet")
+    GitCommandRunner(working_directory=remote).run("config", "core.bare", "true")
     for relative_path, content in files.items():
         path = work / ProjectLocation.PLANS / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path).write(content)
-    git = GitCommandRunner(work)
+        TextFile(path=path).write(text=content)
+    git = GitCommandRunner(working_directory=work)
     git.run("add", "--all")
     git.run(
         "-c",

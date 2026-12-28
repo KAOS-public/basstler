@@ -1,0 +1,6 @@
+try:
+    import winreg
+
+    AVAILABLE = True
+finally:
+    CHECKED = True

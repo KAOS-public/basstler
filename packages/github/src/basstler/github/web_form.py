@@ -46,9 +46,9 @@ class PrefilledForm(ABC):
         """
         The page's address with every field of :attr:`filled_fields` filled in.
         """
-        return self.url_filling(self.filled_fields)
+        return self.url_filling(fields=self.filled_fields)
 
-    def url_filling(self, fields: Mapping[UrlQueryParameter, str]) -> str:
+    def url_filling(self, *, fields: Mapping[UrlQueryParameter, str]) -> str:
         """
         :param fields: The fields to fill in, with their values.
         :return: The page's address filling them in, each value percent-encoded.

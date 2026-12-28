@@ -1,0 +1,3 @@
+400  openat(AT_FDCWD</workspace>, ".git/HEAD", O_RDONLY|O_CLOEXEC) = 3</workspace/.git/HEAD>
+400  newfstatat(AT_FDCWD</workspace>, "/workspace/.git/objects/ab/cdef0123", 0x7ffd4c1e2a40, 0) = 0
+400  openat(AT_FDCWD</workspace>, "README.md", O_RDONLY|O_CLOEXEC) = 3</workspace/README.md>
