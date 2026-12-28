@@ -100,7 +100,7 @@ from basstler.regular_expression import (
     RegularExpression,
 )
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -354,10 +354,12 @@ class SiteSection[SectionCard: ProgressCard](ABC):
     def write_page(*, directory: Path, html: str) -> None:
         """
         :param directory: The directory the page is served from.
-        :param html: The page's rendered HTML.
+        :param html: The page's rendered HTML, whose characters UTF-8 cannot hold, such
+            as half of an emoji, are written as question marks.
         """
         directory.mkdir(parents=True, exist_ok=True)
-        TextFile(path=directory / SiteFile.PAGE).write(text=html)
+        writable_html = html.encode(UTF_8, errors="replace").decode(UTF_8)
+        TextFile(path=directory / SiteFile.PAGE).write(text=writable_html)
 
 
 @dataclass(kw_only=True)

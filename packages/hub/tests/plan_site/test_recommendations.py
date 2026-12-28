@@ -423,6 +423,24 @@ def test_an_issues_task_links_the_issue_and_gives_no_command(
     )
 
 
+def test_an_issue_title_cut_inside_an_emoji_is_shown_without_it(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+):
+    """
+    JSON can hold half of a character pair, which no page written as UTF-8 can.
+    """
+    cut_title = "Cut here "
+    pull_request_source.issues[NOTES_REPOSITORY] = [
+        dataclasses.replace(UNASSIGNED_ISSUE, title=f"{cut_title}\ud83d")
+    ]
+
+    hub_site.build(output=tmp_path / "site")
+
+    assert f"{cut_title}?" in TextFile(path=tmp_path / "site" / SiteFile.PAGE).read()
+
+
 def test_a_pull_requests_task_links_its_pull_request(
     hub_site: HubSite, recommendations: Recommendations
 ):
