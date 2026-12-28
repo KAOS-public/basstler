@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""Stacked pull request helper for the fork-staging / upstream-review workflow.
-
-GitHub is the single source of truth. The stack is **not** declared in a ledger: it is read from a
-``board.json`` export of the fork's pull requests, combined with plain ``git``:
-
-  * dependency tree = each fork pull request's **base branch** (base = parent);
-  * ``draft`` <-> ``ready`` = the fork pull request's draft flag;
-  * ``in-review`` = an upstream pull request opened from the branch is open, recorded on the board by the export;
-  * ``merged`` = the branch is an ancestor of ``<upstream_remote>/<upstream_base>``.
-
-``stack.toml`` carries the shipped defaults (label names, the base branch); the project's committed
-``.claude/basstler/stack.toml`` names its upstream, and a ``.claude/personal/stack.toml`` on the
-personal-notes branch, if present, layers per-user overrides on top of both (see
-:meth:`basstler.stack.settings.Configuration.load`).
+"""
+Stacked pull request helper for the fork-staging / upstream-review workflow, reading the
+stack from a ``board.json`` export of the fork's pull requests and plain ``git``, each
+pull request's base branch being its parent.
 
 Commands (run from the repo root; ``--help`` on any of them for its flags)::
 
@@ -28,14 +18,6 @@ Commands (run from the repo root; ``--help`` on any of them for its flags)::
     python -m basstler.stack promotion-link # the upstream compare-and-create URL for a branch
     python -m basstler.stack reparents      # children whose base has landed, and the base they need
     python -m basstler.stack landed         # open fork pull requests whose branch has landed
-
-The last five exist so the steps most easily got wrong by hand are computed rather than recalled: a
-label write replaces the whole set, a push whose two sides name different branches moves the wrong
-commits, an unencoded compare URL loses its prefill, and a landed parent is decided by git ancestry
-rather than by pull-request state. ``landed`` reports only. GitHub closes a pull request as merged
-by itself only when its head reaches its own base: the upstream's merge does that for a pull
-request based on the base branch, never for one stacked on another branch, which stays open
-and is what ``landed`` lists.
 """
 
 from __future__ import annotations
@@ -63,7 +45,7 @@ from basstler.stack.report import StackReport
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -169,7 +151,9 @@ def derived_stack() -> Stack:
     :raises CommandFailure: If the board is missing or unreadable.
     """
     return Stack.load(
-        GitCommandRunner(Path.cwd()).repository_state_path(StackStateLocation.BOARD)
+        board=GitCommandRunner(working_directory=Path.cwd()).repository_state_path(
+            location=StackStateLocation.BOARD
+        )
     )
 
 
@@ -189,7 +173,7 @@ def status() -> StackExitCode:
     """
     Print the whole stack: parent, state, drift.
     """
-    StackReport(derived_stack()).print_status()
+    StackReport(stack=derived_stack()).print_status()
     return StackExitCode.SUCCESS
 
 
@@ -198,7 +182,7 @@ def check() -> StackExitCode:
     """
     Print whether each branch would merge cleanly onto its parent.
     """
-    StackReport(derived_stack()).print_check()
+    StackReport(stack=derived_stack()).print_check()
     return StackExitCode.SUCCESS
 
 
@@ -211,7 +195,7 @@ def promotable(
 
     :param porcelain: Print only a ``name<TAB>pull request`` line per branch.
     """
-    report = StackReport(derived_stack())
+    report = StackReport(stack=derived_stack())
     if porcelain:
         report.print_next_porcelain()
     else:
@@ -224,7 +208,7 @@ def restack_plan() -> StackExitCode:
     """
     Print the bottom-up restack plan as JSON.
     """
-    StackReport(derived_stack()).print_restack_plan()
+    StackReport(stack=derived_stack()).print_restack_plan()
     return StackExitCode.SUCCESS
 
 
@@ -233,7 +217,7 @@ def reparents() -> StackExitCode:
     """
     Print the children whose base has landed, and the base they need.
     """
-    StackReport(derived_stack()).print_reparents()
+    StackReport(stack=derived_stack()).print_reparents()
     return StackExitCode.SUCCESS
 
 
@@ -242,7 +226,7 @@ def landed() -> StackExitCode:
     """
     Print the open pull requests whose branch has landed.
     """
-    StackReport(derived_stack()).print_landed()
+    StackReport(stack=derived_stack()).print_landed()
     return StackExitCode.SUCCESS
 
 
@@ -280,7 +264,7 @@ def labels(
     :param add: A label to end up with.
     :param remove: A label to end up without.
     """
-    LabelWrite.replacing(current, add, remove).print_labels()
+    LabelWrite.replacing(current=current, added=add, removed=remove).print_labels()
     return StackExitCode.SUCCESS
 
 
@@ -298,7 +282,9 @@ def promotion_link(
     :param title: The title to prefill.
     :param body: The description to prefill.
     """
-    PromotionLink.build(Configuration.load(), branch, title, body).print_url()
+    PromotionLink.build(
+        configuration=Configuration.load(), branch=branch, title=title, body=body
+    ).print_url()
     return StackExitCode.SUCCESS
 
 
@@ -319,10 +305,10 @@ def merge_probe(
     """
     result = MergeProbe(
         head_location=remote,
-        base_location=Configuration.location_of(base, remote),
+        base_location=Configuration.location_of(branch=base, fork_location=remote),
         base=base,
         head=head,
-    ).run(Path.cwd())
+    ).run(working_directory=Path.cwd())
     result.print_report()
     return result.exit_code
 
@@ -345,8 +331,8 @@ def check_move(
     :param destination: The branch they would land on.
     :param destination_remote: The remote holding the destination.
     """
-    return CommitMoveChecks.of_checkout(derived_stack()).print_verdict(
-        ProposedCommitMove(
+    return CommitMoveChecks.from_checkout(stack=derived_stack()).print_verdict(
+        move=ProposedCommitMove(
             action=action,
             source=source,
             destination=destination,

@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
-from basstler.plan.kickoff_review import KickoffReviewStep
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.model_scale_command import model_scale_app
 from basstler.plan.repository_rules_command import repository_rules_app
@@ -24,7 +23,7 @@ from basstler.session_tool import BuiltInTool, CloudSessionTool, GitHubTool, Ses
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AddPlanItemSkill(Skill):
     """
     The ``/add-plan-item`` skill.
@@ -59,7 +58,7 @@ class AddPlanItemSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanCreateSkill(Skill):
     """
     The ``/plan-create`` skill.
@@ -92,7 +91,7 @@ class PlanCreateSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemKickoffSkill(Skill):
     """
     The ``/plan-item-kickoff`` skill.
@@ -130,7 +129,7 @@ class PlanItemKickoffSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemModeSkill(Skill):
     """
     The ``/plan-item-mode`` skill.
@@ -153,7 +152,7 @@ class PlanItemModeSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestResolveSkill(Skill):
     """
     The ``/pull-request-resolve`` skill.
@@ -190,6 +189,9 @@ class PullRequestResolveSkill(Skill):
 
     @classproperty
     def steps(cls) -> tuple[ProcedureStep, ...]:
+        """
+        :attr:`Skill.steps`: gathering, choosing the mode, planning and carrying out.
+        """
         return (
             ProcedureStep.GATHERING,
             ProcedureStep.MODE,
@@ -198,7 +200,7 @@ class PullRequestResolveSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemGatheringPart(SkillPart):
     """
     Reading a plan item's brief and its plan's tracking issue.
@@ -213,7 +215,7 @@ class PlanItemGatheringPart(SkillPart):
         return (ProcedureStep.GATHERING,)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemRecordPart(SkillPart):
     """
     Keeping a plan item's entry in its plan to what is true now.
@@ -228,7 +230,7 @@ class PlanItemRecordPart(SkillPart):
         return (ProcedureStep.PLANNING, ProcedureStep.CARRYING_OUT)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemResolveSkill(
     PullRequestResolveSkill, PlanItemGatheringPart, PlanItemRecordPart
 ):
@@ -239,6 +241,9 @@ class PlanItemResolveSkill(
 
     @classproperty
     def description(cls) -> str:
+        """
+        :attr:`PullRequestResolveSkill.description`, for an item of a plan.
+        """
         return (
             "Resolve what stalls an underway plan item - conflicts, CI, review "
             "threads, tracking-issue discussion - on its existing branch, per the"
@@ -250,10 +255,13 @@ class PlanItemResolveSkill(
 
     @classproperty
     def added_tools(cls) -> tuple[SessionTool, ...]:
+        """
+        :attr:`PullRequestResolveSkill.added_tools`: none beyond the base skill's.
+        """
         return ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRecommendModelsSkill(Skill):
     """
     The ``/plan-recommend-models`` skill.
@@ -282,20 +290,20 @@ class PlanRecommendModelsSkill(Skill):
 
 class PlanContribution(PackageContribution):
     """
-    The plan commands, the skills that create and work plans, the turn-end step that
-    ends a kickoff with its code review, and the keys a new item must set.
+    The plan commands, the skills that create and work plans, and the keys a new item
+    must set.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(plan_handover_app),
-            CommandGroup(repository_rules_app),
-            CommandGroup(plan_tracking_issue_app),
-            CommandGroup(model_scale_app),
+            CommandGroup(app=plan_handover_app),
+            CommandGroup(app=repository_rules_app),
+            CommandGroup(app=plan_tracking_issue_app),
+            CommandGroup(app=model_scale_app),
             FeatureHint(
-                "model-scale",
-                "On a Claude Max subscription? Run `basstler model-scale set "
+                feature="model-scale",
+                usage="On a Claude Max subscription? Run `basstler model-scale set "
                 f"{ModelScale.MAX}` to have your plan items recommended on Sonnet, "
                 "Opus and Fable.",
             ),
@@ -306,6 +314,5 @@ class PlanContribution(PackageContribution):
             PullRequestResolveSkill(),
             PlanItemResolveSkill(),
             PlanRecommendModelsSkill(),
-            KickoffReviewStep(),
             *NewItemRequirement.defaults,
         )

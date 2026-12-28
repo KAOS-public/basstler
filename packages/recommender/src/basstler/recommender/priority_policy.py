@@ -5,6 +5,8 @@ focus areas included, as one file holds it.
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from abc import ABC, abstractmethod
 from pathlib import PurePosixPath
 from typing import Annotated, Self
@@ -52,6 +54,7 @@ class NamedPolicyEntry(PolicySection, ABC):
         The name no other entry of the list shares.
         """
 
+    @called_positionally
     @staticmethod
     def refuse_repeated_names[Entry: NamedPolicyEntry](
         entries: tuple[Entry, ...],
@@ -64,7 +67,7 @@ class NamedPolicyEntry(PolicySection, ABC):
         names = [entry.distinguishing_name for entry in entries]
         repeated = tuple(sorted({name for name in names if names.count(name) > 1}))
         if repeated:
-            raise RepeatedName(repeated)
+            raise RepeatedName(names=repeated)
         return entries
 
 
@@ -335,6 +338,7 @@ class PriorityPolicy(PolicySection):
     The long documents whose progress the owner tracks.
     """
 
+    @called_positionally
     @pydantic.field_validator("kind_order")
     @classmethod
     def refuse_incomplete_kind_order(
@@ -347,8 +351,9 @@ class PriorityPolicy(PolicySection):
         """
         if sorted(kind_order) == sorted(WorkKind):
             return kind_order
-        raise IncompleteKindOrder(kind_order)
+        raise IncompleteKindOrder(kind_order=kind_order)
 
+    @called_positionally
     @pydantic.field_validator("size_buckets")
     @classmethod
     def refuse_uncovered_sizes(
@@ -362,12 +367,13 @@ class PriorityPolicy(PolicySection):
         """
         *bounded, largest = size_buckets
         if largest.most_changed_lines is not None:
-            raise SizeWithoutBucket(largest.name)
+            raise SizeWithoutBucket(largest_bucket_name=largest.name)
         bounds = tuple(bucket.most_changed_lines for bucket in bounded)
         if None in bounds or list(bounds) != sorted(set(bounds)):
-            raise SizeBucketsOutOfOrder(bounds)
+            raise SizeBucketsOutOfOrder(most_changed_lines=bounds)
         return size_buckets
 
+    @called_positionally
     @pydantic.field_validator("size_buckets")
     @classmethod
     def refuse_points_not_rising(
@@ -382,8 +388,9 @@ class PriorityPolicy(PolicySection):
         points = tuple(bucket.points for bucket in size_buckets)
         if list(points) == sorted(set(points)):
             return size_buckets
-        raise SizePointsNotRising(points)
+        raise SizePointsNotRising(points=points)
 
+    @called_positionally
     @pydantic.field_validator("weekly_targets")
     @classmethod
     def refuse_shares_over_whole(
@@ -397,7 +404,7 @@ class PriorityPolicy(PolicySection):
         total = sum(target.least_point_share_of_the_week for target in weekly_targets)
         if total <= 1:
             return weekly_targets
-        raise SharesOverWhole(total)
+        raise SharesOverWhole(total_share=total)
 
     @pydantic.model_validator(mode="after")
     def refuse_undeclared_focus_areas(self) -> Self:
@@ -414,7 +421,9 @@ class PriorityPolicy(PolicySection):
             )
         )
         if undeclared:
-            raise UndeclaredFocusArea(undeclared, self.focus_area_names)
+            raise UndeclaredFocusArea(
+                focus_area_names=undeclared, declared_area_names=self.focus_area_names
+            )
         return self
 
     @property
@@ -425,39 +434,43 @@ class PriorityPolicy(PolicySection):
         return tuple(area.name for area in self.focus_areas)
 
     @classmethod
-    def from_yaml(cls, text: str) -> PriorityPolicy:
+    def from_yaml(cls, *, text: str) -> PriorityPolicy:
         """
         :param text: The policy file's YAML.
         :raises pydantic.ValidationError: If the YAML does not hold a valid policy.
         :return: The policy it holds.
         """
-        return cls.from_json(yaml.safe_load(text) or {})
+        return cls.from_json(data=yaml.safe_load(text) or {})
 
-    def undeclared_focus_of(self, plan: Plan) -> tuple[UnknownManifestValue, ...]:
+    def undeclared_focus_of(self, *, plan: Plan) -> tuple[UnknownManifestValue, ...]:
         """
         :param plan: A valid plan.
         :return: Each area the plan's ``focus``, then an item's own, names that
             :attr:`focus_areas` does not declare.
         """
         return (
-            *self._undeclared_areas_among(plan.focus, None),
+            *self._undeclared_areas_among(focus=plan.focus, item_identifier=None),
             *(
                 undeclared
                 for item in plan.items
                 if item.focus != plan.focus
-                for undeclared in self.undeclared_focus_of_item(item)
+                for undeclared in self.undeclared_focus_of_item(item=item)
             ),
         )
 
-    def undeclared_focus_of_item(self, item: Item) -> tuple[UnknownManifestValue, ...]:
+    def undeclared_focus_of_item(
+        self, *, item: Item
+    ) -> tuple[UnknownManifestValue, ...]:
         """
         :param item: An item of a valid plan.
         :return: Each area the item serves that :attr:`focus_areas` does not declare.
         """
-        return self._undeclared_areas_among(item.focus, item.identifier)
+        return self._undeclared_areas_among(
+            focus=item.focus, item_identifier=item.identifier
+        )
 
     def _undeclared_areas_among(
-        self, focus: list[str], item_identifier: str | None
+        self, *, focus: list[str], item_identifier: str | None
     ) -> tuple[UnknownManifestValue, ...]:
         """
         :param focus: The areas a plan or an item serves.
@@ -465,12 +478,14 @@ class PriorityPolicy(PolicySection):
         :return: Each of them :attr:`focus_areas` does not declare.
         """
         return tuple(
-            UnknownManifestValue(ManifestKey.FOCUS, area_name, item_identifier)
+            UnknownManifestValue(
+                key=ManifestKey.FOCUS, value=area_name, item_identifier=item_identifier
+            )
             for area_name in focus
             if area_name not in self.focus_area_names
         )
 
-    def size_bucket_holding(self, changed_line_count: int) -> SizeBucket:
+    def size_bucket_holding(self, *, changed_line_count: int) -> SizeBucket:
         """
         :param changed_line_count: How many lines a change adds and deletes together.
         :return: The bucket the change falls in.
@@ -482,7 +497,7 @@ class PriorityPolicy(PolicySection):
             or changed_line_count <= bucket.most_changed_lines
         )
 
-    def size_bucket_named(self, bucket_name: str | None) -> SizeBucket | None:
+    def size_bucket_named(self, *, bucket_name: str | None) -> SizeBucket | None:
         """
         :param bucket_name: A size estimate, as a plan item's ``size`` gives it.
         :return: The bucket of that name, ``None`` when :attr:`size_buckets` hold none.
@@ -491,7 +506,7 @@ class PriorityPolicy(PolicySection):
             (bucket for bucket in self.size_buckets if bucket.name == bucket_name), None
         )
 
-    def render(self, line_width: int = 92) -> str:
+    def render(self, *, line_width: int = 92) -> str:
         """
         :param line_width: The column past which long values wrap onto the next line.
         :return: The policy file's YAML.

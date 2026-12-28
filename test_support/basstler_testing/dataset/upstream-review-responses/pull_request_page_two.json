@@ -11,13 +11,8 @@
               "statusCheckRollup": {
                 "state": "FAILURE",
                 "contexts": {
+                  "pageInfo": {"hasNextPage": false, "endCursor": "CHECKS_CURSOR_PAGE_TWO"},
                   "nodes": [
-                    {
-                      "__typename": "CheckRun",
-                      "name": "test (krrood)",
-                      "conclusion": "SUCCESS",
-                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
-                    },
                     {
                       "__typename": "CheckRun",
                       "name": "test (robokudo)",

@@ -1,0 +1,4 @@
+def separator():
+    return os.sep
+print(separator())
+import os

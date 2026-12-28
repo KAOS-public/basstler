@@ -33,10 +33,10 @@ def call_stopped_on_runs(
     """
     run_records.mkdir()
     return HiddenConsoleCall(
-        ProgramCall(
-            sys.executable,
-            (
-                str(DatasetLocation.CONSOLE_PROGRAM_STOPPED),
+        command=ProgramCall(
+            program=sys.executable,
+            arguments=(
+                DatasetLocation.CONSOLE_PROGRAM_STOPPED.as_posix(),
                 str(run_records),
                 str(stopped_runs),
             ),

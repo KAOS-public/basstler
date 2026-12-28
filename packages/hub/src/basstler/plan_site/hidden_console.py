@@ -22,7 +22,7 @@ as Ctrl+C or the console closing (``STATUS_CONTROL_C_EXIT``).
 # %% the call
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HiddenConsoleCall(HasCommand):
     """
     A command run on Windows in a console that has no window, so neither it nor the
@@ -72,6 +72,8 @@ class HiddenConsoleCall(HasCommand):
 if __name__ == "__main__":
     sys.exit(
         HiddenConsoleCall(
-            ProgramCall.from_command_line(sys.argv[1:], __doc__)
+            command=ProgramCall.from_command_line(
+                arguments=sys.argv[1:], description=__doc__
+            )
         ).run_to_exit_code()
     )

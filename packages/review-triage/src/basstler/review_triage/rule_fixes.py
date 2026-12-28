@@ -5,12 +5,13 @@ its base version.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
-from pathlib import Path
+import ast
+from dataclasses import dataclass, replace
+from pathlib import Path, PurePosixPath
 
-import libcst
-
+from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
+from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules import rules
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.rule import Section
@@ -19,92 +20,138 @@ from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
-    FileJudgment,
     JudgmentContext,
-    PythonComparison,
 )
 from basstler.review_triage.definition_moves import DefinitionMoveComparison
 from basstler.review_triage.python_source import PythonSource
 
 # %% what a rule's fix changes
 
-FIXABLE_RULES = RuleModule(rules).fixable_rules
-"""
-Every code rule whose checker has a fix.
-"""
-
 RuleFixChange = ChangeKind(
     "RuleFixChange",
-    [(rule.name, rule.name.lower().replace("_", " ")) for rule in FIXABLE_RULES],
+    [
+        (rule.name, rule.name.lower().replace("_", " "))
+        for rule in RuleModule(module=rules).fixable_rules
+    ],
     module=__name__,
 )
 """
-The change the fix of each rule in :data:`FIXABLE_RULES` makes, a member named after the
-rule.
+The change the fix of each code rule that has one makes, a member named after the rule.
 """
+
+# %% a version of a file
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommittedSourceFile(EditablePythonSourceFile):
+    """
+    A Python source file as a commit holds it, whatever the disk holds at its path.
+    """
+
+    text: str
+    """
+    The file's content in the commit.
+    """
+
+    def read(self) -> str:
+        """
+        :return: :attr:`text`.
+        """
+        return self.text
+
+    def syntax_tree(self) -> ast.Module:
+        """
+        :meth:`PythonSourceFile.syntax_tree`, of :attr:`text`.
+        """
+        return ast.parse(self.text, filename=self.path.as_posix())
+
 
 # %% the judgment
 
 
-@dataclass(frozen=True)
-class RuleFixComparison(FileJudgment):
+@dataclass(frozen=True, kw_only=True)
+class RuleFixComparison(DefinitionMoveComparison):
     """
-    Judges a file as :attr:`comparison` does, and a Python file it cannot prove
-    mechanical by comparing the head with the base once the fixes of the rules the base
-    breaks and the head no longer does are recomputed on the base.
-    """
-
-    comparison: FileJudgment = field(default_factory=DefinitionMoveComparison)
-    """
-    How a file is compared, before and after the fixes are recomputed.
+    Judges a Python file as :class:`DefinitionMoveComparison` does, and one that leaves
+    in need of review again with the fixes of the rules only its base version breaks
+    recomputed on that version.
     """
 
-    fixable_rules: tuple[Section, ...] = FIXABLE_RULES
+    fixable_rules: tuple[Section, ...] = RuleModule(module=rules).fixable_rules
     """
     The rules whose fixes are recomputed.
     """
 
-    def applies_to(self, change: FileVersions) -> bool:
-        return self.comparison.applies_to(change)
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        """
+        :attr:`DefinitionMoveComparison.kinds`, and the fix of each code rule.
+        """
+        return DefinitionMoveComparison.kinds | frozenset(RuleFixChange)
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        kinds = self.comparison.changes(change, context)
+        """
+        :meth:`DefinitionMoveComparison.changes`, compared again with the rules' fixes
+        made in the base version when that finds the change in need of review.
+        """
+        kinds = super().changes(change=change, context=context)
         if (
             kinds is not None
             or change.base_text is None
-            or change.head_text is None
-            or change.path.suffix not in PythonComparison.suffixes
-            or not PythonSource.every_version_parses(change)
+            or not PythonSource.every_version_parses(change=change)
         ):
             return kinds
-        path = Path(change.path)
-        base = libcst.parse_module(change.base_text)
-        fixed_rules = self.broken_rules(base, path) - self.broken_rules(
-            libcst.parse_module(change.head_text), path
+        base = self.source_file(path=change.path, text=change.base_text)
+        head = self.source_file(path=change.path, text=change.head_text)
+        fixed_rules = self.broken_rules(source_file=base) - self.broken_rules(
+            source_file=head
         )
         if not fixed_rules:
             return None
-        fixer = SourceFixer(
-            tuple(rule.checker for rule in self.fixable_rules if rule in fixed_rules)
+        fix = SourceFixer(
+            checkers=tuple(
+                rule.checker for rule in self.fixable_rules if rule in fixed_rules
+            ),
+            leaves_inapplicable_fixes=False,
+        ).attempt_module(source_file=base)
+        if fix.unsettled_lines:
+            return None
+        fixed_kinds = super().changes(
+            change=replace(change, base_text=fix.applied.result.code),
+            context=replace(context, review_reasons=[]),
         )
-        fixed = fixer.fix_module(base, path).result.code
-        fixed_kinds = self.comparison.changes(replace(change, base_text=fixed), context)
         if fixed_kinds is None:
             return None
         return fixed_kinds | {RuleFixChange[rule.name] for rule in fixed_rules}
 
-    def broken_rules(self, module: libcst.Module, path: Path) -> frozenset[Section]:
+    @staticmethod
+    def source_file(*, path: PurePosixPath, text: str) -> CommittedSourceFile:
         """
-        :param module: A version of the file at *path*.
-        :return: The rules among :attr:`fixable_rules` that *module* breaks somewhere.
+        :param path: Where a commit holds the file.
+        :param text: Its content there.
+        :return: The file as the rules' checkers read it.
         """
-        positioned = PositionedModule(module)
-        return frozenset(
+        return CommittedSourceFile(path=Path(path), text=text)
+
+    def broken_rules(self, *, source_file: CommittedSourceFile) -> frozenset[Section]:
+        """
+        :param source_file: One version of a changed file.
+        :return: The rules among :attr:`fixable_rules` that it breaks in a place their
+            fix removes.
+        """
+        suspected = [
             rule
             for rule in self.fixable_rules
-            if rule.checker.checks(path)
-            and next(rule.checker.specifications_of_module(positioned), None)
-            is not None
+            if rule.checker.checks(path=source_file.path)
+            and rule.checker.may_be_broken_in(source_file=source_file)
+        ]
+        if not suspected:
+            return frozenset()
+        module = PositionedModule(module=source_file.parse())
+        return frozenset(
+            rule
+            for rule in suspected
+            if any(True for _ in rule.checker.specifications_of_module(module=module))
         )

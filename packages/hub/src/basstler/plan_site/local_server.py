@@ -79,7 +79,7 @@ class PageMarkup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BuiltPage:
     """
     A page of the build, as the server sends it.
@@ -90,7 +90,7 @@ class BuiltPage:
     The page's HTML.
     """
 
-    def with_build_status(self, build_status: str) -> str:
+    def add_build_status(self, *, build_status: str) -> str:
         """
         :param build_status: The markup saying how current the build is.
         :return: The page with *build_status* first in its body, so it covers nothing.
@@ -101,7 +101,7 @@ class BuiltPage:
         return f"{opening}{body_start}{build_status}{content}"
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class LocalSiteServer(ThreadingHTTPServer):
     """
     Serves a :class:`LocalSite`, refusing requests naming any other host.
@@ -152,7 +152,20 @@ class LocalSiteServer(ThreadingHTTPServer):
     """
 
     def __post_init__(self) -> None:
+        """Bind the server to :attr:`loopback_address` and :attr:`port`."""
         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)
+
+    @override
+    def finish_request(
+        self, request: socket.socket, client_address: tuple[str, int]
+    ) -> None:
+        """
+        Answer *request* as :meth:`ThreadingHTTPServer.finish_request` does, naming the
+        handler's fields.
+        """
+        LocalSiteRequestHandler(
+            request=request, client_address=client_address, server=self
+        )
 
     @classproperty
     def loopback_address(cls) -> str:
@@ -183,7 +196,7 @@ class LocalSiteServer(ThreadingHTTPServer):
         return "/release-update"
 
     @classmethod
-    def api_root_under(cls, site_url: str) -> str:
+    def api_root_under(cls, *, site_url: str) -> str:
         """
         :param site_url: The address the site is served from.
         :return: Where its pages read GitHub's API, through this server.
@@ -191,7 +204,7 @@ class LocalSiteServer(ThreadingHTTPServer):
         return f"{site_url.rstrip('/')}/{cls.github_api_path}"
 
     @classmethod
-    def url_on_port(cls, port: int) -> str:
+    def url_on_port(cls, *, port: int) -> str:
         """
         :param port: The port the site is served from.
         :return: The address the site is served from.
@@ -199,7 +212,7 @@ class LocalSiteServer(ThreadingHTTPServer):
         return f"http://{cls.loopback_address}:{port}/"
 
     @classmethod
-    def port_is_taken(cls, port: int) -> bool:
+    def port_is_taken(cls, *, port: int) -> bool:
         """
         :return: Whether a server already listens on *port* of the loopback address.
         """
@@ -211,7 +224,7 @@ class LocalSiteServer(ThreadingHTTPServer):
         """
         The address the site is served from.
         """
-        return self.url_on_port(self.server_port)
+        return self.url_on_port(port=self.server_port)
 
     @property
     def hosts(self) -> frozenset[str]:
@@ -227,7 +240,7 @@ class LocalSiteServer(ThreadingHTTPServer):
 # %% reading GitHub for a page
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PagePullRequestRead:
     """
     A page's read of a pull request or a repository's pull requests: with
@@ -250,7 +263,7 @@ class PagePullRequestRead:
         )
 
     @classmethod
-    def from_request(cls, request_path: str) -> PagePullRequestRead | None:
+    def from_request(cls, *, request_path: str) -> PagePullRequestRead | None:
         """
         :param request_path: The path a page asked the server for, under
             :attr:`LocalSiteServer.github_api_path`.
@@ -259,23 +272,25 @@ class PagePullRequestRead:
         address = urlsplit(request_path)
         path = address.path.removeprefix(f"/{LocalSiteServer.github_api_path}/")
         words = path.split("/")
-        if len(words) < 3 or not Repository.is_full_name(f"{words[1]}/{words[2]}"):
+        if len(words) < 3 or not Repository.is_full_name(text=f"{words[1]}/{words[2]}"):
             return None
-        repository = Repository.parse(f"{words[1]}/{words[2]}")
+        repository = Repository.parse(text=f"{words[1]}/{words[2]}")
         if path == repository.pull_requests_path:
             kept = [
                 (key, value)
                 for key, value in parse_qsl(address.query)
                 if key in cls.listing_parameters
             ]
-            return cls(f"{path}?{urlencode(kept)}")
+            return cls(path=f"{path}?{urlencode(kept)}")
         number = words[-1]
-        if number.isdigit() and path == repository.pull_request_path(int(number)):
-            return cls(path)
+        if number.isdigit() and path == repository.pull_request_path(
+            number=int(number)
+        ):
+            return cls(path=path)
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemRecordsRead(HasRepository):
     """
     A page's read of its plan's item records, answered from the plan's manifest as the
@@ -288,7 +303,7 @@ class PlanItemRecordsRead(HasRepository):
     """
 
     @classmethod
-    def from_request(cls, request_path: str) -> PlanItemRecordsRead | None:
+    def from_request(cls, *, request_path: str) -> PlanItemRecordsRead | None:
         """
         :param request_path: The path a page asked the server for.
         :return: The read it asks for, ``None`` when it asks for no plan's item records.
@@ -298,12 +313,15 @@ class PlanItemRecordsRead(HasRepository):
             return None
         owner, name, plan_directory_name, _ = words
         if plan_directory_name.startswith(".") or not Repository.is_full_name(
-            f"{owner}/{name}"
+            text=f"{owner}/{name}"
         ):
             return None
-        return cls(Repository(owner, name), plan_directory_name)
+        return cls(
+            repository=Repository(owner=owner, name=name),
+            plan_directory_name=plan_directory_name,
+        )
 
-    def manifest_path(self, notes_branch_name: str) -> str:
+    def manifest_path(self, *, notes_branch_name: str) -> str:
         """
         :param notes_branch_name: The branch the repository keeps its plans on.
         :return: The REST path of the plan's manifest on that branch.
@@ -311,13 +329,15 @@ class PlanItemRecordsRead(HasRepository):
         manifest = (
             ProjectLocation.PLANS / self.plan_directory_name / PlanDocument.MANIFEST
         )
-        return self.repository.contents_path(manifest.as_posix(), notes_branch_name)
+        return self.repository.contents_path(
+            file_path=manifest.as_posix(), revision=notes_branch_name
+        )
 
 
 # %% answering a request
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
     """
     Answers a page view with a current build, and a form post by building anew.
@@ -339,6 +359,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
     """
 
     def __post_init__(self) -> None:
+        """
+        Answer the request, as :class:`SimpleHTTPRequestHandler`'s constructor does.
+        """
         # Files are served only from the current build, which each request names.
         super().__init__(self.request, self.client_address, self.server, directory=None)
 
@@ -371,31 +394,35 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         """
         path = urlsplit(self.path).path
         if path.startswith(f"/{LocalSiteServer.github_api_path}/"):
-            self.send_github_read(PagePullRequestRead.from_request(self.path))
+            self.send_github_read(
+                read=PagePullRequestRead.from_request(request_path=self.path)
+            )
             return
         if path == LocalSiteServer.build_state_path:
-            self.send_json(self.server.site.state.to_json())
+            self.send_json(body=self.server.site.state.to_json())
             return
         item_records = self.live_item_records(
-            PlanItemRecordsRead.from_request(self.path)
+            read=PlanItemRecordsRead.from_request(request_path=self.path)
         )
         if item_records is not None:
-            self.send_json(item_records.to_json())
+            self.send_json(body=item_records.to_json())
             return
-        is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
+        is_page = path.endswith(("/", f"/{SiteFile.PAGE.as_posix()}"))
         if is_page:
             self.server.site.refresh_if_stale()
         # Taken before the build is chosen, so the page is never older than it says.
         state = self.server.site.state
         if self.server.site.current is None:
-            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "", state)
+            self.send_page(status=HTTPStatus.SERVICE_UNAVAILABLE, page="", state=state)
             return
         self.directory = str(self.server.site.current)
         file = Path(self.translate_path(self.path))
         if is_page and path.endswith("/"):
             file /= SiteFile.PAGE
         if is_page and file.is_file():
-            self.send_page(HTTPStatus.OK, TextFile(file).read(), state)
+            self.send_page(
+                status=HTTPStatus.OK, page=TextFile(path=file).read(), state=state
+            )
             return
         super().do_GET()
 
@@ -421,12 +448,12 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.FORBIDDEN)
             return
         if urlsplit(self.path).path == LocalSiteServer.release_update_path:
-            self.start_release_update(origin)
+            self.start_release_update(origin=origin)
             return
         self.server.site.refresh_in_background()
-        self.send_back_to(self.path)
+        self.send_back_to(page=self.path)
 
-    def start_release_update(self, origin: str | None) -> None:
+    def start_release_update(self, *, origin: str | None) -> None:
         """
         Start updating to the newer release, if the post carries the server's token.
 
@@ -447,10 +474,10 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         ):
             self.send_error(HTTPStatus.FORBIDDEN)
             return
-        update.start(newer)
-        self.send_back_to(posted.get(ReleaseUpdateField.PAGE, "/"))
+        update.start(release=newer)
+        self.send_back_to(page=posted.get(ReleaseUpdateField.PAGE, "/"))
 
-    def send_back_to(self, page: str) -> None:
+    def send_back_to(self, *, page: str) -> None:
         """
         :param page: The path of a page of the site to send the browser to.
         """
@@ -468,7 +495,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         """
         self.send_error(HTTPStatus.NOT_FOUND)
 
-    def send_github_read(self, read: PagePullRequestRead | None) -> None:
+    def send_github_read(self, *, read: PagePullRequestRead | None) -> None:
         """
         Answer a page's read of GitHub with what GitHub answers the server.
 
@@ -477,17 +504,17 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if read is None:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        response = self.server.github.attempt_get(read.path)
+        response = self.server.github.attempt_get(path=read.path)
         if isinstance(response.failure, GitHubRequestFailed):
             self.send_error(response.failure.status)
             return
         if response.failure is not None:
             self.send_error(HTTPStatus.BAD_GATEWAY)
             return
-        self.send_json(response.body)
+        self.send_json(body=response.body)
 
     def live_item_records(
-        self, read: PlanItemRecordsRead | None
+        self, *, read: PlanItemRecordsRead | None
     ) -> PlanItemRecords | None:
         """
         :param read: The page's read of its item records, ``None`` when it asked for
@@ -498,14 +525,14 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if read is None:
             return None
         response = self.server.github.attempt_get(
-            read.manifest_path(self.server.notes_branch_name)
+            path=read.manifest_path(notes_branch_name=self.server.notes_branch_name)
         )
         if response.failure is not None:
             return None
-        manifest = EncodedContent.from_json(response.body)
-        return PlanItemRecords.from_manifest(manifest.text)
+        manifest = EncodedContent.from_json(data=response.body)
+        return PlanItemRecords.from_manifest(manifest_text=manifest.text)
 
-    def send_json(self, body: object) -> None:
+    def send_json(self, *, body: object) -> None:
         """
         :param body: What to answer with, written as JSON.
         """
@@ -516,7 +543,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def send_page(self, status: HTTPStatus, page: str, state: LocalBuildState) -> None:
+    def send_page(
+        self, *, status: HTTPStatus, page: str, state: LocalBuildState
+    ) -> None:
         """
         :param status: The answer's status.
         :param page: The built page, which the build's status is added to.
@@ -524,7 +553,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         """
         site = self.server.site
         build_status = TemplatePage.render_named_template(
-            SiteTemplate.LOCAL_BUILD_STATUS.name,
+            template_name=SiteTemplate.LOCAL_BUILD_STATUS.name,
             built_at=(
                 site.built_at.astimezone().strftime("%Y-%m-%d %H:%M:%S")
                 if site.built_at is not None
@@ -550,7 +579,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
-        encoded = BuiltPage(page).with_build_status(build_status).encode()
+        encoded = (
+            BuiltPage(markup=page).add_build_status(build_status=build_status).encode()
+        )
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(encoded)))

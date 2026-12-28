@@ -18,7 +18,7 @@ from basstler_testing.github.path_answering_client import PathAnsweringClient
 # %% forks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkedRepository:
     """
     The repository a fork's resource names as its parent.

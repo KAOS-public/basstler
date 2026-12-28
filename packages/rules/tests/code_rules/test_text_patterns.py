@@ -43,7 +43,7 @@ def test_a_file_header_and_a_changed_block_header_are_read_from_a_diff(
 
     assert (
         (
-            found[DiffHeaderGroup.STAGED_FILE],
+            found[DiffHeaderGroup.CHANGED_FILE],
             found[DiffHeaderGroup.FIRST_LINE],
             found[DiffHeaderGroup.LINE_COUNT],
         )
@@ -175,4 +175,4 @@ def test_a_distribution_name_is_canonical_in_lower_case_with_hyphens(
     """
     Each name is listed beside its canonical spelling.
     """
-    assert InstalledLibraries.canonical_distribution_name(name) == canonical
+    assert InstalledLibraries.canonical_distribution_name(name=name) == canonical

@@ -1,0 +1,16 @@
+def first():
+    load = 1
+
+
+def load(value):
+    return "own"
+
+
+from math import floor as load
+
+
+def last():
+    load = 2
+
+
+print(load(1.5))

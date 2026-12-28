@@ -1,14 +1,6 @@
 """
-Contract test over the skill documents that send a session to the setup prerequisite
-check.
-
-The rule they share is stated once, in prerequisite-check.md: a skill whose setup check
-fails runs ``/setup-personal-notes`` rather than asking whether to. A document that
-instructs an offer instead contradicts it, and nothing else catches that - a branch that
-forks the instruction into a new document of its own conflicts with no existing file, so
-the contradiction arrives silently at merge time.
-
-Filesystem only: no network, no credentials, no scratch repository.
+Tests that no skill document contradicts prerequisite-check.md by offering
+``/setup-personal-notes`` instead of running it when the setup check fails.
 """
 
 from __future__ import annotations
@@ -96,7 +88,7 @@ class GateGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillDocument:
     """
     One markdown document belonging to a skill, read for the instructions it gives.
@@ -113,7 +105,7 @@ class SkillDocument:
     """
 
     @classmethod
-    def read_from(cls, path: Path) -> SkillDocument:
+    def read_from(cls, *, path: Path) -> SkillDocument:
         """
         Read one document.
 
@@ -139,13 +131,8 @@ class SkillDocument:
     @staticmethod
     def offer_pattern() -> re.Pattern[str]:
         """
-        The instruction shape the no-ask rule replaced: a verb of offering or proposing,
-        governing the setup command directly.
-
-        Deliberately narrow - it is aimed at the sentence that was copied from document to
-        document (``offer `/setup-personal-notes```), not at every possible paraphrase of
-        asking, and it must not fire on prose *about* the rule, which discusses offering
-        and asking at length.
+        An instruction offering or proposing the setup command, such as ``offer
+        `/setup-personal-notes```, which must not match prose about the rule itself.
         """
         to_run = RegularExpression.sequence(
             "to",
@@ -160,7 +147,7 @@ class SkillDocument:
                 RegularExpression.either(*VerbEnding).optional(),
                 Separator.WHITESPACE.one_or_more(),
                 to_run.optional(),
-                RegularExpression.literal("`").optional(),
+                RegularExpression.literal(text="`").optional(),
                 SkillCommand.SETUP_PERSONAL_NOTES,
             )
             .case_insensitive()
@@ -178,7 +165,7 @@ def skill_documents() -> list[SkillDocument]:
     :return: The documents.
     """
     return [
-        SkillDocument.read_from(path)
+        SkillDocument.read_from(path=path)
         for path in sorted(
             (RepositoryLocation.PLUGIN / SkillDirectory.DIRECTORY).rglob("*.md")
         )
@@ -232,7 +219,7 @@ class GateCommand:
             Separator.SPACE,
             CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
             .one_or_more()
-            .captured_as(GateGroup.SKILL),
+            .captured_as(group=GateGroup.SKILL),
         ).compiled()
 
 

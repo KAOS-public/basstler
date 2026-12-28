@@ -1,0 +1,1 @@
+100  openat(AT_FDCWD</workspace>, "docs/say \"hi\" \\.md", O_RDONLY) = -1 ENOENT (No such file or directory)

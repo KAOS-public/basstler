@@ -17,13 +17,14 @@ from .dataset import (
 
 # %% a whole stack through its lifecycle
 
-# The other stack suites each exercise one function against one or two pull requests.
-# These walk a single realistic stack through the transitions the README describes -
-# approve, promote, land, restack - asserting the derived state at each step, because
-# the interactions between those stages are what a per-function test cannot reach.
+# These walk a single realistic stack through approving, promoting, landing and
+# restacking, asserting the derived state at each step.
 
 
 def test_nothing_promotes_while_the_whole_stack_is_still_draft():
+    """
+    Nothing promotes while the whole stack is still draft.
+    """
     assert a_deep_stack_beside_an_independent_branch().promotion_order() == []
 
 
@@ -53,6 +54,9 @@ def test_a_parent_in_review_keeps_the_child_behind_it_waiting():
 
 
 def test_both_stacks_promote_together_since_they_do_not_depend_on_each_other():
+    """
+    Both stacks promote together since they do not depend on each other.
+    """
     stack = a_deep_stack_beside_an_independent_branch(
         approved={StackBranch.ENGINE, StackBranch.PARSER}
     )
@@ -109,9 +113,9 @@ def test_landing_a_root_that_no_open_pull_request_describes_still_reparents():
     orphaned = build(
         [
             PullRequest(
-                2,
-                StackBranch.ENGINE_UI,
-                StackBranch.ENGINE,
+                number=2,
+                head=StackBranch.ENGINE_UI,
+                base=StackBranch.ENGINE,
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )
@@ -126,7 +130,7 @@ def test_landing_a_root_that_no_open_pull_request_describes_still_reparents():
             strategy=IntegrationStrategy.MERGE,
         )
     ]
-    assert orphaned.has_landed_upstream(StackBranch.ENGINE)
+    assert orphaned.has_landed_upstream(branch_name=StackBranch.ENGINE)
 
 
 def test_a_stack_lands_bottom_up_over_successive_runs():

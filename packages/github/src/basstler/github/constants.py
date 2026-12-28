@@ -1,12 +1,6 @@
 """
-The maintenance executor's hand-maintained values.
-
-Everything here is a decision somebody made and may change again - the heading a promotion
-link is written under, the label marking it sent. They are gathered in one module, each
-in the enum of the values it is one of, so changing one is an edit rather than a search
-through whichever module happens to read it.
-
-Values a program derives for itself belong beside the code that derives them, not here.
+The maintenance executor's hand-maintained values, such as the heading a promotion link
+is written under, each in the enum of the values it is one of.
 """
 
 from __future__ import annotations
@@ -85,7 +79,9 @@ class DescriptionPattern(Enum):
 
     HEADING = RegularExpression.sequence(
         Anchor.LINE_START,
-        RegularExpression.literal("#").repeated(1, HeadingLevel.DEEPEST),
+        RegularExpression.literal(text="#").repeated(
+            minimum=1, maximum=HeadingLevel.DEEPEST
+        ),
         Separator.SPACE,
     ).compiled()
     r"""
@@ -96,9 +92,9 @@ class DescriptionPattern(Enum):
     """
 
     LINK_TARGET = RegularExpression.sequence(
-        RegularExpression.lookbehind("]("),
+        RegularExpression.lookbehind(piece="]("),
         CharacterSet.any_except(")", Separator.WHITESPACE).one_or_more(),
-        RegularExpression.lookahead(")"),
+        RegularExpression.lookahead(piece=")"),
     ).compiled()
     """
     The URL a Markdown hyperlink points at.
@@ -108,7 +104,7 @@ class DescriptionPattern(Enum):
     ['https://github.com/o/r/pull/1']
     """
 
-    def first_in(self, text: str | None) -> str | None:
+    def first_in(self, *, text: str | None) -> str | None:
         """
         :param text: The text to search, which may be absent.
         :return: The first match, or ``None`` if the text holds none.
@@ -207,7 +203,7 @@ class MergeableState(StrEnum):
     The values GitHub reports as a pull request's ``mergeable_state``.
 
     Only :attr:`DIRTY` means a branch genuinely conflicts with its base; every other one
-    means there are no conflicts, whatever else may be true of it.
+    but :attr:`UNKNOWN` means there are no conflicts, whatever else may be true of it.
     """
 
     DIRTY = "dirty"

@@ -20,12 +20,12 @@
   <span {{ local_build_attribute.REBUILDING_NOTE }}>Rebuilding; this page reloads once it is done</span>
 {% endif %}
 {% set session_plugin = release_notice.session_plugin if release_notice else None %}
-{% set plugin_behind_site = release_notice.plugin_behind(release_notice.served_release) if release_notice else None %}
+{% set plugin_behind_site = release_notice.plugin_behind(release=release_notice.served_release) if release_notice else None %}
 {% if plugin_behind_site %}
   <span class="local-build-plugin local-build-release">This site runs basstler {{ release_notice.served_release }}, but your sessions' plugin runs {{ plugin_behind_site.release }}, so a command the site copies may be one its skills do not know yet. {{ plugin_update_step(plugin_behind_site.source) }}</span>
 {% endif %}
 {% if release_notice and release_notice.newer_release %}
-{% set plugin_behind_update = release_notice.plugin_behind(release_notice.newer_release) %}
+{% set plugin_behind_update = release_notice.plugin_behind(release=release_notice.newer_release) %}
   <span class="local-build-release">basstler {{ release_notice.newer_release }} is out; this site runs {{ release_notice.served_release }}.</span>
 {% if not release_update %}
   <span>Update the plugin, then start a session to move the site onto it.</span>

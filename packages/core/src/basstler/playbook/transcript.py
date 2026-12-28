@@ -34,7 +34,7 @@ class SkillCall(ValidatedJSONModel):
     Its arguments, as the skill receives them.
     """
 
-    def runs(self, invocation: SkillInvocation) -> bool:
+    def runs(self, *, invocation: SkillInvocation) -> bool:
         """
         :param invocation: A skill with its arguments.
         :return: Whether this call runs that skill with those arguments.
@@ -107,7 +107,7 @@ class TranscriptEntry(ValidatedJSONModel):
         return []
 
     @staticmethod
-    def from_line(line: str) -> TranscriptEntry:
+    def from_line(*, line: str) -> TranscriptEntry:
         """
         :param line: One line of the transcript.
         :return: Its entry, as an :class:`AssistantEntry` when it is one.
@@ -160,7 +160,7 @@ class AssistantEntry(TranscriptEntry):
 # %% the transcript
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SessionTranscript:
     """
     The transcript of one session.
@@ -171,7 +171,7 @@ class SessionTranscript:
     Where Claude Code writes it, as a hook's input names it.
     """
 
-    def ran(self, invocation: SkillInvocation) -> bool:
+    def ran(self, *, invocation: SkillInvocation) -> bool:
         """
         :param invocation: A skill with its arguments.
         :return: Whether the session ran it; ``False`` when there is no transcript.
@@ -179,8 +179,8 @@ class SessionTranscript:
         if not self.path.is_file():
             return False
         return any(
-            call.runs(invocation)
-            for line in TextFile(self.path).read().splitlines()
+            call.runs(invocation=invocation)
+            for line in TextFile(path=self.path).read().splitlines()
             if line.strip()
-            for call in TranscriptEntry.from_line(line).skill_calls
+            for call in TranscriptEntry.from_line(line=line).skill_calls
         )

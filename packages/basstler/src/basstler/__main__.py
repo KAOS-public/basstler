@@ -37,7 +37,9 @@ def main(tokens: Sequence[str] | None = None) -> None:
     arguments = list(sys.argv[1:] if tokens is None else tokens)
     if arguments not in ([flag] for flag in app.version_flags):
         for command_group in (
-            PlaybookFile(Path.cwd()).read().components_of(CommandGroup)
+            PlaybookFile(project_root=Path.cwd())
+            .read()
+            .components_of(kind=CommandGroup)
         ):
             app.command(command_group.app)
     app(arguments)
