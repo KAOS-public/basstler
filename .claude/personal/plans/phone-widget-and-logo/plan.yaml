@@ -66,6 +66,7 @@ items:
   title: A page of the plan site with a button that opens a Claude artifact
   track: widget
   branch: claude/open-artifact-page
+  pull_request_number: 742
   status: in progress
   difficulty: routine
   kind: feature
@@ -73,3 +74,4 @@ items:
   depends_on: []
   notes: A phone's widget may not link claude.ai. The artifact's identifier stands in the fragment
     of the page's address.
+
