@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self, get_args
 
+from krrood.patterns.mixin import Mixin
 from pydantic import (
     AliasChoices,
     AliasPath,
@@ -63,7 +64,7 @@ class JSONSerializable(ABC):
 # %% the validated model
 
 
-class ValidatedJSONModel(JSONModel, JSONSerializable):
+class ValidatedJSONModel(JSONModel, JSONSerializable, Mixin):
     """
     A frozen pydantic dataclass by subclassing alone, whose fields are the object's
     keys, each spelled as its field name or alias.
