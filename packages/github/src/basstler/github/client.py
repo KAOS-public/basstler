@@ -27,7 +27,7 @@ from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import Field
+from pydantic import Field, Json
 
 from basstler.class_property import classproperty
 from basstler.credential_origin import CredentialOrigin
@@ -554,6 +554,17 @@ class ResponseStore(ValidatedJSONModel):
         return response
 
 
+class JSONDocument(ValidatedJSONModel):
+    """
+    A JSON text.
+    """
+
+    content: Json[Any]
+    """
+    What the text holds.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class GitHubHttpClient(GitHubFullClient, ABC):
     """
@@ -755,8 +766,16 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                     retry_time=retry_time,
                 ),
             )
+        document = JSONDocument.from_json_if_valid(data={"content": raw_body or "null"})
+        if document is None:
+            return GitHubResponse(
+                body=None,
+                failure=GitHubUnreachableError(
+                    method=method, path=path, reason="what answered sent no JSON"
+                ),
+            )
         return GitHubResponse(
-            body=json.loads(raw_body) if raw_body else None,
+            body=document.content,
             has_next_page=NEXT_PAGE_RELATION in links,
             entity_tag=entity_tag,
         )

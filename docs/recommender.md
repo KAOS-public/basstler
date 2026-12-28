@@ -134,8 +134,10 @@ Until that file exists, the ranking follows the default policy basstler ships
 and the hub says so. It declares no focus areas, so it never reports a `focus` as
 undeclared, nor a `size` that names none of its buckets. Your own file replaces it whole:
 nothing of the default is merged in. To start from the default, print it with
-`basstler recommender show-policy` and save it as your file. Your file is read from the
-registry's notes, so a site served without a registry always ranks by the default.
+`basstler recommender show-policy` and save it as your file. Once the file is yours, declare your
+`focus_areas` in it, or `basstler recommender check-focus` reports each `focus`, and size
+items by its bucket names, or the ranking reports each other `size`. Your file is read from
+the registry's notes, so a site served without a registry always ranks by the default.
 
 A policy that breaks a rule is refused with an error naming the rule and how to fix it,
 and a key no section reads is refused rather than ignored.

@@ -155,3 +155,40 @@ def test_a_refused_page_ends_the_listing_with_the_pages_read_before_it():
     )
 
     assert (len(attempt.pages), attempt.refusals) == (1, ("forbidden",))
+
+
+def test_a_page_that_cannot_be_read_ends_the_listing_with_a_refusal():
+    """
+    The page read before it is kept, as before a page GitHub refuses.
+    """
+    listing = GraphQLListing(
+        query="query",
+        read_page=lambda result: PageInfo.from_json_if_valid(data=result),
+        connections={"cursor": lambda page: page},
+    )
+    answers = RecordedAnswers(
+        results=[
+            AttemptedGraphQLRequest(result=page_info(True, "a")),
+            AttemptedGraphQLRequest(result={}),
+        ]
+    )
+
+    attempt = listing.attempt_pages(
+        attempt=lambda request: answers.attempt(request=request)
+    )
+
+    assert (len(attempt.pages), len(attempt.refusals)) == (1, 1)
+
+
+def test_a_next_page_without_a_cursor_of_its_own_ends_the_listing_with_a_refusal():
+    """
+    Asking for it would answer the same page for ever.
+    """
+    endless = {"first": page_info(True, None), "second": page_info(False, None)}
+    answers = RecordedAnswers(results=[AttemptedGraphQLRequest(result=endless)])
+
+    attempt = LISTING.attempt_pages(
+        attempt=lambda request: answers.attempt(request=request)
+    )
+
+    assert (len(attempt.pages), len(attempt.refusals)) == (1, 1)

@@ -450,6 +450,19 @@ def test_an_answer_that_keeps_being_cut_short_is_no_answer(api_server, quick_cli
     assert type(response.failure) is GitHubUnreachableError
 
 
+def test_an_answer_that_is_no_json_is_no_answer(api_server, quick_client):
+    """
+    A page a proxy puts in GitHub's place holds nothing GitHub said.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        body="<html></html>", is_json=False
+    )
+
+    response = quick_client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubUnreachableError
+
+
 def test_a_path_no_request_can_carry_is_no_network_problem(api_server, quick_client):
     """
     Asking again cannot help, so the mistake reaches the caller as what it is.

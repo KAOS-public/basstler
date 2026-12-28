@@ -20,7 +20,7 @@ from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
-from basstler.github.issue import AuthoredIssue, IssueListing
+from basstler.github.issue import AuthoredIssue, AuthoredIssuePage, IssueListing
 from basstler.github.pull_request_models import (
     OpenPullRequestThreadsResult,
     PullRequestReviewState,
@@ -30,6 +30,7 @@ from basstler.github.pull_request_record import (
     PullRequestHead,
 )
 from basstler.github.pull_request_state import (
+    ChangedLineCounts,
     ForkLineage,
     LivePullRequests,
     PullRequestRecord,
@@ -408,13 +409,24 @@ class GitHubPullRequestSource(PullRequestSource):
             reported.
         """
         answer = self.read_on_its_own(reference=reference)
-        if answer.failure is not None:
+        changed_lines = ChangedLineCounts.from_json_if_valid(data=answer.body)
+        if changed_lines is None:
             logger.warning(
                 f"cannot read how many lines {reference} changes, so it stays unknown: "
-                f"{answer.failure.error_message()}"
+                f"{self.reason_unread(answer=answer)}"
             )
             return None
-        return PullRequestRecord.from_api(api_record=answer.body).changed_line_count
+        return changed_lines.total
+
+    @staticmethod
+    def reason_unread(*, answer: GitHubResponse) -> str:
+        """
+        :param answer: An answer that did not give what was asked for.
+        :return: What GitHub refused it with, or that it has another shape.
+        """
+        if answer.failure is None:
+            return "GitHub's answer does not have the expected shape"
+        return answer.failure.error_message()
 
     def read_on_its_own(self, *, reference: PullRequestReference) -> GitHubResponse:
         """
@@ -460,13 +472,11 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         listing = GraphQLListing(
             query=GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read(),
-            read_page=lambda result: (
-                OpenPullRequestThreadsResult.from_json(
-                    data=result, read=HasRepository(repository=repository)
-                ).page
+            read_page=lambda result: OpenPullRequestThreadsResult.from_json_if_valid(
+                data=result, read=HasRepository(repository=repository)
             ),
             connections={
-                QueryVariable.PULL_REQUEST_CURSOR: lambda page: page.page_info
+                QueryVariable.PULL_REQUEST_CURSOR: lambda result: result.page.page_info
             },
             variables={
                 QueryVariable.OWNER: repository.owner,
@@ -485,8 +495,8 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         return {
             pull_request.reference: pull_request
-            for page in attempt.pages
-            for pull_request in page.pull_requests
+            for result in attempt.pages
+            for pull_request in result.page.pull_requests
         }
 
     def landed_upstream(
@@ -588,23 +598,20 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         See :meth:`PullRequestSource.open_issues`.
 
-        A repository that cannot be read or refuses the listing, as one without issues
-        does, gives none, which is reported.
+        A repository with a page of the listing that cannot be read, as one without
+        issues has, gives none, which is reported.
         """
-        if self.read_failure_of(repository=repository) is not None:
-            return []
         listing_path = f"/{repository.issue_listing_path(query=IssueListing().query)}"
-        pages = self.client.attempt_pages(path=listing_path)
-        refusal = pages[-1].failure
-        if refusal is not None:
-            logger.warning(
-                f"cannot list the issues of {repository}, so they are left out: "
-                f"{refusal.error_message()}"
-            )
-            return []
-        listed = (
-            AuthoredIssue.from_json(data=entry) for page in pages for entry in page.body
-        )
+        listed: list[AuthoredIssue] = []
+        for answer in self.client.attempt_pages(path=listing_path):
+            page = AuthoredIssuePage.from_json_if_valid(data={"issues": answer.body})
+            if page is None:
+                logger.warning(
+                    f"cannot list the issues of {repository}, so they are left out: "
+                    f"{self.reason_unread(answer=answer)}"
+                )
+                return []
+            listed.extend(page.issues)
         return [issue for issue in listed if issue.pull_request_links is None]
 
     def account(self) -> GitHubAccount | None:
@@ -614,13 +621,13 @@ class GitHubPullRequestSource(PullRequestSource):
         A credential GitHub names no account for, as an Actions token is, is reported.
         """
         answer = self.client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
-        if answer.failure is not None:
+        account = GitHubAccount.from_json_if_valid(data=answer.body)
+        if account is None:
             logger.warning(
                 "cannot tell which account reads GitHub, so no issue counts as "
-                f"assigned to you: {answer.failure.error_message()}"
+                f"assigned to you: {self.reason_unread(answer=answer)}"
             )
-            return None
-        return GitHubAccount.from_json(data=answer.body)
+        return account
 
     def list_pull_requests_of(self, *, repository: Repository) -> None:
         """

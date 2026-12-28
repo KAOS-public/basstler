@@ -17,6 +17,7 @@ from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
+from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.states import CombinedCheckState, RestPullRequestState
@@ -511,6 +512,30 @@ def test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch(
     assert summary.reviewed == sum(repository.reviewed for repository in repositories)
     assert summary.progress_label in hub_page
     assert (tmp_path / "site" / SiteFile.NO_JEKYLL).exists()
+
+
+def test_a_site_with_no_repository_built_needs_no_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    Nothing is read from GitHub, not even for the ranking.
+    """
+    monkeypatch.setattr(GitHubRestClient, "found_credential", None)
+    site = HubSite(
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
+        pull_request_source=GitHubPullRequestSource(client=GitHubRestClient()),
+        hub=PlanHub(
+            registry=str(NOTES_REPOSITORY),
+            repositories=[str(SiteRepository.MISSING.value)],
+        ),
+        publication_scope=EveryRepository(),
+        remote_root=str(tmp_path),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
+    )
+
+    site.build(output=tmp_path / "site")
+
+    assert (tmp_path / "site" / SiteFile.PAGE).exists()
 
 
 def test_the_site_reports_every_plan_and_repository_it_left_out(

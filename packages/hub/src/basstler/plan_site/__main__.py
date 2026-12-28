@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Build the plan site from the registry's hub file: the hub, each repository's plans with
-their pull requests' live state, and what to work on next ranked by the registry's
-priority policy, if any. What cannot be read is reported and left out. It writes::
+their pull requests' live state, and what to work on next, ranked by the registry's or
+the default priority policy. What cannot be read is reported and left out. It writes::
 
     <site>/                          the hub, one card per repository
     <site>/<owner>/<repo>/           that repository's plans
@@ -643,7 +643,7 @@ class HubSite(SiteSection[SiteSummary]):
     :meth:`Repository.clone_url_under` takes it.
     """
 
-    priority_policy: PriorityPolicy = field(kw_only=True)
+    priority_policy: PriorityPolicy
     """
     The policy what to work on next is ranked by.
     """
@@ -656,13 +656,11 @@ class HubSite(SiteSection[SiteSummary]):
     """
 
     @cached_property
-    def builder_login(self) -> str | None:
+    def builder(self) -> GitHubAccount | None:
         """
-        The login of the account the site is read from GitHub with, ``None`` when it is
-        unknown.
+        The account the site is read from GitHub with, ``None`` when it is unknown.
         """
-        account = self.pull_request_source.account()
-        return None if account is None else account.login
+        return self.pull_request_source.account()
 
     def build(self, *, output: Path) -> SiteSummary:
         """
@@ -749,7 +747,7 @@ class HubSite(SiteSection[SiteSummary]):
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
-                builder_login=self.builder_login,
+                builder_login=None if self.builder is None else self.builder.login,
                 other_repositories=listed,
             )
         except PlansCheckoutFailedError as failure:
@@ -810,10 +808,10 @@ class HubSite(SiteSection[SiteSummary]):
         :param output: The site's root directory.
         :return: The ranking as written.
         """
-        owner = self.pull_request_source.account()
         ranked_work = WorkRanker(policy=self.priority_policy).rank(
             repositories=(
-                site.work_for(owner=owner) for site in self.built_repositories.values()
+                site.work_for(owner=self.builder)
+                for site in self.built_repositories.values()
             )
         )
         recommendations = Recommendations.from_ranked_work(

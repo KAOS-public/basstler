@@ -50,7 +50,9 @@ class AttemptedGraphQLRequest:
         """
         if response.failure is not None:
             return cls(refusals=(response.failure.error_message(),))
-        answer = GraphQLResponse.from_json(data=response.body)
+        answer = GraphQLResponse.from_json_if_valid(data=response.body)
+        if answer is None:
+            return cls(refusals=("GitHub's answer is no answer to a GraphQL request",))
         if answer.errors:
             return cls(refusals=tuple(error.message for error in answer.errors))
         return cls(result=answer.data or {})
@@ -62,7 +64,7 @@ class AttemptedGraphQLRequest:
 @dataclass(frozen=True, kw_only=True)
 class ListingAttempt[Page]:
     """
-    The pages a listing read, up to the first one GitHub refused.
+    The pages a listing read, up to the first one GitHub refused or that cannot be read.
     """
 
     pages: tuple[Page, ...]
@@ -72,7 +74,7 @@ class ListingAttempt[Page]:
 
     refusals: tuple[str, ...] = ()
     """
-    What GitHub refused the next page with, empty when every page was read.
+    Why the next page was not read, empty when every page was.
     """
 
 
@@ -88,9 +90,9 @@ class GraphQLListing[Page]:
     The GraphQL document.
     """
 
-    read_page: Callable[[dict[str, Any]], Page]
+    read_page: Callable[[dict[str, Any]], Page | None]
     """
-    Reads the page out of what the query answers.
+    Reads the page out of what the query answers, ``None`` when that holds no page.
     """
 
     connections: Mapping[str, Callable[[Page], PageInfo]]
@@ -119,18 +121,30 @@ class GraphQLListing[Page]:
     ) -> ListingAttempt[Page]:
         """
         :param attempt: Sends a request and returns its result or its refusals.
-        :return: Every page up to the first refusal, and that refusal.
+        :return: Every page up to the first refusal, unreadable page or next page
+            without a cursor of its own, and that reason.
         """
         pages: list[Page] = []
+        asked_for: Mapping[str, str | None] | None = None
         cursors: Mapping[str, str | None] | None = dict.fromkeys(self.connections)
         while cursors is not None:
+            if cursors == asked_for:
+                return ListingAttempt(
+                    pages=tuple(pages), refusals=("the next page has no cursor",)
+                )
             attempted = attempt(
                 GraphQLRequest(self.query, {**self.variables, **cursors})
             )
             if attempted.refusals:
                 return ListingAttempt(pages=tuple(pages), refusals=attempted.refusals)
-            pages.append(self.read_page(attempted.result))
-            cursors = self.next_cursors(page=pages[-1], cursors=cursors)
+            page = self.read_page(attempted.result)
+            if page is None:
+                return ListingAttempt(
+                    pages=tuple(pages), refusals=("GitHub's answer holds no page",)
+                )
+            pages.append(page)
+            asked_for = cursors
+            cursors = self.next_cursors(page=page, cursors=cursors)
         return ListingAttempt(pages=tuple(pages))
 
     def next_cursors(

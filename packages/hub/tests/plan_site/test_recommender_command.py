@@ -67,29 +67,11 @@ A hub file listing the registry itself as its one repository.
 """
 
 
-def publish_registry_without_policy(
-    remote_root: Path, plan_overrides: dict | None = None
+def publish_registry(
+    remote_root: Path,
+    plan_overrides: dict | None = None,
+    policy_text: str | None = POLICY_TEXT,
 ) -> None:
-    """
-    Publish the registry's notes with :data:`HUB` and one plan, whose owner has written
-    no policy.
-
-    :param remote_root: The directory standing in for GitHub.
-    :param plan_overrides: Keys replacing :func:`minimal_plan`'s.
-    """
-    publish_notes(
-        remote_root,
-        REGISTRY,
-        {
-            Path(SiteProjectLocation.PLAN_HUB.name): HUB.to_text(),
-            Path(PLAN_UNDER_TEST_ID) / PlanDocument.MANIFEST: yaml.safe_dump(
-                minimal_plan(**(plan_overrides or {}))
-            ),
-        },
-    )
-
-
-def publish_registry(remote_root: Path, plan_overrides: dict | None = None) -> None:
     """
     Publish the registry's notes: the policy, and, given a plan, :data:`HUB` and that
     one plan.
@@ -97,8 +79,11 @@ def publish_registry(remote_root: Path, plan_overrides: dict | None = None) -> N
     :param remote_root: The directory standing in for GitHub.
     :param plan_overrides: Keys replacing :func:`minimal_plan`'s, ``None`` for notes
         with neither a hub file nor a plan.
+    :param policy_text: The policy file, ``None`` for an owner who has written none.
     """
-    files = {Path(RecommenderProjectLocation.PRIORITY_POLICY.name): POLICY_TEXT}
+    files = {}
+    if policy_text is not None:
+        files[Path(RecommenderProjectLocation.PRIORITY_POLICY.name)] = policy_text
     if plan_overrides is not None:
         files[Path(SiteProjectLocation.PLAN_HUB.name)] = HUB.to_text()
         files[Path(PLAN_UNDER_TEST_ID) / PlanDocument.MANIFEST] = yaml.safe_dump(
@@ -132,7 +117,7 @@ def test_a_registry_without_a_policy_shows_the_default_and_how_to_replace_it(
     """
     The policy alone is on the standard output, so it can be saved as the owner's file.
     """
-    publish_registry_without_policy(tmp_path)
+    publish_registry(tmp_path, {}, policy_text=None)
 
     status = show_policy(REGISTRY, str(tmp_path))
 
@@ -288,7 +273,7 @@ def test_no_focus_fails_the_focus_check_of_a_registry_without_a_policy(tmp_path:
     """
     The default policy declares no areas, which is no reason to correct a plan.
     """
-    publish_registry_without_policy(tmp_path, {"focus": ["hobby"]})
+    publish_registry(tmp_path, {"focus": ["hobby"]}, policy_text=None)
 
     assert check_focus(REGISTRY, str(tmp_path)) == RecommenderExitCode.SUCCESS
 

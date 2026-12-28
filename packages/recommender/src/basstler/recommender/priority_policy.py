@@ -501,14 +501,9 @@ class PriorityPolicy(PolicySection):
 
     def unknown_size_of_item(self, *, item: Item) -> tuple[UnknownManifestValue, ...]:
         """
-        :param item: An item of a valid plan.
-        :return: The item's size estimate when it names none of :attr:`size_buckets`.
+        :param item: An item whose size estimate names none of :attr:`size_buckets`.
+        :return: What to report of that estimate.
         """
-        if (
-            item.size_estimate is None
-            or self.size_bucket_named(bucket_name=item.size_estimate) is not None
-        ):
-            return ()
         return (
             UnknownManifestValue(
                 key=ManifestKey.SIZE,
