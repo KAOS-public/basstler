@@ -7,6 +7,7 @@ from __future__ import annotations
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
+    stub_bin,
 )
 from basstler_testing.github.reviewed_pull_request import reviewed_history
 from basstler_testing.repository_fixtures import scratch_repository
@@ -18,4 +19,5 @@ __all__ = [
     "python3_directory",
     "reviewed_history",
     "scratch_repository",
+    "stub_bin",
 ]

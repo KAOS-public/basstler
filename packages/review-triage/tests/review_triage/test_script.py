@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -15,14 +15,20 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
+from basstler.locations import PathEnumeration, WorkspaceLocation
 from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (
     FileMode,
     RecordingPythonStubVariable,
+    RecordingUvStubVariable,
     ReviewTriageScriptVariable,
+    SearchPathVariable,
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.executable_stubs import ExecutableStubDirectory
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import BashScriptRunner
 from basstler.text_file import TextFile
 
@@ -395,3 +401,231 @@ def test_git_answers_github_with_the_token_of_the_api_calls(
 
     assert credential.succeeded
     assert f"password={token}" in credential.output.splitlines()
+
+
+# %% installing basstler from its workspace
+
+
+class BasstlerWorkspaceFile(PathEnumeration):
+    """
+    Files of the workspace basstler is installed from, relative to its root.
+    """
+
+    PROJECT = WorkspaceLocation.PACKAGES / "basstler" / WorkspaceLocation.METADATA
+    """
+    The basstler distribution's project file.
+    """
+
+    MODULE = (
+        WorkspaceLocation.PACKAGES
+        / "basstler"
+        / WorkspaceLocation.PACKAGE_SOURCE
+        / "module.py"
+    )
+    """
+    A module of the basstler distribution, changed without its project file.
+    """
+
+
+class UvArgument(StrEnum):
+    """
+    The arguments of ``uv`` more than one test reads.
+    """
+
+    SYNC = "sync"
+    """
+    Install a workspace's distributions.
+    """
+
+    REINSTALL = "--reinstall"
+    """
+    Replace the distributions installed already.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BasstlerSource:
+    """
+    A basstler repository to install from, and a ``uv`` recording what it installs.
+    """
+
+    repository: ScratchRepository
+    """
+    The repository the script installs from.
+    """
+
+    commit: GitCommit
+    """
+    The commit installed.
+    """
+
+    stubs: ExecutableStubDirectory
+    """
+    The directory holding the ``uv`` stand-in.
+    """
+
+    uv_log: Path
+    """
+    The file the ``uv`` stand-in records its arguments in.
+    """
+
+    def commit_module_change(self) -> BasstlerSource:
+        """
+        :return: This source at a new commit changing a module but no project file.
+        """
+        self.repository.write(
+            relative_path=BasstlerWorkspaceFile.MODULE, content="CHANGED = True\n"
+        )
+        self.repository.commit_everything(message="Change a module")
+        return replace(self, commit=self.repository_head(repository=self.repository))
+
+    @staticmethod
+    def repository_head(*, repository: ScratchRepository) -> GitCommit:
+        """
+        :param repository: The repository to read.
+        :return: The commit it has checked out.
+        """
+        return GitCommit(object_hash=repository.git.commit_at(reference="HEAD"))
+
+    def synced_arguments(self) -> list[list[str]]:
+        """
+        :return: The arguments of each ``uv sync`` so far.
+        """
+        syncs: list[list[str]] = []
+        for argument in TextFile(path=self.uv_log).read().splitlines():
+            if argument == UvArgument.SYNC:
+                syncs.append([])
+            syncs[-1].append(argument)
+        return syncs
+
+    def run(self, *, home: Path) -> subprocess.CompletedProcess[str]:
+        """
+        :param home: The script's home.
+        :return: The script, run on a pull request, once finished.
+        """
+        return BashScriptRunner(
+            project_root=home.parent,
+            script_path=RepositoryLocation.REVIEW_TRIAGE_SCRIPT,
+        ).run(
+            TriagedPullRequest.REPOSITORY,
+            TriagedPullRequest.NUMBER,
+            **{
+                ReviewTriageScriptVariable.HOME: home.as_posix(),
+                ReviewTriageScriptVariable.REFERENCE: self.commit.object_hash,
+                ReviewTriageScriptVariable.SOURCE_REPOSITORY: (
+                    self.repository.project_root.as_posix()
+                ),
+                ReviewTriageScriptVariable.GIT_PROTOCOL: NetworkScheme.HTTPS,
+                RecordingUvStubVariable.CALL_LOG: self.uv_log.as_posix(),
+                RecordingUvStubVariable.PYTHON: (
+                    DatasetLocation.RECORDING_PYTHON_STUB.as_posix()
+                ),
+                RecordingPythonStubVariable.CALL_LOG: (
+                    self.uv_log.with_name("python-calls.log").as_posix()
+                ),
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: (
+                    self.stubs.ahead_of_inherited_path()
+                ),
+            },
+        )
+
+
+@pytest.fixture
+def basstler_source(
+    scratch_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+) -> BasstlerSource:
+    """
+    :param scratch_repository: The repository made into a basstler workspace.
+    :param stub_bin: The directory the ``uv`` stand-in is put in.
+    :param tmp_path: pytest's per-test directory.
+    :return: A basstler workspace of one commit, and a ``uv`` installing nothing.
+    """
+    scratch_repository.write(
+        relative_path=BasstlerWorkspaceFile.PROJECT,
+        content='[project]\nname = "basstler"\n',
+    )
+    scratch_repository.commit_everything(message="Add the basstler distribution")
+    stub_bin.install(executable_name="uv", stub_name="recording_uv")
+    return BasstlerSource(
+        repository=scratch_repository,
+        commit=BasstlerSource.repository_head(repository=scratch_repository),
+        stubs=stub_bin,
+        uv_log=tmp_path / "uv-calls.log",
+    )
+
+
+def test_basstler_is_installed_from_a_clone_of_its_workspace(
+    basstler_source: BasstlerSource, tmp_path: Path
+) -> None:
+    """
+    The basstler distribution is synced from a clone of the commit asked for, with the
+    versions the workspace's lock pins, into the script's own environment.
+    """
+    home = tmp_path / "home"
+
+    completed = basstler_source.run(home=home)
+
+    assert completed.returncode == 0, completed.stderr
+    ((*arguments, project),) = basstler_source.synced_arguments()
+    assert arguments == [
+        UvArgument.SYNC,
+        "--quiet",
+        "--frozen",
+        "--package",
+        "basstler",
+        "--no-dev",
+        "--no-editable",
+        UvArgument.REINSTALL,
+        "--project",
+    ]
+    assert Path(project) == home / "basstler"
+
+
+def test_the_clone_installed_from_holds_the_commit_asked_for(
+    basstler_source: BasstlerSource, tmp_path: Path
+) -> None:
+    """
+    The workspace is checked out at the commit installed, beside the environment.
+    """
+    home = tmp_path / "home"
+
+    completed = basstler_source.run(home=home)
+
+    assert completed.returncode == 0, completed.stderr
+    clone = GitCommandRunner(working_directory=home / "basstler")
+    assert clone.commit_at(reference="HEAD") == basstler_source.commit.object_hash
+    assert (home / "basstler" / BasstlerWorkspaceFile.PROJECT).is_file()
+
+
+def test_a_second_run_at_the_same_commit_installs_nothing(
+    basstler_source: BasstlerSource, tmp_path: Path
+) -> None:
+    """
+    The environment is installed once per commit and reused by every later run.
+    """
+    home = tmp_path / "home"
+    basstler_source.run(home=home)
+
+    completed = basstler_source.run(home=home)
+
+    assert completed.returncode == 0, completed.stderr
+    assert len(basstler_source.synced_arguments()) == 1
+
+
+def test_a_run_at_a_new_commit_reinstalls_what_it_changed(
+    basstler_source: BasstlerSource, tmp_path: Path
+) -> None:
+    """
+    A commit changing modules but no project file still replaces the installed ones.
+    """
+    home = tmp_path / "home"
+    basstler_source.run(home=home)
+    changed = basstler_source.commit_module_change()
+
+    completed = changed.run(home=home)
+
+    assert completed.returncode == 0, completed.stderr
+    _, second_sync = changed.synced_arguments()
+    assert UvArgument.REINSTALL in second_sync

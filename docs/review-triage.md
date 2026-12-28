@@ -35,6 +35,19 @@ This runs the latest release from PyPI without installing it; use `report` in pl
 `mark-viewed` to only print the triage. Without `uv`, `pip install basstler` and drop
 the `uvx` and `@latest`.
 
+To run an unreleased basstler, or triage every open pull request of a repository at
+once, use the script that installs it from its source:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KAOS-public/basstler/main/scripts/review-triage.sh | bash -s -- <owner>/<name> <pull request number> --mark-viewed
+```
+
+The first run installs basstler into an environment of its own; it needs only git,
+bash and either `uv` or Python 3.12+, and on Windows runs in Git Bash. Leave out
+`--mark-viewed` to only print the triage, and the number to triage every open pull
+request. To run an unmerged basstler branch, put its name in place of `main` in the
+URL and set `BASSTLER_REF` to it.
+
 `mark-viewed` marks the mechanical files viewed for the account whose GitHub
 credential is configured (`GH_TOKEN`, or `gh auth login`). It uses GitHub's GraphQL
 API, which Claude Code cloud sessions cannot reach, so run it on your own machine.
