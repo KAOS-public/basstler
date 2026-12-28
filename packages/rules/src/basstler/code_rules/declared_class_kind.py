@@ -20,6 +20,7 @@ from basstler.code_rules.imported_module import ImportedModule, InstalledCode
 from basstler.code_rules.positional_parameters import (
     ClassDefinition,
     DataclassSyntax,
+    EnumMixin,
     SourceClasses,
 )
 from basstler.code_rules.ruff_rules import CheckedModules
@@ -55,7 +56,7 @@ class DeclaredClassKindChecker(CodeRuleChecker):
     """
     Finds every class outside the project's tests that is neither made a dataclass
     itself nor names an interface or mixin marker among its own bases, classes with a
-    base the project does not control aside.
+    base the project does not control and mixins of enums aside.
     """
 
     modules: CheckedModules = CheckedModules.OUTSIDE_TESTS
@@ -103,9 +104,9 @@ class DeclaredClassKindChecker(CodeRuleChecker):
         :param definition: A class definition.
         :param imported: The module defining the class, imported only where no
             decorator tells.
-        :return: Whether the class is a dataclass, an interface, a mixin or has a
-            base the project does not control, which cannot be ruled out for one
-            with bases that cannot be imported.
+        :return: Whether the class is a dataclass, an interface or a mixin, has a base
+            the project does not control or is mixed in by an enum, which cannot be
+            ruled out for one with bases that cannot be imported.
         """
         if DataclassSyntax.decorator_of_class(node=definition.node) is not None:
             return True
@@ -116,6 +117,7 @@ class DeclaredClassKindChecker(CodeRuleChecker):
             any(marker in cls.__bases__ for marker in self.kind_markers)
             or DataclassAttribute.marks_class(candidate=cls)
             or self.has_installed_base(cls=cls)
+            or EnumMixin(cls=cls, imported=imported).is_used
         )
 
     def has_installed_base(self, *, cls: type) -> bool:

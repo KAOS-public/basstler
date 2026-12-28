@@ -324,8 +324,9 @@ class CodeStyleRules(Section):
         f"{CodeReference(target=Interface).path} or "
         f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
         "from one the project does not control, such as an `Enum`, a metaclass or a "
-        "class of an installed library, is exempt, and so is one its base makes a "
-        f"dataclass, as {CodeReference(target=ValidatedJSONModel).path} does",
+        "class of an installed library, is exempt, and so are one its base makes a "
+        f"dataclass, as {CodeReference(target=ValidatedJSONModel).path} does, and one "
+        "an `Enum` mixes in",
         (),
         DeclaredClassKindChecker(),
     )

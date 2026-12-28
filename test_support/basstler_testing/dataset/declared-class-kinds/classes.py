@@ -95,6 +95,15 @@ class Registered(metaclass=Registering):  # violation
     pass
 
 
+class DescribesItself:
+    def describe(self) -> str:
+        return str(self)
+
+
+class DescribedColor(DescribesItself, StrEnum):
+    RED = "red"
+
+
 class MakesDataclasses:  # violation
     def __init_subclass__(cls) -> None:
         dataclass(cls)
