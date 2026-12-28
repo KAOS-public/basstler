@@ -1,0 +1,83 @@
+schema_version: 1
+id: phone-widget-and-logo
+title: 'The basstler logo everywhere, and a phone widget for every user'
+description: >
+  basstler gets its logo on every page it writes and on its repository, and every user can
+  put the day's recommended work on their phone's Home screen: a widget of the Claude app
+  for Android that reads the ranking their own plan site publishes.
+default_repository: KAOS-public/basstler
+focus: [tooling]
+waves:
+- id: present
+  name: 'Wave 1: The present'
+tracks:
+- id: logo
+  name: The logo
+  wave: present
+- id: widget
+  name: The phone widget
+  wave: present
+items:
+- id: logo-everywhere
+  title: The logo on the plan site, the README and the documentation site
+  track: logo
+  status: not started
+  difficulty: routine
+  kind: feature
+  size: M
+  depends_on: []
+  notes: The drawing is final; only a version for dark ground, one for 16 to 24 pixels and a
+    1280 x 640 picture for the repository's social preview are added. The plan site shows it as
+    the browser tab icon and at the top of the hub, repository and plan pages.
+- id: default-priority-policy
+  title: Every plan site ranks what to work on next by a default policy until its owner writes one
+  track: widget
+  status: not started
+  difficulty: routine
+  kind: feature
+  size: M
+  depends_on: []
+  notes: Without a policy file the ranking does nothing today. The default ships with the
+    recommender and is replaced whole by the owner's own file.
+- id: widget-summary-file
+  title: The site build writes a small file with only what a phone widget shows
+  track: widget
+  status: not started
+  difficulty: routine
+  kind: feature
+  size: M
+  depends_on: [default-priority-policy]
+  notes: The published ranking is too near the 512 KB a widget may fetch. The small file holds the
+    day's tasks with a title short enough for a phone, their links and counts. The published site
+    ranks public repositories only.
+- id: widget-program
+  title: The phone widget's program, reading the small file of any plan site
+  track: widget
+  status: not started
+  difficulty: intricate
+  kind: feature
+  size: XL
+  depends_on: [widget-summary-file]
+  notes: Drawn robot, colour palettes, and buttons opening a task's page or pull request. Checked at
+    337 x 584, 337 x 376, 337 x 180, 179 x 419 and 179 x 204, light and dark. Jokes and insights are
+    about the work, never the person. Split into several pull requests of about 400 lines.
+- id: phone-widget-skill
+  title: A skill that makes a user's own private widget from their plan site
+  track: widget
+  status: not started
+  difficulty: routine
+  kind: feature
+  size: M
+  depends_on: [widget-program]
+  notes: /basstler:phone-widget finds the user's plan site, fills in its address and makes their
+    own private widget. The documentation says it is not checked on another account until one other
+    person has tried it.
+- id: widget-announcement
+  title: Announce the widget in the README and the release notes
+  track: widget
+  status: not started
+  difficulty: mechanical
+  kind: feature
+  size: S
+  depends_on: [phone-widget-skill, logo-everywhere]
+  notes: A short section with a picture of the widget made from invented data.
