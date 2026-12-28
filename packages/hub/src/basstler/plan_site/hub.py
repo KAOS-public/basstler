@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 import yaml
 
@@ -30,7 +31,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
-from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.locations import SiteDirectory, SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
@@ -44,6 +45,9 @@ from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
 from basstler.git.command_options import GitOption
+
+if TYPE_CHECKING:
+    from basstler.plan_site.recommendations import HubTab
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -120,6 +124,28 @@ class SiteAddress:
         The hub's address, which every page links back up to.
         """
         return f"{self.site_url.rstrip('/')}/"
+
+    def hub_tab_url(self, *, tab: HubTab) -> str:
+        """
+        :param tab: One of the hub's tabs.
+        :return: The address the hub opens on that tab from.
+        """
+        return f"{self.hub_url}#{tab}"
+
+    def copy_page_url(self, *, command: str) -> str:
+        """
+        :param command: The command to copy, whatever characters it holds.
+        :return: The address of the page showing it with a button copying it.
+        """
+        directory = SiteDirectory.COPY_PAGE.as_posix()
+        return f"{self.hub_url}{directory}/#{quote(command, safe='')}"
+
+    def serves(self, *, page_url: str) -> bool:
+        """
+        :param page_url: The address of any page.
+        :return: Whether the page is one of the site's.
+        """
+        return page_url.startswith(self.hub_url)
 
     def repository_url(self, *, repository: Repository | str) -> str:
         """

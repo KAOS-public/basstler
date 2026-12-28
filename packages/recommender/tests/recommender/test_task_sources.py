@@ -31,6 +31,7 @@ from basstler.recommender.work_task import (
     ConflictsWithBase,
     DraftToReview,
     IssueTask,
+    OwnerStep,
     PullRequestStageTask,
     ReadyButUntested,
     ReadyToMerge,
@@ -311,6 +312,25 @@ def test_a_pull_request_no_check_tested_is_its_owners_to_test_and_merge():
     assert task.stage is ReadyButUntested
     assert not task.takes_no_effort
     assert stage_source().waiting_work_in(work=work) == []
+
+
+@pytest.mark.parametrize("step", OwnerStep)
+def test_a_step_of_the_owner_is_named_in_at_most_three_words(step: OwnerStep):
+    """
+    A surface without room for a task's reason shows the step alone.
+    """
+    assert len(step.split()) <= 3
+
+
+def test_a_pull_requests_task_names_the_step_of_its_stage():
+    """
+    The pull request conflicts with its base.
+    """
+    plan = plan_with_an_open_pull_request(mergeable_state=MergeableState.DIRTY)
+
+    [task] = stage_source().tasks_in(work=repository_work(plan))
+
+    assert task.owner_step is OwnerStep.RESOLVE_CONFLICTS
 
 
 def test_an_untested_pull_request_is_to_be_tested_before_it_is_merged():

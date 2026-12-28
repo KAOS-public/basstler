@@ -76,7 +76,7 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
 def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site: Path):
     """
     The site holds the hub, each index, each valid plan's page and item records, the
-    ranking, and the files beside them.
+    ranking, what a phone's widget shows of it, and the files beside them.
     """
     repository = Path(str(SiteRepository.NOTES.value))
     pages = {
@@ -100,6 +100,7 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
         Path(SiteFile.NO_JEKYLL),
         Path(SiteFile.DIGEST),
         Path(SiteFile.RECOMMENDATIONS),
+        Path(SiteFile.PHONE_WIDGET),
     }
 
 
