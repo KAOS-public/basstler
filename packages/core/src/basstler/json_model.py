@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self, get_args
 
+from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
 from pydantic import (
     AliasChoices,
@@ -28,7 +29,7 @@ from basstler.exceptions import DuplicateKeyError
 # %% the reading contract
 
 
-class JSONModel(ABC):
+class JSONModel(Interface):
     """
     A dataclass mirroring one object read from outside the program, able to read itself
     from it.
@@ -51,7 +52,7 @@ class JSONModel(ABC):
 # %% the writing contract
 
 
-class JSONSerializable(ABC):
+class JSONSerializable(Interface):
     """
     A value written out as one JSON object.
     """
