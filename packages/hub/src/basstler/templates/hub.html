@@ -18,10 +18,11 @@
   <header class="masthead">
     {{ site_logo() }}<p class="eyebrow">Plan Hub</p>
     <h1>{% if ranking_panel %}What to work on next{% else %}Repositories{% endif %}</h1>
-    <p class="lede">{% if ranking_panel %}Today's tasks from every repository, ranked by your priority policy. {% endif %}Each repository keeps its plans on its own notes branch. Pick one to open its plans.</p>
+    <p class="lede">{% if ranking_panel %}Today's tasks from every repository, ranked by {% if ranking_panel.recommendations.default_policy_notice %}the default{% else %}your{% endif %} priority policy. {% endif %}Each repository keeps its plans on its own notes branch. Pick one to open its plans.</p>
 {{ progress_line(site) }}
   {% if ranking_panel %}
 {{ ranking_strip(ranking_panel.recommendations) }}
+    {% if ranking_panel.recommendations.default_policy_notice %}<p class="next-reason">{{ ranking_panel.recommendations.default_policy_notice }}</p>{% endif %}
   {% endif %}
   </header>
 

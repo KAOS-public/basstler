@@ -32,7 +32,10 @@ from basstler.plan_site.recommender_command import (
 )
 from basstler.playbook.command_group import CommandGroup
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation, PriorityPolicyFile
@@ -62,6 +65,28 @@ HUB = PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY)])
 """
 A hub file listing the registry itself as its one repository.
 """
+
+
+def publish_registry_without_policy(
+    remote_root: Path, plan_overrides: dict | None = None
+) -> None:
+    """
+    Publish the registry's notes with :data:`HUB` and one plan, whose owner has written
+    no policy.
+
+    :param remote_root: The directory standing in for GitHub.
+    :param plan_overrides: Keys replacing :func:`minimal_plan`'s.
+    """
+    publish_notes(
+        remote_root,
+        REGISTRY,
+        {
+            Path(SiteProjectLocation.PLAN_HUB.name): HUB.to_text(),
+            Path(PLAN_UNDER_TEST_ID) / PlanDocument.MANIFEST: yaml.safe_dump(
+                minimal_plan(**(plan_overrides or {}))
+            ),
+        },
+    )
 
 
 def publish_registry(remote_root: Path, plan_overrides: dict | None = None) -> None:
@@ -101,17 +126,22 @@ def test_the_policy_is_printed_as_it_renders(
     )
 
 
-def test_a_registry_without_a_policy_is_refused_for_the_missing_file(tmp_path: Path):
+def test_a_registry_without_a_policy_shows_the_default_and_how_to_replace_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
     """
-    A registry whose owner has written no policy yet.
+    The policy alone is on the standard output, so it can be saved as the owner's file.
     """
-    publish_notes(tmp_path, REGISTRY, {})
+    publish_registry_without_policy(tmp_path)
 
-    with pytest.raises(RegistryFileMissing) as refused:
-        show_policy(REGISTRY, str(tmp_path))
+    status = show_policy(REGISTRY, str(tmp_path))
 
-    assert refused.value == RegistryFileMissing(
-        registry=REGISTRY, path=RecommenderProjectLocation.PRIORITY_POLICY
+    printed = capsys.readouterr()
+    default_policy = DefaultPriorityPolicy.read_shipped()
+    assert (status, printed.out.strip(), printed.err.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        default_policy.render().strip(),
+        default_policy.default_policy_notice,
     )
 
 
@@ -232,6 +262,15 @@ def test_a_registry_without_a_hub_file_is_refused_by_the_focus_check(tmp_path: P
     assert refused.value == RegistryFileMissing(
         registry=REGISTRY, path=SiteProjectLocation.PLAN_HUB
     )
+
+
+def test_no_focus_fails_the_focus_check_of_a_registry_without_a_policy(tmp_path: Path):
+    """
+    The default policy declares no areas, which is no reason to correct a plan.
+    """
+    publish_registry_without_policy(tmp_path, {"focus": ["hobby"]})
+
+    assert check_focus(REGISTRY, str(tmp_path)) == RecommenderExitCode.SUCCESS
 
 
 # %% checking one plan's focus

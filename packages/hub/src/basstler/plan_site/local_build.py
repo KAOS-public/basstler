@@ -1,6 +1,6 @@
 """
 Build the locally served plan site once, private repositories in full, ranking what to
-work on next when the registry's notes hold a priority policy.
+work on next.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
@@ -32,7 +32,10 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import SiteBuild
 from basstler.plan_site.publication_scope import EveryRepository
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 
 # %% building
 
@@ -60,8 +63,8 @@ def build_local_site(
     :param pull_request_source: Where the live pull request state comes from.
     :param output: The directory to write the site into.
     :param github: What lists the viewer's repositories.
-    :param priority_policy: The policy to rank what to work on next by, ``None`` to
-        rank nothing.
+    :param priority_policy: The policy to rank what to work on next by, ``None`` for
+        the default one.
     """
     hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
     HubSite(
@@ -70,7 +73,7 @@ def build_local_site(
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=selection.remote_root,
-        priority_policy=priority_policy,
+        priority_policy=priority_policy or DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
 
 
@@ -133,8 +136,6 @@ def build(
     :param repository: The only repositories to publish, every one when none is named.
     """
     selection = RepositorySelection(registry=registry, narrowed_to=repository)
-    priority_policy = selection.priority_policy()
-    ranks = priority_policy is not None
     build_local_site(
         selection,
         SiteAddress(
@@ -143,11 +144,11 @@ def build(
         ),
         GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
-            reads_changed_line_counts=ranks,
-            reads_review_threads=ranks,
+            reads_changed_line_counts=True,
+            reads_review_threads=True,
         ),
         output,
-        priority_policy=priority_policy,
+        priority_policy=selection.priority_policy(),
     )
 
 

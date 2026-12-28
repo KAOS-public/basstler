@@ -20,7 +20,7 @@ from basstler.plan_site.cards import (
     ResolveAction,
     ResolveLabel,
 )
-from basstler.recommender.priority_policy import SizeBucket
+from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
     QueueOfTheDay,
@@ -297,20 +297,25 @@ class Recommendations(ValidatedJSONModel):
     starts.
     """
 
+    default_policy_notice: str | None = None
+    """
+    What tells the owner that the default policy ranked the work and how to replace it,
+    ``None`` when a policy of their own did.
+    """
+
     @classmethod
     def from_ranked_work(
         cls,
         *,
         ranked_work: RankedWork,
         locate_entry_point: Callable[[WorkTask], TaskEntryPoint],
-        awaiting_review_limit: int,
+        policy: PriorityPolicy,
         built_at: datetime,
     ) -> Recommendations:
         """
         :param ranked_work: The ranking.
         :param locate_entry_point: Where a ranked task is taken up, given the task.
-        :param awaiting_review_limit: The policy's limit of pull requests awaiting
-            review.
+        :param policy: The policy the work was ranked by.
         :param built_at: When the site build ranked the work.
         :return: The ranking as published.
         """
@@ -332,7 +337,8 @@ class Recommendations(ValidatedJSONModel):
             maximum_point_budget_for_the_day=queue.maximum_point_budget_for_the_day,
             slots_without_source=queue.slots_without_source,
             waiting=ranked_work.waiting,
-            awaiting_review_limit=awaiting_review_limit,
+            awaiting_review_limit=policy.awaiting_review_limit,
+            default_policy_notice=policy.default_policy_notice,
         )
 
     @staticmethod

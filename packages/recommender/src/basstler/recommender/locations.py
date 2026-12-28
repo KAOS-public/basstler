@@ -4,7 +4,28 @@ The files and directories the recommender names.
 
 from __future__ import annotations
 
-from basstler.locations import ProjectFile, ProjectLocation
+from pathlib import Path
+
+from basstler.locations import (
+    INSTALLED_PACKAGE,
+    PackageFile,
+    ProjectFile,
+    ProjectLocation,
+)
+
+
+class RecommenderPackageLocation(PackageFile):
+    """
+    The files the recommender distribution ships.
+    """
+
+    DEFAULT_PRIORITY_POLICY = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "default-priorities.yaml"
+    )
+    """
+    The policy ranking for an owner without a
+    :attr:`RecommenderProjectLocation.PRIORITY_POLICY`.
+    """
 
 
 class RecommenderProjectLocation(ProjectFile):
