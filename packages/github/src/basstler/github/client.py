@@ -27,7 +27,7 @@ from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import Field, Json
+from pydantic import BeforeValidator, Field
 
 from basstler.class_property import classproperty
 from basstler.credential_origin import CredentialOrigin
@@ -545,7 +545,11 @@ class ResponseStore(ValidatedJSONModel):
                 has_next_page=stored.has_next_page,
                 waits=response.waits,
             )
-        if response.failure is None and response.entity_tag is not None:
+        if (
+            response.failure is None
+            and response.entity_tag is not None
+            and isinstance(response.body, (dict, list))
+        ):
             self.responses[path] = StoredResponse(
                 entity_tag=response.entity_tag,
                 body=response.body,
@@ -559,7 +563,7 @@ class JSONDocument(ValidatedJSONModel):
     A JSON text.
     """
 
-    content: Json[Any]
+    content: Annotated[Any, BeforeValidator(json.loads)]
     """
     What the text holds.
     """

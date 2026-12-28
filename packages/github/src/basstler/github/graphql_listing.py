@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from basstler.github.client import GitHubResponse, GitHubWriter
+from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.review_models import PageInfo
 
@@ -110,11 +111,15 @@ class GraphQLListing[Page]:
     ) -> tuple[Page, ...]:
         """
         :param execute: Sends a request and returns its result, raising if refused.
+        :raises GraphQLErrorsReturned: If a page cannot be read or asked for.
         :return: Every page, first page first.
         """
-        return self.attempt_pages(
+        listing = self.attempt_pages(
             attempt=lambda request: AttemptedGraphQLRequest(result=execute(request))
-        ).pages
+        )
+        if listing.refusals:
+            raise GraphQLErrorsReturned(messages=listing.refusals)
+        return listing.pages
 
     def attempt_pages(
         self, *, attempt: Callable[[GraphQLRequest], AttemptedGraphQLRequest]

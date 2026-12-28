@@ -326,6 +326,19 @@ def test_a_response_store_whose_file_is_missing_starts_empty(tmp_path):
     assert ResponseStore.from_file(file=tmp_path / "missing.json") == ResponseStore()
 
 
+@pytest.mark.parametrize("body", [None, "moved"])
+def test_a_tagged_answer_of_no_object_or_list_is_not_stored(
+    body, api_server, storing_client
+):
+    """
+    A store holds objects and lists only, and another answer is still returned.
+    """
+    api_server.responses[str(USER)] = CannedResponse(body=body, entity_tag=ENTITY_TAG)
+
+    assert storing_client.attempt_get(path=USER.target).body == body
+    assert storing_client.response_store == ResponseStore()
+
+
 # %% writing
 
 
@@ -461,6 +474,16 @@ def test_an_answer_that_is_no_json_is_no_answer(api_server, quick_client):
     response = quick_client.attempt_get(path=USER.target)
 
     assert type(response.failure) is GitHubUnreachableError
+
+
+def test_a_text_holding_half_a_character_pair_is_read(api_server, quick_client):
+    """
+    A title cut in the middle of an emoji costs nobody the answer that holds it.
+    """
+    body = {"login": "\ud83d"}
+    api_server.responses[str(USER)] = CannedResponse(body=body)
+
+    assert quick_client.attempt_get(path=USER.target).body == body
 
 
 def test_a_path_no_request_can_carry_is_no_network_problem(api_server, quick_client):
