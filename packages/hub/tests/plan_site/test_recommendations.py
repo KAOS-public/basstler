@@ -423,7 +423,7 @@ def test_an_issues_task_links_the_issue_and_gives_no_command(
     )
 
 
-def test_an_issue_title_cut_inside_an_emoji_is_shown_without_it(
+def test_an_issue_title_cut_inside_an_emoji_ends_in_a_question_mark(
     hub_site: HubSite,
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
