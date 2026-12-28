@@ -190,6 +190,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
 # %% the wire form of a body
 
 
+@dataclass(frozen=True, kw_only=True)
 class PostMarkdown(WireForm[GitHubPost]):
     """
     A field annotation sending a :class:`GitHubPost` as its Markdown, refusing any other

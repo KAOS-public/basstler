@@ -4,11 +4,13 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
+
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
@@ -49,7 +51,7 @@ from basstler.upstream_reviews.exceptions import (
 # %% reading
 
 
-class PullRequestSource(ABC):
+class PullRequestSource(Interface):
     """
     Reads one upstream pull request's checks and review state, by whichever API the
     place it runs in can reach.

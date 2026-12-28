@@ -11,6 +11,7 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -47,7 +48,7 @@ The kinds of change one judgment found.
 """
 
 
-class ChangeKindDetector(ABC):
+class ChangeKindDetector(Interface):
     """
     Finds kinds of mechanical change in a pull request's files.
     """

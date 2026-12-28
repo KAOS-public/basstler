@@ -140,6 +140,7 @@ class BasstlerSkill(HyphenatedClassName, ABC):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanSavingSkill(BasstlerSkill, ABC):
     """
     A skill that saves a plan, so it needs the notes file, a session that can start the
@@ -157,30 +158,35 @@ class PlanSavingSkill(BasstlerSkill, ABC):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanCreate(PlanSavingSkill):
     """
     Creates a plan on the personal-notes branch.
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class AddPlanItem(PlanSavingSkill):
     """
     Decides where new work belongs and adds it to a plan.
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanItemKickoff(PlanSavingSkill):
     """
     Starts a plan item.
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanItemResolve(PlanSavingSkill):
     """
     Unblocks or resumes a plan item already underway.
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestResolve(BasstlerSkill):
     """
     Unblocks or resumes a pull request, saving its progress note and committing to it.
@@ -191,6 +197,7 @@ class PullRequestResolve(BasstlerSkill):
         return frozenset({SetupCheckName.NOTES_FILE, SetupCheckName.GIT_IDENTITY})
 
 
+@dataclass(frozen=True, kw_only=True)
 class UpstreamReviews(BasstlerSkill):
     """
     Reports a fork branch's upstream pull request.

@@ -95,6 +95,7 @@ class CheckedFile(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodeRuleChecker(ABC):
     """
     Finds the code that breaks one agent rule, the rule that names this checker.

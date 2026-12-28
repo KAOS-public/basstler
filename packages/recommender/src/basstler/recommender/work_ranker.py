@@ -165,6 +165,7 @@ class DayQueueBasis(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class DayQueueChoice(ABC):
     """
     One way the owner may want to spend a day: which tasks its queue admits and which of

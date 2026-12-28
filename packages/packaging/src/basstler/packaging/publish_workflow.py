@@ -5,6 +5,7 @@ trusted publishing, parsed into the parts that decide how it publishes.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
@@ -59,6 +60,7 @@ class ArtifactActionInput(StrEnum):
 # %% the parts of the file
 
 
+@dataclass(frozen=True, kw_only=True)
 class ListOfOne(RawValueReader):
     """
     Reads a single value as the list holding it, as a workflow file may write either.

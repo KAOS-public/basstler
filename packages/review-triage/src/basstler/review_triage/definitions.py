@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 
+from krrood.patterns.interface import Interface
+
 from basstler.review_triage.python_source import (
     AnnotatedType,
     AnnotationName,
@@ -590,7 +592,7 @@ class DefinitionReader:
 # %% where definitions are found
 
 
-class DefinitionSearch(ABC):
+class DefinitionSearch(Interface):
     """
     Finds the Python files of one commit by what they hold, and reads them.
     """

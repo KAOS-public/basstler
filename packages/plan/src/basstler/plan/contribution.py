@@ -288,6 +288,7 @@ class PlanRecommendModelsSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanContribution(PackageContribution):
     """
     The plan commands, the skills that create and work plans, and the keys a new item

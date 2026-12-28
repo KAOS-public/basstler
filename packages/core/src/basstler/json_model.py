@@ -212,7 +212,7 @@ class RenamedKeys:
 # %% reading a field out of an object
 
 
-class ObjectReader(ABC):
+class ObjectReader(Interface):
     """
     A field annotation reading the field out of an object of the data.
     """
@@ -228,6 +228,7 @@ class ObjectReader(ABC):
 # %% reading a raw value
 
 
+@dataclass(frozen=True, kw_only=True)
 class RawValueReader(ABC):
     """
     A field annotation that turns the value the data holds into the one the field's type

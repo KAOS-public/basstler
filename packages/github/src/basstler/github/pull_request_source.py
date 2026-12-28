@@ -4,11 +4,13 @@ Where the live state of the pull requests a plan references is read from.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from http import HTTPStatus
 from typing import Any
+
+from krrood.patterns.interface import Interface
 
 from basstler.github.account import GitHubAccount
 from basstler.github.client import (
@@ -70,7 +72,7 @@ never opened, one deleted, and one transferred to another repository.
 # %% live pull request state
 
 
-class PullRequestSource(ABC):
+class PullRequestSource(Interface):
     """
     Where the live state of the pull requests a plan references comes from.
     """

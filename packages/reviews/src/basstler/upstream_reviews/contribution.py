@@ -44,6 +44,7 @@ class UpstreamReviewsSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReviewsContribution(PackageContribution):
     """
     The skill that reads a branch's upstream review threads and checks, and the session

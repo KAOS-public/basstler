@@ -4,6 +4,7 @@ The comments a catalogue entry cites as its evidence.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
@@ -82,6 +83,7 @@ class CommentLink(HasRepository, HasWebUrl):
 # %% its form in a catalogue
 
 
+@dataclass(frozen=True, kw_only=True)
 class CommentUrl(WireForm[CommentLink]):
     """
     A comment written as its link.

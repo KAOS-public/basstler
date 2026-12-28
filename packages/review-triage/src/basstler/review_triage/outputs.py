@@ -6,12 +6,13 @@ built-in outputs.
 from __future__ import annotations
 
 import time
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Annotated
 
+from krrood.patterns.interface import Interface
 from pydantic import Field
 
 from basstler.class_property import classproperty
@@ -38,7 +39,7 @@ This module's logger, which the Markdown report prints through.
 # %% the interface
 
 
-class TriageOutput(ABC):
+class TriageOutput(Interface):
     """
     Delivers a triage outcome somewhere.
     """
@@ -53,6 +54,7 @@ class TriageOutput(ABC):
 # %% the Markdown report
 
 
+@dataclass(frozen=True, kw_only=True)
 class MarkdownReport(TriageOutput, TemplatePage):
     """
     Prints the triage as a Markdown report to standard output.
@@ -75,6 +77,7 @@ class MarkdownReport(TriageOutput, TemplatePage):
         logger.info(self.render(outcome=outcome))
 
 
+@dataclass(frozen=True, kw_only=True)
 class TriageSummary(MarkdownReport):
     """
     Prints only the sentence of :class:`MarkdownReport` counting the files that need

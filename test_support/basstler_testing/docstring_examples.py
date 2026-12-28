@@ -141,6 +141,7 @@ class SourceTree:
 # %% the docstrings of a module's source
 
 
+@dataclass(frozen=True, kw_only=True)
 class DocumentedName:
     """
     Finds the docstrings of a module's source, an attribute's included, which a running

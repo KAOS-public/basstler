@@ -452,6 +452,7 @@ class RegularExpression(PatternPart):
 # %% patterns between delimiters
 
 
+@dataclass(kw_only=True, init=False)
 class EnclosedPattern(PatternPart, ABC):
     """
     A pattern between an opening and a closing delimiter.
@@ -489,6 +490,7 @@ class EnclosedPattern(PatternPart, ABC):
         return str(RegularExpression.sequence(self.opening, self.content, self.closing))
 
 
+@dataclass(kw_only=True, init=False)
 class SingleQuoted(EnclosedPattern):
     """
     A pattern between single quotes.
@@ -506,6 +508,7 @@ class SingleQuoted(EnclosedPattern):
         return "'"
 
 
+@dataclass(kw_only=True, init=False)
 class DoubleQuoted(EnclosedPattern):
     """
     A pattern between double quotes.
@@ -523,6 +526,7 @@ class DoubleQuoted(EnclosedPattern):
         return '"'
 
 
+@dataclass(kw_only=True, init=False)
 class BacktickQuoted(EnclosedPattern):
     """
     A pattern between backticks, as Markdown writes inline code.
@@ -540,6 +544,7 @@ class BacktickQuoted(EnclosedPattern):
         return "`"
 
 
+@dataclass(kw_only=True, init=False)
 class MarkupTag(EnclosedPattern):
     """
     A pattern between angle brackets, as an HTML tag or a placeholder is written.
@@ -557,6 +562,7 @@ class MarkupTag(EnclosedPattern):
         return ">"
 
 
+@dataclass(kw_only=True, init=False)
 class MarkupClosingTag(EnclosedPattern):
     """
     A pattern between the delimiters of a closing HTML tag.
@@ -574,6 +580,7 @@ class MarkupClosingTag(EnclosedPattern):
         return ">"
 
 
+@dataclass(kw_only=True, init=False)
 class MarkupElement(EnclosedPattern):
     """
     A pattern between the opening and the closing tag of one HTML element.
@@ -622,6 +629,7 @@ class MarkupElement(EnclosedPattern):
         return MarkupClosingTag(self.tag_name)
 
 
+@dataclass(kw_only=True, init=False)
 class HtmlComment(EnclosedPattern):
     """
     A pattern between the delimiters of an HTML comment.
@@ -639,6 +647,7 @@ class HtmlComment(EnclosedPattern):
         return "-->"
 
 
+@dataclass(kw_only=True, init=False)
 class CodeFence(EnclosedPattern):
     r"""
     A pattern between the fences of a Markdown code block in one language, the content
