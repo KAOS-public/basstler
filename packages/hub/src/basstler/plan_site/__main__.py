@@ -674,7 +674,8 @@ class HubSite(SiteSection[SiteSummary]):
     def build(self, *, output: Path) -> SiteSummary:
         """
         Render every repository, then the ranking of what to work on next, the hub
-        linking them, the stylesheet and logo every page links, then the site's digest.
+        linking them, the page copying a command, the stylesheet and logo every page
+        links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's

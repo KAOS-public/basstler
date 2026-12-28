@@ -54,6 +54,7 @@ def part(*, page: Page, attribute: CopyPageAttribute) -> Locator:
         "/plan-item-kickoff größe a#b?c&d=100%",
         "<img src=x onerror=alert(1)>",
         "/plan-create my-plan\nin two lines 🌱",
+        "  spaces around it ",
     ],
 )
 def test_the_button_copies_exactly_the_command_the_address_holds(
@@ -70,19 +71,24 @@ def test_the_button_copies_exactly_the_command_the_address_holds(
     assert browser_page.evaluate("window.copiedTexts") == [command]
 
 
-def test_opening_another_command_in_the_same_tab_shows_that_one(
+def test_opening_another_command_in_the_same_tab_starts_afresh(
     browser_page: Page, copy_page_url: str
 ):
     """
-    A browser moves to another ``#`` of the same page without loading it again.
+    The command opened second is shown, beside a button that does not say it is copied.
     """
     browser_page.goto(f"{copy_page_url}#first")
+    button = part(page=browser_page, attribute=CopyPageAttribute.COPY_BUTTON)
+    label = button.text_content()
+    button.click()
+    expect(button).not_to_have_text(label)
 
     browser_page.goto(f"{copy_page_url}#second")
 
     expect(part(page=browser_page, attribute=CopyPageAttribute.COMMAND)).to_have_text(
         "second"
     )
+    assert button.text_content() == label
 
 
 def test_nothing_is_copied_before_the_button_is_pressed(
@@ -111,6 +117,21 @@ def test_an_address_without_a_readable_command_offers_nothing_to_copy(
     expect(
         part(page=browser_page, attribute=CopyPageAttribute.NO_COMMAND)
     ).to_be_visible()
+    expect(
+        part(page=browser_page, attribute=CopyPageAttribute.COPY_BUTTON)
+    ).to_be_hidden()
+
+
+def test_an_unreadable_address_opened_after_a_command_no_longer_offers_that_command(
+    browser_page: Page, copy_page_url: str
+):
+    """
+    The command of the address before is never copied for the one opened now.
+    """
+    browser_page.goto(f"{copy_page_url}#command")
+
+    browser_page.goto(f"{copy_page_url}#cut%F0%9F")
+
     expect(
         part(page=browser_page, attribute=CopyPageAttribute.COPY_BUTTON)
     ).to_be_hidden()
