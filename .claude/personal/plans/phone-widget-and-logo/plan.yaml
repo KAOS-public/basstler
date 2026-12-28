@@ -17,19 +17,8 @@ tracks:
 - id: widget
   name: The phone widget
   wave: present
-landed_item_count: 1
+landed_item_count: 2
 items:
-- id: default-priority-policy
-  title: Every plan site ranks what to work on next by a default policy until its owner writes one
-  track: widget
-  branch: claude/default-priority-policy
-  status: in progress
-  difficulty: routine
-  kind: feature
-  size: M
-  depends_on: []
-  notes: Without a policy file the ranking does nothing today. The default ships with the
-    recommender and is replaced whole by the owner's own file.
 - id: widget-summary-file
   title: The site build writes a small file with only what a phone widget shows
   track: widget
@@ -37,7 +26,7 @@ items:
   difficulty: routine
   kind: feature
   size: M
-  depends_on: [default-priority-policy, copy-command-page]
+  depends_on: [copy-command-page]
   notes: The published ranking is too near the 512 KB a widget may fetch. The small file holds the
     day's tasks with a title short enough for a phone, their links and counts. The published site
     ranks public repositories only.
@@ -84,3 +73,4 @@ items:
   depends_on: []
   notes: A phone's widget can open a link but not copy text. The command stands in the
     fragment of the page's address, which a browser never sends to a server.
+
