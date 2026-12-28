@@ -27,23 +27,12 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.package_boundaries import InstalledLibraries
 from basstler.code_rules.source_project import SourceProject
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import PathEnumeration
+from basstler.locations import PythonProjectLocation
 from basstler.package_map import RequirementSpecifier
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
 
 # %% what a distribution declares
-
-
-class SourceLayout(PathEnumeration):
-    """
-    The directories a distribution lays its packages out in.
-    """
-
-    SOURCE_DIRECTORY = Path("src")
-    """
-    The directory holding the packages of a src layout.
-    """
 
 
 class CoreDeclaration(ValidatedJSONModel):
@@ -159,7 +148,7 @@ class CoreBoundary:
         core = metadata.tool.basstler.core_boundary.core
         if not core:
             return None
-        source_directory = directory / SourceLayout.SOURCE_DIRECTORY
+        source_directory = directory / PythonProjectLocation.SOURCES
         if not source_directory.is_dir():
             source_directory = directory
         top_level_packages = {
