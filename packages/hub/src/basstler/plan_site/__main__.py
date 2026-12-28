@@ -8,6 +8,7 @@ the default priority policy. What cannot be read is reported and left out. It wr
     <site>/<owner>/<repo>/           that repository's plans
     <site>/<owner>/<repo>/<plan>/    a plan's page
     <site>/copy/                     the command its address holds, to copy
+    <site>/open/                     a link to the artifact its address names
     <site>/recommendations.json      the ranking the hub shows
 
 Usage::
@@ -680,8 +681,8 @@ class HubSite(SiteSection[SiteSummary]):
     def build(self, *, output: Path) -> SiteSummary:
         """
         Render every repository, then the ranking of what to work on next, the hub
-        linking them, the page copying a command, the stylesheet and logo every page
-        links, then the site's digest.
+        linking them, the pages showing what their address holds, the stylesheet and
+        logo every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's

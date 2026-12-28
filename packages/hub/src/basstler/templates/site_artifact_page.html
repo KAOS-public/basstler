@@ -2,9 +2,9 @@
 {% block page_name %}Open a page in Claude{% endblock %}
 {% block nothing_to_show %}This address names no page in Claude.{% endblock %}
 {% block place %}
+    <pre class="address-page-text" {{ artifact_page_attribute.ARTIFACT_ADDRESS }}></pre>
     <a class="action-button address-page-button" {{ artifact_page_attribute.LINK }}>Open in Claude</a>
     <p class="lede">A private page opens only for the people who may see it.</p>
-    <pre class="address-page-text" {{ artifact_page_attribute.ARTIFACT_ADDRESS }}></pre>
 {% endblock %}
 
 {% block scripts %}

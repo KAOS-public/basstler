@@ -50,18 +50,22 @@ def test_the_link_opens_the_artifact_the_address_names_and_shows_where_it_leads(
     assert shown.text_content() == artifact
 
 
-def test_the_page_forwards_nobody_by_itself(browser_page: Page, artifact_page_url: str):
+def test_the_page_neither_forwards_nor_sends_the_identifier(
+    browser_page: Page, artifact_page_url: str
+):
     """
-    Only the reader's own tap leaves the page.
+    Only the reader's own tap leaves the page, and only it names the artifact to a
+    server.
     """
     requested = []
     browser_page.on("request", lambda request: requested.append(request.url))
-    address = f"{artifact_page_url}#identifier"
+    identifier = "AbCdEfGh1234"
+    address = f"{artifact_page_url}#{identifier}"
 
     browser_page.goto(address, wait_until="networkidle")
 
     assert browser_page.url == address
-    assert not [url for url in requested if url.startswith(ArtifactPage.artifact_root)]
+    assert [url for url in requested if identifier in url.partition("#")[0]] == []
 
 
 # %% no artifact in the address
