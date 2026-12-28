@@ -21,7 +21,9 @@ items:
 - id: logo-everywhere
   title: The logo on the plan site, the README and the documentation site
   track: logo
-  status: not started
+  branch: claude/logo-everywhere
+  pull_request_number: 736
+  status: in progress
   difficulty: routine
   kind: feature
   size: M
