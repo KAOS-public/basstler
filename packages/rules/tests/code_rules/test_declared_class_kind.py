@@ -1,0 +1,43 @@
+"""
+Tests for :mod:`basstler.code_rules.declared_class_kind`: the classes it reports.
+"""
+
+from __future__ import annotations
+
+from basstler.code_rules.declared_class_kind import DeclaredClassKindChecker
+from basstler_testing.constants.paths import DeclaredClassKindSnippet
+
+from .marked_snippet import MarkedSnippet
+
+# %% classes of no declared kind
+
+
+def test_classes_that_are_no_dataclass_interface_or_mixin_are_reported():
+    """
+    Each class declares its own kind, so subclassing a dataclass, an interface or a
+    mixin is not enough; enums and pydantic models are left out.
+    """
+    snippet = MarkedSnippet(path=DeclaredClassKindSnippet.CLASSES)
+
+    assert snippet.reported_code(checker=DeclaredClassKindChecker()) == [
+        "class Plain:  # violation",
+        "class Abstract(ABC):  # violation",
+        "class SubclassOfDataclass(Decorated):  # violation",
+        "class ImplementsInterface(Readable):  # violation",
+        "class InheritsMixin(  # violation\n    Loud,",
+        "class Pair(NamedTuple):  # violation",
+        "class Outer:  # violation",
+        "class Inner:  # violation",
+        "class Local:  # violation",
+    ]
+
+
+def test_in_an_unimportable_module_only_a_class_without_bases_is_reported():
+    """
+    A class with bases might be an enum or a pydantic model.
+    """
+    snippet = MarkedSnippet(path=DeclaredClassKindSnippet.UNIMPORTABLE)
+
+    assert snippet.reported_code(checker=DeclaredClassKindChecker()) == [
+        "class WithoutBases:  # violation"
+    ]
