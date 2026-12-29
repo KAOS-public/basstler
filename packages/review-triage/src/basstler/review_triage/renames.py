@@ -10,16 +10,29 @@ from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from krrood.patterns.called_positionally import called_positionally
+from krrood.patterns.interface import Interface
+
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
+
 if TYPE_CHECKING:
+    from basstler.review_triage.member_resolver import MemberResolver
     from basstler.review_triage.rename_sources import RenameSource
 
 # %% one rename
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Rename:
     """
     One identifier, or one dotted module path, replaced by another wherever it occurs.
@@ -45,14 +58,14 @@ class Rename:
     Whether both sides are file paths, which never occur inside code.
     """
 
-    def is_rejected_by(self, rejected: str) -> bool:
+    def is_rejected_by(self, *, rejected: str) -> bool:
         """
         :param rejected: An old identifier a rename source rejects.
         :return: Whether that rejects this rename.
         """
         return self.old == rejected
 
-    def is_repeated_in(self, renames: dict[str, Rename]) -> bool:
+    def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
         """
         :param renames: The renames applied together, by their old identifier.
         :return: Whether another of them already makes this one.
@@ -60,8 +73,43 @@ class Rename:
         return False
 
 
-@dataclass(frozen=True)
-class ModuleMember:
+class Referent(Interface):
+    """
+    What a name or an attribute is proven to refer to.
+    """
+
+    @abstractmethod
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        """
+        :param attribute_name: The name of an attribute read from this referent.
+        :param resolver: Proves what the commit's names refer to.
+        :return: What the attribute refers to, ``None`` when it is not proven.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModuleObject(Referent):
+    """
+    A module, as a name or an attribute refers to it.
+    """
+
+    module: str
+    """
+    The module's dotted path.
+    """
+
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return resolver.module_attribute_referent(
+            module=self.module, attribute_name=attribute_name
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModuleMember(Referent):
     """
     A name a module binds at its top level, such as a class it defines.
     """
@@ -76,16 +124,14 @@ class ModuleMember:
     The name the module binds.
     """
 
-    @property
-    def dotted_path(self) -> str:
-        """
-        The dotted path the name is imported by.
-        """
-        return f"{self.module}{DOTTED_NAME_SEPARATOR}{self.member_name}"
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return resolver.attribute_owner(member=self, attribute_name=attribute_name)
 
 
-@dataclass(frozen=True)
-class ClassAttribute:
+@dataclass(frozen=True, kw_only=True)
+class ClassAttribute(Referent):
     """
     A method or attribute a module's top-level class defines.
     """
@@ -100,8 +146,13 @@ class ClassAttribute:
     The attribute's name.
     """
 
+    def attribute_referent(
+        self, *, attribute_name: str, resolver: MemberResolver
+    ) -> Referent | None:
+        return None
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class BindingRename(Rename, ABC):
     """
     A definition given a new name, by its qualified path: it renames only the
@@ -129,13 +180,13 @@ class BindingRename(Rename, ABC):
         """
         return self.new.rpartition(DOTTED_NAME_SEPARATOR)[2]
 
-    def is_rejected_by(self, rejected: str) -> bool:
+    def is_rejected_by(self, *, rejected: str) -> bool:
         """
         :meth:`Rename.is_rejected_by`, also when the definition's old name is rejected.
         """
         return rejected in (self.old, self.old_name)
 
-    def is_repeated_in(self, renames: dict[str, Rename]) -> bool:
+    def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
         """
         :meth:`Rename.is_repeated_in`: whether the definition's old name is renamed to
         its new name everywhere.
@@ -144,7 +195,7 @@ class BindingRename(Rename, ABC):
         return word is not None and word.new == self.new_name
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MemberRename(BindingRename):
     """
     A module's top-level definition given a new name.
@@ -153,16 +204,16 @@ class MemberRename(BindingRename):
     @property
     def definition(self) -> ModuleMember:
         module, _, member_name = self.old.rpartition(DOTTED_NAME_SEPARATOR)
-        return ModuleMember(module, member_name)
+        return ModuleMember(module=module, member_name=member_name)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AttributeRename(BindingRename):
     """
     A method or attribute of a module's top-level class given a new name.
     """
 
-    attribute: ClassAttribute = field(kw_only=True)
+    attribute: ClassAttribute
     """
     The attribute renamed, as the base commit names it.
     """
@@ -170,6 +221,7 @@ class AttributeRename(BindingRename):
     @classmethod
     def from_attribute(
         cls,
+        *,
         attribute: ClassAttribute,
         new_owner: ModuleMember,
         new_name: str,
@@ -184,13 +236,13 @@ class AttributeRename(BindingRename):
         """
         owner = attribute.owner
         return cls(
-            DOTTED_NAME_SEPARATOR.join(
+            old=DOTTED_NAME_SEPARATOR.join(
                 (owner.module, owner.member_name, attribute.attribute_name)
             ),
-            DOTTED_NAME_SEPARATOR.join(
+            new=DOTTED_NAME_SEPARATOR.join(
                 (new_owner.module, new_owner.member_name, new_name)
             ),
-            found_by,
+            found_by=found_by,
             attribute=attribute,
         )
 
@@ -199,42 +251,7 @@ class AttributeRename(BindingRename):
         return self.attribute
 
 
-@dataclass(frozen=True)
-class AttributeMove(BindingRename):
-    """
-    A class attribute moved, under its own name, into another module's top-level
-    class: what reads it from its old class reads it from the new one instead.
-    """
-
-    attribute: ClassAttribute = field(kw_only=True)
-    """
-    The attribute moved, as the base commit names it.
-    """
-
-    new_owner: ModuleMember = field(kw_only=True)
-    """
-    The class it moved into, as the head commit names it.
-    """
-
-    @property
-    def definition(self) -> ClassAttribute:
-        return self.attribute
-
-    @property
-    def prose_rename(self) -> Rename:
-        """
-        The attribute read from its class's name, as prose writes it, before and after
-        the move.
-        """
-        name = self.attribute.attribute_name
-        return Rename(
-            f"{self.attribute.owner.member_name}.{name}",
-            f"{self.new_owner.member_name}.{name}",
-            self.found_by,
-        )
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDecisions:
     """
     What one rename source decides: renames it accepts and old identifiers it rejects.
@@ -258,17 +275,75 @@ DOTTED_NAME_SEPARATOR = "."
 What separates the components of a dotted module or attribute path.
 """
 
-IMPORT_LINE_PATTERN = (
-    r"^(?P<lead>[ 	]*from[ 	]+)(?P<module>[\w.]+)"
-    r"(?P<middle>[ 	]+import[ 	]+)(?P<name>\w+)"
-)
-"""
-Matches the start of an import statement in prose, such as a documentation code block,
-up to the first name it imports.
-"""
+
+@dataclass(frozen=True, kw_only=True)
+class DottedPath:
+    """
+    The dotted path of a module, or of a definition within its module.
+    """
+
+    names: tuple[str, ...]
+    """
+    The names along the path, the outermost first.
+    """
+
+    @classmethod
+    def parse(cls, *, text: str) -> DottedPath:
+        """
+        :param text: The path as Python writes it.
+        :return: The path.
+        """
+        return cls(names=tuple(text.split(DOTTED_NAME_SEPARATOR)))
+
+    @property
+    def text(self) -> str:
+        """
+        The path as Python writes it.
+        """
+        return DOTTED_NAME_SEPARATOR.join(self.names)
+
+    @property
+    def parent(self) -> DottedPath:
+        """
+        The path of what defines the last name.
+        """
+        return DottedPath(names=self.names[:-1])
+
+    def member(self, *, name: str) -> DottedPath:
+        """
+        :param name: A name defined in what this path leads to.
+        :return: The path of that name.
+        """
+        return DottedPath(names=(*self.names, name))
 
 
-@dataclass(frozen=True)
+class ImportLineGroup(StrEnum):
+    """
+    The parts of an import statement's start in prose, read back from its match.
+    """
+
+    LEAD = "lead"
+    """
+    The indentation and the ``from`` keyword with the blanks after it.
+    """
+
+    MODULE = "module"
+    """
+    The dotted path of the module imported from.
+    """
+
+    MIDDLE = "middle"
+    """
+    The ``import`` keyword with the blanks around it.
+    """
+
+    NAME = "name"
+    """
+    The first name imported.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class RenameMap:
     """
     The renames applied together, each identifier mapped to at most one replacement.
@@ -287,7 +362,7 @@ class RenameMap:
     """
 
     @classmethod
-    def from_decisions(cls, decisions: Iterable[RenameDecisions]) -> RenameMap:
+    def from_decisions(cls, *, decisions: Iterable[RenameDecisions]) -> RenameMap:
         """
         :param decisions: The decisions of each rename source, a later source's
             outranking an earlier one's.
@@ -299,14 +374,14 @@ class RenameMap:
                 renames = {
                     old: rename
                     for old, rename in renames.items()
-                    if not rename.is_rejected_by(rejected)
+                    if not rename.is_rejected_by(rejected=rejected)
                 }
             renames |= {rename.old: rename for rename in decision.accepted}
         return cls(
-            tuple(
+            renames=tuple(
                 renames[old]
                 for old in sorted(renames)
-                if not renames[old].is_repeated_in(renames)
+                if not renames[old].is_repeated_in(renames=renames)
             )
         )
 
@@ -334,30 +409,47 @@ class RenameMap:
         return {rename.old: rename.new for rename in self.renames}
 
     @cached_property
-    def word_pattern(self) -> re.Pattern[str] | None:
+    def old_identifiers(self) -> RegularExpression | None:
         """
-        Matches any old identifier as a whole word, ``None`` when there are no renames.
+        Any old identifier as a whole word, longest first, ``None`` when there are no
+        renames.
         """
         if not self.renames:
             return None
-        alternatives = [
-            self.whole_word_pattern(rename)
-            for rename in sorted(
-                self.renames, key=lambda rename: len(rename.old), reverse=True
+        return RegularExpression.either(
+            *(
+                self.whole_word_pattern(rename=rename)
+                for rename in sorted(
+                    self.renames, key=lambda rename: len(rename.old), reverse=True
+                )
             )
-        ]
-        return re.compile("|".join(alternatives))
+        )
+
+    @cached_property
+    def word_pattern(self) -> re.Pattern[str] | None:
+        """
+        Matches :attr:`old_identifiers`, ``None`` when there are no renames.
+        """
+        return None if self.old_identifiers is None else self.old_identifiers.compiled()
 
     @staticmethod
-    def whole_word_pattern(rename: Rename) -> str:
+    def whole_word_pattern(*, rename: Rename) -> RegularExpression:
         """
         :param rename: A rename.
         :return: What matches its old side only where it stands whole; a file path
             never as the end of a longer path.
         """
         if not rename.is_file_path:
-            return rf"\b{re.escape(rename.old)}\b"
-        return rf"(?<![\w/.-]){re.escape(rename.old)}(?![\w/-])"
+            return RegularExpression.whole_word(text=rename.old)
+        return RegularExpression.sequence(
+            RegularExpression.negative_lookbehind(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
+            ),
+            rename.old,
+            RegularExpression.negative_lookahead(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+            ),
+        )
 
     @cached_property
     def renamed_modules(self) -> tuple[str, ...]:
@@ -376,35 +468,30 @@ class RenameMap:
             )
         )
 
-    def renamed_identifier(self, identifier: str) -> str:
+    def renamed_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name, or a dotted path of names.
         :return: It with its longest renamed module prefix replaced, then every
             other component that is renamed.
         """
-        if identifier not in self.renamed_identifiers:
-            self.renamed_identifiers[identifier] = self.identifier_renamed(identifier)
-        return self.renamed_identifiers[identifier]
-
-    def identifier_renamed(self, identifier: str) -> str:
-        """
-        :param identifier: A name, or a dotted path of names.
-        :return: :meth:`renamed_identifier`, worked out anew.
-        """
-        prefix = ""
+        if identifier in self.renamed_identifiers:
+            return self.renamed_identifiers[identifier]
+        prefix, rest = "", identifier
         for module in self.renamed_modules:
             if identifier == module or identifier.startswith(
                 module + DOTTED_NAME_SEPARATOR
             ):
                 prefix = self.replacements[module]
-                identifier = identifier.removeprefix(module)
+                rest = identifier.removeprefix(module)
                 break
-        return prefix + DOTTED_NAME_SEPARATOR.join(
+        renamed = prefix + DOTTED_NAME_SEPARATOR.join(
             self.replacements.get(component, component)
-            for component in identifier.split(DOTTED_NAME_SEPARATOR)
+            for component in rest.split(DOTTED_NAME_SEPARATOR)
         )
+        self.renamed_identifiers[identifier] = renamed
+        return renamed
 
-    def original_identifier(self, identifier: str) -> str:
+    def original_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name the head commit uses.
         :return: The name the base commit used in its place.
@@ -420,13 +507,36 @@ class RenameMap:
         Matches an import statement's start or an old identifier as a whole word,
         ``None`` when there are no renames.
         """
-        if self.word_pattern is None:
+        if self.old_identifiers is None:
             return None
-        return re.compile(
-            f"{IMPORT_LINE_PATTERN}|{self.word_pattern.pattern}", re.MULTILINE
+        return RegularExpression.either(
+            self.import_line_pattern(), self.old_identifiers
+        ).compiled()
+
+    @classmethod
+    def import_line_pattern(cls) -> RegularExpression:
+        """
+        :return: Matches the start of an import statement in prose, such as a
+            documentation code block, up to the first name it imports.
+        """
+        blanks = CharacterSet.any_of(Separator.SPACE_OR_TAB)
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            RegularExpression.sequence(
+                blanks.zero_or_more(), "from", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.LEAD),
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
+            .one_or_more()
+            .captured_as(group=ImportLineGroup.MODULE),
+            RegularExpression.sequence(
+                blanks.one_or_more(), "import", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.MIDDLE),
+            CharacterClass.WORD_CHARACTER.one_or_more().captured_as(
+                group=ImportLineGroup.NAME
+            ),
         )
 
-    def renamed_prose(self, text: str) -> str:
+    def renamed_prose(self, *, text: str) -> str:
         """
         :param text: Prose, such as a docstring, a comment or a documentation file.
         :return: It with every old identifier occurring as a whole word replaced, and
@@ -436,23 +546,28 @@ class RenameMap:
             return text
         return self.prose_pattern.sub(self.renamed_match, text)
 
+    @called_positionally
     def renamed_match(self, match: re.Match[str]) -> str:
         """
         :param match: An import statement's start or an old identifier in prose.
         :return: What replaces it.
         """
-        if match.group("module") is None:
+        if match[ImportLineGroup.MODULE] is None:
             return self.replacements[match.group()]
         module, _, name = self.renamed_identifier(
-            f"{match.group('module')}{DOTTED_NAME_SEPARATOR}{match.group('name')}"
+            identifier=f"{match[ImportLineGroup.MODULE]}{DOTTED_NAME_SEPARATOR}"
+            f"{match[ImportLineGroup.NAME]}"
         ).rpartition(DOTTED_NAME_SEPARATOR)
-        return f"{match.group('lead')}{module}{match.group('middle')}{name}"
+        return (
+            f"{match[ImportLineGroup.LEAD]}{module}"
+            f"{match[ImportLineGroup.MIDDLE]}{name}"
+        )
 
 
 # %% candidate renames found in a diff
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RenameCandidates:
     """
     Identifier substitutions seen in a pull request's diff, with how often each was seen.
@@ -463,7 +578,7 @@ class RenameCandidates:
     How often each old identifier was seen replaced by each new identifier.
     """
 
-    def add(self, old: str, new: str) -> None:
+    def add(self, *, old: str, new: str) -> None:
         """
         Record that *old* was replaced by *new* at one place.
 
@@ -471,15 +586,6 @@ class RenameCandidates:
         :param new: The identifier in its place in the head version.
         """
         self.replacements.setdefault(old, Counter())[new] += 1
-
-    def add_all(self, other: RenameCandidates) -> None:
-        """
-        Record every substitution *other* has seen, as often as it has seen it.
-
-        :param other: Substitutions seen elsewhere.
-        """
-        for old, news in other.replacements.items():
-            self.replacements.setdefault(old, Counter()).update(news)
 
     def consistent(self) -> dict[str, str]:
         """
@@ -492,7 +598,7 @@ class RenameCandidates:
         }
 
     def dominant_pairs(
-        self, olds: frozenset[str], news: frozenset[str]
+        self, *, olds: frozenset[str], news: frozenset[str]
     ) -> dict[str, str]:
         """
         :param olds: Old identifiers.
@@ -507,13 +613,13 @@ class RenameCandidates:
             if new in news
         }
         best_news = self.most_frequent(
-            {
+            counterparts={
                 old: {new: k for (o, new), k in counts.items() if o == old}
                 for old in olds
             }
         )
         best_olds = self.most_frequent(
-            {
+            counterparts={
                 new: {old: k for (old, n), k in counts.items() if n == new}
                 for new in news
             }
@@ -521,7 +627,7 @@ class RenameCandidates:
         return {old: new for old, new in best_news.items() if best_olds.get(new) == old}
 
     @staticmethod
-    def most_frequent(counterparts: dict[str, dict[str, int]]) -> dict[str, str]:
+    def most_frequent(*, counterparts: dict[str, dict[str, int]]) -> dict[str, str]:
         """
         :param counterparts: How often each identifier was paired with each other.
         :return: The counterpart each identifier was paired with more often than with

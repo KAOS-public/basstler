@@ -4,6 +4,7 @@ Runs a module with bash sourcing the shell configuration first.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,16 +14,19 @@ The shell configuration.
 """
 
 
-def command() -> tuple[str, ...]:
+def run() -> None:
     """
-    :return: bash sourcing the configuration, then handing over to this interpreter.
+    Run bash sourcing the configuration, then handing over to this interpreter.
     """
-    return (
-        "bash",
-        "-c",
-        'source "$0" && exec "$@"',
-        str(CONFIGURATION),
-        sys.executable,
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            'source "$0" && exec "$@"',
+            CONFIGURATION.as_posix(),
+            sys.executable,
+        ],
+        check=True,
     )
 
 

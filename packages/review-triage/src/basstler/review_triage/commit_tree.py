@@ -10,58 +10,70 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
-from basstler.git.commands import GitCommandResult
+from basstler.regular_expression import (
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
+from basstler.git.commands import GitSubcommand, GitCommandResult, GitOutputMarker
+from basstler.locations import (
+    FileSuffix,
+    PythonProjectDeclaration,
+    PythonProjectLocation,
+)
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
-from basstler.locations import PythonProjectDeclaration, PythonProjectLocation
 from basstler.review_triage.definitions import DefinitionSearch
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.git.command_options import GitOption
 
 # %% the search
 
-PYTHON_FILE_PATTERNS = ("*.py", "*.pyi")
-"""
-The path patterns of the Python files a definition is searched in.
-"""
 
-DEFINITION_PATTERN = (
-    r"^[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*"
-)
-"""
-Matches the start of a line defining a function, method or class, up to its name.
-"""
+class PythonFilePattern(StrEnum):
+    """
+    The path patterns of the Python files a definition is searched in.
+    """
 
-CLASS_HEADER_PATTERN = (
-    r"^[[:space:]]*class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[(\\]"
-)
-"""
-Matches the start of a line defining a class that has bases or continues on the next
-line.
-"""
+    MODULE = f"*{FileSuffix.PYTHON}"
+    """
+    A module's source.
+    """
 
-IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-"""
-Matches a Python name.
-"""
+    STUB = f"*{FileSuffix.PYTHON_STUB}"
+    """
+    A stub declaring a module's types.
+    """
 
-FILE_KEY_SEPARATOR = ":"
-"""
-What separates the commit from the file's path in the key a file is read by.
-"""
 
-FILE_NAME_TERMINATOR = "\0"
-"""
-What ``git grep --null`` ends the file name of each line it prints with.
-"""
+class PythonFileName(StrEnum):
+    """
+    The names Python gives files of a special role.
+    """
 
-PACKAGE_INITIALIZER = "__init__.py"
-"""
-The file that makes a directory a package, its own module the package's.
-"""
+    PACKAGE_INITIALIZER = f"__init__{FileSuffix.PYTHON}"
+    """
+    The file that makes a directory a package, its own module the package's.
+    """
 
-MODULE_SUFFIX = ".py"
-"""
-The suffix of a Python module's file.
-"""
+
+class DefinitionLinePattern(StrEnum):
+    """
+    The POSIX extended regular expressions ``git grep`` finds definition lines with.
+    """
+
+    DEFINITION = r"^[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*"
+    """
+    Matches the start of a line defining a function, method or class, up to its name.
+    """
+
+    CLASS_HEADER_WITH_BASES = (
+        r"^[[:space:]]*class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[(\\]"
+    )
+    """
+    Matches the start of a line defining a class that has bases or continues on the next
+    line.
+    """
+
 
 # %% class headers
 
@@ -87,7 +99,7 @@ class BaseListToken(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClassHeader:
     """
     A line of a commit that starts defining a class with bases.
@@ -124,11 +136,31 @@ class ClassHeader:
                 return self.line[start + 1 : position]
         return None
 
+    @cached_property
+    def base_names(self) -> tuple[str, ...]:
+        """
+        Every Python name among :attr:`bases`, in the order they are written.
+        """
+        return tuple(self.identifier_pattern().findall(self.bases or ""))
+
+    @classmethod
+    def identifier_pattern(cls) -> re.Pattern[str]:
+        """
+        >>> ClassHeader.identifier_pattern().findall("Base, mixin.Part[int]")
+        ['Base', 'mixin', 'Part', 'int']
+
+        :return: Matches a Python name.
+        """
+        return RegularExpression.sequence(
+            CharacterSet.any_of(CharacterRange.ASCII_LETTER, "_"),
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_").zero_or_more(),
+        ).compiled()
+
 
 # %% the commit
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitModules(DefinitionSearch):
     """
     The Python modules of one commit.
@@ -139,7 +171,7 @@ class CommitModules(DefinitionSearch):
     The commit's files.
     """
 
-    def module_path(self, path: PurePosixPath) -> str:
+    def module_path(self, *, path: PurePosixPath) -> str:
         """
         :param path: A module's file.
         :return: The dotted path the module is imported by: from the sources directory
@@ -147,20 +179,22 @@ class CommitModules(DefinitionSearch):
             packages included, else through every enclosing directory that is a
             package.
         """
-        components = [] if path.name == PACKAGE_INITIALIZER else [path.stem]
-        sources = self.sources_directory(path)
+        components = (
+            [] if path.name == PythonFileName.PACKAGE_INITIALIZER else [path.stem]
+        )
+        sources = self.sources_directory(path=path)
         if sources is not None:
             packages = path.parent.relative_to(sources).parts
             return DOTTED_NAME_SEPARATOR.join((*packages, *components))
         package = path.parent
         while package != PurePosixPath(".") and self.tree.holds(
-            package / PACKAGE_INITIALIZER
+            path=package / PythonFileName.PACKAGE_INITIALIZER
         ):
             components.insert(0, package.name)
             package = package.parent
         return DOTTED_NAME_SEPARATOR.join(components)
 
-    def sources_directory(self, path: PurePosixPath) -> PurePosixPath | None:
+    def sources_directory(self, *, path: PurePosixPath) -> PurePosixPath | None:
         """
         :param path: A file of the commit.
         :return: The innermost directory above it that is the sources directory of a
@@ -168,21 +202,21 @@ class CommitModules(DefinitionSearch):
         """
         for directory in path.parents:
             if directory.name == PythonProjectLocation.SOURCES.name and any(
-                self.tree.holds(directory.parent / declaration)
+                self.tree.holds(path=directory.parent / declaration)
                 for declaration in PythonProjectDeclaration
             ):
                 return directory
         return None
 
-    def package(self, path: PurePosixPath) -> tuple[str, ...]:
+    def package(self, *, path: PurePosixPath) -> tuple[str, ...]:
         """
         :param path: A module's file.
         :return: The dotted path's components of the package the module's relative
             imports start from, empty when the file is in no package.
         """
-        module = self.module_path(path)
+        module = self.module_path(path=path)
         components = tuple(module.split(DOTTED_NAME_SEPARATOR)) if module else ()
-        if path.name == PACKAGE_INITIALIZER:
+        if path.name == PythonFileName.PACKAGE_INITIALIZER:
             return components
         return components[:-1]
 
@@ -194,9 +228,9 @@ class CommitModules(DefinitionSearch):
         """
         files: dict[str, list[str]] = {}
         for path in sorted(self.tree.file_paths):
-            if path.suffix == MODULE_SUFFIX:
-                files.setdefault(self.module_path(path), []).append(
-                    f"{self.tree.commit}{FILE_KEY_SEPARATOR}{path}"
+            if path.suffix == FileSuffix.PYTHON:
+                files.setdefault(self.module_path(path=path), []).append(
+                    f"{self.tree.commit}:{path}"
                 )
         return {module: tuple(keys) for module, keys in files.items()}
 
@@ -209,22 +243,22 @@ class CommitModules(DefinitionSearch):
         :raises GitCommandFailed: If the search itself fails.
         """
         search = self.tree.git.attempt(
-            "grep",
-            "--only-matching",
-            "--extended-regexp",
-            "-e",
-            DEFINITION_PATTERN,
+            GitSubcommand.GREP,
+            GitOption.ONLY_MATCHING,
+            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PATTERN,
+            DefinitionLinePattern.DEFINITION,
             self.tree.commit,
-            "--",
-            *PYTHON_FILE_PATTERNS,
+            GitOption.END_OF_OPTIONS,
+            *PythonFilePattern,
         )
         files: dict[str, dict[str, None]] = {}
-        for line in self.listed_lines(search):
-            file, definition = line.rsplit(FILE_KEY_SEPARATOR, 1)
+        for line in self.listed_lines(search=search):
+            file, definition = line.rsplit(":", 1)
             files.setdefault(definition.split()[-1], {})[file] = None
         return {name: tuple(listed) for name, listed in files.items()}
 
-    def files_defining(self, names: frozenset[str]) -> tuple[str, ...]:
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
         return tuple(
             dict.fromkeys(
                 file for name in names for file in self.definition_files.get(name, ())
@@ -239,18 +273,21 @@ class CommitModules(DefinitionSearch):
         :raises GitCommandFailed: If the search itself fails.
         """
         search = self.tree.git.attempt(
-            "grep",
-            "--null",
-            "--extended-regexp",
-            "-e",
-            CLASS_HEADER_PATTERN,
+            GitSubcommand.GREP,
+            GitOption.NUL_AFTER_FILE_NAME,
+            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PATTERN,
+            DefinitionLinePattern.CLASS_HEADER_WITH_BASES,
             self.tree.commit,
-            "--",
-            *PYTHON_FILE_PATTERNS,
+            GitOption.END_OF_OPTIONS,
+            *PythonFilePattern,
         )
         return tuple(
-            ClassHeader(*line.split(FILE_NAME_TERMINATOR, 1))
-            for line in self.listed_lines(search)
+            ClassHeader(file=file, line=text)
+            for file, text in (
+                line.split(GitOutputMarker.PATH_TERMINATOR, 1)
+                for line in self.listed_lines(search=search)
+            )
         )
 
     @cached_property
@@ -260,7 +297,7 @@ class CommitModules(DefinitionSearch):
         """
         files: dict[str, dict[str, None]] = {}
         for header in self.class_headers:
-            for word in IDENTIFIER.findall(header.bases or ""):
+            for word in header.base_names:
                 files.setdefault(word, {})[header.file] = None
         return {word: tuple(listed) for word, listed in files.items()}
 
@@ -275,37 +312,23 @@ class CommitModules(DefinitionSearch):
             )
         )
 
-    def files_subclassing(self, name: str) -> tuple[str, ...]:
+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:
+        """
+        :param name: A class's name.
+        :return: Every file defining a class that may derive from it; files defining
+            none may be among them.
+        """
         return tuple(
             dict.fromkeys(
                 (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)
             )
         )
 
-    def files_naming(self, word: str) -> tuple[str, ...]:
-        """
-        :param word: A Python name.
-        :return: The key of every Python file of the commit naming it as a whole word.
-        :raises GitCommandFailed: If the search itself fails.
-        """
-        search = self.tree.git.attempt(
-            "grep",
-            "--files-with-matches",
-            "--word-regexp",
-            "--fixed-strings",
-            "-e",
-            word,
-            self.tree.commit,
-            "--",
-            *PYTHON_FILE_PATTERNS,
-        )
-        return self.listed_lines(search)
-
-    def texts_of(self, files: tuple[str, ...]) -> dict[str, str]:
-        return self.tree.git.object_texts(files)
+    def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
+        return self.tree.git.object_texts(names=files)
 
     @staticmethod
-    def listed_lines(search: GitCommandResult) -> tuple[str, ...]:
+    def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:
         """
         :param search: A finished ``git grep``.
         :return: The lines it printed, none when nothing matched.

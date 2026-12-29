@@ -17,7 +17,7 @@ from basstler.standard_streams import StandardStreamHandler
 # %% command line
 
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -40,7 +40,7 @@ def main() -> int:
         if command.invoked_as == arguments.subcommand
     )
     try:
-        report = command.run(arguments, project_root)
+        report = command.run(arguments=arguments, project_root=project_root)
     except BootstrapError as error:
         logger.error(f"{error.exit_code.name_for_a_caller}: {error}")
         return int(error.exit_code)

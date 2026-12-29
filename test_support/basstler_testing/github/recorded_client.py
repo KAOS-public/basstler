@@ -21,11 +21,12 @@ from basstler.github.exceptions import GitHubRequestFailed
 # %% the client
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedGitHubClient(GitHubFullClient):
     """
-    Answers each read from :attr:`responses` or :attr:`pages`, refusing any other path
-    with :attr:`refusal`, and records every write.
+    Answers each read from :attr:`responses` or :attr:`pages`, a listing read on its own
+    with its first page, refusing any other path with :attr:`refusal`, and records every
+    write, answered from :attr:`write_answers`.
     """
 
     responses: Mapping[str, Any] = field(default_factory=dict)
@@ -36,6 +37,11 @@ class RecordedGitHubClient(GitHubFullClient):
     pages: Mapping[str, list[Any]] = field(default_factory=dict)
     """
     Every page of each listing, by the listing's path.
+    """
+
+    listings_cut_short: frozenset[str] = frozenset()
+    """
+    The listings of :attr:`pages` refusing the page after the recorded ones.
     """
 
     refusal: HTTPStatus = HTTPStatus.NOT_FOUND
@@ -53,26 +59,42 @@ class RecordedGitHubClient(GitHubFullClient):
     The path of every read asked for, recorded or not, oldest first.
     """
 
-    def get(self, path: str) -> Any:
-        return self.attempt_get(path).raise_if_failed()
+    write_answers: list[Any] = field(default_factory=list)
+    """
+    What the next writes are answered with, first first; a write beyond them is answered
+    with what it sent.
+    """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def get(self, *, path: str) -> Any:
+        return self.attempt_get(path=path).raise_if_failed()
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
-        if path not in self.responses:
-            return GitHubResponse(None, failure=self._refusal_of(HttpMethod.GET, path))
-        return GitHubResponse(self.responses[path])
+        if path in self.responses:
+            return GitHubResponse(body=self.responses[path])
+        if path in self.pages:
+            return GitHubResponse(body=self.pages[path][0])
+        return GitHubResponse(
+            body=None, failure=self._refusal_of(method=HttpMethod.GET, path=path)
+        )
 
-    def get_pages(self, path: str) -> list[Any]:
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
         self.reads.append(path)
-        if path not in self.pages:
-            raise self._refusal_of(HttpMethod.GET, path)
-        return self.pages[path]
+        recorded = tuple(GitHubResponse(body=page) for page in self.pages.get(path, ()))
+        if path in self.pages and path not in self.listings_cut_short:
+            return recorded
+        refused = GitHubResponse(
+            body=None, failure=self._refusal_of(method=HttpMethod.GET, path=path)
+        )
+        return (*recorded, refused)
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
-        return GitHubResponse(write.to_json())
+        if self.write_answers:
+            return GitHubResponse(body=self.write_answers.pop(0))
+        return GitHubResponse(body=write.to_json())
 
-    def _refusal_of(self, method: HttpMethod, path: str) -> GitHubRequestFailed:
+    def _refusal_of(self, *, method: HttpMethod, path: str) -> GitHubRequestFailed:
         """
         :return: The refusal of a call with no recording, with :attr:`refusal`.
         """
