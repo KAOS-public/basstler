@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 6
+landed_item_count: 8
 items:
 - id: triage-integration
   title: One branch with every open triage pull request, on main
@@ -34,18 +34,6 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: reproducing-definitions
-  title: Prove a definition moved under a new name mechanical by which head definition reproduces it
-  track: proofs
-  branch: review-triage-reproducing-definitions
-  pull_request_number: 304
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #304 at a330b31c on #302.'
 - id: reason-lines
   title: Keep reason line numbers right in files whose module documentation is left out
   track: proofs
@@ -53,8 +41,7 @@ items:
   pull_request_number: 305
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
-  depends_on:
-  - reproducing-definitions
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: bug
@@ -112,19 +99,6 @@ items:
   recommended_model: opus
   kind: feature
   notes: 'Draft #311 at a12ff21f on #307.'
-- id: viewed-checkpoints-in-notes
-  title: Keep the files seen viewed on the personal-notes branch
-  track: viewed-state
-  branch: review-triage-viewed-checkpoints-in-notes
-  pull_request_number: 312
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #312 at 9abb1c67 on #303. Without a notes branch the checkpoints stay in the clone and the run
-    warns, naming /setup-personal-notes.'
 - id: pyrefly-receivers
   title: Answer the receivers basstler cannot infer with the classes Pyrefly reveals
   track: viewed-state
@@ -132,8 +106,7 @@ items:
   pull_request_number: 313
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
-  depends_on:
-  - reproducing-definitions
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature

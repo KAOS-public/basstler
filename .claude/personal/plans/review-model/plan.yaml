@@ -216,7 +216,6 @@ items:
   difficulty: intricate
   depends_on:
   - symbol-diff
-  - review-triage-stack/viewed-checkpoints-in-notes
   status: not started
   recommended_model: opus
   kind: feature
