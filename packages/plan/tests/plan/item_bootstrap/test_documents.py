@@ -8,6 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commit import GitCommit
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 
@@ -41,7 +45,7 @@ def documents_holding_an_item_without_an_id() -> PlanDocuments:
         plan_identifier="some-plan",
         manifest_text=manifest_text,
         roadmap_text="",
-        read_at=NOTES_COMMIT,
+        read_at=GitCommit(object_hash=NOTES_COMMIT),
     )
 
 
@@ -134,7 +138,10 @@ def test_a_branch_whose_name_ends_in_the_item_s_is_another(
     checkout = ProjectCheckout(project_root=fork_checkout.project_root)
     published = "someone/topic"
     checkout.run_git(
-        "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{published}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{published}",
     )
 
     assert {

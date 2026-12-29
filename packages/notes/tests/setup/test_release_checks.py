@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from basstler.credential_redaction import CredentialRedaction
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution
@@ -47,7 +48,7 @@ def released_repository(
     )
     install(monkeypatch, version="1.0.0")
     notes_repository.release_plugin_as(version="1.0.0")
-    notes_repository.run_git("tag", "v1.0.0")
+    notes_repository.run_git(GitSubcommand.TAG, "v1.0.0")
     return notes_repository
 
 
@@ -84,7 +85,7 @@ def test_a_newer_release_is_named(released_repository: ScratchRepository):
     """
     As context: the plugin and the package still are one release.
     """
-    released_repository.run_git("tag", "v1.1.0")
+    released_repository.run_git(GitSubcommand.TAG, "v1.1.0")
 
     result = BasstlerVersionCheck().result(clone=clone_of(released_repository))
 
@@ -218,7 +219,7 @@ def test_the_releases_are_listed_once_for_every_row_naming_the_latest(
     BasstlerVersionCheck().result(clone=clone)
     PluginUpdatesCheck().result(clone=clone)
 
-    assert [call[0] for call in git_calls].count("ls-remote") == 1
+    assert [call[0] for call in git_calls].count(RemoteSubcommand.LIST_REMOTE) == 1
 
 
 def test_the_plugin_updates_row_is_the_installation_s_own(
@@ -229,7 +230,7 @@ def test_the_plugin_updates_row_is_the_installation_s_own(
     """
     running, newer = (ReleaseVersion(major=1, minor=minor, patch=0) for minor in (0, 1))
     monkeypatch.setattr(ReleaseVersion, "installed", lambda distribution: running)
-    released_repository.run_git("tag", newer.tag)
+    released_repository.run_git(GitSubcommand.TAG, newer.tag)
 
     result = PluginUpdatesCheck().result(clone=clone_of(released_repository))
 

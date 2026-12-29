@@ -16,8 +16,11 @@ from pathlib import PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import Issue, IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -35,7 +38,7 @@ from basstler.plan.handover_continuation import (
 )
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% the description
 
@@ -161,7 +164,7 @@ class HandoverOffer:
             name=f"{self.branch_namespace}/{first}-{digest}",
         )
 
-    def commit_handover_onto_base(self) -> str:
+    def commit_handover_onto_base(self) -> GitCommit:
         """
         Commit the handover's files onto the base branch as it is now.
 
@@ -209,7 +212,7 @@ class HandoverOffer:
         """
         handover_branch = self.handover_branch
         self.git.run(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.FORCE,
             GitOption.END_OF_OPTIONS,
@@ -259,12 +262,12 @@ class HandoverPullRequest(PullRequestReference):
     """
 
     @classproperty
-    def fetched_head_reference(cls) -> str:
+    def fetched_head_reference(cls) -> UnresolvedRevision:
         """
         Where the head of the handover pull request last read is kept, so no other fetch
         moves it.
         """
-        return "refs/basstler/plan-handover"
+        return UnresolvedRevision(expression="refs/basstler/plan-handover")
 
     def read_carried_handover(self, *, git: GitCommandRunner) -> PlanHandover:
         """
@@ -272,7 +275,7 @@ class HandoverPullRequest(PullRequestReference):
         :return: The handover its head commit holds.
         """
         git.run(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
@@ -283,10 +286,12 @@ class HandoverPullRequest(PullRequestReference):
         return PlanHandover.from_files(
             files={
                 path.relative_to(directory): git.run(
-                    "show", f"{self.fetched_head_reference}:{path}"
+                    GitSubcommand.SHOW, f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
-                for path in git.paths_at(directory, commit=self.fetched_head_reference)
+                for path in git.paths_at(
+                    directory, revision=self.fetched_head_reference
+                )
             }
         )
 

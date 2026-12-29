@@ -23,6 +23,8 @@ from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
@@ -492,7 +494,11 @@ def site_recording_clone(
         },
         message="List the plan site",
     )
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES.value,
+        str(notes),
+    )
     return project_root
 
 
@@ -544,7 +550,9 @@ def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
         assert step.run(project_root=project_root) is None
 
     assert client.reads == []
-    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
 
 
 def test_the_recorded_site_is_read_from_the_notes_already_fetched(
@@ -556,7 +564,9 @@ def test_the_recorded_site_is_read_from_the_notes_already_fetched(
     for _ in range(2):
         assert SiteRepositoryStep.read_site(project_root=site_recording_clone) == SITE
 
-    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
 
 
 def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
@@ -567,7 +577,7 @@ def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
     """
     lose_file(
         git=GitCommandRunner(working_directory=site_recording_clone),
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

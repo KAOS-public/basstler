@@ -56,9 +56,9 @@ class PullRequestEnd(Branch[Repository]):
     commit the branch pointed at when it was read.
     """
 
-    commit: str
+    commit: GitCommit
     """
-    The hash of the commit the branch pointed at.
+    The commit the branch pointed at.
     """
 
     @property
@@ -94,13 +94,13 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
         return PullRequestEnd(
             repository=Repository.parse(text=value["repo"]["full_name"]),
             name=value["ref"],
-            commit=value["sha"],
+            commit=CommitObjectHash().read(value=value["sha"], read=read),
         )
 
     def write(self, *, owned: PullRequestEnd) -> dict[str, Any]:
         return {
             "ref": owned.name,
-            "sha": owned.commit,
+            "sha": CommitObjectHash().write(owned=owned.commit),
             "repo": {"full_name": owned.repository.full_name},
         }
 

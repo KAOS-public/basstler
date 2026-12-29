@@ -12,7 +12,12 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.directory_tree import DirectoryTree
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import GitHubExecutable
 from basstler.github.issue import PostedIssueComment
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation
@@ -27,6 +32,7 @@ from basstler_testing.constants.environment import (
 )
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
@@ -83,7 +89,7 @@ def _run_git(*arguments: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     Run git with *arguments* in *cwd*, failing the test if it reports an error.
     """
     result = subprocess.run(
-        ["git", *arguments], cwd=cwd, capture_output=True, encoding="utf-8"
+        [LocatedProgram.GIT, *arguments], cwd=cwd, capture_output=True, encoding="utf-8"
     )
     assert result.returncode == 0, result.stderr
     return result
@@ -148,24 +154,44 @@ def write_plan_commit(
     )
     DirectoryTree(root=checkout).remove()
     _run_git(
-        "clone",
-        "--quiet",
-        "--branch",
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        GitOption.BRANCH,
         ScratchBranch.PERSONAL_NOTES,
         str(repository.notes_remote_path),
         str(checkout),
         cwd=repository.project_root.parent,
     )
-    _run_git("config", "user.name", "Scratch Repo", cwd=checkout)
-    _run_git("config", "user.email", "scratch-repo@example.com", cwd=checkout)
+    _run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_NAME,
+        "Scratch Repo",
+        cwd=checkout,
+    )
+    _run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "scratch-repo@example.com",
+        cwd=checkout,
+    )
     plan_directory = checkout / ProjectLocation.PLANS / plan_id
     plan_directory.mkdir(parents=True, exist_ok=True)
     (plan_directory / "plan.yaml").write_text(manifest, encoding="utf-8")
     (plan_directory / "roadmap.md").write_text(roadmap, encoding="utf-8")
-    _run_git("add", str(plan_directory), cwd=checkout)
-    _run_git("commit", "--quiet", "-m", message, cwd=checkout)
-    _run_git("push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout)
-    sha = _run_git("rev-parse", "HEAD", cwd=checkout).stdout.strip()
+    _run_git(GitSubcommand.ADD, str(plan_directory), cwd=checkout)
+    _run_git(
+        GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, message, cwd=checkout
+    )
+    _run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        ScratchBranch.PERSONAL_NOTES,
+        cwd=checkout,
+    )
+    sha = _run_git(
+        GitSubcommand.REVISION_PARSE, SymbolicReference.HEAD, cwd=checkout
+    ).stdout.strip()
     DirectoryTree(root=checkout).remove()
     return sha
 
@@ -288,7 +314,11 @@ def test_no_changes_since_the_baseline_prints_a_clear_message(
 
 
 @pytest.mark.parametrize(
-    ("setting", "value"), [("diff.external", "true"), ("color.ui", "always")]
+    ("setting", "value"),
+    [
+        (GitConfigurationKey.DIFF_EXTERNAL, "true"),
+        (GitConfigurationKey.COLOR, "always"),
+    ],
 )
 def test_a_change_is_printed_plainly_however_git_shows_a_diff(
     scratch_repo: ScratchRepository, setting: str, value: str
@@ -303,7 +333,7 @@ def test_a_change_is_printed_plainly_however_git_shows_a_diff(
     write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
     )
-    scratch_repo.run_git("config", setting, value)
+    scratch_repo.run_git(GitSubcommand.CONFIGURATION, setting, value)
 
     result = run_plan_updates_since(
         scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha_before
