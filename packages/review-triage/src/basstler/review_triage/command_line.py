@@ -14,6 +14,7 @@ from cyclopts import App, Group, Parameter, validators
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitSubcommand, GitCommandRunner
+from basstler.github.cron_expression import CronExpression
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request import PullRequestDescription
@@ -63,7 +64,7 @@ from basstler.review_triage.viewed_request import (
     MarkViewedRequest,
     ViewedMarkingRoutes,
 )
-from basstler.review_triage.viewed_setup import MarkViewedSetup, ReviewsSchedule
+from basstler.review_triage.viewed_setup import MarkViewedSetup
 from basstler.review_triage.viewed_states import ViewedFilesTriage, ViewedStateStart
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
@@ -554,21 +555,23 @@ def set_up_mark_viewed(
         repository's parent, or itself, by default.
     :param branch_or_tag: The basstler branch or tag the installed workflow runs.
     :param in_reviews_schedule: A cron expression, in UTC, on which the workflow also
-        marks every open pull request on *repository*, which then has to be named, that
-        the token's owner reviews.
+        marks every open pull request on *repository* that the token's owner reviews.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
-    :raises ReviewedRepositoryUnnamed: If a schedule is given without *repository*.
+    :raises InvalidCronExpression: If the schedule is not a cron expression.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
-    pull_request_repository = Repository.parse(text=repository) if repository else None
     setup = MarkViewedSetup(
         workflow_repository=Repository.from_name_or_remote(
             name=workflow_repository, git=git
         ),
-        pull_request_repository=pull_request_repository,
+        pull_request_repository=(
+            Repository.parse(text=repository) if repository else None
+        ),
         branch_or_tag=branch_or_tag,
-        reviews_schedule=ReviewsSchedule.from_arguments(
-            cron_expression=in_reviews_schedule, repository=pull_request_repository
+        reviews_schedule=(
+            CronExpression.parse(text=in_reviews_schedule)
+            if in_reviews_schedule
+            else None
         ),
     )
     logger.info(setup.run(client=GitHubRestClient()))
