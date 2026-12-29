@@ -63,6 +63,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
             FileSample.KEYWORD_ARGUMENTS_ADDED_THROUGH_IMPORT_ALIAS,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
+        (
+            FileSample.DOCSTRING_EXAMPLE_KEYWORD_ARGUMENTS,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
         (FileSample.IDENTITY_DECORATOR_ADDED, {KeywordChange.IDENTITY_DECORATORS}),
         (

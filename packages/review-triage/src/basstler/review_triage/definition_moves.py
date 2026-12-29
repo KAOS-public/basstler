@@ -391,9 +391,8 @@ class DefinitionMoveComparison(KeywordArgumentComparison):
                 head_text=head.lines_of(span=head_span),
                 context=definition_context,
             )
-            context.review_reasons.extend(
-                replace(reason, line=reason.line + head_span.lower - 1)
-                for reason in definition_context.review_reasons
+            context.add_snippet_reasons(
+                snippet=definition_context, lines_above=head_span.lower - 1
             )
             if definition_kinds is None:
                 return None
