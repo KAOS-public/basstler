@@ -1,7 +1,57 @@
 {
   "number": 309,
-  "read_at": "2026-12-29T15:20:09.658511Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-29T16:22:17.444966Z",
+  "threads": {
+    "5087665537": {
+      "id": "PRRT_kwDOVMbtZs7KE_Hc",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/review-triage/src/basstler/review_triage/exceptions.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 5087665537,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "this suprises me. why is this here and what does it mean?",
+          "diffHunk": "@@ -55,6 +55,28 @@ def instructions(cls) -> str:\n # %% errors\n \n \n+@dataclass(kw_only=True)\n+class ReviewedRepositoryUnnamed(DataclassException, ValueError):\n+    \"\"\"\n+    Raised when marking an account's reviews is scheduled without naming the repository\n+    whose pull requests it reviews.\n+    \"\"\"\n+\n+    cron_expression: str",
+          "createdAt": "2026-12-29T15:31:47Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/309#discussion_r5087665537",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5087673056": {
+      "id": "PRRT_kwDOVMbtZs7KFAOp",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/review-triage/src/basstler/review_triage/viewed_setup.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 5087673056,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "i dont think this should be string",
+          "diffHunk": "@@ -109,6 +112,35 @@ class SetupStep:\n # %% the setup\n \n \n+@dataclass(frozen=True, kw_only=True)\n+class ReviewsSchedule(HasRepository):\n+    \"\"\"\n+    When to mark every open pull request on the repository that the token's owner\n+    reviews.\n+    \"\"\"\n+\n+    cron_expression: str",
+          "createdAt": "2026-12-29T15:32:25Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/309#discussion_r5087673056",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T15:32:46Z"
+    }
+  ],
   "comments": []
 }

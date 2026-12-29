@@ -1,0 +1,68 @@
+{
+  "number": 744,
+  "read_at": "2026-12-29T16:22:17.444966Z",
+  "threads": {
+    "5088163030": {
+      "id": "PRRT_kwDOVMbtZs7KGINs",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+      "line": 459,
+      "comments": [
+        {
+          "databaseId": 5088163030,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "use enums for these strings",
+          "diffHunk": "@@ -456,7 +456,10 @@ def test_a_published_base_merged_in_is_no_work_of_the_item(\n     \"\"\"\n     advance_published_base(opened_repository)\n     opened_repository.run_git(\n-        \"merge\", \"--quiet\", \"--no-edit\", owed_review(opened_repository).base_reference\n+        \"merge\",",
+          "createdAt": "2026-12-29T16:17:17Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/744#discussion_r5088163030",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5088165223": {
+      "id": "PRRT_kwDOVMbtZs7KGIhr",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/basstler/tests/plan/test_handover_pull_request.py",
+      "line": 154,
+      "comments": [
+        {
+          "databaseId": 5088165223,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "same here",
+          "diffHunk": "@@ -146,7 +148,9 @@ def open(self, opening: NewPullRequest) -> dict[str, Any]:\n         \"\"\"\n         number = len(self.pull_requests) + 1\n         head_remote = self.bare_remote_of(opening.head.repository)\n-        commit = head_remote.commit_at(reference=f\"refs/heads/{opening.head.name}\")\n+        commit = head_remote.commit_at(\n+            revision=UnresolvedRevision(expression=f\"refs/heads/{opening.head.name}\")\n+        )\n         head_remote.run(",
+          "createdAt": "2026-12-29T16:17:29Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/744#discussion_r5088165223",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5088171528": {
+      "id": "PRRT_kwDOVMbtZs7KGJbh",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/git/src/basstler/git/commands.py",
+      "line": 930,
+      "comments": [
+        {
+          "databaseId": 5088171528,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "and here. check the entire codebase for tbis stuff",
+          "diffHunk": "@@ -912,34 +913,38 @@ def is_unknown_remote_name(self, *, remote: str) -> bool:\n             and self.configured_remote_url(remote=remote) is None\n         )\n \n-    def commit_or_none(self, *, reference: str) -> str | None:\n-        \"\"\":param reference: A ref that may not exist.\n-        :return: The commit it names, or ``None`` if it does not exist.\"\"\"\n+    def commit_or_none(self, *, revision: Revision) -> GitCommit | None:\n+        \"\"\":param revision: A revision that may name no commit this checkout has.\n+        :return: The commit it names, or ``None`` if this checkout has none.\"\"\"\n         resolved = self.attempt(\n-            \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, reference\n+            \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, f\"{revision}^{{commit}}\"\n         )\n-        return resolved.output if resolved.succeeded else None\n+        return GitCommit(object_hash=resolved.output) if resolved.succeeded else None\n \n-    def commit_at(self, *, reference: str) -> str:\n-        \"\"\":param reference: Any reference git can resolve.\n-        :return: The commit it names.\"\"\"\n-        return self.run(\"rev-parse\", reference)\n+    def commit_at(self, *, revision: Revision) -> GitCommit:\n+        \"\"\":param revision: The revision to resolve.\n+        :return: The commit it names.\n+        :raises GitCommandFailed: If this checkout has no such commit.\"\"\"\n+        return GitCommit(\n+            object_hash=self.run(\n+                \"rev-parse\", GitOption.VERIFY, f\"{revision}^{{commit}}\"",
+          "createdAt": "2026-12-29T16:18:02Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/744#discussion_r5088171528",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [],
+  "comments": []
+}
