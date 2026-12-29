@@ -8,60 +8,80 @@ from __future__ import annotations
 import ast
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from functools import cached_property
+
+from krrood.patterns.interface import Interface
+from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
-from basstler.review_triage.calls import CallScope
+from basstler.review_triage.call_scope import CallScope
+from basstler.review_triage.call_targets import BaseCommitReach, CallTarget
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
 from basstler.review_triage.definitions import DefinitionIndex, FunctionDefinition
 from basstler.review_triage.member_renames import MemberRenamer
-from basstler.review_triage.name_scopes import SCOPED_FIELDS, NameScope
-from basstler.review_triage.python_source import ImportBindings, PythonSource
+from basstler.review_triage.name_scopes import NameScope
+from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
 
 # %% what a finding is proved against
 
 
-@dataclass(frozen=True)
-class CommitReaders:
+@dataclass(frozen=True, kw_only=True)
+class ProofEvidence:
     """
-    Read the signatures of the commits a pull request compares.
+    The definitions of both commits a pull request compares, and its renames.
     """
 
-    base: SignatureReader
+    base_signatures: SignatureReader
     """
     Reads the base commit's signatures.
     """
 
-    head: SignatureReader
+    head_signatures: SignatureReader
     """
     Reads the head commit's signatures.
     """
 
-    member_renamer: MemberRenamer | None = None
+    renames: RenameMap
     """
-    Renames the base commit's proven occurrences of the module members the pull request
-    renames; ``None`` when it renames none.
+    The renames the pull request makes throughout.
     """
 
-    def renamed_base_definition(
-        self, definition: FunctionDefinition
+    member_renamer: MemberRenamer | None = None
+    """
+    Renames the occurrences in the base commit proven to refer to a renamed member;
+    ``None`` when the pull request renames none.
+    """
+
+    def base_reach_of(self, *, target: CallTarget) -> BaseCommitReach:
+        """
+        :param target: What a call reaches its callee through, in the head commit's
+            names.
+        :return: What it may reach in the base commit.
+        """
+        return BaseCommitReach.from_target(
+            target=target, reader=self.base_signatures, renames=self.renames
+        )
+
+    def renamed_definition(
+        self, *, definition: FunctionDefinition
     ) -> FunctionDefinition:
         """
-        :param definition: A function or method :attr:`base` read.
-        :return: It as :meth:`MemberRenamer.renamed_definition` reads it, itself when
-            the pull request renames no module member.
+        :param definition: A function or method of the base commit.
+        :return: :meth:`MemberRenamer.renamed_definition` of it, itself when the pull
+            request renames no member.
         """
         if self.member_renamer is None:
             return definition
-        return self.member_renamer.renamed_definition(definition, self.base.definitions)
+        return self.member_renamer.renamed_definition(
+            definition=definition, definitions=self.base_signatures.definitions
+        )
 
 
 # %% findings
 
 
-class Finding(ABC):
+class Finding(Interface):
     """
     One allowed difference between the trees, harmless only once :meth:`unproven_reason`
     finds nothing.
@@ -75,72 +95,186 @@ class Finding(ABC):
         """
 
     @abstractmethod
-    def unproven_reason(
-        self, readers: CommitReaders, renames: RenameMap
-    ) -> ReviewReason | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> ReviewReason | None:
         """
-        :param readers: Read the signatures of both commits.
-        :param renames: The renames the pull request makes throughout.
+        :param evidence: What both commits define.
         :return: Why the difference may change what the code does, ``None`` when it
             cannot.
         """
 
-    def looked_up_names(self, renames: RenameMap) -> frozenset[str]:
+    @abstractmethod
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
         """
         :param renames: The renames the pull request makes throughout.
         :return: The names whose definitions :meth:`unproven_reason` looks up, to find every
             finding's together in one search.
         """
-        return frozenset()
 
 
 # %% rules
 
 
-@dataclass(frozen=True)
-class ComparedNodeTypes:
+class ValueComparison(SpecificityRule, ABC):
     """
-    The type of a node of the base tree and that of the node at its place in the head
-    tree.
-    """
-
-    base: type[ast.AST]
-    """
-    The type of the base tree's node.
-    """
-
-    head: type[ast.AST]
-    """
-    The type of the head tree's node.
+    Compares a value of the base tree with the one at its place in the head tree; the
+    most specific comparison applying to the base value's type compares it.
     """
 
     @classmethod
-    def alike(cls, *node_types: type[ast.AST]) -> tuple[ComparedNodeTypes, ...]:
+    @abstractmethod
+    def applies(cls, *, value_type: type) -> bool:
         """
-        :param node_types: Types of nodes.
-        :return: Each type compared with a node of the same type.
+        :param value_type: The type of a value of the base tree.
+        :return: Whether this comparison compares values of that type.
         """
-        return tuple(cls(node_type, node_type) for node_type in node_types)
+
+    @classmethod
+    @abstractmethod
+    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+        """
+        :param base: A node of the base tree, a list of them or one of their values.
+        :param head: What is at the same place in the head tree.
+        :param matcher: The comparison in progress, for the values' parts and to record
+            findings.
+        :return: Whether the two are equal but for differences the rules allow.
+        """
 
 
-class DifferenceRule(ABC):
+class EqualValues(ValueComparison):
+    """
+    Compares two values by equality.
+    """
+
+    @classmethod
+    def applies(cls, *, value_type: type) -> bool:
+        return True
+
+    @classmethod
+    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+        return base == head
+
+
+class ListItems(EqualValues):
+    """
+    Compares two lists item by item.
+    """
+
+    @classmethod
+    def applies(cls, *, value_type: type) -> bool:
+        """
+        To lists only, unlike :meth:`EqualValues.applies`.
+        """
+        return issubclass(value_type, list)
+
+    @classmethod
+    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+        """
+        Item by item, unlike :meth:`EqualValues.matches`.
+        """
+        return (
+            isinstance(base, list)
+            and isinstance(head, list)
+            and len(base) == len(head)
+            and all(
+                matcher.matches(base=base_item, head=head_item)
+                for base_item, head_item in zip(base, head, strict=True)
+            )
+        )
+
+
+class NodeFields(EqualValues):
+    """
+    Compares two nodes of one type field by field.
+    """
+
+    @classmethod
+    def applies(cls, *, value_type: type) -> bool:
+        """
+        To nodes only, unlike :meth:`EqualValues.applies`.
+        """
+        return issubclass(value_type, ast.AST)
+
+    @classmethod
+    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+        """
+        Field by field when both nodes are of one type, unlike
+        :meth:`EqualValues.matches`.
+        """
+        if not isinstance(base, ast.AST) or type(base) is not type(head):
+            return False
+        return cls.matches_node(base=base, head=head, matcher=matcher)
+
+    @classmethod
+    def matches_node(
+        cls, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher
+    ) -> bool:
+        """
+        :param base: A node of the base tree.
+        :param head: The node of the same type at the same place in the head tree.
+        :param matcher: The comparison in progress, for the nodes' children and to
+            record findings.
+        :return: Whether the two are equal but for differences the rules allow.
+        """
+        return cls.matches_fields(base=base, head=head, matcher=matcher)
+
+    @staticmethod
+    def matches_fields(
+        *,
+        base: ast.AST,
+        head: ast.AST,
+        matcher: TreeMatcher,
+        skipped: frozenset[str] = frozenset(),
+    ) -> bool:
+        """
+        :param base: A node of the base tree.
+        :param head: A node of the same type at the same place in the head tree.
+        :param matcher: The comparison in progress.
+        :param skipped: The fields the caller compares itself.
+        :return: Whether every other field matches.
+        """
+        scoped = NameScope.code_fields(node=base)
+        for (field_name, base_value), (_, head_value) in zip(
+            ast.iter_fields(base), ast.iter_fields(head), strict=True
+        ):
+            if field_name in skipped:
+                continue
+            if field_name in scoped:
+                matcher.name_scopes.append(NameScope.opened_by(node=base))
+            matched = matcher.matches(base=base_value, head=head_value)
+            if field_name in scoped:
+                matcher.name_scopes.pop()
+            if not matched:
+                return False
+        return True
+
+
+class DifferenceRule(NodeFields, ABC):
     """
     Compares the nodes of some types, allowing a particular difference between them.
     """
 
     @classproperty
     @abstractmethod
-    def compared_types(cls) -> tuple[ComparedNodeTypes, ...]:
+    def node_types(cls) -> tuple[type[ast.AST], ...]:
         """
-        The types of the pairs of nodes this rule compares.
+        The types of the nodes this rule compares.
         """
 
-    @abstractmethod
-    def matches(self, base: ast.AST, head: ast.AST, matcher: TreeMatcher) -> bool:
+    @classmethod
+    def applies(cls, *, value_type: type) -> bool:
         """
-        :param base: A node of the base tree, of a type of :attr:`compared_types`.
-        :param head: The node at the same place in the head tree, of the type compared
-            with it.
+        To the nodes of :attr:`node_types` only, unlike :meth:`NodeFields.applies`.
+        """
+        return value_type in cls.node_types
+
+    @classmethod
+    @abstractmethod
+    def matches_node(
+        cls, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher
+    ) -> bool:
+        """
+        :param base: A node of the base tree of one of :attr:`node_types`.
+        :param head: The node of the same type at the same place in the head tree.
         :param matcher: The comparison in progress, for the nodes' children and to
             record findings.
         :return: Whether the two are equal but for differences this rule allows.
@@ -150,19 +284,13 @@ class DifferenceRule(ABC):
 # %% the comparison
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TreeMatcher:
     """
     One comparison of a base tree with a head tree, and the findings it records.
     """
 
-    rules: tuple[DifferenceRule, ...]
-    """
-    The rules allowing differences, the first comparing a pair of node types deciding
-    it.
-    """
-
-    head_imports: ImportBindings
+    head_imports: NameBindings
     """
     The names the head version's imports bind.
     """
@@ -170,12 +298,6 @@ class TreeMatcher:
     findings: list[Finding] = field(default_factory=list)
     """
     Every allowed difference found so far.
-    """
-
-    mismatched_nodes: list[ast.stmt | ast.expr] = field(default_factory=list)
-    """
-    The head nodes found not to match, innermost first, left out once a caller matches
-    them another way.
     """
 
     enclosing_classes: list[str] = field(default_factory=list)
@@ -209,15 +331,21 @@ class TreeMatcher:
     The base version of the file being compared, ``None`` when unknown.
     """
 
-    @cached_property
-    def rule_by_types(self) -> dict[ComparedNodeTypes, DifferenceRule]:
+    comparison_by_type: dict[type, type[ValueComparison]] = field(default_factory=dict)
+    """
+    The comparison of each type of value met so far.
+    """
+
+    def comparison(self, *, value_type: type) -> type[ValueComparison]:
         """
-        The rule comparing each pair of node types some rule compares.
+        :param value_type: The type of a value of the base tree.
+        :return: The comparison of values of that type.
         """
-        rules: dict[ComparedNodeTypes, DifferenceRule] = {}
-        for rule in reversed(self.rules):
-            rules |= dict.fromkeys(rule.compared_types, rule)
-        return rules
+        if value_type not in self.comparison_by_type:
+            self.comparison_by_type[value_type] = ValueComparison.most_applicable(
+                value_type=value_type
+            )
+        return self.comparison_by_type[value_type]
 
     @property
     def scope(self) -> CallScope:
@@ -235,69 +363,28 @@ class TreeMatcher:
             module=self.module,
         )
 
-    def matches(self, base: object, head: object) -> bool:
+    def matches(self, *, base: object, head: object) -> bool:
         """
         :param base: A node of the base tree, a list of them or one of their values.
         :param head: What is at the same place in the head tree.
         :return: Whether the two are equal but for differences the rules allow.
         """
-        if isinstance(base, list):
-            if not isinstance(head, list):
-                return False
-            if not all(map(self.matches, base, head)):
-                return False
-            if len(base) < len(head) and isinstance(head[len(base)], ast.stmt):
-                self.mismatched_nodes.append(head[len(base)])
-            return len(base) == len(head)
-        if not isinstance(base, ast.AST):
-            return base == head
-        rule = self.rule_by_types.get(ComparedNodeTypes(type(base), type(head)))
-        if rule is not None:
-            matched = rule.matches(base, head, self)
-        else:
-            matched = type(base) is type(head) and self.matches_fields(base, head)
-        if not matched and isinstance(head, (ast.stmt, ast.expr)):
-            self.mismatched_nodes.append(head)
-        return matched
+        return self.comparison(value_type=type(base)).matches(
+            base=base, head=head, matcher=self
+        )
 
-    def matches_fields(
-        self, base: ast.AST, head: ast.AST, skipped: frozenset[str] = frozenset()
-    ) -> bool:
+    def attempt(self, *, base: object, head: object) -> bool:
         """
-        :param base: A node of the base tree.
-        :param head: A node of the same type at the same place in the head tree.
-        :param skipped: The fields the caller compares itself.
-        :return: Whether every other field matches.
-        """
-        scoped = SCOPED_FIELDS.get(type(base), frozenset())
-        for (field_name, base_value), (_, head_value) in zip(
-            ast.iter_fields(base), ast.iter_fields(head), strict=True
-        ):
-            if field_name in skipped:
-                continue
-            if field_name in scoped:
-                self.name_scopes.append(NameScope.opened_by(base))
-            matched = self.matches(base_value, head_value)
-            if field_name in scoped:
-                self.name_scopes.pop()
-            if not matched:
-                return False
-        return True
-
-    def attempt(self, base: object, head: object) -> bool:
-        """
-        :meth:`matches`, keeping the findings and mismatches it records only when the
-        two match, so that a caller may try another way of matching them.
+        :meth:`matches`, keeping the findings it records only when the two match, so
+        that a caller may try another way of matching them.
         """
         recorded = len(self.findings)
-        mismatched = len(self.mismatched_nodes)
-        if self.matches(base, head):
+        if self.matches(base=base, head=head):
             return True
         del self.findings[recorded:]
-        del self.mismatched_nodes[mismatched:]
         return False
 
-    def record(self, finding: Finding) -> None:
+    def record(self, *, finding: Finding) -> None:
         """
         :param finding: An allowed difference just found.
         """

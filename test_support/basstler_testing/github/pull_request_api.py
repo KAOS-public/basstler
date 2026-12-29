@@ -7,20 +7,26 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
 
 from basstler.github.client import HttpMethod
 from basstler.github.credential import CredentialProvider
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
-from basstler.github.pull_request_state import PullRequestState
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import GitHubRepository, PullRequestListState
+from basstler.github.states import RestPullRequestState
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
+
+RETRY_TIME = datetime(2027, 1, 1, 12, 30, tzinfo=UTC)
+"""
+When :func:`rate_limited` says to call again.
+"""
 
 # %% pull request objects
 
@@ -37,7 +43,7 @@ def api_pull_request(
     """
     record = {
         PullRequestField.NUMBER: reference.number,
-        PullRequestField.STATE: PullRequestState.OPEN.value,
+        PullRequestField.STATE: RestPullRequestState.OPEN.value,
         PullRequestField.DRAFT: False,
         PullRequestField.MERGED_AT: None,
         PullRequestField.LABELS: [],
@@ -63,7 +69,7 @@ def listing_path(
     :return: The path they are listed from.
     """
     return (
-        f"/{repository.api_path}/pulls?state={state.query}"
+        f"/{repository.api_path}/pulls?state={state.state_parameter_value}"
         f"&per_page={GitHubRepository.page_size}"
     )
 
@@ -85,7 +91,7 @@ def pull_request_path(reference: PullRequestReference) -> str:
     :param reference: The pull request to read.
     :return: The path it is read from on its own.
     """
-    return f"/{reference.repository.pull_request_path(reference.number)}"
+    return f"/{reference.repository.pull_request_path(number=reference.number)}"
 
 
 def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
@@ -94,10 +100,25 @@ def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
     :param status: The status GitHub answers with.
     :return: The refused read of its details.
     """
-    return GitHubRequestFailed.for_status(
+    return GitHubRequestFailed.from_status(
         status=status,
         detail="",
         method=HttpMethod.GET,
         path=f"/{repository.api_path}",
         credential_origin=CredentialProvider.CALLER,
+    )
+
+
+def rate_limited(repository: Repository) -> GitHubRateLimitReached:
+    """
+    :param repository: The repository whose details are read.
+    :return: The read of its details, not answered until :data:`RETRY_TIME`.
+    """
+    return GitHubRateLimitReached(
+        status=HTTPStatus.FORBIDDEN,
+        detail="",
+        method=HttpMethod.GET,
+        path=f"/{repository.api_path}",
+        credential_origin=CredentialProvider.CALLER,
+        retry_time=RETRY_TIME,
     )
