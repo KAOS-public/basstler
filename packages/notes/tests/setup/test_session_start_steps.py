@@ -11,6 +11,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution
@@ -55,11 +58,23 @@ def plugin_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     published = tmp_path / "published"
     published.mkdir()
     releases = GitCommandRunner(working_directory=published)
-    releases.run("init", "--quiet")
-    releases.run("config", "user.name", "Test Author")
-    releases.run("config", "user.email", "author@example.com")
-    releases.run("commit", "--quiet", "--allow-empty", "-m", "Release")
-    releases.run("tag", RUNNING.tag)
+    releases.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    releases.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author"
+    )
+    releases.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
+    releases.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "Release",
+    )
+    releases.run(GitSubcommand.TAG, RUNNING.tag)
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(directory))
     monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
@@ -106,7 +121,9 @@ def test_names_a_newer_release_of_the_configured_repository(
     """
     The repository the plugin is installed from is the one asked for its releases.
     """
-    GitCommandRunner(working_directory=tmp_path / "published").run("tag", NEWER.tag)
+    GitCommandRunner(working_directory=tmp_path / "published").run(
+        GitSubcommand.TAG, NEWER.tag
+    )
 
     report = PluginUpdatesReport().run(project_root=tmp_path)
 

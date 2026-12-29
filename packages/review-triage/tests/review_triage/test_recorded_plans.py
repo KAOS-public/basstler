@@ -7,8 +7,8 @@ from __future__ import annotations
 import pytest
 
 from basstler.git.commands import CommitTrailer
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
+from basstler.git.revision import UnresolvedRevision
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
 from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 from basstler_testing.scratch_repository import ScratchRepository
@@ -24,7 +24,8 @@ def test_a_record_names_the_commit_and_the_plan_it_applied() -> None:
         f"abc123{PlanRecord.separator}{RecordedPlan.WORKSPACE_PACKAGES.recorded_name}"
     )
     assert PlanRecord.from_argument(argument=argument) == PlanRecord(
-        commit="abc123", plan=RecordedPlan.WORKSPACE_PACKAGES
+        revision=UnresolvedRevision(expression="abc123"),
+        plan=RecordedPlan.WORKSPACE_PACKAGES,
     )
 
 
@@ -47,7 +48,7 @@ def test_a_commit_records_the_plan_it_applied_in_a_trailer(
     """
     scratch_repository.write(relative_path="file.txt", content="base\n")
     scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     scratch_repository.write(relative_path="file.txt", content="head\n")
     release = "1.2.3"
     scratch_repository.commit_everything(
@@ -55,14 +56,14 @@ def test_a_commit_records_the_plan_it_applied_in_a_trailer(
         f"{RecordedPlan.WORKSPACE_PACKAGES.recorded_name} "
         f"{PlanRecord.release_prefix}{release}"
     )
-    head_commit = scratch_repository.git.commit_at(reference="HEAD")
+    head_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     commits = CommitRange(
         git=scratch_repository.git,
-        base_commit=GitCommit(object_hash=base_commit),
-        head_commit=GitCommit(object_hash=head_commit),
+        base_commit=base_commit,
+        head_commit=head_commit,
     )
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(
-            commit=head_commit, plan=RecordedPlan.WORKSPACE_PACKAGES, release=release
+            revision=head_commit, plan=RecordedPlan.WORKSPACE_PACKAGES, release=release
         ),
     )

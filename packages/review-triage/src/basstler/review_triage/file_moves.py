@@ -4,7 +4,6 @@ Finding the files a pull request moves, as renames of the paths prose refers to 
 
 from __future__ import annotations
 
-from basstler.git.commands import GitSubcommand
 
 from dataclasses import dataclass
 
@@ -12,10 +11,11 @@ from collections import Counter
 from pathlib import PurePosixPath
 
 from basstler.class_property import classproperty
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import Rename, RenameDecisions
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% detection
 

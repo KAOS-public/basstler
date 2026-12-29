@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field as dataclasses_field
 from enum import StrEnum
 
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_record import (
     CommitChecks,
     PullRequestField,
@@ -53,8 +54,8 @@ class ChecksReportedOn(CommitChecks):
     The verdict over each commit's checks; a commit absent here has no checks.
     """
 
-    def check_state(self, *, commit: str) -> CombinedCheckState:
-        return self.state_by_commit.get(commit, CombinedCheckState.NOT_REPORTED)
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
+        return self.state_by_commit.get(str(commit), CombinedCheckState.NOT_REPORTED)
 
 
 # %% pull request records

@@ -18,6 +18,9 @@ from cyclopts import App
 from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import RevisionSuffix, SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.built_in_skill import (
     CodeReviewInvocation,
@@ -36,7 +39,7 @@ from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.transcript import SessionTranscript
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -110,11 +113,11 @@ class OwedReview(ValidatedJSONModel):
     """
 
     @property
-    def base_reference(self) -> str:
+    def base_reference(self) -> UnresolvedRevision:
         """
         The base branch as this checkout last fetched it from :attr:`remote`.
         """
-        return f"{self.remote}/{self.base_branch}"
+        return UnresolvedRevision(expression=f"{self.remote}/{self.base_branch}")
 
     @property
     def review_invocation(self) -> CodeReviewInvocation:
@@ -293,21 +296,27 @@ class KickoffEnd:
         """
         :return: Whether every change to a tracked file is committed and pushed.
         """
-        if self.git.run("status", GitOption.PORCELAIN, GitOption.TRACKED_FILES_ONLY):
+        if self.git.run(
+            GitSubcommand.STATUS, GitOption.PORCELAIN, GitOption.TRACKED_FILES_ONLY
+        ):
             return False
-        return self.git.commit_or_none(reference="@{upstream}") == self.git.commit_at(
-            reference="HEAD"
-        )
+        return self.git.commit_or_none(
+            revision=UnresolvedRevision(expression=RevisionSuffix.UPSTREAM_BRANCH)
+        ) == self.git.commit_at(revision=UnresolvedRevision.head)
 
     def differs_from_base(self, *, owed: OwedReview) -> bool:
         """
         :return: Whether the branch of *owed* has changes beyond its published base;
             ``False`` while the checkout has no copy of that base.
         """
-        if self.git.commit_or_none(reference=owed.base_reference) is None:
+        if self.git.commit_or_none(revision=owed.base_reference) is None:
             return False
         return bool(
-            self.git.run("diff", GitOption.NAME_ONLY, f"{owed.base_reference}...HEAD")
+            self.git.run(
+                GitSubcommand.DIFF,
+                GitOption.NAME_ONLY,
+                f"{owed.base_reference}...{SymbolicReference.HEAD}",
+            )
         )
 
 

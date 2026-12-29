@@ -11,6 +11,9 @@ from typing import Any
 
 import pytest
 
+from basstler.git.commit import GitCommit
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubReader
 from basstler.locations import RepositoryStateLocation
 from basstler.review_triage.stop_hook import SessionPullRequest
@@ -72,7 +75,7 @@ def session(scratch_repository: ScratchRepository) -> SessionPullRequest:
     scratch_repository.serve_origin_as(clone_url=SAMPLE_REPOSITORY.clone_url)
     scratch_repository.write(relative_path="work.txt", content="work")
     scratch_repository.commit_everything(message="work")
-    scratch_repository.run_git("switch", "--create", SESSION_BRANCH)
+    scratch_repository.run_git(GitSubcommand.SWITCH, GitOption.CREATE, SESSION_BRANCH)
     return session_reading(scratch_repository, "a" * 40)
 
 
@@ -110,7 +113,7 @@ def test_a_branch_without_an_open_pull_request_marks_nothing(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
     """A branch without an open pull request marks nothing."""
-    scratch_repository.run_git("switch", "--detach")
+    scratch_repository.run_git(GitSubcommand.SWITCH, GitOption.DETACH)
     assert session.unmarked() is None
 
 
@@ -126,7 +129,7 @@ def test_a_head_pushed_since_is_marked_again(
     """A head pushed since is marked again."""
     session.record_marked(pull_request=session.unmarked())
     pushed = session_reading(scratch_repository, "b" * 40)
-    assert pushed.unmarked().head.commit == "b" * 40
+    assert pushed.unmarked().head.commit == GitCommit(object_hash="b" * 40)
 
 
 def test_the_mark_is_kept_where_the_checkout_keeps_its_scratch_state(

@@ -10,6 +10,8 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
+from basstler.github.wire_form import CommitObjectHash
 from basstler.github.workflows import RepositoryWorkflow
 from basstler.github.client import HttpMethod, RepositoryWrite
 from basstler.github.repository import Repository
@@ -29,7 +31,7 @@ class WorkflowRun(ValidatedJSONModel):
     The run's own number, which its page is addressed by.
     """
 
-    commit: Annotated[str, Field(alias="head_sha")]
+    commit: Annotated[GitCommit, Field(alias="head_sha"), CommitObjectHash()]
     """
     The commit it ran on.
     """

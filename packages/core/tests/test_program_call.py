@@ -8,6 +8,9 @@ import sys
 
 import pytest
 
+from basstler.bash import LocatedProgram
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.program_call import ProgramCall
 
 # %% the words of a call
@@ -17,9 +20,11 @@ def test_a_call_reads_back_from_the_words_it_makes():
     """
     The program and then each argument are the call's words, which make the call again.
     """
-    call = ProgramCall(program="git", arguments=("status", "--short"))
+    call = ProgramCall(
+        program=LocatedProgram.GIT, arguments=(GitSubcommand.STATUS, GitOption.SHORT)
+    )
 
-    assert call.words == ("git", "status", "--short")
+    assert call.words == (LocatedProgram.GIT, GitSubcommand.STATUS, GitOption.SHORT)
     assert ProgramCall.from_words(words=call.words) == call
 
 
@@ -27,7 +32,9 @@ def test_a_program_alone_is_a_call_without_arguments():
     """
     One word names the program and nothing it is started with.
     """
-    assert ProgramCall.from_words(words=["git"]) == ProgramCall(program="git")
+    assert ProgramCall.from_words(words=[LocatedProgram.GIT]) == ProgramCall(
+        program=LocatedProgram.GIT
+    )
 
 
 def test_a_command_line_names_the_program_and_its_own_options():

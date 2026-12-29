@@ -1,5 +1,5 @@
 """
-The options of the git commands basstler runs.
+The options of git's commands.
 """
 
 from __future__ import annotations
@@ -635,22 +635,214 @@ class GitOption(StrEnum):
     status.
     """
 
+    ABSOLUTE_GIT_DIRECTORY = "--absolute-git-dir"
+    """
+    Prints the absolute path of the git directory.
+    """
+
+    ABSOLUTE_PATHS = "--path-format=absolute"
+    """
+    Prints every path the later options ask for as an absolute one.
+    """
+
+    ALLOW_UNRELATED_HISTORIES = "--allow-unrelated-histories"
+    """
+    Merges a commit that shares no history with the checked-out one.
+    """
+
+    AMEND = "--amend"
+    """
+    Replaces the checked-out commit instead of adding one.
+    """
+
+    ANNOTATE = "--annotate"
+    """
+    Records the tag as an object with a message of its own.
+    """
+
+    APPLY_AS_PATCHES = "--apply"
+    """
+    Replays the commits of a rebase as patches.
+    """
+
+    BARE = "--bare"
+    """
+    Creates the repository without a working tree.
+    """
+
+    BATCH = "--batch"
+    """
+    Prints each object named on stdin with its header.
+    """
+
+    BRANCH = "--branch"
+    """
+    Checks out the named branch once the repository is cloned.
+    """
+
+    CREATE = "--create"
+    """
+    Creates the branch before checking it out.
+    """
+
+    DIRECTORY = "-C"
+    """
+    Runs git in the directory given next; goes before the subcommand.
+    """
+
+    EVERY_REMOTE_BRANCH = "--no-single-branch"
+    """
+    Fetches every branch of the remote, whatever the depth.
+    """
+
+    EXECUTE = "--exec"
+    """
+    Runs the command given next after every replayed commit.
+    """
+
+    FORCE_CREATE = "-C"
+    """
+    Creates the branch, or moves the one of that name, before checking it out.
+    """
+
+    FORCE_DELETE = "-D"
+    """
+    Deletes a branch even when its commits are merged nowhere.
+    """
+
+    GET_FOR_ADDRESS = "--get-urlmatch"
+    """
+    Prints the setting that applies to the address given.
+    """
+
+    GET_MATCHING = "--get-regexp"
+    """
+    Prints every setting whose key matches the pattern.
+    """
+
+    GIT_PATH = "--git-path"
+    """
+    Prints where a file of the git directory is.
+    """
+
+    HARD = "--hard"
+    """
+    Resets the index and the working tree too.
+    """
+
+    IGNORE_OTHER_WORKTREES = "--ignore-other-worktrees"
+    """
+    Checks out a branch another worktree has checked out.
+    """
+
+    IGNORE_UNMATCHED = "--ignore-unmatch"
+    """
+    Succeeds when no file matches.
+    """
+
+    INITIAL_BRANCH = "--initial-branch"
+    """
+    Names the first branch of the created repository.
+    """
+
+    IS_SHALLOW_REPOSITORY = "--is-shallow-repository"
+    """
+    Prints whether the history was cut off by a fetch.
+    """
+
+    LOCAL = "--local"
+    """
+    Uses only the configuration of the repository itself.
+    """
+
+    MAKE_EXECUTABLE = "--chmod=+x"
+    """
+    Records the file as one that can be run.
+    """
+
+    MERGE_COMMITS_ONLY = "--merges"
+    """
+    Leaves out every commit with fewer than two parents.
+    """
+
+    MOVE = "--move"
+    """
+    Renames a branch.
+    """
+
+    MOVE_BRANCHES = "--update-refs"
+    """
+    Moves the other branches pointing into the rebased commits too.
+    """
+
+    ORPHAN = "--orphan"
+    """
+    Checks out a new branch without any history.
+    """
+
+    READ_STANDARD_INPUT = "--stdin"
+    """
+    Reads what to work on from stdin.
+    """
+
+    REFRESH = "--refresh"
+    """
+    Compares the index with the working tree anew.
+    """
+
+    REPLAY_AS_MERGES = "--merge"
+    """
+    Replays the commits of a rebase by merging.
+    """
+
+    SHORT = "--short"
+    """
+    Prints one short line for each file.
+    """
+
+    SHOW_STAGED = "--stage"
+    """
+    Prints each file's mode and hash in the index.
+    """
+
+    STAGE_TRACKED_CHANGES = "--all"
+    """
+    Stages the changes of every tracked file before committing.
+    """
+
+    STRATEGY_OPTION = "--strategy-option"
+    """
+    Passes an option to the merge strategy.
+    """
+
+    TRACK = "--track"
+    """
+    Sets the new branch up to track the one it starts from.
+    """
+
+    TRACKED_BRANCH = "--set-upstream-to"
+    """
+    Sets the branch the checked-out one tracks.
+    """
+
+    UNSET = "--unset"
+    """
+    Removes the setting.
+    """
+
+    UNSHALLOW = "--unshallow"
+    """
+    Fetches the history an earlier fetch left out.
+    """
+
+    USAGE = "-h"
+    """
+    Prints what the subcommand takes.
+    """
+
     def join_value(self, *, value: str) -> str:
         """
         :param value: The option's value.
         :return: The option and its value as one argument.
         """
         return f"{self}={value}"
-
-
-class GitCommandSetting(StrEnum):
-    """
-    The settings :attr:`GitOption.CONFIGURATION` puts in force for one command, each a
-    ``key=value``.
-    """
-
-    REBASE_MOVES_NO_OTHER_BRANCH = "rebase.updateRefs=false"
-    """
-    Leaves every other branch pointing into the rebased commits where it is; unlike the
-    option for it, taken without a word by a git that never moves them.
-    """
