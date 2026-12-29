@@ -9,9 +9,11 @@ from dataclasses import dataclass, field
 
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.name_scopes import (
+    BoundName,
     Comprehension,
     ImportedMember,
     NameScope,
+    ScopeBindings,
     UnknownValue,
 )
 from basstler.review_triage.referents import (
@@ -199,9 +201,12 @@ class OccurrenceSearch(ast.NodeVisitor):
         )
         type_parameters = SearchedScope(
             scope=NameScope(
-                bindings={
-                    parameter.name: (UnknownValue(),) for parameter in node.type_params
-                }
+                bindings=ScopeBindings(
+                    bound_names=tuple(
+                        BoundName(name=parameter.name, binding=UnknownValue())
+                        for parameter in node.type_params
+                    )
+                )
             )
         )
         self.scopes.append(type_parameters)
