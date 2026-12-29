@@ -1,12 +1,12 @@
 #495: split-mechanical and review samples.
 
 Plan
-- Bring the branch to today's main, keep it a draft until #494 lands.
+- Merge #494 first, then this one.
 
 Done
 - Merged #494 and main taking their versions; ported the split, samples, tests and docs (fc2afb214).
-- Description updated; review-triage, git, github, rules suites pass locally.
+- Description updated; answered and resolved the three review threads (0f3d24e64).
 
 Next
-- Watch CI at fc2afb214 and fix failures.
+- Watch CI at 0f3d24e64 and fix failures.
 - Try the command itself, push included, on a throwaway pull request.
