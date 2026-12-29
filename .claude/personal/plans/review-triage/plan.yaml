@@ -37,7 +37,6 @@ items:
   pull_request_number: 495
   difficulty: intricate
   depends_on:
-  - code-rule-fixes/rule-fix-triage
   - untokenizable-modules
   status: in progress
   recommended_model: opus
@@ -54,8 +53,7 @@ items:
   branch: review-triage/10-unparsable-modules
   pull_request_number: 494
   difficulty: routine
-  depends_on:
-  - code-rule-fixes/rule-fix-triage
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: bug
