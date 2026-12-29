@@ -283,7 +283,20 @@ def initialize_bare_repository(path: Path) -> Path:
         check=True,
         capture_output=True,
     )
+    turn_off_maintenance(git_directory=path)
     return path
+
+
+def turn_off_maintenance(*, git_directory: Path) -> None:
+    """
+    Keep git from tidying a repository in the background, which goes on after the
+    command that started it ends.
+
+    :param git_directory: The repository's git directory, already initialized.
+    """
+    # Written as text because a git run for each setting is slow on Windows.
+    settings = TextFile(path=git_directory / "config")
+    settings.write(text=f"{settings.read()}[maintenance]\n\tauto = false\n")
 
 
 def write_scratch_git_settings(checkout: Path) -> None:
@@ -293,14 +306,15 @@ def write_scratch_git_settings(checkout: Path) -> None:
 
     :param checkout: The repository's working tree, already initialized.
     """
+    git_directory = checkout / ".git"
+    turn_off_maintenance(git_directory=git_directory)
     # Written as text because a git run for each setting is slow on Windows. Signing would
-    # need a reachable signing service, and upkeep starts a program after every commit.
-    settings = TextFile(path=checkout / ".git" / "config")
+    # need a reachable signing service.
+    settings = TextFile(path=git_directory / "config")
     settings.write(
         text=f"{settings.read()}"
         f"[user]\n\tname = {SCRATCH_IDENTITY.name}\n\temail = {SCRATCH_IDENTITY.email}\n"
         "[commit]\n\tgpgsign = false\n"
-        "[maintenance]\n\tauto = false\n"
     )
 
 

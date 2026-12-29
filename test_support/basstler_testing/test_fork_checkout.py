@@ -10,13 +10,17 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,
 )
 from basstler.text_file import TextFile
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import (
     UPSTREAM_BASE,
@@ -47,6 +51,32 @@ def copy(original: ForkCheckout, tmp_path: Path) -> ForkCheckout:
     The copy of :func:`original`.
     """
     return original.copy_into(parent_directory=tmp_path / "copy")
+
+
+def test_git_maintains_none_of_the_repositories(
+    original: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Maintenance goes on in the background after a command ends, and would delete files
+    while a copy is made.
+    """
+    monkeypatch.setenv(
+        GitVariable.GLOBAL_CONFIGURATION,
+        DatasetLocation.SIGNING_WITH_UPKEEP_GIT_SETTINGS.value.as_posix(),
+    )
+
+    assert [
+        GitCommandRunner(working_directory=repository).run(
+            GitSubcommand.CONFIGURATION,
+            GitOption.GET,
+            GitConfigurationKey.AUTOMATIC_MAINTENANCE,
+        )
+        for repository in (
+            original.project_root,
+            original.fork_path,
+            original.upstream_path,
+        )
+    ] == ["false", "false", "false"]
 
 
 def test_a_copys_remotes_are_its_own_repositories(copy: ForkCheckout):

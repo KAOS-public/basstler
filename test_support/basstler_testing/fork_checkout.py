@@ -17,7 +17,6 @@ from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git_reference import ReferenceNamespace, SymbolicReference
 from basstler.git_subcommand import (
@@ -32,6 +31,7 @@ from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import (
     ScratchClone,
     initialize_bare_repository,
+    write_scratch_git_settings,
 )
 from basstler.text_file import TextFile
 
@@ -107,14 +107,7 @@ class ForkCheckout(ScratchClone):
             SymbolicReference.HEAD,
             f"{ReferenceNamespace.BRANCHES}/{UPSTREAM_BASE}",
         )
-        checkout.run_git(
-            GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Scratch Fork"
-        )
-        checkout.run_git(
-            GitSubcommand.CONFIGURATION,
-            GitConfigurationKey.USER_EMAIL,
-            "scratch-fork@example.com",
-        )
+        write_scratch_git_settings(project_root)
         checkout.run_git(
             GitSubcommand.REMOTE,
             RemoteAction.ADD,
