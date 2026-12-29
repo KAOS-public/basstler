@@ -185,7 +185,7 @@ class MemberRenameDetection(RenameSource):
                 head_modules=head_modules,
             ):
                 if isinstance(rename, AttributeRename):
-                    attributes[rename.attribute] = rename
+                    attributes[rename.definition] = rename
                 else:
                     renames.append(rename)
         renames.extend(
@@ -331,7 +331,7 @@ class HierarchyCheck:
         :return: Whether no ancestor or possible subclass of its class defines the new
             name, and each that defines the old name renames it alike.
         """
-        owner = rename.attribute.owner
+        owner = rename.definition.owner
         if owner not in self.subclasses:
             self.subclasses[owner] = self.resolver.possible_subclasses(member=owner)
         subclasses = self.subclasses[owner]

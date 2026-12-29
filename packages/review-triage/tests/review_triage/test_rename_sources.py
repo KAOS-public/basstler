@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.review_triage.attribute_moves import AttributeMoveDetection
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.file_moves import FileMoveDetection
@@ -21,6 +22,7 @@ from basstler.review_triage.rename_sources import RenameSource
         (RenameDetection, False),
         (ModuleMoveDetection, True),
         (DefinitionMoveDetection, True),
+        (AttributeMoveDetection, True),
         (FileMoveDetection, True),
     ],
 )

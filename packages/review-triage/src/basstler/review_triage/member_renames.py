@@ -14,11 +14,16 @@ from basstler.regular_expression import RegularExpression
 from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.markdown_document import MarkdownCode
 from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.name_scopes import ImportedMember
 from basstler.review_triage.occurrence_search import OccurrenceSearch
+from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import ModuleNames
 from basstler.review_triage.renames import (
+    AttributeMove,
     BindingRename,
+    ModuleMember,
     Rename,
+    RenameDecisions,
     RenameMap,
 )
 from basstler.review_triage.source_positions import SourcePositions, TextEdit
@@ -114,23 +119,92 @@ class MemberRenamer:
         if not names.source.parses:
             return RenamedBase(text=text)
         tokens = tuple(tokenize.generate_tokens(io.StringIO(code).readline))
-        used_names = {token.string for token in tokens if token.type == tokenize.NAME}
+        used_names = frozenset(
+            token.string for token in tokens if token.type == tokenize.NAME
+        )
         renames: dict[str, tuple[BindingRename, ...]] = {}
+        moves: dict[str, tuple[AttributeMove, ...]] = {}
         for rename in mentioned:
-            if rename.new_name not in used_names:
-                old = rename.old_name
+            old = rename.old_name
+            if isinstance(rename, AttributeMove):
+                moves[old] = (*moves.get(old, ()), rename)
+            elif rename.new_name not in used_names:
                 renames[old] = (*renames.get(old, ()), rename)
-        if not renames:
+        if not renames and not moves:
             return RenamedBase(text=text)
         positions = SourcePositions(text=code)
-        edits = OccurrenceSearch(
-            resolver=self.resolver, names=names, renames=renames, positions=positions
-        ).search()
+        search = OccurrenceSearch(
+            resolver=self.resolver,
+            names=names,
+            renames=renames,
+            positions=positions,
+            attribute_moves=moves,
+            used_names=used_names,
+        )
+        renaming_edits = search.search()
+        edits = [*renaming_edits, *search.move_edits]
+        if self.stops_reading_shared_import(
+            names=names,
+            renamed_code=positions.edited(edits=edits),
+            is_package=is_package,
+            applied_attribute_moves=search.applied_attribute_moves,
+        ):
+            return RenamedBase(text=text)
+        prose_renames = self.prose_renames(
+            tokens=tokens,
+            positions=positions,
+            code_edits=renaming_edits,
+            renames=renames,
+        )
         return RenamedBase(
             text=SourcePositions(text=text).edited(edits=edits),
-            prose_renames=self.prose_renames(
-                tokens=tokens, positions=positions, code_edits=edits, renames=renames
+            prose_renames=RenameMap.from_decisions(
+                decisions=[
+                    RenameDecisions(accepted=prose_renames.renames),
+                    RenameDecisions(
+                        accepted=tuple(
+                            move.prose_rename for move in search.applied_attribute_moves
+                        )
+                    ),
+                ]
             ),
+        )
+
+    def stops_reading_shared_import(
+        self,
+        *,
+        names: ModuleNames,
+        renamed_code: str,
+        is_package: bool,
+        applied_attribute_moves: list[AttributeMove],
+    ) -> bool:
+        """
+        :param names: A file's base version.
+        :param renamed_code: Its code once the attribute moves are followed.
+        :param is_package: Whether it is a package initializer.
+        :param applied_attribute_moves: The attribute moves followed in it.
+        :return: Whether it then no longer reads an old class that others may import
+            from it: from any package initializer, or as a module of the commit does.
+        """
+        if not applied_attribute_moves or not names.module:
+            return False
+        still_read = PythonSource.from_text(text=renamed_code).referenced_names(
+            renames=RenameMap()
+        )
+        old_owners = {move.definition.owner for move in applied_attribute_moves}
+        unread = [
+            name
+            for name, bindings in names.scope.bindings.items()
+            if name not in still_read
+            and any(isinstance(binding, ImportedMember) for binding in bindings)
+            and self.resolver.top_level_referent(names=names, name=name) in old_owners
+        ]
+        return any(
+            is_package
+            or self.resolver.is_imported_elsewhere(
+                member=ModuleMember(module=names.module, member_name=name)
+            )
+            for name in unread
         )
 
     @staticmethod
