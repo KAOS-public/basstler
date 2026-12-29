@@ -1,13 +1,13 @@
 {
   "number": 495,
-  "read_at": "2026-12-29T10:47:37.033623Z",
+  "read_at": "2026-12-29T11:42:39.284503Z",
   "threads": {
     "5084801172": {
       "id": "PRRT_kwDOVMbtZs7J-adr",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/renames.py",
-      "line": 62,
+      "line": null,
       "comments": [
         {
           "databaseId": 5084801172,
@@ -30,15 +30,26 @@
           "createdAt": "2026-12-29T10:44:17Z",
           "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084804107",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5084867360,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Deleted in 0f3d24e64. They were there so the sampling could ask any rename for its unqualified name: the rename of a class holds dotted paths, such as `geometry.spatial.Pose`, which no file contains as written. The sampling now takes the last name of the path itself. `BindingRename` keeps its `old_name` and `new_name`, which were on main before and differ from its fields.",
+          "diffHunk": "@@ -58,6 +58,20 @@ class Rename:\n     Whether both sides are file paths, which never occur inside code.\n     \"\"\"\n \n+    @property\n+    def old_name(self) -> str:",
+          "createdAt": "2026-12-29T10:51:18Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084867360",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5084812792": {
       "id": "PRRT_kwDOVMbtZs7J-cK4",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/statement_merge.py",
-      "line": 36,
+      "line": null,
       "comments": [
         {
           "databaseId": 5084812792,
@@ -50,15 +61,26 @@
           "createdAt": "2026-12-29T10:45:16Z",
           "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084812792",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5084867646,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Yes, `LineSpan`, a `Bounds[int]`. `StatementLines` now holds one in place of `first` and `end` (0f3d24e64), and the text of the lines comes from the existing `PythonSource.lines_of`, so my own copy of that is gone too.",
+          "diffHunk": "@@ -0,0 +1,422 @@\n+\"\"\"\n+A version of a Python file between two others: the later version's text of every\n+statement whose change the triage proves mechanical, the earlier version's elsewhere.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+import copy\n+from dataclasses import dataclass, replace\n+from difflib import SequenceMatcher\n+from enum import StrEnum\n+from functools import cached_property\n+\n+from basstler.git.commit_range import FileVersions\n+from basstler.review_triage.comparison import MechanicalFile\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.source_positions import SourcePositions, TextEdit\n+from basstler.review_triage.triage import FileTriager\n+\n+# %% the lines statements occupy\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class StatementLines:\n+    \"\"\"\n+    A statement of a block, with the blank lines and comments between it and the\n+    statement before it.\n+    \"\"\"\n+\n+    statement: ast.stmt\n+    \"\"\"\n+    The statement.\n+    \"\"\"\n+\n+    first: int",
+          "createdAt": "2026-12-29T10:51:21Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084867646",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5084816859": {
       "id": "PRRT_kwDOVMbtZs7J-cwt",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/statement_merge.py",
-      "line": 165,
+      "line": null,
       "comments": [
         {
           "databaseId": 5084816859,
@@ -69,6 +91,17 @@
           "diffHunk": "@@ -0,0 +1,422 @@\n+\"\"\"\n+A version of a Python file between two others: the later version's text of every\n+statement whose change the triage proves mechanical, the earlier version's elsewhere.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+import copy\n+from dataclasses import dataclass, replace\n+from difflib import SequenceMatcher\n+from enum import StrEnum\n+from functools import cached_property\n+\n+from basstler.git.commit_range import FileVersions\n+from basstler.review_triage.comparison import MechanicalFile\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.source_positions import SourcePositions, TextEdit\n+from basstler.review_triage.triage import FileTriager\n+\n+# %% the lines statements occupy\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class StatementLines:\n+    \"\"\"\n+    A statement of a block, with the blank lines and comments between it and the\n+    statement before it.\n+    \"\"\"\n+\n+    statement: ast.stmt\n+    \"\"\"\n+    The statement.\n+    \"\"\"\n+\n+    first: int\n+    \"\"\"\n+    The first of its lines, counted from one.\n+    \"\"\"\n+\n+    end: int\n+    \"\"\"\n+    The line after its last.\n+    \"\"\"\n+\n+    @property\n+    def is_definition(self) -> bool:\n+        \"\"\"\n+        Whether it holds a block of statements of its own that is merged statement by\n+        statement.\n+        \"\"\"\n+        return isinstance(\n+            self.statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef\n+        )\n+\n+    @property\n+    def is_import(self) -> bool:\n+        \"\"\"\n+        Whether it is an import, which a module may gain or lose and still change\n+        mechanically.\n+        \"\"\"\n+        return isinstance(self.statement, ast.Import | ast.ImportFrom)\n+\n+    @property\n+    def code(self) -> str:\n+        \"\"\"\n+        Its code as the triage compares it, an import as it is written.\n+        \"\"\"\n+        if self.is_import:\n+            return ast.dump(self.statement)\n+        module = ast.Module([copy.deepcopy(self.statement)], [])\n+        PythonSource.strip_to_code(tree=module)\n+        return ast.dump(module)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class StatementBlock:\n+    \"\"\"\n+    The statements of a module, or of the body of a function or class.\n+    \"\"\"\n+\n+    statements: tuple[StatementLines, ...]\n+    \"\"\"\n+    The statements, in their order.\n+    \"\"\"\n+\n+    is_module: bool = False\n+    \"\"\"\n+    Whether they are a module's own, which may gain and lose imports.\n+    \"\"\"\n+\n+    @classmethod\n+    def from_module(cls, *, source: PythonSource) -> StatementBlock:\n+        \"\"\"\n+        :param source: A Python file.\n+        :return: The module's own statements.\n+        \"\"\"\n+        return cls(\n+            statements=cls.lines_of(statements=source.tree.body, first=1),\n+            is_module=True,\n+        )\n+\n+    @classmethod\n+    def from_definition(\n+        cls, *, definition: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef\n+    ) -> StatementBlock:\n+        \"\"\"\n+        :param definition: A function or class.\n+        :return: The statements of its body.\n+        \"\"\"\n+        return cls(\n+            statements=cls.lines_of(\n+                statements=definition.body,\n+                first=PythonSource.first_line_of(statement=definition.body[0]),\n+            )\n+        )\n+\n+    @staticmethod\n+    def lines_of(\n+        *, statements: list[ast.stmt], first: int\n+    ) -> tuple[StatementLines, ...]:\n+        \"\"\"\n+        :param statements: The statements of a block.\n+        :param first: The line the first of them starts at, with what stands above it.\n+        :return: Each statement's lines; none at all when two of them share a line, as\n+            neither can then be replaced alone.\n+        \"\"\"\n+        lines: list[StatementLines] = []\n+        start = first\n+        for statement in statements:\n+            if PythonSource.first_line_of(statement=statement) < start:\n+                return ()\n+            end = (statement.end_lineno or statement.lineno) + 1\n+            lines.append(StatementLines(statement=statement, first=start, end=end))\n+            start = end\n+        return tuple(lines)\n+\n+\n+# %% pairing the two versions' statements\n+\n+\n+class MatchedRun(StrEnum):\n+    \"\"\"\n+    The tag :class:`difflib.SequenceMatcher` gives a run of items the two sequences\n+    share.\n+    \"\"\"\n+\n+    SHARED = \"equal\"\n+    \"\"\"\n+    The run is the same in both sequences.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class MergeCandidate:\n+    \"\"\"\n+    An edit worth trying, and the finer ones to try when it is not mechanical.\n+    \"\"\"\n+\n+    edit: TextEdit | None\n+    \"\"\"\n+    The edit, ``None`` when only the finer ones can be tried.\n+    \"\"\"\n+\n+    finer: tuple[MergeCandidate, ...] = ()",
           "createdAt": "2026-12-29T10:45:43Z",
           "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084816859",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5084868007,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "I read this as `finer`. Renamed to `nested_candidates` in 0f3d24e64: when replacing a whole function or class is not mechanical, these are the candidates for the statements in its body, tried one by one instead.",
+          "diffHunk": "@@ -0,0 +1,422 @@\n+\"\"\"\n+A version of a Python file between two others: the later version's text of every\n+statement whose change the triage proves mechanical, the earlier version's elsewhere.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+import copy\n+from dataclasses import dataclass, replace\n+from difflib import SequenceMatcher\n+from enum import StrEnum\n+from functools import cached_property\n+\n+from basstler.git.commit_range import FileVersions\n+from basstler.review_triage.comparison import MechanicalFile\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.source_positions import SourcePositions, TextEdit\n+from basstler.review_triage.triage import FileTriager\n+\n+# %% the lines statements occupy\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class StatementLines:\n+    \"\"\"\n+    A statement of a block, with the blank lines and comments between it and the\n+    statement before it.\n+    \"\"\"\n+\n+    statement: ast.stmt\n+    \"\"\"\n+    The statement.\n+    \"\"\"\n+\n+    first: int\n+    \"\"\"\n+    The first of its lines, counted from one.\n+    \"\"\"\n+\n+    end: int\n+    \"\"\"\n+    The line after its last.\n+    \"\"\"\n+\n+    @property\n+    def is_definition(self) -> bool:\n+        \"\"\"\n+        Whether it holds a block of statements of its own that is merged statement by\n+        statement.\n+        \"\"\"\n+        return isinstance(\n+            self.statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef\n+        )\n+\n+    @property\n+    def is_import(self) -> bool:\n+        \"\"\"\n+        Whether it is an import, which a module may gain or lose and still change\n+        mechanically.\n+        \"\"\"\n+        return isinstance(self.statement, ast.Import | ast.ImportFrom)\n+\n+    @property\n+    def code(self) -> str:\n+        \"\"\"\n+        Its code as the triage compares it, an import as it is written.\n+        \"\"\"\n+        if self.is_import:\n+            return ast.dump(self.statement)\n+        module = ast.Module([copy.deepcopy(self.statement)], [])\n+        PythonSource.strip_to_code(tree=module)\n+        return ast.dump(module)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class StatementBlock:\n+    \"\"\"\n+    The statements of a module, or of the body of a function or class.\n+    \"\"\"\n+\n+    statements: tuple[StatementLines, ...]\n+    \"\"\"\n+    The statements, in their order.\n+    \"\"\"\n+\n+    is_module: bool = False\n+    \"\"\"\n+    Whether they are a module's own, which may gain and lose imports.\n+    \"\"\"\n+\n+    @classmethod\n+    def from_module(cls, *, source: PythonSource) -> StatementBlock:\n+        \"\"\"\n+        :param source: A Python file.\n+        :return: The module's own statements.\n+        \"\"\"\n+        return cls(\n+            statements=cls.lines_of(statements=source.tree.body, first=1),\n+            is_module=True,\n+        )\n+\n+    @classmethod\n+    def from_definition(\n+        cls, *, definition: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef\n+    ) -> StatementBlock:\n+        \"\"\"\n+        :param definition: A function or class.\n+        :return: The statements of its body.\n+        \"\"\"\n+        return cls(\n+            statements=cls.lines_of(\n+                statements=definition.body,\n+                first=PythonSource.first_line_of(statement=definition.body[0]),\n+            )\n+        )\n+\n+    @staticmethod\n+    def lines_of(\n+        *, statements: list[ast.stmt], first: int\n+    ) -> tuple[StatementLines, ...]:\n+        \"\"\"\n+        :param statements: The statements of a block.\n+        :param first: The line the first of them starts at, with what stands above it.\n+        :return: Each statement's lines; none at all when two of them share a line, as\n+            neither can then be replaced alone.\n+        \"\"\"\n+        lines: list[StatementLines] = []\n+        start = first\n+        for statement in statements:\n+            if PythonSource.first_line_of(statement=statement) < start:\n+                return ()\n+            end = (statement.end_lineno or statement.lineno) + 1\n+            lines.append(StatementLines(statement=statement, first=start, end=end))\n+            start = end\n+        return tuple(lines)\n+\n+\n+# %% pairing the two versions' statements\n+\n+\n+class MatchedRun(StrEnum):\n+    \"\"\"\n+    The tag :class:`difflib.SequenceMatcher` gives a run of items the two sequences\n+    share.\n+    \"\"\"\n+\n+    SHARED = \"equal\"\n+    \"\"\"\n+    The run is the same in both sequences.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class MergeCandidate:\n+    \"\"\"\n+    An edit worth trying, and the finer ones to try when it is not mechanical.\n+    \"\"\"\n+\n+    edit: TextEdit | None\n+    \"\"\"\n+    The edit, ``None`` when only the finer ones can be tried.\n+    \"\"\"\n+\n+    finer: tuple[MergeCandidate, ...] = ()",
+          "createdAt": "2026-12-29T10:51:23Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/495#discussion_r5084868007",
           "state": "SUBMITTED"
         }
       ]

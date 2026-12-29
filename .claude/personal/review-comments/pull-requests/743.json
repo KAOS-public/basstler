@@ -1,13 +1,13 @@
 {
   "number": 743,
-  "read_at": "2026-12-29T09:28:26.728673Z",
+  "read_at": "2026-12-29T11:42:39.284503Z",
   "threads": {
     "5084075816": {
       "id": "PRRT_kwDOVMbtZs7J8vWz",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "test_support/basstler_testing/dataset/suite_environment_names.py",
-      "line": 13,
+      "line": null,
       "comments": [
         {
           "databaseId": 5084075816,
@@ -18,6 +18,17 @@
           "diffHunk": "@@ -0,0 +1,16 @@\n+\"\"\"\n+Prints, as a JSON list, the names of the environment variables a suite's tests see once\n+its ``conftest.py`` imported the shared fixtures.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+import os\n+\n+from basstler_testing.fixtures import package_environment_of_the_suite\n+\n+__all__ = [\"package_environment_of_the_suite\"]",
           "createdAt": "2026-12-29T09:25:18Z",
           "url": "https://github.com/KAOS-public/basstler/pull/743#discussion_r5084075816",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5084111775,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Yes, done in 10ac91fac. The helper module is gone: the test now sets the variable, reloads `basstler_testing.fixtures` in its own process and checks that the variable is no longer there. `__all__` was only there so that ruff would not flag the unused import. The test still fails without the fix.",
+          "diffHunk": "@@ -0,0 +1,16 @@\n+\"\"\"\n+Prints, as a JSON list, the names of the environment variables a suite's tests see once\n+its ``conftest.py`` imported the shared fixtures.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+import os\n+\n+from basstler_testing.fixtures import package_environment_of_the_suite\n+\n+__all__ = [\"package_environment_of_the_suite\"]",
+          "createdAt": "2026-12-29T09:29:31Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/743#discussion_r5084111775",
           "state": "SUBMITTED"
         }
       ]
