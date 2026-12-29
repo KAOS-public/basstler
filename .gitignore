@@ -11,3 +11,9 @@ CLAUDE.local.md
 # Everything the last maintenance pass did, written by `python3 -m basstler.maintenance
 # run-report` beside the board. Scratch state, never committed.
 src/basstler/maintenance-report.json
+
+# The documentation site Sphinx builds from docs/. Built output, never committed.
+docs/_build/
+
+# The project files JetBrains IDEs such as PyCharm write. Personal, never committed.
+.idea/

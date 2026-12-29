@@ -1,0 +1,16 @@
+name: Matrix include only
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        include:
+          - python: '3.12'
+          - python: '3.13'
+    steps:
+      - run: echo tested

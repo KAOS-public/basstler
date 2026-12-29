@@ -1,0 +1,16 @@
+{% extends "site_address_page.html" %}
+{% block page_name %}Copy a command{% endblock %}
+{% block nothing_to_show %}This address holds no command to copy.{% endblock %}
+{% block place %}
+    <pre class="address-page-text" {{ copy_page_attribute.COMMAND }}></pre>
+    <button type="button" class="action-button address-page-button" {{ copy_page_attribute.COPY_BUTTON }}>Copy</button>
+    <p class="lede">Read the command, copy it, then paste it into Claude Code. This page sends it nowhere.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% include copy_command_script_template %}
+{% include address_page_script_template %}
+{% include copy_page_script_template %}
+</script>
+{% endblock %}

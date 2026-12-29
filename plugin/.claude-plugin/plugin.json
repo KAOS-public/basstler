@@ -5,7 +5,8 @@
     "name": "Abdelrhman Bassiouny",
     "email": "bido.bassuny@gmail.com"
   },
-  "homepage": "https://github.com/KAOS-repositories/basstler",
-  "repository": "https://github.com/KAOS-repositories/basstler",
-  "license": "Apache-2.0"
+  "homepage": "https://github.com/KAOS-public/basstler",
+  "repository": "https://github.com/KAOS-public/basstler",
+  "license": "Apache-2.0",
+  "icon": "./logo.png"
 }
