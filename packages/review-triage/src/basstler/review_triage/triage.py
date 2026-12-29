@@ -42,7 +42,7 @@ from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.plan_replay import PlanReplay
 from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rename_sources import RenameSource
-from basstler.review_triage.review_samples import ReviewSampling
+from basstler.review_triage.review_samples import ReviewSample, ReviewSampling
 from basstler.review_triage.rule_fixes import RuleFixComparison as RuleFixComparison
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameDecisions, RenameMap
@@ -79,6 +79,11 @@ class TriageOutcome:
     The commit its changes were triaged from, and why.
     """
 
+    samples: tuple[ReviewSample, ...] = ()
+    """
+    The mechanical files left for review to show a rename.
+    """
+
     @property
     def mechanical_files(self) -> tuple[MechanicalFile, ...]:
         """
@@ -92,6 +97,16 @@ class TriageOutcome:
         The files a reviewer has to read.
         """
         return tuple(file for file in self.files if isinstance(file, FileNeedingReview))
+
+    @property
+    def files_to_mark_viewed(self) -> tuple[MechanicalFile, ...]:
+        """
+        The mechanical files not left for review as a sample.
+        """
+        sampled = {sample.path for sample in self.samples}
+        return tuple(
+            file for file in self.mechanical_files if file.change.path not in sampled
+        )
 
 
 # %% judging a file
@@ -305,11 +320,16 @@ class PullRequestTriager(ChangeKindDetector):
             for change in separated.merged
         }
         verdicts |= self.judged_files(triager=triager, changes=separated.own.files)
+        renames = triager.context.renames
+        files = tuple(verdicts[change.path] for change in changes.files)
         return TriageOutcome(
             pull_request=changes.pull_request,
-            renames=triager.context.renames,
-            files=tuple(verdicts[change.path] for change in changes.files),
+            renames=renames,
+            files=files,
             start=changes.start,
+            samples=()
+            if self.sampling is None
+            else self.sampling.samples(renames=renames, files=files),
         )
 
     def file_triager(self, *, changes: PullRequestChanges) -> ReplayingFileTriager:

@@ -9,39 +9,19 @@ import ast
 import copy
 from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
+from enum import StrEnum
 from functools import cached_property
 
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.comparison import FileTriager, MechanicalFile
+from basstler.review_triage.comparison import MechanicalFile
 from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.source_positions import SourcePositions, TextEdit
+from basstler.review_triage.triage import FileTriager
 
 # %% the lines statements occupy
 
 
-@dataclass(frozen=True)
-class LineReplacement:
-    """
-    Lines of the earlier version replaced by text of the later one.
-    """
-
-    first: int
-    """
-    The first line replaced, counted from one.
-    """
-
-    end: int
-    """
-    The line after the last one replaced; :attr:`first` when nothing is replaced and
-    the text is inserted before that line.
-    """
-
-    text: str
-    """
-    The text replacing them, whole lines.
-    """
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StatementLines:
     """
     A statement of a block, with the blank lines and comments between it and the
@@ -63,43 +43,136 @@ class StatementLines:
     The line after its last.
     """
 
+    @property
+    def is_definition(self) -> bool:
+        """
+        Whether it holds a block of statements of its own that is merged statement by
+        statement.
+        """
+        return isinstance(
+            self.statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+        )
 
-@dataclass(frozen=True)
-class MergeCandidate:
+    @property
+    def is_import(self) -> bool:
+        """
+        Whether it is an import, which a module may gain or lose and still change
+        mechanically.
+        """
+        return isinstance(self.statement, ast.Import | ast.ImportFrom)
+
+    @property
+    def code(self) -> str:
+        """
+        Its code as the triage compares it, an import as it is written.
+        """
+        if self.is_import:
+            return ast.dump(self.statement)
+        module = ast.Module([copy.deepcopy(self.statement)], [])
+        PythonSource.strip_to_code(tree=module)
+        return ast.dump(module)
+
+
+@dataclass(frozen=True, kw_only=True)
+class StatementBlock:
     """
-    A replacement worth trying, and the finer ones to try when it is not mechanical.
+    The statements of a module, or of the body of a function or class.
     """
 
-    replacement: LineReplacement | None
+    statements: tuple[StatementLines, ...]
     """
-    The replacement, ``None`` when only the finer ones can be tried.
-    """
-
-    finer: tuple[MergeCandidate, ...] = ()
-    """
-    Replacements of parts of the same lines.
+    The statements, in their order.
     """
 
+    is_module: bool = False
+    """
+    Whether they are a module's own, which may gain and lose imports.
+    """
 
-DEFINITION_TYPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-"""
-The statements holding a block of statements of their own that is merged statement by
-statement.
-"""
+    @classmethod
+    def from_module(cls, *, source: PythonSource) -> StatementBlock:
+        """
+        :param source: A Python file.
+        :return: The module's own statements.
+        """
+        return cls(
+            statements=cls.lines_of(statements=source.tree.body, first=1),
+            is_module=True,
+        )
 
-IMPORT_TYPES = (ast.Import, ast.ImportFrom)
-"""
-The import statements, which a module may gain or lose and still change mechanically.
-"""
+    @classmethod
+    def from_definition(
+        cls, *, definition: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+    ) -> StatementBlock:
+        """
+        :param definition: A function or class.
+        :return: The statements of its body.
+        """
+        return cls(
+            statements=cls.lines_of(
+                statements=definition.body,
+                first=PythonSource.first_line_of(statement=definition.body[0]),
+            )
+        )
+
+    @staticmethod
+    def lines_of(
+        *, statements: list[ast.stmt], first: int
+    ) -> tuple[StatementLines, ...]:
+        """
+        :param statements: The statements of a block.
+        :param first: The line the first of them starts at, with what stands above it.
+        :return: Each statement's lines; none at all when two of them share a line, as
+            neither can then be replaced alone.
+        """
+        lines: list[StatementLines] = []
+        start = first
+        for statement in statements:
+            if PythonSource.first_line_of(statement=statement) < start:
+                return ()
+            end = (statement.end_lineno or statement.lineno) + 1
+            lines.append(StatementLines(statement=statement, first=start, end=end))
+            start = end
+        return tuple(lines)
+
 
 # %% pairing the two versions' statements
 
 
-@dataclass(frozen=True)
+class MatchedRun(StrEnum):
+    """
+    The tag :class:`difflib.SequenceMatcher` gives a run of items the two sequences
+    share.
+    """
+
+    SHARED = "equal"
+    """
+    The run is the same in both sequences.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class MergeCandidate:
+    """
+    An edit worth trying, and the finer ones to try when it is not mechanical.
+    """
+
+    edit: TextEdit | None
+    """
+    The edit, ``None`` when only the finer ones can be tried.
+    """
+
+    finer: tuple[MergeCandidate, ...] = ()
+    """
+    Edits of parts of the same lines.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class StatementAlignment:
     """
-    Pairs the statements of two versions of a Python file by their code, and lists
-    the replacements of the earlier version's statements worth trying.
+    Pairs the statements of two versions of a Python file by their code, and lists the
+    edits of the earlier version's statements worth trying.
     """
 
     earlier: PythonSource
@@ -113,137 +186,73 @@ class StatementAlignment:
     """
 
     @cached_property
-    def earlier_lines(self) -> tuple[str, ...]:
+    def earlier_positions(self) -> SourcePositions:
         """
-        The earlier version's lines, each with its line end.
+        The positions in the earlier version's text.
         """
-        return tuple(self.earlier.text.splitlines(keepends=True))
+        return SourcePositions(text=self.earlier.text)
 
     @cached_property
-    def later_lines(self) -> tuple[str, ...]:
+    def later_positions(self) -> SourcePositions:
         """
-        The later version's lines, each with its line end.
+        The positions in the later version's text.
         """
-        return tuple(self.later.text.splitlines(keepends=True))
+        return SourcePositions(text=self.later.text)
 
     def candidates(self) -> tuple[MergeCandidate, ...]:
         """
-        :return: The replacements to try, in the order of the file.
+        :return: The edits to try, in the order of the file.
         """
         return self.block_candidates(
-            self.earlier.tree.body, self.later.tree.body, 1, 1, is_module=True
+            earlier=StatementBlock.from_module(source=self.earlier),
+            later=StatementBlock.from_module(source=self.later),
         )
 
     def block_candidates(
-        self,
-        earlier_block: list[ast.stmt],
-        later_block: list[ast.stmt],
-        earlier_first: int,
-        later_first: int,
-        is_module: bool = False,
+        self, *, earlier: StatementBlock, later: StatementBlock
     ) -> tuple[MergeCandidate, ...]:
         """
-        :param earlier_block: A block of statements of the earlier version.
-        :param later_block: The block in the same place in the later version.
-        :param earlier_first: The first line of the earlier block's first statement.
-        :param later_first: The first line of the later block's first statement.
-        :param is_module: Whether the blocks are the modules' own statements, which
-            may gain and lose imports.
-        :return: The replacements of the earlier block's statements to try.
+        :param earlier: A block of the earlier version.
+        :param later: The block in the same place in the later version.
+        :return: The edits of the earlier block's statements to try.
         """
-        earlier = self.statement_lines(earlier_block, earlier_first)
-        later = self.statement_lines(later_block, later_first)
-        if earlier is None or later is None:
+        if not earlier.statements or not later.statements:
             return ()
         matcher = SequenceMatcher(
             None,
-            [self.code_of(each.statement) for each in earlier],
-            [self.code_of(each.statement) for each in later],
+            [each.code for each in earlier.statements],
+            [each.code for each in later.statements],
             autojunk=False,
         )
         candidates: list[MergeCandidate | None] = []
-        for (
-            tag,
-            earlier_start,
-            earlier_end,
-            later_start,
-            later_end,
-        ) in matcher.get_opcodes():
-            earlier_part = earlier[earlier_start:earlier_end]
-            later_part = later[later_start:later_end]
-            if tag == "equal":
+        for tag, start, end, later_start, later_end in matcher.get_opcodes():
+            earlier_run = earlier.statements[start:end]
+            later_run = later.statements[later_start:later_end]
+            if tag == MatchedRun.SHARED:
                 candidates += [
-                    self.pair_candidate(first, second, replace_whole=True)
-                    for first, second in zip(earlier_part, later_part, strict=True)
+                    self.pair_candidate(earlier=first, later=second, tries_whole=True)
+                    for first, second in zip(earlier_run, later_run, strict=True)
                 ]
-            elif is_module and self.only_imports(earlier_part + later_part):
+            elif earlier.is_module and all(
+                each.is_import for each in (*earlier_run, *later_run)
+            ):
                 candidates.append(
                     self.imports_candidate(
-                        earlier, earlier_start, earlier_part, later_part
+                        block=earlier, start=start, end=end, imports=later_run
                     )
                 )
             else:
                 candidates += [
-                    self.pair_candidate(first, second, replace_whole=False)
-                    for first, second in self.definition_pairs(earlier_part, later_part)
+                    self.pair_candidate(earlier=first, later=second, tries_whole=False)
+                    for first, second in self.definition_pairs(
+                        earlier=earlier_run, later=later_run
+                    )
                 ]
         return tuple(candidate for candidate in candidates if candidate is not None)
 
     @staticmethod
-    def statement_lines(
-        block: list[ast.stmt], first: int
-    ) -> tuple[StatementLines, ...] | None:
-        """
-        :param block: A block of statements.
-        :param first: The first line of its first statement.
-        :return: Each statement's lines, ``None`` when two of them share a line.
-        """
-        lines: list[StatementLines] = []
-        start = first
-        for statement in block:
-            if StatementAlignment.first_line(statement) < start:
-                return None
-            end = (statement.end_lineno or statement.lineno) + 1
-            lines.append(StatementLines(statement, start, end))
-            start = end
-        return tuple(lines)
-
-    @staticmethod
-    def first_line(statement: ast.stmt) -> int:
-        """
-        :param statement: A statement.
-        :return: Its first line, its decorators included.
-        """
-        decorators = (
-            statement.decorator_list if isinstance(statement, DEFINITION_TYPES) else []
-        )
-        return min([statement.lineno, *(node.lineno for node in decorators)])
-
-    @staticmethod
-    def code_of(statement: ast.stmt) -> str:
-        """
-        :param statement: A statement.
-        :return: Its code as the triage compares it, an import as it is written.
-        """
-        if isinstance(statement, IMPORT_TYPES):
-            return ast.dump(statement)
-        module = ast.Module([copy.deepcopy(statement)], [])
-        PythonSource.strip_to_code(module)
-        return ast.dump(module)
-
-    @staticmethod
-    def only_imports(lines: tuple[StatementLines, ...]) -> bool:
-        """
-        :param lines: Statements of a module.
-        :return: Whether there are any and they are all imports.
-        """
-        return bool(lines) and all(
-            isinstance(each.statement, IMPORT_TYPES) for each in lines
-        )
-
-    @staticmethod
     def definition_pairs(
-        earlier: tuple[StatementLines, ...], later: tuple[StatementLines, ...]
+        *, earlier: tuple[StatementLines, ...], later: tuple[StatementLines, ...]
     ) -> list[tuple[StatementLines, StatementLines]]:
         """
         :param earlier: Statements of the earlier version that differ.
@@ -253,88 +262,96 @@ class StatementAlignment:
         later_definitions = {
             (type(each.statement), each.statement.name): each
             for each in later
-            if isinstance(each.statement, DEFINITION_TYPES)
+            if each.is_definition
         }
-        return [
-            (each, partner)
-            for each in earlier
-            if isinstance(each.statement, DEFINITION_TYPES)
-            and (
-                partner := later_definitions.get(
-                    (type(each.statement), each.statement.name)
-                )
-            )
-            is not None
-        ]
+        pairs = []
+        for each in earlier:
+            if not each.is_definition:
+                continue
+            partner = later_definitions.get((type(each.statement), each.statement.name))
+            if partner is not None:
+                pairs.append((each, partner))
+        return pairs
 
     def pair_candidate(
-        self, earlier: StatementLines, later: StatementLines, replace_whole: bool
+        self, *, earlier: StatementLines, later: StatementLines, tries_whole: bool
     ) -> MergeCandidate | None:
         """
         :param earlier: A statement of the earlier version.
         :param later: The statement in its place in the later version.
-        :param replace_whole: Whether to try replacing the whole statement first.
+        :param tries_whole: Whether to try replacing the whole statement first.
         :return: What to try, ``None`` when nothing differs or the two are indented
             differently.
         """
-        text = self.text_of(later.first, later.end)
-        earlier_text = "".join(self.earlier_lines[earlier.first - 1 : earlier.end - 1])
+        text = self.later_positions.text_of_lines(first=later.first, end=later.end)
+        earlier_text = self.earlier_positions.text_of_lines(
+            first=earlier.first, end=earlier.end
+        )
         if (
             earlier_text == text
             or earlier.statement.col_offset != later.statement.col_offset
         ):
             return None
         finer: tuple[MergeCandidate, ...] = ()
-        if isinstance(earlier.statement, DEFINITION_TYPES) and isinstance(
-            later.statement, type(earlier.statement)
-        ):
+        if earlier.is_definition and later.is_definition:
             finer = self.block_candidates(
-                earlier.statement.body,
-                later.statement.body,
-                self.first_line(earlier.statement.body[0]),
-                self.first_line(later.statement.body[0]),
+                earlier=StatementBlock.from_definition(definition=earlier.statement),
+                later=StatementBlock.from_definition(definition=later.statement),
             )
-        whole = LineReplacement(earlier.first, earlier.end, text)
-        return MergeCandidate(whole if replace_whole else None, finer)
+        whole = self.line_edit(first=earlier.first, end=earlier.end, text=text)
+        return MergeCandidate(edit=whole if tries_whole else None, finer=finer)
 
     def imports_candidate(
         self,
-        earlier: tuple[StatementLines, ...],
-        earlier_start: int,
-        earlier_part: tuple[StatementLines, ...],
-        later_part: tuple[StatementLines, ...],
+        *,
+        block: StatementBlock,
+        start: int,
+        end: int,
+        imports: tuple[StatementLines, ...],
     ) -> MergeCandidate:
         """
-        :param earlier: Every statement of the earlier module.
-        :param earlier_start: The index of the first of *earlier_part* in it.
-        :param earlier_part: Imports of the earlier module that differ, maybe none.
-        :param later_part: The imports in their place in the later module, maybe none.
+        :param block: The earlier module's statements.
+        :param start: The index of the first import of the block that differs.
+        :param end: The index after the last one, *start* when the block has none.
+        :param imports: The imports in their place in the later module, maybe none.
         :return: Replacing the earlier imports by the later ones.
         """
-        if earlier_part:
-            first, end = earlier_part[0].first, earlier_part[-1].end
-        elif earlier_start < len(earlier):
-            first = end = earlier[earlier_start].first
-        else:
-            first = end = earlier[-1].end
-        text = (
-            self.text_of(later_part[0].first, later_part[-1].end) if later_part else ""
+        last_line = block.statements[-1].end
+        first = (
+            block.statements[start].first
+            if start < len(block.statements)
+            else last_line
         )
-        return MergeCandidate(LineReplacement(first, end, text))
+        text = (
+            self.later_positions.text_of_lines(
+                first=imports[0].first, end=imports[-1].end
+            )
+            if imports
+            else ""
+        )
+        return MergeCandidate(
+            edit=self.line_edit(
+                first=first,
+                end=block.statements[end - 1].end if end > start else first,
+                text=text,
+            )
+        )
 
-    def text_of(self, first: int, end: int) -> str:
+    def line_edit(self, *, first: int, end: int, text: str) -> TextEdit:
         """
-        :param first: A line of the later version, counted from one.
-        :param end: The line after the last one wanted.
-        :return: Those lines' text.
+        :param first: The first line of the earlier version replaced.
+        :param end: The line after the last one replaced, *first* to insert before it.
+        :param text: Whole lines replacing them.
+        :return: That edit of the earlier version.
         """
-        return "".join(self.later_lines[first - 1 : end - 1])
+        starts = self.earlier_positions.line_starts
+        return TextEdit(start=starts[first - 1], end=starts[end - 1], replacement=text)
 
 
 # %% the merged version
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StatementMerge:
     """
     Builds the version of a file taking every mechanical statement change of its head
@@ -351,63 +368,55 @@ class StatementMerge:
     The file's change, whose base version every merged version is judged against.
     """
 
-    def merged_text(self, start: str) -> str:
+    def merged_text(self, *, start: str) -> str:
         """
         :param start: A version of the file differing from its base only
-            mechanically.
-        :return: *start* with every statement change of the head version taken that
-            keeps it mechanical, each tried whole before its parts, without the
-            whitespace around it, as git reads a file back.
+            mechanically, without its final newline.
+        :return: *start* with every statement change of the head version that keeps it
+            mechanical, each tried whole before its parts, without its final newline.
         """
-        earlier = PythonSource(f"{start}\n")
-        later = PythonSource(f"{self.change.head_text}\n")
-        accepted: list[LineReplacement] = []
-        for candidate in StatementAlignment(earlier, later).candidates():
-            self.adopt(earlier.text, candidate, accepted)
-        return self.applied(earlier.text, accepted).strip()
+        earlier = PythonSource.from_text(text=f"{start}\n")
+        later = PythonSource.from_text(text=f"{self.change.head_text}\n")
+        positions = SourcePositions(text=earlier.text)
+        accepted: tuple[TextEdit, ...] = ()
+        for candidate in StatementAlignment(earlier=earlier, later=later).candidates():
+            accepted = self.adopted(
+                positions=positions, candidate=candidate, accepted=accepted
+            )
+        return positions.edited(edits=accepted).removesuffix("\n")
 
-    def adopt(
-        self, start: str, candidate: MergeCandidate, accepted: list[LineReplacement]
-    ) -> None:
+    def adopted(
+        self,
+        *,
+        positions: SourcePositions,
+        candidate: MergeCandidate,
+        accepted: tuple[TextEdit, ...],
+    ) -> tuple[TextEdit, ...]:
         """
-        Add to *accepted* the candidate's replacement when it keeps the file
-        mechanical, otherwise those of its finer candidates that do.
-
-        :param start: The version the replacements apply to.
-        :param candidate: The replacement to try.
-        :param accepted: The replacements taken so far.
+        :param positions: The version the edits apply to.
+        :param candidate: The edit to try.
+        :param accepted: The edits taken so far.
+        :return: *accepted* with the candidate's edit when it keeps the file mechanical,
+            otherwise with those of its finer candidates that do.
         """
-        replacement = candidate.replacement
-        if replacement is not None and self.is_mechanical(
-            self.applied(start, [*accepted, replacement])
-        ):
-            accepted.append(replacement)
-            return
+        if candidate.edit is not None:
+            whole = (*accepted, candidate.edit)
+            if self.is_mechanical(
+                text=positions.edited(edits=whole).removesuffix("\n")
+            ):
+                return whole
         for finer in candidate.finer:
-            self.adopt(start, finer, accepted)
+            accepted = self.adopted(
+                positions=positions, candidate=finer, accepted=accepted
+            )
+        return accepted
 
-    def is_mechanical(self, text: str) -> bool:
+    def is_mechanical(self, *, text: str) -> bool:
         """
-        :param text: A version of the file.
-        :return: Whether, read back from git without the whitespace around it, it
-            differs from the file's base only mechanically.
+        :param text: A version of the file, without its final newline.
+        :return: Whether it differs from the file's base only mechanically.
         """
-        version = text.strip()
-        if version == self.change.base_text:
+        if text == self.change.base_text:
             return True
-        verdict = self.triager.triage(replace(self.change, head_text=version))
+        verdict = self.triager.triage(change=replace(self.change, head_text=text))
         return isinstance(verdict, MechanicalFile)
-
-    @staticmethod
-    def applied(text: str, replacements: list[LineReplacement]) -> str:
-        """
-        :param text: A version of the file, ending in a newline.
-        :param replacements: Replacements of its lines that do not overlap.
-        :return: The version with them made.
-        """
-        lines = text.splitlines(keepends=True)
-        for replacement in sorted(
-            replacements, key=lambda each: (each.first, each.end), reverse=True
-        ):
-            lines[replacement.first - 1 : replacement.end - 1] = [replacement.text]
-        return "".join(lines)

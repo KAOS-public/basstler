@@ -127,7 +127,7 @@ class MemberRenamer:
             resolver=self.resolver, names=names, renames=renames, positions=positions
         ).search()
         return RenamedBase(
-            text=self.edited(text=text, edits=edits),
+            text=SourcePositions(text=text).edited(edits=edits),
             prose_renames=self.prose_renames(
                 tokens=tokens, positions=positions, code_edits=edits, renames=renames
             ),
@@ -178,14 +178,3 @@ class MemberRenamer:
                 if old not in excluded
             )
         )
-
-    @staticmethod
-    def edited(*, text: str, edits: list[TextEdit]) -> str:
-        """
-        :param text: A file's content.
-        :param edits: Runs of it to replace, none overlapping another.
-        :return: The content with every run replaced.
-        """
-        for edit in sorted(edits, key=lambda edit: edit.start, reverse=True):
-            text = text[: edit.start] + edit.replacement + text[edit.end :]
-        return text

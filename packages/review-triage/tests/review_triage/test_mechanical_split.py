@@ -11,9 +11,12 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed
+from basstler.git.commit import GitCommit
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.github.pull_request_description import PullRequestDescription
+from basstler.github.repository import PullRequestReference
+from basstler.git.commit_tree import CommitTree
 from basstler.review_triage.exceptions import BaseBranchMergedError, UnprovenSplitError
 from basstler.review_triage.mechanical_split import (
     MechanicalSplit,
@@ -21,11 +24,18 @@ from basstler.review_triage.mechanical_split import (
     MechanicalSummary,
 )
 from basstler.review_triage.triage import PullRequestTriager
+from basstler.text_file import UTF_8
 
 from basstler_testing.scratch_repository import ScratchRepository
-from .conftest import committed_pull_request
+from .conftest import (
+    SAMPLE_REPOSITORY,
+    commit_trees,
+    committed_pull_request,
+    pull_request_between,
+)
 from .samples import (
     DefinitionMoveEditedSample,
+    FileSample,
     ModuleMoveSample,
     RenameMixedSample,
     RenameSampledSample,
@@ -42,8 +52,8 @@ def edited_move(scratch_repository: ScratchRepository) -> PullRequestChanges:
     """
     return committed_pull_request(
         scratch_repository,
-        DefinitionMoveEditedSample.BASE_TREE,
-        DefinitionMoveEditedSample.HEAD_TREE,
+        DefinitionMoveEditedSample.base_tree,
+        DefinitionMoveEditedSample.head_tree,
     )
 
 
@@ -54,7 +64,7 @@ def edited_move_split(
     """
     :return: The edited-move sample pull request, split.
     """
-    split = MechanicalSplitter(scratch_repository.git).split(edited_move)
+    split = MechanicalSplitter(git=scratch_repository.git).split(changes=edited_move)
     assert split is not None
     return split
 
@@ -65,20 +75,22 @@ def mixed_rename(scratch_repository: ScratchRepository) -> PullRequestChanges:
     :return: The mixed-rename sample pull request, committed.
     """
     return committed_pull_request(
-        scratch_repository, RenameMixedSample.BASE_TREE, RenameMixedSample.HEAD_TREE
+        scratch_repository, RenameMixedSample.base_tree, RenameMixedSample.head_tree
     )
 
 
-def tree_files(scratch_repository: ScratchRepository, commit: str) -> dict[Path, str]:
+def tree_files(
+    scratch_repository: ScratchRepository, commit: GitCommit
+) -> dict[Path, str]:
     """
     :param scratch_repository: The repository holding the commit.
     :param commit: A commit.
     :return: The content of each file of its tree, by its path in the tree.
     """
-    paths = scratch_repository.git.run("ls-tree", "-r", "--name-only", commit)
+    committed = CommitTree(git=scratch_repository.git, commit=commit.object_hash)
     return {
-        Path(path): scratch_repository.run_git("show", f"{commit}:{path}").stdout
-        for path in paths.splitlines()
+        Path(path): file.content.decode(UTF_8)
+        for path, file in committed.committed_files.items()
     }
 
 
@@ -89,13 +101,13 @@ def tree_files(scratch_repository: ScratchRepository, commit: str) -> dict[Path,
     ("base", "head", "mechanical"),
     [
         (
-            DefinitionMoveEditedSample.BASE_TREE,
-            DefinitionMoveEditedSample.HEAD_TREE,
+            DefinitionMoveEditedSample.base_tree,
+            DefinitionMoveEditedSample.head_tree,
             DefinitionMoveEditedSample.MECHANICAL_TREE,
         ),
         (
-            RenameMixedSample.BASE_TREE,
-            RenameMixedSample.HEAD_TREE,
+            RenameMixedSample.base_tree,
+            RenameMixedSample.head_tree,
             RenameMixedSample.MECHANICAL_TREE,
         ),
     ],
@@ -112,7 +124,7 @@ def test_the_mechanical_commit_makes_every_change_proven_mechanical(
     version; every other statement keeps its base version, renamed.
     """
     changes = committed_pull_request(scratch_repository, base, head)
-    split = MechanicalSplitter(scratch_repository.git).split(changes)
+    split = MechanicalSplitter(git=scratch_repository.git).split(changes=changes)
     assert split is not None
     assert tree_files(scratch_repository, split.mechanical_commit) == mechanical.files()
 
@@ -122,10 +134,13 @@ def test_the_remaining_commit_holds_the_head_tree(
     edited_move: PullRequestChanges,
     edited_move_split: MechanicalSplit,
 ):
+    """
+    The split changes no file of the pull request.
+    """
     git = scratch_repository.git
-    assert git.tree_of(edited_move_split.remaining_commit) == git.tree_of(
-        edited_move.commits.head_commit
-    )
+    assert git.tree_of(
+        commit=edited_move_split.remaining_commit.object_hash
+    ) == git.tree_of(commit=edited_move.commits.head_commit.object_hash)
 
 
 def test_the_mechanical_commit_follows_the_start_commit(
@@ -133,12 +148,16 @@ def test_the_mechanical_commit_follows_the_start_commit(
     edited_move: PullRequestChanges,
     edited_move_split: MechanicalSplit,
 ):
+    """
+    The start commit, the mechanical commit and the remaining one are one line.
+    """
     git = scratch_repository.git
-    assert git.parents_of(edited_move_split.mechanical_commit) == (
-        edited_move.commits.base_commit,
+    mechanical = edited_move_split.mechanical_commit
+    assert git.parents_of(commit=mechanical.object_hash) == (
+        edited_move.commits.base_commit.object_hash,
     )
-    assert git.parents_of(edited_move_split.remaining_commit) == (
-        edited_move_split.mechanical_commit,
+    assert git.parents_of(commit=edited_move_split.remaining_commit.object_hash) == (
+        mechanical.object_hash,
     )
 
 
@@ -147,8 +166,11 @@ def test_splitting_again_gives_the_same_commits(
     edited_move: PullRequestChanges,
     edited_move_split: MechanicalSplit,
 ):
+    """
+    Both commits depend on nothing but the pull request.
+    """
     assert (
-        MechanicalSplitter(scratch_repository.git).split(edited_move)
+        MechanicalSplitter(git=scratch_repository.git).split(changes=edited_move)
         == edited_move_split
     )
 
@@ -156,12 +178,15 @@ def test_splitting_again_gives_the_same_commits(
 def test_a_wholly_mechanical_pull_request_is_not_split(
     scratch_repository: ScratchRepository,
 ):
+    """
+    A pull request only renaming leaves nothing for a second commit.
+    """
     changes = committed_pull_request(
         scratch_repository,
-        RenameSampledSample.BASE_TREE,
-        RenameSampledSample.HEAD_TREE,
+        RenameSampledSample.base_tree,
+        RenameSampledSample.head_tree,
     )
-    assert MechanicalSplitter(scratch_repository.git).split(changes) is None
+    assert MechanicalSplitter(git=scratch_repository.git).split(changes=changes) is None
 
 
 def test_a_file_needing_review_is_left_out_of_the_mechanical_commit(
@@ -172,17 +197,35 @@ def test_a_file_needing_review_is_left_out_of_the_mechanical_commit(
     module still moves into the package and the caller imports it from there.
     """
     changes = committed_pull_request(
-        scratch_repository, ModuleMoveSample.BASE_TREE, ModuleMoveSample.HEAD_TREE
+        scratch_repository, ModuleMoveSample.base_tree, ModuleMoveSample.head_tree
     )
-    split = MechanicalSplitter(scratch_repository.git).split(changes)
+    split = MechanicalSplitter(git=scratch_repository.git).split(changes=changes)
     assert split is not None
     initializer = Path("package/storage/__init__.py")
     expected = {
         path: text
-        for path, text in ModuleMoveSample.HEAD_TREE.files().items()
+        for path, text in ModuleMoveSample.head_tree.files().items()
         if path != initializer
     }
     assert tree_files(scratch_repository, split.mechanical_commit) == expected
+
+
+def test_a_module_that_does_not_parse_keeps_its_base_version(
+    scratch_repository: ScratchRepository,
+):
+    """
+    Nothing in a module holding merge conflict markers can be told mechanical.
+    """
+    sample = FileSample.CONFLICT_MARKERS.change()
+    module = Path("point.py")
+    changes = pull_request_between(
+        commit_trees(
+            scratch_repository,
+            {module: sample.base_text},
+            {module: sample.head_text},
+        )
+    )
+    assert MechanicalSplitter(git=scratch_repository.git).split(changes=changes) is None
 
 
 def test_a_change_started_before_a_base_branch_merge_is_refused(
@@ -193,13 +236,17 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
     lost from the split commits.
     """
     git = scratch_repository.git
-    scratch_repository.run_git("checkout", "--quiet", mixed_rename.commits.base_commit)
-    scratch_repository.write(Path("unrelated.txt"), "base branch work")
-    scratch_repository.commit_everything("base branch")
-    base_branch = git.commit_at("HEAD")
+    scratch_repository.run_git(
+        "checkout", "--quiet", mixed_rename.commits.base_commit.object_hash
+    )
+    scratch_repository.write(relative_path="unrelated.txt", content="base branch work")
+    scratch_repository.commit_everything(message="base branch")
+    base_branch = git.commit_at(reference="HEAD")
     merged_head = git.merge_commit(
-        mixed_rename.commits.head_commit, base_branch, "Merge the base branch"
-    ).commit
+        first=mixed_rename.commits.head_commit,
+        second=GitCommit(object_hash=base_branch),
+        message="Merge the base branch",
+    )
     payload_pull_request = mixed_rename.pull_request
     changes = replace(
         mixed_rename,
@@ -210,28 +257,46 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
         commits=replace(mixed_rename.commits, head_commit=merged_head),
     )
     with pytest.raises(BaseBranchMergedError):
-        MechanicalSplitter(git).split(changes)
+        MechanicalSplitter(git=git).split(changes=changes)
 
 
 # %% the summary
 
 
+def sample_reference(split: MechanicalSplit) -> PullRequestReference:
+    """
+    :param split: The split of a sample pull request.
+    :return: That pull request, on the repository it is opened on.
+    """
+    return PullRequestReference(
+        repository=SAMPLE_REPOSITORY, number=split.pull_request.number
+    )
+
+
 def test_the_description_gains_the_summary_of_the_mechanical_commit(
     edited_move_split: MechanicalSplit,
 ):
+    """
+    The section summarises the first commit and links the second.
+    """
+    reference = sample_reference(edited_move_split)
     description = PullRequestDescription(
-        edited_move_split.description("https://example.com/pull/1")
+        text=edited_move_split.description(reference=reference)
     )
-    section = description.section(MaintenanceText.MECHANICAL_CHANGES_HEADING)
-    assert MechanicalSummary().render(edited_move_split.outcome) in section
-    assert edited_move_split.remaining_commit in section
+    section = description.section(heading=MaintenanceText.MECHANICAL_CHANGES_HEADING)
+    assert MechanicalSummary().render(outcome=edited_move_split.outcome) in section
+    assert reference.commit_url(commit=edited_move_split.remaining_commit) in section
 
 
 def test_summarising_again_replaces_the_section(edited_move_split: MechanicalSplit):
-    once = edited_move_split.description("https://example.com/pull/1")
+    """
+    The description holds the section once, however often it is split.
+    """
+    reference = sample_reference(edited_move_split)
+    once = edited_move_split.description(reference=reference)
     pull_request = replace(edited_move_split.pull_request, description=once)
     again = replace(edited_move_split, pull_request=pull_request).description(
-        "https://example.com/pull/1"
+        reference=reference
     )
     assert again == once
 
@@ -249,12 +314,12 @@ def published_branch(
     :return: A bare repository whose branch of the pull request points at its head.
     """
     remote = tmp_path / "published.git"
-    scratch_repository.run_git("init", "--quiet", "--bare", str(remote))
+    scratch_repository.run_git("init", "--quiet", "--bare", remote.as_posix())
     scratch_repository.run_git(
         "push",
         "--quiet",
-        str(remote),
-        f"{edited_move.commits.head_commit}:refs/heads/"
+        remote.as_posix(),
+        f"{edited_move.commits.head_commit.object_hash}:refs/heads/"
         f"{edited_move.pull_request.head.branch}",
     )
     return remote
@@ -266,12 +331,17 @@ def test_publishing_replaces_the_pull_request_branch(
     edited_move_split: MechanicalSplit,
     published_branch: Path,
 ):
-    edited_move_split.publish(scratch_repository.git, str(published_branch))
+    """
+    The branch points at the second commit.
+    """
+    edited_move_split.publish(
+        git=scratch_repository.git, location=published_branch.as_posix()
+    )
     branch = f"refs/heads/{edited_move.pull_request.head.branch}"
     published = scratch_repository.git.run(
-        "ls-remote", str(published_branch), branch
+        "ls-remote", published_branch.as_posix(), branch
     ).split()[0]
-    assert published == edited_move_split.remaining_commit
+    assert published == edited_move_split.remaining_commit.object_hash
 
 
 def test_a_branch_moved_since_it_was_read_is_not_replaced(
@@ -280,16 +350,21 @@ def test_a_branch_moved_since_it_was_read_is_not_replaced(
     edited_move_split: MechanicalSplit,
     published_branch: Path,
 ):
+    """
+    A push that would drop a commit nobody has triaged is refused.
+    """
     scratch_repository.run_git(
         "push",
         "--quiet",
         "--force",
-        str(published_branch),
-        f"{edited_move.commits.base_commit}:refs/heads/"
+        published_branch.as_posix(),
+        f"{edited_move.commits.base_commit.object_hash}:refs/heads/"
         f"{edited_move.pull_request.head.branch}",
     )
     with pytest.raises(GitCommandFailed):
-        edited_move_split.publish(scratch_repository.git, str(published_branch))
+        edited_move_split.publish(
+            git=scratch_repository.git, location=published_branch.as_posix()
+        )
 
 
 # %% the proof
@@ -301,6 +376,10 @@ def test_a_commit_the_triage_cannot_prove_mechanical_is_refused(
     """
     The pull request's head rewords a docstring, which is not mechanical.
     """
-    triager = PullRequestTriager().file_triager(edited_move)
+    triager = PullRequestTriager().file_triager(changes=edited_move)
     with pytest.raises(UnprovenSplitError):
-        MechanicalSplitter.prove(edited_move, edited_move.commits.head_commit, triager)
+        MechanicalSplitter.prove(
+            changes=edited_move,
+            mechanical_commit=edited_move.commits.head_commit,
+            triager=triager,
+        )

@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 from cyclopts import CycloptsError
 
+from basstler.git.commands import GitCommandRunner
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
@@ -19,6 +20,7 @@ from basstler.review_triage.command_line import (
     review_triage_app,
 )
 from basstler.review_triage.declaration import TriageDeclaration
+from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 
 # %% the start chosen
@@ -115,6 +117,50 @@ def test_the_plan_option_is_repeatable(command):
     )
 
     assert bound.kwargs["plan"] == arguments
+
+
+# %% samples
+
+
+@pytest.mark.parametrize(
+    ("options", "samples"),
+    [((), True), (("--no-samples",), False)],
+    ids=["by default", "--no-samples"],
+)
+@pytest.mark.parametrize(
+    "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
+)
+def test_samples_are_left_unless_turned_off(command, options, samples):
+    """
+    Each command leaves samples unless told not to.
+    """
+    _, bound, _ = review_triage_app.parse_args(
+        [command, "7", *options], exit_on_error=False, print_error=False
+    )
+    assert bound.arguments.get("samples", True) is samples
+
+
+@pytest.mark.parametrize(
+    ("leaves_samples", "sampling"), [(True, ReviewSampling()), (False, None)]
+)
+def test_a_publication_leaves_samples_as_told(tmp_path, leaves_samples, sampling):
+    """
+    The triager picks samples only for a publication leaving them.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    publication = TriagePublication.from_arguments(
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=None,
+        last=None,
+        leaves_samples=leaves_samples,
+    )
+    assert publication.triager(git=git).sampling == sampling
+
+
+# %% the split
 
 
 @pytest.mark.parametrize(

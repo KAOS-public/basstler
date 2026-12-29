@@ -12,38 +12,14 @@ import tokenize
 from dataclasses import dataclass
 from functools import cached_property
 
-from basstler.review_triage.python_source import FUTURE_MODULE, PythonSource
+from basstler.review_triage.python_source import PythonSource, SpecialImportName
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
-
-# %% one replaced piece of text
-
-
-@dataclass(frozen=True)
-class TextReplacement:
-    """
-    Text replacing the characters between two positions of a file.
-    """
-
-    start: tuple[int, int]
-    """
-    The line, counted from one, and the column of the first character replaced.
-    """
-
-    end: tuple[int, int]
-    """
-    The line and the column right after the last character replaced.
-    """
-
-    text: str
-    """
-    What replaces them.
-    """
-
+from basstler.review_triage.source_positions import SourcePositions, TextEdit
 
 # %% the renamed text
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceRenaming:
     """
     One version of a Python file renamed by a pull request's renames, everything else
@@ -52,13 +28,20 @@ class SourceRenaming:
 
     source: PythonSource
     """
-    The file's version.
+    The file's version, valid Python.
     """
 
     renames: RenameMap
     """
     The renames to apply.
     """
+
+    @cached_property
+    def positions(self) -> SourcePositions:
+        """
+        The positions of the file's nodes and tokens in its text.
+        """
+        return SourcePositions(text=self.source.text)
 
     @cached_property
     def tokens(self) -> tuple[tokenize.TokenInfo, ...]:
@@ -68,14 +51,17 @@ class SourceRenaming:
         return tuple(tokenize.generate_tokens(io.StringIO(self.source.text).readline))
 
     @cached_property
-    def documentation_starts(self) -> frozenset[tuple[int, int]]:
+    def documentation_offsets(self) -> frozenset[int]:
         """
-        Where each documentation string of the file starts.
+        The offset in the text each documentation string of the file starts at.
         """
         return frozenset(
-            (node.value.lineno, node.value.col_offset)
+            self.positions.node_offset(
+                line=node.value.lineno, byte_column=node.value.col_offset
+            )
             for node in ast.walk(self.source.tree)
-            if isinstance(node, ast.stmt) and PythonSource.is_documentation(node)
+            if isinstance(node, ast.stmt)
+            and PythonSource.is_documentation(statement=node)
         )
 
     @cached_property
@@ -87,7 +73,10 @@ class SourceRenaming:
             line
             for node in ast.walk(self.source.tree)
             if isinstance(node, ast.Import)
-            or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
+            or (
+                isinstance(node, ast.ImportFrom)
+                and node.module != SpecialImportName.FUTURE_MODULE
+            )
             for line in range(node.lineno, (node.end_lineno or node.lineno) + 1)
         )
 
@@ -96,66 +85,62 @@ class SourceRenaming:
         :return: The file's text with every identifier, imported module path,
             documentation string and comment the renames rename replaced.
         """
-        lines = self.source.text.splitlines(keepends=True)
-        for replacement in reversed(self.replacements()):
-            (first_line, first_column), (last_line, end_column) = (
-                replacement.start,
-                replacement.end,
-            )
-            before = lines[first_line - 1][:first_column]
-            after = lines[last_line - 1][end_column:]
-            lines[first_line - 1 : last_line] = [before + replacement.text + after]
-        return "".join(lines)
+        return self.positions.edited(edits=self.edits())
 
-    def replacements(self) -> list[TextReplacement]:
+    def edits(self) -> tuple[TextEdit, ...]:
         """
         :return: What the renames replace, in the order it occurs in the file.
         """
-        replacements: list[TextReplacement] = []
-        tokens = self.tokens
+        edits: list[TextEdit] = []
         index = 0
-        while index < len(tokens):
-            token = tokens[index]
-            if token.type == tokenize.NAME and token.start[0] in self.import_lines:
-                end = self.dotted_path_end(index)
-                path = "".join(each.string for each in tokens[index:end])
-                renamed = self.renames.renamed_identifier(path)
-                if renamed != path:
-                    replacements.append(
-                        TextReplacement(token.start, tokens[end - 1].end, renamed)
+        while index < len(self.tokens):
+            end = self.name_end(index=index)
+            run = self.tokens[index:end]
+            text = "".join(token.string for token in run)
+            renamed = self.renamed_run(run=run)
+            if renamed != text:
+                edits.append(
+                    TextEdit(
+                        start=self.positions.token_offset(position=run[0].start),
+                        end=self.positions.token_offset(position=run[-1].end),
+                        replacement=renamed,
                     )
-                index = end
-                continue
-            renamed = self.renamed_token(token)
-            if renamed != token.string:
-                replacements.append(TextReplacement(token.start, token.end, renamed))
-            index += 1
-        return replacements
+                )
+            index = end
+        return tuple(edits)
 
-    def renamed_token(self, token: tokenize.TokenInfo) -> str:
+    def renamed_run(self, *, run: tuple[tokenize.TokenInfo, ...]) -> str:
         """
-        :param token: A token outside the file's import statements.
+        :param run: One token, or the tokens of one dotted path of an import.
         :return: Its text once renamed.
         """
-        if token.type == tokenize.NAME and PythonSource.is_identifier(token):
-            return self.renames.replacements.get(token.string, token.string)
-        if token.type == tokenize.COMMENT or (
-            token.type == tokenize.STRING and token.start in self.documentation_starts
+        first = run[0]
+        text = "".join(token.string for token in run)
+        if PythonSource.is_identifier(token=first):
+            return self.renames.renamed_identifier(identifier=text)
+        if first.type == tokenize.COMMENT or (
+            first.type == tokenize.STRING
+            and self.positions.token_offset(position=first.start)
+            in self.documentation_offsets
         ):
-            return self.renames.renamed_prose(token.string)
-        return token.string
+            return self.renames.renamed_prose(text=text)
+        return text
 
-    def dotted_path_end(self, index: int) -> int:
+    def name_end(self, *, index: int) -> int:
         """
-        :param index: The index of a name token in :attr:`tokens`.
-        :return: The index right after the dotted path it starts.
+        :param index: The index of a token in :attr:`tokens`.
+        :return: The index right after it, or after the dotted path it starts when it
+            is a name in an import.
         """
-        tokens = self.tokens
         end = index + 1
+        first = self.tokens[index]
+        if first.start[0] not in self.import_lines or not PythonSource.is_identifier(
+            token=first
+        ):
+            return end
         while (
-            end + 1 < len(tokens)
-            and tokens[end].string == DOTTED_NAME_SEPARATOR
-            and tokens[end + 1].type == tokenize.NAME
+            self.tokens[end].string == DOTTED_NAME_SEPARATOR
+            and self.tokens[end + 1].type == tokenize.NAME
         ):
             end += 2
         return end

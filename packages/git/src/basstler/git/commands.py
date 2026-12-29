@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import IntEnum, StrEnum
 from functools import cached_property
 from pathlib import Path, PurePath, PurePosixPath
@@ -1075,6 +1075,7 @@ class GitCommandRunner:
         message: str,
         merged_parents: tuple[str, ...] = (),
         removed_paths: Collection[str] = (),
+        copied_files: Mapping[PurePosixPath, GitCommit] | None = None,
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
@@ -1087,6 +1088,8 @@ class GitCommandRunner:
         :param merged_parents: Further parents after *parent*, whose files the commit
             does not keep.
         :param removed_paths: The parent's files the commit leaves out, by path.
+        :param copied_files: The commit each further file is taken from, by the file's
+            path in both, with its bytes and mode as they are there.
         :return: The new commit.
         """
         executable = self.executable_paths(commit=parent) if parent else frozenset()
@@ -1113,18 +1116,78 @@ class GitCommandRunner:
                     f"{mode},{blob},{path}",
                     environment=index,
                 )
+            for path, source in (copied_files or {}).items():
+                entry = self.run(
+                    GitSubcommand.LIST_TREE,
+                    GitOption.FULL_TREE,
+                    source.object_hash,
+                    GitOption.END_OF_OPTIONS,
+                    path.as_posix(),
+                )
+                mode, _, blob = entry.partition(GitOutputMarker.FIELD_SEPARATOR)[
+                    0
+                ].split()
+                self.run(
+                    "update-index",
+                    GitOption.ADD_TO_INDEX,
+                    GitOption.CACHE_INFO,
+                    f"{mode},{blob},{path.as_posix()}",
+                    environment=index,
+                )
             for path in removed_paths:
                 self.run(
                     "update-index", GitOption.FORCE_REMOVE, path, environment=index
                 )
             tree = self.run("write-tree", environment=index)
-        parents = [
+        return self.commit_tree(
+            tree_hash=tree,
+            parents=tuple(
+                GitCommit(object_hash=commit)
+                for commit in (parent, *merged_parents)
+                if commit
+            ),
+            message=message,
+        ).object_hash
+
+    def commit_tree(
+        self,
+        *,
+        tree_hash: str,
+        parents: tuple[GitCommit, ...],
+        message: str,
+        date: datetime | None = None,
+    ) -> GitCommit:
+        """
+        Record a tree as a commit without touching any branch.
+
+        :param tree_hash: The tree the commit records.
+        :param parents: Its parents, its first parent first.
+        :param message: The commit message.
+        :param date: When it is authored and committed, now when ``None``.
+        :return: The new commit.
+        """
+        dates = (
+            {}
+            if date is None
+            else dict.fromkeys(
+                (GitVariable.AUTHOR_DATE, GitVariable.COMMITTER_DATE), date.isoformat()
+            )
+        )
+        parent_arguments = [
             argument
-            for commit in (parent, *merged_parents)
-            if commit
-            for argument in (GitOption.PARENT, commit)
+            for commit in parents
+            for argument in (GitOption.PARENT, commit.object_hash)
         ]
-        return self.run("commit-tree", tree, *parents, GitOption.MESSAGE, message)
+        return GitCommit(
+            object_hash=self.run(
+                "commit-tree",
+                tree_hash,
+                *parent_arguments,
+                GitOption.MESSAGE,
+                message,
+                environment=dates,
+            )
+        )
 
     def parents_of(self, *, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.

@@ -16,12 +16,22 @@ from .samples import FileSample
 def test_identifiers_imports_documentation_and_comments_are_renamed(
     old_name_renamed: RenameMap,
 ):
+    """
+    A renamed name is renamed wherever the triage applies renames.
+    """
     change = FileSample.IDENTIFIER_RENAMED.change()
-    renamed = SourceRenaming(PythonSource(change.base_text), old_name_renamed)
+    renamed = SourceRenaming(
+        source=PythonSource.from_text(text=change.base_text), renames=old_name_renamed
+    )
     assert renamed.renamed_text() == change.head_text
 
 
 def test_a_string_literal_is_not_renamed(old_name_renamed: RenameMap):
+    """
+    A string literal other than documentation keeps the old name.
+    """
     change = FileSample.STRING_LITERAL_RENAMED.change()
-    renamed = SourceRenaming(PythonSource(change.base_text), old_name_renamed)
+    renamed = SourceRenaming(
+        source=PythonSource.from_text(text=change.base_text), renames=old_name_renamed
+    )
     assert renamed.renamed_text() == change.base_text

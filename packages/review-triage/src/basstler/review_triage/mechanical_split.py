@@ -5,68 +5,80 @@ mechanical and one making every other change, so a reviewer reads only the secon
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from pathlib import PurePosixPath
 
 from basstler.class_property import classproperty
-from basstler.git.commands import GitCommandRunner
+from basstler.git.command_options import GitOption
+from basstler.git.commands import (
+    CommitLease,
+    GitCommandRunner,
+    GitSubcommand,
+    HasGitCommandRunner,
+    ProposedPush,
+)
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges, RestPullRequest
 from basstler.github.pull_request_description import PullRequestDescription
-from basstler.review_triage.locations import ReviewTriageLocation
+from basstler.github.repository import PullRequestReference
 from basstler.render_common import TemplatePage
-from basstler.review_triage.comparison import (
-    FileTriager,
-    MechanicalFile,
-    PythonComparison,
-)
+from basstler.review_triage.comparison import MechanicalFile, PythonComparison
 from basstler.review_triage.exceptions import BaseBranchMergedError, UnprovenSplitError
+from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
 from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.source_renaming import SourceRenaming
 from basstler.review_triage.statement_merge import StatementMerge
-from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
+from basstler.review_triage.triage import (
+    FileTriager,
+    PullRequestTriager,
+    TriageOutcome,
+)
 
 # %% the files of the mechanical commit
 
 
-@dataclass(frozen=True)
+@dataclass(kw_only=True)
 class MechanicalFiles:
     """
-    What a mechanical commit writes on top of the commit it follows.
+    What a mechanical commit changes in the commit it follows, collected file by file.
     """
 
-    texts: dict[str, str | None] = field(default_factory=dict)
+    texts: dict[PurePosixPath, str] = field(default_factory=dict)
     """
-    The text of each file written, by path, without its final newline; ``None`` for a
-    file removed.
-    """
-
-    copied: dict[str, str] = field(default_factory=dict)
-    """
-    The files taken byte for byte from another commit: that commit by each file's path.
+    The text of each file written, by path, without its final newline.
     """
 
-    def take_head_version(self, change: FileVersions, head_commit: str) -> None:
+    copied: set[PurePosixPath] = field(default_factory=set)
+    """
+    The files taken byte for byte from the pull request's head commit.
+    """
+
+    left: set[PurePosixPath] = field(default_factory=set)
+    """
+    The paths a file was deleted at or moved away from.
+    """
+
+    @property
+    def removed(self) -> frozenset[PurePosixPath]:
         """
-        Take a changed file's head version: its removal, or its move and content.
-
-        :param change: A changed file.
-        :param head_commit: The commit holding its head version.
+        The paths the commit holds no file at any more: those left that no other file
+        takes.
         """
-        if change.previous_path is not None:
-            self.texts[str(change.previous_path)] = None
-        if change.head_text is None and not change.is_binary:
-            self.texts[str(change.path)] = None
-            return
-        self.copied[str(change.path)] = head_commit
+        return frozenset(self.left - self.copied - self.texts.keys())
 
-    def __bool__(self) -> bool:
-        return bool(self.texts or self.copied)
+    @property
+    def is_empty(self) -> bool:
+        """
+        Whether the commit would change nothing.
+        """
+        return not (self.texts or self.copied or self.left)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MechanicalTree:
     """
     The files of a pull request's change once only its mechanical changes are made: each
@@ -91,55 +103,83 @@ class MechanicalTree:
         """
         return self.triager.context.moved_definitions
 
-    @property
-    def changed_files(self) -> dict[PurePosixPath, FileVersions]:
-        """
-        Each file the pull request changes, by its head path.
-        """
-        return {change.path: change for change in self.changes.files}
-
     def files(self) -> MechanicalFiles:
         """
         :return: The files the mechanical changes change.
         """
         files = MechanicalFiles()
         for change in self.changes.files:
-            if isinstance(self.triager.triage(change), MechanicalFile):
-                files.take_head_version(change, self.changes.commits.head_commit)
+            if isinstance(self.triager.triage(change=change), MechanicalFile):
+                self.take_head_version(files=files, change=change)
                 continue
-            text = self.mechanical_text(change)
-            if text == change.base_text and change.previous_path is None:
-                continue
-            if text is None and change.base_text is None:
+            text = self.mechanical_text(change=change)
+            if text is None or (
+                text == change.base_text and change.previous_path is None
+            ):
                 continue
             if change.previous_path is not None:
-                files.texts[str(change.previous_path)] = None
-            files.texts[str(change.path)] = text
+                files.left.add(change.previous_path)
+            files.texts[change.path] = text
         return files
 
-    def mechanical_text(self, change: FileVersions) -> str | None:
+    def take_head_version(
+        self, *, files: MechanicalFiles, change: FileVersions
+    ) -> None:
+        """
+        Take a changed file's head version: its removal, or its move and content.
+
+        :param files: Where it is taken into.
+        :param change: The changed file.
+        """
+        if change.previous_path is not None:
+            files.left.add(change.previous_path)
+        if self.changes.commits.head_tree.holds(path=change.path):
+            files.copied.add(change.path)
+        else:
+            files.left.add(change.path)
+
+    def mechanical_text(self, *, change: FileVersions) -> str | None:
         """
         :param change: A file whose change is not mechanical as a whole.
         :return: Its version making only the mechanical changes, ``None`` when it has
             none.
         """
-        start = self.start_text(change)
+        start = self.start_text(change=change)
         if (
             start is None
             or change.head_text is None
             or change.path.suffix not in PythonComparison.suffixes
+            or not PythonSource.every_version_parses(
+                change=replace(change, base_text=start)
+            )
         ):
             return start
-        merge = StatementMerge(self.triager, change)
-        renamed = SourceRenaming(
-            PythonSource(start), self.triager.context.renames
-        ).renamed_text()
-        for candidate in (renamed, start):
-            if merge.is_mechanical(f"{candidate}\n"):
-                return merge.merged_text(candidate)
+        merge = StatementMerge(triager=self.triager, change=change)
+        for candidate in self.renamed_starts(change=change, start=start):
+            if merge.is_mechanical(text=candidate):
+                return merge.merged_text(start=candidate)
         return change.base_text
 
-    def start_text(self, change: FileVersions) -> str | None:
+    def renamed_starts(self, *, change: FileVersions, start: str) -> tuple[str, ...]:
+        """
+        :param change: A changed Python file.
+        :param start: Its text once definitions moved.
+        :return: That text with every rename applied, with only those of the names
+            proven to refer to a renamed member, and as it is.
+        """
+        context = self.triager.context
+        members_renamed = start
+        if context.member_renamer is not None:
+            members_renamed = context.member_renamer.renamed_base(
+                change=replace(change, base_text=start)
+            ).text
+        all_renamed = SourceRenaming(
+            source=PythonSource.from_text(text=members_renamed),
+            renames=context.renames,
+        ).renamed_text()
+        return all_renamed, members_renamed, start
+
+    def start_text(self, *, change: FileVersions) -> str | None:
         """
         :param change: A changed file.
         :return: Its base version with the definitions leaving it cut and those
@@ -147,77 +187,67 @@ class MechanicalTree:
         """
         base_path = change.previous_path or change.path
         text = (
-            self.cut(base_path) if self.moved.leaving(base_path) else change.base_text
+            self.cut(path=base_path)
+            if self.moved.leaving(path=base_path)
+            else change.base_text
         )
-        if not self.moved.arriving_at(change.path):
+        if not self.moved.arriving_at(path=change.path):
             return text
-        return self.pasted(change.path, text or "").removesuffix("\n")
+        return self.pasted(change=change, start=text or "")
 
-    def cut(self, path: PurePosixPath) -> str:
+    def cut(self, *, path: PurePosixPath) -> str:
         """
         :param path: A module definitions move out of, in the base commit.
-        :return: Its base version without them and the blank lines above each.
+        :return: Its base version without them and the blank lines above each, and
+            without its final newline.
         """
-        leaving = self.moved.leaving(path)
-        lines = leaving[0].source_text.splitlines(keepends=True)
-        spans = [self.span_with_blank_lines_above(moved, lines) for moved in leaving]
-        removed = {
-            number for span in spans for number in range(span.first, span.last + 1)
-        }
-        return "".join(
-            line for number, line in enumerate(lines, start=1) if number not in removed
+        leaving = self.moved.leaving(path=path)
+        kept = leaving[0].source.without(
+            spans=tuple(
+                self.span_with_blank_lines_above(moved=each) for each in leaving
+            )
         )
+        return kept.text.removesuffix("\n")
 
-    def pasted(self, path: PurePosixPath, start: str) -> str:
+    def pasted(self, *, change: FileVersions, start: str) -> str:
         """
-        :param path: A module definitions move into, in the head commit.
+        :param change: The change of a module definitions move into.
         :param start: Its text before they arrive.
         :return: That text followed by each arriving definition's base version, in the
-            order the head version holds them, two blank lines apart.
+            order the head version holds them, two blank lines apart, without its final
+            newline.
         """
-        head = PythonSource(self.changed_files[path].head_text or "")
+        head = PythonSource.from_text(text=change.head_text or "")
         arriving = sorted(
-            self.moved.arriving_at(path),
-            key=lambda moved: head.definition_span(moved.name).first,
+            self.moved.arriving_at(path=change.path),
+            key=lambda moved: head.definition_span(name=moved.name).lower,
         )
-        parts = (
-            [start, *map(self.base_lines, arriving)]
-            if start
-            else map(self.base_lines, arriving)
-        )
-        return "\n\n".join(
-            part if part.endswith("\n") else f"{part}\n" for part in parts
-        )
+        definitions = [
+            moved.source.lines_of(
+                span=moved.source.definition_span(name=moved.name)
+            ).removesuffix("\n")
+            for moved in arriving
+        ]
+        return "\n\n\n".join([start, *definitions] if start else definitions)
 
     @staticmethod
-    def base_lines(moved: MovedDefinition) -> str:
+    def span_with_blank_lines_above(*, moved: MovedDefinition) -> LineSpan:
         """
         :param moved: A moved definition.
-        :return: Its lines in the module it left, exactly as they were.
+        :return: Its lines in the module it left, with the blank lines right above it.
         """
-        lines = moved.source_text.splitlines(keepends=True)
-        span = moved.source.definition_span(moved.name)
-        return "".join(lines[span.first - 1 : span.last])
-
-    @staticmethod
-    def span_with_blank_lines_above(
-        moved: MovedDefinition, lines: list[str]
-    ) -> LineSpan:
-        """
-        :param moved: A moved definition.
-        :param lines: The lines of the module it left.
-        :return: Its lines there, with the blank lines right above it.
-        """
-        span = moved.source.definition_span(moved.name)
-        first = span.first
-        while first > 1 and not lines[first - 2].strip():
+        source = moved.source
+        span = source.definition_span(name=moved.name)
+        first = span.lower
+        while first > 1 and not source.lines[first - 2].strip():
             first -= 1
-        return LineSpan(first, span.last)
+        return LineSpan(lower=first, upper=span.upper)
 
 
 # %% the summary
 
 
+@dataclass(frozen=True, kw_only=True)
 class MechanicalSummary(TemplatePage):
     """
     The Markdown summary of the renames, moves and files a mechanical commit changes.
@@ -227,7 +257,7 @@ class MechanicalSummary(TemplatePage):
     def template(cls) -> str:
         return ReviewTriageLocation.MECHANICAL_SUMMARY_TEMPLATE.name
 
-    def render(self, outcome: TriageOutcome) -> str:
+    def render(self, *, outcome: TriageOutcome) -> str:
         """
         :param outcome: The triage proving a mechanical commit mechanical.
         :return: The summary.
@@ -238,7 +268,7 @@ class MechanicalSummary(TemplatePage):
 # %% the split
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MechanicalSplit:
     """
     A pull request's change as two commits on the commit its triage starts from: one
@@ -251,12 +281,12 @@ class MechanicalSplit:
     The pull request split.
     """
 
-    mechanical_commit: str
+    mechanical_commit: GitCommit
     """
     The commit making its mechanical changes.
     """
 
-    remaining_commit: str
+    remaining_commit: GitCommit
     """
     The commit making every other change, whose tree is the pull request's head tree.
     """
@@ -266,50 +296,50 @@ class MechanicalSplit:
     The triage proving :attr:`mechanical_commit` mechanical.
     """
 
-    def description(self, pull_request_url: str) -> str:
+    def description(self, *, reference: PullRequestReference) -> str:
         """
-        :param pull_request_url: The pull request's page.
+        :param reference: The pull request, on the repository it is opened on.
         :return: Its description with the summary of the mechanical commit as its
             mechanical changes section, replacing any section already there.
         """
+        remaining_url = reference.commit_url(commit=self.remaining_commit)
         content = (
-            f"{self.mechanical_commit} makes only changes `basstler review-triage` "
-            f"proves mechanical; review [the remaining changes]({pull_request_url}/"
-            f"commits/{self.remaining_commit}).\n\n"
-            f"{MechanicalSummary().render(self.outcome)}"
+            f"{self.mechanical_commit.object_hash} makes only changes `basstler "
+            f"review-triage` proves mechanical; review [the remaining changes]"
+            f"({remaining_url}).\n\n"
+            f"{MechanicalSummary().render(outcome=self.outcome)}"
         )
-        return PullRequestDescription(self.pull_request.description).with_section(
-            MaintenanceText.MECHANICAL_CHANGES_HEADING, content
+        return PullRequestDescription(text=self.pull_request.description).add_section(
+            heading=MaintenanceText.MECHANICAL_CHANGES_HEADING, content=content
         )
 
-    def publish(self, git: GitCommandRunner, location: str) -> None:
+    def publish(self, *, git: GitCommandRunner, location: str) -> None:
         """
-        Replace the pull request's branch with the split, refused when the branch has
-        moved since the pull request was read.
+        Replace the pull request's branch with the split.
 
         :param git: The checkout holding the split.
         :param location: The remote or URL of the repository holding the branch.
+        :raises GitCommandFailed: If git refuses, as when the branch has moved since the
+            pull request was read.
         """
-        branch = f"refs/heads/{self.pull_request.head.branch}"
-        git.run(
-            "push",
-            "--quiet",
-            f"--force-with-lease={branch}:{self.pull_request.head.commit}",
-            location,
-            f"{self.remaining_commit}:{branch}",
-        )
+        head = self.pull_request.head
+        reference = f"refs/heads/{head.branch}"
+        git.push(
+            proposed=ProposedPush(
+                remote=location,
+                refspec=f"{self.remaining_commit.object_hash}:{reference}",
+                lease=CommitLease(
+                    reference=reference, commit=GitCommit(object_hash=head.commit)
+                ),
+            )
+        ).raise_if_failed()
 
 
-@dataclass(frozen=True)
-class MechanicalSplitter:
+@dataclass(frozen=True, kw_only=True)
+class MechanicalSplitter(HasGitCommandRunner):
     """
-    Splits pull requests into their mechanical changes and the rest, proving the first
-    commit mechanical.
-    """
-
-    git: GitCommandRunner
-    """
-    The checkout holding the pull requests' commits.
+    Splits pull requests whose commits a checkout holds into their mechanical changes
+    and the rest, proving the first commit mechanical.
     """
 
     triager: PullRequestTriager = field(default_factory=PullRequestTriager)
@@ -317,7 +347,7 @@ class MechanicalSplitter:
     Judges the files and proves the mechanical commit mechanical.
     """
 
-    def split(self, changes: PullRequestChanges) -> MechanicalSplit | None:
+    def split(self, *, changes: PullRequestChanges) -> MechanicalSplit | None:
         """
         :param changes: A pull request's change since the commit its triage starts
             from.
@@ -329,47 +359,98 @@ class MechanicalSplitter:
         :raises UnprovenSplitError: If the mechanical commit changes a file the triage
             cannot prove mechanical.
         """
-        start = changes.commits.base_commit
+        self.refuse_merged_base(changes=changes)
+        triager = self.triager.file_triager(changes=changes)
+        files = MechanicalTree(changes=changes, triager=triager).files()
+        if files.is_empty:
+            return None
+        draft = self.draft(changes=changes, files=files)
         head = changes.commits.head_commit
-        base_branch = changes.pull_request.base.commit
-        if self.git.merge_base(base_branch, start) != self.git.merge_base(
-            base_branch, head
-        ):
-            raise BaseBranchMergedError(changes.pull_request.number, start)
-        file_triager = self.triager.file_triager(changes)
-        files = MechanicalTree(changes, file_triager).files()
-        if not files:
+        head_tree = self.git.tree_of(commit=head.object_hash)
+        mechanical_tree = self.git.tree_of(commit=draft.object_hash)
+        start_tree = self.git.tree_of(commit=changes.commits.base_commit.object_hash)
+        if mechanical_tree in (head_tree, start_tree):
             return None
-        draft = self.git.commit_files(
-            start, files.texts, "Make the mechanical changes", copied=files.copied
-        )
-        tree = self.git.tree_of(draft)
-        if tree == self.git.tree_of(head):
-            return None
-        outcome = self.prove(changes, draft, file_triager)
-        date = self.git.run("show", "--no-patch", "--format=%cI", head)
+        outcome = self.prove(changes=changes, mechanical_commit=draft, triager=triager)
         number = changes.pull_request.number
+        date = self.committer_date(commit=head)
         mechanical_commit = self.git.commit_tree(
-            tree,
-            (start,),
-            f"Make the mechanical changes of #{number}\n\n"
-            f"{MechanicalSummary().render(outcome)}",
-            date,
+            tree_hash=mechanical_tree,
+            parents=(changes.commits.base_commit,),
+            message=f"Make the mechanical changes of #{number}\n\n"
+            f"{MechanicalSummary().render(outcome=outcome)}",
+            date=date,
         )
         remaining_commit = self.git.commit_tree(
-            self.git.tree_of(head),
-            (mechanical_commit,),
-            f"Make the changes of #{number} beyond the mechanical ones\n\n"
-            f"Its tree is that of the former head {head}.",
-            date,
+            tree_hash=head_tree,
+            parents=(mechanical_commit,),
+            message=f"Make the changes of #{number} beyond the mechanical ones\n\n"
+            f"Its tree is that of the former head {head.object_hash}.",
+            date=date,
         )
         return MechanicalSplit(
-            changes.pull_request, mechanical_commit, remaining_commit, outcome
+            pull_request=changes.pull_request,
+            mechanical_commit=mechanical_commit,
+            remaining_commit=remaining_commit,
+            outcome=outcome,
+        )
+
+    def refuse_merged_base(self, *, changes: PullRequestChanges) -> None:
+        """
+        :param changes: A pull request's change.
+        :raises BaseBranchMergedError: If the base branch was merged into it since the
+            commit its change starts from.
+        """
+        base_branch = changes.pull_request.base.commit
+        start = changes.commits.base_commit.object_hash
+        head = changes.commits.head_commit.object_hash
+        if self.git.merge_base(first=base_branch, second=start) != self.git.merge_base(
+            first=base_branch, second=head
+        ):
+            raise BaseBranchMergedError(
+                pull_request=changes.pull_request.number, start=start
+            )
+
+    def draft(
+        self, *, changes: PullRequestChanges, files: MechanicalFiles
+    ) -> GitCommit:
+        """
+        :param changes: A pull request's change.
+        :param files: What its mechanical changes change.
+        :return: An unpublished commit making them, on the commit the change starts
+            from.
+        """
+        return GitCommit(
+            object_hash=self.git.commit_files(
+                parent=changes.commits.base_commit.object_hash,
+                files={path.as_posix(): text for path, text in files.texts.items()},
+                message="Make the mechanical changes",
+                removed_paths=[path.as_posix() for path in files.removed],
+                copied_files=dict.fromkeys(files.copied, changes.commits.head_commit),
+            )
+        )
+
+    def committer_date(self, *, commit: GitCommit) -> datetime:
+        """
+        :param commit: A commit.
+        :return: When it was committed.
+        """
+        return datetime.fromisoformat(
+            self.git.run(
+                GitSubcommand.LOG,
+                GitOption.NO_SHOW_SIGNATURE,
+                GitOption.ONE_COMMIT,
+                GitOption.COMMITTER_DATE_FORMAT,
+                commit.object_hash,
+            )
         )
 
     @staticmethod
     def prove(
-        changes: PullRequestChanges, mechanical_commit: str, triager: FileTriager
+        *,
+        changes: PullRequestChanges,
+        mechanical_commit: GitCommit,
+        triager: FileTriager,
     ) -> TriageOutcome:
         """
         :param changes: A pull request's change.
@@ -380,17 +461,19 @@ class MechanicalSplitter:
         :raises UnprovenSplitError: If the triage leaves any of them for review.
         """
         mechanical = CommitRange(
-            changes.commits.git, changes.commits.base_commit, mechanical_commit
+            git=changes.commits.git,
+            base_commit=changes.commits.base_commit,
+            head_commit=mechanical_commit,
         )
         outcome = TriageOutcome(
-            changes.pull_request,
-            triager.context.renames,
-            tuple(triager.triage(change) for change in mechanical.file_versions()),
-            changes.start,
+            pull_request=changes.pull_request,
+            renames=triager.context.renames,
+            files=triager.triage_each(changes=mechanical.file_versions()),
+            start=changes.start,
         )
         if outcome.files_needing_review:
             raise UnprovenSplitError(
-                changes.pull_request.number,
-                tuple(file.change.path for file in outcome.files_needing_review),
+                pull_request=changes.pull_request.number,
+                files=tuple(file.change.path for file in outcome.files_needing_review),
             )
         return outcome

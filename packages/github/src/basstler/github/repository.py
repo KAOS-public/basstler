@@ -16,6 +16,7 @@ from pydantic import Field
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
 from basstler.github.account import GitHubAccount
@@ -620,6 +621,14 @@ class PullRequestReference(IssueReference):
         The pull request's page on GitHub.
         """
         return self.repository.pull_request_url(number=self.number)
+
+    def commit_url(self, *, commit: GitCommit) -> str:
+        """
+        :param commit: One of the pull request's commits.
+        :return: The page showing that commit's changes within the pull request, where
+            they are reviewed.
+        """
+        return f"{self.url}/commits/{commit.object_hash}"
 
     @property
     def api_url(self) -> str:

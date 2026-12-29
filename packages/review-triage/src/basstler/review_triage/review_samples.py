@@ -81,7 +81,7 @@ class ReviewSampling:
         defining = sorted(
             file.change.path
             for file in files
-            if rename.new in self.defined_names(file=file)
+            if rename.new_name in self.defined_names(file=file)
         )
         if defining:
             return next((path for path in defining if path in picked), defining[0])
@@ -102,8 +102,8 @@ class ReviewSampling:
         :return: Whether its base version uses the old name and its head version the
             new one.
         """
-        old = RenameMap.whole_word_pattern(rename=rename).compiled()
-        new = RegularExpression.whole_word(text=rename.new).compiled()
+        old = RegularExpression.whole_word(text=rename.old_name).compiled()
+        new = RegularExpression.whole_word(text=rename.new_name).compiled()
         return bool(
             old.search(file.change.base_text or "")
             and new.search(file.change.head_text or "")
@@ -116,7 +116,7 @@ class ReviewSampling:
         :param rename: A rename.
         :return: How often its head version uses the new name.
         """
-        new = RegularExpression.whole_word(text=rename.new).compiled()
+        new = RegularExpression.whole_word(text=rename.new_name).compiled()
         return len(new.findall(file.change.head_text))
 
     @staticmethod
