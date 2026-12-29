@@ -676,6 +676,24 @@ class ReviewTriageDataset(PathEnumeration):
     The renamed template's head version, its renamed line also indented.
     """
 
+    REVIEW_REQUESTED_PULL_REQUESTS = (
+        DatasetLocation.REVIEW_TRIAGE
+        / "reviewed-pull-requests"
+        / "review-requested.json"
+    )
+    """
+    The issue search's page of open pull requests asking the credential's account for a
+    review: numbers 12 and 7.
+    """
+
+    REVIEWED_PULL_REQUESTS = (
+        DatasetLocation.REVIEW_TRIAGE / "reviewed-pull-requests" / "reviewed.json"
+    )
+    """
+    The issue search's page of open pull requests the credential's account reviewed:
+    numbers 7 and 3.
+    """
+
     RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
     """
     The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.

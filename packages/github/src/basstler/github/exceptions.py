@@ -738,6 +738,30 @@ class MalformedPullRequestDataError(DataclassException, ValueError):
         return 'write pr_data.json as {"<owner>/<repo>": {"<pr_number>": {...}}}'
 
 
+# %% a workflow's schedule
+
+
+@dataclass(kw_only=True)
+class InvalidCronExpression(DataclassException, ValueError):
+    """
+    Raised when a text does not name the times a workflow starts at.
+    """
+
+    text: str
+    """
+    The text given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} is not a cron expression GitHub Actions takes"
+
+    def suggest_correction(self) -> str:
+        return (
+            "give the minute, hour, day of the month, month and day of the week, "
+            'separated by spaces, such as "17 7-19 * * 1-5"'
+        )
+
+
 # %% generic bases
 
 
