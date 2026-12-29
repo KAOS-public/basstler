@@ -64,8 +64,8 @@ def pull_request_responses(
             number=NUMBER
         ): RecordedRestResponse.REVIEW_COMMENTS.load(),
         ROUTE.review_threads(number=NUMBER): RecordedRestResponse.REVIEW_THREADS.load(),
-        ROUTE.check_runs(sha=HEAD_SHA): check_runs.load(),
-        ROUTE.commit_status(sha=HEAD_SHA): status.load(),
+        ROUTE.check_runs(commit=HEAD_SHA): check_runs.load(),
+        ROUTE.commit_status(commit=HEAD_SHA): status.load(),
     }
 
 

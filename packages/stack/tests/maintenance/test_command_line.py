@@ -14,6 +14,7 @@ import pytest
 import basstler.maintenance.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.constants import MaintenanceNotice
 from basstler.github.repository_access import ForkPullRequests, PullRequestListState
 from basstler.github.states import RestPullRequestState
@@ -170,7 +171,9 @@ def test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status(
     """
     Distinguishable from a missing board, since the fix is a token rather than a fetch.
     """
-    fork_checkout.run_git("remote", "remove", RemoteName.UPSTREAM)
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.UPSTREAM
+    )
 
     assert (
         run_maintenance(fork_checkout, BoardCommand()).returncode
@@ -262,7 +265,9 @@ def test_a_board_whose_upstream_the_fork_s_action_cannot_read_is_its_own_exit_st
     The fork has no upstream-reviews Action branch, so the read never starts; the fix
     is installing or enabling the Action, not a token or a fetch.
     """
-    fork_checkout.run_git("remote", "remove", RemoteName.UPSTREAM)
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.UPSTREAM
+    )
     fork_checkout.name_the_upstream()
     monkeypatch.chdir(fork_checkout.project_root)
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "a-token")
@@ -289,7 +294,9 @@ def a_checkout_naming_no_upstream(fork_checkout: ForkCheckout) -> ForkCheckout:
     :return: The same checkout, with no upstream remote and no settings naming one, as a
         repository that is not a fork is.
     """
-    fork_checkout.run_git("remote", "remove", RemoteName.UPSTREAM)
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.UPSTREAM
+    )
     return fork_checkout
 
 

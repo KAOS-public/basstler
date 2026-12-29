@@ -12,6 +12,9 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.environment import MeanwhileHookVariable
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
@@ -24,7 +27,7 @@ class SaveDuringPush(StrEnum):
     ``HEAD`` there.
     """
 
-    ITS_OWN_COMMIT = "HEAD"
+    ITS_OWN_COMMIT = SymbolicReference.HEAD.value
     """
     The save's commit arrives, though git reports the push as refused.
     """
@@ -52,7 +55,7 @@ class SaveDuringPush(StrEnum):
         name = "save-meanwhile"
         remote = shlex.quote(repository.notes_remote_path.as_posix())
         repository.run_git(
-            *("config", f"alias.{name}"),
+            *(GitSubcommand.CONFIGURATION, NamedConfigurationKey.ALIAS.key(name=name)),
             f"!git push --quiet --no-verify {remote} "
             f'"{self}:{ScratchBranch.PERSONAL_NOTES}" && {next_command}',
         )
@@ -114,7 +117,7 @@ class LostNotesRemote:
         """
         :return: The file without which git takes the directory for no repository.
         """
-        return self.remote / "HEAD"
+        return self.remote / SymbolicReference.HEAD
 
     @property
     def moved_head(self) -> Path:

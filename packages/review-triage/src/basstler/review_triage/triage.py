@@ -89,6 +89,11 @@ class TriageOutcome:
     The mechanical files left for review to show a rename.
     """
 
+    viewed_files: frozenset[PurePosixPath] = frozenset()
+    """
+    The files left out of the triage because the viewer viewed them as they are.
+    """
+
     @property
     def mechanical_files(self) -> tuple[MechanicalFile, ...]:
         """
@@ -316,11 +321,18 @@ class PullRequestTriager(ChangeKindDetector):
     Picks the mechanical files left for review to show a rename, ``None`` to leave none.
     """
 
-    def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:
+    def triage(
+        self,
+        *,
+        changes: PullRequestChanges,
+        judged_paths: frozenset[PurePosixPath] | None = None,
+    ) -> TriageOutcome:
         """
         :param changes: A pull request and the files it changes.
-        :return: The verdict on each of its files, a file only merges of the base branch
-            changed mechanical without being judged, and a file a recorded plan changed
+        :param judged_paths: The files to judge, ``None`` for all; the renames and moves
+            are found in all of them either way.
+        :return: The verdict on each file judged, one only merges of the base branch
+            changed mechanical without being judged, and one a recorded plan changed
             judged against the plan's replay.
         """
         separated = BaseBranchMergeDetection().separate(changes=changes)
@@ -331,18 +343,39 @@ class PullRequestTriager(ChangeKindDetector):
             )
             for change in separated.merged
         }
-        verdicts |= self.judged_files(triager=triager, changes=separated.own.files)
+        verdicts |= self.judged_files(
+            triager=triager,
+            changes=tuple(
+                change
+                for change in separated.own.files
+                if judged_paths is None or change.path in judged_paths
+            ),
+        )
         renames = triager.context.renames
-        files = tuple(verdicts[change.path] for change in changes.files)
+        files = tuple(
+            verdicts[change.path]
+            for change in changes.files
+            if judged_paths is None or change.path in judged_paths
+        )
         return TriageOutcome(
             pull_request=changes.pull_request,
             renames=renames,
             files=files,
             start=changes.start,
-            samples=()
-            if self.sampling is None
-            else self.sampling.samples(renames=renames, files=files),
+            samples=self.samples(renames=renames, files=files),
         )
+
+    def samples(
+        self, *, renames: RenameMap, files: tuple[FileVerdict, ...]
+    ) -> tuple[ReviewSample, ...]:
+        """
+        :param renames: The renames a pull request makes throughout.
+        :param files: The verdict on each file judged.
+        :return: The mechanical files :attr:`sampling` leaves for review.
+        """
+        if self.sampling is None:
+            return ()
+        return self.sampling.samples(renames=renames, files=files)
 
     def file_triager(self, *, changes: PullRequestChanges) -> ReplayingFileTriager:
         """

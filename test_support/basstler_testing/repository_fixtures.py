@@ -11,6 +11,7 @@ import pytest
 
 from basstler.git.commands import TransientGitSetting
 
+from basstler.git_configuration import GitConfigurationKey
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.scratch_repository import ScratchRepository
@@ -70,12 +71,13 @@ def signed_commits_shown(monkeypatch: pytest.MonkeyPatch) -> None:
     :param monkeypatch: Undoes the settings after the test.
     """
     for setting in (
-        TransientGitSetting(key="commit.gpgSign", value="true"),
-        TransientGitSetting(key="gpg.format", value="openpgp"),
+        TransientGitSetting(key=GitConfigurationKey.SIGNED_COMMITS, value="true"),
+        TransientGitSetting(key=GitConfigurationKey.SIGNING_FORMAT, value="openpgp"),
         TransientGitSetting(
-            key="gpg.program", value=DatasetLocation.SIGNER_STUB.value.as_posix()
+            key=GitConfigurationKey.SIGNING_PROGRAM,
+            value=DatasetLocation.SIGNER_STUB.value.as_posix(),
         ),
-        TransientGitSetting(key="log.showSignature", value="true"),
+        TransientGitSetting(key=GitConfigurationKey.LOG_SHOWS_SIGNATURE, value="true"),
     ):
         for name, value in setting.variables(environment=os.environ).items():
             monkeypatch.setenv(name, value)

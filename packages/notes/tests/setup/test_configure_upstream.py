@@ -15,6 +15,8 @@ import pytest
 
 import basstler.setup.steps
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.personal_notes.access import NotesRepositoryAccess
@@ -29,6 +31,7 @@ from basstler.setup.steps import (
     main,
 )
 from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -248,7 +251,11 @@ def test_the_earlier_settings_are_read_only_where_the_new_ones_are_saved(
         files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
     )
     notes_repository.run_git(
-        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.ORIGIN,
+        ScratchBranch.WORK,
     )
     attempt = GitCommandRunner.attempt
     unanswered = [str(notes_repository.notes_remote_path)]
