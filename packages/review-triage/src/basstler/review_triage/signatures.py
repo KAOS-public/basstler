@@ -173,11 +173,17 @@ class DecoratorPolicy:
         :param definition: A function, method or class.
         :param definitions: The definitions of the commit *definition* is read from.
         :return: Whether every decorator it carries keeps its parameters as written: a
-            known one, or one that commit defines as returning what it decorates.
+            known one, or one that commit defines as returning what it decorates or a
+            wrapper passing the arguments on.
         """
         return all(
             decorator in self.signature_preserving
-            or (decorator is not None and definitions.is_identity(name=decorator))
+            or (
+                decorator is not None
+                and definitions.decorator_keeps_parameters(
+                    name=decorator, decorated=definition
+                )
+            )
             for decorator in definition.decorators
         )
 
