@@ -361,6 +361,49 @@ class DefinitionMoveSample(SampleTrees):
         return "definition-move"
 
 
+class DefinitionMoveAgainstRenameSample(SampleTrees):
+    """
+    A pull request renaming a class in its module and adding a different class of the
+    old name to another module.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-against-rename"
+
+
+class DefinitionMoveAndRenameSample(SampleTrees):
+    """
+    A pull request moving a class to another module under a new name, and importing it
+    from there by that name.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    EDITED_LABELS = "variants/edited_labels.py"
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-and-rename"
+
+
+class AttributeInheritedInHeadSample(SampleTrees):
+    """
+    A pull request dropping a method from a class that now inherits it, while the class
+    adds a method of another name.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "attribute-inherited-in-head"
+
+
 class DefinitionMovePackageRootSample(SampleTrees):
     """
     A pull request moving a class into a new module of a package moved out of ``src/``,

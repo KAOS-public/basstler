@@ -18,7 +18,7 @@ from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.member_renames import MemberRenamer
-from basstler.review_triage.moved_definitions import MovedDefinitions
+from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
@@ -272,20 +272,47 @@ class JudgmentContext:
             return path.parent.parts
         return modules.package(path=path)
 
+    def source_left_by(self, *, definition: MovedDefinition) -> PythonSource:
+        """
+        :param definition: A moved definition.
+        :return: The base version of the module it left, the occurrences proven to
+            refer to a renamed member renamed when it moved under a new name.
+        """
+        if self.member_renamer is None or definition.old_name == definition.new_name:
+            return definition.source
+        renamed = self.member_renamer.renamed_code(
+            text=definition.source_text,
+            code=definition.source_text,
+            module=definition.old_path.parent.text,
+            is_package=definition.source_path.name
+            == PythonFileName.PACKAGE_INITIALIZER,
+        )
+        return PythonSource.from_text(
+            text=renamed.text, package=definition.source_package
+        )
+
     @cached_property
     def substituted(self) -> JudgmentContext:
         """
         This context with :attr:`substitutions` applied as renames.
         """
         return replace(
+            self.add_renames(added=self.substitutions), substitutions=RenameMap()
+        )
+
+    def add_renames(self, *, added: RenameMap) -> JudgmentContext:
+        """
+        :param added: Renames outranking :attr:`renames`.
+        :return: This context applying them too.
+        """
+        return replace(
             self,
             renames=RenameMap.from_decisions(
                 decisions=[
                     RenameDecisions(accepted=self.renames.renames),
-                    RenameDecisions(accepted=self.substitutions.renames),
+                    RenameDecisions(accepted=added.renames),
                 ]
             ),
-            substitutions=RenameMap(),
         )
 
 

@@ -179,7 +179,7 @@ class FileTriager(ChangeKindDetector):
         kinds = self.judged_changes(
             change=replace(change, base_text=renamed.text),
             context=replace(
-                self.context,
+                self.context.add_renames(added=renamed.respelled_imports),
                 optional_prose_renames=renamed.prose_renames,
                 review_reasons=[],
             ),

@@ -4,6 +4,8 @@ Combining the renames of several sources and applying them to identifiers and pr
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
@@ -98,6 +100,17 @@ def test_a_member_rename_the_word_rename_makes_everywhere_is_dropped():
         decisions=[RenameDecisions(accepted=(DETECTED, MEMBER))]
     )
     assert renames.renames == (DETECTED,)
+
+
+def test_a_member_rename_into_another_module_is_kept_beside_the_word_rename():
+    """
+    The word rename leaves the member in its module, so it does not make the move.
+    """
+    moved = replace(MEMBER, new="package.other.new_name")
+    renames = RenameMap.from_decisions(
+        decisions=[RenameDecisions(accepted=(DETECTED, moved))]
+    )
+    assert renames.renames == (DETECTED, moved)
 
 
 def test_a_member_rename_to_another_name_than_the_word_rename_is_kept():
