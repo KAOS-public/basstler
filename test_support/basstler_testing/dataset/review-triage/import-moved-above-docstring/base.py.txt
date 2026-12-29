@@ -1,0 +1,3 @@
+def load():
+    """Load it."""
+    import os

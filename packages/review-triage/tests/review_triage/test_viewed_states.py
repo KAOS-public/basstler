@@ -4,18 +4,22 @@ Triaging each file of a pull request from where the viewer last viewed it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import Enum
 from http import HTTPStatus
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
 import pytest
 
-from basstler.git.commit_range import CommitRange
+from basstler.git.commit import GitCommit
+from basstler.github.client import GitHubWriter
 from basstler.github.pull_request_changes import (
     PullRequestChangesReader,
     StartCommit,
     StartReason,
 )
+from basstler.github.repository import PullRequestReference
+from basstler.github.review_models import Author
 from basstler.review_triage.comparison import FileNeedingReview, MechanicalFile
 from basstler.review_triage.exceptions import PullRequestHeadMoved
 from basstler.review_triage.file_listing import (
@@ -23,48 +27,55 @@ from basstler.review_triage.file_listing import (
     FileViewedState,
     GraphQLAttempts,
 )
-from basstler.review_triage.outputs import ViewedMarking
+from basstler.review_triage.outputs import MarkdownReport, ViewedMarking
+from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
-from basstler.review_triage.viewed_states import ViewedCheckpoints, ViewedFilesTriage
+from basstler.review_triage.viewed_checkpoints import ViewedCheckpoints
+from basstler.review_triage.viewed_request import MarkViewedRequest, ViewedMarkingRoutes
+from basstler.review_triage.viewed_states import ViewedFilesTriage
 
+from basstler_testing.github.reviewed_pull_request import ReviewedPullRequestReader
 from basstler_testing.scratch_repository import ScratchRepository
+
 from .conftest import (
     SAMPLE_REPOSITORY,
     FileListingWriter,
     RefusingWriter,
-    ReviewedPullRequestReader,
+    WorkflowRepositoryClient,
 )
 from .samples import PullRequestSample, ViewedStateSample
 
 # %% the sample
 
-NEVER_VIEWED = PurePosixPath("reformatted.py")
-"""
-A file the viewer never viewed, its imports reordered.
-"""
 
-VIEWED = PurePosixPath("viewed.py")
-"""
-A file the viewer viewed at the head.
-"""
+class SampleFile(Enum):
+    """
+    The sample's files, named for how the viewer viewed them.
+    """
 
-REVIEWED = PurePosixPath("reviewed.py")
-"""
-A file the viewer viewed at the first commit, its imports reordered since.
-"""
+    NEVER_VIEWED = PurePosixPath("reformatted.py")
+    """
+    Never viewed, its imports reordered.
+    """
 
-UNRECORDED = PurePosixPath("unrecorded.py")
-"""
-A file changed as :data:`REVIEWED` was, viewed at a commit nothing recorded.
-"""
+    VIEWED = PurePosixPath("viewed.py")
+    """
+    Viewed at the head.
+    """
 
-VIEWED_STATES = {VIEWED: FileViewedState.VIEWED, REVIEWED: FileViewedState.DISMISSED}
-"""
-The viewer's state of each file GitHub lists other than unviewed.
-"""
+    REVIEWED = PurePosixPath("reviewed.py")
+    """
+    Its value changed in the first commit, where it was viewed, and its imports were
+    reordered since.
+    """
+
+    UNRECORDED = PurePosixPath("unrecorded.py")
+    """
+    Changed as :attr:`REVIEWED` was, but never viewed.
+    """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ViewedHistory:
     """
     The sample committed: its base, the commit the viewer viewed files at, and its head.
@@ -75,14 +86,19 @@ class ViewedHistory:
     The repository holding the commits.
     """
 
-    commits: CommitRange
+    base_commit: GitCommit
     """
-    The base and the head commit.
+    The commit the pull request started from.
     """
 
-    checkpoint: str
+    viewed_commit: GitCommit
     """
-    The commit the viewer viewed :data:`REVIEWED` and :data:`UNRECORDED` at.
+    The pull request's first commit, which :attr:`SampleFile.REVIEWED` was viewed at.
+    """
+
+    head_commit: GitCommit
+    """
+    The pull request's head commit.
     """
 
     checkpoints: ViewedCheckpoints
@@ -90,183 +106,265 @@ class ViewedHistory:
     Where the heads files were seen viewed at are kept.
     """
 
-    def triage(
-        self,
-        listing_writer: FileListingWriter | RefusingWriter | None = None,
-        account: dict[str, str] | None = None,
-    ) -> TriageOutcome:
+    viewer: Author = Author(login="reviewer")
+    """
+    The account the files are viewed by.
+    """
+
+    @property
+    def pull_request(self) -> PullRequestReference:
         """
-        :param listing_writer: What answers the file listing; the sample's states at
-            the head by default.
-        :param account: The account the credential belongs to, ``None`` for one GitHub
-            names no account for.
+        The sample pull request.
+        """
+        return PullRequestReference(
+            repository=SAMPLE_REPOSITORY,
+            number=PullRequestSample.PAYLOAD.payload()["number"],
+        )
+
+    def triage(self, *, writer: GitHubWriter | None = None) -> TriageOutcome:
+        """
+        :param writer: What answers the file listing, :meth:`listing` when ``None``.
         :return: The sample triaged from where each file was last viewed.
         """
         payload = PullRequestSample.PAYLOAD.payload()
-        payload["base"]["sha"] = self.commits.base_commit
-        payload["head"]["sha"] = self.commits.head_commit
-        reader = ReviewedPullRequestReader(payload, account, [])
+        payload["base"]["sha"] = self.base_commit.object_hash
+        payload["head"]["sha"] = self.head_commit.object_hash
         return ViewedFilesTriage(
-            PullRequestTriager(),
-            PullRequestChangesReader(self.repository.git, reader),
-            SAMPLE_REPOSITORY,
-            FileListingReader(GraphQLAttempts(listing_writer or self.listing())),
-            self.checkpoints,
-        ).outcome(payload["number"])
+            triager=PullRequestTriager(sampling=ReviewSampling()),
+            reader=PullRequestChangesReader(
+                git=self.repository.git,
+                github=ReviewedPullRequestReader(
+                    payload=payload, account=None, reviews=()
+                ),
+            ),
+            pull_request=self.pull_request,
+            listing_reader=FileListingReader(
+                attempts=GraphQLAttempts(github=writer or self.listing())
+            ),
+            checkpoints=self.checkpoints,
+        ).outcome()
 
-    def listing(self, head_commit: str | None = None) -> FileListingWriter:
+    def listing(self) -> FileListingWriter:
         """
-        :param head_commit: The head the listing reports, the sample's by default.
-        :return: A listing of every file of the sample in its viewed state.
+        :return: A listing of every file of the sample at the head, as the viewer has
+            viewed it.
         """
-        paths = tuple(
-            PurePosixPath(path) for path in ViewedStateSample.HEAD_TREE.files()
-        )
         return FileListingWriter(
-            head_commit or self.commits.head_commit, (paths,), dict(VIEWED_STATES)
+            head_commit=self.head_commit.object_hash,
+            pages=(tuple(map(PurePosixPath, ViewedStateSample.HEAD_TREE.files())),),
+            viewed_states={
+                SampleFile.VIEWED.value: FileViewedState.VIEWED,
+                SampleFile.REVIEWED.value: FileViewedState.DISMISSED,
+            },
+            viewer=self.viewer,
+        )
+
+    def record_reviewed_file(
+        self, *, viewer: Author | None = None, commit: GitCommit | None = None
+    ) -> None:
+        """
+        Record :attr:`SampleFile.REVIEWED` as viewed.
+
+        :param viewer: Who viewed it, :attr:`viewer` when ``None``.
+        :param commit: Where, :attr:`viewed_commit` when ``None``.
+        """
+        self.checkpoints.record(
+            viewer=viewer or self.viewer,
+            head_commit=commit or self.viewed_commit,
+            paths=frozenset({SampleFile.REVIEWED.value}),
         )
 
 
 @pytest.fixture
-def viewed_history(
-    scratch_repository: ScratchRepository, tmp_path: Path
-) -> ViewedHistory:
+def viewed_history(scratch_repository: ScratchRepository) -> ViewedHistory:
     """
     :return: The sample committed, nothing recorded about where files were viewed.
     """
-    for tree in (
-        ViewedStateSample.BASE_TREE,
-        ViewedStateSample.CHECKPOINT_TREE,
-        ViewedStateSample.HEAD_TREE,
-    ):
+    commits: list[GitCommit] = []
+    for tree in ViewedStateSample:
         for path, text in tree.files().items():
-            scratch_repository.write(path, text)
-        scratch_repository.commit_everything(tree)
-    git = scratch_repository.git
+            scratch_repository.write(relative_path=path, content=text)
+        scratch_repository.commit_everything(message=tree)
+        commits.append(
+            GitCommit(object_hash=scratch_repository.git.commit_at(reference="HEAD"))
+        )
+    base_commit, viewed_commit, head_commit = commits
     return ViewedHistory(
-        scratch_repository,
-        CommitRange(git, git.commit_at("HEAD~2"), git.commit_at("HEAD")),
-        git.commit_at("HEAD~1"),
-        ViewedCheckpoints(tmp_path / "checkpoints.json"),
+        repository=scratch_repository,
+        base_commit=base_commit,
+        viewed_commit=viewed_commit,
+        head_commit=head_commit,
+        checkpoints=ViewedCheckpoints.from_clone(
+            git=scratch_repository.git,
+            pull_request=PullRequestReference(repository=SAMPLE_REPOSITORY, number=7),
+        ),
     )
 
 
-def verdict_of(outcome: TriageOutcome, path: PurePosixPath) -> type:
+def verdict_types(outcome: TriageOutcome) -> dict[PurePosixPath, type]:
     """
     :param outcome: A triaged pull request.
-    :param path: One of its files.
-    :return: The kind of verdict on the file.
+    :return: The kind of verdict on each file judged, by its path.
     """
-    return type(next(file for file in outcome.files if file.change.path == path))
+    return {file.change.path: type(file) for file in outcome.files}
 
 
 # %% each file's start
 
 
-def test_a_file_viewed_at_its_current_content_is_left_out(viewed_history):
+def test_a_file_viewed_as_it_is_now_is_left_out(viewed_history: ViewedHistory):
     """
-    The viewer has seen the file as it is, so it is neither judged nor marked again.
+    The viewer has seen the file as it is, so it is counted but not judged.
     """
     outcome = viewed_history.triage()
+    assert outcome.viewed_files == frozenset({SampleFile.VIEWED.value})
+    assert SampleFile.VIEWED.value not in verdict_types(outcome)
+
+
+def test_a_file_never_viewed_is_judged_from_the_merge_base(
+    viewed_history: ViewedHistory,
+):
+    """
+    Over the whole change one file's imports alone change and another's value does.
+    """
+    verdicts = verdict_types(viewed_history.triage())
+    assert verdicts[SampleFile.NEVER_VIEWED.value] is MechanicalFile
+    assert verdicts[SampleFile.UNRECORDED.value] is FileNeedingReview
+
+
+def test_a_file_changed_since_it_was_viewed_is_judged_from_there(
+    viewed_history: ViewedHistory,
+):
+    """
+    Only the file's imports changed since the commit it was viewed at.
+    """
+    viewed_history.record_reviewed_file()
     assert (
-        outcome.viewed_files,
-        VIEWED in {file.change.path for file in outcome.files},
-    ) == (
-        frozenset({VIEWED}),
-        False,
+        verdict_types(viewed_history.triage())[SampleFile.REVIEWED.value]
+        is MechanicalFile
     )
 
 
-def test_a_file_never_viewed_is_judged_from_the_merge_base(viewed_history):
-    """
-    A file whose imports alone change is mechanical over the whole change.
-    """
-    assert verdict_of(viewed_history.triage(), NEVER_VIEWED) is MechanicalFile
-
-
-def test_a_file_changed_since_it_was_viewed_is_judged_from_where_it_was_viewed(
-    viewed_history,
+def test_without_a_record_a_file_changed_since_it_was_viewed_is_judged_whole(
+    viewed_history: ViewedHistory,
 ):
     """
-    The viewer read the file's change up to the commit it was viewed at, and only its
-    imports changed since.
+    Nothing says which version the viewer saw, so its changed value needs review.
     """
-    viewed_history.checkpoints.record(viewed_history.checkpoint, frozenset({REVIEWED}))
-    assert verdict_of(viewed_history.triage(), REVIEWED) is MechanicalFile
+    assert (
+        verdict_types(viewed_history.triage())[SampleFile.REVIEWED.value]
+        is FileNeedingReview
+    )
 
 
-def test_a_file_changed_since_it_was_viewed_where_nothing_recorded_is_judged_whole(
-    viewed_history,
-):
+def test_another_account_s_record_does_not_count(viewed_history: ViewedHistory):
     """
-    Without the commit it was viewed at, the file's whole change is judged, which
-    changes its value.
+    What another account of the same clone viewed, this viewer has not seen.
     """
-    assert verdict_of(viewed_history.triage(), REVIEWED) is FileNeedingReview
+    viewed_history.record_reviewed_file(viewer=Author(login="somebody-else"))
+    assert (
+        verdict_types(viewed_history.triage())[SampleFile.REVIEWED.value]
+        is FileNeedingReview
+    )
 
 
 def test_a_file_viewed_at_a_commit_the_head_does_not_contain_is_judged_whole(
-    viewed_history,
+    viewed_history: ViewedHistory,
 ):
     """
-    A commit pushed over, such as before a rebase, says nothing of the head's history.
+    A commit pushed over, as by a rebase, is no part of the head's history.
     """
     repository = viewed_history.repository
-    repository.run_git("checkout", "--quiet", "--detach", viewed_history.checkpoint)
-    repository.write(str(REVIEWED), "VALUE = 1\n")
-    repository.commit_everything("pushed over")
-    pushed_over = repository.git.commit_at("HEAD")
-    viewed_history.checkpoints.record(pushed_over, frozenset({REVIEWED}))
-    assert verdict_of(viewed_history.triage(), REVIEWED) is FileNeedingReview
+    repository.run_git(
+        "checkout", "--quiet", "--detach", viewed_history.viewed_commit.object_hash
+    )
+    repository.run_git("commit", "--quiet", "--allow-empty", "-m", "pushed over")
+    viewed_history.record_reviewed_file(
+        commit=GitCommit(object_hash=repository.git.commit_at(reference="HEAD"))
+    )
+    assert (
+        verdict_types(viewed_history.triage())[SampleFile.REVIEWED.value]
+        is FileNeedingReview
+    )
 
 
-def test_the_files_viewed_at_the_head_are_recorded_as_viewed_there(viewed_history):
+# %% what is recorded
+
+
+def test_the_files_seen_viewed_are_recorded_at_the_head(viewed_history: ViewedHistory):
     """
-    A file the viewer has viewed changes again later; it is then judged from here.
+    A viewed file is judged from this head once a later commit changes it.
     """
     viewed_history.triage()
-    assert viewed_history.checkpoints.read() == {
-        VIEWED: viewed_history.commits.head_commit
+    assert viewed_history.checkpoints.viewed_commits(viewer=viewed_history.viewer) == {
+        SampleFile.VIEWED.value: viewed_history.head_commit
     }
 
 
-# %% marking
-
-
-def test_marking_records_the_marked_files_as_viewed_at_the_head(viewed_history):
+def test_the_files_the_command_marks_are_recorded_at_the_head(
+    viewed_history: ViewedHistory,
+):
     """
-    The files marked viewed are judged from the head once they change again.
+    Files marked by the route ``mark-viewed`` takes are recorded beside the viewed one.
     """
     outcome = viewed_history.triage()
-    ViewedMarking(
-        viewed_history.listing(), checkpoints=viewed_history.checkpoints
-    ).publish(outcome)
-    head = viewed_history.commits.head_commit
-    assert viewed_history.checkpoints.read() == {
-        VIEWED: head,
-        **{file.change.path: head for file in outcome.mechanical_files},
-    }
+    ViewedMarkingRoutes(
+        marking=ViewedMarking(
+            github=viewed_history.listing(), checkpoints=viewed_history.checkpoints
+        ),
+        request=MarkViewedRequest(
+            workflow_repository=SAMPLE_REPOSITORY,
+            pull_request=viewed_history.pull_request,
+        ),
+        client=WorkflowRepositoryClient(),
+    ).mark(outcome=outcome)
+    assert viewed_history.checkpoints.viewed_commits(
+        viewer=viewed_history.viewer
+    ) == dict.fromkeys(
+        [
+            SampleFile.VIEWED.value,
+            *(file.change.path for file in outcome.files_to_mark_viewed),
+        ],
+        viewed_history.head_commit,
+    )
+
+
+# %% the report
+
+
+def test_the_report_counts_the_files_left_out(viewed_history: ViewedHistory):
+    """
+    The report says how many files it does not mention.
+    """
+    outcome = viewed_history.triage()
+    assert (
+        "Left out, as you viewed them as they are now: "
+        f"{len(outcome.viewed_files)}." in MarkdownReport().render(outcome=outcome)
+    )
 
 
 # %% the listing
 
 
-def test_without_the_listing_the_triage_starts_where_the_last_review_starts(
-    viewed_history,
+def test_without_the_listing_the_triage_starts_at_the_last_review(
+    viewed_history: ViewedHistory,
 ):
     """
-    A credential GraphQL refuses, as in a cloud session, triages from the last review,
-    here the merge base for an account GitHub names nobody for.
+    Where GraphQL is refused, as in a cloud session, the last review is the start; an
+    account GitHub names nobody for has none, so its triage starts at the merge base.
     """
-    outcome = viewed_history.triage(RefusingWriter(HTTPStatus.FORBIDDEN))
+    outcome = viewed_history.triage(writer=RefusingWriter(status=HTTPStatus.FORBIDDEN))
     assert outcome.start == StartCommit(
-        viewed_history.commits.base_commit, StartReason.MERGE_BASE
+        commit=viewed_history.base_commit, reason=StartReason.MERGE_BASE
     )
 
 
-def test_a_listing_at_another_head_is_refused(viewed_history):
+def test_a_listing_at_another_head_is_refused(viewed_history: ViewedHistory):
     """
     The viewed states of another head say nothing of this one's files.
     """
+    moved = replace(
+        viewed_history.listing(), head_commit=viewed_history.viewed_commit.object_hash
+    )
     with pytest.raises(PullRequestHeadMoved):
-        viewed_history.triage(viewed_history.listing(viewed_history.checkpoint))
+        viewed_history.triage(writer=moved)

@@ -25,4 +25,4 @@ def clone(remote: Path, clone: Path) -> None:
     """
     Clone *remote* into *clone*.
     """
-    git(clone.parent, "clone", "--quiet", remote.as_uri(), str(clone))
+    git(clone.parent, "clone", "--quiet", remote.resolve().as_uri(), str(clone))

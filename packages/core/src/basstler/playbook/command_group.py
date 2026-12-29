@@ -11,7 +11,7 @@ from cyclopts import App
 from basstler.playbook.component import PlaybookComponent
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommandGroup(PlaybookComponent):
     """
     A command tree mounted on ``basstler`` under its own name.

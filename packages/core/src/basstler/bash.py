@@ -5,7 +5,9 @@ The bash the plugin's scripts and its shell configuration run in.
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
+import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -34,10 +36,125 @@ class LocatedProgram(StrEnum):
     """
 
 
+# %% bash's syntax
+
+
+class ShellMetacharacter(StrEnum):
+    """
+    The characters that, unquoted, end a word and start an operator.
+    """
+
+    PIPE = "|"
+    """
+    Feeds one command's output to the next.
+    """
+
+    BACKGROUND = "&"
+    """
+    Runs the command before it in the background, and doubled, chains a command.
+    """
+
+    COMMAND_SEPARATOR = ";"
+    """
+    Ends a command, running the next after it.
+    """
+
+    SUBSHELL_START = "("
+    """
+    Opens a subshell.
+    """
+
+    SUBSHELL_END = ")"
+    """
+    Closes a subshell.
+    """
+
+    INPUT_REDIRECTION = "<"
+    """
+    Reads a command's input from a file.
+    """
+
+    OUTPUT_REDIRECTION = ">"
+    """
+    Writes a command's output to a file.
+    """
+
+
+class ShellExpansionCharacter(StrEnum):
+    """
+    The characters that make the shell replace text with a value, also inside double
+    quotes.
+    """
+
+    PARAMETER_EXPANSION = "$"
+    """
+    Starts a variable's or a special parameter's value.
+    """
+
+    COMMAND_SUBSTITUTION = "`"
+    """
+    Encloses a command whose output replaces it.
+    """
+
+
+class ShellQuote(StrEnum):
+    """
+    The characters that quote what follows them.
+    """
+
+    SINGLE_QUOTE = "'"
+    """
+    Encloses text the shell leaves entirely as written.
+    """
+
+    DOUBLE_QUOTE = '"'
+    """
+    Encloses text the shell leaves as written but for expansions.
+    """
+
+    ESCAPE = "\\"
+    """
+    Quotes the one character after it.
+    """
+
+
+class GitBashWordCharacter(StrEnum):
+    """
+    The characters that make Git Bash change a word of the command line a Windows
+    program starts it with, unless the word is quoted.
+    """
+
+    QUOTE = ShellQuote.SINGLE_QUOTE
+    """
+    Starts quoted text, which takes in the words after it.
+    """
+
+    BRACE = "{"
+    """
+    Starts a list of alternatives, each becoming a word of its own.
+    """
+
+
+class ShellListOperator(StrEnum):
+    """
+    The operators that run one command after another.
+    """
+
+    AND = "&&"
+    """
+    Runs the next command only when the one before succeeded.
+    """
+
+    SEQUENTIAL = ShellMetacharacter.COMMAND_SEPARATOR
+    """
+    Runs the next command after the one before, whatever its exit status.
+    """
+
+
 # %% the bash itself
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Bash:
     """
     A bash program, named by its full path so Windows cannot start WSL's launcher in its
@@ -50,7 +167,7 @@ class Bash:
     """
 
     @classmethod
-    def locate(cls, environment: Mapping[str, str]) -> Bash:
+    def locate(cls, *, environment: Mapping[str, str]) -> Bash:
         """
         Find the bash to run scripts in: the one Claude Code is configured with, else the
         first on the search path, else the one installed with the git on the search
@@ -63,24 +180,26 @@ class Bash:
         """
         configured = environment.get(ClaudeCodeVariable.GIT_BASH_PATH)
         if configured:
-            return cls(Path(configured))
+            return cls(executable=Path(configured))
         found = list(
             cls.candidates(
-                environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH)
+                search_path=environment.get(
+                    OperatingSystemVariable.EXECUTABLE_SEARCH_PATH
+                )
             )
         )
         windows_directory = environment.get(OperatingSystemVariable.WINDOWS_DIRECTORY)
         usable = [
             candidate
             for candidate in found
-            if not cls.is_within(candidate, windows_directory)
+            if not cls.is_within(program=candidate, directory=windows_directory)
         ]
         if not usable:
             raise BashNotFoundError(passed_over=found)
-        return cls(usable[0])
+        return cls(executable=usable[0])
 
     @staticmethod
-    def candidates(search_path: str | None) -> Iterator[Path]:
+    def candidates(*, search_path: str | None) -> Iterator[Path]:
         """
         :param search_path: The directories to search, the process's own when ``None``.
         :return: Every bash found, in the order they are preferred: the first on the
@@ -101,7 +220,7 @@ class Bash:
                 yield Path(beside_git)
 
     @staticmethod
-    def is_within(program: Path, directory: str | None) -> bool:
+    def is_within(*, program: Path, directory: str | None) -> bool:
         """
         :param program: A program found.
         :param directory: A directory, or ``None`` when there is none.
@@ -119,4 +238,27 @@ class Bash:
         :param arguments: The script to run and its arguments, or ``-c`` and a command.
         :return: The command line running them in this bash.
         """
-        return [str(self.executable), *(os.fspath(argument) for argument in arguments)]
+        words = [os.fspath(argument) for argument in arguments]
+        if not any(self.is_misread_by_git_bash(word=word) for word in words):
+            return [str(self.executable), *words]
+        # One bash hands the words to another as they are. This text holds spaces, so
+        # Python quotes it on the command line.
+        return [
+            str(self.executable),
+            "-c",
+            f'exec "$BASH" {shlex.join(words)} "$@"',
+            LocatedProgram.BASH,
+        ]
+
+    @staticmethod
+    def is_misread_by_git_bash(*, word: str) -> bool:
+        """
+        :param word: A word of a command line.
+        :return: Whether Git Bash changes *word*, which Python quotes only when it holds
+            whitespace.
+        """
+        return (
+            sys.platform == "win32"
+            and any(character in word for character in GitBashWordCharacter)
+            and not any(character.isspace() for character in word)
+        )
