@@ -22,7 +22,7 @@ from basstler.locations import ClaudeCodeVariable
 
 class LocatedProgram(StrEnum):
     """
-    The programs searched for to find bash, by the name a search finds them under.
+    The programs basstler starts by the name a search finds them under.
     """
 
     BASH = "bash"
@@ -32,7 +32,7 @@ class LocatedProgram(StrEnum):
 
     GIT = "git"
     """
-    Git, whose Windows installation ships Git Bash beside it.
+    Git, whose Windows installation also ships the bash to use there.
     """
 
 

@@ -25,6 +25,8 @@ from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
@@ -80,7 +82,7 @@ from basstler.regular_expression import (
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -103,11 +105,6 @@ class SymbolicReferenceListing(StrEnum):
     The text of the line ``git ls-remote --symref`` lists a symbolic reference on.
     """
 
-    HEAD = "HEAD"
-    """
-    The reference naming a repository's default branch.
-    """
-
     BRANCH_GROUP = "branch"
     """
     The name the default branch is read back under.
@@ -125,12 +122,12 @@ class SymbolicReferenceListing(StrEnum):
         """
         return RegularExpression.sequence(
             Anchor.LINE_START,
-            f"ref: {Branch.namespace}/",
+            f"ref: {ReferenceNamespace.BRANCHES}/",
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
                 group=SymbolicReferenceListing.BRANCH_GROUP
             ),
             Separator.WHITESPACE.one_or_more(),
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
             Anchor.LINE_END,
         ).compiled()
 
@@ -361,11 +358,11 @@ class PlanSitePublication:
         :raises GitCommandFailed: If git cannot reach it.
         """
         listed = self.git.run(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.SYMBOLIC_REFERENCES,
             GitOption.END_OF_OPTIONS,
             remote,
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
         )
         match = SymbolicReferenceListing.default_branch_line().search(listed)
         return RemoteBranch(
@@ -840,7 +837,7 @@ class PlanSitePublication:
         default_tip = default_branch.fetch()
         if (
             not default_tip
-            or self.git.file_at(commit=default_tip, path=location) is None
+            or self.git.file_at(revision=default_tip, path=location) is None
         ):
             return None
         if notes_details is None:
@@ -856,7 +853,7 @@ class PlanSitePublication:
         if removal.is_declined(github=self.github):
             return None
         return lambda: self.propose_merge_workflow_removal(
-            removal=removal, default_tip=GitCommit(object_hash=default_tip)
+            removal=removal, default_tip=default_tip
         )
 
     def propose_merge_workflow_removal(
@@ -878,17 +875,15 @@ class PlanSitePublication:
         head_tip = head.fetch()
         removed_on_head = (
             head_tip is not None
-            and self.git.share_history(first=head_tip, second=default_tip.object_hash)
-            and self.git.file_at(commit=head_tip, path=location) is None
+            and self.git.share_history(first=head_tip, second=default_tip)
+            and self.git.file_at(revision=head_tip, path=location) is None
         )
         if not removed_on_head:
             if head_tip is not None:
-                self.raise_if_refused(
-                    push=head.delete(tip=GitCommit(object_hash=head_tip))
-                )
+                self.raise_if_refused(push=head.delete(tip=head_tip))
             self.raise_if_refused(
                 push=head.attempt_create(
-                    parent=default_tip.object_hash,
+                    parent=default_tip,
                     files={},
                     message="Stop starting the plan site build on every merge",
                     removed_paths=(location,),
@@ -1068,7 +1063,7 @@ def publish(
     elif fetch.notes is not None:
         site = SiteRepository.recorded_in(
             read_file=lambda path: notes.git.read_file_at(
-                commit=fetch.notes.commit, path=path
+                revision=fetch.notes.commit, path=path
             )
         )
     return PlanSitePublication.from_notes(

@@ -14,6 +14,10 @@ from typing import Any
 
 import pytest
 
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubFullReader,
@@ -22,7 +26,6 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.pull_request_changes import (
@@ -187,7 +190,7 @@ def listing_of(triage: TriageOutcome) -> FileListingWriter:
     :return: A listing of every file it changes, on one page, at its triaged head.
     """
     return FileListingWriter(
-        head_commit=triage.pull_request.head_commit,
+        head_commit=triage.pull_request.head.commit,
         pages=(tuple(file.change.path for file in triage.files),),
     )
 
@@ -309,17 +312,17 @@ def commit_trees(
     for path, text in base_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
+    scratch_repository.run_git(
+        GitSubcommand.REMOVE, GitOption.RECURSIVE, GitOption.QUIET, "."
+    )
     for path, text in head_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=head_message)
     return CommitRange(
         git=scratch_repository.git,
-        base_commit=GitCommit(object_hash=base_commit),
-        head_commit=GitCommit(
-            object_hash=scratch_repository.git.commit_at(reference="HEAD")
-        ),
+        base_commit=base_commit,
+        head_commit=scratch_repository.git.commit_at(revision=UnresolvedRevision.head),
     )
 
 

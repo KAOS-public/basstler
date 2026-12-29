@@ -11,6 +11,7 @@ from pathlib import Path
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.playbook.component import PlaybookComponent
@@ -147,7 +148,7 @@ class IgnoredLocalInstructionsCheck(SetupCheck):
     def result(self, *, clone: InspectedClone) -> CheckResult:
         file_name = ProjectLocation.LOCAL_INSTRUCTIONS.as_posix()
         search = GitCommandRunner(working_directory=clone.project_root).attempt(
-            "check-ignore", file_name
+            GitSubcommand.CHECK_IGNORE, file_name
         )
         if search.exit_status == NOT_IGNORED_STATUS:
             return CheckResult(

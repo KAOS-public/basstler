@@ -14,6 +14,11 @@ import yaml
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
@@ -112,7 +117,11 @@ def fetch_notes(
         files={path.as_posix(): text for path, text in files.items() if path != absent},
         message="Write the notes",
     )
-    remote.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, tip)
+    remote.git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES.value,
+        str(tip),
+    )
     return remote.github_repository
 
 
@@ -154,7 +163,7 @@ def test_links_a_tracked_branch_to_its_plan_on_the_site(
     """
     notes = fetch_notes(fork_checkout, SITE.site_url)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "checkout", "-b", branch_name
+        GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, branch_name
     )
 
     assert session_notes(fork_checkout).page_url(site=SITE) == (
@@ -179,7 +188,7 @@ def test_notes_without_a_file_give_the_page_the_others_name(
     """
     notes = fetch_notes(fork_checkout, SITE.site_url, absent=absent)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "checkout", "-b", ITEM.branch
+        GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, ITEM.branch
     )
 
     assert session_notes(fork_checkout).page_url(site=SITE) == (
@@ -196,8 +205,12 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     notes = fetch_notes(fork_checkout, SITE.site_url, RemoteName.UPSTREAM)
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
     notes_url = Remote(git=git, location=RemoteName.UPSTREAM).url
-    git.run("config", PersonalNotesSetting.REMOTE.git_config_key, notes_url)
-    git.run("checkout", "-b", ITEMLESS_BRANCH)
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.REMOTE.git_config_key,
+        notes_url,
+    )
+    git.run(GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, ITEMLESS_BRANCH)
 
     assert notes != GitHubRemote(git=git, location=RemoteName.ORIGIN).github_repository
     assert session_notes(fork_checkout).page_url(site=SITE) == (
@@ -213,7 +226,11 @@ def test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configu
     """
     notes = fetch_notes(fork_checkout, SITE.site_url, RemoteName.UPSTREAM)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "checkout", "-b", ITEMLESS_BRANCH, "--track", f"{RemoteName.UPSTREAM}/main"
+        GitSubcommand.CHECKOUT,
+        GitOption.NEW_BRANCH,
+        ITEMLESS_BRANCH,
+        GitOption.TRACK,
+        f"{RemoteName.UPSTREAM}/main",
     )
     session = session_notes(fork_checkout)
 
@@ -232,7 +249,10 @@ def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
     """
     fetch_notes(fork_checkout, SITE.site_url)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "remote", "set-url", RemoteName.ORIGIN, str(fork_checkout.fork_path)
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        str(fork_checkout.fork_path),
     )
 
     assert session_notes(fork_checkout).page_url(site=SITE) == (SITE.site_url)
@@ -248,7 +268,11 @@ def test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it(
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
     configured = git.configured_remote_url(remote=RemoteName.ORIGIN)
     rewritten = configured.replace(notes.owner, "another-owner")
-    git.run("config", f"url.{rewritten}.insteadOf", configured)
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        NamedConfigurationKey.REPLACED_ADDRESS.key(name=rewritten),
+        configured,
+    )
 
     assert Remote(git=git, location=RemoteName.ORIGIN).url == rewritten
     assert session_notes(fork_checkout).page_url(site=SITE) == (
@@ -269,8 +293,12 @@ def test_notes_that_cannot_be_read_give_no_wider_page(
     """
     fetch_notes(fork_checkout, SITE.site_url)
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
-    git.run("checkout", "-b", ITEM.branch)
-    lose_file(git=git, commit=FetchedBranchReference.PERSONAL_NOTES, path=lost)
+    git.run(GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, ITEM.branch)
+    lose_file(
+        git=git,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
+        path=lost,
+    )
 
     with pytest.raises(GitCommandFailed):
         session_notes(fork_checkout).page_url(site=SITE)
@@ -286,7 +314,9 @@ def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
     The row names the notes branch and the skill that registers the repository.
     """
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD"
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES,
+        SymbolicReference.HEAD,
     )
 
     assert SessionPageReport().run(
@@ -307,7 +337,9 @@ def test_the_row_follows_the_notes_settings_of_the_environment(
     branch_name = "other-notes"
     monkeypatch.setenv(PersonalNotesSetting.BRANCH.environment_variable, branch_name)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD"
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES,
+        SymbolicReference.HEAD,
     )
 
     assert SessionPageReport().run(
@@ -321,7 +353,7 @@ def test_the_row_names_the_site_and_this_session_s_page(fork_checkout: ForkCheck
     """
     fetch_notes(fork_checkout, SITE.site_url)
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "checkout", "-b", ITEM.branch
+        GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, ITEM.branch
     )
 
     report = SessionPageReport().run(project_root=fork_checkout.project_root)
@@ -386,7 +418,7 @@ def test_a_hub_file_that_cannot_be_read_is_not_reported_as_missing(
     fetch_notes(fork_checkout, SITE.site_url)
     lose_file(
         git=GitCommandRunner(working_directory=fork_checkout.project_root),
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 
@@ -400,7 +432,7 @@ def test_a_manifest_that_is_no_yaml_is_named_by_its_path(fork_checkout: ForkChec
     """
     fetch_notes(fork_checkout, SITE.site_url, manifest_text="items: [")
     GitCommandRunner(working_directory=fork_checkout.project_root).run(
-        "checkout", "-b", ITEM.branch
+        GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, ITEM.branch
     )
 
     with pytest.raises(yaml.MarkedYAMLError) as raised:

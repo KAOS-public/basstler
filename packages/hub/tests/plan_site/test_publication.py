@@ -26,14 +26,22 @@ import yaml
 
 import basstler.plan_site.publication
 
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.markdown_code_block import CodeBlockLanguage
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import StackExitCode
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.environment import GitHubCredentialVariable
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandResult,
@@ -253,7 +261,14 @@ def bare_repository(path: Path) -> Path:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
-        ["git", "init", "--quiet", "--bare", "--initial-branch=main", str(path)],
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            GitOption.BARE,
+            GitOption.INITIAL_BRANCH.join_value(value="main"),
+            str(path),
+        ],
         check=True,
         capture_output=True,
     )
@@ -282,8 +297,8 @@ class Publishing:
         """:return: The repository the clone's ``origin`` points at."""
         return Repository.from_remote_url(
             url=self.git(
-                "remote",
-                "get-url",
+                GitSubcommand.REMOTE,
+                RemoteAction.GET_URL,
                 RemoteName.ORIGIN,
                 directory=self.checkout.project_root,
             ).stdout.strip()
@@ -305,9 +320,17 @@ class Publishing:
         path = bare_repository(self.path_of(repository=repository))
         if branch is None:
             return
-        self.git("symbolic-ref", "HEAD", f"refs/heads/{branch}", directory=path)
+        self.git(
+            GitSubcommand.SYMBOLIC_REFERENCE,
+            SymbolicReference.HEAD,
+            f"{ReferenceNamespace.BRANCHES}/{branch}",
+            directory=path,
+        )
         GitCommandRunner(working_directory=self.checkout.project_root).run(
-            "push", "--quiet", path.as_uri(), f"HEAD:refs/heads/{branch}"
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            path.as_uri(),
+            f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{branch}",
         )
 
     def publication(
@@ -334,26 +357,33 @@ class Publishing:
     def git(*arguments: str, directory: Path) -> subprocess.CompletedProcess[str]:
         """:return: The finished git command, run in *directory*."""
         return subprocess.run(
-            ["git", *arguments], cwd=directory, capture_output=True, encoding="utf-8"
+            [LocatedProgram.GIT, *arguments],
+            cwd=directory,
+            capture_output=True,
+            encoding="utf-8",
         )
 
     def file(self, *, repository: Repository, branch: str, path: str) -> str | None:
         """:return: The file on *repository*'s *branch*, ``None`` when it has none."""
         shown = self.git(
-            "show", f"{branch}:{path}", directory=self.path_of(repository=repository)
+            GitSubcommand.SHOW,
+            f"{branch}:{path}",
+            directory=self.path_of(repository=repository),
         )
         return shown.stdout.rstrip("\n") if shown.returncode == 0 else None
 
-    def tip_on_notes(self, *, branch: str) -> str:
+    def tip_on_notes(self, *, branch: str) -> GitCommit:
         """:return: The tip commit of *branch* on the notes repository."""
-        return self.git(
-            "rev-parse", f"refs/heads/{branch}", directory=self.checkout.fork_path
-        ).stdout.strip()
+        return GitCommandRunner(working_directory=self.checkout.fork_path).commit_at(
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{branch}"
+            )
+        )
 
-    def parents_on_notes(self, *, branch: str) -> tuple[str, ...]:
+    def parents_on_notes(self, *, branch: str) -> tuple[GitCommit, ...]:
         """:return: The parents of *branch*'s tip on the notes repository."""
         return GitCommandRunner(working_directory=self.checkout.fork_path).parents_of(
-            commit=self.tip_on_notes(branch=branch)
+            revision=self.tip_on_notes(branch=branch)
         )
 
     def hub_on(self, *, repository: Repository) -> PlanHub | None:
@@ -451,8 +481,8 @@ class Publishing:
         branch, as merging its pull request does.
         """
         self.git(
-            "branch",
-            "--force",
+            GitSubcommand.BRANCH,
+            GitOption.FORCE,
             UPSTREAM_BASE,
             PlanSitePublication.merge_workflow_branch,
             directory=self.checkout.fork_path,
@@ -1013,14 +1043,14 @@ def clone_on_github(
     project = Repository(owner="an-owner", name="a-project")
     publishing.create(repository=project, branch=NOTES_BRANCH)
     fork_checkout.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         RemoteName.ORIGIN,
         publishing.path_of(repository=project).as_uri(),
     )
     publishing.create(repository=publishing.site.repository)
     fork_checkout.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         ScratchRepository.url_rewriting_key(replacement=f"{publishing.root.as_uri()}/"),
         f"https://{Host.GITHUB}/",
     )
@@ -1123,8 +1153,8 @@ def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflo
     )
     published.create(repository=second_repository)
     second.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         RemoteName.ORIGIN,
         published.path_of(repository=second_repository).as_uri(),
     )
@@ -1501,7 +1531,7 @@ def test_a_removal_closed_without_merging_is_not_proposed_again(
     if branch_kept:
         publishing.publication(runs=publishing.runs_none()).remove_merge_workflow()
     notes = publishing.checkout.fork_path
-    before = publishing.git("for-each-ref", directory=notes).stdout
+    before = publishing.git(GitSubcommand.FOR_EACH_REFERENCE, directory=notes).stdout
     client = publishing.runs(
         site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
@@ -1511,7 +1541,10 @@ def test_a_removal_closed_without_merging_is_not_proposed_again(
     step = publishing.publication(runs=client).remove_merge_workflow()
 
     assert (step, client.writes) == (None, [])
-    assert publishing.git("for-each-ref", directory=notes).stdout == before
+    assert (
+        publishing.git(GitSubcommand.FOR_EACH_REFERENCE, directory=notes).stdout
+        == before
+    )
     assert (branch in before) is branch_kept
 
 
@@ -1559,7 +1592,10 @@ def test_a_removal_another_session_just_pushed_is_not_deleted(
     slow = publishing.publication(runs=publishing.runs_none())
     branch = slow.merge_workflow_branch
     publishing.git(
-        "branch", branch, UPSTREAM_BASE, directory=publishing.checkout.fork_path
+        GitSubcommand.BRANCH,
+        branch,
+        UPSTREAM_BASE,
+        directory=publishing.checkout.fork_path,
     )
     propose = slow.prepare_merge_workflow_removal()
     share_history = GitCommandRunner.share_history
@@ -1590,9 +1626,14 @@ def test_the_removal_follows_the_notes_repository_s_default_branch(
 ):
     """The removal follows the notes repository s default branch."""
     notes_path = installed_merge_workflow.checkout.fork_path
-    installed_merge_workflow.git("branch", "trunk", UPSTREAM_BASE, directory=notes_path)
     installed_merge_workflow.git(
-        "symbolic-ref", "HEAD", "refs/heads/trunk", directory=notes_path
+        GitSubcommand.BRANCH, "trunk", UPSTREAM_BASE, directory=notes_path
+    )
+    installed_merge_workflow.git(
+        GitSubcommand.SYMBOLIC_REFERENCE,
+        SymbolicReference.HEAD,
+        f"{ReferenceNamespace.BRANCHES}/trunk",
+        directory=notes_path,
     )
     client = installed_merge_workflow.runs(
         site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
@@ -1833,15 +1874,27 @@ def test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing(
     """
     publishing = former_address_site_workflow
     site_repository = publishing.path_of(repository=publishing.site.repository)
-    before = publishing.git("for-each-ref", directory=site_repository).stdout
+    before = publishing.git(
+        GitSubcommand.FOR_EACH_REFERENCE, directory=site_repository
+    ).stdout
 
     write = publishing.publication(
         runs=publishing.runs_none()
     ).prepare_site_workflow_refresh()
 
-    assert publishing.git("for-each-ref", directory=site_repository).stdout == before
+    assert (
+        publishing.git(
+            GitSubcommand.FOR_EACH_REFERENCE, directory=site_repository
+        ).stdout
+        == before
+    )
     write()
-    assert publishing.git("for-each-ref", directory=site_repository).stdout != before
+    assert (
+        publishing.git(
+            GitSubcommand.FOR_EACH_REFERENCE, directory=site_repository
+        ).stdout
+        != before
+    )
 
 
 # %% a session start keeping the plan site's workflows current
@@ -1857,7 +1910,7 @@ def session_start_rows(
     """
     project_root = published.checkout.project_root
     GitCommandRunner(working_directory=project_root).run(
-        "fetch",
+        RemoteSubcommand.FETCH,
         RemoteName.ORIGIN,
         f"{NOTES_BRANCH}:{FetchedBranchReference.PERSONAL_NOTES}",
     )
@@ -2011,14 +2064,19 @@ def test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing(
     """
     client = installed_merge_workflow.runs_none()
     notes = installed_merge_workflow.checkout.fork_path
-    before = installed_merge_workflow.git("for-each-ref", directory=notes).stdout
+    before = installed_merge_workflow.git(
+        GitSubcommand.FOR_EACH_REFERENCE, directory=notes
+    ).stdout
 
     propose = installed_merge_workflow.publication(
         runs=client
     ).prepare_merge_workflow_removal()
 
     assert (
-        installed_merge_workflow.git("for-each-ref", directory=notes).stdout == before
+        installed_merge_workflow.git(
+            GitSubcommand.FOR_EACH_REFERENCE, directory=notes
+        ).stdout
+        == before
     )
     assert client.writes == []
     propose()
@@ -2363,8 +2421,8 @@ def registering_beside_private_work(
     )
     published.create(repository=second_repository)
     second.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         RemoteName.ORIGIN,
         published.path_of(repository=second_repository).as_uri(),
     )
@@ -3213,7 +3271,7 @@ def refused_push(error_output: DatasetLocation) -> PublicationPushRefusedError:
     """
     return PublicationPushRefusedError.from_push(
         push=GitCommandResult(
-            arguments=("push",),
+            arguments=(RemoteSubcommand.PUSH,),
             exit_status=1,
             output="",
             error_output=error_output.read_text(encoding="utf-8").strip(),

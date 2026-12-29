@@ -19,6 +19,8 @@ from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation, WorkspaceLocation
 from basstler_testing.constants.paths import (
     CodeRulesSettingsSnippet,
@@ -37,7 +39,9 @@ def project_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     :return: An empty repository, made the working directory.
     """
-    GitCommandRunner(working_directory=tmp_path).run("init", "--quiet")
+    GitCommandRunner(working_directory=tmp_path).run(
+        GitSubcommand.INITIALIZE, GitOption.QUIET
+    )
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -126,7 +130,7 @@ def test_a_playbook_among_the_files_a_repository_excludes_is_not_read(
         Path("excluded") / ProjectLocation.PLAYBOOK,
     )
     GitCommandRunner(working_directory=project_root).run(
-        "add", playbook.relative_to(project_root).as_posix()
+        GitSubcommand.ADD, playbook.relative_to(project_root).as_posix()
     )
 
     assert check([playbook], all_lines=True) == CodeRulesExitCode.SUCCESS
