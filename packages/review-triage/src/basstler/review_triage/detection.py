@@ -46,15 +46,7 @@ class RenameDetection(RenameSource):
         return "diff"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
-        candidates = RenameCandidates()
-        for change in changes.files:
-            if PythonComparison.applies(change=change):
-                self.collect(
-                    base=PythonSource.from_text(text=change.base_text),
-                    head=PythonSource.from_text(text=change.head_text),
-                    candidates=candidates,
-                )
-        consistent = candidates.consistent()
+        consistent = self.candidates(changes=changes).consistent()
         kept_in_head = changes.commits.head_tree.mentioned_words(
             words=frozenset(consistent)
         )
@@ -68,6 +60,22 @@ class RenameDetection(RenameSource):
                 if old not in kept_in_head and new not in already_in_base
             )
         )
+
+    @classmethod
+    def candidates(cls, *, changes: PullRequestChanges) -> RenameCandidates:
+        """
+        :param changes: A pull request and the files it changes.
+        :return: Every substitution of an identifier its diff makes.
+        """
+        candidates = RenameCandidates()
+        for change in changes.files:
+            if PythonComparison.applies(change=change):
+                cls.collect(
+                    base=PythonSource.from_text(text=change.base_text),
+                    head=PythonSource.from_text(text=change.head_text),
+                    candidates=candidates,
+                )
+        return candidates
 
     @staticmethod
     def collect(
@@ -167,9 +175,7 @@ class MemberRenameDetection(RenameSource):
             )
             for change in modules
         }
-        candidates = RenameCandidates()
-        for base, head in sources.values():
-            RenameDetection.collect(base=base, head=head, candidates=candidates)
+        candidates = RenameDetection.candidates(changes=changes)
         base_modules = CommitModules(tree=changes.commits.base_tree)
         head_modules = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
@@ -189,9 +195,10 @@ class MemberRenameDetection(RenameSource):
                 else:
                     renames.append(rename)
         renames.extend(
-            HierarchyCheck(resolver=MemberResolver(modules=base_modules)).consistent(
-                renames=attributes
-            )
+            HierarchyCheck(
+                base_commit_resolver=MemberResolver(modules=base_modules),
+                head_commit_resolver=MemberResolver(modules=head_modules),
+            ).consistent(renames=attributes)
         )
         return RenameDecisions(
             accepted=tuple(sorted(renames, key=lambda rename: rename.old))
@@ -293,9 +300,14 @@ class HierarchyCheck:
     did.
     """
 
-    resolver: MemberResolver
+    base_commit_resolver: MemberResolver
     """
     What the base commit's names refer to.
+    """
+
+    head_commit_resolver: MemberResolver
+    """
+    What the head commit's names refer to.
     """
 
     subclasses: dict[ModuleMember, list[PossibleSubclass] | None] = field(
@@ -329,20 +341,27 @@ class HierarchyCheck:
         :param rename: The rename of a class attribute.
         :param kept: The renames of class attributes kept so far.
         :return: Whether no ancestor or possible subclass of its class defines the new
-            name, and each that defines the old name renames it alike.
+            name, each that defines the old name renames it alike, and the class does
+            not still inherit the old name in the head commit.
         """
         owner = rename.definition.owner
         if owner not in self.subclasses:
-            self.subclasses[owner] = self.resolver.possible_subclasses(member=owner)
+            self.subclasses[owner] = self.base_commit_resolver.possible_subclasses(
+                member=owner
+            )
         subclasses = self.subclasses[owner]
-        ancestors = self.resolver.defining_ancestors(
+        ancestors = self.base_commit_resolver.defining_ancestors(
             member=owner, attribute_name=rename.old_name
         )
         if (
             subclasses is None
             or ancestors is None
-            or self.resolver.defining_ancestors(
+            or self.base_commit_resolver.defining_ancestors(
                 member=owner, attribute_name=rename.new_name
+            )
+            != ()
+            or self.head_commit_resolver.defining_ancestors(
+                member=rename.new_owner, attribute_name=rename.old_name
             )
             != ()
         ):
