@@ -35,7 +35,10 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.review_triage.command_names import ReviewTriageCommand
 from basstler.review_triage.declaration import ArgumentDeclaration, TriageDeclaration
 from basstler.review_triage.exceptions import MissingHeadRepositoryError
-from basstler.review_triage.file_listing import FileListingReader, GraphQLAttempts
+from basstler.review_triage.file_listing import (
+    FileListingReader,
+    RepeatableRequestSender,
+)
 from basstler.review_triage.mechanical_split import MechanicalSplitter
 from basstler.review_triage.outputs import (
     MarkdownReport,
@@ -206,7 +209,7 @@ class TriagePublication:
             reader=PullRequestChangesReader(git=git, github=GitHubRestClient()),
             pull_request=pull_request,
             listing_reader=FileListingReader(
-                attempts=GraphQLAttempts(github=GitHubRestClient())
+                request_sender=RepeatableRequestSender(github=GitHubRestClient())
             ),
             checkpoints=ViewedCheckpoints.from_clone(
                 git=git, pull_request=pull_request

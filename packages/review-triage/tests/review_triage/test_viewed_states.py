@@ -25,7 +25,7 @@ from basstler.review_triage.exceptions import PullRequestHeadMoved
 from basstler.review_triage.file_listing import (
     FileListingReader,
     FileViewedState,
-    GraphQLAttempts,
+    RepeatableRequestSender,
 )
 from basstler.review_triage.outputs import MarkdownReport, ViewedMarking
 from basstler.review_triage.review_samples import ReviewSampling
@@ -139,7 +139,7 @@ class ViewedHistory:
             ),
             pull_request=self.pull_request,
             listing_reader=FileListingReader(
-                attempts=GraphQLAttempts(github=writer or self.listing())
+                request_sender=RepeatableRequestSender(github=writer or self.listing())
             ),
             checkpoints=self.checkpoints,
         ).outcome()
