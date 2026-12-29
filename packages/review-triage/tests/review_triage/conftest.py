@@ -113,7 +113,7 @@ class FileListingWriter(GitHubWriter):
     entry of :attr:`pages`, and every other request with an empty result.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit the listing reports.
     """
@@ -187,7 +187,7 @@ def listing_of(triage: TriageOutcome) -> FileListingWriter:
     :return: A listing of every file it changes, on one page, at its triaged head.
     """
     return FileListingWriter(
-        head_commit=triage.pull_request.head.commit,
+        head_commit=triage.pull_request.head_commit,
         pages=(tuple(file.change.path for file in triage.files),),
     )
 
