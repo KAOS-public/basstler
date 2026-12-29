@@ -14,8 +14,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 import basstler.plan.check_scope_overlap
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation
 from basstler.plan.check_scope_overlap import (
     Candidate,

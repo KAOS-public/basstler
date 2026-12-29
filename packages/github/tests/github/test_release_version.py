@@ -21,10 +21,10 @@ from basstler.environment import GitHubActionsVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import (
     MalformedVersion,
     MergedPullRequest,

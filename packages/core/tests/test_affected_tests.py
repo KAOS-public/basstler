@@ -49,10 +49,10 @@ from basstler.environment import (
     GitHubActionsVariable,
     PythonVariable,
 )
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace

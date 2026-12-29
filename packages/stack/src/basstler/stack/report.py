@@ -10,9 +10,9 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.class_property import classproperty
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitMergeTreeExitCode
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.model import BranchStatus, Stack, StackBranch
 from basstler.standard_streams import StandardStreamHandler

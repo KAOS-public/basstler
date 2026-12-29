@@ -26,9 +26,9 @@ from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import TextFile
 from basstler_testing.code_rules.fix_example import FixExample
 from basstler_testing.constants.paths import (

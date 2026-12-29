@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.git.repository import GitRepository
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 
 # %% the branch
 

@@ -23,7 +23,7 @@ from basstler.class_property import classproperty
 from basstler.command_line import Command
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner, ProposedPush
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.remote import GitHubRemote
 from basstler.github.client import GitHubAttemptReader, GitHubRestClient
 from basstler.github.branch_pull_request import BranchPullRequest

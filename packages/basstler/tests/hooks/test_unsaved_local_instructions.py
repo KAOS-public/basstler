@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile

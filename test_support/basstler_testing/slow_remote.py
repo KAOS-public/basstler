@@ -25,11 +25,11 @@ from typing import BinaryIO
 from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
-from basstler.git_vocabulary.configuration import (
+from basstler.git_configuration import (
     GitConfigurationKey,
     NamedConfigurationKey,
 )
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 
 SILENCE_PATIENCE = timedelta(seconds=90)
 """

@@ -14,10 +14,10 @@ import pytest
 
 from basstler.bash import LocatedProgram
 from basstler.directory_tree import DirectoryTree
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import GitHubExecutable
 from basstler.github.issue import PostedIssueComment
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation

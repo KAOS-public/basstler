@@ -20,8 +20,8 @@ from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
@@ -32,7 +32,7 @@ from basstler.maintenance.fast_forward import (
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 FOLLOW_UP_ROW_INDENT = "    "
 """

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import RepositoryStateLocation
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck

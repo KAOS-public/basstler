@@ -16,13 +16,13 @@ from typing import Annotated
 from pydantic import TypeAdapter
 
 from basstler.exit_codes import StackExitCode
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.wire_form import CommitObjectHash
 from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict

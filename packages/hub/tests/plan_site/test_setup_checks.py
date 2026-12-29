@@ -14,7 +14,7 @@ import pytest
 
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.client import GitHubRestClient
 from basstler.github.exceptions import GitHubCredentialUnavailableError
 from basstler.github.repository import Repository

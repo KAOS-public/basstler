@@ -12,8 +12,8 @@ import pytest
 import basstler.stack.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.states import CombinedCheckState
 from basstler.locations import ProjectLocation
 from basstler.stack.__main__ import Command, CommandOption

@@ -14,7 +14,7 @@ import pytest
 import basstler.maintenance.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.constants import MaintenanceNotice
 from basstler.github.repository_access import ForkPullRequests, PullRequestListState
 from basstler.github.states import RestPullRequestState

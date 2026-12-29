@@ -19,9 +19,9 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.locations import PathEnumeration, WorkspaceLocation
 from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (

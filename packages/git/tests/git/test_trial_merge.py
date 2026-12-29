@@ -12,17 +12,17 @@ from pathlib import Path
 import pytest
 
 from basstler.environment import GitCheckoutVariable
-from basstler.git_vocabulary.configuration import (
+from basstler.git_configuration import (
     GitConfigurationKey,
     NamedConfigurationKey,
 )
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitVariable
 from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge, TrialMergeResult
-from basstler.git_vocabulary.reference import RevisionSuffix, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_reference import RevisionSuffix, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation

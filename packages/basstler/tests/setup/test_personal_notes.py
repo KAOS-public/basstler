@@ -18,8 +18,8 @@ import pytest
 from basstler.directory_tree import DirectoryTree
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import PersonalNotesSetupExitCode, SetupCheckExitCode
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubPath, GitHubResponse, GitHubWrite
 from basstler.github.label import NewLabel, RepositoryLabel
 from basstler.github.pull_request_record import (

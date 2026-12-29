@@ -18,10 +18,10 @@ from tempfile import TemporaryDirectory
 from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitLogicalVariable, GitSubcommand
+from basstler.git_subcommand import GitLogicalVariable, GitSubcommand
 from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository

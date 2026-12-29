@@ -12,7 +12,7 @@ from typing import Annotated
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.post import GitHubPost, PostSection
@@ -21,7 +21,7 @@ from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.handover import PlanHandover
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% one original
 

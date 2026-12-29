@@ -12,9 +12,9 @@ import yaml
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.branch import Branch
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.repository import PullRequestReference, Repository

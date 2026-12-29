@@ -17,8 +17,8 @@ from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.personal_notes.exceptions import (

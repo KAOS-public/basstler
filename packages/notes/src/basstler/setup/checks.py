@@ -11,7 +11,7 @@ from pathlib import Path
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.playbook.component import PlaybookComponent

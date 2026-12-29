@@ -9,9 +9,9 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.started_by_git import read_from_git
 
 # %% the state

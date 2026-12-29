@@ -13,8 +13,8 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.actions_budget import ActionsBudget, WorkflowLimits
 from basstler.github.actions_usage import UsageReport
 from basstler.github.contribution import GitHubContribution

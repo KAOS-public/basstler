@@ -19,8 +19,8 @@ from pathlib import Path, PurePosixPath
 
 from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import SystemLocation, WorkspaceLocation
 from basstler.program_call import ProgramCall

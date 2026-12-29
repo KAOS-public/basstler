@@ -25,13 +25,13 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash, LocatedProgram
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.configuration import (
+from basstler.git_configuration import (
     GitConfigurationKey,
     NamedConfigurationKey,
 )
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from basstler.git.commands import HasGitCommandRunner
 from basstler.git.repository import GitRepository
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 
 # %% the remote
 

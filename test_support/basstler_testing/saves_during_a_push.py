@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.environment import MeanwhileHookVariable
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation

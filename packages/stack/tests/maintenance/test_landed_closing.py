@@ -9,9 +9,9 @@ from dataclasses import replace
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.maintenance.commands import RunReportCommand
 from basstler.maintenance.finish_summary import FinishSummary, FinishSummaryHeading
 from basstler.maintenance.promotion import PromotionSummaries

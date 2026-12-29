@@ -10,7 +10,7 @@ from http import HTTPStatus
 import pytest
 
 import basstler.plan_site.build_start
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.github.credential import GitHubCommand
 from basstler.github.repository import Repository

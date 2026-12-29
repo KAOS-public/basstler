@@ -13,8 +13,8 @@ import pytest
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,

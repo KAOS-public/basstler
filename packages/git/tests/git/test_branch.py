@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.repository import GitRepository
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 
 # %% a repository the branch belongs to
 

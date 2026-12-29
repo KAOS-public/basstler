@@ -25,8 +25,8 @@ from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
@@ -82,7 +82,7 @@ from basstler.regular_expression import (
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

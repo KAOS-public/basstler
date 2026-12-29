@@ -9,11 +9,11 @@ from functools import cached_property
 from io import StringIO
 from pathlib import PurePosixPath
 
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import UTF_8
 
 # %% one file's change

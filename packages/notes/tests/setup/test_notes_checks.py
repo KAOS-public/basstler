@@ -21,8 +21,8 @@ from basstler.git.commands import (
     GitCommandTimedOut,
 )
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

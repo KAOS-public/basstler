@@ -39,9 +39,9 @@ from basstler.environment import (
     UvVariable,
 )
 from basstler.exit_codes import ExitCode
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WholeRunLocation, WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall

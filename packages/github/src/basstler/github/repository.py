@@ -18,11 +18,11 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git.revision import Revision
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50

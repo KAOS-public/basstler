@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import HubSite

@@ -15,10 +15,10 @@ from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation

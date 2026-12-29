@@ -16,8 +16,8 @@ from cyclopts import App, Parameter
 
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.playbook import PlaybookFile

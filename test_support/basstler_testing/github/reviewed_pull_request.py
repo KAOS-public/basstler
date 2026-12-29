@@ -17,8 +17,8 @@ import pytest
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubFullReader, GitHubResponse, HttpMethod
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_changes import (

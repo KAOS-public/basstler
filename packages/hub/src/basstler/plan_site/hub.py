@@ -28,9 +28,9 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitCommandSetting
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,
@@ -51,7 +51,7 @@ from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 

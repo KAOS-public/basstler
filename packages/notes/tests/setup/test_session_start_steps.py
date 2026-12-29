@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution

@@ -13,7 +13,7 @@ import pytest
 
 from basstler.bash import LocatedProgram
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
@@ -42,7 +42,7 @@ from basstler.stack.model import (
     SkipReason,
     Stack,
 )
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import IntegrationStrategy
 
 from basstler_testing.constants.paths import DatasetLocation

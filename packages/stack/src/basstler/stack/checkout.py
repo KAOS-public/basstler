@@ -12,11 +12,11 @@ from typing import TYPE_CHECKING
 
 from basstler.bash import LocatedProgram
 from basstler.exceptions import UnresolvableReferenceError
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, RevisionSuffix
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_reference import ReferenceNamespace, RevisionSuffix
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

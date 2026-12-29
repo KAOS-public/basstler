@@ -11,8 +11,8 @@ import pytest
 
 import basstler.maintenance.__main__
 import basstler.maintenance.restack_procedure
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import RestackOutcome
 

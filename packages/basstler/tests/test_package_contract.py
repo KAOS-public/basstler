@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.bash import Bash
 from basstler.class_property import classproperty

@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_description import (

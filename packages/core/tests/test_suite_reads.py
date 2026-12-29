@@ -12,9 +12,9 @@ import pytest
 
 from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WorkspaceLocation
 from basstler.program_call import ProgramCall
 from basstler.suite_reads import DeclaredReads, ReadTracer, SuiteReads, SuiteRecord

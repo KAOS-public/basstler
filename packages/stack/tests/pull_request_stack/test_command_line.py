@@ -12,8 +12,8 @@ from krrood.adapters.json_serializer import from_json, to_json
 
 import basstler.pull_request_stack.command_line
 from basstler.exit_codes import StackExitCode
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.pull_request_stack.command_line import stack_app
 from basstler.pull_request_stack.command_names import StackCommand
 from basstler.pull_request_stack.reader import PullRequestStackReader

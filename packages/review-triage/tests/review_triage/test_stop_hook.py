@@ -12,8 +12,8 @@ from typing import Any
 import pytest
 
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubReader
 from basstler.locations import RepositoryStateLocation
 from basstler.review_triage.stop_hook import SessionPullRequest

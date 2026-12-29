@@ -15,13 +15,13 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.bash import Bash, LocatedProgram
-from basstler.git_vocabulary.configuration import (
+from basstler.git_configuration import (
     GitConfigurationKey,
     NamedConfigurationKey,
 )
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import (
     FileSuffix,
     PluginLocation,

@@ -19,8 +19,8 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import RevisionSuffix, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_reference import RevisionSuffix, SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.built_in_skill import (
     CodeReviewInvocation,
@@ -39,7 +39,7 @@ from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.transcript import SessionTranscript
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

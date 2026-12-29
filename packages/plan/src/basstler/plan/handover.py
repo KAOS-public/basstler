@@ -17,10 +17,10 @@ import rustworkx
 from basstler.bash import LocatedProgram
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation

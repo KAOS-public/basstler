@@ -14,7 +14,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     TransientGitSetting,
 )
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
+from basstler.git_configuration import NamedConfigurationKey
 from basstler.github.repository import GitHubAddress
 
 # %% the runner

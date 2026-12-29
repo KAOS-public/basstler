@@ -17,10 +17,10 @@ from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

@@ -13,10 +13,10 @@ import pytest
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

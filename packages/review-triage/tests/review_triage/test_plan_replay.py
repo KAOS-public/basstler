@@ -14,8 +14,8 @@ import pytest
 from basstler.git.commands import CommitTrailer
 from basstler.git.commit_range import CommitRange
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import PathEnumeration
 from basstler.review_triage.comparison import MechanicalChange, MechanicalFile

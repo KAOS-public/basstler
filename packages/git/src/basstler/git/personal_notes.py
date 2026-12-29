@@ -12,12 +12,12 @@ from pathlib import Path, PurePath
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, RevisionSuffix
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_reference import ReferenceNamespace, RevisionSuffix
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,

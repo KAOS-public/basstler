@@ -15,8 +15,8 @@ import pytest
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation

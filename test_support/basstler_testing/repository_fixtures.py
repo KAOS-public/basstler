@@ -11,7 +11,7 @@ import pytest
 
 from basstler.git.commands import TransientGitSetting
 
-from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_configuration import GitConfigurationKey
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.scratch_repository import ScratchRepository

@@ -9,8 +9,8 @@ from pathlib import PurePath
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import Revision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 
 
 def lose_file(*, git: GitCommandRunner, revision: Revision, path: PurePath) -> None:

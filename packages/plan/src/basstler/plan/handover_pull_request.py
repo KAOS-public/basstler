@@ -20,7 +20,7 @@ from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import Issue, IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -38,7 +38,7 @@ from basstler.plan.handover_continuation import (
 )
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% the description
 

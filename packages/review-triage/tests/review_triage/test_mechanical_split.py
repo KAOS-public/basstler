@@ -13,9 +13,9 @@ import pytest
 from basstler.git.commands import GitCommandFailed
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.github.pull_request_description import PullRequestDescription

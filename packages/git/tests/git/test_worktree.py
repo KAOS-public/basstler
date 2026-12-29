@@ -20,9 +20,9 @@ from basstler.git.worktree import (
     DetachedCheckout,
     ScratchWorktree,
 )
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import WorkspaceLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile

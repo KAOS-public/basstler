@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile

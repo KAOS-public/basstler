@@ -14,9 +14,9 @@ from basstler.git.commit_tree import CommitTree, CommittedFile
 
 from .test_commands import committed_repository
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 
 # %% a commit's files
 

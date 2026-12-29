@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
-from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_reference import SymbolicReference
 
 # %% any revision
 

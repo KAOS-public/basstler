@@ -9,8 +9,8 @@ from cyclopts import CycloptsError
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,

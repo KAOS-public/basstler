@@ -15,9 +15,9 @@ from pathlib import Path, PurePath, PurePosixPath
 
 from basstler.bash import Bash, LocatedProgram
 from basstler.environment import GitCheckoutVariable
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,

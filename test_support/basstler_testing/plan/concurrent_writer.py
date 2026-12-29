@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.plan.merge import PlanVersion
 from basstler.plan.model import PlanDocument
 from basstler.text_file import TextFile

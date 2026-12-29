@@ -291,7 +291,7 @@ class NamedConfigurationKey(StrEnum):
 
 class GitCommandSetting(StrEnum):
     """
-    The settings :attr:`basstler.git_vocabulary.option.GitOption.CONFIGURATION` puts in
+    The settings :attr:`basstler.git_option.GitOption.CONFIGURATION` puts in
     force for one command, each a ``key=value``.
     """
 

@@ -15,8 +15,8 @@ import pytest
 
 import basstler.setup.steps
 from basstler.git.commands import GitCommandResult, GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.personal_notes.access import NotesRepositoryAccess

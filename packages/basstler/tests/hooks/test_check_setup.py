@@ -26,9 +26,9 @@ from basstler.environment import (
 )
 from basstler.exit_codes import INTERRUPTED_EXIT_STATUS, SetupCheckExitCode
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

@@ -13,13 +13,13 @@ from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand
 from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.exceptions import HistoryCutOff
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)

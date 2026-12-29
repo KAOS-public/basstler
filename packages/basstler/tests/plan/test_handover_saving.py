@@ -14,7 +14,7 @@ import pytest
 from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
 from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError

@@ -25,8 +25,8 @@ from basstler.code_rules.package_boundaries import (
 from basstler.git.commands import GitCommandFailed
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile

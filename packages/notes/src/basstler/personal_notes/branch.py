@@ -23,9 +23,9 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitCommandSetting
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteSubcommand,
     WorktreeAction,
@@ -54,7 +54,7 @@ from basstler.shell_configuration import (
     PersonalNotesSettingSource,
 )
 from basstler.text_file import TextFile
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 NOTES_TO_SAVE_REFERENCES = "refs/basstler/notes-to-save"
 """

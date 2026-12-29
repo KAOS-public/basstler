@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.repository_address import RepositoryAddress

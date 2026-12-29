@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,

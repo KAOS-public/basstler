@@ -11,9 +11,9 @@ import pytest
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandFailed
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.maintenance.commands import PushCommand
 
 from basstler_testing.constants.stack import RemoteName, StackBranch

@@ -20,8 +20,8 @@ from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.issue import IssueComment, IssueCommentEdit
 from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import HasRepository, PullRequestReference

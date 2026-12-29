@@ -15,7 +15,7 @@ import yaml
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository_resources import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
@@ -27,7 +27,7 @@ from basstler.personal_notes.branch import (
 )
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% the document
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler_testing.constants.stack import RemoteName
 from basstler.session_tool import BuiltInTool, CloudSessionTool

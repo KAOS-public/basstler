@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 

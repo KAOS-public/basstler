@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanPluginLocation

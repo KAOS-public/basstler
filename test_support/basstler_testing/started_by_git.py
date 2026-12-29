@@ -15,8 +15,8 @@ import pytest
 
 from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 
 # %% what git gives the commands it starts
 

@@ -12,8 +12,8 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.environment import GitCheckoutVariable
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import GitHook, ScratchRepository
 

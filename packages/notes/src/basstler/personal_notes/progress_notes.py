@@ -16,7 +16,7 @@ from krrood.exceptions import DataclassException
 from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_record import (
     PullRequestField,

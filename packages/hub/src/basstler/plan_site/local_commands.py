@@ -19,7 +19,7 @@ from cyclopts import App, Parameter
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
@@ -48,7 +48,7 @@ from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

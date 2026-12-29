@@ -15,7 +15,7 @@ from pydantic_core import core_schema
 
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.json_model import ObjectReader

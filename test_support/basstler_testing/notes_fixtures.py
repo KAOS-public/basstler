@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandResult, GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting

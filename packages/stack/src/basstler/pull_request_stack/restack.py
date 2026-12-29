@@ -21,13 +21,13 @@ from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
 from basstler.git.worktree import BranchInUse, ScratchWorktree
-from basstler.git_vocabulary.configuration import GitCommandSetting
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% what became of each branch
 

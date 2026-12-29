@@ -22,9 +22,9 @@ from basstler.affected_tests import Resolution, UnreadFile
 from basstler.bash import Bash
 from basstler.environment import GitHubActionsVariable
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.github import earlier_tests
 from basstler.github.earlier_tests import EarlierTestsOutput, ShardedRun
 from basstler.github.environment import GitHubActionsOutputVariable

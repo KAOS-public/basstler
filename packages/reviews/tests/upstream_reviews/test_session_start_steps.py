@@ -18,7 +18,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     ProposedPush,
 )
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable

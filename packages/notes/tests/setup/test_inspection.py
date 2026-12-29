@@ -17,8 +17,8 @@ import basstler.setup.inspection
 from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot

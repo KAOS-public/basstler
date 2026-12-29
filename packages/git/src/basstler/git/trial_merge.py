@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git.commands import (
     GitMergeTreeExitCode,
     GitOutputMarker,
@@ -17,7 +17,7 @@ from basstler.git.commands import (
 )
 from basstler.git.revision import Revision
 from basstler.git.worktree import ScratchWorktree
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 
 # %% what a merge gives
 

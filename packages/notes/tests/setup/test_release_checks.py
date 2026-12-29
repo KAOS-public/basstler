@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution

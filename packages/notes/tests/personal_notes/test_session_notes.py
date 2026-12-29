@@ -10,7 +10,7 @@ from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.personal_notes import PersonalNotesBranch
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

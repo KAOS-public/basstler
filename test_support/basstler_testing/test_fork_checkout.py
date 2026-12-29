@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.environment import GitVariable
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

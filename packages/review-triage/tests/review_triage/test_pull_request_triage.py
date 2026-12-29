@@ -16,10 +16,10 @@ from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.class_property import classproperty
 
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.text_file import TextFile
 
 from basstler.git.commands import GitCommandRunner

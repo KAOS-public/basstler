@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.git.branch import Branch
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader
@@ -18,7 +18,7 @@ from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan.locations import OtherRepositoryNotesLocation
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

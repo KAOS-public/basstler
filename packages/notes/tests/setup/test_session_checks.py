@@ -12,8 +12,8 @@ import pytest
 
 from basstler.git.commands import GitCommandFailed
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository

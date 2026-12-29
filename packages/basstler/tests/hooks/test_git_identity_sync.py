@@ -12,8 +12,8 @@ import subprocess
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.setup.locations import SetupPluginLocation

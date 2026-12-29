@@ -12,13 +12,13 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% how much a branch changes
 

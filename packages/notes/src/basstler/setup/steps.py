@@ -27,7 +27,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import StackSetting

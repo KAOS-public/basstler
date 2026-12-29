@@ -10,7 +10,7 @@ import subprocess
 
 import pytest
 
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation
 
 from ..bash_path import BashPath

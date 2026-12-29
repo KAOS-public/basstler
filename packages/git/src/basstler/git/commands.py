@@ -26,12 +26,12 @@ from basstler.environment import GitCheckoutVariable
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
-from basstler.git_vocabulary.configuration import (
+from basstler.git_configuration import (
     GitCommandSetting,
     GitConfigurationKey,
     NamedConfigurationKey,
 )
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
@@ -47,12 +47,12 @@ from basstler.git.remote_traffic import (
     RemoteTraffic,
 )
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.reference import (
+from basstler.git_reference import (
     ReferenceNamespace,
     RevisionSuffix,
     SymbolicReference,
 )
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteSubcommand,
     WorktreeAction,
@@ -121,8 +121,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git_vocabulary.option.GitOption.NUL_TERMINATED`, and each file name
-    ``git grep`` prints under :attr:`basstler.git_vocabulary.option.GitOption.NUL_AFTER_FILE_NAME`.
+    :attr:`basstler.git_option.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git_option.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"

@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,

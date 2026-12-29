@@ -17,8 +17,8 @@ import yaml
 
 import basstler.plan.item_bootstrap
 from basstler.directory_tree import DirectoryTree
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.repository import PullRequestReference
 from basstler.plan.item_bootstrap.exceptions import PullRequestRefusedError

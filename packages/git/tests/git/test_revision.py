@@ -9,8 +9,8 @@ import pytest
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.stack import StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
 

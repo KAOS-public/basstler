@@ -15,7 +15,7 @@ from typing import Annotated
 from basstler.git.commands import GitCommandRunner, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.wire_form import CommitObjectHash
 from basstler.maintenance.push_visibility import PushVisibilityGuard

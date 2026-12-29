@@ -19,8 +19,8 @@ from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation, WorkspaceLocation
 from basstler_testing.constants.paths import (
     CodeRulesSettingsSnippet,

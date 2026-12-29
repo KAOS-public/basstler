@@ -13,8 +13,8 @@ from basstler.bash import LocatedProgram
 from basstler.git.commands import TransientGitSetting
 from basstler.git.exceptions import SettingKeyWithEqualsSign
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
 

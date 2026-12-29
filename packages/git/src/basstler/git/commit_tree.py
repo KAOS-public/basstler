@@ -9,11 +9,11 @@ from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commit import GitCommit
 
 # %% the files

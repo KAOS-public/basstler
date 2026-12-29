@@ -10,9 +10,9 @@ from time import monotonic
 
 import pytest
 
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.default_branch_sync import (
     FOLLOW_UP_ROW_INDENT,

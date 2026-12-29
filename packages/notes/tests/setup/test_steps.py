@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import basstler.setup.steps
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

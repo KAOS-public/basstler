@@ -26,7 +26,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.git.commands import GitCommandRunner, TransientGitSetting
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubRestClient
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository_access import GitHubRepository

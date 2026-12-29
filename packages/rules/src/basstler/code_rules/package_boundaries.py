@@ -23,8 +23,8 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -35,7 +35,7 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% imports
 

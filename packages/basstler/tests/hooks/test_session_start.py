@@ -23,13 +23,13 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitVariable
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import (
+from basstler.git_option import GitOption
+from basstler.git_reference import (
     ReferenceNamespace,
     RevisionSuffix,
     SymbolicReference,
 )
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteSubcommand,
     WorktreeAction,

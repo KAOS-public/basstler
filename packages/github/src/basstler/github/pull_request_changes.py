@@ -17,7 +17,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubPath

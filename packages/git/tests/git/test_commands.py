@@ -26,15 +26,15 @@ from basstler.git.commands import (
     GitCommandTimedOut,
     TimedOutStatus,
 )
-from basstler.git_vocabulary.configuration import GitConfigurationKey
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
     BisectAction,
     GitLogicalVariable,
     GitSubcommand,

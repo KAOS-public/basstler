@@ -4,7 +4,7 @@ Tests for the options of git commands.
 
 from __future__ import annotations
 
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% an option and its value
 

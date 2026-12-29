@@ -14,8 +14,8 @@ from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.git.commands import GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.playbook.playbook import PlaybookFile
 from basstler.text_file import TextFile
 

@@ -18,9 +18,9 @@ from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 
 if TYPE_CHECKING:
     from types import TracebackType

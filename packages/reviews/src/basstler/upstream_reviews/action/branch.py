@@ -18,8 +18,8 @@ from basstler.class_property import classproperty
 from basstler.git.commands import CommitTrailer, GitCommandResult, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -31,7 +31,7 @@ from basstler.upstream_reviews.environment import UpstreamReviewsVariable
 from basstler.github.basstler_project import BasstlerProject, BasstlerWorkflowInput
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import PullRequestReference
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 # %% the Action branch's names
 

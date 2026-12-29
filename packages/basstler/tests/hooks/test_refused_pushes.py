@@ -14,9 +14,9 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 import basstler.github
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import SymbolicReference
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
 from basstler.plan.locations import PlanPluginLocation

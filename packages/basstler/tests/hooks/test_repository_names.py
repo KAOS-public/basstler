@@ -11,7 +11,7 @@ import pytest
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation

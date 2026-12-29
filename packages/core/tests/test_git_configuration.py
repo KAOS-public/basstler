@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
+from basstler.git_configuration import NamedConfigurationKey
 
 # %% the key of one name
 

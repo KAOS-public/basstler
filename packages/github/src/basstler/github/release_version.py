@@ -23,8 +23,8 @@ from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteSubcommand,
     SubtreeAction,
@@ -37,7 +37,7 @@ from basstler.package_map import Distribution
 from basstler.shared_read import SharedRead
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

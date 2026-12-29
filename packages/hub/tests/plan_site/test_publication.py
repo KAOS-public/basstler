@@ -28,8 +28,8 @@ import basstler.plan_site.publication
 
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,
@@ -41,7 +41,7 @@ from basstler.exit_codes import StackExitCode
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.environment import GitHubCredentialVariable
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandResult,

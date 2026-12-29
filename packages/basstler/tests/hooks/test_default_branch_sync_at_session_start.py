@@ -8,7 +8,7 @@ environment, so it lives with the tests of the distribution that installs every 
 from __future__ import annotations
 
 from basstler.git.revision import UnresolvedRevision
-from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_reference import ReferenceNamespace
 from basstler.locations import PluginLocation
 from basstler.maintenance.default_branch_sync import BaseOutcome, DefaultBranchReport
 

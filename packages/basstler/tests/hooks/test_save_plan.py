@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

@@ -22,9 +22,9 @@ from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git_vocabulary.option import GitOption
-from basstler.git_vocabulary.reference import ReferenceNamespace
-from basstler.git_vocabulary.subcommand import (
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import (
     GitSubcommand,
     RemoteAction,
     RemoteSubcommand,

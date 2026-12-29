@@ -9,10 +9,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 from basstler.code_modification.source_tree import SourceTree
-from basstler.git_vocabulary.option import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
-from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.git_subcommand import GitSubcommand
 from basstler.review_triage.recorded_plans import PlanRecord
 
 # %% the replay

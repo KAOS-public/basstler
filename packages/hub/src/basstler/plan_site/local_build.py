@@ -18,7 +18,7 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.git.commands import TransientGitSetting
-from basstler.git_vocabulary.configuration import NamedConfigurationKey
+from basstler.git_configuration import NamedConfigurationKey
 from basstler.github.client import GitHubRestClient, GitHubWriter
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.pull_request_source import (
