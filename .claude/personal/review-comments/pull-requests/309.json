@@ -1,6 +1,6 @@
 {
   "number": 309,
-  "read_at": "2026-12-29T16:22:17.444966Z",
+  "read_at": "2026-12-29T20:25:02.724509Z",
   "threads": {
     "5087665537": {
       "id": "PRRT_kwDOVMbtZs7KE_Hc",
@@ -41,6 +41,26 @@
           "state": "SUBMITTED"
         }
       ]
+    },
+    "5088305091": {
+      "id": "PRRT_kwDOVMbtZs7KGc1p",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/cron_expression.py",
+      "line": 16,
+      "comments": [
+        {
+          "databaseId": 5088305091,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "sounds exactly like datetime, why are we not using dateimte?",
+          "diffHunk": "@@ -0,0 +1,81 @@\n+\"\"\"\n+The times GitHub Actions starts a scheduled workflow at.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import astuple, dataclass, fields\n+\n+from basstler.github.exceptions import InvalidCronExpression\n+from basstler.regular_expression import CharacterRange, CharacterSet\n+\n+# %% the expression\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CronExpression:",
+          "createdAt": "2026-12-29T16:30:03Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/309#discussion_r5088305091",
+          "state": "SUBMITTED"
+        }
+      ]
     }
   },
   "reviews": [
@@ -51,6 +71,14 @@
       "state": "changes requested",
       "body": "",
       "submittedAt": "2026-12-29T15:32:46Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T16:30:22Z"
     }
   ],
   "comments": []

@@ -1,13 +1,13 @@
 {
   "number": 744,
-  "read_at": "2026-12-29T16:22:17.444966Z",
+  "read_at": "2026-12-29T20:25:02.724509Z",
   "threads": {
     "5088163030": {
       "id": "PRRT_kwDOVMbtZs7KGINs",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
-      "line": 459,
+      "line": null,
       "comments": [
         {
           "databaseId": 5088163030,
@@ -27,7 +27,7 @@
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/basstler/tests/plan/test_handover_pull_request.py",
-      "line": 154,
+      "line": 156,
       "comments": [
         {
           "databaseId": 5088165223,
@@ -45,9 +45,9 @@
     "5088171528": {
       "id": "PRRT_kwDOVMbtZs7KGJbh",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
-      "line": 930,
+      "line": null,
       "comments": [
         {
           "databaseId": 5088171528,
