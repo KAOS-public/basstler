@@ -177,3 +177,42 @@ class NamedCallee(CalleeResolution):
         if isinstance(function, ast.Attribute):
             return NamedTarget(callee=function.attr)
         return None
+
+
+# %% choosing between them
+
+
+@dataclass(frozen=True, kw_only=True)
+class CalleeResolver:
+    """
+    Finds what a call reaches its callee through by trying each resolution in turn.
+    """
+
+    resolutions: tuple[CalleeResolution, ...] = (
+        OwnClass(),
+        InstanceMethod(),
+        ParentMethod(),
+        AttributeMethod(),
+        ParameterMethod(),
+        InferredReceiverMethod(),
+        NamedCallee(),
+    )
+    """
+    The ways a call may reach its callee, the first giving it a target deciding it.
+    """
+
+    def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:
+        """
+        :param function: The called expression of a call.
+        :param scope: What the code around the call tells.
+        :return: The target of the first resolution giving one, ``None`` when none does.
+        """
+        return next(
+            (
+                found
+                for resolution in self.resolutions
+                if (found := resolution.target(function=function, scope=scope))
+                is not None
+            ),
+            None,
+        )

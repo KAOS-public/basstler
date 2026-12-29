@@ -248,6 +248,11 @@ class JudgmentContext:
     The reasons for review the judgments of the file being judged found so far.
     """
 
+    head_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
+    """
+    The functions, methods and classes the head commit defines.
+    """
+
     base_modules: CommitModules | None = field(default=None)
     """
     The base commit's modules, which say the package each version of a file is in;
@@ -280,12 +285,8 @@ class JudgmentContext:
         """
         if self.member_renamer is None or definition.old_name == definition.new_name:
             return definition.source
-        renamed = self.member_renamer.renamed_code(
-            text=definition.source_text,
-            code=definition.source_text,
-            module=definition.old_path.parent.text,
-            is_package=definition.source_path.name
-            == PythonFileName.PACKAGE_INITIALIZER,
+        renamed = self.member_renamer.renamed_file(
+            path=definition.source_path, text=definition.source_text
         )
         return PythonSource.from_text(
             text=renamed.text, package=definition.source_package

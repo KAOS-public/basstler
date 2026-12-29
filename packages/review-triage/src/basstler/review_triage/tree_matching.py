@@ -14,12 +14,69 @@ from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_scope import CallScope
+from basstler.review_triage.call_targets import BaseCommitReach, CallTarget
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
-from basstler.review_triage.definitions import DefinitionIndex
+from basstler.review_triage.definitions import DefinitionIndex, FunctionDefinition
+from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.name_scopes import NameScope
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
+
+# %% what a finding is proved against
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProofEvidence:
+    """
+    The definitions of both commits a pull request compares, and its renames.
+    """
+
+    base_signatures: SignatureReader
+    """
+    Reads the base commit's signatures.
+    """
+
+    head_signatures: SignatureReader
+    """
+    Reads the head commit's signatures.
+    """
+
+    renames: RenameMap
+    """
+    The renames the pull request makes throughout.
+    """
+
+    member_renamer: MemberRenamer | None = None
+    """
+    Renames the occurrences in the base commit proven to refer to a renamed member;
+    ``None`` when the pull request renames none.
+    """
+
+    def base_reach_of(self, *, target: CallTarget) -> BaseCommitReach:
+        """
+        :param target: What a call reaches its callee through, in the head commit's
+            names.
+        :return: What it may reach in the base commit.
+        """
+        return BaseCommitReach.from_target(
+            target=target, reader=self.base_signatures, renames=self.renames
+        )
+
+    def renamed_definition(
+        self, *, definition: FunctionDefinition
+    ) -> FunctionDefinition:
+        """
+        :param definition: A function or method of the base commit.
+        :return: :meth:`MemberRenamer.renamed_definition` of it, itself when the pull
+            request renames no member.
+        """
+        if self.member_renamer is None:
+            return definition
+        return self.member_renamer.renamed_definition(
+            definition=definition, definitions=self.base_signatures.definitions
+        )
+
 
 # %% findings
 
@@ -38,12 +95,9 @@ class Finding(Interface):
         """
 
     @abstractmethod
-    def unproven_reason(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> ReviewReason | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> ReviewReason | None:
         """
-        :param reader: Reads the base commit's signatures.
-        :param renames: The renames the pull request makes throughout.
+        :param evidence: What both commits define.
         :return: Why the difference may change what the code does, ``None`` when it
             cannot.
         """

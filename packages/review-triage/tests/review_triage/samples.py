@@ -75,6 +75,20 @@ class FileSample(StrEnum):
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
     POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
+    PROPERTY_READ_AS_ABSTRACT_INTERFACE_METHOD = (
+        "property-read-as-abstract-interface-method"
+    )
+    PROPERTY_READ_AS_ABSTRACT_METHOD_OF_A_SHARED_CLASS_NAME = (
+        "property-read-as-abstract-method-of-a-shared-class-name"
+    )
+    PROPERTY_READ_AS_METHOD_CALL = "property-read-as-method-call"
+    PROPERTY_READ_AS_METHOD_CALL_UNPROVEN = "property-read-as-method-call-unproven"
+    PROPERTY_READ_AS_UNENFORCED_ABSTRACT_METHOD = (
+        "property-read-as-unenforced-abstract-method"
+    )
+    PROPERTY_READ_AS_UNIMPLEMENTED_ABSTRACT_METHOD = (
+        "property-read-as-unimplemented-abstract-method"
+    )
     RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
     RECEIVER_OVERRIDES_INCOMPATIBLE = "receiver-overrides-incompatible"
     RECEIVER_REBOUND_OUT_OF_ORDER = "receiver-rebound-out-of-order"
@@ -147,9 +161,24 @@ class FileSample(StrEnum):
         :return: What the base version and the sample's ``other_*.py`` files define, as
             the base commit's definitions.
         """
+        return self.commit_definitions(version="base.*", others="other_*.py")
+
+    def head_definitions(self) -> DefinitionIndex:
+        """
+        :return: What the head version and the sample's ``head_other_*.py`` files
+            define, as the head commit's definitions.
+        """
+        return self.commit_definitions(version="head.*", others="head_other_*.py")
+
+    def commit_definitions(self, *, version: str, others: str) -> DefinitionIndex:
+        """
+        :param version: The pattern of the file of one version of the sample.
+        :param others: The pattern of the further files of that version's commit.
+        :return: What those files define.
+        """
         files = [
-            next(self.directory.glob("base.*")),
-            *sorted(self.directory.glob("other_*.py")),
+            next(self.directory.glob(version)),
+            *sorted(self.directory.glob(others)),
         ]
         return DefinitionIndex(
             search=SourceDefinitions(
@@ -619,6 +648,35 @@ class BindingRenameSample(SampleTrees):
         The directory holding the binding-rename sample.
         """
         return "binding-rename"
+
+
+class PropertyBindingRenameSample(SampleTrees):
+    """
+    A pull request renaming module classes and turning their properties into methods:
+    one reproducing its property under the renames, one whose body names an unrelated
+    class of the renamed class's old name.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "property-read-renamed-by-binding"
+
+
+class PropertyOfTakenNameSample(SampleTrees):
+    """
+    A pull request giving a class the name another module's class already has, both
+    turning a property into a method, which for the other class returns something else.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "property-read-of-a-name-taken-by-a-rename"
 
 
 class AttributeRenameSample(SampleTrees):

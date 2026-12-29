@@ -18,6 +18,7 @@ from basstler.review_triage.definitions import DefinitionIndex, SourceDefinition
 from basstler.review_triage.keyword_arguments import KeywordConversion
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
+from basstler.review_triage.tree_matching import ProofEvidence
 
 from .samples import ReviewTriageDataset
 
@@ -204,5 +205,10 @@ def test_a_keyword_binds_only_where_the_parameter_takes_it(
     through the class an attribute is declared to hold, by name where none is declared.
     """
     assert (
-        conversion.unproven_reason(reader=reader, renames=RenameMap()) is None
+        conversion.unproven_reason(
+            evidence=ProofEvidence(
+                base_signatures=reader, head_signatures=reader, renames=RenameMap()
+            )
+        )
+        is None
     ) is binds
