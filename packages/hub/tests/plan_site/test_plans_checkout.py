@@ -78,7 +78,7 @@ def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding="utf-8")}
     )
     contents = notes.git.run(
-        "ls-tree", "-r", "--format=%(objectname)", NotesBranch.tip
+        "ls-tree", "-r", "--format=%(objectname)", str(NotesBranch.tip)
     ).split()
 
     notes.prefetch(contents=contents)

@@ -39,9 +39,9 @@ from basstler.review_triage.outputs import (
     MarkdownReport,
     TriageSummary,
     ViewedFiles,
-    ViewedFilesVariable,
     ViewedMarking,
 )
+from basstler.review_triage.file_listing import ViewedFilesVariable
 from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 
@@ -429,7 +429,7 @@ def test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked(
     When the head commit moved after the triage, no file is marked viewed.
     """
     triage = PullRequestTriager().triage(changes=sample_changes)
-    writer = replace(listing_of(triage), head_commit=triage.pull_request.base.commit)
+    writer = replace(listing_of(triage), head_commit=triage.start.commit)
     with pytest.raises(PullRequestHeadMoved):
         ViewedMarking(github=writer).publish(outcome=triage)
     assert writer.marked_paths == []

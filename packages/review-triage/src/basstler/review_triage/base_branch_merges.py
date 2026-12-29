@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 
@@ -75,7 +74,7 @@ class BaseBranchMergeDetection:
         )
         own_commits = CommitRange(
             git=git,
-            base_commit=GitCommit(object_hash=reviewed_on_base.object_hash),
+            base_commit=reviewed_on_base,
             head_commit=head,
         )
         own_versions = {

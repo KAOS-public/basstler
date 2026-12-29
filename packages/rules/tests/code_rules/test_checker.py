@@ -32,6 +32,7 @@ from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
@@ -174,7 +175,8 @@ def test_only_code_changed_since_the_revision_is_reported(repository):
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
         changed_lines=LinesChangedSince(
-            git=GitCommandRunner(working_directory=repository), revision="HEAD"
+            git=GitCommandRunner(working_directory=repository),
+            revision=UnresolvedRevision.head,
         ),
     )
 
@@ -203,7 +205,9 @@ def test_the_files_changed_since_a_revision_are_those_modified_or_added(reposito
     git.run("add", added.name)
     TextFile(path=untracked).write(text="third = 3\n")
 
-    assert sorted(LinesChangedSince(git=git, revision="HEAD").files) == [
+    assert sorted(
+        LinesChangedSince(git=git, revision=UnresolvedRevision.head).files
+    ) == [
         added.resolve(),
         (repository / "module.py").resolve(),
     ]
@@ -216,7 +220,9 @@ def test_comparing_with_an_unknown_revision_is_an_error(repository):
     git = GitCommandRunner(working_directory=repository)
 
     with pytest.raises(GitCommandFailed):
-        LinesChangedSince(git=git, revision="no-such-revision").files
+        LinesChangedSince(
+            git=git, revision=UnresolvedRevision(expression="no-such-revision")
+        ).files
 
 
 # %% the kind of file each checker reads

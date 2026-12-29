@@ -36,6 +36,10 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.review_triage.command_names import ReviewTriageCommand
 from basstler.review_triage.declaration import ArgumentDeclaration, TriageDeclaration
 from basstler.review_triage.exceptions import MissingHeadRepositoryError
+from basstler.review_triage.file_listing import (
+    FileListingReader,
+    RepeatableRequestSender,
+)
 from basstler.review_triage.mechanical_split import MechanicalSplitter
 from basstler.review_triage.outputs import (
     MarkdownReport,
@@ -51,11 +55,13 @@ from basstler.review_triage.rules import (
     TriageRule,
 )
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
+from basstler.review_triage.viewed_checkpoints import ViewedCheckpoints
 from basstler.review_triage.viewed_request import (
     MarkViewedRequest,
     ViewedMarkingRoutes,
 )
 from basstler.review_triage.viewed_setup import MarkViewedSetup
+from basstler.review_triage.viewed_states import ViewedFilesTriage, ViewedStateStart
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
@@ -102,7 +108,7 @@ class TriagePublication:
     Renames given and rejected beyond the description's, outranking them.
     """
 
-    start: ComparisonStart = LastReviewStart()
+    start: ComparisonStart = ViewedStateStart()
     """
     Where the changes are triaged from.
     """
@@ -142,6 +148,7 @@ class TriagePublication:
         from_merge_base: bool = False,
         plans: tuple[str, ...] = (),
         leaves_samples: bool = True,
+        default_start: ComparisonStart | None = None,
     ) -> TriagePublication:
         """
         :param pull_request: The pull request's number.
@@ -155,9 +162,11 @@ class TriagePublication:
         :param plans: Plans commits applied, each as ``commit=plan``.
         :param leaves_samples: Whether to leave one mechanical file showing each rename
             for review.
+        :param default_start: Where to triage from when no other argument says, ``None``
+            for where the viewer last viewed each file.
         :return: The publication triaging from *since*, else from before the *last*
-            commits, else from the merge base if *from_merge_base*, else from the
-            viewer's last review.
+            commits, else from the merge base if *from_merge_base*, else from
+            *default_start*.
         """
         if since is not None:
             start: ComparisonStart = CommitStart(
@@ -168,7 +177,7 @@ class TriagePublication:
         elif from_merge_base:
             start = MergeBaseStart()
         else:
-            start = LastReviewStart()
+            start = default_start or ViewedStateStart()
         return cls(
             pull_request=pull_request,
             repository=repository,
@@ -188,7 +197,23 @@ class TriagePublication:
         :return: The triage of the pull request.
         """
         git = GitCommandRunner(working_directory=Path.cwd())
-        return self.triager(git=git).triage(changes=self.changes(git=git))
+        triager = self.triager(git=git)
+        if not isinstance(self.start, ViewedStateStart):
+            return triager.triage(changes=self.changes(git=git))
+        pull_request = PullRequestReference(
+            repository=self.named_repository(git=git), number=self.pull_request
+        )
+        return ViewedFilesTriage(
+            triager=triager,
+            reader=PullRequestChangesReader(git=git, github=GitHubRestClient()),
+            pull_request=pull_request,
+            listing_reader=FileListingReader(
+                request_sender=RepeatableRequestSender(github=GitHubRestClient())
+            ),
+            checkpoints=ViewedCheckpoints.from_clone(
+                git=git, pull_request=pull_request
+            ),
+        ).outcome()
 
     def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:
         """
@@ -204,11 +229,18 @@ class TriagePublication:
         :return: The pull request and its changes since :attr:`start`.
         """
         return PullRequestChangesReader(git=git, github=GitHubRestClient()).read(
-            repository=Repository.from_name_or_remote(
-                name=self.repository, git=git, remote=self.remote
-            ),
+            repository=self.named_repository(git=git),
             number=self.pull_request,
             start=self.start,
+        )
+
+    def named_repository(self, *, git: GitCommandRunner) -> Repository:
+        """
+        :param git: The checkout whose :attr:`remote` stands in for no name.
+        :return: The repository the pull request is opened on.
+        """
+        return Repository.from_name_or_remote(
+            name=self.repository, git=git, remote=self.remote
         )
 
     def triager(self, *, git: GitCommandRunner) -> PullRequestTriager:
@@ -284,8 +316,8 @@ def report(
     samples: bool = True,
 ) -> ReviewTriageExitCode:
     """
-    Print which files of a pull request need review, as Markdown; by default only the
-    changes since your last review, the whole change if you have not reviewed it.
+    Print which files of a pull request need review, as Markdown; by default each file
+    from where you last viewed it, leaving out the files you viewed as they are.
 
     :param pull_request: The pull request's number.
     :param repository: Its repository as ``owner/name``; the checkout's ``origin`` by
@@ -296,8 +328,8 @@ def report(
         a file only merges of the base branch changed since is mechanical.
     :param last: How many of the pull request's last commits to triage, a merge counting
         as one, as GitHub's view of its last commits shows them.
-    :param from_merge_base: Triage the whole change, not only what changed since your
-        last review.
+    :param from_merge_base: Triage the whole change, not each file from where you last
+        viewed it.
     :param select_rule: A rule to turn on, adding to the checkout's
         ``[tool.basstler.review-triage]`` settings in ``pyproject.toml``; repeatable.
     :param ignore_rule: A rule to turn off, one on by default included, outranking
@@ -350,8 +382,8 @@ def mark_viewed(
 ) -> ReviewTriageExitCode:
     """
     Mark a pull request's mechanical files viewed for the logged-in account, or, where
-    that fails, ask a repository's Actions to; then print the triage. By default only
-    the changes since that account's last review, the whole change without one.
+    that fails, ask a repository's Actions to; then print the triage. By default each
+    file from where that account last viewed it.
 
     :param pull_request: The pull request's number.
     :param repository: Its repository as ``owner/name``; the checkout's ``origin`` by
@@ -367,8 +399,8 @@ def mark_viewed(
         a file only merges of the base branch changed since is mechanical.
     :param last: How many of the pull request's last commits to triage, a merge counting
         as one, as GitHub's view of its last commits shows them.
-    :param from_merge_base: Triage the whole change, not only what changed since your
-        last review.
+    :param from_merge_base: Triage the whole change, not each file from where you last
+        viewed it.
     :param select_rule: A rule to turn on, adding to the checkout's
         ``[tool.basstler.review-triage]`` settings in ``pyproject.toml``; repeatable.
     :param ignore_rule: A rule to turn off, one on by default included, outranking
@@ -397,16 +429,20 @@ def mark_viewed(
         leaves_samples=samples,
     ).outcome()
     (TriageSummary() if summary_only else MarkdownReport()).publish(outcome=outcome)
+    reference = PullRequestReference(
+        repository=Repository.from_name_or_remote(name=repository, git=git),
+        number=pull_request,
+    )
     routes = ViewedMarkingRoutes(
-        marking=ViewedMarking(github=GitHubRestClient()),
+        marking=ViewedMarking(
+            github=GitHubRestClient(),
+            checkpoints=ViewedCheckpoints.from_clone(git=git, pull_request=reference),
+        ),
         request=MarkViewedRequest(
             workflow_repository=Repository.from_name_or_remote(
                 name=workflow_repository, git=git
             ),
-            pull_request=PullRequestReference(
-                repository=Repository.from_name_or_remote(name=repository, git=git),
-                number=pull_request,
-            ),
+            pull_request=reference,
         ),
         client=GitHubRestClient(),
         in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
@@ -549,6 +585,7 @@ def split_mechanical(
         last=last,
         from_merge_base=from_merge_base,
         leaves_samples=False,
+        default_start=LastReviewStart(),
     )
     git = GitCommandRunner(working_directory=Path.cwd())
     changes = publication.changes(git=git)

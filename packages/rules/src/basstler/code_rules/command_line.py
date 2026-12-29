@@ -111,7 +111,7 @@ def check(
     change = (
         StagedLines(git=git)
         if since is None
-        else LinesChangedSince(git=git, revision=since)
+        else LinesChangedSince(git=git, revision=UnresolvedRevision(expression=since))
     )
     suites = {
         project: CheckerSuite(

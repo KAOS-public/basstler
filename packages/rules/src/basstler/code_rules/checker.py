@@ -16,6 +16,7 @@ from typing import override
 from basstler.class_property import classproperty
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import Revision
 from basstler.locations import WorkspaceLocation
 from basstler.python_source_file import PythonSourceFile
 from basstler.regular_expression import (
@@ -300,15 +301,15 @@ class LinesChangedSince(ChangedLines):
     The lines the working tree adds or alters since a revision, staged or not.
     """
 
-    revision: str
+    revision: Revision
     """
-    The git revision the working tree is compared with, such as a commit or a branch.
+    What the working tree is compared with.
     """
 
     @property
     @override
     def compared_version(self) -> str:
-        return self.revision
+        return str(self.revision)
 
 
 # %% checking files
