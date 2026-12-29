@@ -19,7 +19,7 @@ on:
   # Marks every open pull request that asks the token's owner for a review or that it
   # reviewed, each file from where that owner last viewed it.
   schedule:
-    - cron: "{{ reviews_schedule.cron_expression }}"
+    - cron: "{{ reviews_schedule }}"
 {% endif %}
 
 concurrency:
@@ -36,7 +36,7 @@ jobs:
       basstler_branch_or_tag: {{ branch_or_tag }}
       pull_request: {{ '${{' }} inputs.pull_request {{ '}}' }}
 {% if reviews_schedule %}
-      repository: {{ '${{' }} inputs.repository || '{{ reviews_schedule.repository.full_name }}' {{ '}}' }}
+      repository: {{ '${{' }} inputs.repository || '{{ reviewed_repository.full_name }}' {{ '}}' }}
 {% else %}
       repository: {{ '${{' }} inputs.repository {{ '}}' }}
 {% endif %}

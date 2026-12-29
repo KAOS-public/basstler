@@ -56,28 +56,6 @@ class MarkingRoutes:
 
 
 @dataclass(kw_only=True)
-class ReviewedRepositoryUnnamed(DataclassException, ValueError):
-    """
-    Raised when marking an account's reviews is scheduled without naming the repository
-    whose pull requests it reviews.
-    """
-
-    cron_expression: str
-    """
-    The schedule asked for.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"the schedule {self.cron_expression!r} names no repository whose pull "
-            "requests to mark, and a scheduled run is given none"
-        )
-
-    def suggest_correction(self) -> str:
-        return "name the repository as owner/name beside the schedule"
-
-
-@dataclass(kw_only=True)
 class MarkViewedWorkflowRefused(DataclassException):
     """
     Raised when GitHub refuses to start the workflow marking files viewed.
