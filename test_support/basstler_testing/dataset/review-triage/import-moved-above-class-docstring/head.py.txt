@@ -1,0 +1,4 @@
+class Codec:
+    from json import dumps
+
+    """Writes JSON."""

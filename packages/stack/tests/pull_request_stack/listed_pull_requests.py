@@ -6,7 +6,7 @@ stack's reader and restack to read.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import count
+from itertools import count, pairwise
 from typing import Any
 
 from basstler.git.branch import Branch
@@ -20,12 +20,12 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 # %% the repositories
 
-STACK_REPOSITORY = Repository("a-fork-owner", "a-fork")
+STACK_REPOSITORY = Repository(owner="a-fork-owner", name="a-fork")
 """
 The repository the stack's pull requests are opened on; :class:`ForkCheckout`'s fork.
 """
 
-OTHER_REPOSITORY = Repository("another-owner", "a-fork")
+OTHER_REPOSITORY = Repository(owner="another-owner", name="a-fork")
 """
 A repository whose branches the stack cannot push to.
 """
@@ -41,13 +41,13 @@ def stack_branch(name: str) -> Branch[Repository]:
     :param name: A branch name.
     :return: That branch of :data:`STACK_REPOSITORY`.
     """
-    return Branch(STACK_REPOSITORY, name)
+    return Branch(repository=STACK_REPOSITORY, name=name)
 
 
 # %% the listings
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ListedPullRequests:
     """
     The pull requests of :data:`STACK_REPOSITORY`, answered for every listing by head or
@@ -72,6 +72,7 @@ class ListedPullRequests:
 
     def open(
         self,
+        *,
         head: str,
         base: str,
         head_commit: str = "0" * 40,
@@ -84,10 +85,31 @@ class ListedPullRequests:
         :param head_repository: The repository its head branch lives in.
         :return: The new open pull request.
         """
-        return self._added(head, base, head_commit, head_repository, merged=False)
+        return self._added(
+            head=head,
+            base=base,
+            head_commit=head_commit,
+            head_repository=head_repository,
+            merged=False,
+        )
+
+    def open_chain(self, *branches: str) -> None:
+        """
+        Open a pull request from each branch after the first onto the one before it.
+
+        :param branches: The branches, the root of the stack first.
+        """
+        for base, head in pairwise(branches):
+            self._added(
+                head=head,
+                base=base,
+                head_commit="0" * 40,
+                head_repository=STACK_REPOSITORY,
+                merged=False,
+            )
 
     def merged(
-        self, head: str, base: str, head_commit: str = "0" * 40
+        self, *, head: str, base: str, head_commit: str = "0" * 40
     ) -> RestPullRequestSummary:
         """
         :param head: The branch it was opened from.
@@ -95,10 +117,17 @@ class ListedPullRequests:
         :param head_commit: The commit its head pointed at when it merged.
         :return: The new merged pull request.
         """
-        return self._added(head, base, head_commit, STACK_REPOSITORY, merged=True)
+        return self._added(
+            head=head,
+            base=base,
+            head_commit=head_commit,
+            head_repository=STACK_REPOSITORY,
+            merged=True,
+        )
 
     def _added(
         self,
+        *,
         head: str,
         base: str,
         head_commit: str,
@@ -111,9 +140,13 @@ class ListedPullRequests:
         number = next(self.numbers)
         pull_request = RestPullRequestSummary(
             number=number,
-            web_url=STACK_REPOSITORY.pull_request_url(number),
-            head=PullRequestEnd(head_repository, head, head_commit),
-            base=PullRequestEnd(STACK_REPOSITORY, base, "0" * 40),
+            web_url=STACK_REPOSITORY.pull_request_url(number=number),
+            head=PullRequestEnd(
+                repository=head_repository, name=head, commit=head_commit
+            ),
+            base=PullRequestEnd(
+                repository=STACK_REPOSITORY, name=base, commit="0" * 40
+            ),
             title=f"Work on {head}",
             state=RestPullRequestState.CLOSED if merged else RestPullRequestState.OPEN,
             merged_at=MERGE_TIME if merged else None,
@@ -134,13 +167,17 @@ class ListedPullRequests:
         } | set(unnamed_branches)
         pages = {}
         for name in branches:
-            branch = Branch(STACK_REPOSITORY, name)
+            branch = Branch(repository=STACK_REPOSITORY, name=name)
             for listing in (PullRequestListState.OPEN, PullRequestListState.CLOSED):
-                pages[listing.path_from(branch)] = [self._listed_from(listing, branch)]
-                pages[listing.path_onto(branch)] = [self._listed_onto(listing, branch)]
+                pages[listing.path_from(head=branch)] = [
+                    self._listed_from(listing=listing, branch=branch)
+                ]
+                pages[listing.path_onto(base=branch)] = [
+                    self._listed_onto(listing=listing, branch=branch)
+                ]
         for name in branches:
-            branch = Branch(STACK_REPOSITORY, name)
-            pages[STACK_REPOSITORY.matching_branch_references_path(branch)] = [
+            branch = Branch(repository=STACK_REPOSITORY, name=name)
+            pages[STACK_REPOSITORY.matching_branch_references_path(branch=branch)] = [
                 [
                     GitReference(
                         name=branch.reference,
@@ -151,7 +188,7 @@ class ListedPullRequests:
                 else []
             ]
         responses = {
-            STACK_REPOSITORY.pull_request_path(pull_request.number): (
+            STACK_REPOSITORY.pull_request_path(number=pull_request.number): (
                 pull_request.to_json()
             )
             for pull_request in self.pull_requests
@@ -159,7 +196,7 @@ class ListedPullRequests:
         return RecordedGitHubClient(responses=responses, pages=pages)
 
     def _listed_from(
-        self, listing: PullRequestListState, branch: Branch[Repository]
+        self, *, listing: PullRequestListState, branch: Branch[Repository]
     ) -> list[dict[str, Any]]:
         """
         :return: The pull requests in *listing*'s states opened from *branch*, as
@@ -173,7 +210,7 @@ class ListedPullRequests:
         ]
 
     def _listed_onto(
-        self, listing: PullRequestListState, branch: Branch[Repository]
+        self, *, listing: PullRequestListState, branch: Branch[Repository]
     ) -> list[dict[str, Any]]:
         """
         :return: The pull requests in *listing*'s states merging into *branch*, as

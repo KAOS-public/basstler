@@ -20,6 +20,18 @@ basstler-notes = { workspace = true }
 basstler-plan = { workspace = true }
 basstler-hub = { workspace = true }
 basstler-recommender = { workspace = true }
+basstler-orchestration = { workspace = true }
+
+# What the tests of test_support read in the repository besides test_support;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".github/workflows",
+    "docker/windows",
+    "docs",
+    "plugin/hooks",
+    "uv.lock",
+]
 
 [dependency-groups]
 dev = [
@@ -101,12 +113,6 @@ ban-relative-imports = "all"
     "TID252",   # a test imports another test module relatively
     "B018",     # a bare attribute access inside pytest.raises is the call under test
 ]
-"test_support/basstler_testing/dataset/**" = [
-    "F403",     # a triage sample star-imports to test how the triage resolves names
-    "F405",     # and uses a name a star import may bind
-    "F401",     # a triage sample imports a name it never uses
-    "E402",     # a triage sample imports after code, as notebook-style documents do
-]
 # Lower case like the builtin property it stands beside.
 "packages/core/src/basstler/class_property.py" = ["N801"]
 
@@ -114,3 +120,12 @@ ban-relative-imports = "all"
 # imported from test_support.
 [tool.pytest.ini_options]
 pythonpath = ["test_support"]
+# pytest's own defaults, and the datasets, whose repositories hold test files as samples.
+norecursedirs = [
+    "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}",
+    "test_support/basstler_testing/dataset",
+]
+
+[tool.basstler.code-rules]
+# The code samples the rule checkers are tested on break the rules on purpose.
+exclude = ["^test_support/basstler_testing/dataset/"]

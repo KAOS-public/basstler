@@ -16,6 +16,7 @@ from basstler.plan_site.local_build import (
 )
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -39,9 +40,10 @@ def test_the_local_build_renders_every_valid_plan_of_the_selected_repositories(
             narrowed_to=(SiteRepository.NOTES.value,),
             remote_root=str(dataset_remotes),
         ),
-        SiteAddress(SiteSampleText.SITE_URL.value),
+        SiteAddress(site_url=SiteSampleText.SITE_URL.value),
         RecordedPullRequestSource(),
         output,
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
     plan_page = output / str(SiteRepository.NOTES.value) / SitePlan.FIRST
@@ -57,8 +59,8 @@ def test_every_page_of_the_local_build_reads_github_through_the_server(
     """
     output = tmp_path / "site"
     address = SiteAddress(
-        SiteSampleText.SITE_URL.value,
-        LocalSiteServer.api_root_under(SiteSampleText.SITE_URL.value),
+        site_url=SiteSampleText.SITE_URL.value,
+        api_root=LocalSiteServer.api_root_under(site_url=SiteSampleText.SITE_URL.value),
     )
 
     build_local_site(
@@ -69,6 +71,7 @@ def test_every_page_of_the_local_build_reads_github_through_the_server(
         address,
         RecordedPullRequestSource(),
         output,
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
     repository = output / str(SiteRepository.NOTES.value)
@@ -78,7 +81,7 @@ def test_every_page_of_the_local_build_reads_github_through_the_server(
         repository / SitePlan.FIRST / SiteFile.PAGE,
     ]
     assert [
-        json.dumps(address.api_root) in TextFile(page).read() for page in pages
+        json.dumps(address.api_root) in TextFile(path=page).read() for page in pages
     ] == [
         True,
         True,
@@ -95,15 +98,17 @@ def test_a_build_in_a_process_of_its_own_reports_nothing_when_it_succeeds(
     """
     A build process that exits successfully reports no failure.
     """
-    build = SubprocessSiteBuild((sys.executable, "-c", "pass"))
+    build = SubprocessSiteBuild(command=(sys.executable, "-c", "pass"))
 
-    assert build.build(tmp_path) is None
+    assert build.build(output=tmp_path) is None
 
 
 def test_a_failed_process_reports_the_end_of_its_error_output(tmp_path: Path):
     """
     A build process that fails reports what it printed last to its error output.
     """
-    build = SubprocessSiteBuild((sys.executable, "-m", "basstler.no_such_module"))
+    build = SubprocessSiteBuild(
+        command=(sys.executable, "-m", "basstler.no_such_module")
+    )
 
-    assert "basstler.no_such_module" in build.build(tmp_path)
+    assert "basstler.no_such_module" in build.build(output=tmp_path)

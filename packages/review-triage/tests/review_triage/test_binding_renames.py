@@ -39,7 +39,7 @@ def binding_rename_triage(binding_rename: PullRequestChanges) -> TriageOutcome:
     """
     :return: The sample, triaged.
     """
-    return PullRequestTriager().triage(binding_rename)
+    return PullRequestTriager().triage(changes=binding_rename)
 
 
 # %% detection
@@ -52,12 +52,12 @@ def test_a_renamed_module_member_is_a_rename_of_its_qualified_path(
     A class its module defines under a new name is renamed by its qualified path, even
     though an unrelated class keeps the old name.
     """
-    assert MemberRenameDetection().decisions(binding_rename) == RenameDecisions(
-        (
+    assert MemberRenameDetection().decisions(changes=binding_rename) == RenameDecisions(
+        accepted=(
             MemberRename(
-                "geometry.spatial.Pose",
-                "geometry.spatial.Pose3Dimensional",
-                MemberRenameDetection(),
+                old="geometry.spatial.Pose",
+                new="geometry.spatial.Pose3Dimensional",
+                found_by=MemberRenameDetection(),
             ),
         )
     )
@@ -70,16 +70,15 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
     binding_rename_triage: TriageOutcome,
 ):
     """
-    The defining module, a re-export, imports under an alias and through a module, an
-    import following a star import and code not using the name, a star import binding no
-    such name, a fallback importing the class twice, a function's own class left alone,
-    a docstring keeping the old word and qualified references in documentation change
-    only by the rename.
+    Each file the sample lists changes only by the rename: the defining module, its re-
+    export, every kind of import, a function's own class, a docstring, documentation
+    references and code blocks or notebook cells using a class an earlier one imports.
     """
     assert {
         file.change.path: file.kinds for file in binding_rename_triage.mechanical_files
-    } | dict.fromkeys(
+    } == dict.fromkeys(
         (
+            PurePosixPath("README.md"),
             PurePosixPath("app/import_fallback.py"),
             PurePosixPath("app/module_alias.py"),
             PurePosixPath("app/planner.py"),
@@ -89,6 +88,9 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
             PurePosixPath("app/star_imported_after_code.py"),
             PurePosixPath("app/star_imported_unrelated_last.py"),
             PurePosixPath("app/via_api.py"),
+            PurePosixPath("docs/notebook.md"),
+            PurePosixPath("docs/notebook_options.md"),
+            PurePosixPath("docs/usage.md"),
             PurePosixPath("geometry/api.py"),
             PurePosixPath("geometry/spatial.py"),
         ),

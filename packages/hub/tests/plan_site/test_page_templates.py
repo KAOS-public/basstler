@@ -30,4 +30,6 @@ def test_every_page_names_a_template_the_package_ships(
     """
     Each page's template is a file the installed distributions ship.
     """
-    assert INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / page.template).is_file()
+    assert INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / page.template
+    ).is_file()

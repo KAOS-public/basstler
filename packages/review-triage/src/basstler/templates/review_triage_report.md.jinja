@@ -2,7 +2,8 @@
 
 Changes since {{ outcome.start.reason }}.
 
-**{{ outcome.files_needing_review | length }} of {{ outcome.files | length }} files need review**; the other {{ outcome.mechanical_files | length }} change only mechanically.
+{% include "review_triage_summary.md.jinja" %}
+
 
 {% if outcome.renames.identifier_renames %}
 Renames applied - check them once here instead of in every file:
@@ -31,7 +32,7 @@ Nothing.
 | File | Change |
 | --- | --- |
 {% for file in outcome.mechanical_files %}
-| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | sort | join(", ") }} |
+| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
 {% endfor %}
 {% else %}
 Nothing.

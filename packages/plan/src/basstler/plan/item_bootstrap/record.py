@@ -7,11 +7,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from basstler.plan.dependencies import DependencyReference
 from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.item_bootstrap.documents import PlanDocuments
 from basstler.plan.item_bootstrap.exceptions import IncompleteNewItemError
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.item_bootstrap.sources_to_add import HasSourcesToAdd
 from basstler.plan.model import (
     ItemIndentation,
@@ -24,7 +25,7 @@ from basstler.plan.work_classification import WorkKind
 # %% recording an item
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
     """
     What recording one item needs: where it goes, what it is, and what to say about it.
@@ -47,12 +48,20 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
 
     title: str | None = None
     """
-    The item's title, required only when the entry does not exist yet.
+    The item's title, required when the entry does not exist yet; ``None`` leaves an
+    existing item's as it is.
     """
 
     track: str | None = None
     """
-    The track the item belongs to, required only when the entry does not exist yet.
+    The track the item belongs to, required when the entry does not exist yet; ``None``
+    leaves an existing item's as it is.
+    """
+
+    depends_on: list[DependencyReference] | None = None
+    """
+    What the item depends on, replacing what it depended on before; ``None`` leaves an
+    existing item's as it is.
     """
 
     kind: WorkKind | None = None
@@ -85,7 +94,27 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             return {}
         return {ManifestKey.KIND: self.kind.value}
 
-    def render_new_item(self, indentation: ItemIndentation) -> str:
+    @property
+    def placement_values(self) -> dict[ManifestKey, str]:
+        """
+        :return: The manifest values to write for :attr:`title` and :attr:`track`,
+            without the one that is not set.
+        """
+        values = {ManifestKey.TITLE: self.title, ManifestKey.TRACK: self.track}
+        return {key: value for key, value in values.items() if value is not None}
+
+    @property
+    def depends_on_value(self) -> dict[ManifestKey, tuple[str, ...]]:
+        """
+        :return: The manifest value to write for :attr:`depends_on`, each entry once,
+            empty when it is not set.
+        """
+        if self.depends_on is None:
+            return {}
+        entries = dict.fromkeys(reference.text for reference in self.depends_on)
+        return {ManifestKey.DEPENDS_ON: tuple(entries)}
+
+    def render_new_item(self, *, indentation: ItemIndentation) -> str:
         """
         Render a brand-new item block, in the field order ``plan-schema.md`` documents.
 
@@ -110,19 +139,20 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             ManifestKey.BRANCH: None,
             ManifestKey.TRACK: self.track,
             ManifestKey.DEPENDS_ON: (),
+            **self.depends_on_value,
             ManifestKey.STATUS: self.status.value,
             **self.difficulty_value,
             **self.kind_value,
-            **PlanItem({}).values_adding_sources(self.sources_to_add),
+            **PlanItem(content={}).values_adding_sources(added=self.sources_to_add),
         }
         return ManifestKey.IDENTIFIER.render(
-            self.item_identifier, opening_the_item=True, indentation=indentation
+            value=self.item_identifier, opening_the_item=True, indentation=indentation
         ) + "".join(
-            manifest_key.render(value, indentation=indentation)
+            manifest_key.render(value=value, indentation=indentation)
             for manifest_key, value in body.items()
         )
 
-    def roadmap_after(self, roadmap_text: str) -> str:
+    def roadmap_after(self, *, roadmap_text: str) -> str:
         """
         :param roadmap_text: The roadmap as it stands.
         :return: The roadmap with :attr:`roadmap_entry` appended as one standing rule,
@@ -132,7 +162,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             return roadmap_text
         return f"{roadmap_text.rstrip(chr(10))}\n- {' '.join(self.roadmap_entry.split())}\n"
 
-    def record(self, project_root: Path) -> BootstrapReport:
+    def record(self, *, project_root: Path) -> BootstrapReport:
         """
         Write or update the item's manifest entry, and add its roadmap entry when it has
         one, then push both.
@@ -143,31 +173,46 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             omit.
         :return: What was recorded.
         """
-        documents = PlanDocuments.load(self.plan_identifier, project_root)
-        manifest = ManifestText.from_text(documents.manifest_text)
-        created_item = not documents.has_item(self.item_identifier)
+        documents = PlanDocuments.load(
+            plan_identifier=self.plan_identifier, project_root=project_root
+        )
+        manifest = ManifestText.from_text(manifest_text=documents.manifest_text)
+        created_item = not documents.has_item(item_identifier=self.item_identifier)
         if created_item:
-            manifest_text = manifest.with_item(
-                self.render_new_item(manifest.item_indentation())
+            manifest_text = manifest.add_item(
+                block=self.render_new_item(indentation=manifest.item_indentation())
             )
         else:
-            manifest_text = manifest.with_item_fields(
-                self.plan_identifier,
-                self.item_identifier,
-                {
+            manifest_text = manifest.set_item_fields(
+                plan_identifier=self.plan_identifier,
+                item_identifier=self.item_identifier,
+                values_by_key={
+                    **self.placement_values,
+                    **self.depends_on_value,
                     ManifestKey.STATUS: self.status.value,
                     **self.difficulty_value,
                     **self.kind_value,
                     **PlanItem(
-                        documents.item(self.item_identifier)
-                    ).values_adding_sources(self.sources_to_add),
+                        content=documents.item(item_identifier=self.item_identifier)
+                    ).values_adding_sources(added=self.sources_to_add),
                 },
             )
-        documents.save(
-            manifest_text, self.roadmap_after(documents.roadmap_text), project_root
+        saved = documents.save(
+            manifest_text=manifest_text,
+            roadmap_text=self.roadmap_after(roadmap_text=documents.roadmap_text),
+            project_root=project_root,
         )
+        saved_item = saved.items_by_identifier.get(self.item_identifier)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             created_item=created_item,
+            removal=LandedRemoval.from_saved_plan(
+                saved=saved, item_identifier=self.item_identifier
+            ),
+            depends_on=(
+                tuple(PlanItem(content=saved_item).dependencies)
+                if self.depends_on is not None and saved_item is not None
+                else None
+            ),
         )

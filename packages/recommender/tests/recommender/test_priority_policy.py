@@ -25,7 +25,11 @@ from basstler.recommender.exceptions import (
     SizeWithoutBucket,
     UndeclaredFocusArea,
 )
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
+from basstler.recommender.work_ranker import WorkRanker
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PriorityPolicyFile
@@ -37,7 +41,7 @@ def read_policy(policy_file: PriorityPolicyFile) -> PriorityPolicy:
     :param policy_file: A policy file of the dataset.
     :return: The policy it holds.
     """
-    return PriorityPolicy.from_yaml(TextFile(policy_file.value).read())
+    return PriorityPolicy.from_yaml(text=TextFile(path=policy_file.value).read())
 
 
 # %% a valid policy
@@ -59,9 +63,11 @@ def test_a_policy_reads_the_repositories_it_names():
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
 
     assert policy.topics[0].work_matcher.repositories == (
-        Repository("owner", "thesis-code"),
+        Repository(owner="owner", name="thesis-code"),
     )
-    assert policy.writing_projects[0].repository == Repository("owner", "thesis")
+    assert policy.writing_projects[0].repository == Repository(
+        owner="owner", name="thesis"
+    )
 
 
 def test_a_topic_reads_the_focus_area_it_belongs_to():
@@ -100,7 +106,85 @@ def test_a_rendered_policy_reads_back_as_the_same_policy(
     """
     policy = read_policy(policy_file)
 
-    assert PriorityPolicy.from_yaml(policy.render()) == policy
+    assert PriorityPolicy.from_yaml(text=policy.render()) == policy
+
+
+# %% the default policy
+
+
+@pytest.fixture
+def default_policy() -> DefaultPriorityPolicy:
+    """
+    The policy the recommender ships.
+    """
+    return DefaultPriorityPolicy.read_shipped()
+
+
+def test_the_default_policy_sets_nothing_only_one_owner_could_want(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    Areas, targets, topics and documents are each owner's own to name.
+    """
+    assert (
+        default_policy.focus_areas,
+        default_policy.weekly_targets,
+        default_policy.topics,
+        default_policy.writing_projects,
+    ) == ((), (), (), ())
+
+
+def test_the_default_policy_gives_slots_to_every_task_source_the_ranking_has(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    No slot stays empty for want of a source, and no source is left out of the day.
+    """
+    assert {slots.task_source_name for slots in default_policy.daily_queue.slots} == {
+        source.task_source_name for source in WorkRanker(policy=default_policy).sources
+    }
+
+
+def test_a_focus_is_never_undeclared_under_the_default_policy(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    A plan and an item each name an area; the default leaves declaring them to the
+    owner's own policy.
+    """
+    items = [manifest_item("a", focus="side-work")]
+    plan = Plan.from_mapping(data=minimal_plan(focus=["hobby"], items=items))
+
+    assert (
+        default_policy.undeclared_focus_of(plan=plan),
+        default_policy.undeclared_focus_of_item(item=plan.items[0]),
+    ) == ((), ())
+
+
+def test_a_size_naming_no_bucket_is_never_unknown_under_the_default_policy(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    The owner chose none of the default's buckets, so no estimate is a mistake.
+    """
+    items = [manifest_item("a", size="XXL")]
+    plan = Plan.from_mapping(data=minimal_plan(items=items))
+
+    assert default_policy.unknown_size_of_item(item=plan.items[0]) == ()
+
+
+def test_an_owners_policy_declaring_no_area_still_reports_a_focus():
+    """
+    Only the default leaves a focus unreported, not every policy without areas.
+    """
+    policy = read_policy(PriorityPolicyFile.REQUIRED_SECTIONS)
+    plan = Plan.from_mapping(data=minimal_plan(focus=["hobby"]))
+
+    assert policy.undeclared_focus_of(plan=plan) == (
+        UnknownManifestValue(
+            key=ManifestKey.FOCUS, value="hobby", item_identifier=None
+        ),
+    )
 
 
 # %% a policy breaking a rule
@@ -192,9 +276,9 @@ def test_a_plan_serving_declared_areas_has_no_undeclared_focus():
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
     plan_area, item_area = (area.name for area in policy.focus_areas)
     items = [manifest_item("a", focus=item_area)]
-    plan = Plan.from_mapping(minimal_plan(focus=[plan_area], items=items))
+    plan = Plan.from_mapping(data=minimal_plan(focus=[plan_area], items=items))
 
-    assert policy.undeclared_focus_of(plan) == ()
+    assert policy.undeclared_focus_of(plan=plan) == ()
 
 
 def test_a_plan_focus_the_policy_does_not_declare_is_reported_once_for_the_plan():
@@ -203,10 +287,12 @@ def test_a_plan_focus_the_policy_does_not_declare_is_reported_once_for_the_plan(
     """
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
     declared = policy.focus_areas[0].name
-    plan = Plan.from_mapping(minimal_plan(focus=[declared, "hobby"]))
+    plan = Plan.from_mapping(data=minimal_plan(focus=[declared, "hobby"]))
 
-    assert policy.undeclared_focus_of(plan) == (
-        UnknownManifestValue(ManifestKey.FOCUS, "hobby", None),
+    assert policy.undeclared_focus_of(plan=plan) == (
+        UnknownManifestValue(
+            key=ManifestKey.FOCUS, value="hobby", item_identifier=None
+        ),
     )
 
 
@@ -217,11 +303,11 @@ def test_an_item_focus_the_policy_does_not_declare_is_reported_for_the_item():
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
     items = [manifest_item("a", focus="hobby")]
     plan = Plan.from_mapping(
-        minimal_plan(focus=[policy.focus_areas[0].name], items=items)
+        data=minimal_plan(focus=[policy.focus_areas[0].name], items=items)
     )
 
-    assert policy.undeclared_focus_of(plan) == (
-        UnknownManifestValue(ManifestKey.FOCUS, "hobby", "a"),
+    assert policy.undeclared_focus_of(plan=plan) == (
+        UnknownManifestValue(key=ManifestKey.FOCUS, value="hobby", item_identifier="a"),
     )
 
 
@@ -230,10 +316,14 @@ def test_an_items_inherited_focus_the_policy_does_not_declare_is_reported_for_it
     Asked of one item, the area it inherits from its plan is reported under its id.
     """
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
-    plan = Plan.from_mapping(minimal_plan(focus=["hobby"]))
+    plan = Plan.from_mapping(data=minimal_plan(focus=["hobby"]))
 
-    assert policy.undeclared_focus_of_item(plan.items[0]) == (
-        UnknownManifestValue(ManifestKey.FOCUS, "hobby", plan.items[0].identifier),
+    assert policy.undeclared_focus_of_item(item=plan.items[0]) == (
+        UnknownManifestValue(
+            key=ManifestKey.FOCUS,
+            value="hobby",
+            item_identifier=plan.items[0].identifier,
+        ),
     )
 
 
@@ -252,9 +342,9 @@ def test_a_change_falls_in_the_first_bucket_its_lines_do_not_exceed(
     """
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
 
-    assert policy.size_bucket_holding(changed_line_count) == policy.size_bucket_named(
-        bucket_name
-    )
+    assert policy.size_bucket_holding(
+        changed_line_count=changed_line_count
+    ) == policy.size_bucket_named(bucket_name=bucket_name)
 
 
 def test_a_size_estimate_names_the_bucket_of_that_name():
@@ -264,7 +354,8 @@ def test_a_size_estimate_names_the_bucket_of_that_name():
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
 
     assert [
-        policy.size_bucket_named(bucket.name) for bucket in policy.size_buckets
+        policy.size_bucket_named(bucket_name=bucket.name)
+        for bucket in policy.size_buckets
     ] == list(policy.size_buckets)
 
 
@@ -275,4 +366,4 @@ def test_a_size_estimate_naming_no_bucket_finds_none(bucket_name):
     """
     policy = read_policy(PriorityPolicyFile.EVERY_SECTION)
 
-    assert policy.size_bucket_named(bucket_name) is None
+    assert policy.size_bucket_named(bucket_name=bucket_name) is None

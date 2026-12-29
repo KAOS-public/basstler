@@ -5,6 +5,7 @@ The errors triaging a pull request can end in.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 
 from krrood.exceptions import DataclassException
 
@@ -17,6 +18,7 @@ from basstler.review_triage.locations import ReviewTriageRepositoryLocation
 # %% the routes a correction offers
 
 
+@dataclass(frozen=True, kw_only=True)
 class MarkingRoutes:
     """
     The two ways of marking files viewed, as a correction offers them.
@@ -28,8 +30,8 @@ class MarkingRoutes:
         Where both routes are described, readable from any terminal.
         """
         return BasstlerProject.repository.file_url(
-            BasstlerProject.default_branch,
-            ReviewTriageRepositoryLocation.README.as_posix(),
+            branch=BasstlerProject.default_branch,
+            file_path=ReviewTriageRepositoryLocation.README.as_posix(),
         )
 
     @classproperty
@@ -52,7 +54,7 @@ class MarkingRoutes:
 # %% errors
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MarkViewedWorkflowRefused(DataclassException):
     """
     Raised when GitHub refuses to start the workflow marking files viewed.
@@ -78,7 +80,7 @@ class MarkViewedWorkflowRefused(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FilesNotMarkedViewed(DataclassException):
     """
     Raised when neither marking files viewed directly nor through a repository's Actions
@@ -116,7 +118,7 @@ class FilesNotMarkedViewed(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestHeadMoved(DataclassException):
     """
     Raised when a pull request's head commit is no longer the one its files were triaged
@@ -148,7 +150,7 @@ class PullRequestHeadMoved(DataclassException):
         return "Run mark-viewed again to triage the new head commit."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownRecordedPlanError(DataclassException):
     """
     Raised when a commit trailer or an argument names a code modification plan the
@@ -172,3 +174,86 @@ class UnknownRecordedPlanError(DataclassException):
 
     def suggest_correction(self) -> str:
         return f"Name one of: {', '.join(self.known_names)}."
+
+
+# %% splitting the mechanical changes out
+
+
+@dataclass(kw_only=True)
+class UnprovenSplitError(DataclassException, RuntimeError):
+    """
+    Raised when the commit making a pull request's mechanical changes changes a file the
+    triage cannot prove mechanical, so the split would hide a change in it.
+    """
+
+    pull_request: int
+    """
+    The pull request's number.
+    """
+
+    files: tuple[PurePosixPath, ...]
+    """
+    The files the mechanical commit changes that the triage leaves for review.
+    """
+
+    def error_message(self) -> str:
+        listed = ", ".join(path.as_posix() for path in self.files)
+        return (
+            f"the commit making the mechanical changes of #{self.pull_request} is not "
+            f"proven mechanical; the triage leaves {listed} for review"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "review the pull request as it is; nothing was pushed, and its branch is "
+            "unchanged"
+        )
+
+
+@dataclass(kw_only=True)
+class BaseBranchMergedError(DataclassException, RuntimeError):
+    """
+    Raised when the base branch was merged into a pull request after the commit its
+    split starts from, so the split commits would lose that merge.
+    """
+
+    pull_request: int
+    """
+    The pull request's number.
+    """
+
+    start: str
+    """
+    The commit the split starts from.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the base branch was merged into #{self.pull_request} after {self.start}, "
+            f"the commit the split starts from"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "split the whole change with --from-merge-base; nothing was pushed, and the "
+            "branch is unchanged"
+        )
+
+
+@dataclass(kw_only=True)
+class MissingHeadRepositoryError(DataclassException, LookupError):
+    """
+    Raised when the repository a pull request's branch lives in no longer exists, so its
+    branch cannot be replaced.
+    """
+
+    pull_request: int
+    """
+    The pull request's number.
+    """
+
+    def error_message(self) -> str:
+        return f"the repository holding the branch of #{self.pull_request} is deleted"
+
+    def suggest_correction(self) -> str:
+        return "review the pull request as it is; its commits cannot be replaced"

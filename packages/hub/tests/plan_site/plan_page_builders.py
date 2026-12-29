@@ -4,6 +4,8 @@ Build the plan pages the plan page suites render.
 
 from __future__ import annotations
 
+from enum import Enum
+
 from basstler.github.pull_request_state import (
     LivePullRequests,
     PullRequestRecord,
@@ -17,6 +19,8 @@ from basstler.plan.dependencies import (
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import ItemStatus, ReferenceSource
 from basstler.plan.structure import Item, Plan, Track, Wave
+from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.site_assets import SiteAssets
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.plan_page import PlanPage
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
@@ -25,8 +29,10 @@ from basstler_testing.constants.paths import (
     RepositoryLocation,
     SkillDirectory,
 )
+from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     FixturePlanId,
     ForeignItemId,
     fixture_pull_request_number,
@@ -36,13 +42,31 @@ from basstler_testing.fixture_plans import (
 # %% builders
 
 
-STYLESHEET_URL = "https://example.org/site.css"
-"""
-The stylesheet address every page under test links.
-"""
+class SampleSiteAssets(Enum):
+    """
+    The files the pages under test link, each member as one site serves them.
+    """
+
+    SAMPLE_SITE = SiteAssets(
+        stylesheet_url=f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET.as_posix()}",
+        logo_url=f"{SiteSampleText.SITE_URL}{SiteFile.LOGO.as_posix()}",
+    )
+    """
+    On the site at :attr:`SiteSampleText.SITE_URL`.
+    """
+
+    BESIDE_THE_PAGE = SiteAssets(
+        stylesheet_url=SiteFile.STYLESHEET.as_posix(),
+        logo_url=SiteFile.LOGO.as_posix(),
+    )
+    """
+    In the directory of a page opened from disk.
+    """
+
 
 SITE_PLAN_PAGES = PublishedPlanPages(
-    SiteAddress("https://plans.example/"), Repository.parse("owner/repo")
+    site_address=SiteAddress(site_url="https://plans.example/"),
+    notes_repository=Repository.parse(text="owner/repo"),
 )
 """
 Where a test's site publishes plan pages, the rendered plan's notes being
@@ -81,10 +105,12 @@ def make_renderer(
         items=items,
     )
     return PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository or {}),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository or {}
+        ),
         plan_directory=plan_directory,
         published_plan_pages=published_plan_pages,
     )
@@ -130,15 +156,17 @@ def a_renderer_carding_one_item(record: PullRequestRecord) -> PlanPage:
         items=[item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
     )
     return PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests({"owner/repo": {"1": record}}),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository={PLAN_UNDER_TEST_REPOSITORY: {"1": record}}
+        ),
     )
 
 
 FOREIGN_PULL_REQUESTS: PullRequestsByRepository = {
-    fixture_repository(FixturePlanId.OTHER): {
+    Repository.parse(text=fixture_repository(FixturePlanId.OTHER)): {
         fixture_pull_request_number(
             FixturePlanId.OTHER, ForeignItemId.READY
         ): PullRequestRecord(state=RestPullRequestState.OPEN, draft=False),
@@ -170,7 +198,7 @@ def make_renderer_over_plan_directory(
     return make_renderer(
         items,
         pull_requests_by_repository,
-        plan_directory=PlanDirectory(DatasetLocation.PLANS),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         published_plan_pages=published_plan_pages,
     )
 
@@ -196,10 +224,10 @@ def renderer_with_cards(
         items=items,
     )
     return PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
-        plan_directory=PlanDirectory(DatasetLocation.PLANS),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         published_plan_pages=published_plan_pages,
     )

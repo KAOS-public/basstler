@@ -21,7 +21,7 @@ class PolicyViolation(DataclassException, ValueError, ABC):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IncompleteKindOrder(PolicyViolation):
     """
     Raised when the kind order does not name every item kind exactly once.
@@ -39,7 +39,7 @@ class IncompleteKindOrder(PolicyViolation):
         return f"list each of {', '.join(WorkKind)} once, the one ranked first leading"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepeatedName(PolicyViolation):
     """
     Raised when two entries of one list share the name the list tells them apart by.
@@ -57,7 +57,7 @@ class RepeatedName(PolicyViolation):
         return "merge the entries sharing a name into one, or rename one of them"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SharesOverWhole(PolicyViolation):
     """
     Raised when the weekly targets ask for more than all of a week's points.
@@ -75,7 +75,7 @@ class SharesOverWhole(PolicyViolation):
         return "lower the shares until they add up to 1 at most"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SizeBucketsOutOfOrder(PolicyViolation):
     """
     Raised when a size bucket other than the last does not end above the one before it.
@@ -83,8 +83,8 @@ class SizeBucketsOutOfOrder(PolicyViolation):
 
     most_changed_lines: tuple[int | None, ...]
     """
-    Where each bucket but the last ends, in the file's order; ``None`` for one that
-    does not end.
+    Where each bucket but the last ends, in the file's order; ``None`` for one that does
+    not end.
     """
 
     def error_message(self) -> str:
@@ -98,7 +98,7 @@ class SizeBucketsOutOfOrder(PolicyViolation):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SizePointsNotRising(PolicyViolation):
     """
     Raised when a size bucket counts no more points than the one before it.
@@ -119,7 +119,7 @@ class SizePointsNotRising(PolicyViolation):
         return "give each bucket more points than the one before it"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SizeWithoutBucket(PolicyViolation):
     """
     Raised when the last size bucket ends, so the largest changes fall in none.
@@ -137,7 +137,7 @@ class SizeWithoutBucket(PolicyViolation):
         return f"leave most_changed_lines out of {self.largest_bucket_name}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class EmptyWorkMatcher(PolicyViolation):
     """
     Raised when a work matcher names no repository, path, label or keyword, so it
@@ -153,7 +153,7 @@ class EmptyWorkMatcher(PolicyViolation):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UndeclaredFocusArea(PolicyViolation):
     """
     Raised when a weekly target or a topic names a focus area the policy's own
@@ -187,7 +187,7 @@ class UndeclaredFocusArea(PolicyViolation):
 # %% what a ranked task lacks
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemLacksRankingKey(DataclassException):
     """
     Raised as a finding when a plan item sets no value for a key the ranking compares.
@@ -221,7 +221,7 @@ class ItemLacksRankingKey(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemServesNoFocusArea(DataclassException):
     """
     Raised as a finding when neither a plan item nor its plan names a focus area while
@@ -251,7 +251,7 @@ class ItemServesNoFocusArea(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TaskExceedsPointBudgetOfTheDay(DataclassException):
     """
     Raised as a finding when one task counts more points than a whole day's budget.

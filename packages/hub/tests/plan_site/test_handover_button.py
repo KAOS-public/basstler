@@ -23,6 +23,7 @@ from basstler_testing.plan.first_plan import (
     OPEN_PULL_REQUEST,
     PLAN_REPOSITORY,
 )
+from .browser_script import BrowserScript
 from .plan_page_builders import item, make_renderer
 from .test_live_states import answers_with, open_first_plan_page
 
@@ -77,7 +78,7 @@ def test_handover_button_names_the_plan_and_every_plan_it_depends_on(tmp_path: P
     even one the directory lacks.
     """
     directory = PlanDirectory(
-        tmp_path,
+        directory=tmp_path,
         plans_by_id={
             DEPENDED_ON: a_plan_depending_on(
                 DEPENDED_ON, [DEPENDED_ON_THROUGH_IT, ABSENT, PLAN_UNDER_TEST_ID]
@@ -115,11 +116,6 @@ RECEIVER_LOGIN = "alice"
 The receiver typed beside the button.
 """
 
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-Replaces the browser's clipboard with a list of what was copied.
-"""
-
 
 def copy_with_receiver(page: Page, output: Path, receiver: str) -> list[str]:
     """
@@ -127,7 +123,7 @@ def copy_with_receiver(page: Page, output: Path, receiver: str) -> list[str]:
 
     :return: What the page copied.
     """
-    page.add_init_script(path=CLIPBOARD_RECORDER)
+    page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     open_first_plan_page(
         page, output, answers_with((HTTPStatus.OK, api_pull_request(OPEN_PULL_REQUEST)))
     )
@@ -159,7 +155,7 @@ def test_a_login_copies_the_offer_to_their_fork_of_the_plan_repository(
     """
     A login stands for the receiver's fork, named like the plan's repository.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
 
     copied = copy_with_receiver(browser_page, tmp_path, RECEIVER_LOGIN)
 
@@ -172,7 +168,7 @@ def test_a_repository_copies_the_offer_to_that_repository(
     """
     An ``owner/name`` receiver is offered on that repository.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     repository = f"{RECEIVER_LOGIN}/renamed-fork"
 
     copied = copy_with_receiver(browser_page, tmp_path, repository)
@@ -186,7 +182,7 @@ def test_a_receiver_that_is_no_login_copies_nothing(
     """
     A receiver that is neither a login nor a repository is marked and nothing is copied.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
 
     copied = copy_with_receiver(browser_page, tmp_path, "alice; rm -rf ~")
 

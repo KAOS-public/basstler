@@ -12,7 +12,7 @@ from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PushVisibilityGuard:
     """
     Decides whether commits of one repository may be pushed into another.
@@ -42,14 +42,18 @@ class PushVisibilityGuard:
         """
         if self.source == self.target:
             return None
-        visibility_of_source = RepositoryVisibility.read_from(self.github, self.source)
+        visibility_of_source = RepositoryVisibility.read_from(
+            github=self.github, repository=self.source
+        )
         if visibility_of_source is RepositoryVisibility.UNREADABLE:
             visibility_of_source = RepositoryVisibility.read_from_fork(
-                self.github, upstream=self.source, fork=self.target
+                github=self.github, upstream=self.source, fork=self.target
             )
         if visibility_of_source is RepositoryVisibility.PUBLIC:
             return None
-        visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)
+        visibility_of_target = RepositoryVisibility.read_from(
+            github=self.github, repository=self.target
+        )
         if visibility_of_target is RepositoryVisibility.PRIVATE:
             return None
         return (

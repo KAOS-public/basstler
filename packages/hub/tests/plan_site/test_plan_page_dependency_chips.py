@@ -13,7 +13,7 @@ from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
 )
 from .plan_page_builders import (
-    STYLESHEET_URL,
+    SampleSiteAssets,
     item,
     make_renderer,
     renderer_with_cards,
@@ -23,6 +23,9 @@ from .plan_page_builders import (
 
 
 def test_render_shows_dependency_chip_with_dependency_title_as_tooltip():
+    """
+    Render shows dependency chip with dependency title as tooltip.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -49,7 +52,7 @@ def test_render_shows_dependency_chip_with_dependency_title_as_tooltip():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -126,7 +129,7 @@ def test_render_marks_an_unmet_dependency_chip_with_the_chip_unmet_class():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -136,6 +139,9 @@ def test_render_marks_an_unmet_dependency_chip_with_the_chip_unmet_class():
 
 
 def test_render_does_not_mark_a_ready_dependency_chip_as_unmet():
+    """
+    Render does not mark a ready dependency chip as unmet.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -149,7 +155,7 @@ def test_render_does_not_mark_a_ready_dependency_chip_as_unmet():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),

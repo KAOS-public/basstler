@@ -49,12 +49,12 @@ from .test_build_site import NOTES_REPOSITORY
 from .test_local_server import RecordedGitHub, request
 from .test_local_site import SettableClock, run_at_once
 
-SECOND_PLAN_SOURCE = PlanSource.from_directory(SitePlan.SECOND.directory)
+SECOND_PLAN_SOURCE = PlanSource.from_directory(directory=SitePlan.SECOND.directory)
 """
 The second plan's manifest, whose one item has not started.
 """
 
-STARTED_PULL_REQUEST = PullRequestReference(PLAN_REPOSITORY, 9)
+STARTED_PULL_REQUEST = PullRequestReference(repository=PLAN_REPOSITORY, number=9)
 """
 The pull request the second plan's item is opened as once it starts.
 """
@@ -81,7 +81,7 @@ def test_an_item_s_record_names_its_pull_request_in_the_item_s_own_repository():
     """
     elsewhere = FIRST_PLAN.items[2]
 
-    record = ItemRecord.from_item(FIRST_PLAN, elsewhere)
+    record = ItemRecord.from_item(plan=FIRST_PLAN, item=elsewhere)
 
     assert record == ItemRecord(
         anchor=elsewhere.anchor,
@@ -94,10 +94,10 @@ def test_an_item_without_a_pull_request_has_none_in_its_record():
     """
     An item not started yet names no pull request.
     """
-    second_plan = Plan.from_mapping(SECOND_PLAN_SOURCE.manifest)
+    second_plan = Plan.from_mapping(data=SECOND_PLAN_SOURCE.manifest)
     (not_started,) = second_plan.items
 
-    record = ItemRecord.from_item(second_plan, not_started)
+    record = ItemRecord.from_item(plan=second_plan, item=not_started)
 
     assert record.pull_request is None
 
@@ -112,15 +112,15 @@ def test_the_build_writes_each_plan_s_records_as_its_manifest_states_them(
     A merged item the page shows as done keeps its manifest status in the records, so
     the open page compares like with like.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     written = TextFile(
-        tmp_path / str(NOTES_REPOSITORY) / SitePlan.FIRST / SiteFile.ITEM_RECORDS
+        path=tmp_path / str(NOTES_REPOSITORY) / SitePlan.FIRST / SiteFile.ITEM_RECORDS
     ).read()
-    first_plan_source = PlanSource.from_directory(SitePlan.FIRST.directory)
+    first_plan_source = PlanSource.from_directory(directory=SitePlan.FIRST.directory)
 
     assert json.loads(written) == (
         PlanItemRecords.from_plan(
-            Plan.from_mapping(first_plan_source.manifest)
+            plan=Plan.from_mapping(data=first_plan_source.manifest)
         ).to_json()
     )
 
@@ -128,18 +128,18 @@ def test_the_build_writes_each_plan_s_records_as_its_manifest_states_them(
 # %% what the local server answers
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BuiltItemRecords(SiteBuild):
     """
     Writes the first plan's page and no item records.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         plan_directory = output / str(NOTES_REPOSITORY) / SitePlan.FIRST
         plan_directory.mkdir(parents=True)
-        TextFile(plan_directory / SiteFile.PAGE).write("the first plan")
-        TextFile(plan_directory / SiteFile.ITEM_RECORDS).write(
-            json.dumps(PlanItemRecords(()).to_json())
+        TextFile(path=plan_directory / SiteFile.PAGE).write(text="the first plan")
+        TextFile(path=plan_directory / SiteFile.ITEM_RECORDS).write(
+            text=json.dumps(PlanItemRecords(records=()).to_json())
         )
         return None
 
@@ -160,9 +160,9 @@ def records_server(
     :return: A server over :class:`BuiltItemRecords`, reading GitHub through *notes_github*.
     """
     server = LocalSiteServer(
-        LocalSite(
-            BuiltItemRecords(),
-            tmp_path,
+        site=LocalSite(
+            site_build=BuiltItemRecords(),
+            directory=tmp_path,
             clock=SettableClock(),
             start_rebuild=run_at_once,
         ),
@@ -190,21 +190,21 @@ def test_the_server_answers_a_page_s_records_from_the_notes_branch_now(
     records_server: LocalSiteServer, notes_github: RecordedGitHub
 ):
     """
-    The records path is answered from the manifest GitHub holds on the notes branch,
-    not from the build, so a page sees a started item without a rebuild.
+    The records path is answered from the manifest GitHub holds on the notes branch, not
+    from the build, so a page sees a started item without a rebuild.
     """
     manifest_text = yaml.safe_dump(second_plan_started())
     notes_github.answer = GitHubResponse(
-        {"content": EncodedContent.encode(manifest_text)}
+        body={"content": EncodedContent.encode(text=manifest_text)}
     )
 
     status, body, _ = request(records_server, path=RECORDS_PATH)
 
-    read = PlanItemRecordsRead.from_request(RECORDS_PATH)
+    read = PlanItemRecordsRead.from_request(request_path=RECORDS_PATH)
     assert (status, json.loads(body), notes_github.paths) == (
         HTTPStatus.OK,
-        PlanItemRecords.from_manifest(manifest_text).to_json(),
-        [read.manifest_path(records_server.notes_branch_name)],
+        PlanItemRecords.from_manifest(manifest_text=manifest_text).to_json(),
+        [read.manifest_path(notes_branch_name=records_server.notes_branch_name)],
     )
 
 
@@ -215,15 +215,15 @@ def test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records(
     When GitHub refuses the manifest, the page gets the records the build wrote.
     """
     notes_github.answer = GitHubResponse(
-        None,
-        failure=GitHubRequestFailed.for_status(
-            HTTPStatus.NOT_FOUND,
-            "Not Found",
-            HttpMethod.GET,
-            PlanItemRecordsRead.from_request(RECORDS_PATH).manifest_path(
-                records_server.notes_branch_name
-            ),
-            GitHubCredentialVariable.GH_TOKEN,
+        body=None,
+        failure=GitHubRequestFailed.from_status(
+            status=HTTPStatus.NOT_FOUND,
+            detail="Not Found",
+            method=HttpMethod.GET,
+            path=PlanItemRecordsRead.from_request(
+                request_path=RECORDS_PATH
+            ).manifest_path(notes_branch_name=records_server.notes_branch_name),
+            credential_origin=GitHubCredentialVariable.GH_TOKEN,
         ),
     )
 
@@ -231,7 +231,7 @@ def test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records(
 
     assert (status, json.loads(body)) == (
         HTTPStatus.OK,
-        PlanItemRecords(()).to_json(),
+        PlanItemRecords(records=()).to_json(),
     )
 
 
@@ -239,12 +239,14 @@ def test_a_read_names_the_plan_s_manifest_on_the_notes_branch():
     """
     The records path names the plan whose manifest the server reads.
     """
-    read = PlanItemRecordsRead.from_request(RECORDS_PATH)
+    read = PlanItemRecordsRead.from_request(request_path=RECORDS_PATH)
 
     manifest = ProjectLocation.PLANS / SitePlan.FIRST / PlanDocument.MANIFEST
-    assert read.manifest_path(PersonalNotesSetting.BRANCH.default) == (
+    assert read.manifest_path(
+        notes_branch_name=PersonalNotesSetting.BRANCH.default
+    ) == (
         NOTES_REPOSITORY.contents_path(
-            manifest.as_posix(), PersonalNotesSetting.BRANCH.default
+            file_path=manifest.as_posix(), revision=PersonalNotesSetting.BRANCH.default
         )
     )
 
@@ -264,7 +266,7 @@ def test_no_other_path_is_a_read_of_item_records(path: str):
     """
     Only a plan's records file is answered from the notes branch.
     """
-    assert PlanItemRecordsRead.from_request(path) is None
+    assert PlanItemRecordsRead.from_request(request_path=path) is None
 
 
 # %% what the open page shows
@@ -285,12 +287,13 @@ def fulfil_with_json(route: Route, text: str) -> None:
 
 def open_second_plan_page(page: Page, output: Path, records: PlanItemRecords) -> None:
     """
-    Open the second plan's built page, with *records* answering its records' address
-    and an open draft answering :data:`STARTED_PULL_REQUEST`, and wait for the re-check.
+    Open the second plan's built page, with *records* answering its records' address and
+    an open draft answering :data:`STARTED_PULL_REQUEST`, and wait for the re-check.
     """
-
-    records_url = SiteAddress(SiteSampleText.SITE_URL).plan_file_url(
-        NOTES_REPOSITORY, SitePlan.SECOND, SiteFile.ITEM_RECORDS
+    records_url = SiteAddress(site_url=SiteSampleText.SITE_URL).plan_file_url(
+        repository=NOTES_REPOSITORY,
+        plan_identifier=SitePlan.SECOND,
+        file=SiteFile.ITEM_RECORDS,
     )
     page.route(SiteSampleText.SITE_URL + "**", lambda route: route.abort())
     page.route(
@@ -311,8 +314,10 @@ def started_page(site: RepositorySite, browser_page: Page, tmp_path: Path) -> Pa
     """
     The second plan's page, opened as built while its records say its item started.
     """
-    site.build(tmp_path)
-    started = PlanItemRecords.from_plan(Plan.from_mapping(second_plan_started()))
+    site.build(output=tmp_path)
+    started = PlanItemRecords.from_plan(
+        plan=Plan.from_mapping(data=second_plan_started())
+    )
     open_second_plan_page(browser_page, tmp_path, started)
     return browser_page
 
@@ -321,7 +326,7 @@ def test_an_item_that_started_shows_its_new_status(started_page: Page):
     """
     A card whose record changed status shows the new status chip.
     """
-    (item,) = Plan.from_mapping(SECOND_PLAN_SOURCE.manifest).items
+    (item,) = Plan.from_mapping(data=SECOND_PLAN_SOURCE.manifest).items
     shown = LiveStateDisplay().status_chips[ItemStatus.IN_PROGRESS]
 
     status_chip = started_page.locator(
@@ -350,7 +355,7 @@ def test_an_item_s_new_pull_request_shows_with_its_live_state(started_page: Page
     """
     A pull request the build did not know gets a chip, whose state is read live.
     """
-    (item,) = Plan.from_mapping(SECOND_PLAN_SOURCE.manifest).items
+    (item,) = Plan.from_mapping(data=SECOND_PLAN_SOURCE.manifest).items
     draft = LiveStateDisplay().state_chips[LiveState.OPEN_DRAFT]
 
     chip = started_page.locator(f"#{item.anchor} [{LiveStateAttribute.PULL_REQUEST}]")
@@ -365,8 +370,10 @@ def test_records_the_build_already_shows_change_nothing(
     """
     Records equal to the build's leave every card as built.
     """
-    site.build(tmp_path)
-    as_built = PlanItemRecords.from_plan(Plan.from_mapping(SECOND_PLAN_SOURCE.manifest))
+    site.build(output=tmp_path)
+    as_built = PlanItemRecords.from_plan(
+        plan=Plan.from_mapping(data=SECOND_PLAN_SOURCE.manifest)
+    )
     (item,) = as_built.records
     not_started = LiveStateDisplay().status_chips[ItemStatus.NOT_STARTED]
 

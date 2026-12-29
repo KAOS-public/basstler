@@ -1,0 +1,1 @@
+× Failed to build `bad @ │ file:///tmp/example/bad` ... File "/tmp/example/bad/b.py", line 2, in build_wheel raise RuntimeError("the real reason") RuntimeError: the real reason
