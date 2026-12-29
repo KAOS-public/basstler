@@ -14,11 +14,13 @@ from typing import Annotated
 
 from pydantic import Field
 
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubWriter, RetryPolicy
 from basstler.github.graphql import GraphQLRequest
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.pull_request_changes import RestPullRequest
 from basstler.github.review_models import Author, PageInfo
+from basstler.github.wire_form import CommitObjectHash
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_triage.exceptions import PullRequestHeadMoved
 from basstler.review_triage.locations import ReviewTriageLocation
@@ -137,7 +139,7 @@ class ListedPullRequest(ValidatedJSONModel):
     A pull request as GitHub lists its files, at its head commit now.
     """
 
-    head_commit: Annotated[str, Field(alias="headRefOid")]
+    head_commit: Annotated[GitCommit, CommitObjectHash(), Field(alias="headRefOid")]
     """
     The commit its head branch points at.
     """
@@ -260,10 +262,10 @@ class FileListingReader:
         if attempt.refusals:
             return AttemptedGraphQLRequest(refusals=attempt.refusals)
         for page in attempt.pages:
-            if page.pull_request.head_commit != pull_request.head.commit:
+            if page.pull_request.head_commit != pull_request.head_commit:
                 raise PullRequestHeadMoved(
                     number=pull_request.number,
-                    triaged_commit=pull_request.head.commit,
+                    triaged_commit=pull_request.head_commit,
                     head_commit=page.pull_request.head_commit,
                 )
         return AttemptedGraphQLRequest(

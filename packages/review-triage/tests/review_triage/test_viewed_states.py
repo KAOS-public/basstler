@@ -150,7 +150,7 @@ class ViewedHistory:
             viewed it.
         """
         return FileListingWriter(
-            head_commit=self.head_commit.object_hash,
+            head_commit=self.head_commit,
             pages=(tuple(map(PurePosixPath, ViewedStateSample.HEAD_TREE.files())),),
             viewed_states={
                 SampleFile.VIEWED.value: FileViewedState.VIEWED,
@@ -363,8 +363,6 @@ def test_a_listing_at_another_head_is_refused(viewed_history: ViewedHistory):
     """
     The viewed states of another head say nothing of this one's files.
     """
-    moved = replace(
-        viewed_history.listing(), head_commit=viewed_history.viewed_commit.object_hash
-    )
+    moved = replace(viewed_history.listing(), head_commit=viewed_history.viewed_commit)
     with pytest.raises(PullRequestHeadMoved):
         viewed_history.triage(writer=moved)
