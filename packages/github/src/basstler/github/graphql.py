@@ -5,6 +5,7 @@ its answers to them.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated, Any, TypeVar
 
 from basstler.class_property import classproperty
@@ -15,13 +16,14 @@ from basstler.json_model import RawValueReader, ValidatedJSONModel
 # %% connections
 
 
+@dataclass(frozen=True, kw_only=True)
 class GraphQLNodes(RawValueReader):
     """
     Reads a GraphQL connection, which holds a list-valued field's entries under
     ``nodes``, as those entries.
     """
 
-    def read(self, value: dict[str, Any] | list[Any]) -> list[Any]:
+    def read(self, *, value: dict[str, Any] | list[Any]) -> list[Any]:
         if isinstance(value, list):
             return value
         return value["nodes"]
@@ -97,5 +99,7 @@ class GraphQLResponse(ValidatedJSONModel):
         :raises GraphQLErrorsReturned: If GitHub reported errors instead.
         """
         if self.errors:
-            raise GraphQLErrorsReturned(tuple(error.message for error in self.errors))
+            raise GraphQLErrorsReturned(
+                messages=tuple(error.message for error in self.errors)
+            )
         return self.data or {}

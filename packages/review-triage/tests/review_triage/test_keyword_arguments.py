@@ -12,23 +12,29 @@ import pytest
 from basstler.review_triage.comparison import (
     FileNeedingReview,
     FileVerdict,
-    FileTriager,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
-    ProseComparison,
 )
 from basstler.review_triage.keyword_arguments import (
-    KEYWORD_RULES,
-    KeywordArgumentComparison,
+    ArgumentsPassedByKeyword,
+    DefinitionDecorators,
+    ParametersMadeKeywordOnly,
     KeywordChange,
     UnprovenBinding,
     UnprovenDecorator,
     UnprovenKeywordCall,
 )
-from basstler.review_triage.python_source import ImportBindings, PythonSource
+from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
-from basstler.review_triage.tree_matching import TreeMatcher
+from basstler.review_triage.tree_matching import (
+    EqualValues,
+    ListItems,
+    NodeFields,
+    TreeMatcher,
+    ValueComparison,
+)
+from basstler.review_triage.triage import FileTriager
 
 from .samples import FileSample
 
@@ -42,10 +48,11 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
     :return: The sample's verdict, its base version's definitions as the base commit's.
     """
     triager = FileTriager(
-        JudgmentContext(renames, sample.base_definitions()),
-        (KeywordArgumentComparison(), ProseComparison()),
+        context=JudgmentContext(
+            renames=renames, base_definitions=sample.base_definitions()
+        )
     )
-    return triager.triage(sample.change())
+    return triager.triage(change=sample.change())
 
 
 @pytest.mark.parametrize(
@@ -58,10 +65,6 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
         ),
         (
             FileSample.KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED,
-            {KeywordChange.KEYWORD_ARGUMENTS},
-        ),
-        (
-            FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
@@ -77,13 +80,11 @@ def test_a_call_binding_as_before_is_mechanical(
     sample: FileSample, kinds: set[KeywordChange]
 ):
     """
-    Keywords naming the parameters the base definitions bound the arguments to, also
-    through identity decorators and wrappers passing their arguments on unchanged,
-    keyword-only parameters and added identity decorators, imported or not, are
-    mechanical.
+    Keywords naming the parameters the base definitions bound the arguments to, keyword-
+    only parameters and added identity decorators, imported or not, are mechanical.
     """
     assert triaged(sample, RenameMap()) == MechanicalFile(
-        sample.change(), frozenset(kinds)
+        change=sample.change(), kinds=frozenset(kinds)
     )
 
 
@@ -94,18 +95,15 @@ def test_a_call_binding_as_before_is_mechanical(
         FileSample.KEYWORD_ARGUMENTS_REORDERED,
         FileSample.KEYWORD_ARGUMENTS_UNKNOWN_CALLEE,
         FileSample.KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED,
-        FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_RENAMING,
-        FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_INSPECTING,
         FileSample.BEHAVIOUR_CHANGED,
     ],
 )
 def test_a_call_that_may_bind_differently_needs_review(sample: FileSample):
     """
     Keywords naming other parameters, arguments evaluated in another order and calls of
-    a callee the base commit does not define, or decorates with a wrapper changing,
-    inspecting or renaming its arguments, need review.
+    a callee the base commit does not define, or decorates with a wrapper, need review.
     """
-    assert triaged(sample, RenameMap()) == FileNeedingReview(sample.change())
+    assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
 
 
 def test_the_plain_comparison_verdicts_are_kept(old_name_renamed: RenameMap):
@@ -133,7 +131,7 @@ def test_a_method_of_a_receiver_whose_class_is_inferred_is_resolved(
     and names bound alike several times, reach only that class's methods.
     """
     assert triaged(sample, RenameMap()) == MechanicalFile(
-        sample.change(), frozenset({KeywordChange.KEYWORD_ARGUMENTS})
+        change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
     )
 
 
@@ -143,10 +141,30 @@ def test_an_imported_decorator_not_returning_what_it_decorates_needs_review():
     does not return what it decorates.
     """
     sample = FileSample.IMPORTED_DECORATOR_NOT_IDENTITY
-    decorator_line = sample.head_line("@called_positionally")
-    assert triaged(sample, RenameMap()) == FileNeedingReview(
-        sample.change(), (UnprovenDecorator(decorator_line, "called_positionally"),)
+    assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenDecorator(
+            line=sample.head_line("@called_positionally"),
+            decorator="called_positionally",
+        ),
     )
+
+
+@pytest.mark.parametrize(
+    ("sample", "names"),
+    [
+        (FileSample.IDENTITY_DECORATOR_IMPORTED, {"called_positionally"}),
+        (FileSample.IMPORTED_DECORATOR_ALSO_READ, set()),
+    ],
+)
+def test_a_name_the_code_also_reads_elsewhere_is_no_decorator_only_name(
+    sample: FileSample, names: set[str]
+):
+    """
+    A name counts as read for a decorator only while the code reads it nowhere else.
+    """
+    head = PythonSource.from_text(text=sample.change().head_text)
+    assert head.decorator_only_names == names
 
 
 @pytest.mark.parametrize(
@@ -155,25 +173,28 @@ def test_an_imported_decorator_not_returning_what_it_decorates_needs_review():
         (
             FileSample.RECEIVER_TYPE_UNKNOWN,
             UnprovenKeywordCall(
-                16,
-                "plot",
-                UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
-                ("GoalPlotter.plot",),
+                line=16,
+                callee="plot",
+                cause=UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
+                unproven_definitions=("GoalPlotter.plot",),
             ),
         ),
         (
             FileSample.RECEIVER_BINDS_DIFFERENTLY,
             UnprovenKeywordCall(
-                14, "plot", UnprovenBinding.BINDS_DIFFERENTLY, ("GoalPlotter.plot",)
+                line=14,
+                callee="plot",
+                cause=UnprovenBinding.BINDS_DIFFERENTLY,
+                unproven_definitions=("GoalPlotter.plot",),
             ),
         ),
         (
             FileSample.RECEIVER_OVERRIDES_INCOMPATIBLE,
             UnprovenKeywordCall(
-                20,
-                "plot",
-                UnprovenBinding.INCOMPATIBLE_OVERRIDES,
-                ("GoalPlotter.plot",),
+                line=20,
+                callee="plot",
+                cause=UnprovenBinding.INCOMPATIBLE_OVERRIDES,
+                unproven_definitions=("GoalPlotter.plot",),
             ),
         ),
     ],
@@ -196,10 +217,10 @@ def test_the_reason_for_review_names_the_line_below_the_module_documentation():
     sample = FileSample.DOCUMENTED_RECEIVER_BINDS_DIFFERENTLY
     assert triaged(sample, RenameMap()).reasons == (
         UnprovenKeywordCall(
-            sample.head_line("plotter.plot(file_name=3)"),
-            "plot",
-            UnprovenBinding.BINDS_DIFFERENTLY,
-            ("GoalPlotter.plot",),
+            line=sample.head_line("plotter.plot(file_name=3)"),
+            callee="plot",
+            cause=UnprovenBinding.BINDS_DIFFERENTLY,
+            unproven_definitions=("GoalPlotter.plot",),
         ),
     )
 
@@ -211,7 +232,10 @@ def test_the_explanation_names_the_definitions_binding_otherwise():
     """
     cause = UnprovenBinding.BINDS_DIFFERENTLY
     reason = UnprovenKeywordCall(
-        1, "plot", cause, ("FirstPlotter.plot", "Plotter.plot")
+        line=1,
+        callee="plot",
+        cause=cause,
+        unproven_definitions=("FirstPlotter.plot", "Plotter.plot"),
     )
     assert reason.explanation == (
         f"`plot` - {cause}: `FirstPlotter.plot`, `Plotter.plot`"
@@ -227,10 +251,10 @@ def test_a_name_bound_to_different_classes_leaves_the_receiver_unknown():
     reasons = triaged(FileSample.RECEIVER_TYPE_AMBIGUOUS, RenameMap()).reasons
     assert reasons == tuple(
         UnprovenKeywordCall(
-            line,
-            "plot",
-            UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
-            ("TrajectoryPlotter.plot",),
+            line=line,
+            callee="plot",
+            cause=UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
+            unproven_definitions=("TrajectoryPlotter.plot",),
         )
         for line in (21, 25, 30, 38)
     )
@@ -246,7 +270,7 @@ def test_a_receiver_reassigned_has_the_class_of_its_last_assignment():
     """
     sample = FileSample.RECEIVER_TYPE_REASSIGNED
     assert triaged(sample, RenameMap()) == MechanicalFile(
-        sample.change(), frozenset({KeywordChange.KEYWORD_ARGUMENTS})
+        change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
     )
 
 
@@ -258,10 +282,10 @@ def test_a_receiver_that_may_be_rebound_before_the_call_has_no_class():
     reasons = triaged(FileSample.RECEIVER_REBOUND_OUT_OF_ORDER, RenameMap()).reasons
     assert reasons == tuple(
         UnprovenKeywordCall(
-            line,
-            "plot",
-            UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
-            ("GoalPlotter.plot",),
+            line=line,
+            callee="plot",
+            cause=UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
+            unproven_definitions=("GoalPlotter.plot",),
         )
         for line in (17, 28, 38, 44)
     )
@@ -270,14 +294,38 @@ def test_a_receiver_that_may_be_rebound_before_the_call_has_no_class():
 # %% the comparison of trees
 
 
+@pytest.mark.parametrize(
+    ("value_type", "comparison"),
+    [
+        (ast.Call, ArgumentsPassedByKeyword),
+        (ast.arguments, ParametersMadeKeywordOnly),
+        (ast.FunctionDef, DefinitionDecorators),
+        (ast.ClassDef, DefinitionDecorators),
+        (ast.Name, NodeFields),
+        (list, ListItems),
+        (str, EqualValues),
+    ],
+)
+def test_each_value_is_compared_by_the_most_specific_comparison_of_its_type(
+    value_type: type, comparison: type[ValueComparison]
+):
+    """
+    A node is compared by the rule naming its type, field by field when no rule names
+    it; a list item by item, and any other value by equality.
+    """
+    assert ValueComparison.most_applicable(value_type=value_type) is comparison
+
+
 def test_a_failed_attempt_keeps_no_findings():
     """
     Trying a match that fails drops the findings its inner calls recorded.
     """
     base = ast.parse("total(scale(1.0), 2.0)").body[0]
     head = ast.parse("total(scale(value=1.0), 3.0)").body[0]
-    matcher = TreeMatcher(KEYWORD_RULES, ImportBindings(frozenset()))
-    assert (matcher.attempt(base, head), matcher.findings) == (False, [])
+    matcher = TreeMatcher(
+        head_imports=NameBindings(bindings=(), readings=()),
+    )
+    assert (matcher.attempt(base=base, head=head), matcher.findings) == (False, [])
 
 
 @pytest.mark.parametrize(
@@ -296,4 +344,6 @@ def test_only_parameters_kept_as_annotated_have_a_class(function: str, types: di
     A parameter has a class when its annotation allows one, ``None`` aside, and the
     function never assigns to it.
     """
-    assert PythonSource.annotated_parameters(ast.parse(function).body[0]) == types
+    assert (
+        PythonSource.annotated_parameters(function=ast.parse(function).body[0]) == types
+    )

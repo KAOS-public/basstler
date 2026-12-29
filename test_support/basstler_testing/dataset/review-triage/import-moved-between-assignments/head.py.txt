@@ -1,0 +1,6 @@
+pi = 1
+pi = 2
+from math import pi
+
+print(pi)
+pi = 3

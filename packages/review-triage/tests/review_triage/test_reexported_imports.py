@@ -28,8 +28,8 @@ def reexported_import(scratch_repository: ScratchRepository) -> PullRequestChang
     """
     return committed_pull_request(
         scratch_repository,
-        ReexportedImportSample.BASE_TREE,
-        ReexportedImportSample.HEAD_TREE,
+        ReexportedImportSample.base_tree,
+        ReexportedImportSample.head_tree,
     )
 
 
@@ -38,7 +38,7 @@ def reexported_import_triage(reexported_import: PullRequestChanges) -> TriageOut
     """
     :return: The triage of the sample.
     """
-    return PullRequestTriager().triage(reexported_import)
+    return PullRequestTriager().triage(changes=reexported_import)
 
 
 # %% respelled imports
@@ -49,8 +49,8 @@ def test_an_import_respelled_to_the_module_a_reexport_reads_from_is_mechanical(
 ):
     """
     ``from shapes.types import Point`` becoming ``from shapes.point import Point``,
-    where the head's ``shapes.types`` imports ``Point`` from ``shapes.point``, binds the
-    same class.
+    where ``shapes.types`` imports ``Point`` from ``shapes.point``, binds the same
+    class.
     """
     kinds = {
         file.change.path: file.kinds
@@ -64,8 +64,8 @@ def test_an_import_respelled_to_a_module_binding_another_object_needs_review(
 ):
     """
     ``from shapes.types import Shape`` becoming ``from shapes.point import Shape``,
-    where the head's ``shapes.types`` imports ``Shape`` from ``shapes.outline``, binds a
-    different class.
+    where ``shapes.types`` imports ``Shape`` from ``shapes.outline``, binds a different
+    class.
     """
     assert PurePosixPath("other_caller.py") in {
         file.change.path for file in reexported_import_triage.files_needing_review
