@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import IntEnum
 
+from basstler.git.commit import GitCommit
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.maintenance.fast_forward import FastForwardOutcome, FastForwardReport
@@ -206,7 +207,7 @@ class LargeBoard:
                 outcome = self.outcome(
                     branch=name,
                     outcome=RestackOutcome.PUSHED,
-                    pushed_commit=f"{index:040d}",
+                    pushed_commit=GitCommit(object_hash=f"{index:040d}"),
                 )
             else:
                 outcome = self.outcome(branch=name, outcome=RestackOutcome.UP_TO_DATE)
@@ -279,7 +280,7 @@ class LargeBoard:
                 outcome=FastForwardOutcome.PUSHED,
                 upstream_reference=f"upstream/{UPSTREAM_BASE}",
                 fork_reference=f"origin/{UPSTREAM_BASE}",
-                commit="0" * 40,
+                commit=GitCommit(object_hash="0" * 40),
             ),
             restacked=self.restacked(),
             promoted=self.promotions(stack=stack),

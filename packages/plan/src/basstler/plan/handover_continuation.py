@@ -14,6 +14,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.client import GitHubClient
 from basstler.github.issue import Issue
 from basstler.github.post import GitHubPost, PostSection
@@ -24,7 +25,7 @@ from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_originals import OriginalPullRequest
 from basstler.render_common import TemplatePage
 from basstler.plan.locations import PlanHandoverLocation
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% what was continued
 
@@ -204,7 +205,7 @@ class UnderwayWork:
         )
         fetched.fetch_listed()
         self.git.run(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.END_OF_OPTIONS,
             self.remote,

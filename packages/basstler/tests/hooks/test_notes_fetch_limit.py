@@ -13,7 +13,16 @@ from time import monotonic
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.personal_notes import session_notes
@@ -31,6 +40,7 @@ from basstler_testing.constants.environment import (
 )
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.empty_web_server import empty_web_server
 from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.hooks.session_start_summary import (
@@ -110,7 +120,9 @@ def configure_notes_remote(repository: ScratchRepository, *, address: str) -> No
     :param repository: The clone whose personal notes are fetched.
     :param address: The remote they are fetched from.
     """
-    repository.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, address)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION, PersonalNotesSetting.REMOTE.git_config_key, address
+    )
 
 
 def ask_silent_origin_first(
@@ -128,7 +140,11 @@ def ask_silent_origin_first(
     :param notes_repository: The repository an earlier session start read the pointer to
         name.
     """
-    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
     repository.add_remote(name="origin", url=f"http://127.0.0.1:{server.port}/notes")
     if notes_repository is not None:
         record = Path(
@@ -215,7 +231,11 @@ def test_a_limit_switched_off_for_one_address_does_not_lengthen_the_wait(
     with silent_server() as port:
         address = f"http://127.0.0.1:{port}/notes"
         configure_notes_remote(published_notes, address=address)
-        published_notes.run_git("config", f"http.{address}.lowSpeedLimit", "0")
+        published_notes.run_git(
+            GitSubcommand.CONFIGURATION,
+            NamedConfigurationKey.LOW_SPEED_LIMIT.key(name=address),
+            "0",
+        )
 
         outcome = published_notes.configuration_output(command=LIMITED_FETCH_OUTCOME)
 
@@ -231,7 +251,9 @@ def test_a_session_start_waits_for_a_silent_origin_once(
     not checked.
     """
     either_fetch.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     with silent_server_counting_connections() as server:
         either_fetch.add_remote(
@@ -297,7 +319,9 @@ def test_a_session_start_does_not_ask_again_where_no_connection_came_about(
         module=session_notes, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
     )
     published_notes.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     published_notes.add_remote(name="origin", url="silent::https://host.invalid/notes")
     stub_bin.install(executable_name="git-remote-silent")
@@ -334,8 +358,17 @@ def test_a_session_start_waits_for_each_of_two_silent_remotes_once(
             server=server,
             notes_repository=f"http://127.0.0.1:{server.port}/other",
         )
-        either_fetch.run_git("update-ref", "refs/remotes/origin/feature", "HEAD")
-        either_fetch.run_git("branch", "--quiet", "--set-upstream-to", "origin/feature")
+        either_fetch.run_git(
+            GitSubcommand.UPDATE_REFERENCE,
+            f"{ReferenceNamespace.REMOTE_BRANCHES}/origin/feature",
+            SymbolicReference.HEAD,
+        )
+        either_fetch.run_git(
+            GitSubcommand.BRANCH,
+            GitOption.QUIET,
+            GitOption.TRACKED_BRANCH,
+            "origin/feature",
+        )
 
         result = either_fetch.run_hook_script(
             script_name=PluginLocation.SESSION_START_SCRIPT.name
@@ -363,7 +396,9 @@ def test_one_silent_repository_under_two_names_is_waited_for_once(
     with silent_server_counting_connections() as server:
         address = f"http://127.0.0.1:{server.port}/notes"
         either_fetch.track_notes_on_fork()
-        either_fetch.run_git("remote", "set-url", "fork", address)
+        either_fetch.run_git(
+            GitSubcommand.REMOTE, RemoteAction.SET_URL, "fork", address
+        )
         configure_notes_remote(either_fetch, address=address)
 
         result = either_fetch.run_hook_script(
@@ -436,15 +471,26 @@ def test_a_silent_fork_is_named_silent_where_origin_has_no_notes(
     """
     either_fetch.publish_origin_notes_branch(files={"README.md": "none\n"})
     either_fetch.run_git(
-        *("push", "--quiet", "origin", "--delete", ScratchBranch.PERSONAL_NOTES)
+        *(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            RemoteName.ORIGIN,
+            GitOption.DELETE,
+            ScratchBranch.PERSONAL_NOTES,
+        )
     )
     either_fetch.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     either_fetch.track_notes_on_fork()
     with silent_server() as port:
         either_fetch.run_git(
-            "remote", "set-url", "fork", f"http://127.0.0.1:{port}/notes"
+            GitSubcommand.REMOTE,
+            RemoteAction.SET_URL,
+            "fork",
+            f"http://127.0.0.1:{port}/notes",
         )
 
         result = either_fetch.run_hook_script(
@@ -485,7 +531,7 @@ def test_a_session_start_names_the_notes_it_could_not_check_as_earlier_ones(
     assert local_instructions.read() == instructions_before
 
 
-@pytest.mark.parametrize("scheme", ["git", "https"])
+@pytest.mark.parametrize("scheme", [LocatedProgram.GIT, "https"])
 def test_the_package_gives_up_on_a_silent_server_git_would_wait_for(
     scheme: str, published_notes: ScratchRepository
 ):

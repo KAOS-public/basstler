@@ -9,9 +9,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 from basstler.code_modification.source_tree import SourceTree
-from basstler.git.command_options import GitOption
-from basstler.git.commands import GitSubcommand
+from basstler.git_option import GitOption
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
+from basstler.git_subcommand import GitSubcommand
 from basstler.review_triage.recorded_plans import PlanRecord
 
 # %% the replay
@@ -49,13 +50,16 @@ class PlanReplay:
         :return: The replay of the plans of *records* whose commit is one of
             *commits*, empty when none is.
         """
-        triaged = commits.git.run(
+        listing = commits.git.run(
             GitSubcommand.REVISION_LIST,
             GitOption.REVERSE,
-            f"{commits.base_commit.object_hash}..{commits.head_commit.object_hash}",
-        ).splitlines()
+            f"{commits.base_commit}..{commits.head_commit}",
+        )
+        triaged = [
+            GitCommit(object_hash=object_hash) for object_hash in listing.splitlines()
+        ]
         resolved = {
-            record: commits.git.commit_or_none(reference=f"{record.commit}^{{commit}}")
+            record: commits.git.commit_or_none(revision=record.revision)
             for record in records
         }
         replayed_records = sorted(

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import RepositoryStateLocation
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
@@ -71,7 +72,9 @@ def test_a_setting_is_said_with_what_named_it(
     details = [check.result(clone=clone).detail]
     monkeypatch.setenv(setting.environment_variable, "from-environment")
     details.append(check.result(clone=clone).detail)
-    notes_repository.run_git("config", setting.git_config_key, "from-configuration")
+    notes_repository.run_git(
+        GitSubcommand.CONFIGURATION, setting.git_config_key, "from-configuration"
+    )
     details.append(check.result(clone=clone).detail)
 
     assert details == [
@@ -86,7 +89,9 @@ def test_a_remote_origin_s_pointer_named_says_so(notes_repository: ScratchReposi
     Session start recorded the pointer, on the branch the clone's notes are named.
     """
     notes_repository.run_git(
-        "config", PersonalNotesSetting.BRANCH.git_config_key, "my-notes"
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.BRANCH.git_config_key,
+        "my-notes",
     )
     record = notes_repository.git.repository_state_path(
         location=RepositoryStateLocation.NOTES_REPOSITORY_RECORD
@@ -112,7 +117,7 @@ def test_the_remote_s_url_is_said_without_its_credentials(
     if is_named:
         notes_repository.add_remote(name=RemoteName.MINE, url=url)
     notes_repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         PersonalNotesSetting.REMOTE.git_config_key,
         RemoteName.MINE if is_named else url,
     )

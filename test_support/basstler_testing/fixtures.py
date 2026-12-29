@@ -22,7 +22,7 @@ import pytest
 # tests this checkout's plugin rather than whichever release that session synced.
 os.environ["BASSTLER_PLUGIN_ROOT"] = str(Path(__file__).resolve().parents[2] / "plugin")
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
 from basstler.environment import UserDirectoryVariable
 
 from basstler_testing.constants.environment import (
@@ -142,11 +142,11 @@ def old_git(
     :param tmp_path_factory: Makes the directory the stub is in.
     :param monkeypatch: What sets the environment.
     """
-    git = shutil.which("git")
+    git = shutil.which(LocatedProgram.GIT)
     if git is None:
         pytest.fail("there is no git on PATH for the stub to hand its runs to")
     stubs = ExecutableStubDirectory.create(parent=tmp_path_factory.mktemp("old-git"))
-    stubs.install(executable_name="git", stub_name="old_git")
+    stubs.install(executable_name=LocatedProgram.GIT, stub_name="old_git")
     monkeypatch.setenv(GitStubVariable.GIT, git)
     monkeypatch.setenv(
         SearchPathVariable.EXECUTABLE_SEARCH_PATH, stubs.ahead_of_inherited_path()

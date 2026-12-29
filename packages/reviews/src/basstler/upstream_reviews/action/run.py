@@ -8,6 +8,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
@@ -56,7 +57,7 @@ class ActionRun:
             upstream=GitHubRepository.from_environment(repository=request.upstream),
         )
 
-    def publish_answer(self) -> str:
+    def publish_answer(self) -> GitCommit:
         """
         Answer the pushed request and commit the answer onto the request's branch.
 

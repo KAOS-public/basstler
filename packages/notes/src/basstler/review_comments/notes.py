@@ -30,7 +30,6 @@ from basstler.review_comments.exceptions import (
 )
 from basstler.review_comments.locations import ReviewCommentLocation
 from basstler.review_comments.records import CollectionMark, PullRequestReviewRecord
-from basstler.shell_configuration import FetchedBranchReference
 
 # %% one write
 
@@ -208,7 +207,7 @@ class ReviewCommentNotes(HasRepository):
         :return: Its record on the branch as last fetched, ``None`` when it has none.
         """
         text = self.branch.git.file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES,
+            revision=self.branch.fetched_revision,
             path=ReviewCommentLocation.pull_request_record(number=number),
         )
         if text is None:
@@ -221,7 +220,7 @@ class ReviewCommentNotes(HasRepository):
             fetched says, ``None`` when none has.
         """
         text = self.branch.git.file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES,
+            revision=self.branch.fetched_revision,
             path=ReviewCommentLocation.COLLECTION,
         )
         if text is None:
