@@ -8,16 +8,26 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import Enum, StrEnum
+from itertools import pairwise
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_models import (
     CheckResult,
     CheckStatus,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import MAXIMUM_ANNOTATIONS_PER_PAGE, Repository
+from basstler.github.rest_models import CheckRunAnnotation
 from basstler.github.states import CheckOutcome
+from basstler.markdown_code_block import MAXIMUM_FENCE_LENGTH
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
 from basstler.upstream_reviews.clients import (
-    JobLogReader,
+    JobOutputReader,
 )
 
 # %% the log behind a failed check
@@ -28,18 +38,32 @@ class LogFormatting(Enum):
     What gets written around a log line's text that does not survive being quoted.
     """
 
-    TERMINAL_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-    """
+    TERMINAL_ESCAPE = RegularExpression.sequence(
+        "\x1b[",
+        CharacterSet.any_of(CharacterRange.ASCII_DIGIT, ";").zero_or_more(),
+        CharacterRange.ASCII_LETTER,
+    ).compiled()
+    r"""
     The colour a test runner writes around its own output.
+
+    >>> LogFormatting.TERMINAL_ESCAPE.value.findall("\x1b[31;1mFAILED\x1b[0m")
+    ['\x1b[31;1m', '\x1b[0m']
     """
 
-    TIMESTAMP = re.compile(r"^\S+Z ")
+    TIMESTAMP = RegularExpression.sequence(
+        Anchor.LINE_START,
+        CharacterClass.NON_WHITESPACE.one_or_more(),
+        "Z ",
+    ).compiled()
     """
     The timestamp a runner writes in front of every line it records.
+
+    >>> LogFormatting.TIMESTAMP.value.findall("2026-11-23T00:11:26.1Z FAILED")
+    ['2026-11-23T00:11:26.1Z ']
     """
 
     @classmethod
-    def remove_from(cls, line: str) -> str:
+    def remove_from(cls, *, line: str) -> str:
         """
         :param line: One line of a job log.
         :return: The line's text alone.
@@ -59,14 +83,135 @@ class LogMarker(StrEnum):
     Opens pytest's own list of what failed, which is the answer wherever there is one.
     """
 
+    COMMAND_GROUP = "##[group]Run "
+    """
+    Opens what a step prints by naming the command or action it runs.
+    """
+
     ERROR_ANNOTATION = "##[error]"
     """
-    Marks a line the runner itself flagged, which is all a job that died before pytest
-    leaves behind.
+    Marks a line the runner itself flagged.
+    """
+
+    EXIT_CODE_ANNOTATION = f"{ERROR_ANNOTATION}Process completed with exit code"
+    """
+    Flags the end of a failed command by its exit code alone; what went wrong is in the
+    lines the command printed above it.
     """
 
 
-@dataclass(frozen=True)
+class FailedTestMark(StrEnum):
+    """
+    What pytest's summary writes in front of a test that did not pass, unlike one that
+    was skipped.
+    """
+
+    FAILURE = "FAILED "
+    """
+    The test, or what it checks, went wrong.
+    """
+
+    ERROR = "ERROR "
+    """
+    The test could not be run.
+    """
+
+
+# %% what each failed step printed
+
+
+@dataclass(frozen=True, kw_only=True)
+class FailedStep:
+    """
+    What one step of a job printed, where it says that something failed.
+    """
+
+    lines: list[str]
+    """
+    What the step printed, or the whole log where no step says that it failed.
+    """
+
+    @classmethod
+    def all_in(cls, *, lines: list[str]) -> list[FailedStep]:
+        """
+        :param lines: The lines of a failed job's log.
+        :return: Its steps in which the runner flagged an error or pytest listed a
+            failed test, in order. The job may have gone on after any of them.
+        """
+        starts = [
+            index
+            for index, (previous, line) in enumerate(pairwise(lines), start=1)
+            if line.startswith(LogMarker.COMMAND_GROUP)
+            or LogMarker.EXIT_CODE_ANNOTATION in previous
+        ]
+        steps = [
+            cls(lines=lines[start:end])
+            for start, end in pairwise([0, *starts, len(lines)])
+        ]
+        return [step for step in steps if step.flagged_errors or step.test_summary] or [
+            cls(lines=lines)
+        ]
+
+    @property
+    def test_summary(self) -> list[str]:
+        """
+        Pytest's summary, up to where the runner flagged the failure, empty where pytest
+        listed no failed test.
+        """
+        summary = []
+        for line in self.lines:
+            if summary or LogMarker.PYTEST_SUMMARY in line:
+                summary.append(line)
+            if summary and LogMarker.ERROR_ANNOTATION in line:
+                break
+        if any(mark in line for line in summary for mark in FailedTestMark):
+            return summary
+        return []
+
+    @property
+    def flagged_errors(self) -> list[str]:
+        """
+        The lines the runner flagged.
+        """
+        return [line for line in self.lines if LogMarker.ERROR_ANNOTATION in line]
+
+    @property
+    def explained_errors(self) -> list[str]:
+        """
+        The :attr:`flagged_errors`, empty where they say no more than an exit code.
+        """
+        if all(LogMarker.EXIT_CODE_ANNOTATION in line for line in self.flagged_errors):
+            return []
+        return self.flagged_errors
+
+    @property
+    def standout_lines(self) -> list[str]:
+        """
+        The lines written to say what went wrong, empty where there are none.
+        """
+        return self.test_summary or self.explained_errors
+
+    @property
+    def telling_lines(self) -> list[str]:
+        """
+        The lines worth quoting: the :attr:`standout_lines`, else everything printed.
+        """
+        return self.standout_lines or self.lines
+
+    def excerpt(self, *, line_count: int) -> list[str]:
+        """
+        :param line_count: How many lines to keep at most, one or more.
+        :return: The first of the :attr:`standout_lines`, else the last printed.
+        """
+        if self.standout_lines:
+            return self.standout_lines[:line_count]
+        return self.lines[-line_count:]
+
+
+# %% the job behind a failed check
+
+
+@dataclass(frozen=True, kw_only=True)
 class FailedJob:
     """
     The Actions job behind a check that did not pass.
@@ -88,13 +233,22 @@ class FailedJob:
     def link_pattern(cls) -> re.Pattern[str]:
         """
         Where a check's own output link carries the job that produced it.
+
+        >>> pattern = FailedJob.link_pattern
+        >>> link = pattern.search("https://github.com/o/r/actions/runs/123/job/456")
+        >>> link[FailedJob.identifier_group]
+        '456'
         """
-        return re.compile(
-            rf"/actions/runs/[0-9]+/job/(?P<{cls.identifier_group}>[0-9]+)"
-        )
+        digits = CharacterSet.any_of(CharacterRange.ASCII_DIGIT).one_or_more()
+        return RegularExpression.sequence(
+            "/actions/runs/",
+            digits,
+            "/job/",
+            digits.captured_as(group=cls.identifier_group),
+        ).compiled()
 
     @classmethod
-    def behind(cls, result: CheckResult) -> FailedJob | None:
+    def behind(cls, *, result: CheckResult) -> FailedJob | None:
         """
         Find the job a check's output link points at.
 
@@ -107,13 +261,39 @@ class FailedJob:
         match = cls.link_pattern.search(result.target_url)
         if match is None:
             return None
-        return cls(int(match.group(cls.identifier_group)))
+        return cls(identifier=int(match.group(cls.identifier_group)))
 
 
-@dataclass(frozen=True)
+class FailureLogSource(StrEnum):
+    """
+    What a failed job's excerpt was read from, as the report names it.
+    """
+
+    JOB_LOG = "its log"
+    """
+    The job's own log, which this credential may read.
+    """
+
+    CHECK_ANNOTATIONS = "its check run's annotations; its log is not readable here"
+    """
+    The lines the job's check run flagged, read where its log is refused.
+    """
+
+    NOTHING_READABLE = "nothing: neither its log nor its annotations are readable here"
+    """
+    Neither could be read, so only the check's own link is left.
+    """
+
+    @property
+    def note(self) -> str:
+        """:return: The line a report puts above a failure read from this source."""
+        return f"_Read from {self}._"
+
+
+@dataclass(frozen=True, kw_only=True)
 class FailureLog:
     """
-    The part of a failed job's log that says what went wrong.
+    The part of what a failed job left behind that says what went wrong.
     """
 
     check_name: str
@@ -126,6 +306,39 @@ class FailureLog:
     The excerpt, oldest line first, with the runner's timestamps taken off.
     """
 
+    source: FailureLogSource = FailureLogSource.JOB_LOG
+    """
+    What the excerpt was read from.
+    """
+
+    omitted_line_count: int = 0
+    """
+    How many lines worth quoting the excerpt leaves out.
+    """
+
+    omits_unread_annotations: bool = False
+    """
+    Whether the check run may have flagged further lines, which were not read.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        The excerpt as one text.
+        """
+        return "\n".join(self.lines)
+
+    @property
+    def omission_note(self) -> str | None:
+        """
+        :return: The line a report puts below an excerpt that leaves something out,
+            ``None`` below one that does not.
+        """
+        if not self.omitted_line_count:
+            return None
+        count = f"{self.omitted_line_count}{' or more' * self.omits_unread_annotations}"
+        return f"_Cut at {len(self.lines)} lines; {count} left out._"
+
     @classproperty
     def line_limit(cls) -> int:
         """
@@ -133,64 +346,97 @@ class FailureLog:
         """
         return 40
 
-    @classmethod
-    def excerpt(cls, check_name: str, log: str) -> FailureLog:
+    @classproperty
+    def quoted_step_limit(cls) -> int:
         """
-        Cut one whole job log down to the lines worth reading.
+        How many failed steps share :attr:`line_limit`, so that each has room for more
+        than its exit code.
+        """
+        return 8
 
-        pytest's own summary is preferred where the job ran that far, the runner's error
-        annotations where it did not, and the log's last lines where neither marker
-        appears at all. A runner's timestamps and a test runner's colour both come off,
-        since neither survives being quoted under the check that produced it.
+    @classproperty
+    def line_length_limit(cls) -> int:
+        """
+        How many characters of one line the report is willing to quote, which keeps a
+        fence longer than any run of backticks in it.
+        """
+        return MAXIMUM_FENCE_LENGTH - 1
+
+    @classmethod
+    def shortened(cls, *, line: str) -> str:
+        """
+        :param line: A line worth quoting.
+        :return: The line, cut at :attr:`line_length_limit` with a note of how much is
+            missing.
+        """
+        omitted_count = len(line) - cls.line_length_limit
+        if omitted_count <= 0:
+            return line
+        return f"{line[: cls.line_length_limit]}… ({omitted_count} characters left out)"
+
+    @classmethod
+    def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
+        """
+        Cut one whole job log down to the :attr:`FailedStep.telling_lines` of the last
+        steps that failed, without timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.
         :return: The excerpt.
         """
-        lines = [LogFormatting.remove_from(line) for line in log.splitlines()]
-        summary = cls._from_marker(lines, LogMarker.PYTEST_SUMMARY)
-        if summary:
-            ended = cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)
-            return cls(check_name, ended[: cls.line_limit])
-        annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
-        if annotations:
-            return cls(check_name, annotations[: cls.line_limit])
-        return cls(check_name, lines[-cls.line_limit :])
+        steps = FailedStep.all_in(
+            lines=[LogFormatting.remove_from(line=line) for line in log.splitlines()]
+        )
+        quoted_steps = steps[-cls.quoted_step_limit :]
+        lines = [
+            cls.shortened(line=line)
+            for step in quoted_steps
+            for line in step.excerpt(line_count=cls.line_limit // len(quoted_steps))
+        ]
+        return cls(
+            check_name=check_name,
+            lines=lines,
+            omitted_line_count=sum(len(step.telling_lines) for step in steps)
+            - len(lines),
+        )
 
-    @staticmethod
-    def _from_marker(lines: list[str], marker: LogMarker) -> list[str]:
+    @classmethod
+    def from_annotations(
+        cls, *, check_name: str, annotations: list[CheckRunAnnotation] | None
+    ) -> FailureLog:
         """
-        :param lines: The log's lines.
-        :param marker: What opens the part worth keeping.
-        :return: That line and everything after it, empty where it never appears.
+        :param check_name: The check the job reported for.
+        :param annotations: The first page of the lines its check run flagged, ``None``
+            when they could not be read.
+        :return: The excerpt they make, or an empty one read from nothing.
         """
-        for index, line in enumerate(lines):
-            if marker in line:
-                return lines[index:]
-        return []
+        if annotations is None:
+            return cls(
+                check_name=check_name,
+                lines=[],
+                source=FailureLogSource.NOTHING_READABLE,
+            )
+        lines = [
+            line
+            for annotation in annotations
+            for line in annotation.quoted_line.splitlines()
+        ]
+        return cls(
+            check_name=check_name,
+            lines=[cls.shortened(line=line) for line in lines[: cls.line_limit]],
+            source=FailureLogSource.CHECK_ANNOTATIONS,
+            omitted_line_count=max(len(lines) - cls.line_limit, 0),
+            omits_unread_annotations=len(annotations) >= MAXIMUM_ANNOTATIONS_PER_PAGE,
+        )
 
-    @staticmethod
-    def _until_marker(lines: list[str], marker: LogMarker) -> list[str]:
-        """
-        Stop where the failure has been stated, before the steps that run afterwards.
 
-        :param lines: The lines kept so far.
-        :param marker: What the runner writes once the step has failed.
-        :return: Everything through that line, or all of them where it never appears.
-        """
-        for index, line in enumerate(lines):
-            if marker in line:
-                return lines[: index + 1]
-        return lines
-
-
-@dataclass
+@dataclass(kw_only=True)
 class FailureLogReader:
     """
-    Reads the log behind every check a pull request did not pass.
+    Reads what the job behind every check a pull request did not pass left behind.
     """
 
-    job_logs: JobLogReader
+    failed_jobs: JobOutputReader
     """
     How one job's log is fetched.
     """
@@ -200,12 +446,13 @@ class FailureLogReader:
     The repository whose jobs are read.
     """
 
-    def read(self, checks: CheckStatus | None) -> list[FailureLog]:
+    def read(self, *, checks: CheckStatus | None) -> list[FailureLog]:
         """
-        Excerpt the log behind each check that failed.
+        Excerpt what each failed check's job left behind: its log where this credential
+        may read it, else its check run's annotations.
 
-        A check still running has no failure to describe, and one whose link names no
-        job has no log to read, so both are left out rather than reported empty.
+        A check still running, skipped or neutral, or whose link names no job, has
+        nothing to describe and is left out rather than reported empty.
 
         :param checks: The head commit's checks, where it reported any.
         :return: One excerpt per failed check with a job behind it.
@@ -213,18 +460,29 @@ class FailureLogReader:
         if checks is None:
             return []
         excerpts = []
-        for result in checks.unsuccessful:
+        for result in checks.holding_back:
             if result.outcome is CheckOutcome.PENDING:
                 continue
-            job = FailedJob.behind(result)
+            job = FailedJob.behind(result=result)
             if job is None:
                 continue
-            excerpts.append(
-                FailureLog.excerpt(
-                    result.name,
-                    self.job_logs.read_job_log(
-                        self.upstream_repository, job.identifier
-                    ),
-                )
-            )
+            excerpts.append(self.excerpt(check_name=result.name, job=job))
         return excerpts
+
+    def excerpt(self, *, check_name: str, job: FailedJob) -> FailureLog:
+        """
+        :param check_name: The check the job reported for.
+        :param job: The job.
+        :return: The excerpt of its log, else of its check run's annotations.
+        """
+        log = self.failed_jobs.read_job_log(
+            repository=self.upstream_repository, job_identifier=job.identifier
+        )
+        if log is not None:
+            return FailureLog.excerpt(check_name=check_name, log=log)
+        return FailureLog.from_annotations(
+            check_name=check_name,
+            annotations=self.failed_jobs.read_check_annotations(
+                repository=self.upstream_repository, job_identifier=job.identifier
+            ),
+        )

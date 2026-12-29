@@ -35,23 +35,52 @@ from .bootstrap_scenario import (
 def test_resolving_a_branch_names_the_plan_that_tracks_it(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Resolving a branch names the plan that tracks it.
+    """
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
-        second_item_branch(), bootstrap_repository.project_root
+    resolution = BranchReport.from_branch(
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
     assert resolution.plan_identifier == PLAN_IDENTIFIER
     assert resolution.item.item_identifier == SECOND_ITEM
 
 
+def test_resolving_the_branch_of_an_item_without_an_id_names_the_item_by_it(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item that leaves its id out goes by its branch.
+    """
+    publish_the_branch_index(bootstrap_repository)
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=PLAN_MANIFEST.replace(
+            f"{ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n    ", ""
+        ),
+    )
+
+    resolution = BranchReport.from_branch(
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
+    )
+
+    assert resolution.item.item_identifier == second_item_branch()
+
+
 def test_resolving_reports_the_status_and_blockers_the_item_records(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Resolving reports the status and blockers the item records.
+    """
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
-        second_item_branch(), bootstrap_repository.project_root
+    resolution = BranchReport.from_branch(
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
     recorded = item_named(PLAN_MANIFEST, SECOND_ITEM)
@@ -62,10 +91,13 @@ def test_resolving_reports_the_status_and_blockers_the_item_records(
 def test_a_branch_no_plan_claims_is_reported_rather_than_refused(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A branch no plan claims is reported rather than refused.
+    """
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
-        NO_PLANS_BRANCH, bootstrap_repository.project_root
+    resolution = BranchReport.from_branch(
+        branch=NO_PLANS_BRANCH, project_root=bootstrap_repository.project_root
     )
 
     assert resolution.plan_identifier is None
@@ -93,7 +125,7 @@ def block_second_items_branch(
     :return: What blocking the underway item's branch wrote.
     """
     return OwnedBlocker(branch=second_item_branch(), owner=OWNER, reason=reason).write(
-        repository.project_root
+        project_root=repository.project_root
     )
 
 
@@ -103,7 +135,9 @@ def unblock_branch(repository: ScratchRepository, branch: str) -> BranchReport:
     :param branch: The branch to withdraw :data:`OWNER`'s blocker from.
     :return: What withdrawing it wrote.
     """
-    return OwnedBlocker(branch=branch, owner=OWNER).write(repository.project_root)
+    return OwnedBlocker(branch=branch, owner=OWNER).write(
+        project_root=repository.project_root
+    )
 
 
 def hand_write_blocker_on_second_item(repository: ScratchRepository) -> None:
@@ -115,12 +149,15 @@ def hand_write_blocker_on_second_item(repository: ScratchRepository) -> None:
     update_request(
         item_identifier=SECOND_ITEM,
         values_by_key={ManifestKey.BLOCKERS: [HAND_WRITTEN_BLOCKER]},
-    ).update(repository.project_root)
+    ).update(project_root=repository.project_root)
 
 
 def test_blocking_keeps_a_blocker_somebody_else_wrote(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Blocking keeps a blocker somebody else wrote.
+    """
     publish_the_branch_index(bootstrap_repository)
     hand_write_blocker_on_second_item(bootstrap_repository)
 
@@ -134,6 +171,9 @@ def test_blocking_keeps_a_blocker_somebody_else_wrote(
 def test_blocking_a_second_time_replaces_its_own_blocker_rather_than_repeating_it(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Blocking a second time replaces its own blocker rather than repeating it.
+    """
     publish_the_branch_index(bootstrap_repository)
     block_second_items_branch(bootstrap_repository)
 
@@ -147,6 +187,9 @@ def test_blocking_a_second_time_replaces_its_own_blocker_rather_than_repeating_i
 def test_unblocking_removes_only_the_blocker_it_owns(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Unblocking removes only the blocker it owns.
+    """
     publish_the_branch_index(bootstrap_repository)
     hand_write_blocker_on_second_item(bootstrap_repository)
     block_second_items_branch(bootstrap_repository)
@@ -161,6 +204,9 @@ def test_unblocking_removes_only_the_blocker_it_owns(
 def test_an_item_still_carrying_somebody_elses_blocker_stays_blocked(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    An item still carrying somebody elses blocker stays blocked.
+    """
     publish_the_branch_index(bootstrap_repository)
     hand_write_blocker_on_second_item(bootstrap_repository)
     block_second_items_branch(bootstrap_repository)
@@ -176,6 +222,9 @@ def test_an_item_still_carrying_somebody_elses_blocker_stays_blocked(
 def test_clearing_the_last_blocker_returns_the_item_to_in_progress(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Clearing the last blocker returns the item to in progress.
+    """
     publish_the_branch_index(bootstrap_repository)
     block_second_items_branch(bootstrap_repository)
 
@@ -205,6 +254,9 @@ def test_withdrawing_a_blocker_an_item_never_carried_leaves_it_alone(
 def test_unblocking_a_branch_no_plan_claims_writes_nothing(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Unblocking a branch no plan claims writes nothing.
+    """
     publish_the_branch_index(bootstrap_repository)
     before = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
 
@@ -217,6 +269,9 @@ def test_unblocking_a_branch_no_plan_claims_writes_nothing(
 def test_blocking_reports_the_item_as_written_beside_its_previous_status(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Blocking reports the item as written beside its previous status.
+    """
     publish_the_branch_index(bootstrap_repository)
     recorded = item_named(PLAN_MANIFEST, SECOND_ITEM)
 

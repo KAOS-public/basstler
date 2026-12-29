@@ -1,0 +1,79 @@
+name: Windows tests of a pull request
+
+# A pull request ready for review runs the Windows suites its changes can affect, chosen
+# as on Linux; one changing only prose outside the distributions runs none.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: windows-pull-request-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    name: Choose whether Windows runs
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      directories: ${{ steps.choose.outputs.directories }}
+      one_shard: ${{ steps.shards.outputs.one_shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the core distribution
+        run: |
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler-core
+
+      - name: Choose from the changed files
+        id: choose
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          directories="$(git diff --name-only "${BASE}...${HEAD}" | python -m basstler.affected_tests)"
+          echo "Windows suites to run: $([ -n "${directories}" ] && echo "those the changes affect" || echo none)" >> "${GITHUB_STEP_SUMMARY}"
+          echo "directories=${directories}" >> "${GITHUB_OUTPUT}"
+
+      # The options are those the shards choose their suites with, below. Without an
+      # answer every shard runs.
+      - name: Look whether one shard is enough
+        id: shards
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        run: |
+          one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
+          echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
+
+  # Prose alone skips Windows; when the choice did not finish, Windows runs.
+  test:
+    name: Windows
+    needs: select
+    if: >-
+      !cancelled() && !github.event.pull_request.draft &&
+      (needs.select.result != 'success' || needs.select.outputs.directories != '')
+    uses: ./.github/workflows/windows-tests.yml
+    with:
+      # Without the basstler suite, one shard stays well within its time limit.
+      one-shard: ${{ needs.select.outputs.one_shard == 'true' }}
+      # The choice of the Linux tests, in tests.yml: the suites the changes since the base
+      # can affect, or every suite with the full-tests label.
+      selection: >-
+        ${{ github.event_name == 'pull_request'
+        && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        && '--changed-since HEAD^1 --unread-file runs-no-suite'
+        || '' }}

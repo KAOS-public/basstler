@@ -5,6 +5,7 @@ trusted publishing, parsed into the parts that decide how it publishes.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
@@ -59,12 +60,13 @@ class ArtifactActionInput(StrEnum):
 # %% the parts of the file
 
 
+@dataclass(frozen=True, kw_only=True)
 class ListOfOne(RawValueReader):
     """
     Reads a single value as the list holding it, as a workflow file may write either.
     """
 
-    def read(self, value: Any) -> Any:
+    def read(self, *, value: Any) -> Any:
         """
         :param value: A value or a list of them.
         :return: A list.
@@ -176,7 +178,7 @@ class PublishJob(ValidatedJSONModel):
             == IdentityTokenPermission.LEVEL
         )
 
-    def step_using(self, action: PublishAction) -> PublishStep:
+    def step_using(self, *, action: PublishAction) -> PublishStep:
         """
         :param action: An action, without its version.
         :return: The one step that uses it.
@@ -184,7 +186,7 @@ class PublishJob(ValidatedJSONModel):
         (step,) = (step for step in self.steps if step.action == action)
         return step
 
-    def identified_step(self, step_id: str) -> PublishStep:
+    def identified_step(self, *, step_id: str) -> PublishStep:
         """
         :param step_id: The name a step is referred to by.
         :return: The step of that name.
@@ -265,14 +267,14 @@ class PublishWorkflow(ValidatedJSONModel):
     """
 
     @classmethod
-    def read(cls, path: Path) -> PublishWorkflow:
+    def read(cls, *, path: Path) -> PublishWorkflow:
         """
         :param path: A workflow file.
         :return: The parsed workflow.
         """
-        data = yaml.safe_load(TextFile(path).read())
+        data = yaml.safe_load(TextFile(path=path).read())
         return cls.from_json(
-            {
+            data={
                 TriggersKey.ON if key is True else key: value
                 for key, value in data.items()
             }

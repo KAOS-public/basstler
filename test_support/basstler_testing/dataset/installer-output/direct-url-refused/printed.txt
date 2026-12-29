@@ -1,0 +1,8 @@
+Using Python 3.13.18 environment at: v1
+  × Failed to download and build `somepkg @
+  │ http://127.0.0.1:1/somepkg-1.0.tar.gz`
+  ├─▶ Failed to fetch: `http://127.0.0.1:1/somepkg-1.0.tar.gz`
+  ├─▶ error sending request for url (http://127.0.0.1:1/somepkg-1.0.tar.gz)
+  ├─▶ client error (Connect)
+  ├─▶ tcp connect error
+  ╰─▶ Connection refused (os error 111)
