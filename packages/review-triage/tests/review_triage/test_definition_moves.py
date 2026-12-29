@@ -11,7 +11,11 @@ from pathlib import PurePosixPath
 
 import pytest
 
-from basstler.review_triage.comparison import MechanicalChange
+from basstler.review_triage.comparison import (
+    ChangedPart,
+    MechanicalChange,
+    UnprovenChange,
+)
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.renames import MemberRename, Rename, RenameDecisions
@@ -22,6 +26,7 @@ from .conftest import committed_pull_request
 from .samples import (
     DefinitionMoveAgainstRenameSample,
     DefinitionMoveAndRenameSample,
+    DefinitionMoveEditedSample,
     DefinitionMoveNamespacePackageSample,
     DefinitionMovePackageRootSample,
     DefinitionMoveSameModulePathSample,
@@ -492,3 +497,29 @@ def test_the_files_of_a_definition_moved_under_a_new_name_are_mechanical(
         DefinitionMoveAndRenameSample.head_tree,
     )
     assert PullRequestTriager().triage(changes=changes).files_needing_review == ()
+
+
+# %% the reason a moved definition needs review
+
+
+def test_a_reworded_docstring_of_a_moved_definition_is_named_on_its_line_in_the_file(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The line of the reason counts from the top of the module the definition moved into,
+    not from the definition.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveEditedSample.base_tree,
+        DefinitionMoveEditedSample.head_tree,
+    )
+    (verdict,) = PullRequestTriager().triage(changes=changes).files_needing_review
+    lines_above_reworded_text = verdict.change.head_text.splitlines().index(
+        "    The first piece to move."
+    )
+    assert verdict.reasons == (
+        UnprovenChange(
+            line=lines_above_reworded_text, changed_part=ChangedPart.DOCSTRING
+        ),
+    )

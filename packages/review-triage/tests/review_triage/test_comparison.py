@@ -18,11 +18,15 @@ from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
     ChangeKinds,
+    ChangedPart,
     FileJudgment,
     FileNeedingReview,
+    ImportMismatch,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
+    UnprovenChange,
+    UnprovenImport,
 )
 from basstler.review_triage.triage import FileTriager
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
@@ -106,6 +110,108 @@ def test_a_change_of_meaning_needs_review(
     assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
         change=change
     ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "bound_name", "mismatch"),
+    [
+        (
+            FileSample.IMPORT_SOURCE_CHANGED,
+            "from pickle import loads",
+            "loads",
+            ImportMismatch.SOURCE_CHANGED,
+        ),
+        (
+            FileSample.IMPORT_ADDED_UNDER_STAR_IMPORT,
+            "from os.path import join",
+            "join",
+            ImportMismatch.SOURCE_CHANGED,
+        ),
+        (
+            FileSample.IMPORT_HIDING_DEFINITION_ADDED,
+            "from json import load",
+            "load",
+            ImportMismatch.ONLY_HEAD,
+        ),
+        (
+            FileSample.USED_IMPORT_REMOVED,
+            "print(os.sep)",
+            "os",
+            ImportMismatch.ONLY_BASE,
+        ),
+        (
+            FileSample.IMPORT_MOVED_BELOW_USE,
+            "import os",
+            "os",
+            ImportMismatch.MOVED,
+        ),
+    ],
+)
+def test_an_import_not_proven_to_bind_as_before_is_the_reason_for_review(
+    sample: FileSample, code: str, bound_name: str, mismatch: ImportMismatch
+):
+    """
+    A file importing a name differently names it and how, on the line of the head
+    version showing *code*: its import, or the first line when none is left.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenImport(
+            line=sample.head_line(code), bound_name=bound_name, mismatch=mismatch
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "changed_part"),
+    [
+        (FileSample.DOCSTRING_REWORDED, '"""', ChangedPart.DOCSTRING),
+        (FileSample.COMMENT_REWORDED, "# Both sides are in feet.", ChangedPart.COMMENT),
+        (FileSample.BEHAVIOUR_CHANGED, "return width + height", ChangedPart.CODE),
+        (FileSample.STATEMENT_APPENDED, "print(total)", ChangedPart.CODE),
+        (FileSample.DOCSTRING_ADDED_OVER_CODE, '"""', ChangedPart.CODE),
+        (FileSample.CONFLICT_MARKERS, 'name = "earth"', ChangedPart.TEXT),
+    ],
+)
+def test_the_first_part_not_proven_mechanical_is_the_reason_for_review(
+    sample: FileSample, code: str, changed_part: ChangedPart
+):
+    """
+    A file needing review names the docstring, comment, code or text no judgment could
+    prove mechanical, on the line of the head version showing *code*.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenChange(line=sample.head_line(code), changed_part=changed_part),
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "changed_part"),
+    [
+        (
+            replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
+            ChangedPart.ADDED_FILE,
+        ),
+        (
+            replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
+            ChangedPart.DELETED_FILE,
+        ),
+        (
+            FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
+            ChangedPart.BINARY_FILE,
+        ),
+    ],
+    ids=["added", "deleted", "binary"],
+)
+def test_a_whole_file_no_judgment_reads_is_the_reason_for_review(
+    change: FileVersions, changed_part: ChangedPart
+):
+    """
+    An added, deleted or binary file needs review for being one, on its first line.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=change)
+    assert verdict.reasons == (UnprovenChange(line=1, changed_part=changed_part),)
 
 
 def test_a_rename_the_pull_request_does_not_make_needs_review():

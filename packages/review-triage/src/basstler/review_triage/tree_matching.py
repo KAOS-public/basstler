@@ -171,15 +171,16 @@ class ListItems(EqualValues):
         """
         Item by item, unlike :meth:`EqualValues.matches`.
         """
-        return (
-            isinstance(base, list)
-            and isinstance(head, list)
-            and len(base) == len(head)
-            and all(
-                matcher.matches(base=base_item, head=head_item)
-                for base_item, head_item in zip(base, head, strict=True)
-            )
-        )
+        if not isinstance(base, list) or not isinstance(head, list):
+            return False
+        if not all(
+            matcher.matches(base=base_item, head=head_item)
+            for base_item, head_item in zip(base, head, strict=False)
+        ):
+            return False
+        if len(base) < len(head):
+            matcher.record_mismatch(head=head[len(base)])
+        return len(base) == len(head)
 
 
 class NodeFields(EqualValues):
@@ -300,6 +301,11 @@ class TreeMatcher:
     Every allowed difference found so far.
     """
 
+    mismatched_lines: list[int] = field(default_factory=list)
+    """
+    The head lines where the trees were found not to match, innermost code first.
+    """
+
     enclosing_classes: list[str] = field(default_factory=list)
     """
     The names of the classes whose bodies are being compared, innermost last.
@@ -369,19 +375,24 @@ class TreeMatcher:
         :param head: What is at the same place in the head tree.
         :return: Whether the two are equal but for differences the rules allow.
         """
-        return self.comparison(value_type=type(base)).matches(
+        matched = self.comparison(value_type=type(base)).matches(
             base=base, head=head, matcher=self
         )
+        if not matched:
+            self.record_mismatch(head=head)
+        return matched
 
     def attempt(self, *, base: object, head: object) -> bool:
         """
-        :meth:`matches`, keeping the findings it records only when the two match, so
-        that a caller may try another way of matching them.
+        :meth:`matches`, keeping the findings and mismatches it records only when the
+        two match, so that a caller may try another way of matching them.
         """
         recorded = len(self.findings)
+        mismatched = len(self.mismatched_lines)
         if self.matches(base=base, head=head):
             return True
         del self.findings[recorded:]
+        del self.mismatched_lines[mismatched:]
         return False
 
     def record(self, *, finding: Finding) -> None:
@@ -389,3 +400,11 @@ class TreeMatcher:
         :param finding: An allowed difference just found.
         """
         self.findings.append(finding)
+
+    def record_mismatch(self, *, head: object) -> None:
+        """
+        :param head: What the head tree holds where the trees do not match; only a
+            statement or an expression says a line.
+        """
+        if isinstance(head, (ast.stmt, ast.expr)):
+            self.mismatched_lines.append(head.lineno)
