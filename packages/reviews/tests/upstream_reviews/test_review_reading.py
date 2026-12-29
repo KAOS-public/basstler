@@ -1,26 +1,27 @@
 """
-The one thing about the resolve skill's upstream read worth asserting from code.
-
-The skill is instructions, so most of what it says can only be checked by reading it.
-The exception is what it must *not* condition on: a branch has an upstream pull request
-from the moment its Create is clicked, while the promotion label appears only if someone
-adds it afterwards, so the label is no evidence that the pull request exists. That is an
-absence, computed from the stack tooling's own configuration rather than from a string
-written here, which is what makes it worth a test where a prose assertion would not be.
-
-Filesystem only: no network, no credentials, no scratch repository.
+What the resolve skill's reads of a pull request's reviews must not condition on, and
+that the fork pull request's reviews are read at all.
 """
 
 from __future__ import annotations
 
-import re
+from enum import StrEnum
 
+
+from basstler.slash_command import SlashCommand
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
 )
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    RegularExpression,
+    Separator,
+)
 
-from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
+from basstler_testing.constants.paths import SkillDirectory
+from basstler_testing.skill_reading import SkillReading
 
 # %% the documents under test
 
@@ -28,9 +29,9 @@ from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
 def skill_document(skill: SkillDirectory) -> str:
     """
     :param skill: The skill to read.
-    :return: The skill's instructions.
+    :return: What a session following the skill reads: its instructions and its base's.
     """
-    return (RepositoryLocation.PLUGIN / skill / "SKILL.md").read_text(encoding="utf-8")
+    return SkillReading(directory=skill).text
 
 
 def promotion_label() -> str:
@@ -46,6 +47,17 @@ def promotion_label() -> str:
     return CommittedStackConfiguration().values()[StackSetting.IN_REVIEW_LABEL]
 
 
+class FrontMatterGroup(StrEnum):
+    """
+    The parts of a skill document's front matter read back from its match.
+    """
+
+    NAME = "name"
+    """
+    The skill's name.
+    """
+
+
 def upstream_reviews_invocation() -> str:
     """
     How a session invokes the upstream-reviews skill.
@@ -53,8 +65,21 @@ def upstream_reviews_invocation() -> str:
     :return: The slash command, read from the skill's own frontmatter.
     """
     frontmatter = skill_document(SkillDirectory.UPSTREAM_REVIEWS)
-    name = re.search(r"^name:\s*(?P<name>\S+)\s*$", frontmatter, re.MULTILINE)
-    return f"/{name.group('name')}"
+    name = (
+        RegularExpression.sequence(
+            Anchor.LINE_START,
+            "name:",
+            Separator.WHITESPACE.zero_or_more(),
+            CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
+                group=FrontMatterGroup.NAME
+            ),
+            Separator.WHITESPACE.zero_or_more(),
+            Anchor.LINE_END,
+        )
+        .compiled()
+        .search(frontmatter)
+    )
+    return f"{SlashCommand.PREFIX}{name[FrontMatterGroup.NAME]}"
 
 
 # %% the resolve skill's upstream read
@@ -78,3 +103,16 @@ def test_the_upstream_reviews_are_still_read():
     instructions = skill_document(SkillDirectory.PLAN_ITEM_RESOLVE)
 
     assert upstream_reviews_invocation() in instructions
+
+
+# %% the resolve skill's fork read
+
+
+def test_the_fork_pull_requests_reviews_are_read():
+    """
+    A review submitted with a body and no inline comment is found only among the
+    reviews.
+    """
+    instructions = skill_document(SkillDirectory.PLAN_ITEM_RESOLVE)
+
+    assert '`method: "get_reviews"`' in instructions

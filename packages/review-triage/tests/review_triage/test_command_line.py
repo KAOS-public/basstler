@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 from cyclopts import CycloptsError
 
+from basstler.git.commands import GitCommandRunner
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
@@ -19,6 +20,7 @@ from basstler.review_triage.command_line import (
     review_triage_app,
 )
 from basstler.review_triage.declaration import TriageDeclaration
+from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 
 # %% the start chosen
@@ -27,8 +29,8 @@ from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 @pytest.mark.parametrize(
     ("since", "last", "from_merge_base", "start"),
     [
-        ("abc123", None, False, CommitStart("abc123")),
-        (None, 3, False, LastCommitsStart(3)),
+        ("abc123", None, False, CommitStart(reference="abc123")),
+        (None, 3, False, LastCommitsStart(count=3)),
         (None, None, True, MergeBaseStart()),
         (None, None, False, LastReviewStart()),
     ],
@@ -36,8 +38,16 @@ from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 def test_the_options_choose_where_the_triage_starts(
     since, last, from_merge_base, start
 ):
+    """
+    The options choose where the triage starts.
+    """
     publication = TriagePublication.from_arguments(
-        7, None, TriageDeclaration(), since, last, from_merge_base=from_merge_base
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=since,
+        last=last,
+        from_merge_base=from_merge_base,
     )
     assert publication.start == start
 
@@ -57,6 +67,9 @@ def test_the_options_choose_where_the_triage_starts(
     "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
 )
 def test_conflicting_or_empty_starts_are_refused(command, options):
+    """
+    Conflicting or empty starts are refused.
+    """
     with pytest.raises(CycloptsError):
         review_triage_app.parse_args(
             [command, "7", *options], exit_on_error=False, print_error=False
@@ -67,14 +80,24 @@ def test_conflicting_or_empty_starts_are_refused(command, options):
 
 
 def test_a_plan_argument_is_a_record_of_the_commit_that_applied_it():
-    argument = f"abc123{PlanRecord.separator}{RecordedPlan.WORKSPACE_PACKAGES}"
+    """
+    A plan given on the command line becomes a record of its commit.
+    """
+    argument = (
+        f"abc123{PlanRecord.separator}{RecordedPlan.WORKSPACE_PACKAGES.recorded_name}"
+    )
 
     publication = TriagePublication.from_arguments(
-        7, None, TriageDeclaration(), None, None, plans=(argument,)
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=None,
+        last=None,
+        plans=(argument,),
     )
 
     assert publication.plan_records == (
-        PlanRecord("abc123", RecordedPlan.WORKSPACE_PACKAGES),
+        PlanRecord(commit="abc123", plan=RecordedPlan.WORKSPACE_PACKAGES),
     )
 
 
@@ -82,6 +105,9 @@ def test_a_plan_argument_is_a_record_of_the_commit_that_applied_it():
     "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
 )
 def test_the_plan_option_is_repeatable(command):
+    """
+    Each plan option adds a plan.
+    """
     arguments = ("abc123=workspace-packages", "def456=workspace-packages")
 
     _, bound, _ = review_triage_app.parse_args(
@@ -91,3 +117,66 @@ def test_the_plan_option_is_repeatable(command):
     )
 
     assert bound.kwargs["plan"] == arguments
+
+
+# %% samples
+
+
+@pytest.mark.parametrize(
+    ("options", "samples"),
+    [((), True), (("--no-samples",), False)],
+    ids=["by default", "--no-samples"],
+)
+@pytest.mark.parametrize(
+    "command", [ReviewTriageCommand.REPORT, ReviewTriageCommand.MARK_VIEWED]
+)
+def test_samples_are_left_unless_turned_off(command, options, samples):
+    """
+    Each command leaves samples unless told not to.
+    """
+    _, bound, _ = review_triage_app.parse_args(
+        [command, "7", *options], exit_on_error=False, print_error=False
+    )
+    assert bound.arguments.get("samples", True) is samples
+
+
+@pytest.mark.parametrize(
+    ("leaves_samples", "sampling"), [(True, ReviewSampling()), (False, None)]
+)
+def test_a_publication_leaves_samples_as_told(tmp_path, leaves_samples, sampling):
+    """
+    The triager picks samples only for a publication leaving them.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    publication = TriagePublication.from_arguments(
+        pull_request=7,
+        repository=None,
+        declaration=TriageDeclaration(),
+        since=None,
+        last=None,
+        leaves_samples=leaves_samples,
+    )
+    assert publication.triager(git=git).sampling == sampling
+
+
+# %% the split
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ("--since", "abc123", "--last", "2"),
+        ("--since", "abc123", "--from-merge-base"),
+    ],
+)
+def test_the_split_refuses_conflicting_starts(options):
+    """
+    The split refuses conflicting starts.
+    """
+    with pytest.raises(CycloptsError):
+        review_triage_app.parse_args(
+            [ReviewTriageCommand.SPLIT_MECHANICAL, "7", *options],
+            exit_on_error=False,
+            print_error=False,
+        )

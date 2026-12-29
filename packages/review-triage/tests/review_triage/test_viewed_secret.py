@@ -16,7 +16,7 @@ from basstler_testing.github.path_answering_client import PathAnsweringClient
 
 # %% reading the secret
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository whose secret is read.
 """
@@ -27,8 +27,12 @@ def test_a_secret_read_gives_the_secret_it_asked_for():
     Reading the review-triage secret gives back that secret.
     """
     secret = ReviewTriageSecret.VIEWER_TOKEN
-    client = PathAnsweringClient({secret.path_on(REPOSITORY): {"name": secret.value}})
-    reading = ActionsSecretRead(REPOSITORY, secret).attempt(client)
+    client = PathAnsweringClient(
+        answers={secret.path_on(repository=REPOSITORY): {"name": secret.value}}
+    )
+    reading = ActionsSecretRead(repository=REPOSITORY, secret=secret).attempt(
+        client=client
+    )
     assert reading.resource.secret is secret
 
 
@@ -38,7 +42,7 @@ def test_a_secret_read_refuses_a_name_of_another_kind():
     """
     secret = ReviewTriageSecret.VIEWER_TOKEN
     client = PathAnsweringClient(
-        {secret.path_on(REPOSITORY): {"name": f"NOT_{secret.value}"}}
+        answers={secret.path_on(repository=REPOSITORY): {"name": f"NOT_{secret.value}"}}
     )
     with pytest.raises(ValidationError):
-        ActionsSecretRead(REPOSITORY, secret).attempt(client)
+        ActionsSecretRead(repository=REPOSITORY, secret=secret).attempt(client=client)

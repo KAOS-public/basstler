@@ -30,7 +30,7 @@ class BarSafeStreamHandler(StandardStreamHandler):
         """
         :meth:`StandardStreamHandler.emit`, through :meth:`tqdm.write`.
         """
-        tqdm.write(self.format(record), file=self.stream_for(record))
+        tqdm.write(self.format(record), file=self.stream_for(record=record))
 
     @classmethod
     @contextmanager
@@ -47,7 +47,7 @@ class BarSafeStreamHandler(StandardStreamHandler):
         ]
         for handler in replaced:
             package_logger.removeHandler(handler)
-            package_logger.addHandler(cls(handler.message_format))
+            package_logger.addHandler(cls(message_format=handler.message_format))
         try:
             yield
         finally:
@@ -98,7 +98,7 @@ class ProgressStep(StrEnum):
     """
 
     @contextmanager
-    def bar(self, total: int, unit: ProgressUnit) -> Iterator[tqdm[None]]:
+    def bar(self, *, total: int, unit: ProgressUnit) -> Iterator[tqdm[None]]:
         """
         :param total: How many units the step takes.
         :param unit: What it counts.

@@ -1,0 +1,2 @@
+LIMIT = 3
+from settings import LIMIT

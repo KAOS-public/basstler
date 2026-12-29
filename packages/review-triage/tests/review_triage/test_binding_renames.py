@@ -43,7 +43,7 @@ def binding_rename_triage(binding_rename: PullRequestChanges) -> TriageOutcome:
     """
     :return: The sample, triaged.
     """
-    return PullRequestTriager().triage(binding_rename)
+    return PullRequestTriager().triage(changes=binding_rename)
 
 
 # %% detection
@@ -56,12 +56,12 @@ def test_a_renamed_module_member_is_a_rename_of_its_qualified_path(
     A class its module defines under a new name is renamed by its qualified path, even
     though an unrelated class keeps the old name.
     """
-    assert MemberRenameDetection().decisions(binding_rename) == RenameDecisions(
-        (
+    assert MemberRenameDetection().decisions(changes=binding_rename) == RenameDecisions(
+        accepted=(
             MemberRename(
-                "geometry.spatial.Pose",
-                "geometry.spatial.Pose3Dimensional",
-                MemberRenameDetection(),
+                old="geometry.spatial.Pose",
+                new="geometry.spatial.Pose3Dimensional",
+                found_by=MemberRenameDetection(),
             ),
         )
     )
@@ -74,10 +74,9 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
     binding_rename_triage: TriageOutcome,
 ):
     """
-    The defining module, a re-export, aliased, module and fallback imports, imports
-    after star imports not binding the name, a function's own class left alone, a
-    docstring keeping the old word, qualified documentation references and code blocks
-    or notebook cells using a class an earlier one imports change only by the rename.
+    Each file the sample lists changes only by the rename: the defining module, its re-
+    export, every kind of import, a function's own class, a docstring, documentation
+    references and code blocks or notebook cells using a class an earlier one imports.
     """
     assert {
         file.change.path: file.kinds for file in binding_rename_triage.mechanical_files
@@ -148,14 +147,12 @@ def test_a_renamed_file_needing_review_names_the_change_left_after_the_rename(
         for file in binding_rename_triage.files_needing_review
         if file.change.path == PurePosixPath("app/shifted.py")
     )
+    lines = verdict.change.head_text.splitlines()
     assert verdict.reasons == (
         UnprovenKeywordCall(
-            verdict.change.head_text.splitlines().index(
-                "    return shift(Pose3Dimensional(), offset=1.0)"
-            )
-            + 1,
-            "shift",
-            UnprovenBinding.NO_DEFINITION,
-            (),
+            line=lines.index("    return shift(Pose3Dimensional(), offset=1.0)") + 1,
+            callee="shift",
+            cause=UnprovenBinding.NO_DEFINITION,
+            unproven_definitions=(),
         ),
     )

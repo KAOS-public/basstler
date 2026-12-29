@@ -14,7 +14,7 @@ basstler review-triage mark-viewed <number>   # mark the mechanical files viewed
 Run them in a checkout of the project. `--repository <owner>/<name>` names the pull
 request's repository when it is not the checkout's `origin`.
 
-### Recorded code modification plans
+## Recorded code modification plans
 
 A commit that applied a code modification plan says so in a trailer of its message,
 naming the plan and the basstler release that applied it:
