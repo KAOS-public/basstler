@@ -76,10 +76,19 @@ class RuleModule:
         return tuple(rule.checker for rule in self.checked_rules)
 
     @property
+    def fixable_rules(self) -> tuple[Section, ...]:
+        """
+        The rules among :attr:`checked_rules` whose checker has a fix.
+        """
+        return tuple(
+            rule
+            for rule in self.checked_rules
+            if isinstance(rule.checker, FixableChecker)
+        )
+
+    @property
     def fixable_checkers(self) -> tuple[FixableChecker, ...]:
         """
         The checkers among :attr:`checkers` whose rule has a fix.
         """
-        return tuple(
-            checker for checker in self.checkers if isinstance(checker, FixableChecker)
-        )
+        return tuple(rule.checker for rule in self.fixable_rules)

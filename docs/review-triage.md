@@ -12,6 +12,13 @@ with handlers, as written. Every word of a string other than a docstring counts 
 reading that name, so adding or removing an import that only such a string mentions goes
 to the reviewer.
 
+A Python file that needs review otherwise is compared once more, with the fixes of
+basstler's own code rules made in its base version: those `basstler code-rules fix`
+makes, for each rule that only the base version breaks. If that gives the head version,
+imports, renames, formatting and moves aside, the change is mechanical, and the report
+names each rule fixed. Some of these fixes change what the code does, as reading text as
+UTF-8 does on Windows.
+
 It runs nothing and opens no other file, so a mechanical import can still break
 something. Examples it does not see: an imported module that registers something, or
 needs `sys.path` or `os.environ` set first; a name read by another file, a doctest, only
@@ -74,6 +81,6 @@ which outrank the description.
 
 - a `FileJudgment` decides the files it applies to; a `ContentComparison` is one for
   a set of file name suffixes;
-- a `ChangeKind` subclass adds kinds of mechanical change;
+- an enumeration mixing in `ChangeKind` adds kinds of mechanical change;
 - a `RenameSource` contributes renames or rejects ones an earlier source found;
 - a `TriageOutput` publishes the outcome somewhere.

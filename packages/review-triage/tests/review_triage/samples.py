@@ -26,6 +26,8 @@ class FileSample(StrEnum):
     A file in a base and a head version, by the directory holding both.
     """
 
+    BASH_AND_UTF_8_FIXES = "bash-and-utf-8-fixes"
+    BASH_POSIX_PATH_AND_UTF_8_FIXES = "bash-posix-path-and-utf-8-fixes"
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
     CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
@@ -35,6 +37,7 @@ class FileSample(StrEnum):
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     EXPORTED_IMPORT_REMOVED = "exported-import-removed"
+    FILE_URI_AND_UTF_8_FIXES = "file-uri-and-utf-8-fixes"
     GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IDENTITY_DECORATOR_ADDED = "identity-decorator-added"
@@ -69,6 +72,7 @@ class FileSample(StrEnum):
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
+    POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
     RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
     RECEIVER_OVERRIDES_INCOMPATIBLE = "receiver-overrides-incompatible"
     RECEIVER_REBOUND_OUT_OF_ORDER = "receiver-rebound-out-of-order"
@@ -101,6 +105,10 @@ class FileSample(StrEnum):
     UNREAD_IMPORT_MOVED_OUT_OF_HANDLER = "unread-import-moved-out-of-handler"
     UNUSED_IMPORT_REMOVED = "unused-import-removed"
     USED_IMPORT_REMOVED = "used-import-removed"
+    UTF_8_AND_TREE_REMOVAL_FIXES = "utf-8-and-tree-removal-fixes"
+    UTF_8_FIX_AND_CODE_CHANGED = "utf-8-fix-and-code-changed"
+    UTF_8_FIX_PARTIAL = "utf-8-fix-partial"
+    UTF_8_FIX_REFORMATTED = "utf-8-fix-reformatted"
 
     @property
     def directory(self) -> Path:

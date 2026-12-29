@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from enum import StrEnum
+from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
@@ -28,10 +28,16 @@ from basstler.locations import FileSuffix
 # %% what a mechanical change consists of
 
 
-class ChangeKind(StrEnum):
+@dataclass(frozen=True)
+class ChangeKind:
     """
-    The base of every enumeration of mechanical change kinds; an extension declares
-    its own kinds by subclassing it.
+    A kind of mechanical change; an extension declares its own as the members of an
+    enumeration mixing this in.
+    """
+
+    description: str
+    """
+    What the report calls the change.
     """
 
     @classproperty
@@ -61,7 +67,7 @@ class ChangeKindDetector(Interface):
         """
 
 
-class MechanicalChange(ChangeKind):
+class MechanicalChange(ChangeKind, Enum):
     """
     The kinds of mechanical change the built-in detectors find.
     """

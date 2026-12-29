@@ -23,6 +23,7 @@ from basstler.code_modification.actions import (
     AppliedAction,
     ImportInsertion,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
@@ -301,7 +302,7 @@ class FixablePlace:
     """
 
     @property
-    def action(self) -> Action[libcst.Module]:
+    def action(self) -> NodeReplacement:
         """
         The action making the fix's change at the place.
         """
@@ -340,6 +341,12 @@ class SourceFixer:
     checkers: tuple[FixableChecker, ...]
     """
     The checkers whose fixes are applied.
+    """
+
+    leaves_inapplicable_fixes: bool = True
+    """
+    Whether a place is left as it is where :meth:`FixableChecker.fix_applies` says the
+    project on disk that holds the module cannot import what its fix needs.
     """
 
     def fix_module(
@@ -400,7 +407,7 @@ class SourceFixer:
         """
         :param path: The file *module* was parsed from.
         :return: Every place in *module* that one of :attr:`checkers` that checks *path*
-            reports and its fix applies to.
+            reports, without those :attr:`leaves_inapplicable_fixes` leaves.
         """
         positioned = PositionedModule(module=module)
         return [
@@ -408,16 +415,16 @@ class SourceFixer:
             for checker in self.checkers
             if checker.checks(path=path)
             for specification in checker.specifications_of_module(module=positioned)
-            if checker.fix_applies(specification=specification, path=path)
+            if not self.leaves_inapplicable_fixes
+            or checker.fix_applies(specification=specification, path=path)
         ]
 
     @staticmethod
-    def round_of_fixes(*, places: list[FixablePlace]) -> ActionPlan[libcst.Module]:
+    def round_of_fixes(*, places: list[FixablePlace]) -> NodeReplacements:
         """
         :param places: Places breaking a rule, some perhaps inside others.
         :return: The fixes of every place that overlaps no place before it, outermost
-            first, applied from the end of the module towards its start so that each
-            leaves the location of the next unchanged.
+            first, made at once.
         """
         chosen: list[FixablePlace] = []
         for place in sorted(
@@ -434,4 +441,4 @@ class SourceFixer:
                 for other in chosen
             ):
                 chosen.append(place)
-        return ActionPlan(actions=tuple(place.action for place in reversed(chosen)))
+        return NodeReplacements(replacements=tuple(place.action for place in chosen))

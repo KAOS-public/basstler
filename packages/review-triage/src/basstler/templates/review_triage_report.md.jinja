@@ -32,7 +32,7 @@ Nothing.
 | File | Change |
 | --- | --- |
 {% for file in outcome.mechanical_files %}
-| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | sort | join(", ") }} |
+| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
 {% endfor %}
 {% else %}
 Nothing.

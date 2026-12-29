@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
@@ -44,7 +44,7 @@ from basstler.review_triage.tree_matching import DifferenceRule, Finding, TreeMa
 # %% what the change consists of
 
 
-class KeywordChange(ChangeKind):
+class KeywordChange(ChangeKind, Enum):
     """
     The kinds of change of calls, parameters and decorators this judgment finds.
     """

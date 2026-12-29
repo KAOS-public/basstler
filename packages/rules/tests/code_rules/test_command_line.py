@@ -26,6 +26,7 @@ from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
 from basstler.git.commands import GitCommandRunner
 from basstler.text_file import TextFile
+from basstler_testing.code_rules.fix_example import FixExample
 from basstler_testing.constants.paths import (
     CodeModificationSnippet,
     DocstringSnippet,
@@ -41,7 +42,6 @@ from basstler_testing.started_by_git import (
     add_linked_worktree,
 )
 
-from .fix_example import FixExample
 from .new_repository_file import NewRepositoryFile
 from .test_fixes import PrintCallChecker
 

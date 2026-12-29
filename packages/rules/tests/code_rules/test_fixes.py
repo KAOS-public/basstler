@@ -26,12 +26,12 @@ from basstler.code_rules.fixes import (
 )
 from basstler.code_rules.rule_module import RuleModule
 
+from basstler_testing.code_rules.fix_example import FixExample
 from basstler_testing.constants.paths import (
     CodeModificationSnippet,
     DatasetLocation,
     ProgramToFix,
 )
-from .fix_example import FixExample
 from .program_run import ProgramRun
 
 FIXABLE_CHECKERS = RuleModule(module=rules).fixable_checkers
