@@ -14,7 +14,6 @@ from typing import Any
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.personal_notes.branch import (
@@ -23,6 +22,7 @@ from basstler.personal_notes.branch import (
     NotesFileChanges,
     NotesWriteOutcome,
 )
+from basstler.personal_notes.privacy import NotesPrivacy
 from basstler.review_comments.exceptions import (
     CheckoutRepositoryUnknownError,
     CommentsOutsideTheirNotesError,
@@ -86,19 +86,9 @@ class ReviewCommentWrite(NotesEdit):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PrivateCommentGuard:
+class PrivateCommentGuard(NotesPrivacy):
     """
-    Which repositories' comments a notes repository may keep.
-    """
-
-    notes_repository: Repository
-    """
-    The repository whose personal-notes branch would keep the comments.
-    """
-
-    github: GitHubAttemptReader
-    """
-    Reads who can read either repository.
+    Refuses the comments a notes repository may not keep.
     """
 
     def ensure_may_keep(self, *, repository: Repository) -> None:
@@ -107,17 +97,7 @@ class PrivateCommentGuard:
         :raises PrivateCommentsInPublicNotesError: If the notes live in another
             repository that may be public while *repository* may be private.
         """
-        if (
-            repository != self.notes_repository
-            and RepositoryVisibility.read_from(
-                github=self.github, repository=repository
-            )
-            is not RepositoryVisibility.PUBLIC
-            and RepositoryVisibility.read_from(
-                github=self.github, repository=self.notes_repository
-            )
-            is not RepositoryVisibility.PRIVATE
-        ):
+        if not self.may_keep(repository=repository):
             raise PrivateCommentsInPublicNotesError(
                 repository=repository, notes_repository=self.notes_repository
             )

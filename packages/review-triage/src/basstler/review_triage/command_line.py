@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
+from functools import cached_property
 from pathlib import Path
 from typing import Annotated
 
@@ -224,10 +225,21 @@ class TriagePublication:
             listing_reader=FileListingReader(
                 request_sender=RepeatableRequestSender(github=GitHubRestClient())
             ),
-            checkpoints=ViewedCheckpoints.from_clone(
-                git=git, pull_request=pull_request
-            ),
+            checkpoints=self.checkpoints,
         ).outcome()
+
+    @cached_property
+    def checkpoints(self) -> ViewedCheckpoints:
+        """
+        The heads the pull request's files were last seen viewed at.
+        """
+        git = GitCommandRunner(working_directory=Path.cwd())
+        return ViewedCheckpoints.from_clone(
+            git=git,
+            pull_request=PullRequestReference(
+                repository=self.named_repository(git=git), number=self.pull_request
+            ),
+        )
 
     def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:
         """
@@ -438,7 +450,7 @@ def mark_viewed(
     :raises FilesNotMarkedViewed: If neither way marks them.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
-    outcome = TriagePublication.from_arguments(
+    publication = TriagePublication.from_arguments(
         pull_request=pull_request,
         repository=repository,
         declaration=TriageDeclaration.from_arguments(
@@ -452,7 +464,8 @@ def mark_viewed(
         plans=plan,
         leaves_samples=samples,
         has_type_checker=type_checker,
-    ).outcome()
+    )
+    outcome = publication.outcome()
     (TriageSummary() if summary_only else MarkdownReport()).publish(outcome=outcome)
     reference = PullRequestReference(
         repository=Repository.from_name_or_remote(name=repository, git=git),
@@ -461,7 +474,7 @@ def mark_viewed(
     routes = ViewedMarkingRoutes(
         marking=ViewedMarking(
             github=GitHubRestClient(),
-            checkpoints=ViewedCheckpoints.from_clone(git=git, pull_request=reference),
+            checkpoints=publication.checkpoints,
         ),
         request=MarkViewedRequest(
             workflow_repository=Repository.from_name_or_remote(

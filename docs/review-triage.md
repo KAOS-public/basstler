@@ -70,11 +70,16 @@ GitHub keeps for your account:
 
 - a file you viewed as it is now is left out, neither judged nor marked again;
 - a file changed since you viewed it is judged from the head commit you viewed it at,
-  when an earlier run in this clone saw it viewed there or marked it, else from the
-  merge base;
+  when an earlier run saw it viewed there or marked it, else from the merge base;
 - any other file is judged from the merge base.
 
-Each run records those head commits in the clone's git directory, for each account.
+Each run records those head commits, for each account, in the clone's git directory and
+on your personal-notes branch, so every other clone and session resumes from them. They
+stay in the clone alone, and the run says why, when no personal notes are set up
+(`/setup-personal-notes` does that) or they cannot be reached, and when people who cannot
+read the pull request's repository may be able to read the notes. A run in GitHub Actions
+leaves the notes alone.
+
 Where GitHub's GraphQL API refuses the listing, as in a cloud session, both triage what
 changed since your last submitted review instead, or the whole change without one. The
 report's first line says where the triage started. `--since <commit>`, `--last <count>`
