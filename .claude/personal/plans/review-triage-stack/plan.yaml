@@ -19,15 +19,14 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 3
+landed_item_count: 4
 items:
 - id: viewed-state-start
   title: Start each file's triage from where its reviewer last viewed it
   branch: review-triage-viewed-state-start
   track: viewed-state
   difficulty: intricate
-  depends_on:
-  - member-moves
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -49,18 +48,6 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: member-moves
-  title: Prove a class attribute moved into a like class mechanical where it is read
-  track: stack
-  branch: review-triage-member-moves
-  pull_request_number: 302
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #302 at 1ad759e8.'
 - id: reproducing-definitions
   title: Prove a definition moved under a new name mechanical by which head definition reproduces it
   track: proofs
@@ -68,8 +55,7 @@ items:
   pull_request_number: 304
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
-  depends_on:
-  - member-moves
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
