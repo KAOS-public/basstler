@@ -12,8 +12,10 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import CommitTrailer
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import PathEnumeration
 from basstler.review_triage.comparison import MechanicalChange, MechanicalFile
@@ -90,7 +92,8 @@ def test_a_commit_records_the_plan_its_trailer_names(
 
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(
-            commit=commits.head_commit.object_hash, plan=RecordedPlan.WORKSPACE_PACKAGES
+            revision=commits.head_commit,
+            plan=RecordedPlan.WORKSPACE_PACKAGES,
         ),
     )
 
@@ -112,7 +115,7 @@ def test_a_trailer_names_the_release_that_applied_the_plan(
 
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(
-            commit=commits.head_commit.object_hash,
+            revision=commits.head_commit,
             plan=RecordedPlan.WORKSPACE_PACKAGES,
             release=release,
         ),
@@ -138,7 +141,10 @@ def test_an_argument_names_a_commit_and_the_plan_it_applied():
     """
     assert PlanRecord.from_argument(
         argument=f"d9dd4b5b{PlanRecord.separator}{RecordedPlan.WORKSPACE_PACKAGES.recorded_name}"
-    ) == PlanRecord(commit="d9dd4b5b", plan=RecordedPlan.WORKSPACE_PACKAGES)
+    ) == PlanRecord(
+        revision=UnresolvedRevision(expression="d9dd4b5b"),
+        plan=RecordedPlan.WORKSPACE_PACKAGES,
+    )
 
 
 def test_an_argument_naming_no_known_plan_is_refused():
@@ -213,7 +219,7 @@ def test_a_plan_named_on_the_command_line_is_replayed_too(
     triager = PullRequestTriager(
         plan_records=(
             PlanRecord(
-                commit=unrecorded_split.commits.head_commit.object_hash,
+                revision=unrecorded_split.commits.head_commit,
                 plan=RecordedPlan.WORKSPACE_PACKAGES,
             ),
         )
@@ -245,7 +251,7 @@ def test_a_plan_recorded_before_the_triaged_commits_is_not_replayed(
     triager = PullRequestTriager(
         plan_records=(
             PlanRecord(
-                commit=unrecorded_split.commits.base_commit.object_hash,
+                revision=unrecorded_split.commits.base_commit,
                 plan=RecordedPlan.WORKSPACE_PACKAGES,
             ),
         )
@@ -319,14 +325,16 @@ def moved_file_not_utf_8(scratch_repository: ScratchRepository) -> PullRequestCh
     moved_from = scratch_repository.project_root / SplitFile.NOT_UTF_8_BASE
     moved_from.write_bytes(b"caf\xe9\n" * 9)
     scratch_repository.commit_everything(message="base")
-    base_commit = GitCommit(object_hash=git.commit_at(reference="HEAD"))
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    base_commit = git.commit_at(revision=UnresolvedRevision.head)
+    scratch_repository.run_git(
+        GitSubcommand.REMOVE, GitOption.RECURSIVE, GitOption.QUIET, "."
+    )
     for path, text in WorkspacePackagesSample.HEAD_TREE.files().items():
         scratch_repository.write(relative_path=path, content=text)
     moved_to = scratch_repository.project_root / SplitFile.NOT_UTF_8_HEAD
     moved_to.write_bytes(b"caf\xe9\n" * 9 + b"th\xe9\n")
     scratch_repository.commit_everything(message=SplitCommitMessage.RECORDING_PLAN)
-    head_commit = GitCommit(object_hash=git.commit_at(reference="HEAD"))
+    head_commit = git.commit_at(revision=UnresolvedRevision.head)
     return pull_request_between(
         CommitRange(git=git, base_commit=base_commit, head_commit=head_commit)
     )

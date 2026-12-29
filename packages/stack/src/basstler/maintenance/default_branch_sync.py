@@ -14,9 +14,14 @@ from enum import StrEnum
 from itertools import groupby
 from pathlib import Path
 
+from basstler.bash import LocatedProgram
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
-from basstler.git.commands import GitCommandResult, GitCommandRunner, RemoteSubcommand
+from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
@@ -27,7 +32,7 @@ from basstler.maintenance.fast_forward import (
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 FOLLOW_UP_ROW_INDENT = "    "
 """
@@ -134,7 +139,12 @@ class BranchMove(ABC):
             directory.
         """
         return shlex.join(
-            ["git", "-C", self.worktree.as_posix(), *self.arguments_by_hand]
+            [
+                LocatedProgram.GIT,
+                GitOption.DIRECTORY,
+                self.worktree.as_posix(),
+                *self.arguments_by_hand,
+            ]
         )
 
     @property
@@ -185,12 +195,12 @@ class ReferenceMove(BranchMove):
     The move of a branch no worktree has checked out.
     """
 
-    reference: str
+    reference: UnresolvedRevision
     """
     The branch's full reference.
     """
 
-    tip: str
+    tip: GitCommit
     """
     The commit the branch is to point at.
     """
@@ -561,19 +571,23 @@ class DefaultBranchSync:
         return self.source.base_branch
 
     @property
-    def upstream_tracking_reference(self) -> str:
+    def upstream_tracking_reference(self) -> UnresolvedRevision:
         """
         The ref the upstream's base is fetched into - the one the stacked-PR tooling reads
         it from, whether or not this clone has added the upstream as a remote.
         """
-        return f"refs/remotes/{self.source.remote_name}/{self.base_branch}"
+        return UnresolvedRevision(
+            expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/{self.source.remote_name}/{self.base_branch}"
+        )
 
     @property
-    def local_reference(self) -> str:
+    def local_reference(self) -> UnresolvedRevision:
         """
         :return: This clone's own copy of the base.
         """
-        return f"refs/heads/{self.base_branch}"
+        return UnresolvedRevision(
+            expression=f"{ReferenceNamespace.BRANCHES}/{self.base_branch}"
+        )
 
     def report(self, *, outcome: BaseOutcome, **details: object) -> DefaultBranchReport:
         """
@@ -595,8 +609,8 @@ class DefaultBranchSync:
 
         :return: What was done, and what is left for the session to do.
         """
-        upstream_tip = self.git.commit_at(reference=self.upstream_tracking_reference)
-        local_tip = self.git.commit_or_none(reference=self.local_reference)
+        upstream_tip = self.git.commit_at(revision=self.upstream_tracking_reference)
+        local_tip = self.git.commit_or_none(revision=self.local_reference)
 
         commits_behind = 0
         if local_tip is not None and local_tip != upstream_tip:
@@ -604,7 +618,9 @@ class DefaultBranchSync:
                 return self.report(outcome=BaseOutcome.DIVERGED)
             commits_behind = int(
                 self.git.run(
-                    "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
+                    GitSubcommand.REVISION_LIST,
+                    GitOption.COUNT,
+                    f"{local_tip}..{upstream_tip}",
                 )
             )
         if local_tip != upstream_tip:
@@ -623,7 +639,7 @@ class DefaultBranchSync:
             **self.catch_up_checked_out_branch(base_tip=upstream_tip),
         )
 
-    def catch_up_checked_out_branch(self, *, base_tip: str) -> dict[str, object]:
+    def catch_up_checked_out_branch(self, *, base_tip: GitCommit) -> dict[str, object]:
         """
         Fast-forward the checked-out branch onto the base when it has no commits of its
         own and the working tree allows it, and otherwise measure how far behind the
@@ -632,11 +648,17 @@ class DefaultBranchSync:
         :param base_tip: The commit the base now points at.
         :return: The report's checked-out-branch fields.
         """
-        branch = self.git.attempt("branch", GitOption.SHOW_CURRENT).output
-        behind = int(self.git.run("rev-list", GitOption.COUNT, f"HEAD..{base_tip}"))
+        branch = self.git.attempt(GitSubcommand.BRANCH, GitOption.SHOW_CURRENT).output
+        behind = int(
+            self.git.run(
+                GitSubcommand.REVISION_LIST,
+                GitOption.COUNT,
+                f"{SymbolicReference.HEAD}..{base_tip}",
+            )
+        )
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
-        head = self.git.commit_at(reference="HEAD")
+        head = self.git.commit_at(revision=UnresolvedRevision.head)
         still_behind = {
             "checked_out_branch": branch,
             "checked_out_branch_behind": behind,
@@ -655,7 +677,7 @@ class DefaultBranchSync:
         }
 
     def drop_stale_tracking_reference(
-        self, *, branch: str, previous_tip: str, base_tip: str
+        self, *, branch: str, previous_tip: GitCommit, base_tip: GitCommit
     ) -> str:
         """
         Delete the fork's tracking ref of a fast-forwarded branch when it still points
@@ -667,28 +689,33 @@ class DefaultBranchSync:
         :param base_tip: The commit the base points at.
         :return: The deleted ref, empty when it was kept.
         """
-        tracking_reference = f"refs/remotes/{self.source.fork_remote}/{branch}"
-        if self.git.commit_or_none(reference=tracking_reference) != previous_tip:
+        tracking_reference = UnresolvedRevision(
+            expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/{self.source.fork_remote}/{branch}"
+        )
+        if self.git.commit_or_none(revision=tracking_reference) != previous_tip:
             return ""
         if not self.git.contains(candidate=previous_tip, descendant=base_tip):
             return ""
         listed = self.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.EXIT_CODE,
             GitOption.HEADS,
             GitOption.END_OF_OPTIONS,
             self.source.fork_remote,
-            f"refs/heads/{branch}",
+            f"{ReferenceNamespace.BRANCHES}/{branch}",
         )
         if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:
             return ""
         deleted = self.git.attempt(
-            "update-ref", GitOption.DELETE_REFERENCE, tracking_reference, previous_tip
+            GitSubcommand.UPDATE_REFERENCE,
+            GitOption.DELETE_REFERENCE,
+            str(tracking_reference),
+            str(previous_tip),
         )
-        return tracking_reference if deleted.succeeded else ""
+        return str(tracking_reference) if deleted.succeeded else ""
 
     def move_local_base(
-        self, *, local_tip: str | None, upstream_tip: str
+        self, *, local_tip: GitCommit | None, upstream_tip: GitCommit
     ) -> BranchMove:
         """
         Fast-forward this clone's base onto the upstream's tip.
@@ -708,7 +735,10 @@ class DefaultBranchSync:
                 tip=upstream_tip,
                 worktree=self.git.working_directory,
                 command=self.git.attempt(
-                    "update-ref", self.local_reference, upstream_tip, local_tip or ""
+                    GitSubcommand.UPDATE_REFERENCE,
+                    str(self.local_reference),
+                    str(upstream_tip),
+                    str(local_tip or ""),
                 ),
             )
         return self.fast_forward_worktree(
@@ -717,7 +747,7 @@ class DefaultBranchSync:
 
     @staticmethod
     def fast_forward_worktree(
-        *, git: GitCommandRunner, tip: str
+        *, git: GitCommandRunner, tip: GitCommit
     ) -> CheckedOutBranchMove:
         """
         Fast-forward the branch a worktree has checked out, with its files, unless that
@@ -730,12 +760,12 @@ class DefaultBranchSync:
         return CheckedOutBranchMove(
             worktree=git.working_directory,
             command=git.attempt(
-                "merge",
+                GitSubcommand.MERGE,
                 GitOption.FAST_FORWARD_ONLY,
                 GitOption.NO_AUTOSTASH,
                 GitOption.NO_OVERWRITE_IGNORED,
                 GitOption.QUIET,
-                tip,
+                str(tip),
             ),
         )
 

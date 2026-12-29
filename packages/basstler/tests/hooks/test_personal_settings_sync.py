@@ -10,6 +10,7 @@ import subprocess
 
 import pytest
 
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation
 
 from ..bash_path import BashPath
@@ -330,7 +331,7 @@ def test_records_the_settings_stamp_in_the_git_directory(
     assert (
         stamp.read_text(encoding="utf-8").strip()
         == settings_repository.run_git(
-            "hash-object", PersonalNotesPath.LOCAL_SETTINGS.as_posix()
+            GitSubcommand.HASH_OBJECT, PersonalNotesPath.LOCAL_SETTINGS.as_posix()
         ).stdout.strip()
     )
     assert not (

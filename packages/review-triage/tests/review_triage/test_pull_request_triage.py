@@ -16,6 +16,10 @@ from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
 from basstler.class_property import classproperty
 
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.text_file import TextFile
 
 from basstler.git.commands import GitCommandRunner
@@ -39,12 +43,13 @@ from basstler.review_triage.outputs import (
     MarkdownReport,
     TriageSummary,
     ViewedFiles,
-    ViewedFilesVariable,
     ViewedMarking,
 )
+from basstler.review_triage.file_listing import ViewedFilesVariable
 from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import (
     SAMPLE_REPOSITORY,
@@ -429,7 +434,7 @@ def test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked(
     When the head commit moved after the triage, no file is marked viewed.
     """
     triage = PullRequestTriager().triage(changes=sample_changes)
-    writer = replace(listing_of(triage), head_commit=triage.pull_request.base.commit)
+    writer = replace(listing_of(triage), head_commit=triage.start.commit)
     with pytest.raises(PullRequestHeadMoved):
         ViewedMarking(github=writer).publish(outcome=triage)
     assert writer.marked_paths == []
@@ -544,20 +549,22 @@ def test_a_checkout_lacking_the_commits_fetches_them(
     scratch_repository.serve_origin_as(clone_url=SAMPLE_REPOSITORY.clone_url)
     pull_request = RestPullRequest.from_json(data=sample_payload)
     scratch_repository.run_git(
-        "push",
-        "--quiet",
-        "origin",
-        f"{pull_request.base.commit}:refs/heads/{pull_request.base.branch}",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{pull_request.base.commit}:{ReferenceNamespace.BRANCHES}/{pull_request.base.branch}",
         f"{pull_request.head.commit}:{pull_request.head_reference}",
     )
     # An empty checkout, whose fetches from the repository's GitHub URL git sends to
     # the scratch repository's remote instead, which holds both commits.
     reviewer = GitCommandRunner(working_directory=tmp_path / "reviewer")
     reviewer.working_directory.mkdir()
-    reviewer.run("init", "--quiet")
+    reviewer.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     reviewer.run(
-        "config",
-        f"url.{scratch_repository.work_remote_path}.insteadOf",
+        GitSubcommand.CONFIGURATION,
+        NamedConfigurationKey.REPLACED_ADDRESS.key(
+            name=str(scratch_repository.work_remote_path)
+        ),
         SAMPLE_REPOSITORY.clone_url,
     )
     changes = PullRequestChangesReader(

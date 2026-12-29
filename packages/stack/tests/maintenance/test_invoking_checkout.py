@@ -11,6 +11,8 @@ import pytest
 
 import basstler.maintenance.__main__
 import basstler.maintenance.restack_procedure
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import RestackOutcome
 
@@ -58,7 +60,7 @@ def a_stack_cut_before_the_tooling_landed(fork_checkout: ForkCheckout) -> Path:
     :return: The tooling file in the working tree.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, UPSTREAM_BASE)
     tooling = fork_checkout.project_root / TOOLING_PATH
     tooling.parent.mkdir(parents=True)
     fork_checkout.commit(name=TOOLING_PATH, content=TOOLING_CONTENT)
@@ -67,7 +69,7 @@ def a_stack_cut_before_the_tooling_landed(fork_checkout: ForkCheckout) -> Path:
         name=fork_checkout.own_file(branch=StackBranch.PARENT),
         content="the parent moved\n",
     )
-    fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, UPSTREAM_BASE)
     return tooling
 
 
@@ -83,7 +85,10 @@ def test_a_restack_leaves_the_invoking_checkout_on_its_own_branch(
         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
     )
 
-    assert fork_checkout.run_git("branch", "--show-current") == UPSTREAM_BASE
+    assert (
+        fork_checkout.run_git(GitSubcommand.BRANCH, GitOption.SHOW_CURRENT)
+        == UPSTREAM_BASE
+    )
 
 
 def test_a_restack_keeps_what_the_branches_it_switches_to_do_not_have(
@@ -116,7 +121,7 @@ def test_a_restack_publishes_a_branch_the_caller_is_sitting_on(
         name=fork_checkout.own_file(branch=StackBranch.PARENT),
         content="the parent moved\n",
     )
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.CHILD)
     before = fork_checkout.published_commit(
         remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
     )
@@ -170,13 +175,16 @@ def test_a_restack_gives_back_the_branch_the_caller_lent_it(
         name=fork_checkout.own_file(branch=StackBranch.PARENT),
         content="the parent moved\n",
     )
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.CHILD)
 
     restack(
         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
     )
 
-    assert fork_checkout.run_git("branch", "--show-current") == StackBranch.CHILD
+    assert (
+        fork_checkout.run_git(GitSubcommand.BRANCH, GitOption.SHOW_CURRENT)
+        == StackBranch.CHILD
+    )
 
 
 def test_a_restack_leaves_no_worktree_of_its_own_behind(fork_checkout: ForkCheckout):
@@ -189,7 +197,9 @@ def test_a_restack_leaves_no_worktree_of_its_own_behind(fork_checkout: ForkCheck
         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
     )
 
-    listed = fork_checkout.run_git("worktree", "list", "--porcelain")
+    listed = fork_checkout.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.LIST, GitOption.PORCELAIN
+    )
     assert [
         line.removeprefix("worktree ")
         for line in listed.splitlines()
@@ -223,7 +233,9 @@ def test_a_restack_that_raises_still_takes_its_worktree_with_it(
             PullRequestsRefusingToReport(),
         )
 
-    listed = fork_checkout.run_git("worktree", "list", "--porcelain")
+    listed = fork_checkout.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.LIST, GitOption.PORCELAIN
+    )
     assert [
         line.removeprefix("worktree ")
         for line in listed.splitlines()

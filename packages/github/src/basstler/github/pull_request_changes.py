@@ -16,6 +16,8 @@ from pydantic import Field
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubPath
@@ -23,6 +25,7 @@ from basstler.github.rest_models import RestReview
 from basstler.github.review_models import Author
 from basstler.github.states import ReviewState
 from basstler.github.web_url import AbsentAsEmpty
+from basstler.github.wire_form import CommitObjectHash
 from basstler.json_model import ValidatedJSONModel
 
 # %% the pull request
@@ -56,7 +59,7 @@ class BranchTip(ValidatedJSONModel):
     The repository holding the branch, ``None`` once it is deleted.
     """
 
-    commit: Annotated[str, Field(alias="sha")]
+    commit: Annotated[GitCommit, Field(alias="sha"), CommitObjectHash()]
     """
     The commit the branch points at.
     """
@@ -102,7 +105,7 @@ class RestPullRequest(ValidatedJSONModel):
         """
         The ref the base repository keeps the pull request's head commit under.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"
 
 
 # %% where the changes are read from
@@ -139,11 +142,9 @@ class FetchedPullRequest:
         """
         The commit its whole change is read from.
         """
-        return GitCommit(
-            object_hash=self.git.merge_base(
-                first=self.pull_request.base.commit,
-                second=self.pull_request.head.commit,
-            )
+        return self.git.merge_base(
+            first=self.pull_request.base.commit,
+            second=self.pull_request.head.commit,
         )
 
     @property
@@ -151,7 +152,38 @@ class FetchedPullRequest:
         """
         The commit its head branch points at.
         """
-        return GitCommit(object_hash=self.pull_request.head.commit)
+        return self.pull_request.head.commit
+
+    def changes_since(self, *, start: ComparisonStart) -> PullRequestChanges:
+        """
+        :param start: Where the changes are read from.
+        :return: The pull request and the changes of the files it changes.
+        """
+        whole_change = CommitRange(
+            git=self.git,
+            base_commit=self.merge_base,
+            head_commit=self.head_commit,
+        )
+        start_commit = start.start_commit(fetched=self)
+        if start_commit.commit == whole_change.base_commit:
+            return PullRequestChanges(
+                pull_request=self.pull_request,
+                commits=whole_change,
+                files=whole_change.file_versions(),
+                start=start_commit,
+            )
+        commits = CommitRange(
+            git=self.git,
+            base_commit=start_commit.commit,
+            head_commit=self.head_commit,
+        )
+        own_paths = frozenset(change.path for change in whole_change.file_changes())
+        return PullRequestChanges(
+            pull_request=self.pull_request,
+            commits=commits,
+            files=commits.file_versions(paths=own_paths),
+            start=start_commit,
+        )
 
 
 class StartReason(StrEnum):
@@ -177,6 +209,11 @@ class StartReason(StrEnum):
     LAST_REVIEW = "your last review"
     """
     The commit is the head the viewer's last submitted review was made against.
+    """
+
+    VIEWED_FILES = "where you last viewed each file"
+    """
+    Each file is read from the head the viewer last viewed it at, else the merge base.
     """
 
 
@@ -226,16 +263,14 @@ class CommitStart(ComparisonStart):
     A commit given, such as the head commit a reviewer last read.
     """
 
-    reference: str
+    revision: Revision
     """
-    Any reference git can resolve to the commit.
+    The commit, resolved or not.
     """
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=GitCommit(
-                object_hash=fetched.git.commit_at(reference=self.reference)
-            ),
+            commit=fetched.git.commit_at(revision=self.revision),
             reason=StartReason.GIVEN_COMMIT,
         )
 
@@ -254,9 +289,9 @@ class LastCommitsStart(ComparisonStart):
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=GitCommit(
-                object_hash=fetched.git.commit_at(
-                    reference=f"{fetched.pull_request.head.commit}~{self.count}"
+            commit=fetched.git.commit_at(
+                revision=UnresolvedRevision(
+                    expression=f"{fetched.pull_request.head.commit}~{self.count}"
                 )
             ),
             reason=StartReason.LAST_COMMITS,
@@ -291,10 +326,7 @@ class LastReviewStart(ComparisonStart):
         if not reviewed_commits:
             return MergeBaseStart().start_commit(fetched=fetched)
         commit = reviewed_commits[-1]
-        if (
-            fetched.git.commit_or_none(reference=f"{commit.object_hash}^{{commit}}")
-            is None
-        ):
+        if fetched.git.commit_or_none(revision=commit) is None:
             fetched.git.fetch(commit.object_hash, remote=fetched.repository.clone_url)
         return StartCommit(commit=commit, reason=StartReason.LAST_REVIEW)
 
@@ -354,48 +386,33 @@ class PullRequestChangesReader:
         :param number: The pull request's number.
         :param start: Where the changes are read from.
         :return: The pull request and the changes of the files it changes, its commits
-            fetched first when the checkout lacks either end.
+            fetched first as :meth:`fetch` says.
+        """
+        fetched = self.fetch(repository=repository, number=number)
+        return fetched.changes_since(start=start)
+
+    def fetch(self, *, repository: Repository, number: int) -> FetchedPullRequest:
+        """
+        :param repository: The repository the pull request is opened on.
+        :param number: The pull request's number.
+        :return: The pull request, its commits fetched when the checkout lacks either
+            end.
         """
         pull_request = RestPullRequest.from_json(
             data=self.github.get(path=repository.pull_request_path(number=number))
         )
         if None in (
-            self.git.commit_or_none(reference=f"{pull_request.base.commit}^{{commit}}"),
-            self.git.commit_or_none(reference=f"{pull_request.head.commit}^{{commit}}"),
+            self.git.commit_or_none(revision=pull_request.base.commit),
+            self.git.commit_or_none(revision=pull_request.head.commit),
         ):
             self.git.fetch(
                 pull_request.head_reference,
                 pull_request.base.branch,
                 remote=repository.clone_url,
             )
-        fetched = FetchedPullRequest(
+        return FetchedPullRequest(
             git=self.git,
             github=self.github,
             repository=repository,
             pull_request=pull_request,
-        )
-        whole_change = CommitRange(
-            git=self.git,
-            base_commit=fetched.merge_base,
-            head_commit=fetched.head_commit,
-        )
-        start_commit = start.start_commit(fetched=fetched)
-        if start_commit.commit == whole_change.base_commit:
-            return PullRequestChanges(
-                pull_request=pull_request,
-                commits=whole_change,
-                files=whole_change.file_versions(),
-                start=start_commit,
-            )
-        commits = CommitRange(
-            git=self.git,
-            base_commit=start_commit.commit,
-            head_commit=fetched.head_commit,
-        )
-        own_paths = frozenset(change.path for change in whole_change.file_changes())
-        return PullRequestChanges(
-            pull_request=pull_request,
-            commits=commits,
-            files=commits.file_versions(paths=own_paths),
-            start=start_commit,
         )
