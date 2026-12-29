@@ -1,5 +1,5 @@
 """
-Judging one file's change: mechanical when a judgment proves it cannot alter what the
+Judging one file's change: mechanical when a judgment finds nothing that alters what the
 file does or says, otherwise in need of review.
 """
 
@@ -7,31 +7,37 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from enum import StrEnum
+from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from krrood.patterns.interface import Interface
+from krrood.patterns.specificity_ranking import SpecificityRule
+
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.commit_tree import PACKAGE_INITIALIZER, CommitModules
+from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.member_renames import MemberRenamer
-from basstler.review_triage.moved_definitions import MovedDefinitions
-from basstler.review_triage.python_source import (
-    ImportBindings,
-    OwnerImports,
-    PythonSource,
-)
+from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
+from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
-from basstler.review_triage.rules import DEFAULT_RULES, TriageRule
+from basstler.review_triage.rules import TriageRule
 from basstler.review_triage.definitions import DefinitionIndex
+from basstler.locations import FileSuffix
 
 # %% what a mechanical change consists of
 
 
-class ChangeKind(StrEnum):
+@dataclass(frozen=True)
+class ChangeKind:
     """
-    The base of every enumeration of mechanical change kinds; an extension declares
-    its own kinds by subclassing it.
+    A kind of mechanical change; an extension declares its own as the members of an
+    enumeration mixing this in.
+    """
+
+    description: str
+    """
+    What the report calls the change.
     """
 
     @classproperty
@@ -48,9 +54,22 @@ The kinds of change one judgment found.
 """
 
 
-class MechanicalChange(ChangeKind):
+class ChangeKindDetector(Interface):
     """
-    The kinds of mechanical change the built-in judgments find.
+    Finds kinds of mechanical change in a pull request's files.
+    """
+
+    @classproperty
+    @abstractmethod
+    def kinds(cls) -> ChangeKinds:
+        """
+        The kinds of mechanical change this finds.
+        """
+
+
+class MechanicalChange(ChangeKind, Enum):
+    """
+    The kinds of mechanical change the built-in detectors find.
     """
 
     MOVE = "move"
@@ -58,10 +77,17 @@ class MechanicalChange(ChangeKind):
     The file was moved to another path.
     """
 
+    PLAN_REPLAYED = "recorded plan replayed"
+    """
+    Replaying the code modification plans the pull request's commits record reproduces
+    the change.
+    """
+
     IMPORTS = "imports"
     """
-    Imports were added, removed or reordered, each name both versions import still bound
-    to the same thing.
+    Imports were added, removed or reordered, and each place that reads a name still has
+    the same imports of it above. Whether they run, what an imported module does when it
+    is loaded, and who else reads the name is not looked at.
     """
 
     RENAME = "rename"
@@ -113,7 +139,7 @@ class MechanicalChange(ChangeKind):
 # %% the verdict on one file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewReason(ABC):
     """
     A part of a changed file that could not be shown to be mechanical.
@@ -132,7 +158,7 @@ class ReviewReason(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileVerdict(ABC):
     """
     The verdict on one changed file.
@@ -144,10 +170,10 @@ class FileVerdict(ABC):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MechanicalFile(FileVerdict):
     """
-    A file whose change is provably mechanical, so a reviewer need not read it.
+    A file whose change is mechanical as far as its judgment looks.
     """
 
     kinds: frozenset[ChangeKind] = ChangeKind.no_change
@@ -156,7 +182,7 @@ class MechanicalFile(FileVerdict):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileNeedingReview(FileVerdict):
     """
     A file whose change could not be shown to be mechanical.
@@ -172,38 +198,7 @@ class FileNeedingReview(FileVerdict):
 # %% judgments
 
 
-class FileSuffix(StrEnum):
-    """
-    The file name suffixes the built-in comparisons read.
-    """
-
-    MARKDOWN = ".md"
-    """
-    Markdown documentation.
-    """
-
-    RESTRUCTURED_TEXT = ".rst"
-    """
-    reStructuredText documentation.
-    """
-
-    TEXT = ".txt"
-    """
-    Plain text.
-    """
-
-    PYTHON = ".py"
-    """
-    Python source.
-    """
-
-    PYTHON_STUB = ".pyi"
-    """
-    A Python stub, holding type hints only.
-    """
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class JudgmentContext:
     """
     What a judgment may consult about the pull request beyond the file it judges.
@@ -229,7 +224,7 @@ class JudgmentContext:
     Classes a file may replace by a subclass the pull request adds, as renames.
     """
 
-    rules: frozenset[TriageRule] = DEFAULT_RULES
+    rules: frozenset[TriageRule] = TriageRule.on_by_default
     """
     The rules in force.
     """
@@ -246,51 +241,27 @@ class JudgmentContext:
     and the comments on their own.
     """
 
-    owner_imports: OwnerImports = OwnerImports()
-    """
-    The imports the file being judged gains and may lose for the moves its base
-    version was renamed for.
-    """
-
     review_reasons: list[ReviewReason] = field(
-        default_factory=list, compare=False, hash=False, repr=False, kw_only=True
+        default_factory=list, compare=False, hash=False, repr=False
     )
     """
     The reasons for review the judgments of the file being judged found so far.
     """
 
-    head_definitions: DefinitionIndex = field(
-        default_factory=DefinitionIndex, kw_only=True
-    )
-    """
-    The functions, methods and classes the head commit defines.
-    """
-
-    base_modules: CommitModules | None = field(default=None, kw_only=True)
+    base_modules: CommitModules | None = field(default=None)
     """
     The base commit's modules, which say the package each version of a file is in;
     ``None`` leaves that to the directories holding the file.
     """
 
-    head_modules: CommitModules | None = field(default=None, kw_only=True)
+    head_modules: CommitModules | None = field(default=None)
     """
     The head commit's modules, as :attr:`base_modules`.
     """
 
-    def renamed_imports(self, base: PythonSource, head: PythonSource) -> ImportBindings:
-        """
-        :param base: The base version of the file being judged.
-        :param head: Its head version.
-        :return: The names the base version's imports bind once renamed, with the
-            imports it gains and may lose for its renames applied.
-        """
-        return self.owner_imports.applied_to(
-            base.imports(self.renames), head.import_bindings
-        )
-
     @staticmethod
     def package_of(
-        modules: CommitModules | None, path: PurePosixPath
+        *, modules: CommitModules | None, path: PurePosixPath
     ) -> tuple[str, ...]:
         """
         :param modules: The modules of the commit holding the file, if known.
@@ -299,7 +270,26 @@ class JudgmentContext:
         """
         if modules is None:
             return path.parent.parts
-        return modules.package(path)
+        return modules.package(path=path)
+
+    def source_left_by(self, *, definition: MovedDefinition) -> PythonSource:
+        """
+        :param definition: A moved definition.
+        :return: The base version of the module it left, the occurrences proven to
+            refer to a renamed member renamed when it moved under a new name.
+        """
+        if self.member_renamer is None or definition.old_name == definition.new_name:
+            return definition.source
+        renamed = self.member_renamer.renamed_code(
+            text=definition.source_text,
+            code=definition.source_text,
+            module=definition.old_path.parent.text,
+            is_package=definition.source_path.name
+            == PythonFileName.PACKAGE_INITIALIZER,
+        )
+        return PythonSource.from_text(
+            text=renamed.text, package=definition.source_package
+        )
 
     @cached_property
     def substituted(self) -> JudgmentContext:
@@ -307,24 +297,34 @@ class JudgmentContext:
         This context with :attr:`substitutions` applied as renames.
         """
         return replace(
+            self.add_renames(added=self.substitutions), substitutions=RenameMap()
+        )
+
+    def add_renames(self, *, added: RenameMap) -> JudgmentContext:
+        """
+        :param added: Renames outranking :attr:`renames`.
+        :return: This context applying them too.
+        """
+        return replace(
             self,
             renames=RenameMap.from_decisions(
-                [
-                    RenameDecisions(self.renames.renames),
-                    RenameDecisions(self.substitutions.renames),
+                decisions=[
+                    RenameDecisions(accepted=self.renames.renames),
+                    RenameDecisions(accepted=added.renames),
                 ]
             ),
-            substitutions=RenameMap(),
         )
 
 
-class FileJudgment(ABC):
+class FileJudgment(SpecificityRule, ChangeKindDetector, ABC):
     """
-    Decides whether the change of the files it applies to is mechanical.
+    Decides whether the change of the files it applies to is mechanical; of the
+    judgments that apply to a file, the most specific decides it.
     """
 
+    @classmethod
     @abstractmethod
-    def applies_to(self, change: FileVersions) -> bool:
+    def applies(cls, *, change: FileVersions) -> bool:
         """
         :param change: A file the pull request changes.
         :return: Whether this judgment decides it.
@@ -332,13 +332,12 @@ class FileJudgment(ABC):
 
     @abstractmethod
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param change: A file this judgment applies to.
         :param context: What the judgment may consult about the pull request.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
 
@@ -357,29 +356,32 @@ class ContentComparison(FileJudgment, ABC):
 
     @abstractmethod
     def text_changes(
-        self, base_text: str, head_text: str, context: JudgmentContext
+        self, *, base_text: str, head_text: str, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param base_text: The file's content in the base commit.
         :param head_text: The file's content in the head commit.
         :param context: What the judgment may consult about the pull request.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
-    def applies_to(self, change: FileVersions) -> bool:
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
         return (
             change.base_text is not None
             and change.head_text is not None
-            and change.path.suffix in self.suffixes
+            and change.path.suffix in cls.suffixes
         )
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        return self.text_changes(change.base_text, change.head_text, context)
+        return self.text_changes(
+            base_text=change.base_text, head_text=change.head_text, context=context
+        )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ProseComparison(ContentComparison):
     """
     Compares prose: documentation files, docstrings and comments.
@@ -391,15 +393,19 @@ class ProseComparison(ContentComparison):
             {FileSuffix.MARKDOWN, FileSuffix.RESTRUCTURED_TEXT, FileSuffix.TEXT}
         )
 
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING})
+
     def text_changes(
-        self, base_text: str, head_text: str, context: JudgmentContext
+        self, *, base_text: str, head_text: str, context: JudgmentContext
     ) -> ChangeKinds | None:
         if base_text == head_text:
             return ChangeKind.no_change
-        renamed = context.renames.renamed_prose(base_text)
+        renamed = context.renames.renamed_prose(text=base_text)
         candidates = tuple(
             dict.fromkeys(
-                (renamed, context.optional_prose_renames.renamed_prose(renamed))
+                (renamed, context.optional_prose_renames.renamed_prose(text=renamed))
             )
         )
         if head_text in candidates:
@@ -411,64 +417,59 @@ class ProseComparison(ContentComparison):
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PythonComparison(ContentComparison):
     """
     Compares Python files by their syntax trees, their imports, their docstrings and
     their comments.
     """
 
-    prose: ProseComparison = field(default_factory=ProseComparison)
-    """
-    How the docstrings and comments are compared.
-    """
-
     @classproperty
     def suffixes(cls) -> frozenset[str]:
         return frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})
 
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return ProseComparison.kinds | {
+            MechanicalChange.IMPORTS,
+            MechanicalChange.MODULE_DOCUMENTATION,
+        }
+
     def text_changes(
-        self, base_text: str, head_text: str, context: JudgmentContext
+        self, *, base_text: str, head_text: str, context: JudgmentContext
     ) -> ChangeKinds | None:
         return self.source_changes(
-            PythonSource.from_text(base_text),
-            PythonSource.from_text(head_text),
-            context,
+            base=PythonSource.from_text(text=base_text),
+            head=PythonSource.from_text(text=head_text),
+            context=context,
         )
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :meth:`ContentComparison.changes`, resolving each version's relative imports
-        against the directory holding it; a name only one version imports needs review
-        unless its code uses it and both versions star-import it from one module.
+        against the package it is in.
         """
         base_path = change.previous_path or change.path
-        base = PythonSource.from_text(
-            change.base_text, context.package_of(context.base_modules, base_path)
+        return self.source_changes(
+            base=PythonSource.from_text(
+                text=change.base_text,
+                package=context.package_of(
+                    modules=context.base_modules, path=base_path
+                ),
+            ),
+            head=PythonSource.from_text(
+                text=change.head_text,
+                package=context.package_of(
+                    modules=context.head_modules, path=change.path
+                ),
+            ),
+            context=context,
         )
-        head = PythonSource.from_text(
-            change.head_text, context.package_of(context.head_modules, change.path)
-        )
-        kinds = self.source_changes(base, head, context)
-        if kinds is None or MechanicalChange.IMPORTS not in kinds:
-            return kinds
-        head_imports = head.import_bindings
-        base_imports = context.renamed_imports(base, head)
-        if not (
-            base_imports.binds_only_respellings(
-                head_imports, base.referenced_names(context.renames)
-            )
-            and head_imports.binds_only_respellings(
-                base_imports, head.referenced_names(RenameMap())
-            )
-        ):
-            return None
-        return kinds
 
     def source_changes(
-        self, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param base: The file's base version.
@@ -482,12 +483,12 @@ class PythonComparison(ContentComparison):
         skips_module_documentation = TriageRule.MODULE_DOCUMENTATION in context.rules
         if skips_module_documentation:
             kinds = self.compared_changes(
-                base.without_module_documentation,
-                head.without_module_documentation,
-                context,
+                base=base.without_module_documentation,
+                head=head.without_module_documentation,
+                context=context,
             )
         else:
-            kinds = self.compared_changes(base, head, context)
+            kinds = self.compared_changes(base=base, head=head, context=context)
         if kinds is None:
             return None
         kinds = set(kinds)
@@ -501,7 +502,7 @@ class PythonComparison(ContentComparison):
         return frozenset(kinds)
 
     def compared_changes(
-        self, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param base: The file's base version.
@@ -510,29 +511,32 @@ class PythonComparison(ContentComparison):
         :return: What the change consists of, formatting of the whole file aside,
             ``None`` when it is not provably mechanical.
         """
-        code_kinds = self.code_changes(base, head, context)
+        code_kinds = self.code_changes(base=base, head=head, context=context)
         if code_kinds is None:
             return None
         kinds = set(code_kinds)
-        if base.import_statements != head.import_statements:
-            if not context.renamed_imports(base, head).agrees_with(
-                head.import_bindings
-            ):
-                return None
+        imports_differ = base.import_statements != head.import_statements
+        if not base.name_bindings(
+            renames=context.renames if imports_differ else RenameMap()
+        ).agrees_with(other=head.name_bindings_as_written):
+            return None
+        if imports_differ:
             kinds.add(MechanicalChange.IMPORTS)
         prose_pairs = [
             *zip(base.documentation, head.documentation, strict=True),
             (base.comments, head.comments),
         ]
         for base_prose, head_prose in prose_pairs:
-            prose_kinds = self.prose.text_changes(base_prose, head_prose, context)
+            prose_kinds = ProseComparison().text_changes(
+                base_text=base_prose, head_text=head_prose, context=context
+            )
             if prose_kinds is None:
                 return None
             kinds |= prose_kinds
         return frozenset(kinds)
 
     def code_changes(
-        self, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :param base: The file's base version.
@@ -541,161 +545,58 @@ class PythonComparison(ContentComparison):
         :return: What the change of the code, imports and docstrings aside, consists
             of, ``None`` when it is not provably mechanical.
         """
-        head_code = head.code(RenameMap())
-        if base.code(RenameMap()) == head_code:
+        head_code = head.code(renames=RenameMap())
+        if base.code(renames=RenameMap()) == head_code:
             return ChangeKind.no_change
-        if base.code(context.renames) == head_code:
+        if base.code(renames=context.renames) == head_code:
             return frozenset({MechanicalChange.RENAME})
         return None
 
 
+@dataclass(frozen=True, kw_only=True)
 class EmptyPackageAddition(FileJudgment):
     """
     Judges an added package initializer holding nothing but whitespace as mechanical.
     """
 
-    def applies_to(self, change: FileVersions) -> bool:
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({MechanicalChange.EMPTY_PACKAGE})
+
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
         return (
             change.base_text is None
             and change.head_text is not None
-            and change.path.name == PACKAGE_INITIALIZER
+            and change.path.name == PythonFileName.PACKAGE_INITIALIZER
         )
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
         if change.head_text.strip():
             return None
         return frozenset({MechanicalChange.EMPTY_PACKAGE})
 
 
+@dataclass(frozen=True, kw_only=True)
 class RenamedTextComparison(FileJudgment):
     """
     Judges a text file of any other type: mechanical only when the renames alone turn
     its base version into its head version, since its whitespace may carry meaning.
     """
 
-    def applies_to(self, change: FileVersions) -> bool:
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({MechanicalChange.RENAME})
+
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
         return change.base_text is not None and change.head_text is not None
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        if context.renames.renamed_prose(change.base_text) == change.head_text:
+        if context.renames.renamed_prose(text=change.base_text) == change.head_text:
             return frozenset({MechanicalChange.RENAME})
         return None
-
-
-# %% judging a file
-
-
-@dataclass(frozen=True)
-class FileTriager:
-    """
-    Judges each changed file by the first judgment that applies to it; a file no
-    judgment applies to is mechanical only when its content is unchanged.
-    """
-
-    context: JudgmentContext
-    """
-    What the judgments may consult about the pull request.
-    """
-
-    judgments: tuple[FileJudgment, ...] = (
-        PythonComparison(),
-        ProseComparison(),
-        EmptyPackageAddition(),
-        RenamedTextComparison(),
-    )
-    """
-    The judgments, tried in order.
-    """
-
-    def triage(self, change: FileVersions) -> FileVerdict:
-        """
-        :param change: A file the pull request changes.
-        :return: Whether a reviewer has to read it.
-        """
-        context = replace(self.context, review_reasons=[])
-        kinds = self.member_renamed_changes(change)
-        if kinds is None:
-            kinds = self.judged_changes(change, context)
-        if change.previous_path is not None and kinds is not None:
-            kinds |= {MechanicalChange.MOVE}
-        if not kinds:
-            return FileNeedingReview(
-                change, tuple(dict.fromkeys(context.review_reasons))
-            )
-        return MechanicalFile(change, kinds)
-
-    def triage_each(self, changes: tuple[FileVersions, ...]) -> tuple[FileVerdict, ...]:
-        """
-        :param changes: Files the pull request changes.
-        :return: :meth:`triage` of each, in their order.
-        """
-        return tuple(self.triage(change) for change in changes)
-
-    def member_renamed_changes(
-        self, change: FileVersions
-    ) -> frozenset[ChangeKind] | None:
-        """
-        :param change: A file the pull request changes.
-        :return: What its content change consists of once the occurrences in its code,
-            or in a Markdown file's python code blocks, proven to refer to a renamed
-            member are renamed in its base version, ``None`` when none is or the
-            change is not then provably mechanical.
-        """
-        renamer = self.context.member_renamer
-        if renamer is None or change.base_text is None or change.head_text is None:
-            return None
-        if change.path.suffix == FileSuffix.MARKDOWN:
-            renamed = renamer.renamed_documentation(change)
-        elif PythonComparison().applies_to(change):
-            renamed = renamer.renamed_base(change)
-        else:
-            return None
-        if renamed.text == change.base_text:
-            return None
-        kinds = self.judged_changes(
-            replace(change, base_text=renamed.text),
-            replace(
-                self.context,
-                optional_prose_renames=renamed.prose_renames,
-                owner_imports=renamed.owner_imports,
-                review_reasons=[],
-            ),
-        )
-        return None if kinds is None else kinds | {MechanicalChange.RENAME}
-
-    def judged_changes(
-        self, change: FileVersions, context: JudgmentContext
-    ) -> frozenset[ChangeKind] | None:
-        """
-        :param change: A file the pull request changes.
-        :param context: What the judgments may consult, collecting this file's reasons
-            for review.
-        :return: What its content change consists of, ``None`` when it is not
-            provably mechanical.
-        """
-        if change.head_text is not None and change.base_text == change.head_text:
-            return ChangeKind.no_change
-        judgment = next(
-            (judgment for judgment in self.judgments if judgment.applies_to(change)),
-            None,
-        )
-        if judgment is None:
-            return None
-        kinds = judgment.changes(change, context)
-        substituted_class = context.substitutions.word_pattern
-        if (
-            kinds is not None
-            or substituted_class is None
-            or not substituted_class.search(change.base_text or "")
-        ):
-            return kinds
-        substituted = judgment.changes(change, context.substituted)
-        if substituted is None:
-            return None
-        return substituted - {MechanicalChange.RENAME} | {
-            MechanicalChange.SUBCLASS_SUBSTITUTED
-        }

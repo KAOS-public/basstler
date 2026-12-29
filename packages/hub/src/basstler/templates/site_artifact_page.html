@@ -1,0 +1,15 @@
+{% extends "site_address_page.html" %}
+{% block page_name %}Open a page in Claude{% endblock %}
+{% block nothing_to_show %}This address names no page in Claude.{% endblock %}
+{% block place %}
+    <pre class="address-page-text" {{ artifact_page_attribute.ARTIFACT_ADDRESS }}></pre>
+    <a class="action-button address-page-button" {{ artifact_page_attribute.LINK }}>Open in Claude</a>
+    <p class="lede">A private page opens only for the people who may see it.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% include address_page_script_template %}
+{% include artifact_page_script_template %}
+</script>
+{% endblock %}

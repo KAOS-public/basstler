@@ -1,0 +1,41 @@
+"""
+The files and directories the recommender names.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from basstler.locations import (
+    INSTALLED_PACKAGE,
+    PackageFile,
+    ProjectFile,
+    ProjectLocation,
+)
+
+
+class RecommenderPackageLocation(PackageFile):
+    """
+    The files the recommender distribution ships.
+    """
+
+    DEFAULT_PRIORITY_POLICY = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "default-priorities.yaml"
+    )
+    """
+    The policy ranking for an owner without a
+    :attr:`RecommenderProjectLocation.PRIORITY_POLICY`.
+    """
+
+
+class RecommenderProjectLocation(ProjectFile):
+    """
+    The recommender's files on the personal-notes branch.
+    """
+
+    PRIORITY_POLICY = ProjectLocation.PLANS / "_priorities.yaml"
+    """
+    The priority policy, kept beside the hub file on a registry's notes.
+
+    Mirrors ``PRIORITY_POLICY_PATH`` in ``resolve-personal-notes-config.sh``.
+    """

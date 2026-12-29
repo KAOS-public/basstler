@@ -1,13 +1,9 @@
 """
 The rules agents follow and the sections of ``AGENTS.md`` that list them.
-
-Copied from krrood :cite:`krrood` (``krrood.development_tools.agents.rule``) until krrood's
-light core is released, with :attr:`AgentRule.checker` added.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
@@ -15,13 +11,14 @@ from pathlib import PurePosixPath
 from types import ModuleType
 from typing import Any
 
+from basstler.class_name import ClassNameWords
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker
 
 # %% code named by rules
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CodeReference:
     """
     A module, class or function a rule names, rendered as inline Markdown code, so the
@@ -100,10 +97,11 @@ class Section(AgentRule, Enum):
     def title(cls) -> str:
         """
         The text of the section's heading: the words of the topic in sentence case,
-        keeping acronyms such as ``CI`` in capitals.
+        keeping acronyms such as ``CI`` in capitals, as ``CI pipeline`` for
+        ``CIPipelineRules``.
         """
-        first_word, *other_words = re.findall(
-            r"[A-Z]+(?![a-z])|[A-Z][a-z0-9]*", cls.__name__.removesuffix("Rules")
+        first_word, *other_words = ClassNameWords.split(
+            name=cls.__name__.removesuffix("Rules")
         )
         return " ".join(
             [
@@ -134,6 +132,60 @@ class Section(AgentRule, Enum):
                 for descendant in subsection.descendants
             ),
         ]
+
+    @property
+    def qualified_name(self) -> str:
+        """
+        The rule's name after its section's, such as
+        ``DocumentationRules.SHORT_DOCSTRINGS``.
+        """
+        return f"{type(self).__qualname__}.{self.name}"
+
+    @classproperty
+    def checked_rules(cls) -> tuple[Section, ...]:
+        """
+        Every rule in this section and the sections nested under it that has a checker.
+        """
+        return tuple(
+            rule
+            for section in cls.descendants
+            for rule in section
+            if rule.checker is not None
+        )
+
+    @classmethod
+    def enabled_rules(cls, *, disabled_rules: tuple[Section, ...]) -> list[Section]:
+        """
+        :param disabled_rules: The rules a project does not follow.
+        :return: The other rules of this section, without those of nested sections.
+        """
+        return [rule for rule in cls if rule not in disabled_rules]
+
+    @classmethod
+    def enabled_subsections(
+        cls, *, disabled_rules: tuple[Section, ...]
+    ) -> list[type[Section]]:
+        """
+        :param disabled_rules: The rules a project does not follow.
+        :return: The sections nested directly under this one that hold another rule,
+            themselves or in a section nested under them.
+        """
+        return [
+            subsection
+            for subsection in cls.subsections
+            if subsection.has_enabled_rules(disabled_rules=disabled_rules)
+        ]
+
+    @classmethod
+    def has_enabled_rules(cls, *, disabled_rules: tuple[Section, ...]) -> bool:
+        """
+        :param disabled_rules: The rules a project does not follow.
+        :return: Whether this section or one nested under it holds another rule.
+        """
+        return any(
+            section.enabled_rules(disabled_rules=disabled_rules)
+            for section in cls.descendants
+        )
 
     @classproperty
     def depth(cls) -> int:
