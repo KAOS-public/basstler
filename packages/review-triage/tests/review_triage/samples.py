@@ -77,6 +77,8 @@ class FileSample(StrEnum):
     POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
     RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
     RECEIVER_OVERRIDES_INCOMPATIBLE = "receiver-overrides-incompatible"
+    RECEIVER_PARAMETER_REASSIGNED = "receiver-parameter-reassigned"
+    RECEIVER_PARAMETER_REBOUND_IN_LOOP = "receiver-parameter-rebound-in-loop"
     RECEIVER_REBOUND_OUT_OF_ORDER = "receiver-rebound-out-of-order"
     RECEIVER_TYPE_AMBIGUOUS = "receiver-type-ambiguous"
     RECEIVER_TYPE_FOLLOWED = "receiver-type-followed"
