@@ -44,7 +44,8 @@ def the_upstream_link() -> UpstreamPullRequestLink:
     :return: The link to the upstream pull request opened from the parent.
     """
     return UpstreamPullRequestLink(
-        make_configuration().upstream_repository, StackPullRequestNumber.UPSTREAM
+        repository=make_configuration().upstream_repository,
+        number=StackPullRequestNumber.UPSTREAM,
     )
 
 
@@ -52,8 +53,8 @@ def a_linked_description() -> str:
     """
     :return: A parent description already linking its upstream pull request.
     """
-    return PullRequestDescription(PromotionSampleText.PROSE).with_upstream_link(
-        the_upstream_link()
+    return PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
+        link=the_upstream_link()
     )
 
 
@@ -84,6 +85,9 @@ def a_board_whose_parent(
 
 
 def test_a_branch_under_upstream_review_gains_the_label(fork_checkout: ForkCheckout):
+    """
+    A branch under upstream review gains the label.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         descriptions={StackPullRequestNumber.PARENT: a_linked_description()}
@@ -95,24 +99,30 @@ def test_a_branch_under_upstream_review_gains_the_label(fork_checkout: ForkCheck
     )
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == [
         UpstreamPullRequestSynchronizationChange(
-            StackBranch.PARENT,
-            StackPullRequestNumber.PARENT,
-            UpstreamPullRequestSynchronizationAction.LABEL_ADDED,
+            branch=StackBranch.PARENT,
+            pull_request_number=StackPullRequestNumber.PARENT,
+            action=UpstreamPullRequestSynchronizationAction.LABEL_ADDED,
         )
     ]
     assert fork.label_writes == [
-        RecordedLabelWrite(StackPullRequestNumber.PARENT, (StackLabel.IN_REVIEW,))
+        RecordedLabelWrite(
+            pull_request_number=StackPullRequestNumber.PARENT,
+            labels=(StackLabel.IN_REVIEW,),
+        )
     ]
 
 
 def test_a_branch_whose_upstream_pull_request_closed_loses_the_label(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose upstream pull request closed loses the label.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]}
@@ -120,20 +130,25 @@ def test_a_branch_whose_upstream_pull_request_closed_loses_the_label(
     board = a_board_whose_parent(None, labels=[StackLabel.IN_REVIEW])
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == [
         UpstreamPullRequestSynchronizationChange(
-            StackBranch.PARENT,
-            StackPullRequestNumber.PARENT,
-            UpstreamPullRequestSynchronizationAction.LABEL_REMOVED,
+            branch=StackBranch.PARENT,
+            pull_request_number=StackPullRequestNumber.PARENT,
+            action=UpstreamPullRequestSynchronizationAction.LABEL_REMOVED,
         )
     ]
-    assert fork.label_writes == [RecordedLabelWrite(StackPullRequestNumber.PARENT, ())]
+    assert fork.label_writes == [
+        RecordedLabelWrite(pull_request_number=StackPullRequestNumber.PARENT, labels=())
+    ]
 
 
 def test_a_branch_already_in_step_is_not_written(fork_checkout: ForkCheckout):
+    """
+    A branch already in step is not written.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests()
     board = a_board_whose_parent(
@@ -143,7 +158,7 @@ def test_a_branch_already_in_step_is_not_written(fork_checkout: ForkCheckout):
     )
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == []
@@ -165,12 +180,14 @@ def test_the_label_write_keeps_the_labels_the_pull_request_carries_now(
     )
     board = a_board_whose_parent(StackPullRequestNumber.UPSTREAM, labels=[])
 
-    UpstreamPullRequestSynchronization(a_stack(fork_checkout, board), fork).apply()
+    UpstreamPullRequestSynchronization(
+        stack=a_stack(fork_checkout, board), fork=fork
+    ).apply()
 
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.PARENT,
-            (StackLabel.NEEDS_RESOLUTION, StackLabel.IN_REVIEW),
+            pull_request_number=StackPullRequestNumber.PARENT,
+            labels=(StackLabel.NEEDS_RESOLUTION, StackLabel.IN_REVIEW),
         )
     ]
 
@@ -178,6 +195,9 @@ def test_the_label_write_keeps_the_labels_the_pull_request_carries_now(
 def test_a_pull_request_another_writer_already_put_in_step_is_not_written_again(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A pull request another writer already put in step is not written again.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]},
@@ -186,7 +206,7 @@ def test_a_pull_request_another_writer_already_put_in_step_is_not_written_again(
     board = a_board_whose_parent(StackPullRequestNumber.UPSTREAM, labels=[])
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == []
@@ -200,6 +220,9 @@ def test_a_pull_request_another_writer_already_put_in_step_is_not_written_again(
 def test_a_branch_under_upstream_review_gets_its_upstream_pull_request_linked(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch under upstream review gets its upstream pull request linked.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]},
@@ -210,24 +233,30 @@ def test_a_branch_under_upstream_review_gets_its_upstream_pull_request_linked(
     )
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == [
         UpstreamPullRequestSynchronizationChange(
-            StackBranch.PARENT,
-            StackPullRequestNumber.PARENT,
-            UpstreamPullRequestSynchronizationAction.LINK_WRITTEN,
+            branch=StackBranch.PARENT,
+            pull_request_number=StackPullRequestNumber.PARENT,
+            action=UpstreamPullRequestSynchronizationAction.LINK_WRITTEN,
         )
     ]
     assert fork.description_writes == [
-        RecordedDescription(StackPullRequestNumber.PARENT, a_linked_description())
+        RecordedDescription(
+            pull_request_number=StackPullRequestNumber.PARENT,
+            body=a_linked_description(),
+        )
     ]
 
 
 def test_a_branch_whose_upstream_pull_request_closed_loses_its_link(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose upstream pull request closed loses its link.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         descriptions={StackPullRequestNumber.PARENT: a_linked_description()}
@@ -235,19 +264,21 @@ def test_a_branch_whose_upstream_pull_request_closed_loses_its_link(
     board = a_board_whose_parent(None, labels=[], upstream_link=the_upstream_link().url)
 
     changes = UpstreamPullRequestSynchronization(
-        a_stack(fork_checkout, board), fork
+        stack=a_stack(fork_checkout, board), fork=fork
     ).apply()
 
     assert changes == [
         UpstreamPullRequestSynchronizationChange(
-            StackBranch.PARENT,
-            StackPullRequestNumber.PARENT,
-            UpstreamPullRequestSynchronizationAction.LINK_REMOVED,
+            branch=StackBranch.PARENT,
+            pull_request_number=StackPullRequestNumber.PARENT,
+            action=UpstreamPullRequestSynchronizationAction.LINK_REMOVED,
         )
     ]
     assert fork.description_writes == [
         RecordedDescription(
-            StackPullRequestNumber.PARENT,
-            PullRequestDescription(a_linked_description()).with_upstream_link(None),
+            pull_request_number=StackPullRequestNumber.PARENT,
+            body=PullRequestDescription(text=a_linked_description()).add_upstream_link(
+                link=None
+            ),
         )
     ]

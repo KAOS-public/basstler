@@ -1,0 +1,19 @@
+name: Matrix include extends
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.12', '3.13']
+        include:
+          - python: '3.13'
+            resolution: locked
+          - python: '3.12'
+            resolution: lowest-direct
+    steps:
+      - run: echo tested

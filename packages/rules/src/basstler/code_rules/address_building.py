@@ -14,6 +14,7 @@ from typing import override
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.locations import PackageLocation
+from basstler.code_rules.locations import CodeRulesPackageLocation
 from basstler.text_file import TextFile
 
 # %% what is an address
@@ -43,11 +44,11 @@ class RepositoryAddress(StrEnum):
 # %% the checker
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HandBuiltAddressChecker(CodeRuleChecker):
     """
     Reports every f-string of the package that starts with a repository's address and
-    appends a path to it, outside :attr:`PackageLocation.GITHUB_REPOSITORY_MODULE`;
+    appends a path to it, outside :attr:`CodeRulesPackageLocation.GITHUB_REPOSITORY_MODULE`;
     tests spell the addresses they pin.
     """
 
@@ -57,25 +58,27 @@ class HandBuiltAddressChecker(CodeRuleChecker):
     """
 
     @override
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         source = path.resolve()
-        if source == PackageLocation.GITHUB_REPOSITORY_MODULE.resolve():
+        if source == CodeRulesPackageLocation.GITHUB_REPOSITORY_MODULE.resolve():
             return
         if not source.is_relative_to(self.package_directory.resolve()):
             return
-        for node in ast.walk(ast.parse(TextFile(path).read())):
-            if isinstance(node, ast.JoinedStr) and self.appends_to_an_address(node):
+        for node in ast.walk(ast.parse(TextFile(path=path).read())):
+            if isinstance(node, ast.JoinedStr) and self.appends_to_an_address(
+                text=node
+            ):
                 yield CodeRuleViolation(
-                    path,
-                    node.lineno,
-                    node.end_lineno or node.lineno,
-                    "an address built by hand on a repository's address; build it "
+                    path=path,
+                    first_line=node.lineno,
+                    last_line=node.end_lineno or node.lineno,
+                    description="an address built by hand on a repository's address; build it "
                     "with a method of the class of what it addresses, such as "
                     "Repository",
                 )
 
     @staticmethod
-    def appends_to_an_address(text: ast.JoinedStr) -> bool:
+    def appends_to_an_address(*, text: ast.JoinedStr) -> bool:
         """
         :param text: An f-string.
         :return: Whether it starts with a repository's address and continues with a

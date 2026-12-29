@@ -1,0 +1,8 @@
+[project]
+name = "notes-app"
+version = "0.1.0"
+dependencies = ["platformdirs>=4"]
+
+[dependency-groups]
+dev = ["basstler", { include-group = "docs" }]
+docs = ["sphinx"]
