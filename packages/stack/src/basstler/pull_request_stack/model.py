@@ -46,7 +46,7 @@ class StackedPullRequest(Role[RestPullRequestSummary]):
         """
         if not self.landed_bases:
             return None
-        return GitCommit(object_hash=self.landed_bases[0].head.commit)
+        return self.landed_bases[0].head.commit
 
 
 # %% the stack

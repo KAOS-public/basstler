@@ -14,6 +14,8 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.git.commit_range import FileChange
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.maintenance.commands import (
     PreparationKey,
@@ -98,13 +100,18 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     (context,) = reader.read()
 
     subjects = fork_checkout.run_git(
-        "log", "--reverse", "--format=%s", f"{RemoteName.UPSTREAM}/main..{second}"
+        GitSubcommand.LOG,
+        GitOption.REVERSE,
+        GitOption.SUBJECT_FORMAT,
+        f"{RemoteName.UPSTREAM}/main..{second}",
     ).splitlines()
     assert context.pull_request_number == StackPullRequestNumber.PARENT
     assert context.title == PromotionSampleText.TITLE
     assert context.description == PromotionSampleText.SUMMARY
     assert context.commit_subjects == tuple(subjects)
-    assert context.compared_with == reader.stack.configuration.upstream_base_reference
+    assert context.compared_with == str(
+        reader.stack.configuration.upstream_base_reference
+    )
     assert context.change_size == ChangeSize.from_file_changes(
         changes=[
             FileChange(
@@ -132,10 +139,10 @@ def test_the_commits_are_listed_without_their_signatures(
     (context,) = a_context_reader(fork_checkout, RecordingPullRequests()).read()
 
     subjects = fork_checkout.run_git(
-        "log",
-        "--no-show-signature",
-        "--reverse",
-        "--format=%s",
+        GitSubcommand.LOG,
+        GitOption.NO_SHOW_SIGNATURE,
+        GitOption.REVERSE,
+        GitOption.SUBJECT_FORMAT,
         f"{RemoteName.UPSTREAM}/main..{second}",
     ).splitlines()
     assert context.commit_subjects == tuple(subjects)
@@ -158,21 +165,26 @@ def test_a_branch_whose_link_a_pass_recorded_is_not_described_again(
 def test_a_large_change_is_described_within_its_budget(fork_checkout: ForkCheckout):
     """A large change is described within its budget."""
     a_parent_and_child(fork_checkout)
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.PARENT)
     commits = 40
     for commit in range(commits):
         for number in range(8):
             path = fork_checkout.project_root / f"module_{commit:02d}_{number}.py"
             path.write_text("a line\n" * (commit + 1), encoding="utf-8")
-        fork_checkout.run_git("add", ".")
-        fork_checkout.run_git("commit", "--quiet", "-m", f"change number {commit}")
+        fork_checkout.run_git(GitSubcommand.ADD, ".")
+        fork_checkout.run_git(
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
+            f"change number {commit}",
+        )
     fork_checkout.run_git(
-        "push",
-        "--quiet",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
         RemoteName.ORIGIN,
         f"{StackBranch.PARENT}:{StackBranch.PARENT}",
     )
-    fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
+    fork_checkout.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.ORIGIN)
     fork = RecordingPullRequests(
         descriptions={
             StackPullRequestNumber.PARENT: f"{PromotionSampleText.DETAIL} " * 2000

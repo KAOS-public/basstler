@@ -87,6 +87,12 @@ class ReviewTriageStateLocation(RepositoryStateFile):
     were marked at.
     """
 
+    VIEWED_CHECKPOINTS = RepositoryStateLocation.DIRECTORY / "viewed-checkpoints"
+    """
+    The head commit each pull request's files were last seen viewed at, in a file per
+    pull request under its repository's owner and name.
+    """
+
 
 class ReviewTriageWorkflowLocation(ActionsWorkflowFile):
     """

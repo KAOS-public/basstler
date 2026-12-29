@@ -1,13 +1,13 @@
 """
 Reading a pull request's changes from the commit a reader chooses: its merge base, a
-commit given, the commit before its last commits or the head of the viewer's last review.
+commit given, the commit before its last commits or the head of the viewer's last
+review.
 """
 
 from __future__ import annotations
 
 from pathlib import PurePosixPath
 
-from basstler.git.commit import GitCommit
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
@@ -26,7 +26,7 @@ def test_the_changes_start_at_the_commit_given(reviewed_history: ReviewedHistory
     The changes start at the commit given.
     """
     changes = reviewed_history.read(
-        start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
+        start=CommitStart(revision=reviewed_history.reviewed_commit)
     )
     assert changes.commits.base_commit == reviewed_history.reviewed_commit
 
@@ -53,11 +53,9 @@ def test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base(
     """
     changes = reviewed_history.read(start=LastReviewStart())
     assert changes.start == StartCommit(
-        commit=GitCommit(
-            object_hash=reviewed_history.repository.git.merge_base(
-                first=reviewed_history.base_branch_commit.object_hash,
-                second=reviewed_history.head_commit.object_hash,
-            )
+        commit=reviewed_history.repository.git.merge_base(
+            first=reviewed_history.base_branch_commit,
+            second=reviewed_history.head_commit,
         ),
         reason=StartReason.MERGE_BASE,
     )
@@ -95,7 +93,7 @@ def test_only_files_the_pull_request_changes_are_read_since_a_commit(
     not mark it viewed.
     """
     changes = reviewed_history.read(
-        start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
+        start=CommitStart(revision=reviewed_history.reviewed_commit)
     )
     assert [file.path for file in changes.files] == [
         PurePosixPath("greeting.py"),
