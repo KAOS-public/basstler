@@ -192,8 +192,7 @@ items:
   branch: review-triage-inference-experiments
   pull_request_number: 238
   difficulty: mechanical
-  depends_on:
-  - review-triage/move-split
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature

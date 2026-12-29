@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 2
+landed_item_count: 3
 items:
 - id: viewed-state-start
   title: Start each file's triage from where its reviewer last viewed it
@@ -43,25 +43,12 @@ items:
   pull_request_number: 299
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
-  depends_on:
-  - review-triage/move-split
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: namespace-packages
-  title: Resolve a namespace package's modules by their project's src directory
-  track: stack
-  branch: review-triage-namespace-packages
-  pull_request_number: 301
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Ready #301 at e81adc4f, rebuilt on main as one commit without #299. #302 still sits on the old branch and needs the same rebuild.'
 - id: member-moves
   title: Prove a class attribute moved into a like class mechanical where it is read
   track: stack
@@ -69,8 +56,7 @@ items:
   pull_request_number: 302
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
-  depends_on:
-  - namespace-packages
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature

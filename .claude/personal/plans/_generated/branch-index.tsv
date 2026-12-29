@@ -19,8 +19,6 @@ claude/plan-site-ui-themes-8hqtdk	plan-site-ui
 claude/private-plans-issue	plan-site-ui
 claude/session-links	plan-site-ui
 claude/unreadable-visibility-error	recurring-concerns
-review-triage/11-split-and-samples	review-triage
-review-triage/10-unparsable-modules	review-triage
 review-triage-identity-decorator-imports	review-triage-coverage
 review-triage-rejection-reasons	review-triage-coverage
 review-triage-raises-forwarding	review-triage-coverage
@@ -30,7 +28,6 @@ review-triage-added-docstrings	review-triage-coverage
 ccr-123fbb7a-bz5oar	review-triage-coverage
 review-triage-viewed-state-start	review-triage-stack
 review-triage-integration	review-triage-stack
-review-triage-namespace-packages	review-triage-stack
 review-triage-member-moves	review-triage-stack
 review-triage-reproducing-definitions	review-triage-stack
 review-triage-reason-lines	review-triage-stack
