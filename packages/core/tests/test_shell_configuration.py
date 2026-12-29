@@ -10,6 +10,10 @@ from pathlib import Path, PureWindowsPath
 
 import pytest
 
+from basstler.bash import LocatedProgram
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
@@ -28,6 +32,7 @@ from basstler_testing.constants.notes import (
     AddressOnThisComputer,
 )
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
@@ -54,7 +59,9 @@ def run_git(clone: Path, *arguments: str) -> None:
     :param clone: The clone to run in.
     :param arguments: The git subcommand and its arguments.
     """
-    subprocess.run(["git", *arguments], cwd=clone, check=True, encoding="utf-8")
+    subprocess.run(
+        [LocatedProgram.GIT, *arguments], cwd=clone, check=True, encoding="utf-8"
+    )
 
 
 @pytest.fixture
@@ -63,7 +70,7 @@ def clone(tmp_path: Path) -> Path:
     :param tmp_path: pytest's per-test temporary directory.
     :return: An initialized clone with no remote and no settings of its own.
     """
-    run_git(tmp_path, "init", "--quiet")
+    run_git(tmp_path, GitSubcommand.INITIALIZE, GitOption.QUIET)
     return tmp_path
 
 
@@ -73,7 +80,13 @@ def clone_with_fork_remote(clone: Path) -> Path:
     :param clone: The clone to add the remote to.
     :return: The same clone, its ``origin`` naming a GitHub URL.
     """
-    run_git(clone, "remote", "add", "origin", FORK_REMOTE_URL)
+    run_git(
+        clone,
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        RemoteName.ORIGIN,
+        FORK_REMOTE_URL,
+    )
     return clone
 
 
@@ -104,8 +117,14 @@ def test_a_value_git_cannot_answer_is_reported_rather_than_raised(
     and an unknown remote have to come back as nothing at all.
     """
     root = clone
-    assert git_value(root, "config", "--get", "claude.notSet") is None
-    assert git_value(root, "remote", "get-url", "no-such-remote") is None
+    assert (
+        git_value(root, GitSubcommand.CONFIGURATION, GitOption.GET, "claude.notSet")
+        is None
+    )
+    assert (
+        git_value(root, GitSubcommand.REMOTE, RemoteAction.GET_URL, "no-such-remote")
+        is None
+    )
 
 
 def test_a_value_git_does_answer_comes_back_trimmed(
@@ -115,7 +134,10 @@ def test_a_value_git_does_answer_comes_back_trimmed(
     The answer is the value itself, without the newline git writes after it.
     """
     root = clone_with_fork_remote
-    assert git_value(root, "remote", "get-url", "origin") == FORK_REMOTE_URL
+    assert (
+        git_value(root, GitSubcommand.REMOTE, RemoteAction.GET_URL, RemoteName.ORIGIN)
+        == FORK_REMOTE_URL
+    )
 
 
 @pytest.mark.parametrize("start", GitStart)
@@ -130,15 +152,36 @@ def test_a_value_is_the_named_clone_s_whatever_git_s_environment_names(
     root = clone_with_fork_remote
     another = tmp_path_factory.mktemp("another") / "clone"
     another.mkdir()
-    run_git(another, "init", "--quiet")
-    run_git(another, "remote", "add", "origin", SEPARATE_NOTES_REPOSITORY_URL)
-    identity = ("-c", "user.name=a", "-c", "user.email=a@b")
-    run_git(another, *identity, "commit", "--quiet", "--allow-empty", "-m", "first")
+    run_git(another, GitSubcommand.INITIALIZE, GitOption.QUIET)
+    run_git(
+        another,
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        RemoteName.ORIGIN,
+        SEPARATE_NOTES_REPOSITORY_URL,
+    )
+    identity = (
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=a",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=a@b",
+    )
+    run_git(
+        another,
+        *identity,
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "first",
+    )
     worktree = add_linked_worktree(checkout=another, branch="linked")
 
     with start.start_this_process(checkout=worktree):
         read = [
-            git_value(clone, "remote", "get-url", "origin")
+            git_value(
+                clone, GitSubcommand.REMOTE, RemoteAction.GET_URL, RemoteName.ORIGIN
+            )
             for clone in (root, worktree)
         ]
 
@@ -206,7 +249,13 @@ def test_a_recorded_name_of_a_remote_of_the_clone_is_used(clone: Path) -> None:
     Whatever address the clone gives that remote.
     """
     remote_name = AddressOfNoRepository.MISSING_REMOTE
-    run_git(clone, "remote", "add", remote_name, KEPT_NOTES_PATH.as_posix())
+    run_git(
+        clone,
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        remote_name,
+        KEPT_NOTES_PATH.as_posix(),
+    )
     record_pointer(clone, text=remote_name)
 
     resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
@@ -221,7 +270,10 @@ def test_git_config_outranks_the_environment(
     The precedence the hooks apply - git config, then environment, then default.
     """
     run_git(
-        clone, "config", PersonalNotesSetting.PATH.git_config_key, "configured/notes.md"
+        clone,
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.PATH.git_config_key,
+        "configured/notes.md",
     )
     resolved = PersonalNotesSetting.PATH.resolve(
         project_root=clone,
@@ -317,7 +369,7 @@ def test_git_config_outranks_the_pointer(
     """
     run_git(
         clone_that_followed_a_pointer,
-        "config",
+        GitSubcommand.CONFIGURATION,
         PersonalNotesSetting.REMOTE.git_config_key,
         FORK_REMOTE_URL,
     )

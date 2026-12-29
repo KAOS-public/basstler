@@ -15,6 +15,7 @@ import yaml
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository_resources import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
@@ -26,7 +27,7 @@ from basstler.personal_notes.branch import (
 )
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% the document
 
@@ -145,7 +146,7 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
         return self.branch.git.attempt(
-            "cat-file", GitOption.OBJECT_EXISTS, file
+            GitSubcommand.CAT_FILE, GitOption.OBJECT_EXISTS, file
         ).succeeded
 
     def read_fetched(self) -> DocumentType:
@@ -156,7 +157,9 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         if not self.has_fetched_document():
             return self.document_type()
         file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
-        return self.document_type.from_yaml(text=self.branch.git.run("show", file))
+        return self.document_type.from_yaml(
+            text=self.branch.git.run(GitSubcommand.SHOW, file)
+        )
 
     def read(self) -> DocumentType:
         """
