@@ -63,6 +63,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
             FileSample.KEYWORD_ARGUMENTS_ADDED_THROUGH_IMPORT_ALIAS,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
+        (
+            FileSample.KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
         (FileSample.IDENTITY_DECORATOR_ADDED, {KeywordChange.IDENTITY_DECORATORS}),
         (
@@ -127,6 +131,25 @@ def test_a_method_of_a_receiver_whose_class_is_inferred_is_resolved(
     """
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
+    )
+
+
+def test_keywords_raises_passes_on_are_checked_against_the_callable():
+    """
+    Keywords :func:`pytest.raises` passes on to its callable that bind other parameters
+    of the callable are the reason for review, for the same cause as in a direct call.
+    """
+    (direct,) = triaged(FileSample.KEYWORD_ARGUMENTS_SWAPPED, RenameMap()).reasons
+    sample = FileSample.KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES_SWAPPED
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line(
+                'pytest.raises(ValueError, parse, base="z", text=10)'
+            ),
+            callee="parse",
+            cause=direct.cause,
+            unproven_definitions=("parse",),
+        ),
     )
 
 
