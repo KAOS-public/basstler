@@ -12,11 +12,14 @@ from pathlib import Path
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.stack.checkout import CurrentCheckout, GitArgument
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand
+from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.exceptions import HistoryCutOff
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -61,12 +64,14 @@ class ProposedCommitMove:
     :attr:`source` is what is checked out."""
 
     @property
-    def moving_reference(self) -> str:
-        """:return: The reference naming the commit that would move, a branch's in full,
+    def moving_revision(self) -> Revision:
+        """:return: The commit that would move, a branch's in full,
         so a tag of the same name is not taken for it."""
         if self.detached_commit is None:
-            return f"{GitArgument.BRANCH_REFERENCES}/{self.source}"
-        return self.detached_commit.object_hash
+            return UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{self.source}"
+            )
+        return self.detached_commit
 
 
 class RefusalReason(StrEnum):
@@ -114,7 +119,7 @@ class CommitMoveChecks:
     checked_out_branch: str
     """The branch actually checked out, whose content a push would move."""
 
-    is_ancestor: Callable[[str, str], bool]
+    is_ancestor: Callable[[str, Revision], bool]
     """Maps a candidate ancestor branch and the reference of a descendant to whether the
     first is contained in the second; injected so the checks are testable without git."""
 
@@ -126,7 +131,7 @@ class CommitMoveChecks:
             stack=stack,
             git=GitCommandRunner(working_directory=Path.cwd()),
             checked_out_branch=CurrentCheckout.output(
-                GitArgument.BRANCH, GitOption.SHOW_CURRENT
+                GitSubcommand.BRANCH, GitOption.SHOW_CURRENT
             ),
         )
 
@@ -201,7 +206,7 @@ class CommitMoveChecks:
             )
             for child in self.stack.branches
             if child.parent == move.destination
-            and self.is_ancestor(child.name, move.moving_reference)
+            and self.is_ancestor(child.name, move.moving_revision)
         ]
 
     def print_verdict(self, *, move: ProposedCommitMove) -> StackExitCode:
@@ -244,10 +249,10 @@ class BranchAncestry:
     The runner to ask git through.
     """
 
-    def is_ancestor(self, *, candidate: str, descendant: str) -> bool:
+    def is_ancestor(self, *, candidate: str, descendant: Revision) -> bool:
         """
         :param candidate: A fork branch that may be contained.
-        :param descendant: The reference of a commit here that may contain it.
+        :param descendant: A commit here that may contain it.
         :return: Whether the fork's copy of *candidate* is contained in *descendant*.
         :raises HistoryCutOff: If this clone lacks the history that would tell.
         """
@@ -255,9 +260,9 @@ class BranchAncestry:
             candidate=self.configuration.reference_on_fork(name=candidate),
             descendant=descendant,
         )
-        if is_contained or self.git.commit_or_none(reference=descendant) is None:
+        if is_contained or self.git.commit_or_none(revision=descendant) is None:
             return is_contained
         if self.git.cut_off_commits(descendant):
-            named = descendant.removeprefix(f"{GitArgument.BRANCH_REFERENCES}/")
+            named = str(descendant).removeprefix(f"{ReferenceNamespace.BRANCHES}/")
             raise HistoryCutOff(references=(named,))
         return False

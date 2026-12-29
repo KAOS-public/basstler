@@ -15,6 +15,8 @@ import pytest
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
@@ -87,7 +89,7 @@ def notes_commit_count(repository: ScratchRepository) -> int:
     """
     return int(
         GitCommandRunner(working_directory=repository.notes_remote_path).run(
-            "rev-list", "--count", ScratchBranch.PERSONAL_NOTES
+            GitSubcommand.REVISION_LIST, GitOption.COUNT, ScratchBranch.PERSONAL_NOTES
         )
     )
 
@@ -336,7 +338,9 @@ def test_nothing_is_collected_from_a_stand_in_for_notes_that_cannot_be_read(
     scratch_repository.track_notes_on_fork()
     notes_remote = scratch_repository.notes_remote_path
     fork = notes_remote.rename(notes_remote.with_name("fork.git"))
-    scratch_repository.run_git("remote", "set-url", "fork", fork.as_posix())
+    scratch_repository.run_git(
+        GitSubcommand.REMOTE, RemoteAction.SET_URL, "fork", fork.as_posix()
+    )
 
     assert collection(collected_before).collect(now=NOW) == []
 
@@ -356,7 +360,7 @@ def test_notes_that_cannot_be_read_end_the_command_well_and_are_said_to_be_unrea
     unreachable = tmp_path / "unreachable"
     scratch_repository.add_remote(name=RemoteName.ORIGIN, url=UPSTREAM.clone_url)
     scratch_repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         scratch_repository.url_rewriting_key(replacement=unreachable.as_posix()),
         UPSTREAM.clone_url,
     )

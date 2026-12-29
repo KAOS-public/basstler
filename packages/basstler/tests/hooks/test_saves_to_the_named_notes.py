@@ -13,7 +13,16 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
@@ -44,6 +53,7 @@ from basstler_testing.constants.notes import (
     ScratchBranch,
 )
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
@@ -62,11 +72,8 @@ from basstler_testing.scratch_repository import (
     ScratchRepository,
 )
 from basstler_testing.recorded_hook_start import RecordedHookStart
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from .test_save_plan import DatasetPlan
 
@@ -197,18 +204,22 @@ class ProjectWithNotesElsewhere:
         """
         return {
             remote: self.repository.run_git(
-                "ls-remote", remote, f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+                RemoteSubcommand.LIST_REMOTE,
+                remote,
+                f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
             ).stdout
-            for remote in self.repository.run_git("remote").stdout.split()
+            for remote in self.repository.run_git(GitSubcommand.REMOTE).stdout.split()
         }
 
     def fetched_from_origin(self) -> str:
         """
         :return: The commit of ``origin``'s notes branch, now among the clone's objects.
         """
-        self.repository.run_git("fetch", "--quiet", "origin")
+        self.repository.run_git(
+            RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.ORIGIN
+        )
         return self.repository.run_git(
-            "rev-parse", f"origin/{ScratchBranch.PERSONAL_NOTES}"
+            GitSubcommand.REVISION_PARSE, f"origin/{ScratchBranch.PERSONAL_NOTES}"
         ).stdout.strip()
 
     def make_notes_repository_unreachable(self) -> Callable[[], Path]:
@@ -235,12 +246,23 @@ class ProjectWithNotesElsewhere:
         """
         fork = self.repository.project_root.parent / "fork.git"
         self.repository.run_git(
-            *("clone", "--quiet", "--bare", str(self.repository.notes_remote_path)),
+            *(
+                RemoteSubcommand.CLONE,
+                GitOption.QUIET,
+                GitOption.BARE,
+                str(self.repository.notes_remote_path),
+            ),
             str(fork),
         )
-        self.repository.run_git("remote", "add", "fork", str(fork))
         self.repository.run_git(
-            "push", "--quiet", "--set-upstream", "fork", ScratchBranch.WORK
+            GitSubcommand.REMOTE, RemoteAction.ADD, "fork", str(fork)
+        )
+        self.repository.run_git(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            GitOption.SET_UPSTREAM,
+            "fork",
+            ScratchBranch.WORK,
         )
 
     def point_origin_at_the_notes_repository(
@@ -276,12 +298,12 @@ class ProjectWithNotesElsewhere:
         """
         self.track_a_fork_holding_notes()
         self.repository.run_git(
-            *("push", "--quiet", "--force", "fork"),
-            f"{self.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+            *(RemoteSubcommand.PUSH, GitOption.QUIET, GitOption.FORCE, "fork"),
+            f"{self.fetched_from_origin()}:{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
         )
         self.repository.run_git(
-            *("push", "--quiet", "origin"),
-            f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+            *(RemoteSubcommand.PUSH, GitOption.QUIET, RemoteName.ORIGIN),
+            f":{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
         )
 
 
@@ -313,12 +335,18 @@ def project(scratch_repository: ScratchRepository) -> ProjectWithNotesElsewhere:
     scratch_repository.publish_notes_branch(
         files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
     )
-    scratch_repository.run_git("branch", "-D", ScratchBranch.PERSONAL_NOTES)
+    scratch_repository.run_git(
+        GitSubcommand.BRANCH, GitOption.FORCE_DELETE, ScratchBranch.PERSONAL_NOTES
+    )
     scratch_repository.publish_origin_notes_branch(
         files={"a-file.md": "saved before the notes moved\n"}
     )
     scratch_repository.run_git(
-        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.ORIGIN,
+        ScratchBranch.WORK,
     )
     return ProjectWithNotesElsewhere(repository=scratch_repository)
 
@@ -422,11 +450,17 @@ def follow_origin_under_a_second_name(project: ProjectWithNotesElsewhere) -> Non
     The branch follows a second remote with ``origin``'s address.
     """
     project.repository.run_git(
-        *("remote", "add", "second-name"),
-        project.repository.run_git("remote", "get-url", "origin").stdout.strip(),
+        *(GitSubcommand.REMOTE, RemoteAction.ADD, "second-name"),
+        project.repository.run_git(
+            GitSubcommand.REMOTE, RemoteAction.GET_URL, RemoteName.ORIGIN
+        ).stdout.strip(),
     )
     project.repository.run_git(
-        "push", "--quiet", "--set-upstream", "second-name", ScratchBranch.WORK
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        "second-name",
+        ScratchBranch.WORK,
     )
 
 
@@ -434,7 +468,9 @@ def follow_the_project_under_another_name(project: ProjectWithNotesElsewhere) ->
     """
     The clone calls the project's own repository by another name than ``origin``.
     """
-    project.repository.run_git("remote", "rename", "origin", "project")
+    project.repository.run_git(
+        GitSubcommand.REMOTE, RemoteAction.RENAME, RemoteName.ORIGIN, "project"
+    )
 
 
 @pytest.mark.parametrize(
@@ -520,7 +556,9 @@ def test_a_fetch_that_fails_during_a_save_does_not_hide_the_pointer(
     """
     name_by_a_pointer_not_followed(project)
     commit_before = project.notes_commits()["origin"]
-    stub_bin.install(executable_name="git", stub_name="git_failing_one_fetch")
+    stub_bin.install(
+        executable_name=LocatedProgram.GIT, stub_name="git_failing_one_fetch"
+    )
     project.variables |= {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
         FailingFetchStubVariable.FAILING_FETCH: str(failing_fetch),
@@ -560,7 +598,9 @@ def test_a_session_starting_during_a_save_does_not_hide_the_pointer(
     """
     name_by_a_pointer_not_followed(project)
     commit_before = project.notes_commits()["origin"]
-    stub_bin.install(executable_name="git", stub_name="git_with_another_session")
+    stub_bin.install(
+        executable_name=LocatedProgram.GIT, stub_name="git_with_another_session"
+    )
     project.variables |= {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
         AnotherSessionStubVariable.NOTES_BRANCH: ScratchBranch.PERSONAL_NOTES,
@@ -608,7 +648,8 @@ def test_an_origin_without_a_notes_branch_leaves_the_fallback(
     """
     project.track_a_fork_holding_notes()
     project.repository.run_git(
-        *("push", "--quiet", "origin"), f":refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+        *(RemoteSubcommand.PUSH, GitOption.QUIET, RemoteName.ORIGIN),
+        f":{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
     )
     commits_before = project.notes_commits()
 
@@ -627,9 +668,9 @@ def test_a_save_goes_on_only_with_the_notes_repository_it_started_with(
     """
     project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
     project.track_a_fork_holding_notes()
-    notes_branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    notes_branch = f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
     project.repository.run_git(
-        *("push", "--quiet", "--force", "fork"),
+        *(RemoteSubcommand.PUSH, GitOption.QUIET, GitOption.FORCE, "fork"),
         f"{project.fetched_from_origin()}:{notes_branch}",
     )
     project.repository.install_git_hook(
@@ -637,7 +678,7 @@ def test_a_save_goes_on_only_with_the_notes_repository_it_started_with(
     )
     project.variables |= {
         MeanwhileHookVariable.WORKTREE: project.repository.project_root.as_posix(),
-        MeanwhileHookVariable.COMMAND: f"push --quiet origin :{notes_branch}",
+        MeanwhileHookVariable.COMMAND: f"{RemoteSubcommand.PUSH} {GitOption.QUIET} {RemoteName.ORIGIN} :{notes_branch}",
     }
     commits_before = project.notes_commits()
 
@@ -859,7 +900,10 @@ def test_a_pointer_is_not_followed_into_this_computer(
     )
     if not is_on_origin:
         project.move_the_pointer_to_a_fork()
-    kept_notes = ("ls-remote", str(repository.project_root / KEPT_NOTES_PATH))
+    kept_notes = (
+        RemoteSubcommand.LIST_REMOTE,
+        str(repository.project_root / KEPT_NOTES_PATH),
+    )
     commits_before = repository.run_git(*kept_notes).stdout
 
     result = project.save(command=FILE_SAVE)
@@ -968,10 +1012,10 @@ def test_a_named_repository_without_a_notes_branch_gets_nothing_saved_elsewhere(
     """
     name_in_git_config(project)
     project.repository.run_git(
-        "push",
-        "--quiet",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
         str(project.repository.notes_remote_path),
-        f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+        f":{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
     )
     commits_before = project.notes_commits()
 
@@ -1056,7 +1100,9 @@ def test_a_missing_origin_does_not_hide_the_pointer(
     The clone calls the project's own repository by another name.
     """
     project.point_origin_at_the_notes_repository()
-    project.repository.run_git("remote", "rename", "origin", "project")
+    project.repository.run_git(
+        GitSubcommand.REMOTE, RemoteAction.RENAME, RemoteName.ORIGIN, "project"
+    )
     if not notes_repository_is_reachable:
         project.make_notes_repository_unreachable()
     commits_before = project.notes_commits()
@@ -1109,14 +1155,18 @@ def test_the_branch_is_created_in_the_named_repository_whatever_origin_holds(
     """
     name_in_git_config(project)
     notes_remote = str(project.repository.notes_remote_path)
-    notes_branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
-    project.repository.run_git("push", "--quiet", notes_remote, f":{notes_branch}")
+    notes_branch = f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
+    project.repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, notes_remote, f":{notes_branch}"
+    )
     commits_before = project.notes_commits()
 
     result = create_branch(project)
 
     assert result.returncode == 0, result.stderr
-    assert project.repository.run_git("ls-remote", notes_remote, notes_branch).stdout
+    assert project.repository.run_git(
+        RemoteSubcommand.LIST_REMOTE, notes_remote, notes_branch
+    ).stdout
     assert project.notes_commits() == commits_before
 
 
@@ -1135,7 +1185,7 @@ def test_creating_the_branch_in_an_unreachable_repository_leaves_no_branch_behin
     assert str(project.repository.notes_remote_path) in result.stderr
     assert (
         project.repository.run_git(
-            "branch", "--list", ScratchBranch.PERSONAL_NOTES
+            GitSubcommand.BRANCH, GitOption.LIST, ScratchBranch.PERSONAL_NOTES
         ).stdout
         == ""
     )
@@ -1221,7 +1271,7 @@ def linked_to(project: ProjectWithNotesElsewhere) -> ProjectWithNotesElsewhere:
         repository.write(relative_path=local_file, content=saved_from.read())
         saved_from.write(text="another worktree's own\n")
     repository.write(relative_path="staged-file", content="not committed yet\n")
-    repository.run_git("add", "staged-file")
+    repository.run_git(GitSubcommand.ADD, "staged-file")
     return replace(project, repository=repository)
 
 
@@ -1232,7 +1282,9 @@ def heads_at(*, remote: Path, project: ProjectWithNotesElsewhere) -> dict[str, s
     :return: Each of its branches with the commit it holds.
     """
     listed = project.repository.run_git(
-        "for-each-ref", "--format=%(refname:short) %(objectname)", cwd=remote
+        GitSubcommand.FOR_EACH_REFERENCE,
+        GitOption.FORMAT.join_value(value="%(refname:short) %(objectname)"),
+        cwd=remote,
     )
     return dict(line.split() for line in listed.stdout.splitlines())
 
@@ -1276,7 +1328,9 @@ def test_the_temporary_worktree_of_a_save_works_in_its_own_repository(
     assert CheckoutState.read(checkout=checkout) == state
     assert heads_at(remote=origin, project=project) == origin_heads
     parent = project.repository.run_git(
-        "rev-parse", f"{ScratchBranch.PERSONAL_NOTES}~1", cwd=notes_remote
+        GitSubcommand.REVISION_PARSE,
+        f"{ScratchBranch.PERSONAL_NOTES}~1",
+        cwd=notes_remote,
     ).stdout.strip()
     saved = heads_at(remote=notes_remote, project=project)
     assert {**saved, ScratchBranch.PERSONAL_NOTES: parent} == heads
@@ -1293,8 +1347,8 @@ def test_the_branch_is_created_in_a_repository_of_its_own(
     name_in_git_config(project)
     notes_remote = project.repository.notes_remote_path
     project.repository.run_git(
-        *("push", "--quiet", str(notes_remote)),
-        f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+        *(RemoteSubcommand.PUSH, GitOption.QUIET, str(notes_remote)),
+        f":{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}",
     )
     if is_linked:
         project = linked_to(project)
@@ -1309,7 +1363,12 @@ def test_the_branch_is_created_in_a_repository_of_its_own(
     assert CheckoutState.read(checkout=checkout) == state
     assert (
         project.repository.run_git(
-            *("ls-tree", "-r", "--name-only", ScratchBranch.PERSONAL_NOTES),
+            *(
+                GitSubcommand.LIST_TREE,
+                GitOption.RECURSIVE,
+                GitOption.NAME_ONLY,
+                ScratchBranch.PERSONAL_NOTES,
+            ),
             cwd=notes_remote,
         ).stdout.strip()
         == ProjectLocation.PERSONAL_NOTES_DOCUMENT.as_posix()
@@ -1356,19 +1415,28 @@ def test_a_command_git_starts_works_on_the_worktree_it_is_started_in(
         hook=GitHook.PRE_COMMIT, script=DatasetLocation.SCRIPT_RUNNING_HOOK
     )
     linked = linked_to(project).repository
-    commit_before = linked.git.run("rev-parse", "HEAD")
+    commit_before = linked.git.run(GitSubcommand.REVISION_PARSE, SymbolicReference.HEAD)
     script = (
         linked.plugin_root
         / PluginLocation.HOOKS.value.name
         / PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
     )
     arguments = {
-        GitStart.ALIAS: ("-c", f"alias.save=!{script.as_posix()}", "save"),
-        GitStart.HOOK: ("commit", "--quiet", "-m", "a commit"),
+        GitStart.ALIAS: (
+            GitOption.CONFIGURATION,
+            f"{NamedConfigurationKey.ALIAS.key(name='save')}=!{script.as_posix()}",
+            "save",
+        ),
+        GitStart.HOOK: (
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
+            "a commit",
+        ),
     }
 
     result = subprocess.run(
-        ["git", *arguments[start]],
+        [LocatedProgram.GIT, *arguments[start]],
         cwd=linked.project_root,
         capture_output=True,
         encoding="utf-8",
@@ -1380,7 +1448,11 @@ def test_a_command_git_starts_works_on_the_worktree_it_is_started_in(
     assert result.returncode == 0, result.stderr
     assert linked.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT) == NOTES
     assert linked.git.checked_out_branch() == "linked"
-    committed = linked.git.run("log", "--format=%s", f"{commit_before}..HEAD")
+    committed = linked.git.run(
+        GitSubcommand.LOG,
+        GitOption.SUBJECT_FORMAT,
+        f"{commit_before}..{SymbolicReference.HEAD}",
+    )
     assert committed == ("a commit" if start is GitStart.HOOK else "")
 
 
@@ -1441,7 +1513,13 @@ def test_a_save_in_the_pre_push_hook_saves_once(
     state = CheckoutState.read(checkout=repository.project_root)
 
     result = subprocess.run(
-        ["git", "push", "--quiet", "origin", "HEAD:refs/heads/pushed"],
+        [
+            LocatedProgram.GIT,
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            RemoteName.ORIGIN,
+            f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/pushed",
+        ],
         cwd=repository.project_root,
         capture_output=True,
         encoding="utf-8",
@@ -1452,10 +1530,10 @@ def test_a_save_in_the_pre_push_hook_saves_once(
     assert CheckoutState.read(checkout=repository.project_root) == state
     assert heads_at(remote=repository.work_remote_path, project=project) == {
         **origin_before,
-        "pushed": state.commit,
+        "pushed": str(state.commit),
     }
     saved_on = repository.run_git(
-        *("rev-parse", f"{ScratchBranch.PERSONAL_NOTES}~1"),
+        *(GitSubcommand.REVISION_PARSE, f"{ScratchBranch.PERSONAL_NOTES}~1"),
         cwd=repository.notes_remote_path,
     ).stdout.strip()
     assert saved_on == notes_before[ScratchBranch.PERSONAL_NOTES]
@@ -1475,7 +1553,7 @@ def test_a_hook_saves_another_file_than_the_push_it_runs_in(
     assert result.returncode == 0, result.stderr
     saved = [
         repository.run_git(
-            "show",
+            GitSubcommand.SHOW,
             f"{ScratchBranch.PERSONAL_NOTES}:{path.as_posix()}",
             cwd=repository.notes_remote_path,
         ).stdout

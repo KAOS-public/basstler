@@ -7,14 +7,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from basstler.git.command_options import GitOption
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git.commands import (
     GitMergeTreeExitCode,
     GitOutputMarker,
     HasGitCommandRunner,
     TransientGitSetting,
 )
+from basstler.git.revision import Revision
 from basstler.git.worktree import ScratchWorktree
+from basstler.git_subcommand import GitSubcommand
 
 # %% what a merge gives
 
@@ -46,14 +49,14 @@ class TrialMerge(HasGitCommandRunner):
     A merge of one commit into another whose outcome is only looked at.
     """
 
-    base: str
+    base: Revision
     """
-    The reference naming the commit merged into.
+    The commit merged into.
     """
 
-    head: str
+    head: Revision
     """
-    The reference naming the commit merged.
+    The commit merged.
     """
 
     def result(self) -> TrialMergeResult:
@@ -63,13 +66,13 @@ class TrialMerge(HasGitCommandRunner):
             conflict.
         """
         merge = self.git.attempt(
-            "merge-tree",
+            GitSubcommand.MERGE_TREE,
             GitOption.WRITE_TREE,
             GitOption.NAME_ONLY,
             GitOption.NO_MESSAGES,
             GitOption.NUL_TERMINATED,
-            self.base,
-            self.head,
+            str(self.base),
+            str(self.head),
         )
         if merge.exit_status == GitMergeTreeExitCode.USAGE:
             return self._result_in_a_worktree()
@@ -88,17 +91,16 @@ class TrialMerge(HasGitCommandRunner):
         own, removed afterwards.
         """
         base, head = (
-            self.git.run("rev-parse", GitOption.VERIFY, f"{reference}^{{commit}}")
-            for reference in (self.base, self.head)
+            self.git.commit_at(revision=revision) for revision in (self.base, self.head)
         )
         repository = replace(self.git, settings=self._settings_of_a_worktree_merge())
-        with ScratchWorktree.added_to(git=repository, commit=base) as worktree:
+        with ScratchWorktree.added_to(git=repository, revision=base) as worktree:
             merge = worktree.attempt(
-                "merge",
+                GitSubcommand.MERGE,
                 GitOption.RECURSIVE_STRATEGY,
                 GitOption.NO_COMMIT,
                 GitOption.NO_FAST_FORWARD,
-                head,
+                str(head),
             )
             if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
                 merge.raise_if_failed()
@@ -114,7 +116,10 @@ class TrialMerge(HasGitCommandRunner):
             still runs, as it does where git needs no working tree.
         """
         listed = self.git.run(
-            "config", GitOption.NUL_TERMINATED, GitOption.NAME_ONLY, GitOption.LIST
+            GitSubcommand.CONFIGURATION,
+            GitOption.NUL_TERMINATED,
+            GitOption.NAME_ONLY,
+            GitOption.LIST,
         )
         filters = {
             key.rpartition(".")[0]
@@ -122,10 +127,16 @@ class TrialMerge(HasGitCommandRunner):
             if key.startswith("filter.")
         }
         return (
-            TransientGitSetting(key="core.hooksPath", value="/dev/null"),
-            TransientGitSetting(key="core.fsmonitor", value=""),
-            TransientGitSetting(key="rerere.enabled", value="false"),
-            TransientGitSetting(key="merge.verifySignatures", value="false"),
+            TransientGitSetting(
+                key=GitConfigurationKey.HOOKS_DIRECTORY, value="/dev/null"
+            ),
+            TransientGitSetting(key=GitConfigurationKey.FILE_SYSTEM_MONITOR, value=""),
+            TransientGitSetting(
+                key=GitConfigurationKey.RECORDED_RESOLUTIONS, value="false"
+            ),
+            TransientGitSetting(
+                key=GitConfigurationKey.MERGE_VERIFIES_SIGNATURES, value="false"
+            ),
             *(
                 TransientGitSetting(key=f"{name}.{command}", value="")
                 for name in sorted(filters)

@@ -10,6 +10,7 @@ from enum import StrEnum
 import pytest
 
 from basstler.git.commit_tree import CommitTree
+from basstler.git.revision import UnresolvedRevision
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.call_targets import ClassTarget, ReachableDefinition
 from basstler.review_triage.definitions import DefinitionIndex
@@ -67,7 +68,7 @@ def committed_class_headers(
     repository.commit_everything(message="Add the classes")
     git = repository.git
     return CommitModules(
-        tree=CommitTree(git=git, commit=git.commit_at(reference="HEAD"))
+        tree=CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
     )
 
 

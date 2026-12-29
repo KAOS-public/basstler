@@ -29,6 +29,7 @@ from types import TracebackType
 import rustworkx
 from cyclopts import App
 
+from basstler.bash import LocatedProgram
 from basstler.environment import (
     EnvironmentFlag,
     GitCheckoutVariable,
@@ -38,6 +39,9 @@ from basstler.environment import (
     UvVariable,
 )
 from basstler.exit_codes import ExitCode
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WholeRunLocation, WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
@@ -773,23 +777,9 @@ class RecordedShards:
 # %% choosing the suites a change can affect
 
 
-class GitDiffWord(StrEnum):
-    """
-    The words git is called with to list the files changed since a revision.
-    """
-
-    PROGRAM = "git"
-    DIFF = "diff"
-    NAME_ONLY = "--name-only"
-    NO_RENAMES = "--no-renames"
-    NUL_SEPARATED = "-z"
-    SINCE_MERGE_BASE = "..."
-    HEAD = "HEAD"
-
-
 PATH_SEPARATOR = "\0"
 """
-What separates the paths git writes with :attr:`GitDiffWord.NUL_SEPARATED`.
+What separates the paths git writes with :attr:`GitOption.NUL_TERMINATED`.
 """
 
 
@@ -903,12 +893,12 @@ class SuiteSelection:
         """
         listed = subprocess.run(
             (
-                GitDiffWord.PROGRAM,
-                GitDiffWord.DIFF,
-                GitDiffWord.NAME_ONLY,
-                GitDiffWord.NO_RENAMES,
-                GitDiffWord.NUL_SEPARATED,
-                f"{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}",
+                LocatedProgram.GIT,
+                GitSubcommand.DIFF,
+                GitOption.NAME_ONLY,
+                GitOption.NO_RENAMES,
+                GitOption.NUL_TERMINATED,
+                f"{revision}...{SymbolicReference.HEAD}",
             ),
             cwd=root,
             env=GitCheckoutVariable.environment_in(working_directory=root),

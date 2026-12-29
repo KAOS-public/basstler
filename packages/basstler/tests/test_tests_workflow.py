@@ -22,6 +22,9 @@ from basstler.affected_tests import Resolution, UnreadFile
 from basstler.bash import Bash
 from basstler.environment import GitHubActionsVariable
 from basstler.git.commit import GitCommit
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.github import earlier_tests
 from basstler.github.earlier_tests import EarlierTestsOutput, ShardedRun
 from basstler.github.environment import GitHubActionsOutputVariable
@@ -289,7 +292,7 @@ def test_a_pull_request_without_the_full_tests_label_runs_the_suites_it_affects(
         .endswith(f"|| {NOTHING}"),
     ) == (
         affected_tests.run_suites,
-        "HEAD^1",
+        f"{SymbolicReference.HEAD}^1",
         UnreadFile.RUNS_NO_SUITE,
         True,
         True,
@@ -508,7 +511,9 @@ def test_a_changed_requirement_is_found_in_the_merge_of_the_pull_request(
     """
     GitHub checks out the merge with the base, whose first parent is the base.
     """
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "the base")
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT, GitOption.ALLOW_EMPTY, GitOption.MESSAGE, "the base"
+    )
     scratch_repository.write(relative_path=changed_file, content="changed\n")
     scratch_repository.commit_everything(message="the pull request")
 
@@ -521,7 +526,12 @@ def test_a_base_that_cannot_be_read_counts_as_a_changed_requirement(
     """
     Without an answer both versions run.
     """
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "no base before it")
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "no base before it",
+    )
 
     assert requirement_step_output(scratch_repository, tmp_path) == ""
 
@@ -958,19 +968,36 @@ def test_a_run_is_described_by_its_head_and_the_base_it_is_merged_onto(
     The base is what was merged, even after the branch it is on moved, or a run after
     main moved would read as testing the same.
     """
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "the first commit")
-    scratch_repository.run_git("checkout", "-B", "main")
-    scratch_repository.run_git("checkout", "-b", HEAD_COMMIT)
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "the change")
-    scratch_repository.run_git("checkout", "main")
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "the base")
-    scratch_repository.run_git("branch", BASE_COMMIT)
-    scratch_repository.run_git("checkout", "--detach")
-    scratch_repository.run_git("merge", "--no-ff", "--no-edit", HEAD_COMMIT)
-    merge = commit_of(scratch_repository, "HEAD").object_hash
-    scratch_repository.run_git("checkout", "main")
-    scratch_repository.run_git("commit", "--allow-empty", "-m", "main moved")
-    scratch_repository.run_git("checkout", "--detach", merge)
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "the first commit",
+    )
+    scratch_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.MOVE_AND_CHECK_OUT, "main"
+    )
+    scratch_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, HEAD_COMMIT
+    )
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT, GitOption.ALLOW_EMPTY, GitOption.MESSAGE, "the change"
+    )
+    scratch_repository.run_git(GitSubcommand.CHECKOUT, "main")
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT, GitOption.ALLOW_EMPTY, GitOption.MESSAGE, "the base"
+    )
+    scratch_repository.run_git(GitSubcommand.BRANCH, BASE_COMMIT)
+    scratch_repository.run_git(GitSubcommand.CHECKOUT, GitOption.DETACH)
+    scratch_repository.run_git(
+        GitSubcommand.MERGE, GitOption.NO_FAST_FORWARD, GitOption.NO_EDIT, HEAD_COMMIT
+    )
+    merge = commit_of(scratch_repository, SymbolicReference.HEAD).object_hash
+    scratch_repository.run_git(GitSubcommand.CHECKOUT, "main")
+    scratch_repository.run_git(
+        GitSubcommand.COMMIT, GitOption.ALLOW_EMPTY, GitOption.MESSAGE, "main moved"
+    )
+    scratch_repository.run_git(GitSubcommand.CHECKOUT, GitOption.DETACH, merge)
 
     described = run_recording_step(
         step_running(JobKey.USAGE, command="describe"),
@@ -995,7 +1022,9 @@ def commit_of(repository: ScratchRepository, revision: str) -> GitCommit:
     :return: The commit *revision* names in *repository*.
     """
     return GitCommit(
-        object_hash=repository.run_git("rev-parse", revision).stdout.strip()
+        object_hash=repository.run_git(
+            GitSubcommand.REVISION_PARSE, revision
+        ).stdout.strip()
     )
 
 

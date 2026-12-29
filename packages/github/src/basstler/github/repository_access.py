@@ -13,6 +13,7 @@ from enum import Enum, StrEnum
 from typing import Any
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubClient, GitHubPath, GitHubRestClient
 from basstler.github.issue import (
     ClosingReason,
@@ -381,7 +382,7 @@ class GitHubRepository(
             )
         )
 
-    def check_state(self, *, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
         runs = [
             run
             for page in self.client.get_pages(
@@ -410,7 +411,7 @@ class GitHubRepository(
         )
 
     @staticmethod
-    def _commit_report(*, commit: str, report: CommitReport) -> str:
+    def _commit_report(*, commit: GitCommit, report: CommitReport) -> str:
         """:param commit: The commit reported against.
         :param report: Which of its listings to read.
         :return: The listing's path below the repository."""
