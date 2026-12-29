@@ -84,5 +84,5 @@ def test_publishing_from_a_copy_leaves_the_original_as_it_was(
 
     commit = copy.branch_from(name="a-branch", start_point=UPSTREAM_BASE)
 
-    assert commit in copy.run_git("ls-remote", RemoteName.ORIGIN)
+    assert str(commit) in copy.run_git("ls-remote", RemoteName.ORIGIN)
     assert original.run_git("ls-remote", RemoteName.ORIGIN) == published

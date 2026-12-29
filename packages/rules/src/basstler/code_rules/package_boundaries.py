@@ -22,6 +22,7 @@ from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -485,7 +486,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
         )
 
     def module_renames(
-        self, *, git: GitCommandRunner, base_commit: str
+        self, *, git: GitCommandRunner, base_commit: GitCommit
     ) -> ModuleRenames:
         """
         :param git: The checkout of the package.
@@ -499,7 +500,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
             GitOption.FIND_RENAMES,
             GitOption.RENAMES_ONLY,
             GitOption.RELATIVE,
-            base_commit,
+            str(base_commit),
             "HEAD",
             GitOption.END_OF_OPTIONS,
             str(self.workspace.root / WorkspaceLocation.PACKAGES),
@@ -637,7 +638,7 @@ class PackageAtCommit:
     The checkout the worktree is added to.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit checked out.
     """
@@ -666,7 +667,7 @@ class PackageAtCommit:
                 GitOption.DETACH,
                 GitOption.QUIET,
                 self.directory.as_posix(),
-                self.commit,
+                str(self.commit),
             )
             removal_unless_added.pop_all()
         workspace = Workspace(

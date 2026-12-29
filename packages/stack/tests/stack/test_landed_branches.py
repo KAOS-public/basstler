@@ -158,8 +158,8 @@ def test_containment_refuses_a_branch_whose_reference_does_not_resolve(
     with pytest.raises(UnresolvableReferenceError) as refusal:
         is_contained_by(StackBranch.CHILD, StackBranch.PARENT)
 
-    assert refusal.value.reference == make_configuration().reference_on_fork(
-        name=StackBranch.CHILD
+    assert refusal.value.reference == str(
+        make_configuration().reference_on_fork(name=StackBranch.CHILD)
     )
 
 

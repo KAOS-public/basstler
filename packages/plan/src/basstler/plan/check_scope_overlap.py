@@ -25,6 +25,7 @@ from cyclopts import App, Parameter
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.revision import UnresolvedRevision
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
@@ -283,13 +284,13 @@ def paths_present_on(
     :return: The subset of *paths* that exist there.
     """
     git = GitCommandRunner(working_directory=repository_path)
-    commit = git.commit_or_none(reference=branch)
+    commit = git.commit_or_none(revision=UnresolvedRevision(expression=branch))
     if commit is None:
         raise UnknownBranchError(
             git_command=f"git rev-parse --verify {branch}",
             result_stderr=f"{branch!r} names no commit",
         )
-    found = [file.as_posix() for file in git.paths_at(*paths, commit=commit)]
+    found = [file.as_posix() for file in git.paths_at(*paths, revision=commit)]
     return {
         path
         for path in paths

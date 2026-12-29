@@ -18,6 +18,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
 from basstler.git.command_options import GitOption
+from basstler.git.revision import Revision, UnresolvedRevision
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -121,11 +122,11 @@ class ScratchWorktree(CheckoutChange):
 
     @classmethod
     def added_to(
-        cls, *, git: GitCommandRunner, commit: str = "HEAD"
+        cls, *, git: GitCommandRunner, revision: Revision = UnresolvedRevision.head
     ) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
-        :param commit: The reference naming the commit to check out in it.
+        :param revision: The commit to check out in it.
         :return: The worktree, detached at the commit, to be used as a context manager so
             it is removed again.
         :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
@@ -142,7 +143,7 @@ class ScratchWorktree(CheckoutChange):
                 GitOption.QUIET,
                 GitOption.DETACH,
                 path.as_posix(),
-                commit,
+                str(revision),
             )
             removal_unless_added.pop_all()
         return added

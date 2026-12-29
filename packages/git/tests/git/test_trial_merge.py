@@ -15,6 +15,7 @@ from basstler.environment import GitCheckoutVariable
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge, TrialMergeResult
 from basstler.text_file import TextFile
 
@@ -64,7 +65,11 @@ def a_conflicting_feature(checkout: ForkCheckout) -> TrialMerge:
         branch=StackBranch.FEATURE, name=shared, content="the feature's\n"
     )
     checkout.run_git("checkout", "--quiet", StackBranch.BASE)
-    return TrialMerge(git=checkout.git, base=StackBranch.BASE, head=StackBranch.FEATURE)
+    return TrialMerge(
+        git=checkout.git,
+        base=UnresolvedRevision(expression=StackBranch.BASE),
+        head=UnresolvedRevision(expression=StackBranch.FEATURE),
+    )
 
 
 THE_CONFLICT = TrialMergeResult(
@@ -106,7 +111,11 @@ def test_a_merge_without_a_conflict_is_clean(checkout: ForkCheckout, head: Stack
     checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
     checkout.commit_on(branch=StackBranch.BASE, name="later", content="later\n")
 
-    merge = TrialMerge(git=checkout.git, base=StackBranch.BASE, head=head)
+    merge = TrialMerge(
+        git=checkout.git,
+        base=UnresolvedRevision(expression=StackBranch.BASE),
+        head=UnresolvedRevision(expression=head),
+    )
 
     assert merge.result() == TrialMergeResult(is_clean=True)
 
@@ -127,12 +136,14 @@ def test_a_conflict_in_no_one_file_is_not_clean(checkout: ForkCheckout):
         files={f"{name}-moved/{name}": text for name, text in contents.items()},
         message="Move each file",
     )
-    split = git.run("commit-tree", f"{moved}^{{tree}}", "-p", start, "-m", "Split")
+    split = git.run("commit-tree", f"{moved}^{{tree}}", "-p", str(start), "-m", "Split")
     added = git.commit_files(
         parent=start, files={"old/three": "three\n"}, message="Add a file"
     )
 
-    result = TrialMerge(git=git, base=split, head=added).result()
+    result = TrialMerge(
+        git=git, base=UnresolvedRevision(expression=split), head=added
+    ).result()
 
     assert result == TrialMergeResult(is_clean=False)
 
@@ -154,10 +165,20 @@ def test_a_merge_of_a_missing_head_is_no_conflict(checkout: ForkCheckout):
     """
     A commit's hash is well-formed also where the commit is not there.
     """
-    missing = "1" * len(checkout.git.commit_at(reference=StackBranch.BASE))
+    missing = "1" * len(
+        str(
+            checkout.git.commit_at(
+                revision=UnresolvedRevision(expression=StackBranch.BASE)
+            )
+        )
+    )
 
     with pytest.raises(GitCommandFailed):
-        TrialMerge(git=checkout.git, base=StackBranch.BASE, head=missing).result()
+        TrialMerge(
+            git=checkout.git,
+            base=UnresolvedRevision(expression=StackBranch.BASE),
+            head=UnresolvedRevision(expression=missing),
+        ).result()
 
 
 # %% what it leaves alone
@@ -205,7 +226,11 @@ def test_a_merge_git_refuses_leaves_the_checkout_as_it_was(checkout: ForkCheckou
     before = what_is_left(git)
 
     with pytest.raises(GitCommandFailed):
-        TrialMerge(git=git, base=StackBranch.BASE, head=unrelated).result()
+        TrialMerge(
+            git=git,
+            base=UnresolvedRevision(expression=StackBranch.BASE),
+            head=unrelated,
+        ).result()
 
     assert what_is_left(git) == before
 
@@ -219,7 +244,11 @@ def test_a_merge_of_a_missing_base_leaves_the_checkout_as_it_was(
     before = what_is_left(checkout.git)
 
     with pytest.raises(GitCommandFailed):
-        TrialMerge(git=checkout.git, base="missing", head=StackBranch.BASE).result()
+        TrialMerge(
+            git=checkout.git,
+            base=UnresolvedRevision(expression="missing"),
+            head=UnresolvedRevision(expression=StackBranch.BASE),
+        ).result()
 
     assert what_is_left(checkout.git) == before
 

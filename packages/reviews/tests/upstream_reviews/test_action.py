@@ -17,6 +17,7 @@ import pytest
 import basstler.upstream_reviews.action.__main__
 import basstler.upstream_reviews.action.read
 import basstler.upstream_reviews.mirror.__main__
+from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
 from basstler.git.commands import (
@@ -660,11 +661,11 @@ class ListedRuns(GitHubReader):
         return [self.get(path=path)]
 
 
-def run(commit: str, conclusion: str | None) -> dict[str, Any]:
+def run(commit: GitCommit, conclusion: str | None) -> dict[str, Any]:
     """:return: One listed run of the fork's workflow."""
     return {
         "id": 7,
-        "head_sha": commit,
+        "head_sha": str(commit),
         "conclusion": conclusion,
         "html_url": FORK.workflow_run_url(run=7),
         "path": ActionFile.WORKFLOW,
@@ -672,7 +673,7 @@ def run(commit: str, conclusion: str | None) -> dict[str, Any]:
     }
 
 
-def waiting(fork: Fork, runs: ListedRuns) -> tuple[ActionRead, str]:
+def waiting(fork: Fork, runs: ListedRuns) -> tuple[ActionRead, GitCommit]:
     """:return: A read whose request was pushed, looking for its run at once."""
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     read = ActionRead(
@@ -689,7 +690,9 @@ def test_a_request_no_run_started_for_says_actions_are_disabled(fork):
     """
     A request no run started for says actions are disabled.
     """
-    read, commit = waiting(fork, ListedRuns(runs=[run("another-commit", "success")]))
+    read, commit = waiting(
+        fork, ListedRuns(runs=[run(GitCommit(object_hash="another-commit"), "success")])
+    )
 
     with pytest.raises(ActionRunNotStarted, match=f"{FORK.url}/actions"):
         read.wait(timeout=60, commit=commit)

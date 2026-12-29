@@ -8,6 +8,7 @@ import pytest
 from cyclopts import CycloptsError
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
@@ -29,7 +30,12 @@ from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
 @pytest.mark.parametrize(
     ("since", "last", "from_merge_base", "start"),
     [
-        ("abc123", None, False, CommitStart(reference="abc123")),
+        (
+            "abc123",
+            None,
+            False,
+            CommitStart(revision=UnresolvedRevision(expression="abc123")),
+        ),
         (None, 3, False, LastCommitsStart(count=3)),
         (None, None, True, MergeBaseStart()),
         (None, None, False, LastReviewStart()),
@@ -97,7 +103,10 @@ def test_a_plan_argument_is_a_record_of_the_commit_that_applied_it():
     )
 
     assert publication.plan_records == (
-        PlanRecord(commit="abc123", plan=RecordedPlan.WORKSPACE_PACKAGES),
+        PlanRecord(
+            revision=UnresolvedRevision(expression="abc123"),
+            plan=RecordedPlan.WORKSPACE_PACKAGES,
+        ),
     )
 
 

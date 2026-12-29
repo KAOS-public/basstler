@@ -15,6 +15,7 @@ from basstler.git.branch import Branch
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.pull_request import PullRequestBase
 from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import (
@@ -132,8 +133,8 @@ def holds(fork_checkout: ForkCheckout, ancestor: str, branch: str) -> bool:
     """
     fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
     return fork_checkout.git.contains(
-        candidate=f"{RemoteName.ORIGIN}/{ancestor}",
-        descendant=f"{RemoteName.ORIGIN}/{branch}",
+        candidate=UnresolvedRevision(expression=f"{RemoteName.ORIGIN}/{ancestor}"),
+        descendant=UnresolvedRevision(expression=f"{RemoteName.ORIGIN}/{branch}"),
     )
 
 
@@ -799,10 +800,12 @@ def test_a_current_branch_checked_out_elsewhere_does_not_hold_those_above_it_bac
     worktree's copy is behind that.
     """
     listed = a_chain(fork_checkout)
-    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression=StackBranch.ENGINE)
+    )
     fork_checkout.commit_on(branch=moved, name="a-later-file", content="moved\n")
     fork_checkout.run_git("checkout", "--quiet", "--detach")
-    fork_checkout.run_git("branch", "--force", StackBranch.ENGINE, before)
+    fork_checkout.run_git("branch", "--force", StackBranch.ENGINE, str(before))
     fork_checkout.run_git(
         "worktree",
         "add",
@@ -819,7 +822,9 @@ def test_a_current_branch_checked_out_elsewhere_does_not_hold_those_above_it_bac
         run.report.needs_attention,
         holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI),
         holds(fork_checkout, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS),
-        fork_checkout.git.commit_at(reference=StackBranch.ENGINE),
+        fork_checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=StackBranch.ENGINE)
+        ),
     ) == (
         BranchRestackOutcome.ALREADY_CURRENT,
         BranchRestackOutcome.RESTACKED,
@@ -867,7 +872,7 @@ def test_a_commit_made_in_another_worktree_meanwhile_stays_on_its_branch(
     fork_checkout.commit_on(
         branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
     )
-    before = other.commit_at(reference="HEAD")
+    before = other.commit_at(revision=UnresolvedRevision.head)
     work_in_another_worktree(
         monkeypatch,
         fork_checkout,
@@ -879,8 +884,8 @@ def test_a_commit_made_in_another_worktree_meanwhile_stays_on_its_branch(
     restack(fork_checkout, listed, StackBranch.ENGINE)
 
     assert other.checked_out_branch() == checked_out
-    assert other.commit_at(reference="HEAD") != before
-    assert other.commit_at(reference="HEAD~1") == before
+    assert other.commit_at(revision=UnresolvedRevision.head) != before
+    assert other.commit_at(revision=UnresolvedRevision(expression="HEAD~1")) == before
 
 
 def test_a_branch_made_meanwhile_stays_where_it_was_made(
@@ -893,7 +898,9 @@ def test_a_branch_made_meanwhile_stays_where_it_was_made(
     fork_checkout.commit_on(
         branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
     )
-    root = fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    root = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression=StackBranch.BASE)
+    )
     work_in_another_worktree(
         monkeypatch,
         fork_checkout,
@@ -905,7 +912,10 @@ def test_a_branch_made_meanwhile_stays_where_it_was_made(
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
     assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
-    assert fork_checkout.git.commit_at(reference="meanwhile") == root
+    assert (
+        fork_checkout.git.commit_at(revision=UnresolvedRevision(expression="meanwhile"))
+        == root
+    )
 
 
 def test_a_branch_moved_while_its_commits_are_rebased_stops_no_restack(
@@ -930,8 +940,12 @@ def test_a_branch_moved_while_its_commits_are_rebased_stops_no_restack(
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
     assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
-    assert fork_checkout.git.commit_at(reference="outside") == (
-        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    assert fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression="outside")
+    ) == (
+        fork_checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=StackBranch.BASE)
+        )
     )
 
 
@@ -960,8 +974,10 @@ def test_a_branch_reset_in_its_worktree_meanwhile_stays_there(
 
     restack(fork_checkout, listed, StackBranch.ENGINE)
 
-    assert other.commit_at(reference="HEAD") == (
-        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    assert other.commit_at(revision=UnresolvedRevision.head) == (
+        fork_checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=StackBranch.BASE)
+        )
     )
     assert other.run("status", GitOption.PORCELAIN) == ""
 
@@ -977,7 +993,9 @@ def test_a_branch_checked_out_elsewhere_during_the_push_stays_there(
     Moved under that worktree, it would leave changes there nobody made.
     """
     listed = a_chain(fork_checkout)
-    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression=StackBranch.ENGINE)
+    )
     fork_checkout.commit_on(
         branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
     )
@@ -1007,7 +1025,7 @@ def test_a_branch_checked_out_elsewhere_during_the_push_stays_there(
         if push_is_refused
         else BranchRestackOutcome.RESTACKED
     }
-    assert other.commit_at(reference="HEAD") == before
+    assert other.commit_at(revision=UnresolvedRevision.head) == before
     assert other.run("status", GitOption.PORCELAIN) == ""
 
 
@@ -1063,14 +1081,19 @@ def test_a_branch_outside_the_stack_stays_where_it_is_where_git_is_set_to_move_i
     listed = a_chain(fork_checkout)
     fork_checkout.run_git("config", "rebase.updateRefs", "true")
     fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
-    before = fork_checkout.git.commit_at(reference="outside")
+    before = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression="outside")
+    )
     fork_checkout.commit_on(
         branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
     )
 
     restack(fork_checkout, listed, StackBranch.ENGINE)
 
-    assert fork_checkout.git.commit_at(reference="outside") == before
+    assert (
+        fork_checkout.git.commit_at(revision=UnresolvedRevision(expression="outside"))
+        == before
+    )
 
 
 @pytest.mark.parametrize("during", [CheckoutHook.PRE_REBASE, ServerHook.PRE_RECEIVE])
@@ -1084,7 +1107,7 @@ def test_a_commit_made_in_the_invoking_checkout_meanwhile_stays_on_its_branch(
     """
     listed = a_chain(fork_checkout)
     move_the_root(fork_checkout, checked_out=StackBranch.ENGINE)
-    before = fork_checkout.git.commit_at(reference="HEAD")
+    before = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
     work_in_another_worktree(
         monkeypatch,
         fork_checkout,
@@ -1097,11 +1120,11 @@ def test_a_commit_made_in_the_invoking_checkout_meanwhile_stays_on_its_branch(
 
     git = fork_checkout.git
     assert git.checked_out_branch() == StackBranch.ENGINE
-    assert git.commit_at(reference="HEAD~1") == before
+    assert git.commit_at(revision=UnresolvedRevision(expression="HEAD~1")) == before
     copy = unmoved_copy(run, StackBranch.ENGINE)
     fork_checkout.run_git(*copy.moving_command)
     assert git.run("log", "-1", "--format=%s") == "meanwhile"
-    assert git.commit_at(reference="HEAD~1") == (
+    assert git.commit_at(revision=UnresolvedRevision(expression="HEAD~1")) == (
         fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE)
     )
 
@@ -1115,7 +1138,7 @@ def test_a_commit_published_meanwhile_stays_published(
     """
     listed = a_chain(fork_checkout)
     move_the_root(fork_checkout, checked_out=StackBranch.BASE)
-    theirs = fork_checkout.git.commit_at(reference="HEAD")
+    theirs = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
     published = {
         branch: fork_checkout.commit_on_the_fork(branch=branch)
         for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
@@ -1162,7 +1185,7 @@ def test_a_file_of_the_checkout_in_the_way_of_the_restacked_branch_is_kept(
         branch=StackBranch.BASE, name=name, content="the root's line\n"
     )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE)
-    before = fork_checkout.git.commit_at(reference="HEAD")
+    before = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
     if ignored:
         TextFile(path=fork_checkout.project_root / ".git" / "info" / "exclude").write(
             text=f"{name}\n"
@@ -1175,7 +1198,7 @@ def test_a_file_of_the_checkout_in_the_way_of_the_restacked_branch_is_kept(
     assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
     assert written.read() == "only here\n"
     assert fork_checkout.git.checked_out_branch() == StackBranch.ENGINE
-    assert fork_checkout.git.commit_at(reference="HEAD") == before
+    assert fork_checkout.git.commit_at(revision=UnresolvedRevision.head) == before
     assert name in unmoved_copy(run, StackBranch.ENGINE).reason
     assert unmoved_copy(run, StackBranch.ENGINE_UI) is None
 
@@ -1208,7 +1231,9 @@ def test_a_copy_locked_once_its_branch_is_published_is_reported(
     """
     listed = a_chain(fork_checkout)
     move_the_root(fork_checkout, checked_out=StackBranch.BASE)
-    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    before = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression=StackBranch.ENGINE)
+    )
     lock = f".git/refs/heads/{StackBranch.ENGINE}.lock"
     work_in_another_worktree(
         monkeypatch,
@@ -1221,7 +1246,12 @@ def test_a_copy_locked_once_its_branch_is_published_is_reported(
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
     assert run.outcomes[StackBranch.ENGINE] is BranchRestackOutcome.RESTACKED
-    assert fork_checkout.git.commit_at(reference=StackBranch.ENGINE) == before
+    assert (
+        fork_checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=StackBranch.ENGINE)
+        )
+        == before
+    )
     assert lock in unmoved_copy(run, StackBranch.ENGINE).reason
 
 
@@ -1302,7 +1332,7 @@ def test_the_invoking_checkout_stays_on_its_branch_at_the_restacked_commit(
 
     assert (
         fork_checkout.git.checked_out_branch(),
-        fork_checkout.git.commit_at(reference="HEAD"),
+        fork_checkout.git.commit_at(revision=UnresolvedRevision.head),
     ) == (
         StackBranch.ENGINE_UI,
         fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE_UI),
@@ -1317,14 +1347,14 @@ def test_the_files_of_the_invoking_checkout_are_those_of_the_restacked_commit(
     """
     listed = a_chain(fork_checkout)
     move_the_root(fork_checkout, checked_out=StackBranch.ENGINE)
-    before = fork_checkout.git.commit_at(reference="HEAD")
+    before = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
     own_file = fork_checkout.own_file(branch=StackBranch.ENGINE)
     edited = TextFile(path=fork_checkout.project_root / own_file)
     edited.write(text="not committed yet\n")
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
-    after = fork_checkout.git.commit_at(reference="HEAD")
+    after = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
     assert after != before
     assert after == fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE)
     assert fork_checkout.run_git("diff", "--name-only", "HEAD") == own_file

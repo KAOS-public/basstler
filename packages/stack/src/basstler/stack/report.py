@@ -182,8 +182,8 @@ class StackReport:
             merge = git.attempt(
                 GitArgument.MERGE_TREE,
                 GitOption.WRITE_TREE,
-                parent_reference,
-                reference,
+                str(parent_reference),
+                str(reference),
             )
             match merge.exit_status:
                 case GitMergeTreeExitCode.CONFLICT if (

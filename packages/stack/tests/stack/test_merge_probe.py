@@ -14,6 +14,8 @@ import pytest
 
 import basstler.stack.__main__
 from basstler.exit_codes import StackExitCode
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.stack.__main__ import Command, CommandOption
 from basstler.stack.model import PullRequest
 from basstler.stack.report import MergeVerdict, StackReport
@@ -148,13 +150,13 @@ def file_restored_by_branches_that_merged_each_other(checkout: ForkCheckout) -> 
     checkout.run_git("checkout", "--quiet", StackBranch.BASE)
     checkout.run_git("rm", "--quiet", restored)
     checkout.run_git("commit", "--quiet", "--message", "delete the file")
-    deletion = checkout.run_git("rev-parse", "HEAD")
+    deletion = checkout.git.commit_at(revision=UnresolvedRevision.head)
     for branch, merged, content in (
         (StackBranch.BASE, first_of_the_feature, "as before\n"),
         (StackBranch.FEATURE, deletion, "rewritten\n"),
     ):
         checkout.run_git("checkout", "--quiet", branch)
-        checkout.run_git("merge", "--quiet", "--no-edit", merged)
+        checkout.run_git("merge", "--quiet", "--no-edit", str(merged))
         checkout.commit_on(branch=branch, name=restored, content=content)
     return restored
 
@@ -178,7 +180,10 @@ def clone_seeing_only_an_older_common_commit(
         f"{StackBranch.FEATURE}:refs/remotes/{RemoteName.ORIGIN}/{StackBranch.FEATURE}",
         f"{StackBranch.FEATURE}:{StackBranch.FEATURE}",
     )
-    assert clone.git.share_history(first=StackBranch.BASE, second=StackBranch.FEATURE)
+    assert clone.git.share_history(
+        first=UnresolvedRevision(expression=StackBranch.BASE),
+        second=UnresolvedRevision(expression=StackBranch.FEATURE),
+    )
     return clone
 
 
@@ -352,11 +357,11 @@ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
         probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE).stdout
     )
 
-    assert report["base_commit"] == fork_checkout.commit_on_the_fork(
-        branch=StackBranch.BASE
+    assert report["base_commit"] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.BASE)
     )
-    assert report["head_commit"] == fork_checkout.commit_on_the_fork(
-        branch=StackBranch.FEATURE
+    assert report["head_commit"] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.FEATURE)
     )
 
 
@@ -419,7 +424,7 @@ def test_a_conflict_is_described_on_stderr(fork_checkout: ForkCheckout):
 # %% the upstream base
 
 
-def upstream_moved_past_the_fork(checkout: ForkCheckout) -> str:
+def upstream_moved_past_the_fork(checkout: ForkCheckout) -> GitCommit:
     """
     Publish to the upstream's base a commit the fork's copy lacks, and a feature on the
     fork that rewrites the same file differently.
@@ -457,7 +462,7 @@ def test_the_upstream_base_is_read_from_the_upstream_not_the_fork(
 
     report = json.loads(result.stdout)
     assert result.returncode == StackExitCode.MERGE_CONFLICTS
-    assert report["base_commit"] == upstream_commit
+    assert report["base_commit"] == upstream_commit.object_hash
     assert report["base_location"] == RemoteName.UPSTREAM
 
 
@@ -594,4 +599,4 @@ def test_the_stack_check_names_a_parent_that_is_missing(
 
     line = capsys.readouterr().out.splitlines()[-1]
     assert line.split()[:2] == [StackBranch.CHILD, MergeVerdict.UNKNOWN]
-    assert stack.configuration.reference_on_fork(name=StackBranch.PARENT) in line
+    assert str(stack.configuration.reference_on_fork(name=StackBranch.PARENT)) in line

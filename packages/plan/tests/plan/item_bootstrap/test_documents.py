@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commit import GitCommit
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 
@@ -41,7 +42,7 @@ def documents_holding_an_item_without_an_id() -> PlanDocuments:
         plan_identifier="some-plan",
         manifest_text=manifest_text,
         roadmap_text="",
-        read_at=NOTES_COMMIT,
+        read_at=GitCommit(object_hash=NOTES_COMMIT),
     )
 
 

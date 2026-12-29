@@ -15,6 +15,8 @@ import pytest
 
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import Repository
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
@@ -95,6 +97,35 @@ def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkChecko
     assert document["promotable"] == [StackBranch.PARENT]
     assert document["landed"] == []
     assert document["reparents"] == []
+
+
+def test_the_report_names_a_pushed_commit_by_its_hash(fork_checkout: ForkCheckout):
+    """
+    A scheduled run reads the commit as git prints it.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    stack = a_stack(fork_checkout, the_board())
+    report = MaintenanceReport.from_pass(
+        stack=stack,
+        fast_forward_report=fast_forward(
+            make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()
+        ),
+        restacked=restack(stack, fork_checkout.git, RecordingPullRequests()),
+    )
+
+    pushed = {
+        entry["branch"]: entry["pushed_commit"]
+        for entry in json.loads(report.to_json_text())["restacked"]
+    }
+
+    assert pushed[StackBranch.CHILD] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
+    )
 
 
 def test_a_refused_push_is_printed_with_the_address_git_named_alone(
@@ -187,7 +218,9 @@ def test_loading_the_stack_still_refreshes_the_fork_s_own_branches(
         content="moved\n",
     )
     fork_checkout.run_git(
-        "update-ref", f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}", stale
+        "update-ref",
+        f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}",
+        str(stale),
     )
     board = BoardExport(
         pull_requests=tuple(
@@ -357,7 +390,10 @@ def test_comparing_against_a_reference_git_cannot_resolve_names_that_reference(
 
     with pytest.raises(UnresolvableReferenceError) as raised:
         fork_checkout.git.adds_only_merges(
-            missing, candidate=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+            UnresolvedRevision(expression=missing),
+            candidate=UnresolvedRevision(
+                expression=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+            ),
         )
 
     assert raised.value.reference == missing
@@ -469,7 +505,7 @@ def a_report(
             outcome=fast_forward_outcome,
             upstream_reference="upstream/main",
             fork_reference="origin/main",
-            commit="a-commit",
+            commit=GitCommit(object_hash="a-commit"),
         ),
         restacked=(
             BranchOutcome(

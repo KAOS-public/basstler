@@ -17,6 +17,8 @@ import yaml
 from basstler.bash import Bash
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -130,7 +132,10 @@ class ProjectCheckout:
         """
         return list(
             GitCommandRunner(working_directory=self.project_root).paths_at(
-                directory, commit=FetchedBranchReference.PERSONAL_NOTES
+                directory,
+                revision=UnresolvedRevision(
+                    expression=FetchedBranchReference.PERSONAL_NOTES
+                ),
             )
         )
 
@@ -227,7 +232,7 @@ class PlanDocuments:
     The roadmap's raw markdown.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit both documents were read at.
     """
@@ -276,8 +281,10 @@ class PlanDocuments:
             plan_identifier=plan_identifier,
             manifest_text=contents[PlanDocument.MANIFEST],
             roadmap_text=contents[PlanDocument.ROADMAP],
-            read_at=checkout.run_git(
-                "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+            read_at=GitCommit(
+                object_hash=checkout.run_git(
+                    "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+                )
             ),
         )
 
@@ -439,7 +446,7 @@ class PlanSaveScript:
     The plan's id.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit the edits are made against; a plan that commit lacks is
     saved whole.
@@ -467,7 +474,7 @@ class PlanSaveScript:
                     PlanSavingOption.ROADMAP,
                     str(scratch / PlanDocument.ROADMAP.value),
                     PlanSavingOption.READ_AT,
-                    self.read_at,
+                    str(self.read_at),
                 ),
                 cwd=project_root,
                 capture_output=True,

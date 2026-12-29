@@ -14,6 +14,8 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import ProjectLocation
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -171,20 +173,20 @@ class ForkCheckout(ScratchClone):
             pytest.fail(result.stderr)
         return result.stdout.strip()
 
-    def commit(self, *, name: str, content: str) -> str:
+    def commit(self, *, name: str, content: str) -> GitCommit:
         """
         Write a file and commit it on the checked-out branch.
 
         :param name: The file to write.
         :param content: What to write into it.
-        :return: The new commit's hash.
+        :return: The new commit.
         """
         TextFile(path=self.project_root / name).write(text=content)
         self.run_git("add", name)
         self.run_git("commit", "--quiet", "-m", f"write {name}")
-        return self.run_git("rev-parse", "HEAD")
+        return self.git.commit_at(revision=UnresolvedRevision.head)
 
-    def branch_from(self, *, name: str, start_point: str) -> str:
+    def branch_from(self, *, name: str, start_point: str) -> GitCommit:
         """
         Create a branch with a commit of its own, and publish it to the fork.
 
@@ -194,7 +196,7 @@ class ForkCheckout(ScratchClone):
 
         :param name: The branch to create.
         :param start_point: What to start it from.
-        :return: The branch's published commit hash.
+        :return: The branch's published commit.
         """
         self.run_git("checkout", "--quiet", "-B", name, start_point)
         commit = self.commit(
@@ -214,14 +216,14 @@ class ForkCheckout(ScratchClone):
         """
         return f"{branch.replace('/', '-')}-file"
 
-    def commit_on(self, *, branch: str, name: str, content: str) -> str:
+    def commit_on(self, *, branch: str, name: str, content: str) -> GitCommit:
         """
         Add a commit to a branch and publish it to the fork.
 
         :param branch: The branch to commit on.
         :param name: The file to write.
         :param content: What to write into it.
-        :return: The branch's new published commit hash.
+        :return: The branch's new published commit.
         """
         self.run_git("checkout", "--quiet", branch)
         commit = self.commit(name=name, content=content)
@@ -229,13 +231,15 @@ class ForkCheckout(ScratchClone):
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
 
-    def published_commit(self, *, remote: str, branch: str) -> str:
+    def published_commit(self, *, remote: str, branch: str) -> GitCommit:
         """
         :param remote: The remote to read from.
         :param branch: The branch to read.
         :return: The commit that branch points at on that remote.
         """
-        return self.run_git("rev-parse", f"{remote}/{branch}")
+        return self.git.commit_at(
+            revision=UnresolvedRevision(expression=f"{remote}/{branch}")
+        )
 
     def published_file(self, *, remote: str, branch: str, name: str) -> str:
         """
@@ -253,16 +257,15 @@ class ForkCheckout(ScratchClone):
         """
         self.run_git("remote", "set-branches", RemoteName.ORIGIN, UPSTREAM_BASE)
 
-    def commit_on_the_fork(self, *, branch: str) -> str:
+    def commit_on_the_fork(self, *, branch: str) -> GitCommit:
         """
         Read a branch from the fork itself rather than from this clone's view of it.
 
         :param branch: The branch to read.
         :return: The commit the fork has that branch pointing at.
         """
-        return self.run_git(
-            "ls-remote", RemoteName.ORIGIN, f"refs/heads/{branch}"
-        ).split()[0]
+        listed = self.run_git("ls-remote", RemoteName.ORIGIN, f"refs/heads/{branch}")
+        return GitCommit(object_hash=listed.split()[0])
 
     @property
     def git(self) -> GitCommandRunner:

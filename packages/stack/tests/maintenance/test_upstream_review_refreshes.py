@@ -283,7 +283,9 @@ def test_a_fork_whose_action_branch_cannot_be_fetched_is_asked_for_no_refresh(
     """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
-    fork_checkout.lock_reference(reference=action_branch(fork_checkout).local_reference)
+    fork_checkout.lock_reference(
+        reference=str(action_branch(fork_checkout).local_reference)
+    )
     maintenance = AlreadyResolvedPass.over(
         fork_checkout, a_board_with_the_child_contributed()
     )

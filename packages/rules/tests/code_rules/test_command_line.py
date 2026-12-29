@@ -25,6 +25,7 @@ from basstler.code_rules.package_boundaries import PackageAtCommit
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.text_file import TextFile
 from basstler_testing.code_rules.fix_example import FixExample
 from basstler_testing.constants.paths import (
@@ -398,7 +399,9 @@ def test_the_package_at_a_commit_is_read_in_a_repository_of_its_own(
 
     with (
         start.start_this_process(checkout=checkout),
-        PackageAtCommit(git=git, commit="HEAD", workspace_root=checkout) as checker,
+        PackageAtCommit(
+            git=git, commit=GitCommit(object_hash="HEAD"), workspace_root=checkout
+        ) as checker,
     ):
         assert checker is None
 

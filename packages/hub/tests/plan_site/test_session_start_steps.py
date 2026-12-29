@@ -23,6 +23,7 @@ from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
@@ -492,7 +493,7 @@ def site_recording_clone(
         },
         message="List the plan site",
     )
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, str(notes))
     return project_root
 
 
@@ -567,7 +568,7 @@ def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
     """
     lose_file(
         git=GitCommandRunner(working_directory=site_recording_clone),
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

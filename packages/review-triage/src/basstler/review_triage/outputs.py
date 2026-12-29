@@ -16,11 +16,13 @@ from krrood.patterns.interface import Interface
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubWriter, RetryPolicy
 from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.graphql import GraphQLRequest
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.review_models import PageInfo
+from basstler.github.wire_form import CommitObjectHash
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.progress import ProgressStep, ProgressUnit
@@ -179,7 +181,7 @@ class ListedPullRequest(ValidatedJSONModel):
     A pull request as GitHub lists its files, at its head commit now.
     """
 
-    head_commit: Annotated[str, Field(alias="headRefOid")]
+    head_commit: Annotated[GitCommit, Field(alias="headRefOid"), CommitObjectHash()]
     """
     The commit its head branch points at.
     """

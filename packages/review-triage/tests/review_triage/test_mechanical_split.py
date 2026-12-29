@@ -12,6 +12,7 @@ import pytest
 
 from basstler.git.commands import GitCommandFailed
 from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.github.pull_request_description import PullRequestDescription
@@ -87,7 +88,7 @@ def tree_files(
     :param commit: A commit.
     :return: The content of each file of its tree, by its path in the tree.
     """
-    committed = CommitTree(git=scratch_repository.git, commit=commit.object_hash)
+    committed = CommitTree(git=scratch_repository.git, commit=commit)
     return {
         Path(path): file.content.decode(UTF_8)
         for path, file in committed.committed_files.items()
@@ -138,9 +139,9 @@ def test_the_remaining_commit_holds_the_head_tree(
     The split changes no file of the pull request.
     """
     git = scratch_repository.git
-    assert git.tree_of(
-        commit=edited_move_split.remaining_commit.object_hash
-    ) == git.tree_of(commit=edited_move.commits.head_commit.object_hash)
+    assert git.tree_of(revision=edited_move_split.remaining_commit) == git.tree_of(
+        revision=edited_move.commits.head_commit
+    )
 
 
 def test_the_mechanical_commit_follows_the_start_commit(
@@ -153,12 +154,8 @@ def test_the_mechanical_commit_follows_the_start_commit(
     """
     git = scratch_repository.git
     mechanical = edited_move_split.mechanical_commit
-    assert git.parents_of(commit=mechanical.object_hash) == (
-        edited_move.commits.base_commit.object_hash,
-    )
-    assert git.parents_of(commit=edited_move_split.remaining_commit.object_hash) == (
-        mechanical.object_hash,
-    )
+    assert git.parents_of(revision=mechanical) == (edited_move.commits.base_commit,)
+    assert git.parents_of(revision=edited_move_split.remaining_commit) == (mechanical,)
 
 
 def test_splitting_again_gives_the_same_commits(
@@ -241,10 +238,10 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
     )
     scratch_repository.write(relative_path="unrelated.txt", content="base branch work")
     scratch_repository.commit_everything(message="base branch")
-    base_branch = git.commit_at(reference="HEAD")
+    base_branch = git.commit_at(revision=UnresolvedRevision.head)
     merged_head = git.merge_commit(
         first=mixed_rename.commits.head_commit,
-        second=GitCommit(object_hash=base_branch),
+        second=base_branch,
         message="Merge the base branch",
     )
     payload_pull_request = mixed_rename.pull_request

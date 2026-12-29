@@ -16,6 +16,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
+from basstler.git.revision import UnresolvedRevision
 from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
@@ -39,7 +40,7 @@ class BranchTipRead:
     What reading the tip of a remote's branch came to.
     """
 
-    commit: str | None = None
+    commit: GitCommit | None = None
     """
     The branch's tip commit, ``None`` when the remote has no such branch or the read
     failed.
@@ -67,11 +68,13 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         return "refs/basstler/remote-branches"
 
     @property
-    def local_reference(self) -> str:
+    def local_reference(self) -> UnresolvedRevision:
         """
         :return: Where a fetch of this branch is kept.
         """
-        return f"{self.local_reference_prefix}/{self.name}"
+        return UnresolvedRevision(
+            expression=f"{self.local_reference_prefix}/{self.name}"
+        )
 
     def exists(self) -> bool:
         """
@@ -92,7 +95,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             self.reference,
         )
 
-    def fetch(self) -> str | None:
+    def fetch(self) -> GitCommit | None:
         """
         :return: The branch's tip commit, or ``None`` when the remote has no such branch
             or cannot be reached.
@@ -101,7 +104,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             return None
         return self.fetch_listed()
 
-    def read_tip(self) -> str | None:
+    def read_tip(self) -> GitCommit | None:
         """
         :meth:`fetch`, except that a remote that cannot be read is an error.
 
@@ -126,18 +129,18 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         if not fetched.succeeded:
             return BranchTipRead(failure=fetched)
         return BranchTipRead(
-            commit=self.repository.git.commit_at(reference=self.local_reference)
+            commit=self.repository.git.commit_at(revision=self.local_reference)
         )
 
-    def fetch_listed(self) -> str:
+    def fetch_listed(self) -> GitCommit:
         """
         :return: The tip commit of this branch, which the remote has.
         :raises GitCommandFailed: If the fetch fails.
         """
         self.fetch_attempt().raise_if_failed()
-        return self.repository.git.commit_at(reference=self.local_reference)
+        return self.repository.git.commit_at(revision=self.local_reference)
 
-    def fetch_if_reachable(self) -> str | None:
+    def fetch_if_reachable(self) -> GitCommit | None:
         """
         :meth:`fetch`, except that a fetch that fails is warned about instead of raised.
 
@@ -155,7 +158,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
                 )
             )
             return None
-        return self.repository.git.commit_at(reference=self.local_reference)
+        return self.repository.git.commit_at(revision=self.local_reference)
 
     def fetch_attempt(self) -> GitCommandResult:
         """
@@ -179,7 +182,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             ``None`` when the remote has no such branch or the branch no such file.
         """
         tip = self.fetch()
-        return self.repository.git.file_at(commit=tip, path=path) if tip else None
+        return self.repository.git.file_at(revision=tip, path=path) if tip else None
 
     def read_file(self, *, path: str | Path) -> str | None:
         """
@@ -191,7 +194,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         tip = self.read_tip()
         if tip is None:
             return None
-        return self.repository.git.read_file_at(commit=tip, path=path)
+        return self.repository.git.read_file_at(revision=tip, path=path)
 
     def read_every_latest(self, *, directory: str | Path, file_name: str) -> list[str]:
         """
@@ -206,8 +209,8 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         if tip is None:
             return []
         return [
-            self.repository.git.file_at(commit=tip, path=path)
-            for path in sorted(self.repository.git.paths_at(directory, commit=tip))
+            self.repository.git.file_at(revision=tip, path=path)
+            for path in sorted(self.repository.git.paths_at(directory, revision=tip))
             if path.name == file_name
         ]
 
@@ -237,7 +240,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
 
     def write(
         self, *, files: Mapping[str, FileContent], message: str, attempts: int = 3
-    ) -> str:
+    ) -> GitCommit:
         """
         Like :meth:`attempt_write`, but a refused push is an error.
 
@@ -251,7 +254,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
     def attempt_create(
         self,
         *,
-        parent: str,
+        parent: GitCommit,
         files: Mapping[str, FileContent],
         message: str,
         removed_paths: Collection[str] = (),
@@ -281,11 +284,11 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
     def create(
         self,
         *,
-        parent: str,
+        parent: GitCommit,
         files: Mapping[str, FileContent],
         message: str,
         removed_paths: Collection[str] = (),
-    ) -> str:
+    ) -> GitCommit:
         """
         Like :meth:`attempt_create`, but a refused push is an error.
 
@@ -301,11 +304,11 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
     def commit_on(
         self,
         *,
-        parent: str | None,
+        parent: GitCommit | None,
         files: Mapping[str, FileContent],
         message: str,
         removed_paths: Collection[str] = (),
-    ) -> str:
+    ) -> GitCommit:
         """
         Commit files on top of a commit, a JSON object as its indented JSON text.
 
@@ -353,7 +356,7 @@ class FileWrite:
     One commit of files onto a branch, and its push.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit.
     """

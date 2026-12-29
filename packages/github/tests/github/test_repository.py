@@ -12,6 +12,7 @@ import pytest
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,
@@ -348,7 +349,7 @@ def test_a_contents_path_carries_the_whole_file_path_and_revision():
     A file or a branch whose name an address would cut short is still the one read.
     """
     assert REPOSITORY.contents_path(
-        file_path="notes/größe #2.md", revision="a&b+c"
+        file_path="notes/größe #2.md", revision=UnresolvedRevision(expression="a&b+c")
     ) == (
         f"repos/{REPOSITORY.full_name}/contents/notes/gr%C3%B6%C3%9Fe%20%232.md"
         "?ref=a%26b%2Bc"
@@ -362,9 +363,9 @@ def test_a_file_s_contents_path_reads_it_at_a_revision():
     """
     A file s contents path reads it at a revision.
     """
-    assert REPOSITORY.contents_path(file_path="a/b.yml", revision="abc123") == (
-        f"repos/{REPOSITORY.full_name}/contents/a/b.yml?ref=abc123"
-    )
+    assert REPOSITORY.contents_path(
+        file_path="a/b.yml", revision=UnresolvedRevision(expression="abc123")
+    ) == (f"repos/{REPOSITORY.full_name}/contents/a/b.yml?ref=abc123")
 
 
 def test_a_file_s_contents_path_without_a_revision_writes_it():

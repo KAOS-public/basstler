@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
@@ -431,7 +432,7 @@ def test_an_identity_file_the_clone_lost_is_not_said_to_be_missing(
     clone.fetched_notes()
     lose_file(
         git=recorded_repository.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=ProjectLocation.GIT_IDENTITY.value,
     )
 

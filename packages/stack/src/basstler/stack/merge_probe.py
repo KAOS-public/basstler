@@ -8,14 +8,20 @@ two commits always give the same verdict and the same conflicting paths.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import TypeAdapter
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge
+from basstler.github.wire_form import CommitObjectHash
 from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict
@@ -60,12 +66,12 @@ class MergeProbeResult:
     The remote name or URL the base branch was fetched from.
     """
 
-    base_commit: str
+    base_commit: Annotated[GitCommit, CommitObjectHash()]
     """
     The commit the base branch pointed at when it was fetched.
     """
 
-    head_commit: str
+    head_commit: Annotated[GitCommit, CommitObjectHash()]
     """
     The commit the head branch pointed at when it was fetched.
     """
@@ -93,7 +99,11 @@ class MergeProbeResult:
         """
         Print the result as one JSON object, and describe a conflict on stderr.
         """
-        logger.info(json.dumps(asdict(self), sort_keys=True))
+        logger.info(
+            json.dumps(
+                TypeAdapter(type(self)).dump_python(self, mode="json"), sort_keys=True
+            )
+        )
         if self.verdict is MergeVerdict.CLEAN:
             return
         logger.error(
@@ -152,20 +162,28 @@ class MergeProbe:
         git = GitCommandRunner(working_directory=working_directory)
         self.fetch_branches(git=git)
         if git.may_miss_a_common_commit(
-            first=ProbedReference.BASE, second=ProbedReference.HEAD
+            first=UnresolvedRevision(expression=ProbedReference.BASE),
+            second=UnresolvedRevision(expression=ProbedReference.HEAD),
         ):
             self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
             if git.may_miss_a_common_commit(
-                first=ProbedReference.BASE, second=ProbedReference.HEAD
+                first=UnresolvedRevision(expression=ProbedReference.BASE),
+                second=UnresolvedRevision(expression=ProbedReference.HEAD),
             ):
                 raise SharedHistoryIncomplete(base=self.base, head=self.head)
         merge = TrialMerge(
-            git=git, base=ProbedReference.BASE, head=ProbedReference.HEAD
+            git=git,
+            base=UnresolvedRevision(expression=ProbedReference.BASE),
+            head=UnresolvedRevision(expression=ProbedReference.HEAD),
         ).result()
         return MergeProbeResult(
             base_location=self.base_location,
-            base_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.BASE),
-            head_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.HEAD),
+            base_commit=git.commit_at(
+                revision=UnresolvedRevision(expression=ProbedReference.BASE)
+            ),
+            head_commit=git.commit_at(
+                revision=UnresolvedRevision(expression=ProbedReference.HEAD)
+            ),
             verdict=MergeVerdict.CLEAN if merge.is_clean else MergeVerdict.CONFLICTS,
             conflicting_paths=merge.conflicting_paths,
         )

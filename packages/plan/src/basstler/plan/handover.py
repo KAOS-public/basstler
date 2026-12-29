@@ -18,6 +18,7 @@ from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
@@ -244,7 +245,7 @@ class RemovedPlans:
     Plans removed from a notes branch, whose history still holds them.
     """
 
-    last_commit: str
+    last_commit: GitCommit
     """
     The last commit of the notes branch read with them on it.
     """
@@ -279,7 +280,7 @@ class RemovedPlans:
             [
                 "git",
                 "checkout",
-                self.last_commit,
+                str(self.last_commit),
                 GitOption.END_OF_OPTIONS,
                 *(path.as_posix() for path in self.paths),
             ]
@@ -567,7 +568,11 @@ class PlanHandover:
                 in held_plans
             ):
                 raise PlanAlreadyTrackedError(plan_identifier=plan.identifier)
-        read_at = checkout.run_git("rev-parse", FetchedBranchReference.PERSONAL_NOTES)
+        read_at = GitCommit(
+            object_hash=checkout.run_git(
+                "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+            )
+        )
         checkout_repository = Repository.from_configured_remote(
             git=GitCommandRunner(working_directory=project_root)
         )
@@ -632,8 +637,10 @@ class PlanHandover:
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
-        last_commit = checkout.run_git(
-            "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+        last_commit = GitCommit(
+            object_hash=checkout.run_git(
+                "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+            )
         )
         removed = {plan.identifier for plan in self.plans}
         staying = [

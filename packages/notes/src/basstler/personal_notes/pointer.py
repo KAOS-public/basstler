@@ -13,6 +13,8 @@ from enum import StrEnum
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, RemoteSubcommand
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.repository_address import RepositoryAddress
@@ -93,7 +95,7 @@ class NotesRepositoryPointer:
 
     @classmethod
     def at_commit(
-        cls, *, git: GitCommandRunner, commit: str, remote: str
+        cls, *, git: GitCommandRunner, commit: GitCommit, remote: str
     ) -> NotesRepositoryPointer:
         """
         :param git: The clone that fetched the commit.
@@ -215,7 +217,11 @@ class NotesRepositoryPointerFollower:
         if not fetched.succeeded:
             return NotesRepositoryPointer(state=PointerState.NOT_READ)
         pointer = NotesRepositoryPointer.at_commit(
-            git=self.git, commit=reference, remote=self.origin
+            git=self.git,
+            commit=self.git.commit_at(
+                revision=UnresolvedRevision(expression=reference)
+            ),
+            remote=self.origin,
         )
         self._record(pointer=pointer)
         return pointer

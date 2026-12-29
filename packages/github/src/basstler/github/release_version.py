@@ -21,6 +21,8 @@ from krrood.exceptions import DataclassException
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.github.rest_models import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
@@ -535,7 +537,7 @@ class Release:
             "diff", GitOption.QUIET, release.tag, "HEAD"
         ).succeeded
 
-    def unreleased_commits(self) -> tuple[str, ...]:
+    def unreleased_commits(self) -> tuple[GitCommit, ...]:
         """
         :return: The commits on the first-parent line since the latest release, oldest
             first: one merge commit per merged pull request, plus any direct push.
@@ -545,7 +547,9 @@ class Release:
         listed = self.git.run(
             "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
         )
-        return tuple(listed.splitlines())
+        return tuple(
+            GitCommit(object_hash=object_hash) for object_hash in listed.splitlines()
+        )
 
     def plan(self, *, merged: tuple[MergedPullRequest, ...]) -> PlannedRelease | None:
         """
@@ -588,30 +592,32 @@ class PluginRelease:
     The version the release tags.
     """
 
-    previous: str
+    previous: UnresolvedRevision
     """
     The plugin release branch, which the commit descends from so the branch only moves
     forward; it need not exist yet.
     """
 
-    def commit(self) -> str:
+    def commit(self) -> GitCommit:
         """
         :return: The new commit, its first parent the plugin's own history.
         """
         git = self.release.git
-        plugin = git.run(
-            "subtree",
-            "split",
-            GitOption.QUIET,
-            GitOption.PREFIX.join_value(
-                value=BasstlerRepositoryLocation.PLUGIN.as_posix()
-            ),
-            "HEAD",
+        plugin = GitCommit(
+            object_hash=git.run(
+                "subtree",
+                "split",
+                GitOption.QUIET,
+                GitOption.PREFIX.join_value(
+                    value=BasstlerRepositoryLocation.PLUGIN.as_posix()
+                ),
+                "HEAD",
+            )
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
-        manifest = json.loads(git.file_at(commit=plugin, path=manifest_path))
+        manifest = json.loads(git.file_at(revision=plugin, path=manifest_path))
         manifest["version"] = str(self.version)
-        previous = git.commit_or_none(reference=self.previous)
+        previous = git.commit_or_none(revision=self.previous)
         return git.commit_files(
             parent=plugin,
             files={manifest_path.as_posix(): json.dumps(manifest, indent=2)},
@@ -684,7 +690,7 @@ class ReleaseCommandLine:
             match arguments.subcommand:
                 case ReleaseCommand.UNRELEASED:
                     for commit in release.unreleased_commits():
-                        logger.info(commit)
+                        logger.info(f"{commit}")
                 case ReleaseCommand.RELEASE:
                     merged = (
                         MergedPullRequest.read_all(path=arguments.pull_requests)

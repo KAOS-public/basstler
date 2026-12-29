@@ -17,6 +17,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     RemoteSubcommand,
 )
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -146,7 +147,9 @@ class PullRequestHostingClient(GitHubClient):
         """
         number = len(self.pull_requests) + 1
         head_remote = self.bare_remote_of(opening.head.repository)
-        commit = head_remote.commit_at(reference=f"refs/heads/{opening.head.name}")
+        commit = head_remote.commit_at(
+            revision=UnresolvedRevision(expression=f"refs/heads/{opening.head.name}")
+        )
         head_remote.run(
             "push",
             "--quiet",
@@ -273,7 +276,7 @@ def underway_pull_request(
     sender.run_git("commit", "--quiet", "--allow-empty", "-m", item.identifier)
     sender.run_git("push", "--quiet", "origin", f"HEAD:refs/heads/{item.branch}")
     sender.run_git("fetch", "--quiet", "origin")
-    commit = sender.git.commit_at(reference="HEAD")
+    commit = sender.git.commit_at(revision=UnresolvedRevision.head)
     repository = plan.manifest.repository_of(item=item)
     return {
         "number": item.pull_request_number,
@@ -417,7 +420,9 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
         "ls-remote", str(receivers_fork.work_remote_path), "refs/heads/main"
     ).split()[0]
     receivers_fork.run_git("fetch", "--quiet", "origin", "refs/pull/1/head")
-    assert receivers_fork.git.parents_of(commit=head) == (base,)
+    assert receivers_fork.git.parents_of(
+        revision=UnresolvedRevision(expression=head)
+    ) == (base,)
 
 
 @pytest.mark.parametrize(
@@ -546,7 +551,9 @@ def test_underway_items_continue_in_pull_requests_on_the_receivers_fork(
     receivers_remote = hosting_client.bare_remote_of(RECEIVERS_FORK)
     assert {
         continuation.original.summary.head.name: receivers_remote.commit_at(
-            reference=f"refs/heads/{continuation.original.summary.head.name}"
+            revision=UnresolvedRevision(
+                expression=f"refs/heads/{continuation.original.summary.head.name}"
+            )
         )
         for continuation in continued.continuations
     } == {
@@ -785,7 +792,11 @@ def sender_branches(client: PullRequestHostingClient) -> set[str]:
     return {
         pull_request["head"]["ref"]
         for pull_request in client.sender_pull_requests.values()
-        if remote.commit_or_none(reference=f"refs/heads/{pull_request['head']['ref']}")
+        if remote.commit_or_none(
+            revision=UnresolvedRevision(
+                expression=f"refs/heads/{pull_request['head']['ref']}"
+            )
+        )
     }
 
 
@@ -982,7 +993,7 @@ def test_a_branch_the_sender_cannot_serve_is_not_continued_at_an_older_commit(
 
     assert (
         hosting_client.bare_remote_of(RECEIVERS_FORK).commit_or_none(
-            reference=branch.reference
+            revision=UnresolvedRevision(expression=branch.reference)
         )
         is None
     )

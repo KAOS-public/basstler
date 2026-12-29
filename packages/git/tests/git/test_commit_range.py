@@ -9,8 +9,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
+from basstler.git.revision import UnresolvedRevision
 
 # %% a range of two commits
 
@@ -56,8 +56,8 @@ def commit_range(tmp_path: Path) -> CommitRange:
     )
     return CommitRange(
         git=git,
-        base_commit=GitCommit(object_hash=base),
-        head_commit=GitCommit(object_hash=head),
+        base_commit=base,
+        head_commit=head,
     )
 
 
@@ -109,7 +109,7 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
         file.write_bytes(f"{text}\n".encode("latin-1"))
         git.run("add", LATIN_1.name)
         git.run("commit", "--quiet", "--message", text)
-        commits.append(GitCommit(object_hash=git.commit_at(reference="HEAD")))
+        commits.append(git.commit_at(revision=UnresolvedRevision.head))
     before, after = commits
 
     added = CommitRange(
@@ -148,7 +148,7 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     added = CommitRange(
         git=git,
         base_commit=head,
-        head_commit=GitCommit(object_hash=git.commit_at(reference="HEAD")),
+        head_commit=git.commit_at(revision=UnresolvedRevision.head),
     )
 
     assert {

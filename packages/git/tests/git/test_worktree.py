@@ -14,6 +14,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.local_repository import LocalRepository
+from basstler.git.revision import UnresolvedRevision
 from basstler.git.worktree import (
     BranchInUse,
     DetachedCheckout,
@@ -52,11 +53,13 @@ def move_branch_under_local_changes(checkout: ForkCheckout) -> None:
     file in the working tree too, so switching back to the branch is refused.
     """
     moved = checkout.git.commit_files(
-        parent=checkout.git.commit_at(reference=UPSTREAM_BASE),
+        parent=checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=UPSTREAM_BASE)
+        ),
         files={FIRST_FILE: "the moved line"},
         message="move",
     )
-    checkout.run_git("update-ref", f"{Branch.namespace}/{UPSTREAM_BASE}", moved)
+    checkout.run_git("update-ref", f"{Branch.namespace}/{UPSTREAM_BASE}", str(moved))
     TextFile(path=checkout.project_root / FIRST_FILE).write(
         text="an uncommitted line\n"
     )
@@ -133,10 +136,12 @@ def test_a_scratch_worktree_runs_git_outside_the_checkout(fork_checkout: ForkChe
     """
     with ScratchWorktree.added_to(git=fork_checkout.git) as worktree:
         place = worktree.working_directory
-        commit = worktree.commit_at(reference="HEAD")
+        commit = worktree.commit_at(revision=UnresolvedRevision.head)
     assert (place != fork_checkout.project_root, commit) == (
         True,
-        fork_checkout.git.commit_at(reference=UPSTREAM_BASE),
+        fork_checkout.git.commit_at(
+            revision=UnresolvedRevision(expression=UPSTREAM_BASE)
+        ),
     )
 
 
@@ -242,7 +247,7 @@ def test_a_scratch_worktree_works_in_its_own_repository(
         (worktree.working_directory / "another-file").touch()
         worktree.run("add", "another-file")
         worktree.run("commit", "--quiet", "-m", "a commit of its own")
-        parent = worktree.commit_at(reference="HEAD~1")
+        parent = worktree.commit_at(revision=UnresolvedRevision(expression="HEAD~1"))
 
     assert parent == before.commit
     assert CheckoutState.read(checkout=checkout) == before

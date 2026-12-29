@@ -25,6 +25,7 @@ from basstler.environment import (
     UserDirectoryVariable,
 )
 from basstler.exit_codes import INTERRUPTED_EXIT_STATUS, SetupCheckExitCode
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeStateLocation,
@@ -1369,7 +1370,9 @@ class InterruptedNotesFetch:
                 is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
             )
         fetched = repository.git.commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
+            revision=UnresolvedRevision(
+                expression=FetchedBranchReference.PERSONAL_NOTES
+            )
         )
         return cls(
             command=command,

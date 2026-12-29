@@ -26,6 +26,8 @@ import yaml
 
 import basstler.plan_site.publication
 
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
@@ -344,16 +346,16 @@ class Publishing:
         )
         return shown.stdout.rstrip("\n") if shown.returncode == 0 else None
 
-    def tip_on_notes(self, *, branch: str) -> str:
+    def tip_on_notes(self, *, branch: str) -> GitCommit:
         """:return: The tip commit of *branch* on the notes repository."""
-        return self.git(
-            "rev-parse", f"refs/heads/{branch}", directory=self.checkout.fork_path
-        ).stdout.strip()
+        return GitCommandRunner(working_directory=self.checkout.fork_path).commit_at(
+            revision=UnresolvedRevision(expression=f"refs/heads/{branch}")
+        )
 
-    def parents_on_notes(self, *, branch: str) -> tuple[str, ...]:
+    def parents_on_notes(self, *, branch: str) -> tuple[GitCommit, ...]:
         """:return: The parents of *branch*'s tip on the notes repository."""
         return GitCommandRunner(working_directory=self.checkout.fork_path).parents_of(
-            commit=self.tip_on_notes(branch=branch)
+            revision=self.tip_on_notes(branch=branch)
         )
 
     def hub_on(self, *, repository: Repository) -> PlanHub | None:

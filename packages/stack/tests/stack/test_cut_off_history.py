@@ -88,7 +88,7 @@ def merge_the_child_beneath_the_parent(checkout: ForkCheckout) -> None:
     checkout.run_git("checkout", "--quiet", "--detach", StackBranch.CHILD)
     later = checkout.commit(name=FixtureFile.ON_THE_BASE, content="a later commit\n")
     checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
-    checkout.run_git("merge", "--quiet", "--no-ff", "--no-edit", later)
+    checkout.run_git("merge", "--quiet", "--no-ff", "--no-edit", str(later))
     checkout.run_git(
         "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{StackBranch.FEATURE}"
     )
@@ -172,7 +172,7 @@ def test_refreshing_fails_when_the_fork_lacks_the_history_too(
         CurrentCheckout.fetch(configuration=configuration, branches=[StackBranch.CHILD])
 
     assert raised.value.references == (
-        configuration.reference_on_fork(name=StackBranch.CHILD),
+        str(configuration.reference_on_fork(name=StackBranch.CHILD)),
     )
 
 

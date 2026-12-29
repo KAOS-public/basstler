@@ -23,6 +23,8 @@ from basstler.code_rules.package_boundaries import (
     PackageCrossings,
 )
 from basstler.git.commands import GitCommandFailed
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -255,7 +257,7 @@ def moved_package(scratch_repository) -> tuple[PackageBoundaryChecker, str]:
     workspace = scratch_repository.project_root / PackageBoundarySnippet.DIRECTORY.name
     shutil.copytree(PackageBoundarySnippet.DIRECTORY.value, workspace)
     scratch_repository.commit_everything(message="add the workspace")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     low = workspace / PackageBoundarySnippet.UNLISTED_IMPORT.relative_to(
         PackageBoundarySnippet.DIRECTORY
     )
@@ -334,7 +336,7 @@ def test_a_package_at_a_commit_git_refuses_leaves_no_directory_behind(
     monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
     package_at_commit = PackageAtCommit(
         git=scratch_repository.git,
-        commit="no-such-commit",
+        commit=GitCommit(object_hash="no-such-commit"),
         workspace_root=scratch_repository.project_root,
     )
 
@@ -354,7 +356,7 @@ def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
 
     with PackageAtCommit(
         git=scratch_repository.git,
-        commit="HEAD",
+        commit=GitCommit(object_hash="HEAD"),
         workspace_root=scratch_repository.project_root,
     ) as base_checker:
         assert base_checker is None

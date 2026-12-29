@@ -21,6 +21,7 @@ from basstler.git.commands import (
     GitCommandTimedOut,
     RemoteSubcommand,
 )
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import MalformedRepositoryError
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ProjectLocation
@@ -208,7 +209,7 @@ def test_notes_nothing_fetched_are_fetched_whatever_is_claimed(
     A session start run by hand in a fresh clone holds no notes yet.
     """
     assert not notes_repository.git.commit_or_none(
-        reference=FetchedBranchReference.PERSONAL_NOTES
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
     )
 
     result = NotesBranchCheck().result(
@@ -407,7 +408,7 @@ def test_a_notes_file_git_cannot_read_is_not_said_to_be_missing(
     NotesBranchCheck().result(clone=clone_of(notes_repository))
     lose_file(
         git=notes_repository.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=ProjectLocation.PERSONAL_NOTES_DOCUMENT.value,
     )
 

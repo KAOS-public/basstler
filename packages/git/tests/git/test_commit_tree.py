@@ -13,6 +13,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_tree import CommitTree, CommittedFile
 
 from .test_commands import committed_repository
+from basstler.git.revision import UnresolvedRevision
 
 # %% a commit's files
 
@@ -55,7 +56,7 @@ def committed_tree(
         if file.is_executable:
             git.run("update-index", "--chmod=+x", path.as_posix())
     git.run("commit", "--quiet", "-m", "Commit the files")
-    return CommitTree(git=git, commit=git.commit_at(reference="HEAD"))
+    return CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
 
 
 def test_every_file_of_a_commit_is_read_with_its_bytes_and_mode(

@@ -840,7 +840,7 @@ class PlanSitePublication:
         default_tip = default_branch.fetch()
         if (
             not default_tip
-            or self.git.file_at(commit=default_tip, path=location) is None
+            or self.git.file_at(revision=default_tip, path=location) is None
         ):
             return None
         if notes_details is None:
@@ -856,7 +856,7 @@ class PlanSitePublication:
         if removal.is_declined(github=self.github):
             return None
         return lambda: self.propose_merge_workflow_removal(
-            removal=removal, default_tip=GitCommit(object_hash=default_tip)
+            removal=removal, default_tip=default_tip
         )
 
     def propose_merge_workflow_removal(
@@ -878,17 +878,15 @@ class PlanSitePublication:
         head_tip = head.fetch()
         removed_on_head = (
             head_tip is not None
-            and self.git.share_history(first=head_tip, second=default_tip.object_hash)
-            and self.git.file_at(commit=head_tip, path=location) is None
+            and self.git.share_history(first=head_tip, second=default_tip)
+            and self.git.file_at(revision=head_tip, path=location) is None
         )
         if not removed_on_head:
             if head_tip is not None:
-                self.raise_if_refused(
-                    push=head.delete(tip=GitCommit(object_hash=head_tip))
-                )
+                self.raise_if_refused(push=head.delete(tip=head_tip))
             self.raise_if_refused(
                 push=head.attempt_create(
-                    parent=default_tip.object_hash,
+                    parent=default_tip,
                     files={},
                     message="Stop starting the plan site build on every merge",
                     removed_paths=(location,),
@@ -1068,7 +1066,7 @@ def publish(
     elif fetch.notes is not None:
         site = SiteRepository.recorded_in(
             read_file=lambda path: notes.git.read_file_at(
-                commit=fetch.notes.commit, path=path
+                revision=fetch.notes.commit, path=path
             )
         )
     return PlanSitePublication.from_notes(

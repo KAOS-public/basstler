@@ -30,6 +30,7 @@ from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
 from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -77,7 +78,7 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
         parent=None, files={"notes.txt": text}, message="Add notes"
     )
 
-    assert git.file_at(commit=commit, path="notes.txt") == text
+    assert git.file_at(revision=commit, path="notes.txt") == text
 
 
 # %% committing files
@@ -105,7 +106,7 @@ def test_a_copied_file_keeps_its_bytes_and_mode(tmp_path: Path) -> None:
     git.run("add", "empty.py", "run.sh")
     git.run("update-index", "--chmod=+x", "run.sh")
     git.run("commit", "--quiet", "-m", "Add")
-    source = GitCommit(object_hash=git.commit_at(reference="HEAD"))
+    source = git.commit_at(revision=UnresolvedRevision.head)
 
     copied = git.commit_files(
         parent=None,
@@ -116,7 +117,7 @@ def test_a_copied_file_keeps_its_bytes_and_mode(tmp_path: Path) -> None:
         ),
     )
 
-    assert git.tree_of(commit=copied) == git.tree_of(commit=source.object_hash)
+    assert git.tree_of(revision=copied) == git.tree_of(revision=source)
 
 
 def test_a_dated_commit_is_the_same_whenever_it_is_made(tmp_path: Path) -> None:
@@ -125,7 +126,7 @@ def test_a_dated_commit_is_the_same_whenever_it_is_made(tmp_path: Path) -> None:
     """
     git = committing_repository(tmp_path)
     tree = git.tree_of(
-        commit=git.commit_files(parent=None, files={"a.txt": "a"}, message="Add")
+        revision=git.commit_files(parent=None, files={"a.txt": "a"}, message="Add")
     )
     date = datetime(2002, 1, 1, tzinfo=UTC)
 
@@ -140,7 +141,7 @@ def test_a_dated_commit_is_the_same_whenever_it_is_made(tmp_path: Path) -> None:
 
 def committed_repository(
     tmp_path: Path, files: dict[str, str]
-) -> tuple[GitCommandRunner, str]:
+) -> tuple[GitCommandRunner, GitCommit]:
     """
     :param tmp_path: Where the repository is made.
     :param files: The files of its one commit, by path.
@@ -282,8 +283,8 @@ def test_a_file_reads_back_with_the_whitespace_around_its_text(
         parent=None, files={"notes.txt": text}, message="Add notes"
     )
 
-    assert git.file_at(commit=commit, path="notes.txt") == text
-    assert git.read_file_at(commit=commit, path="notes.txt") == text
+    assert git.file_at(revision=commit, path="notes.txt") == text
+    assert git.read_file_at(revision=commit, path="notes.txt") == text
 
 
 # %% a committed file's mode
@@ -300,9 +301,11 @@ def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
     created = git.commit_files(
         parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
     )
-    git.run("reset", "--quiet", "--hard", created)
+    git.run("reset", "--quiet", "--hard", str(created))
     git.run("update-index", "--chmod=+x", "run it.sh")
-    start = git.run("commit-tree", git.run("write-tree"), "-m", "Make it executable")
+    start = git.commit_tree(
+        tree_hash=git.run("write-tree"), parents=(), message="Make it executable"
+    )
 
     commit = git.commit_files(
         parent=start,
@@ -311,7 +314,7 @@ def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
     )
 
     modes = {
-        path: git.run("ls-tree", commit, "--", path).split()[0]
+        path: git.run("ls-tree", str(commit), "--", path).split()[0]
         for path in ("run it.sh", "notes.txt", "new.txt")
     }
     assert modes == {
@@ -339,15 +342,17 @@ def test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read(
         parent=None, files={notes.as_posix(): "a note"}, message="Add notes"
     )
 
-    assert git.read_file_at(commit=commit, path=notes) == "a note"
-    assert git.read_file_at(commit=commit, path="missing.txt") is None
+    assert git.read_file_at(revision=commit, path=notes) == "a note"
+    assert git.read_file_at(revision=commit, path="missing.txt") is None
 
-    lose_file(git=git, commit=commit, path=notes)
+    lose_file(git=git, revision=commit, path=notes)
 
     with pytest.raises(GitCommandFailed):
-        git.read_file_at(commit=commit, path=notes)
+        git.read_file_at(revision=commit, path=notes)
     with pytest.raises(GitCommandFailed):
-        git.read_file_at(commit="no-such-commit", path=notes)
+        git.read_file_at(
+            revision=UnresolvedRevision(expression="no-such-commit"), path=notes
+        )
 
 
 def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> None:
@@ -367,8 +372,8 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     subdirectory.mkdir()
     from_subdirectory = GitCommandRunner(working_directory=subdirectory)
 
-    assert from_subdirectory.read_file_at(commit=commit, path="notes.txt") == "a note"
-    assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
+    assert from_subdirectory.read_file_at(revision=commit, path="notes.txt") == "a note"
+    assert from_subdirectory.paths_at(revision=commit) == git.paths_at(revision=commit)
 
 
 # %% a file the repository holds
@@ -439,9 +444,9 @@ def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None
         git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
         for text in ("first", "second")
     )
-    git.run("reset", "--quiet", "--hard", first)
+    git.run("reset", "--quiet", "--hard", str(first))
 
-    merge = git.attempt("merge", "--allow-unrelated-histories", second)
+    merge = git.attempt("merge", "--allow-unrelated-histories", str(second))
 
     assert not merge.succeeded
     assert git.unmerged_paths() == names
@@ -456,15 +461,11 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     git.run("config", "user.name", "Test Author")
     git.run("config", "user.email", "author@example.com")
     start = git.commit_files(parent=None, files={"start.txt": "start"}, message="Start")
-    first = GitCommit(
-        object_hash=git.commit_files(
-            parent=start, files={"first.txt": "first"}, message="First"
-        )
+    first = git.commit_files(
+        parent=start, files={"first.txt": "first"}, message="First"
     )
-    second = GitCommit(
-        object_hash=git.commit_files(
-            parent=start, files={"second.txt": "second"}, message="Second"
-        )
+    second = git.commit_files(
+        parent=start, files={"second.txt": "second"}, message="Second"
     )
 
     merge = git.merge_commit(first=first, second=second, message="Merge")
@@ -484,11 +485,7 @@ def test_a_merge_commit_needs_no_git_identity(
     git = GitCommandRunner(working_directory=scratch_repository.project_root)
     start = git.commit_files(parent=None, files={"start.txt": "start"}, message="Start")
     first, second = (
-        GitCommit(
-            object_hash=git.commit_files(
-                parent=start, files={f"{name}.txt": name}, message=name
-            )
-        )
+        git.commit_files(parent=start, files={f"{name}.txt": name}, message=name)
         for name in ("first", "second")
     )
     scratch_repository.clear_local_git_identity()
@@ -506,9 +503,9 @@ def test_a_merge_commit_needs_no_git_identity(
 
     merge = git.merge_commit(first=first, second=second, message="Merge")
 
-    assert git.parents_of(commit=merge.object_hash) == (
-        first.object_hash,
-        second.object_hash,
+    assert git.parents_of(revision=merge) == (
+        first,
+        second,
     )
 
 
@@ -529,7 +526,7 @@ def an_empty_repository(directory: Path) -> GitCommandRunner:
 
 
 def a_clone_of(
-    complete: GitCommandRunner, first: str, second: str, *, depth: int
+    complete: GitCommandRunner, first: GitCommit, second: GitCommit, *, depth: int
 ) -> GitCommandRunner:
     """
     :param complete: The repository to clone.
@@ -539,7 +536,7 @@ def a_clone_of(
     :return: The runner in the clone, which stands beside the repository.
     """
     for branch, commit in (("main", first), ("other", second)):
-        complete.run("update-ref", f"refs/heads/{branch}", commit)
+        complete.run("update-ref", f"refs/heads/{branch}", str(commit))
     shallow = replace(
         complete, working_directory=complete.working_directory.parent / "shallow"
     )
@@ -633,7 +630,7 @@ def test_a_shallow_clone_misses_nothing_where_only_an_unrelated_branch_is_cut_of
     )
     cut_off = complete.commit_files(parent=unrelated, files={}, message="cut off")
     latest = complete.commit_files(parent=cut_off, files={}, message="latest")
-    complete.run("update-ref", "refs/heads/unrelated", latest)
+    complete.run("update-ref", "refs/heads/unrelated", str(latest))
 
     shallow = a_clone_of(complete, first, second, depth=2)
 
@@ -687,7 +684,12 @@ def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) 
     """
     Git before 2.38 cannot merge without a working tree.
     """
-    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+    assert (
+        fork_checkout.git.automatic_merge_tree(
+            first=UnresolvedRevision.head, second=UnresolvedRevision.head
+        )
+        is None
+    )
 
 
 def test_the_common_directory_is_the_same_through_a_link(
@@ -720,7 +722,7 @@ def checkout(tmp_path: Path) -> GitCommandRunner:
     git.run("config", "user.name", "Test Author")
     git.run("config", "user.email", "author@example.com")
     commit = git.commit_files(parent=None, files={}, message="Start")
-    git.run("reset", "--quiet", "--hard", commit)
+    git.run("reset", "--quiet", "--hard", str(commit))
     return git
 
 
@@ -733,7 +735,7 @@ def a_worktree_whose_rebase_conflicts(
     :return: Git in a worktree on ``topic``, two commits on ``main`` with
         ``beneath-topic`` at the first, both changing the file ``idle`` changes too.
     """
-    commits = [checkout.commit_at(reference="main")]
+    commits = [checkout.commit_at(revision=UnresolvedRevision(expression="main"))]
     for content in ("first\n", "second\n"):
         commits.append(
             checkout.commit_files(
@@ -743,10 +745,10 @@ def a_worktree_whose_rebase_conflicts(
     idle = checkout.commit_files(
         parent=commits[0], files={"shared": "other\n"}, message="Other"
     )
-    checkout.run("branch", "idle", idle)
-    checkout.run("branch", "beneath-topic", commits[1])
+    checkout.run("branch", "idle", str(idle))
+    checkout.run("branch", "beneath-topic", str(commits[1]))
     checkout.run(
-        "worktree", "add", "--quiet", "-b", "topic", path.as_posix(), commits[2]
+        "worktree", "add", "--quiet", "-b", "topic", path.as_posix(), str(commits[2])
     )
     return GitCommandRunner(working_directory=path)
 
@@ -802,17 +804,19 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
     """
     A refused move leaves the branch where it was.
     """
-    start = checkout.commit_at(reference="main")
+    start = checkout.commit_at(revision=UnresolvedRevision(expression="main"))
     target = checkout.commit_files(parent=start, files={}, message="Go on")
     checkout.run("branch", "idle")
     checkout.run(
         "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
     )
 
-    moved = checkout.move_branch(branch=branch, reference=target)
+    moved = checkout.move_branch(branch=branch, commit=target)
 
     assert moved.succeeded is moves
-    assert checkout.commit_at(reference=branch) == (target if moves else start)
+    assert checkout.commit_at(revision=UnresolvedRevision(expression=branch)) == (
+        target if moves else start
+    )
 
 
 @pytest.mark.parametrize(
@@ -911,15 +915,17 @@ def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
     """
     A commit made on a former one was never the reference's.
     """
-    start = checkout.commit_at(reference="main")
+    start = checkout.commit_at(revision=UnresolvedRevision(expression="main"))
     former = checkout.commit_files(parent=start, files={}, message="Former")
     current = checkout.commit_files(parent=start, files={}, message="Current")
     on_former = checkout.commit_files(parent=former, files={}, message="On former")
     for commit in (former, current):
-        checkout.run("update-ref", "refs/remotes/origin/topic", commit)
+        checkout.run("update-ref", "refs/remotes/origin/topic", str(commit))
 
     assert {
-        commit: checkout.has_been_at(reference="origin/topic", commit=commit)
+        commit: checkout.has_been_at(
+            reference=UnresolvedRevision(expression="origin/topic"), commit=commit
+        )
         for commit in (former, current, on_former)
     } == {former: True, current: True, on_former: False}
 
@@ -1074,7 +1080,7 @@ def slow_repository(tmp_path: Path) -> Path:
     commit = git.commit_files(
         parent=None, files={"notes.txt": incompressible}, message="Add notes"
     )
-    git.run("update-ref", "refs/heads/notes", commit)
+    git.run("update-ref", "refs/heads/notes", str(commit))
     return repository
 
 
@@ -1172,7 +1178,7 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
     A list of references is no pack, so only the packets show that it is coming.
     """
     commit = GitCommandRunner(working_directory=slow_repository).commit_at(
-        reference="notes"
+        revision=UnresolvedRevision(expression="notes")
     )
     names = [f"refs/heads/branch-{number:05}" for number in range(14_000)]
     TextFile(path=slow_repository / ".git" / "packed-refs").write(
@@ -1291,7 +1297,9 @@ def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
         )
         wait_until(
             lambda: (
-                impatient_reader.commit_or_none(reference="refs/remotes/slow/notes")
+                impatient_reader.commit_or_none(
+                    revision=UnresolvedRevision(expression="refs/remotes/slow/notes")
+                )
                 is not None
             )
         )
@@ -1340,7 +1348,12 @@ def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
         )
 
     assert interrupted.exit_status == -signal.SIGINT
-    assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
+    assert (
+        impatient_reader.commit_or_none(
+            revision=UnresolvedRevision(expression="refs/remotes/slow/notes")
+        )
+        is None
+    )
     assert list(temporary_directory.iterdir()) == []
     assert list(git_directory.rglob("*.lock")) == []
 

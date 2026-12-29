@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.git.revision import UnresolvedRevision
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
@@ -516,8 +517,8 @@ def test_a_write_reads_one_commit_whatever_another_session_fetches(notes_reposit
         "update-ref", FetchedBranchReference.PERSONAL_NOTES, ScratchBranch.WORK
     )
 
-    with ScratchWorktree(git=branch.git, commit=fetched.commit) as worktree:
-        assert worktree.commit_at(reference="HEAD") == fetched.commit
+    with ScratchWorktree(git=branch.git, revision=fetched.commit) as worktree:
+        assert worktree.commit_at(revision=UnresolvedRevision.head) == fetched.commit
 
 
 def test_origin_named_in_the_environment_is_saved_to_beside_its_pointer(
@@ -961,7 +962,8 @@ def test_a_notes_worktree_git_refuses_leaves_no_directory_behind(
     temporary_directory.mkdir()
     monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
     worktree = ScratchWorktree(
-        git=notes_branch(notes_repository).git, commit="no-such-commit"
+        git=notes_branch(notes_repository).git,
+        revision=UnresolvedRevision(expression="no-such-commit"),
     )
 
     with pytest.raises(GitCommandFailed), worktree:
@@ -1138,7 +1140,7 @@ def test_a_write_nobody_can_look_for_after_its_push_is_not_said_to_have_failed(
         branch=ScratchBranch.PERSONAL_NOTES,
         remote=str(lost.remote),
         commit=GitCommandRunner(working_directory=lost.remote).commit_at(
-            reference=ScratchBranch.PERSONAL_NOTES
+            revision=UnresolvedRevision(expression=ScratchBranch.PERSONAL_NOTES)
         ),
     )
 

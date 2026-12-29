@@ -447,7 +447,7 @@ class PersonalUpstream(HasRepository):
                 detail=missing_access or f"{fetch.refusal}"
             )
         settings = git.read_file_at(
-            commit=fetch.notes.commit,
+            revision=fetch.notes.commit,
             path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
         )
         return settings or ""

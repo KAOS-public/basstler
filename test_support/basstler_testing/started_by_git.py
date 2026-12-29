@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from basstler.environment import GitCheckoutVariable
+from basstler.git.commit import GitCommit
 
 # %% what git gives the commands it starts
 
@@ -99,7 +100,7 @@ class CheckoutState:
     The branch checked out, ``HEAD`` when there is none.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit checked out.
     """
@@ -129,7 +130,9 @@ class CheckoutState:
             branch=read_from_git(
                 *("rev-parse", "--symbolic-full-name", "HEAD"), checkout=checkout
             ),
-            commit=read_from_git("rev-parse", "HEAD", checkout=checkout),
+            commit=GitCommit(
+                object_hash=read_from_git("rev-parse", "HEAD", checkout=checkout)
+            ),
             index=read_from_git("ls-files", "--stage", checkout=checkout),
             changes=read_from_git("status", "--porcelain", checkout=checkout),
             configuration=read_from_git(

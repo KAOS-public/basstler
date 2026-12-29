@@ -19,6 +19,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
+from basstler.git.revision import Revision
 from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
@@ -526,14 +527,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/secrets/{secret}"
 
-    def contents_path(self, *, file_path: str, revision: str | None = None) -> str:
+    def contents_path(self, *, file_path: str, revision: Revision | None = None) -> str:
         """
         :param file_path: The file's path from the repository's root.
         :param revision: The branch or commit to read it at, ``None`` to write it.
         :return: The REST path of the file's contents.
         """
         path = f"{self.api_path}/contents/{quote(file_path)}"
-        return path if revision is None else f"{path}?ref={quote(revision)}"
+        return path if revision is None else f"{path}?ref={quote(str(revision))}"
 
     @property
     def git_references_path(self) -> str:
@@ -628,7 +629,7 @@ class PullRequestReference(IssueReference):
         :return: The page showing that commit's changes within the pull request, where
             they are reviewed.
         """
-        return f"{self.url}/commits/{commit.object_hash}"
+        return f"{self.url}/commits/{commit}"
 
     @property
     def api_url(self) -> str:

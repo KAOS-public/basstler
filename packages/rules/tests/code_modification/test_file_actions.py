@@ -23,6 +23,7 @@ from basstler.code_modification.source_tree import SourceTree
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_tree import CommitTree
 
+from basstler.git.revision import UnresolvedRevision
 from basstler_testing.constants.paths import RelocationTree
 from basstler_testing.executable_stubs import NEEDS_EXECUTABLE_BIT
 
@@ -200,5 +201,5 @@ def test_a_tree_read_from_a_commit_is_the_tree_committed(before, tmp_path):
         "Commit the tree",
     )
 
-    tree = CommitTree(git=git, commit=git.commit_at(reference="HEAD"))
+    tree = CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
     assert SourceTree.from_commit(tree=tree) == committed

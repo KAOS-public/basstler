@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
 from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
@@ -434,11 +435,15 @@ def test_the_command_a_removal_prints_brings_the_plan_and_its_progress_note_back
             destination=tmp_path / "notes"
         )
     )
-    assert checkout.tree_of(commit="HEAD") != before.tree_of(commit="HEAD")
+    assert checkout.tree_of(revision=UnresolvedRevision.head) != before.tree_of(
+        revision=UnresolvedRevision.head
+    )
     program, *arguments = shlex.split(capsys.readouterr().out.splitlines()[-1])
     assert program == "git"
     checkout.run(*arguments)
-    assert checkout.run("write-tree") == before.tree_of(commit="HEAD")
+    assert checkout.run("write-tree") == before.tree_of(
+        revision=UnresolvedRevision.head
+    )
 
 
 def test_a_removal_names_the_repository_and_branch_its_command_is_for(

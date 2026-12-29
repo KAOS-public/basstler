@@ -10,10 +10,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
+from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
+from basstler.git.revision import UnresolvedRevision
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
@@ -130,6 +132,13 @@ class PersonalNotesBranch:
             git=git,
         )
 
+    @classproperty
+    def fetched_revision(cls) -> UnresolvedRevision:
+        """
+        The branch as the clone last fetched it.
+        """
+        return UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
+
     def candidate_remotes(self) -> list[str]:
         """
         :return: The configured remote, then the current branch's upstream remote when
@@ -223,8 +232,7 @@ class PersonalNotesBranch:
         :return: The fetch of the branch from it, into the references
             :meth:`fetch_if_present` names, whether or not it succeeded.
         """
-        reference = FetchedBranchReference.PERSONAL_NOTES
-        before = self.git.commit_or_none(reference=reference)
+        before = self.git.commit_or_none(revision=self.fetched_revision)
         fetched = self.git.attempt(
             "fetch",
             GitOption.QUIET,
@@ -237,7 +245,7 @@ class PersonalNotesBranch:
         # Git refuses to move a reference another session of the clone moved meanwhile.
         if (
             not fetched.succeeded
-            and self.git.commit_or_none(reference=reference) != before
+            and self.git.commit_or_none(revision=self.fetched_revision) != before
         ):
             return self.fetch_attempt(remote=remote)
         if fetched.succeeded:
@@ -290,7 +298,7 @@ class PersonalNotesBranch:
         :return: Its text without the final newline on the branch as last fetched,
             ``None`` where that holds no such file.
         """
-        return self.git.file_at(commit=FetchedBranchReference.PERSONAL_NOTES, path=path)
+        return self.git.file_at(revision=self.fetched_revision, path=path)
 
     def source_reference(self, *, remote: str) -> str:
         """

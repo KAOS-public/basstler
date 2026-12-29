@@ -304,7 +304,7 @@ class MechanicalSplit:
         """
         remaining_url = reference.commit_url(commit=self.remaining_commit)
         content = (
-            f"{self.mechanical_commit.object_hash} makes only changes `basstler "
+            f"{self.mechanical_commit} makes only changes `basstler "
             f"review-triage` proves mechanical; review [the remaining changes]"
             f"({remaining_url}).\n\n"
             f"{MechanicalSummary().render(outcome=self.outcome)}"
@@ -327,10 +327,8 @@ class MechanicalSplit:
         git.push(
             proposed=ProposedPush(
                 remote=location,
-                refspec=f"{self.remaining_commit.object_hash}:{reference}",
-                lease=CommitLease(
-                    reference=reference, commit=GitCommit(object_hash=head.commit)
-                ),
+                refspec=f"{self.remaining_commit}:{reference}",
+                lease=CommitLease(reference=reference, commit=head.commit),
             )
         ).raise_if_failed()
 
@@ -366,9 +364,9 @@ class MechanicalSplitter(HasGitCommandRunner):
             return None
         draft = self.draft(changes=changes, files=files)
         head = changes.commits.head_commit
-        head_tree = self.git.tree_of(commit=head.object_hash)
-        mechanical_tree = self.git.tree_of(commit=draft.object_hash)
-        start_tree = self.git.tree_of(commit=changes.commits.base_commit.object_hash)
+        head_tree = self.git.tree_of(revision=head)
+        mechanical_tree = self.git.tree_of(revision=draft)
+        start_tree = self.git.tree_of(revision=changes.commits.base_commit)
         if mechanical_tree in (head_tree, start_tree):
             return None
         outcome = self.prove(changes=changes, mechanical_commit=draft, triager=triager)
@@ -385,7 +383,7 @@ class MechanicalSplitter(HasGitCommandRunner):
             tree_hash=head_tree,
             parents=(mechanical_commit,),
             message=f"Make the changes of #{number} beyond the mechanical ones\n\n"
-            f"Its tree is that of the former head {head.object_hash}.",
+            f"Its tree is that of the former head {head}.",
             date=date,
         )
         return MechanicalSplit(
@@ -402,8 +400,8 @@ class MechanicalSplitter(HasGitCommandRunner):
             commit its change starts from.
         """
         base_branch = changes.pull_request.base.commit
-        start = changes.commits.base_commit.object_hash
-        head = changes.commits.head_commit.object_hash
+        start = changes.commits.base_commit
+        head = changes.commits.head_commit
         if self.git.merge_base(first=base_branch, second=start) != self.git.merge_base(
             first=base_branch, second=head
         ):
@@ -420,14 +418,12 @@ class MechanicalSplitter(HasGitCommandRunner):
         :return: An unpublished commit making them, on the commit the change starts
             from.
         """
-        return GitCommit(
-            object_hash=self.git.commit_files(
-                parent=changes.commits.base_commit.object_hash,
-                files={path.as_posix(): text for path, text in files.texts.items()},
-                message="Make the mechanical changes",
-                removed_paths=[path.as_posix() for path in files.removed],
-                copied_files=dict.fromkeys(files.copied, changes.commits.head_commit),
-            )
+        return self.git.commit_files(
+            parent=changes.commits.base_commit,
+            files={path.as_posix(): text for path, text in files.texts.items()},
+            message="Make the mechanical changes",
+            removed_paths=[path.as_posix() for path in files.removed],
+            copied_files=dict.fromkeys(files.copied, changes.commits.head_commit),
         )
 
     def committer_date(self, *, commit: GitCommit) -> datetime:

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.stack.exceptions import HistoryCutOff
 
 if TYPE_CHECKING:
@@ -203,7 +204,7 @@ class CurrentCheckout:
             if git.cut_off_commits(*references):
                 raise HistoryCutOff(
                     references=tuple(
-                        reference
+                        str(reference)
                         for reference in references
                         if git.cut_off_commits(reference)
                     )
@@ -291,20 +292,24 @@ class CurrentCheckout:
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
-                cls.resolved_on_fork(configuration=configuration, branch=candidate),
-                cls.resolved_on_fork(configuration=configuration, branch=container),
+                str(
+                    cls.resolved_on_fork(configuration=configuration, branch=candidate)
+                ),
+                str(
+                    cls.resolved_on_fork(configuration=configuration, branch=container)
+                ),
             )
 
         return is_contained_by
 
     @classmethod
-    def missing_references(cls, *references: str) -> list[str]:
+    def missing_references(cls, *references: UnresolvedRevision) -> list[str]:
         """
         :param references: References to look up.
         :return: The ones that name no commit here, in the order given.
         """
         return [
-            reference
+            str(reference)
             for reference in references
             if not cls.succeeds(
                 GitArgument.REVISION_PARSE,
@@ -315,7 +320,9 @@ class CurrentCheckout:
         ]
 
     @classmethod
-    def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
+    def resolved_on_fork(
+        cls, *, configuration: Configuration, branch: str
+    ) -> UnresolvedRevision:
         """
         :param configuration: The resolved configuration naming the fork remote.
         :param branch: A fork branch name.
@@ -324,7 +331,7 @@ class CurrentCheckout:
         """
         reference = configuration.reference_on_fork(name=branch)
         if cls.missing_references(reference):
-            raise UnresolvableReferenceError(reference=reference)
+            raise UnresolvableReferenceError(reference=str(reference))
         return reference
 
 

@@ -10,6 +10,9 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler_testing.constants.notes import ScratchBranch
@@ -175,7 +178,7 @@ class ForkedScratchRepository:
 
     # %% moving the three copies apart
 
-    def advance_upstream(self, *, commit_count: int) -> str:
+    def advance_upstream(self, *, commit_count: int) -> GitCommit:
         """
         Add commits to the upstream's default branch that neither this clone nor the fork
         has, leaving both where they were and the work branch checked out.
@@ -187,7 +190,7 @@ class ForkedScratchRepository:
             destination=self.upstream.url, commit_count=commit_count
         )
 
-    def advance_fork(self, *, commit_count: int) -> str:
+    def advance_fork(self, *, commit_count: int) -> GitCommit:
         """
         Add commits to the fork's default branch that this clone does not have, as another
         clone pushing to it does.
@@ -199,7 +202,9 @@ class ForkedScratchRepository:
             destination=FORK_REMOTE, commit_count=commit_count
         )
 
-    def advance_default_branch_of(self, *, destination: str, commit_count: int) -> str:
+    def advance_default_branch_of(
+        self, *, destination: str, commit_count: int
+    ) -> GitCommit:
         """
         Add commits to a remote's default branch that this clone does not have, leaving
         this clone's own copy where it was and the work branch checked out.
@@ -224,7 +229,7 @@ class ForkedScratchRepository:
         self.set_local_default_branch_to(commit=starting_point)
         return tip
 
-    def advance_local_default_branch(self) -> str:
+    def advance_local_default_branch(self) -> GitCommit:
         """
         Commit onto this clone's default branch alone, the one state a fast-forward cannot
         reconcile.
@@ -239,13 +244,15 @@ class ForkedScratchRepository:
         self.repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
         return self.local_default_branch_tip()
 
-    def set_local_default_branch_to(self, *, commit: str) -> None:
+    def set_local_default_branch_to(self, *, commit: GitCommit) -> None:
         """
         Move this clone's default branch without touching the fork's.
 
         :param commit: The commit to move it to.
         """
-        self.repository.run_git("update-ref", f"refs/heads/{DEFAULT_BRANCH}", commit)
+        self.repository.run_git(
+            "update-ref", f"refs/heads/{DEFAULT_BRANCH}", str(commit)
+        )
 
     def delete_local_default_branch(self) -> None:
         """
@@ -278,7 +285,7 @@ class ForkedScratchRepository:
             "update-ref", self.session_branch_tracking_reference, "HEAD"
         )
 
-    def commit_on_the_session_branch(self) -> str:
+    def commit_on_the_session_branch(self) -> GitCommit:
         """
         Commit work onto the checked-out session branch that neither the base nor the
         fork has.
@@ -289,7 +296,7 @@ class ForkedScratchRepository:
             relative_path="a-session-change.txt", content="unpushed work\n"
         )
         self.repository.commit_everything(message="work only this session has")
-        return self.commit_at(reference="HEAD")
+        return self.commit_at(revision=UnresolvedRevision.head)
 
     def publish_the_session_branch(self) -> None:
         """
@@ -368,27 +375,29 @@ class ForkedScratchRepository:
         """
         return f"refs/remotes/{FORK_REMOTE}/{SESSION_BRANCH}"
 
-    def commit_at(self, *, reference: str) -> str:
+    def commit_at(self, *, revision: Revision) -> GitCommit:
         """
-        :param reference: Any reference the clone can resolve.
+        :param revision: Any revision the clone can resolve.
         :return: The commit it names.
         """
-        return self.repository.run_git("rev-parse", reference).stdout.strip()
+        return self.repository.git.commit_at(revision=revision)
 
-    def local_default_branch_tip(self) -> str:
+    def local_default_branch_tip(self) -> GitCommit:
         """
         :return: The commit this clone's default branch points at.
         """
-        return self.commit_at(reference=f"refs/heads/{DEFAULT_BRANCH}")
+        return self.commit_at(
+            revision=UnresolvedRevision(expression=f"refs/heads/{DEFAULT_BRANCH}")
+        )
 
-    def fork_default_branch_tip(self) -> str:
+    def fork_default_branch_tip(self) -> GitCommit:
         """
         :return: The commit the fork's own default branch points at, read from the fork
             rather than from what this clone last saw of it.
         """
-        return self.repository.run_git(
-            "rev-parse", DEFAULT_BRANCH, cwd=self.fork.path
-        ).stdout.strip()
+        return GitCommandRunner(working_directory=self.fork.path).commit_at(
+            revision=UnresolvedRevision(expression=DEFAULT_BRANCH)
+        )
 
 
 # %% the fixture

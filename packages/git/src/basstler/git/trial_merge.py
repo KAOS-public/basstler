@@ -14,6 +14,7 @@ from basstler.git.commands import (
     HasGitCommandRunner,
     TransientGitSetting,
 )
+from basstler.git.revision import Revision
 from basstler.git.worktree import ScratchWorktree
 
 # %% what a merge gives
@@ -46,14 +47,14 @@ class TrialMerge(HasGitCommandRunner):
     A merge of one commit into another whose outcome is only looked at.
     """
 
-    base: str
+    base: Revision
     """
-    The reference naming the commit merged into.
+    The commit merged into.
     """
 
-    head: str
+    head: Revision
     """
-    The reference naming the commit merged.
+    The commit merged.
     """
 
     def result(self) -> TrialMergeResult:
@@ -68,8 +69,8 @@ class TrialMerge(HasGitCommandRunner):
             GitOption.NAME_ONLY,
             GitOption.NO_MESSAGES,
             GitOption.NUL_TERMINATED,
-            self.base,
-            self.head,
+            str(self.base),
+            str(self.head),
         )
         if merge.exit_status == GitMergeTreeExitCode.USAGE:
             return self._result_in_a_worktree()
@@ -88,17 +89,16 @@ class TrialMerge(HasGitCommandRunner):
         own, removed afterwards.
         """
         base, head = (
-            self.git.run("rev-parse", GitOption.VERIFY, f"{reference}^{{commit}}")
-            for reference in (self.base, self.head)
+            self.git.commit_at(revision=revision) for revision in (self.base, self.head)
         )
         repository = replace(self.git, settings=self._settings_of_a_worktree_merge())
-        with ScratchWorktree.added_to(git=repository, commit=base) as worktree:
+        with ScratchWorktree.added_to(git=repository, revision=base) as worktree:
             merge = worktree.attempt(
                 "merge",
                 GitOption.RECURSIVE_STRATEGY,
                 GitOption.NO_COMMIT,
                 GitOption.NO_FAST_FORWARD,
-                head,
+                str(head),
             )
             if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
                 merge.raise_if_failed()

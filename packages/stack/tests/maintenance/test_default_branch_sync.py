@@ -17,6 +17,7 @@ import pytest
 from basstler.directory_tree import DirectoryTree
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
@@ -97,12 +98,12 @@ def test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is(
     """
     Never moves the checked out branch but says how far behind it is.
     """
-    work_tip = forked.commit_at(reference="HEAD")
+    work_tip = forked.commit_at(revision=UnresolvedRevision.head)
     forked.advance_upstream(commit_count=2)
 
     report = sync(forked)
 
-    assert forked.commit_at(reference="HEAD") == work_tip
+    assert forked.commit_at(revision=UnresolvedRevision.head) == work_tip
     assert report.checked_out_branch_behind == 2
     assert str(report.checked_out_branch_behind) in report.render().splitlines()[-1]
 
@@ -118,7 +119,12 @@ def test_fast_forwards_a_session_branch_with_no_commits_of_its_own(
 
     report = sync(forked)
 
-    assert forked.commit_at(reference=f"refs/heads/{SESSION_BRANCH}") == upstream_tip
+    assert (
+        forked.commit_at(
+            revision=UnresolvedRevision(expression=f"refs/heads/{SESSION_BRANCH}")
+        )
+        == upstream_tip
+    )
     assert report.checked_out_branch == SESSION_BRANCH
     assert report.checked_out_branch_fast_forwarded == 2
     assert report.checked_out_branch_behind == 0
@@ -140,7 +146,9 @@ def test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding(
     assert report.checked_out_branch_fast_forwarded == 2
     assert (
         forked.repository.git.commit_or_none(
-            reference=forked.session_branch_tracking_reference
+            revision=UnresolvedRevision(
+                expression=forked.session_branch_tracking_reference
+            )
         )
         is None
     )
@@ -156,13 +164,19 @@ def test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has(
     forked.advance_upstream(commit_count=2)
     forked.start_a_session_branch()
     forked.publish_the_session_branch()
-    published_tip = forked.commit_at(reference=forked.session_branch_tracking_reference)
+    published_tip = forked.commit_at(
+        revision=UnresolvedRevision(expression=forked.session_branch_tracking_reference)
+    )
 
     report = sync(forked)
 
     assert report.checked_out_branch_fast_forwarded == 2
     assert (
-        forked.commit_at(reference=forked.session_branch_tracking_reference)
+        forked.commit_at(
+            revision=UnresolvedRevision(
+                expression=forked.session_branch_tracking_reference
+            )
+        )
         == published_tip
     )
     assert report.dropped_tracking_reference == ""
@@ -181,7 +195,14 @@ def test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own(
 
     report = sync(forked)
 
-    assert forked.commit_at(reference=forked.session_branch_tracking_reference) == work
+    assert (
+        forked.commit_at(
+            revision=UnresolvedRevision(
+                expression=forked.session_branch_tracking_reference
+            )
+        )
+        == work
+    )
     assert report.dropped_tracking_reference == ""
 
 
@@ -207,7 +228,14 @@ def test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have(
     )
 
     assert dropped == ""
-    assert forked.commit_at(reference=forked.session_branch_tracking_reference) == work
+    assert (
+        forked.commit_at(
+            revision=UnresolvedRevision(
+                expression=forked.session_branch_tracking_reference
+            )
+        )
+        == work
+    )
 
 
 def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way(
@@ -218,12 +246,12 @@ def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_w
     """
     forked.advance_upstream(commit_count=1)
     forked.start_a_session_branch()
-    starting_point = forked.commit_at(reference="HEAD")
+    starting_point = forked.commit_at(revision=UnresolvedRevision.head)
     forked.repository.write(relative_path=SHARED_FILE, content="an uncommitted edit\n")
 
     report = sync(forked)
 
-    assert forked.commit_at(reference="HEAD") == starting_point
+    assert forked.commit_at(revision=UnresolvedRevision.head) == starting_point
     assert report.checked_out_branch_fast_forwarded == 0
     assert report.checked_out_branch_behind == 1
 
@@ -255,13 +283,13 @@ def test_a_file_a_session_branch_ignores_is_not_overwritten_once_the_upstream_tr
     """
     repository = forked.repository
     forked.start_a_session_branch()
-    starting_point = forked.commit_at(reference="HEAD")
+    starting_point = forked.commit_at(revision=UnresolvedRevision.head)
     repository.write(relative_path="settings.txt", content="the upstream's\n")
     repository.commit_everything(message="track the settings")
     repository.run_git(
         "push", "--quiet", forked.upstream.url, f"HEAD:refs/heads/{DEFAULT_BRANCH}"
     )
-    repository.run_git("reset", "--quiet", "--hard", starting_point)
+    repository.run_git("reset", "--quiet", "--hard", str(starting_point))
     repository.write(relative_path=".git/info/exclude", content="settings.txt\n")
     ignored = TextFile(path=repository.project_root / "settings.txt")
     ignored.write(text="only here\n")
@@ -269,7 +297,7 @@ def test_a_file_a_session_branch_ignores_is_not_overwritten_once_the_upstream_tr
     report = sync(forked)
 
     assert ignored.read() == "only here\n"
-    assert forked.commit_at(reference="HEAD") == starting_point
+    assert forked.commit_at(revision=UnresolvedRevision.head) == starting_point
     assert report.checked_out_branch_fast_forwarded == 0
     assert report.checked_out_branch_behind == 1
     assert "settings.txt" in report.follow_up_rows[-1]
@@ -491,7 +519,7 @@ def test_fast_forwards_a_base_that_is_checked_out(forked: ForkedScratchRepositor
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
-    assert forked.commit_at(reference="HEAD") == upstream_tip
+    assert forked.commit_at(revision=UnresolvedRevision.head) == upstream_tip
 
 
 def test_reaches_the_upstream_through_its_remote_when_the_clone_has_one(
@@ -507,7 +535,11 @@ def test_reaches_the_upstream_through_its_remote_when_the_clone_has_one(
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
     assert (
-        forked.commit_at(reference=f"{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}")
+        forked.commit_at(
+            revision=UnresolvedRevision(
+                expression=f"{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}"
+            )
+        )
         == upstream_tip
     )
 
@@ -526,8 +558,12 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
 
     assert report.outcome is BaseOutcome.FAST_FORWARDED
     assert forked.commit_at(
-        reference=FetchedBranchReference.PERSONAL_NOTES
-    ) == forked.commit_at(reference=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
+    ) == forked.commit_at(
+        revision=UnresolvedRevision(
+            expression=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+        )
+    )
 
 
 # %% a refused move of a base checked out nowhere
@@ -623,8 +659,10 @@ def test_the_command_of_a_refused_reference_move_writes_over_no_ignored_file(
     move = ReferenceMove(
         worktree=forked.repository.project_root,
         command=sync(forked).refused_move.command,
-        reference=f"refs/heads/{DEFAULT_BRANCH}",
-        tip=forked.commit_at(reference=upstream_reference),
+        reference=UnresolvedRevision(expression=f"refs/heads/{DEFAULT_BRANCH}"),
+        tip=forked.commit_at(
+            revision=UnresolvedRevision(expression=upstream_reference)
+        ),
     )
 
     status = run_by_hand(move=move, forked=forked)
@@ -886,7 +924,7 @@ def test_follows_its_own_remote_when_no_upstream_is_named(
     assert report.upstream == forked.fork.repository.full_name
     assert report.fork_fast_forward is None
     assert forked.local_default_branch_tip() == fork_tip
-    assert forked.commit_at(reference="HEAD") == fork_tip
+    assert forked.commit_at(revision=UnresolvedRevision.head) == fork_tip
 
 
 def test_reports_a_clone_with_nothing_to_catch_up_with(

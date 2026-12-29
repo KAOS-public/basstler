@@ -14,6 +14,7 @@ import yaml
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
@@ -112,7 +113,7 @@ def fetch_notes(
         files={path.as_posix(): text for path, text in files.items() if path != absent},
         message="Write the notes",
     )
-    remote.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, tip)
+    remote.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, str(tip))
     return remote.github_repository
 
 
@@ -270,7 +271,11 @@ def test_notes_that_cannot_be_read_give_no_wider_page(
     fetch_notes(fork_checkout, SITE.site_url)
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
     git.run("checkout", "-b", ITEM.branch)
-    lose_file(git=git, commit=FetchedBranchReference.PERSONAL_NOTES, path=lost)
+    lose_file(
+        git=git,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
+        path=lost,
+    )
 
     with pytest.raises(GitCommandFailed):
         session_notes(fork_checkout).page_url(site=SITE)
@@ -386,7 +391,7 @@ def test_a_hub_file_that_cannot_be_read_is_not_reported_as_missing(
     fetch_notes(fork_checkout, SITE.site_url)
     lose_file(
         git=GitCommandRunner(working_directory=fork_checkout.project_root),
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

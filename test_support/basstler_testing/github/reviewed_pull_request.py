@@ -16,6 +16,7 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubFullReader, GitHubResponse, HttpMethod
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_changes import (
@@ -245,7 +246,7 @@ def commit_tree(
     for path, text in tree.files().items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=tree.name)
-    return GitCommit(object_hash=scratch_repository.git.commit_at(reference="HEAD"))
+    return scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
 
 
 @pytest.fixture

@@ -12,11 +12,13 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import CommitTrailer, GitCommandResult, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -301,7 +303,7 @@ class ActionInstallation:
         return self.state_at(branch=branch, tip=branch.read_tip())
 
     def state_at(
-        self, *, branch: RemoteBranch, tip: str | None
+        self, *, branch: RemoteBranch, tip: GitCommit | None
     ) -> tuple[InstallationState, str | None]:
         """
         :meth:`state`, of a commit already fetched.
@@ -309,7 +311,7 @@ class ActionInstallation:
         :param tip: The branch's tip, ``None`` where the fork has no such branch.
         """
         workflow = (
-            branch.repository.git.file_at(commit=tip, path=ActionFile.WORKFLOW)
+            branch.repository.git.file_at(revision=tip, path=ActionFile.WORKFLOW)
             if tip
             else None
         )
@@ -320,7 +322,7 @@ class ActionInstallation:
         if installed is not None and self.is_older_than(installed=installed):
             return InstallationState.NEWER, installed
         written = {
-            path: branch.repository.git.file_at(commit=tip, path=path)
+            path: branch.repository.git.file_at(revision=tip, path=path)
             for path in self.files
         }
         if written == self.files:
@@ -418,7 +420,8 @@ class AbandonedRequests:
             identifier
             for identifier in old
             if self.git.trailer_value(
-                commit=f"{local}/{identifier}", trailer=CommitTrailer.ACTION_REQUEST
+                revision=UnresolvedRevision(expression=f"{local}/{identifier}"),
+                trailer=CommitTrailer.ACTION_REQUEST,
             )
             == identifier
         ]

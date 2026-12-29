@@ -16,6 +16,7 @@ from krrood.exceptions import DataclassException
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.personal_notes.exceptions import (
@@ -72,7 +73,9 @@ A remote configured as a URL holding a credential.
         NotesRepositoryUnresolvedError(notes_remote=REMOTE),
         NotesRepositoryNotReachedError(remote=REMOTE),
         NotesNotStoredError(remote=REMOTE, git_directory=Path(".git")),
-        NotesPushUnconfirmedError(branch="notes", remote=REMOTE, commit="a-commit"),
+        NotesPushUnconfirmedError(
+            branch="notes", remote=REMOTE, commit=GitCommit(object_hash="a-commit")
+        ),
         PointerNotFollowedError(remote=REMOTE),
         PointerToNoOtherRepositoryError(remote=REMOTE),
         PublicationPushRefusedError(

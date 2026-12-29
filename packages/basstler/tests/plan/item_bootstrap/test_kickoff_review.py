@@ -456,7 +456,10 @@ def test_a_published_base_merged_in_is_no_work_of_the_item(
     """
     advance_published_base(opened_repository)
     opened_repository.run_git(
-        "merge", "--quiet", "--no-edit", owed_review(opened_repository).base_reference
+        "merge",
+        "--quiet",
+        "--no-edit",
+        str(owed_review(opened_repository).base_reference),
     )
     push_work(opened_repository)
     assert kickoff_end.answer(turn=quiet_turn) is None

@@ -104,7 +104,9 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     assert context.title == PromotionSampleText.TITLE
     assert context.description == PromotionSampleText.SUMMARY
     assert context.commit_subjects == tuple(subjects)
-    assert context.compared_with == reader.stack.configuration.upstream_base_reference
+    assert context.compared_with == str(
+        reader.stack.configuration.upstream_base_reference
+    )
     assert context.change_size == ChangeSize.from_file_changes(
         changes=[
             FileChange(

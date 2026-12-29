@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import (
     NotesBranchFetch,
@@ -20,6 +21,7 @@ from basstler.git.personal_notes import (
 )
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -114,7 +116,10 @@ def test_notes_are_fetched_while_another_session_fetches_them(notes_repository):
 
     assert (
         branch.git.read_file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES, path=NOTES_FILE.as_posix()
+            revision=UnresolvedRevision(
+                expression=FetchedBranchReference.PERSONAL_NOTES
+            ),
+            path=NOTES_FILE.as_posix(),
         )
         == "second"
     )
@@ -267,7 +272,7 @@ def test_a_remote_whose_path_is_not_utf_8_serves_the_branch(
     assert branch.text_of(path=NOTES_FILE) == "- a rule"
 
 
-def advance_notes(repository: ScratchRepository) -> str:
+def advance_notes(repository: ScratchRepository) -> GitCommit:
     """
     Publish one more commit to the notes branch, without fetching it.
 

@@ -14,6 +14,8 @@ from typing import Any
 
 import pytest
 
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubFullReader,
@@ -22,7 +24,6 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.pull_request_changes import (
@@ -112,7 +113,7 @@ class FileListingWriter(GitHubWriter):
     entry of :attr:`pages`, and every other request with an empty result.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit the listing reports.
     """
@@ -292,17 +293,15 @@ def commit_trees(
     for path, text in base_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     scratch_repository.run_git("rm", "-r", "--quiet", ".")
     for path, text in head_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=head_message)
     return CommitRange(
         git=scratch_repository.git,
-        base_commit=GitCommit(object_hash=base_commit),
-        head_commit=GitCommit(
-            object_hash=scratch_repository.git.commit_at(reference="HEAD")
-        ),
+        base_commit=base_commit,
+        head_commit=scratch_repository.git.commit_at(revision=UnresolvedRevision.head),
     )
 
 

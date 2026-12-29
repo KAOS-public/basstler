@@ -22,6 +22,8 @@ from basstler.git.commands import (
     ProposedPush,
     PushLease,
 )
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.stack.commit_move import RefusalReason
 from basstler.github.constants import MergeableState
 from basstler.maintenance.commands import RestackCommand
@@ -320,7 +322,9 @@ def test_a_conflicting_integration_pushes_nothing_and_names_the_files(
     )
 
 
-def a_local_commit_never_published(fork_checkout: ForkCheckout, branch: str) -> str:
+def a_local_commit_never_published(
+    fork_checkout: ForkCheckout, branch: str
+) -> GitCommit:
     """
     Commit on a branch without publishing it, as a resolved conflict is before its push.
 
@@ -357,7 +361,7 @@ def test_a_branch_holding_commits_the_fork_lacks_is_left_as_it_is(
 
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
     assert child.outcome == RestackOutcome.UNPUBLISHED_LOCAL_COMMITS
-    assert fork_checkout.run_git("rev-parse", StackBranch.CHILD) == unpublished
+    assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) == unpublished
     assert (
         fork_checkout.published_commit(
             remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
@@ -453,7 +457,7 @@ def test_a_restacked_branch_another_worktree_has_checked_out_stays_there(
     other = a_worktree_on(
         fork_checkout, branch=StackBranch.CHILD, path=tmp_path / "other"
     )
-    before = other.commit_at(reference="HEAD")
+    before = other.commit_at(revision=UnresolvedRevision.head)
 
     outcomes = restack(
         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
@@ -464,7 +468,7 @@ def test_a_restacked_branch_another_worktree_has_checked_out_stays_there(
     assert fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD) == (
         child.pushed_commit
     )
-    assert other.commit_at(reference="HEAD") == before
+    assert other.commit_at(revision=UnresolvedRevision.head) == before
     assert other.run("status", GitOption.PORCELAIN) == ""
 
 
@@ -483,7 +487,7 @@ def test_a_branch_another_worktree_rebases_stays_with_an_old_git(
     other = a_worktree_on(
         fork_checkout, branch=StackBranch.CHILD, path=tmp_path / "other"
     )
-    before = other.commit_at(reference="HEAD")
+    before = other.commit_at(revision=UnresolvedRevision.head)
     other.attempt("rebase", "--exec", "false", "HEAD~1")
 
     outcomes = restack(
@@ -549,7 +553,7 @@ def test_a_copy_left_in_another_worktree_is_reported_with_what_updates_it(
     assert child.unmoved_local_copy is not None
     assert (tmp_path / "other").as_posix() in child.unmoved_local_copy.reason
     other.run(*child.unmoved_local_copy.moving_command)
-    assert other.commit_at(reference="HEAD") == child.pushed_commit
+    assert other.commit_at(revision=UnresolvedRevision.head) == child.pushed_commit
 
 
 def test_a_copy_left_for_a_worktree_that_is_gone_is_reported_with_the_way_out(
@@ -608,7 +612,10 @@ def test_a_commit_taken_off_the_fork_stays_on_the_local_copy(
     assert git.local_commit(branch=StackBranch.CHILD) == taken_off
     assert child.unmoved_local_copy is not None
     git.run(*child.unmoved_local_copy.moving_command)
-    assert git.commit_at(reference="HEAD~1") == child.pushed_commit
+    assert (
+        git.commit_at(revision=UnresolvedRevision(expression="HEAD~1"))
+        == child.pushed_commit
+    )
     assert git.run("show", "HEAD:a-later-file") == "taken off the fork"
 
 
@@ -673,7 +680,9 @@ def test_a_rebase_moves_no_other_branch_where_git_is_set_to(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.run_git("branch", "outside", StackBranch.CHILD)
-    before = fork_checkout.git.commit_at(reference="outside")
+    before = fork_checkout.git.commit_at(
+        revision=UnresolvedRevision(expression="outside")
+    )
     fork_checkout.run_git("config", "rebase.updateRefs", "true")
     fork_checkout.commit_on(
         branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
@@ -685,7 +694,10 @@ def test_a_rebase_moves_no_other_branch_where_git_is_set_to(
         RecordingPullRequests(),
     )
 
-    assert fork_checkout.git.commit_at(reference="outside") == before
+    assert (
+        fork_checkout.git.commit_at(revision=UnresolvedRevision(expression="outside"))
+        == before
+    )
 
 
 def test_an_integration_stopped_before_it_began_is_not_reported_as_a_conflict(
@@ -777,7 +789,7 @@ def test_a_clone_following_only_the_base_publishes_a_rebased_branch(
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
     assert child.outcome == RestackOutcome.PUSHED
     published = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
-    assert fork_checkout.run_git("rev-parse", f"{published}~1") == parent_tip
+    assert fork_checkout.git.parents_of(revision=published) == (parent_tip,)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -792,11 +804,11 @@ class PushFetchedDuringTheRebase(GitCommandRunner):
     The clone the other commit is pushed and fetched from.
     """
 
-    def rebase(self, *, reference: str) -> GitCommandResult:
+    def rebase(self, *, revision: Revision) -> GitCommandResult:
         """
         See :meth:`GitCommandRunner.rebase`.
         """
-        rebased = super().rebase(reference=reference)
+        rebased = super().rebase(revision=revision)
         published = f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
         pushed = self.clone.run_git(
             "commit-tree", f"{published}^{{tree}}", "-p", published, "-m", "pushed"
@@ -838,7 +850,7 @@ def test_a_push_fetched_during_a_restack_is_not_overwritten(
     pushed = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
     assert (
         child.outcome,
-        fork_checkout.run_git("log", "-1", "--format=%s", pushed),
+        fork_checkout.run_git("log", "-1", "--format=%s", str(pushed)),
     ) == (RestackOutcome.PUSH_REJECTED, "pushed")
 
 
@@ -992,8 +1004,10 @@ def test_a_shallow_clone_with_a_common_commit_leaves_the_branch_as_published(
     published = fork_checkout.commit_on_the_fork(branch=StackBranch.PARENT)
     shallow = a_clone(fork_checkout, depth=2, parent_directory=tmp_path)
     assert shallow.git.share_history(
-        first=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}",
-        second=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}",
+        first=UnresolvedRevision(expression=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}"),
+        second=UnresolvedRevision(
+            expression=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+        ),
     )
 
     outcome = restack_the_rebased_parent(shallow)
@@ -1034,8 +1048,10 @@ def test_a_merge_in_a_shallow_clone_brings_back_nothing_the_base_deleted(
         a_board_entry(StackPullRequestNumber.PARENT, StackBranch.PARENT, UPSTREAM_BASE)
     ]
     assert shallow.git.share_history(
-        first=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}",
-        second=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}",
+        first=UnresolvedRevision(expression=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}"),
+        second=UnresolvedRevision(
+            expression=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+        ),
     )
 
     (refused,) = restack(a_stack(shallow, board), shallow.git, RecordingPullRequests())
@@ -1046,7 +1062,7 @@ def test_a_merge_in_a_shallow_clone_brings_back_nothing_the_base_deleted(
     (pushed,) = restack(a_stack(shallow, board), shallow.git, RecordingPullRequests())
     assert pushed.outcome is RestackOutcome.PUSHED
     assert FixtureFile.ON_THE_BASE not in shallow.run_git(
-        "ls-tree", "--name-only", pushed.pushed_commit
+        "ls-tree", "--name-only", str(pushed.pushed_commit)
     )
 
 
@@ -1068,7 +1084,7 @@ def test_a_merge_of_branches_that_merged_each_other_keeps_a_file_one_restored(
     )
     delete_the_base_file(fork_checkout)
     deletion = fork_checkout.run_git("rev-parse", UPSTREAM_BASE)
-    fork_checkout.run_git("merge", "--quiet", "--no-edit", first_of_the_branch)
+    fork_checkout.run_git("merge", "--quiet", "--no-edit", str(first_of_the_branch))
     fork_checkout.commit_on(
         branch=UPSTREAM_BASE,
         name=fork_checkout.own_file(branch=UPSTREAM_BASE),
@@ -1090,7 +1106,7 @@ def test_a_merge_of_branches_that_merged_each_other_keeps_a_file_one_restored(
     pushed = restack_the_parent(shallow)
     assert pushed.outcome is RestackOutcome.PUSHED
     assert FixtureFile.ON_THE_BASE in shallow.run_git(
-        "ls-tree", "--name-only", pushed.pushed_commit
+        "ls-tree", "--name-only", str(pushed.pushed_commit)
     )
 
 
@@ -1171,14 +1187,15 @@ def test_a_restack_s_merge_is_not_replaced_from_a_common_commit_that_is_too_old(
     delete_the_base_file(fork_checkout)
     shallow = a_clone(fork_checkout, depth=4, parent_directory=tmp_path)
     assert shallow.git.may_miss_a_common_commit(
-        first=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}", second=f"{first_merge}^1"
+        first=UnresolvedRevision(expression=f"{RemoteName.ORIGIN}/{UPSTREAM_BASE}"),
+        second=UnresolvedRevision(expression=f"{first_merge}^1"),
     )
 
     pushed = restack_the_parent(shallow)
 
     assert pushed.outcome is RestackOutcome.PUSHED
     assert FixtureFile.ON_THE_BASE not in shallow.run_git(
-        "ls-tree", "--name-only", pushed.pushed_commit
+        "ls-tree", "--name-only", str(pushed.pushed_commit)
     )
 
 
@@ -1309,7 +1326,8 @@ def test_a_branch_that_moved_under_the_pass_is_incorporated_rather_than_overwrit
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
     assert child.outcome == RestackOutcome.PUSHED
     assert fork_checkout.git.contains(
-        candidate=somebody_else_s, descendant=f"origin/{StackBranch.CHILD}"
+        candidate=somebody_else_s,
+        descendant=UnresolvedRevision(expression=f"origin/{StackBranch.CHILD}"),
     )
 
 
@@ -1337,10 +1355,10 @@ def test_a_rebase_whose_lease_has_expired_is_rejected_rather_than_forced_through
         content="not ours\n",
     )
     fork_checkout.run_git(
-        "update-ref", f"refs/remotes/origin/{StackBranch.CHILD}", stale
+        "update-ref", f"refs/remotes/origin/{StackBranch.CHILD}", str(stale)
     )
     fork_checkout.run_git("checkout", "--quiet", "--detach")
-    fork_checkout.run_git("branch", "--force", StackBranch.CHILD, stale)
+    fork_checkout.run_git("branch", "--force", StackBranch.CHILD, str(stale))
 
     outcomes = restack(
         a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),

@@ -17,6 +17,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
+from basstler.git.revision import UnresolvedRevision
 from basstler.locations import PathEnumeration, WorkspaceLocation
 from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (
@@ -485,7 +486,7 @@ class BasstlerSource:
         :param repository: The repository to read.
         :return: The commit it has checked out.
         """
-        return GitCommit(object_hash=repository.git.commit_at(reference="HEAD"))
+        return repository.git.commit_at(revision=UnresolvedRevision.head)
 
     def synced_arguments(self) -> list[list[str]]:
         """
@@ -595,7 +596,7 @@ def test_the_clone_installed_from_holds_the_commit_asked_for(
 
     assert completed.returncode == 0, completed.stderr
     clone = GitCommandRunner(working_directory=home / "basstler")
-    assert clone.commit_at(reference="HEAD") == basstler_source.commit.object_hash
+    assert clone.commit_at(revision=UnresolvedRevision.head) == basstler_source.commit
     assert (home / "basstler" / BasstlerWorkspaceFile.PROJECT).is_file()
 
 

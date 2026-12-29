@@ -16,8 +16,10 @@ from pathlib import PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import Issue, IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -161,7 +163,7 @@ class HandoverOffer:
             name=f"{self.branch_namespace}/{first}-{digest}",
         )
 
-    def commit_handover_onto_base(self) -> str:
+    def commit_handover_onto_base(self) -> GitCommit:
         """
         Commit the handover's files onto the base branch as it is now.
 
@@ -259,12 +261,12 @@ class HandoverPullRequest(PullRequestReference):
     """
 
     @classproperty
-    def fetched_head_reference(cls) -> str:
+    def fetched_head_reference(cls) -> UnresolvedRevision:
         """
         Where the head of the handover pull request last read is kept, so no other fetch
         moves it.
         """
-        return "refs/basstler/plan-handover"
+        return UnresolvedRevision(expression="refs/basstler/plan-handover")
 
     def read_carried_handover(self, *, git: GitCommandRunner) -> PlanHandover:
         """
@@ -286,7 +288,9 @@ class HandoverPullRequest(PullRequestReference):
                     "show", f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
-                for path in git.paths_at(directory, commit=self.fetched_head_reference)
+                for path in git.paths_at(
+                    directory, revision=self.fetched_head_reference
+                )
             }
         )
 

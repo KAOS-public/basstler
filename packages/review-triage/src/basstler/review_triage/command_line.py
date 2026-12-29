@@ -14,6 +14,7 @@ from cyclopts import App, Group, Parameter, validators
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitSubcommand, GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request import PullRequestDescription
@@ -159,7 +160,9 @@ class TriagePublication:
             viewer's last review.
         """
         if since is not None:
-            start: ComparisonStart = CommitStart(reference=since)
+            start: ComparisonStart = CommitStart(
+                revision=UnresolvedRevision(expression=since)
+            )
         elif last is not None:
             start = LastCommitsStart(count=last)
         elif from_merge_base:
@@ -581,8 +584,8 @@ def split_mechanical(
     )
     logger.info(
         f"#{pull_request} now makes its mechanical changes in "
-        f"{split.mechanical_commit.object_hash} and every other change in "
-        f"{split.remaining_commit.object_hash}; review the second: "
+        f"{split.mechanical_commit} and every other change in "
+        f"{split.remaining_commit}; review the second: "
         f"{reference.commit_url(commit=split.remaining_commit)}"
     )
     return ReviewTriageExitCode.SUCCESS

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commit import GitCommit
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
@@ -453,7 +454,11 @@ def test_restacked_branches_are_counted_rather_than_listed():
     report = MaintenanceReport(
         restacked=(
             an_outcome(StackBranch.PARENT, RestackOutcome.UP_TO_DATE),
-            an_outcome(StackBranch.CHILD, RestackOutcome.PUSHED, pushed_commit="abc"),
+            an_outcome(
+                StackBranch.CHILD,
+                RestackOutcome.PUSHED,
+                pushed_commit=GitCommit(object_hash="abc"),
+            ),
         )
     )
 
@@ -540,7 +545,7 @@ def test_a_refused_fast_forward_is_explained():
             outcome=FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
             upstream_reference="upstream/main",
             fork_reference="origin/main",
-            commit="a-commit",
+            commit=GitCommit(object_hash="a-commit"),
             explanation=explanation,
         )
     )

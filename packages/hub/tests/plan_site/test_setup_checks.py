@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubRestClient
 from basstler.github.exceptions import GitHubCredentialUnavailableError
 from basstler.github.repository import Repository
@@ -525,7 +526,7 @@ def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
     notes = clone.fetched_notes()
     lose_file(
         git=notes.branch.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

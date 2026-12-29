@@ -18,6 +18,7 @@ from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunne
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
 from basstler.git.worktree import BranchInUse, ScratchWorktree
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
@@ -354,13 +355,11 @@ class StackRestack:
         )
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
-            self.published[head] = GitCommit(
-                object_hash=git.commit_at(
-                    reference=self._fetched(branch=head).local_reference
-                )
+            self.published[head] = git.commit_at(
+                revision=self._fetched(branch=head).local_reference
             )
             local = git.local_commit(branch=head.name)
-            self.local_before[head] = GitCommit(object_hash=local) if local else None
+            self.local_before[head] = local
 
     # %% rebasing
 
@@ -390,7 +389,7 @@ class StackRestack:
                 conflicting_paths=conflict.paths,
             )
             return
-        tip = GitCommit(object_hash=worktree.commit_at(reference="HEAD"))
+        tip = worktree.commit_at(revision=UnresolvedRevision.head)
         is_current = tip == self.published[head]
         refusal = None if is_current else self._refusal_to_move(branch=head)
         if refusal is not None:
@@ -415,7 +414,7 @@ class StackRestack:
         """
         local = self.local_before[branch]
         return local is not None and not self.remote.git.contains(
-            candidate=local.object_hash, descendant=self.published[branch].object_hash
+            candidate=local, descendant=self.published[branch]
         )
 
     def _refusal_to_move(self, *, branch: Branch[Repository]) -> RefusalToMove | None:
@@ -429,7 +428,7 @@ class StackRestack:
         local = git.local_commit(branch=branch.name)
         if local is None:
             return None
-        write = git.attempt("update-ref", branch.reference, local, local)
+        write = git.attempt("update-ref", branch.reference, str(local), str(local))
         if not write.succeeded:
             return RefusalToMove(
                 outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
@@ -454,10 +453,8 @@ class StackRestack:
             onto = self.rebased_tips[parent]
             parent_published = self.published[parent]
         else:
-            onto = parent_published = GitCommit(
-                object_hash=self.remote.git.commit_at(
-                    reference=self._fetched(branch=parent).local_reference
-                )
+            onto = parent_published = self.remote.git.commit_at(
+                revision=self._fetched(branch=parent).local_reference
             )
         return BranchRebase(
             onto=onto,
@@ -619,10 +616,10 @@ class StackRestack:
         refusal = self._refusal_to_move(branch=branch)
         if refusal is not None:
             return refusal.message
-        before, tip = self.local_before[branch], self.rebased_tips[branch].object_hash
-        guard = before.object_hash if before else ""
+        before, tip = self.local_before[branch], self.rebased_tips[branch]
+        guard = str(before or "")
         if git.checked_out_branch() != branch.name:
-            move = git.attempt("update-ref", branch.reference, tip, guard)
+            move = git.attempt("update-ref", branch.reference, str(tip), guard)
             return "" if move.succeeded else move.error_output
         unmoved = git.attempt("update-ref", branch.reference, guard, guard)
         if not unmoved.succeeded:
@@ -633,7 +630,7 @@ class StackRestack:
             GitOption.NO_OVERWRITE_IGNORED,
             GitOption.MOVE_AND_CHECK_OUT,
             branch.name,
-            tip,
+            str(tip),
         )
         # A hook of the project's may fail the checkout once the branch has moved.
         moved = git.local_commit(branch=branch.name) == tip

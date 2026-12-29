@@ -248,7 +248,7 @@ class CommitModules(DefinitionSearch):
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
             DefinitionLinePattern.DEFINITION,
-            self.tree.commit,
+            str(self.tree.commit),
             GitOption.END_OF_OPTIONS,
             *PythonFilePattern,
         )
@@ -278,7 +278,7 @@ class CommitModules(DefinitionSearch):
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
             DefinitionLinePattern.CLASS_HEADER_WITH_BASES,
-            self.tree.commit,
+            str(self.tree.commit),
             GitOption.END_OF_OPTIONS,
             *PythonFilePattern,
         )
@@ -337,7 +337,7 @@ class CommitModules(DefinitionSearch):
             GitOption.FIXED_STRINGS,
             GitOption.PATTERN,
             word,
-            self.tree.commit,
+            str(self.tree.commit),
             GitOption.END_OF_OPTIONS,
             *PythonFilePattern,
         )

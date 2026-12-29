@@ -21,6 +21,8 @@ from krrood.patterns.interface import Interface
 
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import EnvironmentFlag
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
@@ -72,7 +74,7 @@ class FetchedNotes:
     The remote, which a save of an edit to these notes is pushed to.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit it served.
     """
@@ -163,10 +165,12 @@ class NotesToSave:
         """
         remote = self.branch.location.remote
         commit = self.branch.git.commit_or_none(
-            reference=self.branch.address_reference(remote=remote)
+            revision=UnresolvedRevision(
+                expression=self.branch.address_reference(remote=remote)
+            )
         )
         if commit is None or commit != self.branch.git.commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
+            revision=self.branch.fetched_revision
         ):
             return None
         fetched = FetchedNotes(remote=remote, commit=commit)
@@ -204,7 +208,9 @@ class NotesToSave:
             meanwhile, refused where the remote cannot be read, or holds a pointer and
             is not named for the notes.
         """
-        own_reference = f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
+        own_reference = UnresolvedRevision(
+            expression=f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
+        )
         branch_reference = f"refs/heads/{self.branch.location.branch}"
         if not self.branch.git.attempt(
             "fetch",
@@ -215,8 +221,10 @@ class NotesToSave:
             f"+{branch_reference}:{own_reference}",
         ).succeeded:
             return self.explain_failed_fetch(remote=remote)
-        commit = self.branch.git.commit_at(reference=own_reference)
-        self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
+        commit = self.branch.git.commit_at(revision=own_reference)
+        self.branch.git.attempt(
+            "update-ref", GitOption.DELETE_REFERENCE, str(own_reference)
+        )
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
         if self.is_remote_named() and remote == self.branch.location.remote:
@@ -260,7 +268,7 @@ class NotesToSave:
             self.branch.source_reference(remote=fetched.remote),
             self.branch.address_reference(remote=fetched.remote),
         ):
-            self.branch.git.attempt("update-ref", reference, fetched.commit)
+            self.branch.git.attempt("update-ref", reference, str(fetched.commit))
 
     def pointer_refusal(
         self, *, fetched: FetchedNotes
@@ -311,7 +319,7 @@ class ScratchWorktree:
     The clone the worktree belongs to.
     """
 
-    commit: str = FetchedBranchReference.PERSONAL_NOTES
+    revision: Revision = PersonalNotesBranch.fetched_revision
     """
     What is checked out, by default what the clone fetched last.
     """
@@ -336,7 +344,7 @@ class ScratchWorktree:
                 GitOption.DETACH,
                 GitOption.QUIET,
                 str(self.directory),
-                self.commit,
+                str(self.revision),
             )
             removal_unless_added.pop_all()
         return replace(self.git, working_directory=self.directory)
@@ -463,7 +471,7 @@ class NotesBranchWriter:
         for _ in range(self.push_attempts):
             fetched = fetched or notes.fetch()
             with ScratchWorktree(
-                git=self.branch.git, commit=fetched.commit
+                git=self.branch.git, revision=fetched.commit
             ) as worktree:
                 edit.apply(root=worktree.working_directory)
                 worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
@@ -483,7 +491,8 @@ class NotesBranchWriter:
                 if push.succeeded:
                     notes.keep(
                         fetched=replace(
-                            fetched, commit=worktree.commit_at(reference="HEAD")
+                            fetched,
+                            commit=worktree.commit_at(revision=UnresolvedRevision.head),
                         )
                     )
                     return NotesWriteOutcome.PUSHED
@@ -493,10 +502,12 @@ class NotesBranchWriter:
                     raise NotesPushUnconfirmedError(
                         branch=self.branch.location.branch,
                         remote=fetched.remote,
-                        commit=worktree.commit_at(reference="HEAD"),
+                        commit=worktree.commit_at(revision=UnresolvedRevision.head),
                     )
                 fetched = after_push.notes
-                if worktree.contains(candidate="HEAD", descendant=fetched.commit):
+                if worktree.contains(
+                    candidate=UnresolvedRevision.head, descendant=fetched.commit
+                ):
                     return NotesWriteOutcome.PUSHED
                 if self._is_edit_held(worktree=worktree, commit=fetched.commit):
                     return NotesWriteOutcome.UNCHANGED
@@ -527,7 +538,7 @@ class NotesBranchWriter:
         )
 
     @staticmethod
-    def _is_edit_held(*, worktree: GitCommandRunner, commit: str) -> bool:
+    def _is_edit_held(*, worktree: GitCommandRunner, commit: GitCommit) -> bool:
         """
         :param worktree: The checkout holding the commit of the edit.
         :param commit: What the notes branch holds now.
@@ -540,6 +551,6 @@ class NotesBranchWriter:
                     "\n"
                 )
             )
-            for changed in ("HEAD", commit)
+            for changed in ("HEAD", str(commit))
         )
         return edited <= held
