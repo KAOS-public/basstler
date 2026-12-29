@@ -12,6 +12,9 @@ import pytest
 
 from basstler.git.commands import IntegrationStrategy
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import PullRequestReference
@@ -100,9 +103,14 @@ def child_refresh_branch(fork_checkout: ForkCheckout) -> str:
 def refresh_branches(fork_checkout: ForkCheckout) -> list[str]:
     """:return: Every refresh branch on the scratch fork."""
     listed = fork_checkout.run_git(
-        "ls-remote", "--heads", RemoteName.ORIGIN, f"{ActionBranch.REFRESHES}/*"
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
+        RemoteName.ORIGIN,
+        f"{ActionBranch.REFRESHES}/*",
     )
-    return [line.split("refs/heads/")[1] for line in listed.splitlines()]
+    return [
+        line.split(f"{ReferenceNamespace.BRANCHES}/")[1] for line in listed.splitlines()
+    ]
 
 
 # %% choosing what to refresh
@@ -239,7 +247,7 @@ def test_pushing_a_contributed_branch_refreshes_its_upstream_review(
     """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.CHILD)
     fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
 
     PushCommand().run(
@@ -283,7 +291,9 @@ def test_a_fork_whose_action_branch_cannot_be_fetched_is_asked_for_no_refresh(
     """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
-    fork_checkout.lock_reference(reference=action_branch(fork_checkout).local_reference)
+    fork_checkout.lock_reference(
+        reference=str(action_branch(fork_checkout).local_reference)
+    )
     maintenance = AlreadyResolvedPass.over(
         fork_checkout, a_board_with_the_child_contributed()
     )

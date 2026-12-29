@@ -14,6 +14,8 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_description import (
@@ -59,9 +61,12 @@ def test_a_failing_git_command_raises_rather_than_returning_nothing(
     make a push that did nothing indistinguishable from one that worked.
     """
     with pytest.raises(GitCommandFailed) as raised:
-        fork_checkout.git.run("rev-parse", "a-ref-that-does-not-exist")
+        fork_checkout.git.run(GitSubcommand.REVISION_PARSE, "a-ref-that-does-not-exist")
 
-    assert raised.value.arguments == ("rev-parse", "a-ref-that-does-not-exist")
+    assert raised.value.arguments == (
+        GitSubcommand.REVISION_PARSE,
+        "a-ref-that-does-not-exist",
+    )
     assert raised.value.status != 0
 
 
@@ -200,7 +205,13 @@ def test_every_worktree_of_a_repository_shares_one_board_outside_its_work_trees(
     which no checkout can commit and no install of the package holds.
     """
     worktree = tmp_path / "another-worktree"
-    fork_checkout.git.run("worktree", "add", "--quiet", "--detach", str(worktree))
+    fork_checkout.git.run(
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.DETACH,
+        str(worktree),
+    )
 
     from_the_checkout = fork_checkout.git.repository_state_path(
         location=StackStateLocation.BOARD

@@ -18,7 +18,11 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
-from basstler.git.command_options import GitOption
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git.revision import Revision
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
@@ -185,7 +189,9 @@ class Repository(GitRepository):
         """
         if name:
             return cls.parse(text=name)
-        return cls.from_remote_url(url=git.run("remote", "get-url", remote))
+        return cls.from_remote_url(
+            url=git.run(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
+        )
 
     @classmethod
     def from_configured_remote(
@@ -198,7 +204,11 @@ class Repository(GitRepository):
             git's rewrite of that URL.
         """
         return cls.from_remote_url(
-            url=git.run("config", GitOption.GET, f"remote.{remote}.url")
+            url=git.run(
+                GitSubcommand.CONFIGURATION,
+                GitOption.GET,
+                NamedConfigurationKey.REMOTE_URL.key(name=remote),
+            )
         )
 
     @staticmethod
@@ -526,14 +536,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/secrets/{secret}"
 
-    def contents_path(self, *, file_path: str, revision: str | None = None) -> str:
+    def contents_path(self, *, file_path: str, revision: Revision | None = None) -> str:
         """
         :param file_path: The file's path from the repository's root.
         :param revision: The branch or commit to read it at, ``None`` to write it.
         :return: The REST path of the file's contents.
         """
         path = f"{self.api_path}/contents/{quote(file_path)}"
-        return path if revision is None else f"{path}?ref={quote(revision)}"
+        return path if revision is None else f"{path}?ref={quote(str(revision))}"
 
     @property
     def git_references_path(self) -> str:
@@ -628,7 +638,7 @@ class PullRequestReference(IssueReference):
         :return: The page showing that commit's changes within the pull request, where
             they are reviewed.
         """
-        return f"{self.url}/commits/{commit.object_hash}"
+        return f"{self.url}/commits/{commit}"
 
     @property
     def api_url(self) -> str:
@@ -643,4 +653,4 @@ class PullRequestReference(IssueReference):
         The ref the repository keeps the pull request's head commit under, whichever
         repository its branch is on.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"

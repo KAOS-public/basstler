@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -194,12 +196,14 @@ def test_neither_script_shows_the_credential_of_the_notes_remote(
     address = "notes.example/owner/notes"
     url = f"https://user:{token}@{address}"
     notes_saving_repository.run_git(
-        "config",
-        f"url.{notes_saving_repository.notes_remote_path.as_posix()}.insteadOf",
+        GitSubcommand.CONFIGURATION,
+        NamedConfigurationKey.REPLACED_ADDRESS.key(
+            name=notes_saving_repository.notes_remote_path.as_posix()
+        ),
         url,
     )
     notes_saving_repository.run_git(
-        "config", PersonalNotesSetting.REMOTE.git_config_key, url
+        GitSubcommand.CONFIGURATION, PersonalNotesSetting.REMOTE.git_config_key, url
     )
     local_instructions = TextFile(
         path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS

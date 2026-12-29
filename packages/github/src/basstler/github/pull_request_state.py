@@ -16,6 +16,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import (
@@ -191,7 +192,7 @@ class PullRequestRecord:
     branch, ``None`` for one in a fork whose upstream was not read.
     """
 
-    head_commit: str | None = None
+    head_commit: GitCommit | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was
     read from does not say.

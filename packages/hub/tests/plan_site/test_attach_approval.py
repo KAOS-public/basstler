@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler_testing.constants.stack import RemoteName
 from basstler.session_tool import BuiltInTool, CloudSessionTool
@@ -77,7 +78,12 @@ def test_the_notes_repository_is_allowed_while_it_cannot_be_reached_yet(
         ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
     )
     unreachable = tmp_path / "github.com" / NOTES.owner / f"{NOTES.name}.git"
-    fork_checkout.run_git("remote", "set-url", RemoteName.ORIGIN, unreachable.as_uri())
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        unreachable.as_uri(),
+    )
 
     assert PlanRepositories.from_clone(
         project_root=fork_checkout.project_root

@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
@@ -47,7 +49,9 @@ def session_in_another_project(
     command works on the notes repository.
     """
     other_project = tmp_path / "another-project"
-    notes_repository.run_git("init", "--quiet", str(other_project))
+    notes_repository.run_git(
+        GitSubcommand.INITIALIZE, GitOption.QUIET, str(other_project)
+    )
     monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(other_project))
 
 

@@ -15,6 +15,8 @@ import pytest
 import basstler.setup
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.locations import (
     PluginLocation,
@@ -74,7 +76,9 @@ def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> InspectedClone:
     )
     project_root = tmp_path / "project"
     shutil.copytree(DatasetLocation.SET_UP_PROJECT, project_root)
-    GitCommandRunner(working_directory=project_root).run("init", "--quiet")
+    GitCommandRunner(working_directory=project_root).run(
+        GitSubcommand.INITIALIZE, GitOption.QUIET
+    )
     TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
         text="notes\n"
     )

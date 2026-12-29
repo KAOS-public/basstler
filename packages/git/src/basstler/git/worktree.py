@@ -13,11 +13,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.bash import LocatedProgram
 from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -94,13 +97,13 @@ class DetachedCheckout(CheckoutChange):
         :return: This detachment, once the checkout is off its branch.
         """
         if self.branch is not None:
-            self.git.run("checkout", GitOption.QUIET, GitOption.DETACH)
+            self.git.run(GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH)
         return self
 
     def undoing_command(self) -> tuple[str, ...]:
         if self.branch is None:
             return ()
-        return "checkout", GitOption.QUIET, self.branch.name
+        return GitSubcommand.CHECKOUT, GitOption.QUIET, self.branch.name
 
 
 # %% the worktree branches are switched in
@@ -121,11 +124,11 @@ class ScratchWorktree(CheckoutChange):
 
     @classmethod
     def added_to(
-        cls, *, git: GitCommandRunner, commit: str = "HEAD"
+        cls, *, git: GitCommandRunner, revision: Revision = UnresolvedRevision.head
     ) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
-        :param commit: The reference naming the commit to check out in it.
+        :param revision: The commit to check out in it.
         :return: The worktree, detached at the commit, to be used as a context manager so
             it is removed again.
         :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
@@ -137,12 +140,12 @@ class ScratchWorktree(CheckoutChange):
             removal_unless_added.callback(DirectoryTree(root=path).remove)
             removal_unless_added.push(added)
             git.run(
-                "worktree",
-                "add",
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
                 GitOption.QUIET,
                 GitOption.DETACH,
                 path.as_posix(),
-                commit,
+                str(revision),
             )
             removal_unless_added.pop_all()
         return added
@@ -155,8 +158,8 @@ class ScratchWorktree(CheckoutChange):
 
     def undoing_command(self) -> tuple[str, ...]:
         return (
-            "worktree",
-            "remove",
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
             GitOption.FORCE,
             str(self.worktree.working_directory),
         )
@@ -204,7 +207,7 @@ class BranchInUse:
         :return: The command that has git forget it, locked or not, and no other.
         """
         return (
-            *("git", "worktree", "remove"),
+            *(LocatedProgram.GIT, GitSubcommand.WORKTREE, WorktreeAction.REMOVE),
             *(GitOption.FORCE, GitOption.FORCE),
             worktree.as_posix(),
         )
