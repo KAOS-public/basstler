@@ -34,11 +34,12 @@ from basstler.github.pull_request_changes import (
     StartReason,
 )
 from basstler.github.repository import Repository
-from basstler.github.review_models import PageInfo
+from basstler.github.review_models import Author, PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.outputs import (
+from basstler.review_triage.file_listing import (
     FilesPageRequest,
+    FileViewedState,
     ListedFile,
     ListedFilesAnswer,
     ListedFilesPage,
@@ -112,7 +113,7 @@ class FileListingWriter(GitHubWriter):
     entry of :attr:`pages`, and every other request with an empty result.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit the listing reports.
     """
@@ -120,6 +121,17 @@ class FileListingWriter(GitHubWriter):
     pages: tuple[tuple[PurePosixPath, ...], ...]
     """
     The paths on each page of the listing, first page first.
+    """
+
+    viewed_states: dict[PurePosixPath, FileViewedState] = field(default_factory=dict)
+    """
+    The viewed state of each file the account asking ever viewed, by its path; every
+    other file is unviewed.
+    """
+
+    viewer: Author = field(default_factory=lambda: Author(login="reviewer"))
+    """
+    The account asking.
     """
 
     sent: list[GraphQLRequest] = field(default_factory=list)
@@ -157,10 +169,15 @@ class FileListingWriter(GitHubWriter):
         index = int(cursor) if cursor else 0
         next_page = index + 1
         page = ListedFilesPage(
-            tuple(ListedFile(path) for path in self.pages[index]),
+            tuple(
+                ListedFile(path, self.viewed_states.get(path, FileViewedState.UNVIEWED))
+                for path in self.pages[index]
+            ),
             PageInfo(next_page < len(self.pages), str(next_page)),
         )
-        answer = ListedFilesAnswer(ListedPullRequest(self.head_commit, page))
+        answer = ListedFilesAnswer(
+            ListedPullRequest(self.head_commit, page), self.viewer
+        )
         return GitHubResponse(body=GraphQLResponse(data=answer.to_json()).to_json())
 
 
@@ -170,7 +187,7 @@ def listing_of(triage: TriageOutcome) -> FileListingWriter:
     :return: A listing of every file it changes, on one page, at its triaged head.
     """
     return FileListingWriter(
-        head_commit=triage.pull_request.head.commit,
+        head_commit=triage.pull_request.head_commit,
         pages=(tuple(file.change.path for file in triage.files),),
     )
 

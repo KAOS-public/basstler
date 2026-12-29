@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.review_triage.command_names import ReviewTriageCommand
@@ -121,8 +122,8 @@ class FilesNotMarkedViewed(DataclassException):
 @dataclass(kw_only=True)
 class PullRequestHeadMoved(DataclassException):
     """
-    Raised when a pull request's head commit is no longer the one its files were triaged
-    at, so no file is marked viewed.
+    Raised when a pull request's head commit is no longer the one being triaged, so its
+    viewed states are those of other content and no file is marked viewed.
     """
 
     number: int
@@ -130,24 +131,24 @@ class PullRequestHeadMoved(DataclassException):
     The pull request's number.
     """
 
-    triaged_commit: str
+    triaged_commit: GitCommit
     """
-    The head commit the files were triaged at.
+    The head commit being triaged.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit now.
     """
 
     def error_message(self) -> str:
         return (
-            f"Pull request {self.number} moved from {self.triaged_commit} to "
-            f"{self.head_commit} since its files were triaged; nothing was marked viewed."
+            f"Pull request {self.number} moved from {self.triaged_commit.object_hash} "
+            f"to {self.head_commit.object_hash} during its triage; nothing was marked viewed."
         )
 
     def suggest_correction(self) -> str:
-        return "Run mark-viewed again to triage the new head commit."
+        return "Run the command again to triage the new head commit."
 
 
 @dataclass(kw_only=True)
