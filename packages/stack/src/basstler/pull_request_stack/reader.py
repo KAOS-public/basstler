@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubReader
 from basstler.github.git_objects import GitReference
 from basstler.github.repository import PullRequestReference, Repository
@@ -199,7 +200,7 @@ class PullRequestStackReader:
             )
         ]
         tips = [
-            reference.target.object_hash
+            GitCommit(object_hash=reference.target.object_hash)
             for reference in references
             if reference.name == branch.reference
         ]

@@ -18,6 +18,9 @@ import pytest
 import basstler.git
 import basstler.plan
 import basstler.playbook.turn_end
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.text_file import TextFile
 
@@ -74,7 +77,9 @@ def opened_repository(
     """
     monkeypatch.delenv(ClaudeCodeVariable.EFFORT, raising=False)
     opener = WorkOpener(project_root=bootstrap_repository.project_root)
-    bootstrap_repository.run_git("push", "--quiet", opener.remote, ScratchBranch.WORK)
+    bootstrap_repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, opener.remote, ScratchBranch.WORK
+    )
     opener.open(
         request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=PULL_REQUEST_NUMBER),
@@ -113,7 +118,7 @@ def push_work(repository: ScratchRepository) -> None:
     """
     Push the checked-out branch to its upstream.
     """
-    repository.run_git("push", "--quiet")
+    repository.run_git(RemoteSubcommand.PUSH, GitOption.QUIET)
 
 
 def owed_review(
@@ -135,15 +140,22 @@ def advance_published_base(repository: ScratchRepository) -> None:
     """
     Publish a commit on the base that the checkout's own copy of the base lacks.
     """
-    repository.run_git("switch", "--quiet", ScratchBranch.WORK)
+    repository.run_git(GitSubcommand.SWITCH, GitOption.QUIET, ScratchBranch.WORK)
     repository.write(
         relative_path="upstream.txt", content="work merged into the base meanwhile"
     )
     repository.commit_everything(message="Land other work")
     remote = WorkOpener(project_root=repository.project_root).remote
-    repository.run_git("push", "--quiet", remote, ScratchBranch.WORK)
-    repository.run_git("reset", "--quiet", "--hard", "HEAD~1")
-    repository.run_git("switch", "--quiet", NEW_BRANCH)
+    repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, remote, ScratchBranch.WORK
+    )
+    repository.run_git(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        f"{SymbolicReference.HEAD}~1",
+    )
+    repository.run_git(GitSubcommand.SWITCH, GitOption.QUIET, NEW_BRANCH)
 
 
 # %% what opening records
@@ -438,9 +450,9 @@ def test_a_base_the_checkout_lacks_is_not_yet_reviewed(
     """
     finish_work(opened_repository)
     opened_repository.run_git(
-        "update-ref",
-        "-d",
-        f"refs/remotes/{owed_review(opened_repository).base_reference}",
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{owed_review(opened_repository).base_reference}",
     )
     assert kickoff_end.answer(turn=quiet_turn) is None
 
@@ -456,7 +468,10 @@ def test_a_published_base_merged_in_is_no_work_of_the_item(
     """
     advance_published_base(opened_repository)
     opened_repository.run_git(
-        "merge", "--quiet", "--no-edit", owed_review(opened_repository).base_reference
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_EDIT,
+        str(owed_review(opened_repository).base_reference),
     )
     push_work(opened_repository)
     assert kickoff_end.answer(turn=quiet_turn) is None
@@ -471,7 +486,9 @@ def test_another_branch_checked_out_is_asked_nothing(
     Only the checked-out branch's owed review is asked for.
     """
     finish_work(opened_repository)
-    opened_repository.run_git("switch", "--quiet", "--create", "unrelated-work")
+    opened_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.QUIET, GitOption.CREATE, "unrelated-work"
+    )
     assert kickoff_end.answer(turn=quiet_turn) is None
 
 

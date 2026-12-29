@@ -114,7 +114,7 @@ class RunListing(ValidatedJSONModel):
             data=client.get(path=cls.path(repository=repository, branch=branch))
         )
 
-    def run_for_commit(self, *, commit: str) -> ListedRun | None:
+    def run_for_commit(self, *, commit: GitCommit) -> ListedRun | None:
         """
         :param commit: The commit a run was started for.
         :return: The latest run started for it, ``None`` when none was.

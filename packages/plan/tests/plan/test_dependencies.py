@@ -31,11 +31,8 @@ from basstler.plan.dependencies import (
 from basstler.plan.model import ItemStatus, ManifestKey, PlanManifest
 from basstler.plan.structure import Plan
 
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,

@@ -156,12 +156,10 @@ class ViewedFilesTriage:
         judged: list[JudgedFiles] = []
         for commit, paths in paths_by_commit.items():
             if not fetched.git.contains(
-                candidate=commit.object_hash, descendant=fetched.head_commit.object_hash
+                candidate=commit, descendant=fetched.head_commit
             ):
                 continue
-            changes = fetched.changes_since(
-                start=CommitStart(reference=commit.object_hash)
-            )
+            changes = fetched.changes_since(start=CommitStart(revision=commit))
             changed = paths & {change.path for change in changes.files}
             judged.append(JudgedFiles(changes=changes, paths=frozenset(changed)))
         return tuple(judged)

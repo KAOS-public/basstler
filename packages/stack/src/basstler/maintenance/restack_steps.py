@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
-from typing import Any
+from typing import Annotated, Any
 
 from basstler.git.commands import (
     CommitTrailer,
@@ -22,14 +22,17 @@ from basstler.git.commands import (
     IntegrationStrategy,
     ProposedPush,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
 from basstler.git.worktree import BranchInUse
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import ForkPullRequests
+from basstler.github.wire_form import CommitObjectHash
 from basstler.maintenance.posts import MaintenanceHandBackPost
 from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.commit_move import (
@@ -161,7 +164,7 @@ class BranchOutcome:
     Why the push was refused, empty unless the outcome is a refusal.
     """
 
-    pushed_commit: str | None = None
+    pushed_commit: Annotated[GitCommit | None, CommitObjectHash()] = None
     """
     The commit published, absent unless the outcome is a push.
     """
@@ -359,7 +362,7 @@ class BranchUnderRestack:
         return self.stack.configuration
 
     @property
-    def branch_reference(self) -> str:
+    def branch_reference(self) -> UnresolvedRevision:
         """:return: Where this checkout keeps the fork's copy of this branch."""
         return self.configuration.reference_on_fork(name=self.branch.name)
 
@@ -369,12 +372,10 @@ class BranchUnderRestack:
         The commit the fork had this branch at when the restack first asked, which every
         step starts from and the only one the push may replace.
         """
-        return GitCommit(
-            object_hash=self.git.commit_at(reference=self.branch_reference)
-        )
+        return self.git.commit_at(revision=self.branch_reference)
 
     @property
-    def parent_reference(self) -> str:
+    def parent_reference(self) -> UnresolvedRevision:
         """:return: The fork's copy of the parent being integrated."""
         return self.configuration.reference_on_fork(name=self.parent)
 
@@ -387,7 +388,7 @@ class BranchUnderRestack:
             f"Merge {self.parent_reference} into {self.branch.name}\n\n"
             f"{CommitTrailer.RESTACKED_PARENT}: {self.parent_reference}\n"
             f"{CommitTrailer.RESTACKED_PARENT_COMMIT}: "
-            f"{self.git.commit_at(reference=self.parent_reference)}"
+            f"{self.git.commit_at(revision=self.parent_reference)}"
         )
 
     def concluded(self, *, outcome: RestackOutcome, **detail: Any) -> BranchOutcome:
@@ -407,7 +408,7 @@ class BranchUnderRestack:
         )
 
     def move_local_copy(
-        self, *, before: str | None, pushed: str
+        self, *, before: GitCommit | None, pushed: GitCommit
     ) -> UnmovedLocalCopy | None:
         """
         Move this repository's own copy of the branch to what was published, making one
@@ -423,7 +424,7 @@ class BranchUnderRestack:
             return None
         reason = self._reason_to_leave_local_copy(before=before, local=local)
         if reason is None:
-            move = self.git.move_branch(branch=self.branch.name, reference=pushed)
+            move = self.git.move_branch(branch=self.branch.name, commit=pushed)
             if move.succeeded and before is None:
                 self.git.follow_remote_branch(
                     branch=self.branch.name, remote=self.configuration.fork_remote
@@ -434,16 +435,16 @@ class BranchUnderRestack:
         return UnmovedLocalCopy(
             reason=reason,
             moving_command=(
-                "rebase",
+                GitSubcommand.REBASE,
                 GitOption.ONTO,
-                pushed,
-                self.published_commit.object_hash,
+                str(pushed),
+                str(self.published_commit),
                 self.branch.name,
             ),
         )
 
     def _reason_to_leave_local_copy(
-        self, *, before: str | None, local: str | None
+        self, *, before: GitCommit | None, local: GitCommit | None
     ) -> str | None:
         """
         :param before: The commit the copy was at when the restack began.
@@ -458,7 +459,7 @@ class BranchUnderRestack:
         if using:
             return f"it {BranchInUse(worktrees=using).explanation}"
         if local is not None and not self.git.contains(
-            candidate=local, descendant=self.published_commit.object_hash
+            candidate=local, descendant=self.published_commit
         ):
             return f"it holds commits the fork's branch no longer has (at {local})"
         return None
@@ -572,12 +573,12 @@ class SupersededMerges:
     The runner to read history through.
     """
 
-    parent_reference: str
+    parent_reference: UnresolvedRevision
     """
     The fork's copy of the parent about to be integrated.
     """
 
-    def replacement_start_points(self, *, tip: str) -> list[str]:
+    def replacement_start_points(self, *, tip: GitCommit) -> list[GitCommit]:
         """
         :param tip: The branch's published tip.
         :return: The commit beneath each superseded merge at *tip*, deepest first, so a
@@ -586,24 +587,24 @@ class SupersededMerges:
         start_points = []
         commit = tip
         while self.is_superseded(commit=commit):
-            commit = self.git.parents_of(commit=commit)[0]
+            commit = self.git.parents_of(revision=commit)[0]
             start_points.append(commit)
         return start_points[::-1]
 
-    def is_superseded(self, *, commit: str) -> bool:
+    def is_superseded(self, *, commit: GitCommit) -> bool:
         """:param commit: A commit on the branch's own line.
         :return: Whether it is a restack's merge the parent's current tip supersedes."""
-        match self.git.parents_of(commit=commit):
+        match self.git.parents_of(revision=commit):
             case (own_line, merged_in):
                 return (
                     self.git.trailer_value(
-                        commit=commit, trailer=CommitTrailer.RESTACKED_PARENT
+                        revision=commit, trailer=CommitTrailer.RESTACKED_PARENT
                     )
                     != ""
                     and self.git.trailer_value(
-                        commit=commit, trailer=CommitTrailer.RESTACKED_PARENT_COMMIT
+                        revision=commit, trailer=CommitTrailer.RESTACKED_PARENT_COMMIT
                     )
-                    == merged_in
+                    == merged_in.object_hash
                     and not self.git.contains(
                         candidate=own_line, descendant=self.parent_reference
                     )
@@ -611,7 +612,7 @@ class SupersededMerges:
                         self.parent_reference, own_line, candidate=merged_in
                     )
                     and self.git.automatic_merge_tree(first=own_line, second=merged_in)
-                    == self.git.tree_of(commit=commit)
+                    == self.git.tree_of(revision=commit)
                 )
             case _:
                 return False
@@ -709,7 +710,7 @@ class SkipBranchAlreadyCurrent(RestackStep):
         :return: An up-to-date outcome when nothing has to move, otherwise ``None``."""
         if restacking.git.contains(
             candidate=restacking.parent_reference,
-            descendant=restacking.published_commit.object_hash,
+            descendant=restacking.published_commit,
         ):
             return restacking.concluded(outcome=RestackOutcome.UP_TO_DATE)
         return None
@@ -730,7 +731,7 @@ class LeaveUnpublishedLocalCommits(RestackStep):
             contained in the fork's and never was the fork's, otherwise ``None``."""
         git = restacking.git
         local = git.local_commit(branch=restacking.branch.name)
-        published = restacking.published_commit.object_hash
+        published = restacking.published_commit
         if (
             local is None
             or git.contains(candidate=local, descendant=published)
@@ -758,7 +759,7 @@ class RefuseWithoutTheSharedHistory(RestackStep):
             none is missing or git itself refuses the merge without a common commit."""
         git = restacking.git
         parent = restacking.parent_reference
-        published = restacking.published_commit.object_hash
+        published = restacking.published_commit
         remote = restacking.configuration.fork_remote
         rebases = restacking.strategy is IntegrationStrategy.REBASE
         # A rebase replays each commit the clone does not see in the parent.
@@ -830,7 +831,7 @@ class IntegrateParent(RestackStep):
         :return: The integration that stands - the deepest merge replacing superseded
             merges that succeeded, otherwise the one onto the published tip.
         """
-        tip = restacking.published_commit.object_hash
+        tip = restacking.published_commit
         if restacking.strategy is IntegrationStrategy.REBASE:
             return cls._integrate_onto(restacking=restacking, start_point=tip)
         superseded = SupersededMerges(
@@ -851,7 +852,7 @@ class IntegrateParent(RestackStep):
 
     @staticmethod
     def _integrate_onto(
-        *, restacking: BranchUnderRestack, start_point: str
+        *, restacking: BranchUnderRestack, start_point: GitCommit
     ) -> GitCommandResult:
         """
         :param restacking: The branch being restacked.
@@ -859,11 +860,11 @@ class IntegrateParent(RestackStep):
         :return: The finished integration of the parent's tip.
         """
         git = restacking.git
-        git.check_out_detached(reference=start_point)
+        git.check_out_detached(revision=start_point)
         if restacking.strategy is IntegrationStrategy.REBASE:
-            return git.rebase(reference=restacking.parent_reference)
+            return git.rebase(revision=restacking.parent_reference)
         return git.merge(
-            reference=restacking.parent_reference, message=restacking.merge_message
+            revision=restacking.parent_reference, message=restacking.merge_message
         )
 
 
@@ -884,8 +885,8 @@ class RefuseAnUnsafeMove(RestackStep):
                     source=restacking.branch.name,
                     destination=restacking.branch.name,
                     destination_remote=restacking.configuration.fork_remote,
-                    detached_commit=GitCommit(
-                        object_hash=restacking.git.commit_at(reference="HEAD")
+                    detached_commit=restacking.git.commit_at(
+                        revision=UnresolvedRevision.head
                     ),
                 )
             )
@@ -916,8 +917,8 @@ class PublishBranch(RestackStep):
                 branch=restacking.branch.name,
                 strategy=restacking.strategy,
                 replaces_superseded_merges=not git.contains(
-                    candidate=restacking.published_commit.object_hash,
-                    descendant="HEAD",
+                    candidate=restacking.published_commit,
+                    descendant=UnresolvedRevision.head,
                 ),
                 published_commit=restacking.published_commit,
             )
@@ -930,5 +931,6 @@ class PublishBranch(RestackStep):
             restacking.branch.name, remote=restacking.configuration.fork_remote
         )
         return restacking.concluded(
-            outcome=RestackOutcome.PUSHED, pushed_commit=git.commit_at(reference="HEAD")
+            outcome=RestackOutcome.PUSHED,
+            pushed_commit=git.commit_at(revision=UnresolvedRevision.head),
         )

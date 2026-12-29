@@ -223,7 +223,7 @@ class BaseBranchMergedError(DataclassException, RuntimeError):
     The pull request's number.
     """
 
-    start: str
+    start: GitCommit
     """
     The commit the split starts from.
     """
