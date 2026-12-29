@@ -7,22 +7,19 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 
 from basstler.class_property import classproperty
 from basstler.review_triage.commit_tree import (
-    MODULE_SUFFIX,
-    PACKAGE_INITIALIZER,
+    PythonFileName,
     CommitModules,
 )
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
     FileVersions,
-    FileJudgment,
     JudgmentContext,
     MechanicalChange,
-    PythonComparison,
 )
 from basstler.review_triage.definition_succession import DefinitionSuccession
 from basstler.review_triage.detection import RenameDetection
@@ -33,16 +30,20 @@ from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
+    DottedPath,
     MemberRename,
+    ModuleMember,
     Rename,
     RenameCandidates,
     RenameDecisions,
     RenameMap,
 )
+from basstler.locations import FileSuffix
 
 # %% detection
 
 
+@dataclass(frozen=True, kw_only=True)
 class DefinitionMoveDetection(RenameSource):
     """
     Detects a top-level definition that leaves a module the head commit keeps for
@@ -51,122 +52,152 @@ class DefinitionMoveDetection(RenameSource):
     """
 
     @classproperty
+    def finds_moves(cls) -> bool:
+        """
+        :meth:`RenameSource.finds_moves`: a moved file or definition leaves no name to
+        judge.
+        """
+        return True
+
+    @classproperty
     def label(cls) -> str:
         return "definition move"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
-        base = CommitModules(changes.commits.base_tree)
-        head = CommitModules(changes.commits.head_tree)
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
+        base = CommitModules(tree=changes.commits.base_tree)
+        head = CommitModules(tree=changes.commits.head_tree)
         modules = [
             change
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
-            and PythonSource.every_version_parses(change)
+            if change.path.suffix == FileSuffix.PYTHON
+            and PythonSource.every_version_parses(change=change)
         ]
-        succession = DefinitionSuccession.from_changes(changes)
         gained: dict[str, list[str]] = {}
         for change in modules:
-            for name in self.added_names(change):
-                gained.setdefault(name, []).append(head.module_path(change.path))
+            for name in self.added_names(change=change):
+                gained.setdefault(name, []).append(head.module_path(path=change.path))
         removed = [
-            (old_module, name)
+            definition
             for change in modules
-            for old_module, name in self.removed_names(change, base)
-            if DOTTED_NAME_SEPARATOR in old_module
+            for definition in self.removed_definitions(change=change, base=base)
+            if DOTTED_NAME_SEPARATOR in definition.module
         ]
+        succession = DefinitionSuccession.from_changes(changes=changes)
         renames: list[Rename] = [
-            Rename(old, new, self)
-            for old_module, name in removed
-            if len(new_modules := gained.get(name, [])) == 1
-            and succession.is_uncontested(
-                old := f"{old_module}{DOTTED_NAME_SEPARATOR}{name}",
-                new := f"{new_modules[0]}{DOTTED_NAME_SEPARATOR}{name}",
-            )
+            *self.moves_keeping_name(
+                removed=removed, gained=gained, succession=succession
+            ),
+            *self.moves_giving_new_name(
+                removed=removed,
+                candidates=RenameDetection.candidates(changes=changes),
+                gained=gained,
+                succession=succession,
+            ),
         ]
-        renames.extend(self.renamed_moves(changes, removed, gained, succession))
-        return RenameDecisions(tuple(sorted(renames, key=lambda rename: rename.old)))
+        return RenameDecisions(
+            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+        )
 
-    def renamed_moves(
+    def moves_keeping_name(
         self,
-        changes: PullRequestChanges,
-        removed: list[tuple[str, str]],
+        *,
+        removed: list[ModuleMember],
+        gained: dict[str, list[str]],
+        succession: DefinitionSuccession,
+    ) -> Iterator[Rename]:
+        """
+        :param removed: The definitions that left a module the head commit keeps.
+        :param gained: The modules newly defining each name.
+        :param succession: Which added definition carries on each removed one.
+        :return: The moves of a definition to the one module newly defining its name,
+            where the code of neither pairs it with another definition.
+        """
+        for definition in removed:
+            new_modules = gained.get(definition.member_name, [])
+            if len(new_modules) != 1:
+                continue
+            moved = replace(definition, module=new_modules[0])
+            if succession.is_uncontested(removed=definition, added=moved):
+                yield Rename(
+                    old=definition.dotted_path, new=moved.dotted_path, found_by=self
+                )
+
+    def moves_giving_new_name(
+        self,
+        *,
+        removed: list[ModuleMember],
+        candidates: RenameCandidates,
         gained: dict[str, list[str]],
         succession: DefinitionSuccession,
     ) -> Iterator[MemberRename]:
         """
-        :param changes: A pull request and the files it changes.
-        :param removed: Each module the head commit keeps with a name it no longer
-            defines.
+        :param removed: The definitions that left a module the head commit keeps.
+        :param candidates: Every substitution the pull request's diff makes.
         :param gained: The modules newly defining each name.
         :param succession: Which added definition carries on each removed one.
         :return: The moves of a definition to another module under a new name, where
             its successor's code and the diff's substitutions both say so.
         """
-        candidates = RenameCandidates()
-        for change in changes.files:
-            if PythonComparison().applies_to(change):
-                RenameDetection.collect(
-                    PythonSource.from_text(change.base_text),
-                    PythonSource.from_text(change.head_text),
-                    candidates,
-                )
-        names = candidates.dominant_pairs(
-            frozenset(name for _, name in removed), frozenset(gained)
+        new_names = candidates.dominant_pairs(
+            olds=frozenset(definition.member_name for definition in removed),
+            news=frozenset(gained),
         )
-        for old_module, name in removed:
-            old = f"{old_module}{DOTTED_NAME_SEPARATOR}{name}"
-            new = succession.successors.get(old)
-            if new is None:
-                continue
-            new_module, _, new_name = new.rpartition(DOTTED_NAME_SEPARATOR)
-            if new_module != old_module and names.get(name) == new_name:
-                yield MemberRename(old, new, self)
+        for definition in removed:
+            successor = succession.successors.get(definition)
+            if (
+                successor is not None
+                and successor.module != definition.module
+                and successor.member_name == new_names.get(definition.member_name)
+            ):
+                yield MemberRename(
+                    old=definition.dotted_path, new=successor.dotted_path, found_by=self
+                )
 
     def moved_definitions(
-        self, changes: PullRequestChanges, renames: RenameMap
+        self, *, changes: PullRequestChanges, renames: RenameMap
     ) -> MovedDefinitions:
         """
         :param changes: A pull request and the files it changes.
         :param renames: The renames applied in judging its files.
         :return: The definitions those renames move between modules it changes.
         """
-        base = CommitModules(changes.commits.base_tree)
-        head = CommitModules(changes.commits.head_tree)
+        base = CommitModules(tree=changes.commits.base_tree)
+        head = CommitModules(tree=changes.commits.head_tree)
         modules = [
             change
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.head_text is not None
-            and PythonSource.every_version_parses(change)
+            and PythonSource.every_version_parses(change=change)
         ]
         sources: dict[str, list[FileVersions]] = {}
         targets: dict[str, list[FileVersions]] = {}
         for change in modules:
             if change.base_text is not None:
-                module = base.module_path(change.previous_path or change.path)
+                module = base.module_path(path=change.previous_path or change.path)
                 sources.setdefault(module, []).append(change)
-            targets.setdefault(head.module_path(change.path), []).append(change)
+            targets.setdefault(head.module_path(path=change.path), []).append(change)
         moved = []
         for rename in renames.renames:
             if not isinstance(rename.found_by, DefinitionMoveDetection):
                 continue
-            old_module, _, old_name = rename.old.rpartition(DOTTED_NAME_SEPARATOR)
-            new_module, _, new_name = rename.new.rpartition(DOTTED_NAME_SEPARATOR)
+            old = ModuleMember.from_dotted_path(dotted_path=rename.old)
+            new = ModuleMember.from_dotted_path(dotted_path=rename.new)
             source = next(
                 (
                     candidate
-                    for candidate in sources.get(old_module, [])
-                    if old_name
-                    in PythonSource.from_text(candidate.base_text).defined_names
+                    for candidate in sources.get(old.module, [])
+                    if old.member_name
+                    in PythonSource.from_text(text=candidate.base_text).defined_names
                 ),
                 None,
             )
             target = next(
                 (
                     candidate
-                    for candidate in targets.get(new_module, [])
-                    if new_name
-                    in PythonSource.from_text(candidate.head_text).defined_names
+                    for candidate in targets.get(new.module, [])
+                    if new.member_name
+                    in PythonSource.from_text(text=candidate.head_text).defined_names
                 ),
                 None,
             )
@@ -174,102 +205,137 @@ class DefinitionMoveDetection(RenameSource):
                 continue
             moved.append(
                 MovedDefinition(
-                    source.previous_path or source.path,
-                    source.base_text,
-                    base.package(source.previous_path or source.path),
-                    target.path,
-                    rename.old,
-                    rename.new,
+                    source_path=source.previous_path or source.path,
+                    source_text=source.base_text,
+                    source_package=base.package(
+                        path=source.previous_path or source.path
+                    ),
+                    target_path=target.path,
+                    old_path=DottedPath.parse(text=rename.old),
+                    new_path=DottedPath.parse(text=rename.new),
                 )
             )
-        return MovedDefinitions(tuple(moved))
+        return MovedDefinitions(definitions=tuple(moved))
 
     @staticmethod
-    def added_names(change: FileVersions) -> frozenset[str]:
+    def added_names(*, change: FileVersions) -> frozenset[str]:
         """
         :param change: A changed module.
         :return: The names its head version defines and its base version did not.
         """
         if change.head_text is None:
             return frozenset()
-        head_names = PythonSource.from_text(change.head_text).defined_names
+        head_names = PythonSource.from_text(text=change.head_text).defined_names
         if change.base_text is None:
             return head_names
-        return head_names - PythonSource.from_text(change.base_text).defined_names
+        return head_names - PythonSource.from_text(text=change.base_text).defined_names
 
     @staticmethod
-    def removed_names(
-        change: FileVersions, base: CommitModules
-    ) -> Iterator[tuple[str, str]]:
+    def removed_definitions(
+        *, change: FileVersions, base: CommitModules
+    ) -> Iterator[ModuleMember]:
         """
         :param change: A changed module.
         :param base: The base commit.
-        :return: The module's dotted path in the base commit with each name its base
-            version defines and its head version no longer does.
+        :return: Each definition of its base version whose name its head version no
+            longer defines.
         """
         if change.base_text is None or change.head_text is None:
             return
-        module = base.module_path(change.previous_path or change.path)
+        module = base.module_path(path=change.previous_path or change.path)
         removed = (
-            PythonSource.from_text(change.base_text).defined_names
-            - PythonSource.from_text(change.head_text).defined_names
+            PythonSource.from_text(text=change.base_text).defined_names
+            - PythonSource.from_text(text=change.head_text).defined_names
         )
         for name in sorted(removed):
-            yield module, name
+            yield ModuleMember(module=module, member_name=name)
 
 
 # %% judging the modules definitions move between
 
 
-@dataclass(frozen=True)
-class DefinitionMoveComparison(FileJudgment):
+@dataclass(frozen=True, kw_only=True)
+class DefinitionMoveComparison(KeywordArgumentComparison):
     """
     Judges a module that definitions move into or out of by what is left once they are
-    taken out, and any other Python file as :attr:`comparison` does.
+    taken out, and any other Python file as :class:`KeywordArgumentComparison` does.
     """
 
-    comparison: PythonComparison = field(default_factory=KeywordArgumentComparison)
-    """
-    How what is left of a module, and every other Python file, is compared.
-    """
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        """
+        :attr:`KeywordArgumentComparison.kinds`, and definitions moved in or out.
+        """
+        return KeywordArgumentComparison.kinds | {
+            MechanicalChange.DEFINITIONS_MOVED_IN,
+            MechanicalChange.DEFINITIONS_MOVED_OUT,
+        }
 
-    def applies_to(self, change: FileVersions) -> bool:
-        return self.comparison.applies_to(change) or (
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
+        """
+        :meth:`PythonComparison.applies`, and an added Python module other than a
+        package initializer.
+        """
+        return super().applies(change=change) or (
             change.base_text is None
             and change.head_text is not None
-            and change.path.suffix == MODULE_SUFFIX
-            and change.path.name != PACKAGE_INITIALIZER
+            and change.path.suffix == FileSuffix.PYTHON
+            and change.path.name != PythonFileName.PACKAGE_INITIALIZER
         )
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
+        """
+        :meth:`PythonComparison.changes`, a module definitions move into or out of
+        judged by what is left once they are taken out.
+        """
         base_path = change.previous_path or change.path
-        arriving = context.moved_definitions.arriving_at(change.path)
-        leaving = context.moved_definitions.leaving(base_path)
+        arriving = context.moved_definitions.arriving_at(path=change.path)
+        leaving = context.moved_definitions.leaving(path=base_path)
         if not arriving and not leaving:
             if change.base_text is None:
                 return None
-            return self.comparison.changes(change, context)
+            return super().changes(change=change, context=context)
         head = PythonSource.from_text(
-            change.head_text, context.package_of(context.head_modules, change.path)
+            text=change.head_text,
+            package=context.package_of(modules=context.head_modules, path=change.path),
         )
         base = PythonSource.from_text(
-            change.base_text or "",
-            context.package_of(context.base_modules, base_path),
+            text=change.base_text or "",
+            package=context.package_of(modules=context.base_modules, path=base_path),
         )
-        head_rest = head.without(
-            self.spans(head, [definition.new_name for definition in arriving], base)
+        head_rest = head.empty_lines(
+            spans=self.spans(
+                source=head,
+                names=[definition.new_name for definition in arriving],
+                other_version=base,
+            )
         )
-        base_rest = base.without(
-            self.spans(base, [definition.name_in(base) for definition in leaving], head)
+        base_rest = base.empty_lines(
+            spans=self.spans(
+                source=base,
+                names=[
+                    definition.name_in(source_version=base) for definition in leaving
+                ],
+                other_version=head,
+            )
         )
-        arrival_kinds = self.arrival_changes(head, arriving, context)
+        arrival_kinds = self.arrival_changes(
+            head=head, arriving=arriving, context=context
+        )
         if arrival_kinds is None or not self.imports_only_moved_names(
-            base_rest, head_rest, arriving, leaving, context.renames
+            base_rest=base_rest,
+            head_rest=head_rest,
+            arriving=arriving,
+            leaving=leaving,
+            renames=context.renames,
         ):
             return None
-        rest_kinds = self.rest_changes(base_rest, head_rest, change, context)
+        rest_kinds = self.rest_changes(
+            base_rest=base_rest, head_rest=head_rest, change=change, context=context
+        )
         if rest_kinds is None:
             return None
         kinds = set(arrival_kinds | rest_kinds)
@@ -281,7 +347,7 @@ class DefinitionMoveComparison(FileJudgment):
 
     @staticmethod
     def spans(
-        source: PythonSource, names: list[str], other_version: PythonSource
+        *, source: PythonSource, names: list[str], other_version: PythonSource
     ) -> tuple[LineSpan, ...]:
         """
         :param source: One version of a module.
@@ -291,17 +357,18 @@ class DefinitionMoveComparison(FileJudgment):
         :return: The definitions' lines, with the section header right above each
             when the other version lacks it.
         """
-        spans = tuple(source.definition_span(name) for name in names)
+        spans = tuple(source.definition_span(name=name) for name in names)
         headers = {
-            header
+            header.lower: header
             for span in spans
-            if (header := source.header_above(span)) is not None
-            and source.lines[header.first - 1] not in other_version.lines
+            if (header := source.header_above(span=span)) is not None
+            and source.lines[header.lower - 1] not in other_version.lines
         }
-        return spans + tuple(sorted(headers, key=lambda header: header.first))
+        return spans + tuple(headers[line] for line in sorted(headers))
 
     def arrival_changes(
         self,
+        *,
         head: PythonSource,
         arriving: tuple[MovedDefinition, ...],
         context: JudgmentContext,
@@ -315,11 +382,18 @@ class DefinitionMoveComparison(FileJudgment):
         """
         kinds: set[ChangeKind] = set()
         for definition in arriving:
-            source = self.renamed_source(definition, context)
-            definition_kinds = self.comparison.text_changes(
-                source.lines_of(source.definition_span(definition.name_in(source))),
-                head.lines_of(head.definition_span(definition.new_name)),
-                context,
+            source = context.source_left_by(definition=definition)
+            old_name = definition.name_in(source_version=source)
+            head_span = head.definition_span(name=definition.new_name)
+            definition_context = replace(context, review_reasons=[])
+            definition_kinds = self.text_changes(
+                base_text=source.lines_of(span=source.definition_span(name=old_name)),
+                head_text=head.lines_of(span=head_span),
+                context=definition_context,
+            )
+            context.review_reasons.extend(
+                replace(reason, line=reason.line + head_span.lower - 1)
+                for reason in definition_context.review_reasons
             )
             if definition_kinds is None:
                 return None
@@ -329,28 +403,8 @@ class DefinitionMoveComparison(FileJudgment):
         return frozenset(kinds)
 
     @staticmethod
-    def renamed_source(
-        definition: MovedDefinition, context: JudgmentContext
-    ) -> PythonSource:
-        """
-        :param definition: A moved definition.
-        :param context: What the judgment may consult about the pull request.
-        :return: The base version of the module it left, the occurrences proven to
-            refer to a renamed member renamed.
-        """
-        renamer = context.member_renamer
-        if renamer is None or definition.old_name == definition.new_name:
-            return definition.source
-        renamed = renamer.renamed_code(
-            definition.source_text,
-            definition.source_text,
-            definition.source_module,
-            definition.source_path.name == PACKAGE_INITIALIZER,
-        )
-        return PythonSource.from_text(renamed.text, definition.source_package)
-
-    @staticmethod
     def imports_only_moved_names(
+        *,
         base_rest: PythonSource,
         head_rest: PythonSource,
         arriving: tuple[MovedDefinition, ...],
@@ -367,23 +421,29 @@ class DefinitionMoveComparison(FileJudgment):
             left it, or is bound as the module an arriving definition left binds it.
         """
         base_names = {
-            binding.bound_name for binding in base_rest.imports(renames).bindings
+            binding.bound_name
+            for binding in base_rest.name_bindings(renames=renames).bindings
+            if binding.source is not None
         }
-        for binding in head_rest.import_bindings.bindings:
+        for binding in head_rest.name_bindings_as_written.bindings:
             name = binding.bound_name
-            if name in base_names:
+            if binding.source is None or name in base_names:
                 continue
             allowed = {
-                definition.new_path
+                definition.new_path.text
                 for definition in leaving
                 if definition.new_name == name
             }
             for definition in arriving:
                 source = definition.source
-                allowed |= source.imports(renames).sources_of(name)
+                allowed |= source.name_bindings(renames=renames).sources_of(
+                    bound_name=name
+                )
                 if name in source.defined_names:
                     allowed.add(
-                        renames.renamed_identifier(f"{definition.source_module}.{name}")
+                        renames.renamed_identifier(
+                            identifier=definition.old_path.parent.member(name=name).text
+                        )
                     )
             if binding.source not in allowed:
                 return False
@@ -391,6 +451,7 @@ class DefinitionMoveComparison(FileJudgment):
 
     def rest_changes(
         self,
+        *,
         base_rest: PythonSource,
         head_rest: PythonSource,
         change: FileVersions,
@@ -408,7 +469,7 @@ class DefinitionMoveComparison(FileJudgment):
         if change.base_text is None:
             statements = head_rest.tree.body
             documented = bool(statements) and PythonSource.is_documentation(
-                statements[0]
+                statement=statements[0]
             )
             only_imports = all(
                 isinstance(statement, ast.Import | ast.ImportFrom)
@@ -417,7 +478,7 @@ class DefinitionMoveComparison(FileJudgment):
             if not only_imports or head_rest.comments:
                 return None
             return frozenset()
-        kinds = self.comparison.source_changes(base_rest, head_rest, context)
+        kinds = self.source_changes(base=base_rest, head=head_rest, context=context)
         if kinds is None or kinds != {MechanicalChange.FORMATTING}:
             return kinds
         if base_rest.non_blank_lines == head_rest.non_blank_lines:

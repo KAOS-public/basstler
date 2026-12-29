@@ -24,9 +24,6 @@ class SiblingPinsHook(MetadataHookInterface):
     requirement of a distribution of the hook's ``family`` pinned to the version being
     built.
 
-    A distribution lists the hook as ``[tool.hatch.metadata.hooks.basstler-sibling-pins]``
-    and names ``dependencies`` in ``project.dynamic``.
-
     .. warning::
         Every published source distribution builds with the newest release of this hook:
         never remove or rename a setting, and give every new one a default.
@@ -43,14 +40,18 @@ class SiblingPinsHook(MetadataHookInterface):
             ``dependencies`` are replaced.
         """
         version = Version(metadata["version"])
-        family = DistributionFamily(self.config["family"])
+        family = DistributionFamily(family_name=self.config["family"])
         metadata["dependencies"] = [
-            str(self.pinned(Requirement(specifier), family, version))
+            str(
+                self.pinned(
+                    requirement=Requirement(specifier), family=family, version=version
+                )
+            )
             for specifier in self.config.get("dependencies", [])
         ]
 
     def pinned(
-        self, requirement: Requirement, family: DistributionFamily, version: Version
+        self, *, requirement: Requirement, family: DistributionFamily, version: Version
     ) -> Requirement:
         """
         :param requirement: One requirement of the distribution.
@@ -59,7 +60,7 @@ class SiblingPinsHook(MetadataHookInterface):
         :return: *requirement*, its markers and extras kept, pinned to *version* when it
             names a sibling; else *requirement* itself.
         """
-        if not family.includes_distribution(requirement.name):
+        if not family.includes_distribution(distribution_name=requirement.name):
             return requirement
         pinned = Requirement(str(requirement))
         pinned.specifier = SpecifierSet(f"=={version}")

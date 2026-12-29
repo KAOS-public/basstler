@@ -4,11 +4,14 @@ Tests for :mod:`basstler.playbook.playbook` and :mod:`basstler.playbook.contribu
 
 from __future__ import annotations
 
+import shutil
 from importlib.metadata import EntryPoint
+from pathlib import Path
 
 import pytest
 from basstler_testing.constants.paths import PlaybookSnippet
 
+from basstler.locations import WorkspaceLocation
 from basstler.playbook import contribution
 from basstler.playbook.contribution import (
     ContributionEntryPointGroup,
@@ -25,12 +28,12 @@ from .components import (
     OtherKindComponent,
 )
 
-FIRST = LabelledComponent("first")
+FIRST = LabelledComponent(label="first")
 """
 A component every playbook below starts with.
 """
 
-SECOND = OtherKindComponent("second")
+SECOND = OtherKindComponent(label="second")
 """
 A component of another kind every playbook below starts with.
 """
@@ -42,10 +45,10 @@ def test_with_components_adds_them_after_the_components_held():
     """
     Added components come last, after those already held.
     """
-    added = LabelledComponent("added")
+    added = LabelledComponent(label="added")
 
-    assert Playbook((FIRST, SECOND)).with_components(added) == Playbook(
-        (FIRST, SECOND, added)
+    assert Playbook(components=(FIRST, SECOND)).add_components(added) == Playbook(
+        components=(FIRST, SECOND, added)
     )
 
 
@@ -53,7 +56,9 @@ def test_without_leaves_out_only_the_components_given():
     """
     Leaving one component out keeps every other one.
     """
-    assert Playbook((FIRST, SECOND)).without_components(FIRST) == Playbook((SECOND,))
+    assert Playbook(components=(FIRST, SECOND)).without_components(FIRST) == Playbook(
+        components=(SECOND,)
+    )
 
 
 def test_without_refuses_a_component_the_playbook_does_not_hold():
@@ -61,16 +66,18 @@ def test_without_refuses_a_component_the_playbook_does_not_hold():
     Leaving out a component the playbook lacks is a mistake, not a no-op.
     """
     with pytest.raises(ComponentNotInPlaybook):
-        Playbook((FIRST,)).without_components(SECOND)
+        Playbook(components=(FIRST,)).without_components(SECOND)
 
 
 def test_components_of_lists_only_that_kind_in_order():
     """
     Asking for one kind skips the other kinds and keeps the order.
     """
-    later = LabelledComponent("later")
+    later = LabelledComponent(label="later")
 
-    assert Playbook((FIRST, SECOND, later)).components_of(LabelledComponent) == (
+    assert Playbook(components=(FIRST, SECOND, later)).components_of(
+        kind=LabelledComponent
+    ) == (
         FIRST,
         later,
     )
@@ -143,15 +150,15 @@ def test_a_project_without_a_playbook_module_runs_the_default_playbook(tmp_path)
     """
     A project with no playbook module runs every installed contribution.
     """
-    assert PlaybookFile(tmp_path).read() == DefaultPlaybook()
+    assert PlaybookFile(project_root=tmp_path).read() == DefaultPlaybook()
 
 
 def test_a_project_runs_the_playbook_its_module_declares():
     """
     A project's playbook module decides the playbook.
     """
-    assert PlaybookFile(PlaybookSnippet.DECLARED).read() == Playbook(
-        CoreContribution.playbook_components
+    assert PlaybookFile(project_root=PlaybookSnippet.DECLARED).read() == Playbook(
+        components=CoreContribution.playbook_components
     )
 
 
@@ -160,4 +167,73 @@ def test_a_playbook_module_declaring_no_playbook_is_refused():
     A playbook module that assigns no playbook is refused rather than ignored.
     """
     with pytest.raises(PlaybookNotDeclared):
-        PlaybookFile(PlaybookSnippet.UNDECLARED).read()
+        PlaybookFile(project_root=PlaybookSnippet.UNDECLARED).read()
+
+
+# %% the playbook of the project a file belongs to
+
+
+@pytest.fixture
+def repository(tmp_path) -> Path:
+    """
+    :return: A repository in a directory that declares a playbook of its own, with a
+        package in it.
+    """
+    declared = PlaybookFile(project_root=PlaybookSnippet.DECLARED)
+    shutil.copy(declared.path, tmp_path)
+    repository = tmp_path / "repository"
+    (repository / WorkspaceLocation.GIT_DIRECTORY).mkdir(parents=True)
+    (repository / "package").mkdir()
+    return repository
+
+
+def test_a_file_in_a_folder_belongs_to_the_project_above_it(repository):
+    """
+    The playbook at the repository's root is found from a file in any folder below it.
+    """
+    root_playbook = PlaybookFile(project_root=repository)
+    shutil.copy(
+        PlaybookFile(project_root=PlaybookSnippet.DECLARED).path, root_playbook.path
+    )
+
+    assert (
+        PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+        == root_playbook
+    )
+
+
+def test_the_innermost_playbook_above_a_file_is_its_projects(repository):
+    """
+    A project within a repository chooses for itself.
+    """
+    package_playbook = PlaybookFile(project_root=repository / "package")
+    for project_root in (repository, package_playbook.project_root):
+        shutil.copy(
+            PlaybookFile(project_root=PlaybookSnippet.DECLARED).path, project_root
+        )
+
+    assert (
+        PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+        == package_playbook
+    )
+
+
+def test_a_playbook_outside_a_files_repository_is_not_its_projects(repository):
+    """
+    A repository without a playbook runs none it happens to be placed under.
+    """
+    found = PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+
+    assert found == PlaybookFile(project_root=repository)
+    assert not found.is_present
+
+
+def test_a_file_in_no_repository_is_the_current_directorys(tmp_path, monkeypatch):
+    """
+    Without a repository, the project is the one the command is run in.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    assert PlaybookFile.from_project_file(path=tmp_path / "package" / "module.py") == (
+        PlaybookFile(project_root=tmp_path)
+    )

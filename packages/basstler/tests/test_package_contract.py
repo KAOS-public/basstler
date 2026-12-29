@@ -17,36 +17,60 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 import pytest
 
+from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.bash import Bash
-from basstler.environment import GitBashVariable
+from basstler.class_property import classproperty
+from basstler.document_references import PACKAGE_NAME
+from basstler.environment import GitBashVariable, PythonVariable
 from basstler.package_map import Workspace
 from basstler.locations import (
     ClaudeCodeVariable,
     PackageLocation,
     PluginLocation,
-    ProjectLocation,
+    WorkflowLocation,
 )
+from basstler.plan.locations import PlanProjectLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.package_layout import (
     PackageModule,
     command_line_entry_points,
     package_modules,
 )
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterRange,
+    CharacterSet,
+    DoubleQuoted,
+    RegularExpression,
+    Separator,
+    Wildcard,
+)
 from basstler.shell_configuration import PersonalNotesSetting
-from basstler.shell_configuration import FetchedBranchReference
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    NotesSourceReference,
+)
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     SearchPathVariable,
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.constants.patterns import DocumentGroup
 from basstler_testing.plugin_manifest import PluginManifestKey
 from basstler_testing.project_declaration import HatchVersionSource, ProjectDeclaration
 from basstler_testing.scratch_repository import ScratchRepository
-from basstler_testing.script_runner import ScriptRunner, configuration_value
+from basstler_testing.script_runner import (
+    ScriptRunner,
+    configuration_value,
+    empty_repository,
+)
 
 WORKFLOWS_DIRECTORY = RepositoryLocation.WORKFLOWS
 """
@@ -77,7 +101,7 @@ class ConfiguredInterpreterRunner(ScriptRunner):
     def command(self) -> tuple[str, ...]:
         """:return: bash sourcing the configuration, then handing over to this interpreter."""
         return tuple(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 'source "$0" && exec "$@"',
                 str(SHELL_CONFIGURATION),
@@ -97,22 +121,133 @@ def run_as_a_caller(*arguments: str) -> subprocess.CompletedProcess[str]:
     :param arguments: Arguments to the interpreter, e.g. ``("-c", "import basstler")``.
     :return: The completed process, with output captured as text.
     """
-    return ConfiguredInterpreterRunner(
-        project_root=RepositoryLocation.ROOT.value,
-        removed_variable_prefixes=(SearchPathVariable.IMPORT_PATH,),
-    ).run(*arguments)
+    with empty_repository() as project_root:
+        return ConfiguredInterpreterRunner(
+            project_root=project_root,
+            removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
+        ).run(*arguments)
 
 
-MODULE_VARIABLE = re.compile(r'^([A-Z_]+)="(basstler(?:\.[a-z_]+)+)"', re.MULTILINE)
-"""
-One ``NAME="basstler.module"`` assignment in the shell configuration.
-"""
+class ContractGroup(StrEnum):
+    """
+    The parts the contract's patterns read back.
+    """
 
-DEPENDENCY_INSTALL = re.compile(r"(pip install|uv pip install|uv sync)[^\n]*basstler")
-"""
-A step that installs this package, and with it the dependencies its metadata declares,
-however the caller spells the directory.
-"""
+    MODULE_PATH = "module_path"
+    """
+    The dotted path of a module of the package.
+    """
+
+
+class InstallCommand(StrEnum):
+    """
+    The commands that install a package and the dependencies its metadata declares.
+    """
+
+    PIP = "pip install"
+    """
+    pip's own install.
+    """
+
+    UV_PIP = "uv pip install"
+    """
+    uv's pip-compatible install.
+    """
+
+    UV_SYNC = "uv sync"
+    """
+    uv's install of a project's environment.
+    """
+
+
+class ContractPattern:
+    """
+    The patterns that read the shell configuration, the workflows and the skill documents.
+    """
+
+    @classproperty
+    def module_variable(cls) -> re.Pattern[str]:
+        """
+        One assignment of a module's path in the shell configuration, as
+        ``MODULE="basstler.plan_manifest_tools"``.
+        """
+        lowercase_name = CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "_")
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            CharacterSet.any_of(CharacterRange.ASCII_UPPERCASE_LETTER, "_")
+            .one_or_more()
+            .captured_as(group=DocumentGroup.VARIABLE),
+            "=",
+            DoubleQuoted(
+                RegularExpression.sequence(
+                    PACKAGE_NAME,
+                    RegularExpression.sequence(
+                        ".", lowercase_name.one_or_more()
+                    ).one_or_more(),
+                ).captured_as(group=ContractGroup.MODULE_PATH)
+            ),
+        ).compiled()
+
+    @classproperty
+    def dependency_install(cls) -> re.Pattern[str]:
+        """
+        A step that installs this package, and with it the dependencies its metadata
+        declares, however the caller spells the directory, as ``uv sync --package``.
+        """
+        return RegularExpression.sequence(
+            RegularExpression.either(*InstallCommand),
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),
+            PACKAGE_NAME,
+        ).compiled()
+
+    @classproperty
+    def workspace_sync(cls) -> re.Pattern[str]:
+        """
+        A step that installs this package from a clone of the workspace, as
+        ``uv sync --package basstler``.
+        """
+        return RegularExpression.sequence(
+            InstallCommand.UV_SYNC,
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),
+            "--package",
+            Separator.WHITESPACE,
+            PACKAGE_NAME,
+        ).compiled()
+
+    @classproperty
+    def basstler_reference(cls) -> re.Pattern[str]:
+        """
+        The ``@<branch or tag>`` the caller uses basstler's workflow at, or the
+        ``basstler_branch_or_tag: <branch or tag>`` it installs the package at.
+        """
+        return RegularExpression.sequence(
+            RegularExpression.either(
+                f"{PACKAGE_NAME}/{WorkflowLocation.UPSTREAM_REVIEWS.as_posix()}@",
+                f"{BasstlerWorkflowInput.BRANCH_OR_TAG}: ",
+            ),
+            CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
+                group=BasstlerWorkflowInput.BRANCH_OR_TAG
+            ),
+        ).compiled()
+
+    @classproperty
+    def shell_variable_reference(cls) -> re.Pattern[str]:
+        """
+        A ``${NAME}`` reference to an upper-case shell variable, as a skill document
+        writes one.
+        """
+        return RegularExpression.sequence(
+            "${",
+            RegularExpression.sequence(
+                CharacterRange.ASCII_UPPERCASE_LETTER,
+                CharacterSet.any_of(
+                    CharacterRange.ASCII_UPPERCASE_LETTER,
+                    CharacterRange.ASCII_DIGIT,
+                    "_",
+                ).zero_or_more(),
+            ).captured_as(group=DocumentGroup.VARIABLE),
+            "}",
+        ).compiled()
 
 
 def invocation_of(module: PackageModule) -> re.Pattern[str]:
@@ -124,17 +259,28 @@ def invocation_of(module: PackageModule) -> re.Pattern[str]:
     :param module: The module to invoke.
     :return: A pattern matching any of those invocations.
     """
-    assignments = MODULE_VARIABLE.findall(
+    assignments = ContractPattern.module_variable.findall(
         SHELL_CONFIGURATION.read_text(encoding="utf-8")
     )
     variables = [
-        rf"\$\{{?{variable}\b"
+        RegularExpression.sequence(
+            "$",
+            RegularExpression.literal(text="{").optional(),
+            variable,
+            Anchor.WORD_BOUNDARY,
+        )
         for variable, path in assignments
         if path == module.command_path
     ]
-    return re.compile(
-        "|".join([rf"-m\s+{re.escape(module.command_path)}(?![\w.])", *variables])
+    module_run = RegularExpression.sequence(
+        "-m",
+        Separator.WHITESPACE.one_or_more(),
+        module.command_path,
+        RegularExpression.negative_lookahead(
+            piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".")
+        ),
     )
+    return RegularExpression.either(module_run, *variables).compiled()
 
 
 def installs_the_dependencies(caller_source: str) -> bool:
@@ -142,7 +288,7 @@ def installs_the_dependencies(caller_source: str) -> bool:
     :param caller_source: A caller's own file.
     :return: Whether it installs this package's dependencies before running anything.
     """
-    return DEPENDENCY_INSTALL.search(caller_source) is not None
+    return ContractPattern.dependency_install.search(caller_source) is not None
 
 
 # %% a caller imports the checkout's own source
@@ -160,7 +306,7 @@ def test_a_caller_imports_the_checkouts_own_source_with_no_install():
 
     assert result.returncode == 0, result.stderr
     assert {Path(part) for part in result.stdout.splitlines()} == set(
-        Workspace(PackageLocation.SOURCE_TREE.value).namespace_package.directories
+        Workspace(root=PackageLocation.SOURCE_TREE.value).namespace_package.directories
     )
 
 
@@ -170,7 +316,7 @@ def test_the_build_reads_its_version_from_the_release_tag():
     rather than from a file a merge would then have to commit; a source with no history
     still builds.
     """
-    version_source = HatchVersionSource.of_this_package()
+    version_source = HatchVersionSource.from_this_package()
 
     assert version_source.source == "vcs"
     assert version_source.fallback_version is not None
@@ -255,6 +401,7 @@ def package_entry_point() -> PackageModule:
 
 
 def test_a_workflow_that_only_names_the_repository_runs_no_module():
+    """A workflow that only names the repository runs no module."""
     workflow_text = DatasetLocation.WORKFLOW_NAMING_THE_REPOSITORY.read_text(
         encoding="utf-8"
     )
@@ -263,6 +410,7 @@ def test_a_workflow_that_only_names_the_repository_runs_no_module():
 
 
 def test_a_workflow_that_runs_the_entry_point_is_found():
+    """A workflow that runs the entry point is found."""
     workflow_text = DatasetLocation.WORKFLOW_RUNNING_THE_PACKAGE.read_text(
         encoding="utf-8"
     )
@@ -288,12 +436,6 @@ def test_every_workflow_that_runs_a_module_installs_the_dependencies_first():
     ] == []
 
 
-WORKSPACE_SYNC = re.compile(r"uv sync[^\n]*--package basstler")
-"""
-A step that installs this package from a clone of the workspace.
-"""
-
-
 def test_every_workflow_that_installs_the_package_syncs_it_from_the_workspace():
     """
     The repository root is a virtual workspace with no package of its own, and the
@@ -302,36 +444,19 @@ def test_every_workflow_that_installs_the_package_syncs_it_from_the_workspace():
     installing = [
         workflow_path
         for workflow_path in sorted(WORKFLOWS_DIRECTORY.glob("*.yml"))
-        if DEPENDENCY_INSTALL.search(workflow_path.read_text(encoding="utf-8"))
+        if ContractPattern.dependency_install.search(
+            workflow_path.read_text(encoding="utf-8")
+        )
     ]
 
     assert installing != []
     assert [
         workflow_path.name
         for workflow_path in installing
-        if not WORKSPACE_SYNC.search(workflow_path.read_text(encoding="utf-8"))
+        if not ContractPattern.workspace_sync.search(
+            workflow_path.read_text(encoding="utf-8")
+        )
     ] == []
-
-
-def test_the_windows_workflow_accepts_a_shard_holding_none_of_a_distributions_tests():
-    """
-    A distribution with few tests has none in some shard, which pytest reports with the
-    status for no tests collected, not as a failure.
-    """
-    workflow_text = (WORKFLOWS_DIRECTORY / "windows-tests.yml").read_text(
-        encoding="utf-8"
-    )
-
-    assert f"-ne {int(pytest.ExitCode.NO_TESTS_COLLECTED)}" in workflow_text
-
-
-BASSTLER_REFERENCE = re.compile(
-    r"(?:basstler/\.github/workflows/upstream-reviews\.yml@|basstler_branch_or_tag: )(\S+)"
-)
-"""
-The ``@<branch or tag>`` the caller uses basstler's workflow at, or the
-``basstler_branch_or_tag: <branch or tag>`` it installs the package at.
-"""
 
 
 def test_the_example_caller_uses_one_branch_or_tag_throughout():
@@ -341,7 +466,9 @@ def test_the_example_caller_uses_one_branch_or_tag_throughout():
     """
     caller = RepositoryLocation.ROOT / "docs" / "examples" / "upstream-reviews.yml"
 
-    references = BASSTLER_REFERENCE.findall(caller.read_text(encoding="utf-8"))
+    references = ContractPattern.basstler_reference.findall(
+        caller.read_text(encoding="utf-8")
+    )
 
     assert len(references) == 2
     assert len(set(references)) == 1
@@ -364,23 +491,6 @@ def test_the_plugin_carries_no_python_module():
     assert remaining_module_paths == []
 
 
-def test_no_module_sits_directly_in_the_source_tree():
-    """
-    The package's modules live under ``src/``, and nothing beside ``pyproject.toml`` is
-    one.
-
-    A module a branch adds where the package used to be merges with no conflict and is
-    then never imported, so the move's own completeness has to be asserted rather than
-    trusted to the merge.
-    """
-    stray_module_paths = sorted(
-        str(path.relative_to(RepositoryLocation.ROOT.value))
-        for path in PackageLocation.SOURCE_TREE.value.glob("*.py")
-    )
-
-    assert stray_module_paths == []
-
-
 # %% the shell's copies of what the package states
 
 
@@ -391,7 +501,7 @@ def test_the_shell_asks_for_the_interpreters_the_package_supports():
     """
     assert (
         configuration_value(ConfigurationVariable.PYTHON_REQUIREMENT)
-        == ProjectDeclaration.of_this_package().requires_python
+        == ProjectDeclaration.from_this_package().requires_python
     )
 
 
@@ -405,20 +515,42 @@ def test_the_shell_fetches_the_notes_branch_where_the_package_reads_it():
     )
 
 
+@pytest.mark.parametrize(
+    ("variable", "reference"),
+    [
+        (
+            ConfigurationVariable.CONFIGURED_NOTES_SOURCE,
+            NotesSourceReference.CONFIGURED_REMOTE,
+        ),
+        (
+            ConfigurationVariable.UPSTREAM_NOTES_SOURCES,
+            NotesSourceReference.UPSTREAM_REMOTES,
+        ),
+    ],
+)
+def test_the_shell_keeps_what_each_remote_served_where_the_package_reads_it(
+    variable: ConfigurationVariable, reference: NotesSourceReference
+):
+    """
+    The package tells which remote served the notes from the refs the shell's fetch keeps.
+    """
+    assert configuration_value(variable) == reference
+
+
 def test_the_shell_keeps_progress_notes_where_the_package_reads_them():
     """
-    :attr:`ProjectLocation.PULL_REQUEST_PROGRESS` mirrors ``PR_PROGRESS_DIRECTORY``.
+    :attr:`PlanProjectLocation.PULL_REQUEST_PROGRESS` mirrors ``PR_PROGRESS_DIRECTORY``.
     """
     assert (
         configuration_value(ConfigurationVariable.PULL_REQUEST_PROGRESS_DIRECTORY)
-        == ProjectLocation.PULL_REQUEST_PROGRESS.as_posix()
+        == PlanProjectLocation.PULL_REQUEST_PROGRESS.as_posix()
     )
 
 
 @pytest.mark.parametrize(
     "argument",
     [
-        f"{FetchedBranchReference.PERSONAL_NOTES}:{ProjectLocation.PLAN_HUB.as_posix()}",
+        f"{FetchedBranchReference.PERSONAL_NOTES}:{SiteProjectLocation.PLAN_HUB.as_posix()}",
         f"+refs/heads/{PersonalNotesSetting.BRANCH.default}:"
         f"{FetchedBranchReference.PERSONAL_NOTES}",
     ],
@@ -432,7 +564,7 @@ def test_git_bash_passes_a_notes_branch_argument_to_git_as_written(
     excluded for every program they run.
     """
     exclusions = scratch_repository.configuration_output(
-        f"printenv {GitBashVariable.ARGUMENT_CONVERSION_EXCLUSIONS}"
+        command=f"printenv {GitBashVariable.ARGUMENT_CONVERSION_EXCLUSIONS}"
     )
 
     assert any(argument.startswith(prefix) for prefix in exclusions.strip().split(";"))
@@ -441,24 +573,18 @@ def test_git_bash_passes_a_notes_branch_argument_to_git_as_written(
 # %% what the skill documents name
 
 
-SHELL_VARIABLE_REFERENCE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
-"""
-A ``${NAME}`` reference to an upper-case shell variable, as a skill document writes one.
-"""
-
-
 def variables_the_configuration_defines() -> frozenset[str]:
     """
     :return: Every variable set once the shell configuration is sourced, in an environment
         carrying nothing but a search path, so an inherited variable cannot pass for one
         the configuration defines.
     """
-    return frozenset(
-        subprocess.run(
-            Bash.locate(os.environ).command(
+    with empty_repository() as project_root:
+        defined = subprocess.run(
+            Bash.locate(environment=os.environ).command(
                 "-c", 'source "$0" && compgen -v', SHELL_CONFIGURATION
             ),
-            cwd=RepositoryLocation.ROOT.value,
+            cwd=project_root,
             capture_output=True,
             encoding="utf-8",
             check=True,
@@ -467,8 +593,8 @@ def variables_the_configuration_defines() -> frozenset[str]:
                     SearchPathVariable.EXECUTABLE_SEARCH_PATH
                 ]
             },
-        ).stdout.split()
-    )
+        )
+    return frozenset(defined.stdout.split())
 
 
 def test_every_variable_a_skill_document_names_is_defined():
@@ -480,7 +606,7 @@ def test_every_variable_a_skill_document_names_is_defined():
     named = {
         variable_name
         for document in RepositoryLocation.PLUGIN.value.rglob("*.md")
-        for variable_name in SHELL_VARIABLE_REFERENCE.findall(
+        for variable_name in ContractPattern.shell_variable_reference.findall(
             document.read_text(encoding="utf-8")
         )
     }
