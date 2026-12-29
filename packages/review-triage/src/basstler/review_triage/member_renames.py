@@ -21,6 +21,7 @@ from basstler.review_triage.referents import ModuleNames
 from basstler.review_triage.renames import (
     AttributeMove,
     BindingRename,
+    MemberRename,
     ModuleMember,
     Rename,
     RenameDecisions,
@@ -47,6 +48,12 @@ class RenamedBase:
     """
     The old names its docstrings and comments may keep or rename: those every
     occurrence of which in its code is proven to refer to one renamed member.
+    """
+
+    respelled_imports: RenameMap = RenameMap()
+    """
+    The modules the renamed members it uses are imported from instead, for those that
+    also moved.
     """
 
 
@@ -167,6 +174,15 @@ class MemberRenamer:
                         )
                     ),
                 ]
+            ),
+            respelled_imports=RenameMap(
+                renames=tuple(
+                    respelled
+                    for applied in renames.values()
+                    for rename in applied
+                    if isinstance(rename, MemberRename)
+                    and (respelled := rename.respelled_import) is not None
+                )
             ),
         )
 

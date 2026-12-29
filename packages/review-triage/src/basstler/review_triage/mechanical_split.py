@@ -213,20 +213,21 @@ class MechanicalTree:
         """
         :param change: The change of a module definitions move into.
         :param start: Its text before they arrive.
-        :return: That text followed by each arriving definition's base version, in the
-            order the head version holds them, two blank lines apart, without its final
-            newline.
+        :return: That text followed by each arriving definition's base version, under
+            its new name, in the order the head version holds them, two blank lines
+            apart, without its final newline.
         """
         head = PythonSource.from_text(text=change.head_text or "")
         arriving = sorted(
             self.moved.arriving_at(path=change.path),
-            key=lambda moved: head.definition_span(name=moved.name).lower,
+            key=lambda moved: head.definition_span(name=moved.new_name).lower,
         )
         definitions = [
-            moved.source.lines_of(
-                span=moved.source.definition_span(name=moved.name)
+            source.lines_of(
+                span=source.definition_span(name=moved.name_in(source_version=source))
             ).removesuffix("\n")
             for moved in arriving
+            for source in (self.triager.context.source_left_by(definition=moved),)
         ]
         return "\n\n\n".join([start, *definitions] if start else definitions)
 
@@ -237,7 +238,7 @@ class MechanicalTree:
         :return: Its lines in the module it left, with the blank lines right above it.
         """
         source = moved.source
-        span = source.definition_span(name=moved.name)
+        span = source.definition_span(name=moved.old_name)
         first = span.lower
         while first > 1 and not source.lines[first - 2].strip():
             first -= 1

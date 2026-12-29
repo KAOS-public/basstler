@@ -152,6 +152,15 @@ class ModuleMember(Referent):
     The name the module binds.
     """
 
+    @classmethod
+    def from_dotted_path(cls, *, dotted_path: str) -> ModuleMember:
+        """
+        :param dotted_path: The dotted path of a name a module binds at its top level.
+        :return: The member.
+        """
+        module, _, member_name = dotted_path.rpartition(DOTTED_NAME_SEPARATOR)
+        return cls(module=module, member_name=member_name)
+
     @property
     def dotted_path(self) -> str:
         return f"{self.module}{DOTTED_NAME_SEPARATOR}{self.member_name}"
@@ -253,8 +262,34 @@ class MemberRename(BindingRename):
 
     @property
     def definition(self) -> ModuleMember:
-        module, _, member_name = self.old.rpartition(DOTTED_NAME_SEPARATOR)
-        return ModuleMember(module=module, member_name=member_name)
+        return ModuleMember.from_dotted_path(dotted_path=self.old)
+
+    @property
+    def new_definition(self) -> ModuleMember:
+        """
+        The definition, as the head commit names it.
+        """
+        return ModuleMember.from_dotted_path(dotted_path=self.new)
+
+    @property
+    def respelled_import(self) -> Rename | None:
+        """
+        For a definition also moved to another module, the rename of its import once its
+        name there is the new one; ``None`` for one renamed in place.
+        """
+        if self.new_definition.module == self.definition.module:
+            return None
+        renamed_in_place = replace(self.definition, member_name=self.new_name)
+        return Rename(
+            old=renamed_in_place.dotted_path, new=self.new, found_by=self.found_by
+        )
+
+    def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
+        """
+        :meth:`BindingRename.is_repeated_in`, unless the definition also moves to
+        another module, which no rename of its bare name says.
+        """
+        return self.respelled_import is None and super().is_repeated_in(renames=renames)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -266,6 +301,13 @@ class ClassAttributeRename(BindingRename, ABC):
     @property
     def definition(self) -> ClassAttribute:
         return ClassAttribute.from_dotted_path(dotted_path=self.old)
+
+    @property
+    def new_owner(self) -> ModuleMember:
+        """
+        The class holding it, as the head commit names it.
+        """
+        return ClassAttribute.from_dotted_path(dotted_path=self.new).owner
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -303,13 +345,6 @@ class AttributeMove(ClassAttributeRename):
     A class attribute moved, under its own name, into another top-level class: what
     reads it from its old class reads it from the new one instead.
     """
-
-    @property
-    def new_owner(self) -> ModuleMember:
-        """
-        The class it moved into, as the head commit names it.
-        """
-        return ClassAttribute.from_dotted_path(dotted_path=self.new).owner
 
     @classmethod
     def from_attribute(

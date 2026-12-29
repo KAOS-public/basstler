@@ -24,7 +24,7 @@ from basstler.review_triage.mechanical_split import (
     MechanicalSummary,
 )
 from basstler.review_triage.triage import PullRequestTriager
-from basstler.text_file import UTF_8
+from basstler.text_file import UTF_8, TextFile
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import (
@@ -34,6 +34,7 @@ from .conftest import (
     pull_request_between,
 )
 from .samples import (
+    DefinitionMoveAndRenameSample,
     DefinitionMoveEditedSample,
     FileSample,
     ModuleMoveSample,
@@ -127,6 +128,32 @@ def test_the_mechanical_commit_makes_every_change_proven_mechanical(
     split = MechanicalSplitter(git=scratch_repository.git).split(changes=changes)
     assert split is not None
     assert tree_files(scratch_repository, split.mechanical_commit) == mechanical.files()
+
+
+def test_the_mechanical_commit_moves_a_definition_under_its_new_name(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The class is in its new module under its new name, and only the edit of another file
+    is left for the second commit.
+    """
+    sample = DefinitionMoveAndRenameSample
+    commits = commit_trees(
+        scratch_repository,
+        sample.base_tree.files(),
+        {
+            **sample.head_tree.files(),
+            Path("labels.py"): TextFile(path=sample.EDITED_LABELS.path).read(),
+        },
+    )
+    split = MechanicalSplitter(git=scratch_repository.git).split(
+        changes=pull_request_between(commits)
+    )
+    assert split is not None
+    assert (
+        tree_files(scratch_repository, split.mechanical_commit)
+        == sample.head_tree.files()
+    )
 
 
 def test_the_remaining_commit_holds_the_head_tree(
