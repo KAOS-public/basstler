@@ -22,7 +22,7 @@ from basstler.review_triage.call_targets import (
 )
 from basstler.review_triage.definitions import ReceiverName
 from basstler.review_triage.receiver_inference import (
-    AnnotationInference,
+    FirstAnswerInference,
     ReceiverInference,
 )
 
@@ -149,7 +149,7 @@ class InferredReceiverMethod(CalleeResolution):
     be an instance of.
     """
 
-    inference: ReceiverInference = field(default_factory=AnnotationInference)
+    inference: ReceiverInference = field(default_factory=FirstAnswerInference)
     """
     Finds the receiver's class.
     """

@@ -602,6 +602,7 @@ class KeywordArgumentComparison(PythonComparison):
                 search=SourceDefinitions(texts=(base.text,))
             ),
             module=base,
+            checked_expressions=context.checked_expressions,
         )
         if not matcher.matches(
             base=base_tree, head=head.code_tree(renames=RenameMap())

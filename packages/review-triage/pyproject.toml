@@ -36,6 +36,7 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "pydantic>=2.12",
+    "pyrefly==1.4.1",
     "basstler-core",
     "basstler-git",
     "basstler-github",

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from basstler.review_triage.checked_expressions import CheckedExpressions
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.name_scopes import ImportedDefinition, NameScope
 from basstler.review_triage.python_source import PythonSource
@@ -48,6 +49,12 @@ class CallScope:
     module: PythonSource | None = None
     """
     The base version of the file holding the call, ``None`` when unknown.
+    """
+
+    checked_expressions: CheckedExpressions | None = None
+    """
+    The classes a type checker finds for the expressions of the changed files, ``None``
+    without a type checker.
     """
 
     def defined_class_name(self, *, name: str) -> str:

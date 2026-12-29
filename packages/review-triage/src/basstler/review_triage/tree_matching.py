@@ -15,6 +15,7 @@ from krrood.patterns.specificity_ranking import SpecificityRule
 from basstler.class_property import classproperty
 from basstler.review_triage.call_scope import CallScope
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
+from basstler.review_triage.checked_expressions import CheckedExpressions
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.name_scopes import NameScope
 from basstler.review_triage.python_source import NameBindings, PythonSource
@@ -277,6 +278,12 @@ class TreeMatcher:
     The base version of the file being compared, ``None`` when unknown.
     """
 
+    checked_expressions: CheckedExpressions | None = None
+    """
+    The classes a type checker finds for the expressions of the changed files, ``None``
+    without a type checker.
+    """
+
     comparison_by_type: dict[type, type[ValueComparison]] = field(default_factory=dict)
     """
     The comparison of each type of value met so far.
@@ -307,6 +314,7 @@ class TreeMatcher:
             imports=self.imports,
             file_definitions=self.file_definitions,
             module=self.module,
+            checked_expressions=self.checked_expressions,
         )
 
     def matches(self, *, base: object, head: object) -> bool:

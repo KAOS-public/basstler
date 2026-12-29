@@ -22,6 +22,7 @@ from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefin
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
+from basstler.review_triage.checked_expressions import CheckedExpressions
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.locations import FileSuffix
 
@@ -257,6 +258,12 @@ class JudgmentContext:
     head_modules: CommitModules | None = field(default=None)
     """
     The head commit's modules, as :attr:`base_modules`.
+    """
+
+    checked_expressions: CheckedExpressions | None = None
+    """
+    The classes a type checker finds for the expressions of the changed files, ``None``
+    without a type checker.
     """
 
     @staticmethod

@@ -174,6 +174,58 @@ class AnnotationInference(ReceiverInference):
 
 
 @dataclass(frozen=True, kw_only=True)
+class TypeCheckedInference(ReceiverInference):
+    """
+    Answers with the class a type checker finds for the receiver in the base commit.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        if scope.module is None or scope.checked_expressions is None:
+            return None
+        return scope.checked_expressions.class_of(
+            expression=receiver, compared_text=scope.module.text
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FirstAnswerInference(ReceiverInference):
+    """
+    Answers as the first of several inferences that finds a class.
+    """
+
+    inferences: tuple[ReceiverInference, ...] = (
+        AnnotationInference(),
+        TypeCheckedInference(),
+    )
+    """
+    The inferences, in the order they are asked.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        answers = (
+            inference.receiver_class(
+                receiver=receiver, scope=scope, reader=reader, renames=renames
+            )
+            for inference in self.inferences
+        )
+        return next((answer for answer in answers if answer is not None), None)
+
+
+@dataclass(frozen=True, kw_only=True)
 class ReceiverWalk:
     """
     One search of :class:`AnnotationInference` for what the expressions of one scope
