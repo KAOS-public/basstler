@@ -1,7 +1,48 @@
 {
   "number": 491,
-  "read_at": "2026-12-29T08:43:13.471311Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-29T09:28:26.728673Z",
+  "threads": {
+    "5083759397": {
+      "id": "PRRT_kwDOVMbtZs7J8ALr",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "packages/review-triage/src/basstler/review_triage/rule_fixes.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 5083759397,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "why is this not flaged by no module level constants? i think this way of making a class is a very bad idea. if you want something like subclass discovery, do it in a different way",
+          "diffHunk": "@@ -0,0 +1,164 @@\n+\"\"\"\n+Proving a Python file's change mechanical by recomputing the fixes of the code rules on\n+its base version.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections.abc import Collection\n+from dataclasses import dataclass, replace\n+from pathlib import Path, PurePosixPath\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.positions import PositionedModule\n+from basstler.code_modification.source_file import EditablePythonSourceFile\n+from basstler.code_rules import rules\n+from basstler.code_rules.fixes import SourceFixer\n+from basstler.code_rules.rule import Section\n+from basstler.code_rules.rule_module import RuleModule\n+from basstler.git.commit_range import FileVersions\n+from basstler.review_triage.comparison import (\n+    ChangeKind,\n+    ChangeKinds,\n+    JudgmentContext,\n+)\n+from basstler.review_triage.definition_moves import DefinitionMoveComparison\n+from basstler.review_triage.python_source import PythonSource\n+\n+# %% what a rule's fix changes\n+\n+RuleFixChange = ChangeKind(",
+          "createdAt": "2026-12-29T08:49:58Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/491#discussion_r5083759397",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5083859349,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in bf183be66: the enum built by a call is gone.\n\n- `ChangeKind` is now a small frozen dataclass with a `description`. `MechanicalChange` and `KeywordChange` mix it in, as the `AGENTS.md` sections do with `AgentRule`.\n- `RuleFixChange` is an ordinary subclass of it that holds the rule. `RuleFixComparison.kinds` builds one for each rule that has a fix, so there is no second list to keep in step. The report reads as before.\n\nAn extension that adds kinds now declares `class MyChange(ChangeKind, Enum)` instead of `class MyChange(ChangeKind)`; `docs/review-triage.md` says so.\n\nWhy it was not flagged: `ModuleLevelConstantChecker` only looks at names in capitals, and this one is written like a class name. A check for classes built by a call at module level (`X = SomeEnum(\"X\", ...)`) would be a rule of its own, so I left it out of this pull request.\n",
+          "diffHunk": "@@ -0,0 +1,164 @@\n+\"\"\"\n+Proving a Python file's change mechanical by recomputing the fixes of the code rules on\n+its base version.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections.abc import Collection\n+from dataclasses import dataclass, replace\n+from pathlib import Path, PurePosixPath\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.positions import PositionedModule\n+from basstler.code_modification.source_file import EditablePythonSourceFile\n+from basstler.code_rules import rules\n+from basstler.code_rules.fixes import SourceFixer\n+from basstler.code_rules.rule import Section\n+from basstler.code_rules.rule_module import RuleModule\n+from basstler.git.commit_range import FileVersions\n+from basstler.review_triage.comparison import (\n+    ChangeKind,\n+    ChangeKinds,\n+    JudgmentContext,\n+)\n+from basstler.review_triage.definition_moves import DefinitionMoveComparison\n+from basstler.review_triage.python_source import PythonSource\n+\n+# %% what a rule's fix changes\n+\n+RuleFixChange = ChangeKind(",
+          "createdAt": "2026-12-29T09:00:33Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/491#discussion_r5083859349",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T08:51:49Z"
+    }
+  ],
   "comments": []
 }

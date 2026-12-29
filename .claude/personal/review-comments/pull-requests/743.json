@@ -1,0 +1,28 @@
+{
+  "number": 743,
+  "read_at": "2026-12-29T09:28:26.728673Z",
+  "threads": {
+    "5084075816": {
+      "id": "PRRT_kwDOVMbtZs7J8vWz",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "test_support/basstler_testing/dataset/suite_environment_names.py",
+      "line": 13,
+      "comments": [
+        {
+          "databaseId": 5084075816,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "can we do that without this __all__ atribute? thats super weird",
+          "diffHunk": "@@ -0,0 +1,16 @@\n+\"\"\"\n+Prints, as a JSON list, the names of the environment variables a suite's tests see once\n+its ``conftest.py`` imported the shared fixtures.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+import os\n+\n+from basstler_testing.fixtures import package_environment_of_the_suite\n+\n+__all__ = [\"package_environment_of_the_suite\"]",
+          "createdAt": "2026-12-29T09:25:18Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/743#discussion_r5084075816",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [],
+  "comments": []
+}
