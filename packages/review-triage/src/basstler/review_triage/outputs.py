@@ -22,7 +22,7 @@ from basstler.review_triage.declaration import TriageDeclaration
 from basstler.review_triage.file_listing import (
     FileListing,
     FileListingReader,
-    GraphQLAttempts,
+    RepeatableRequestSender,
     ViewedFilesVariable,
 )
 from basstler.review_triage.triage import TriageOutcome
@@ -171,11 +171,13 @@ class ViewedMarking(TriageOutput):
             raise GraphQLErrorsReturned(messages=refusals)
 
     @property
-    def attempts(self) -> GraphQLAttempts:
+    def request_sender(self) -> RepeatableRequestSender:
         """
-        How each request is sent.
+        Sends each request.
         """
-        return GraphQLAttempts(github=self.github, retry_policy=self.retry_policy)
+        return RepeatableRequestSender(
+            github=self.github, retry_policy=self.retry_policy
+        )
 
     def refusals(self, *, outcome: TriageOutcome) -> tuple[str, ...]:
         """
@@ -187,7 +189,7 @@ class ViewedMarking(TriageOutput):
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
         pull_request = outcome.pull_request
-        listed = FileListingReader(attempts=self.attempts).read(
+        listed = FileListingReader(request_sender=self.request_sender).read(
             pull_request=pull_request
         )
         if listed.refusals:
@@ -209,7 +211,7 @@ class ViewedMarking(TriageOutput):
                     pull_request_node_identifier=pull_request.node_identifier,
                     paths=paths[start : start + self.files_per_request],
                 )
-                marking = self.attempts.attempt(request=batch.request())
+                marking = self.request_sender.attempt_send(request=batch.request())
                 if marking.refusals:
                     return marking.refusals
                 if self.checkpoints is not None:

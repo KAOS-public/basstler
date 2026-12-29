@@ -168,7 +168,7 @@ class ListedFilesAnswer(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class GraphQLAttempts:
+class RepeatableRequestSender:
     """
     Sends GraphQL requests that are safe to send twice, each again while GitHub answers
     with a server error.
@@ -184,7 +184,7 @@ class GraphQLAttempts:
     When a request answered with a server error is sent again.
     """
 
-    def attempt(self, *, request: GraphQLRequest) -> AttemptedGraphQLRequest:
+    def attempt_send(self, *, request: GraphQLRequest) -> AttemptedGraphQLRequest:
         """
         :param request: The request to send.
         :return: Its result, or what GitHub refused it with in its last answer.
@@ -233,9 +233,9 @@ class FileListingReader:
     Reads the files GitHub lists in a pull request, page by page.
     """
 
-    attempts: GraphQLAttempts
+    request_sender: RepeatableRequestSender
     """
-    How each page's request is sent.
+    Sends each page's request.
     """
 
     def read(self, *, pull_request: RestPullRequest) -> AttemptedGraphQLRequest:
@@ -255,7 +255,7 @@ class FileListingReader:
             ).to_json(),
         )
         attempt = listing.attempt_pages(
-            attempt=lambda request: self.attempts.attempt(request=request)
+            attempt=lambda request: self.request_sender.attempt_send(request=request)
         )
         if attempt.refusals:
             return AttemptedGraphQLRequest(refusals=attempt.refusals)
