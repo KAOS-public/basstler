@@ -19,22 +19,8 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 4
+landed_item_count: 5
 items:
-- id: viewed-state-start
-  title: Start each file's triage from where its reviewer last viewed it
-  branch: review-triage-viewed-state-start
-  track: viewed-state
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #303 at 68105e99 on #302. One paged GraphQL snapshot reads headRefOid and each file''s
-    viewerViewedState: VIEWED skipped, UNVIEWED from the merge base, DISMISSED from the latest checkpoint
-    head where it was VIEWED. Marking stops if headRefOid moved.'
-  pull_request_number: 303
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
 - id: triage-integration
   title: One branch with every open triage pull request, on main
   track: stack
@@ -120,8 +106,7 @@ items:
   pull_request_number: 309
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
-  depends_on:
-  - viewed-state-start
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -148,8 +133,7 @@ items:
   pull_request_number: 312
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
-  depends_on:
-  - viewed-state-start
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
