@@ -1452,7 +1452,7 @@ def test_a_save_in_the_pre_push_hook_saves_once(
     assert CheckoutState.read(checkout=repository.project_root) == state
     assert heads_at(remote=repository.work_remote_path, project=project) == {
         **origin_before,
-        "pushed": state.commit,
+        "pushed": str(state.commit),
     }
     saved_on = repository.run_git(
         *("rev-parse", f"{ScratchBranch.PERSONAL_NOTES}~1"),

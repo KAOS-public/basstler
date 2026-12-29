@@ -17,6 +17,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     RemoteSubcommand,
 )
+from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
@@ -164,12 +165,12 @@ class PullRequestHostingClient(GitHubClient):
             "state": "open",
             "body": opening.body,
             "base": {
-                "sha": commit,
+                "sha": str(commit),
                 "ref": opening.base.name,
                 "repo": {"full_name": opening.base.repository.full_name},
             },
             "head": {
-                "sha": commit,
+                "sha": str(commit),
                 "ref": opening.head.name,
                 "user": {"login": opening.head.repository.owner},
                 "repo": {"full_name": opening.head.repository.full_name},
@@ -285,13 +286,13 @@ def underway_pull_request(
         "state": "open",
         "merged_at": None,
         "head": {
-            "sha": commit,
+            "sha": str(commit),
             "ref": item.branch,
             "user": {"login": repository.owner},
             "repo": {"full_name": repository.full_name},
         },
         "base": {
-            "sha": commit,
+            "sha": str(commit),
             "ref": base,
             "repo": {"full_name": repository.full_name},
         },
@@ -422,7 +423,7 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
     receivers_fork.run_git("fetch", "--quiet", "origin", "refs/pull/1/head")
     assert receivers_fork.git.parents_of(
         revision=UnresolvedRevision(expression=head)
-    ) == (base,)
+    ) == (GitCommit(object_hash=base),)
 
 
 @pytest.mark.parametrize(
