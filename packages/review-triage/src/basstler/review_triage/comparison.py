@@ -20,6 +20,7 @@ from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.reexports import ReexportResolution
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
 from basstler.review_triage.definitions import DefinitionIndex
@@ -262,6 +263,12 @@ class JudgmentContext:
     head_modules: CommitModules | None = field(default=None)
     """
     The head commit's modules, as :attr:`base_modules`.
+    """
+
+    reexports: ReexportResolution | None = None
+    """
+    Follows an import to the module defining what it imports; ``None`` when the commits'
+    modules are unknown.
     """
 
     @staticmethod
@@ -517,9 +524,14 @@ class PythonComparison(ContentComparison):
             return None
         kinds = set(code_kinds)
         imports_differ = base.import_statements != head.import_statements
-        if not base.name_bindings(
+        base_bindings = base.name_bindings(
             renames=context.renames if imports_differ else RenameMap()
-        ).agrees_with(other=head.name_bindings_as_written):
+        )
+        head_bindings = head.name_bindings_as_written
+        if imports_differ and context.reexports is not None:
+            base_bindings = context.reexports.resolved_bindings(bindings=base_bindings)
+            head_bindings = context.reexports.resolved_bindings(bindings=head_bindings)
+        if not base_bindings.agrees_with(other=head_bindings):
             return None
         if imports_differ:
             kinds.add(MechanicalChange.IMPORTS)

@@ -348,6 +348,23 @@ class ModuleMoveSample(SampleTrees):
         return "module-move"
 
 
+# %% an import respelled to the module a re-export reads from
+
+
+class ReexportedImportSample(SampleTrees):
+    """
+    A pull request respelling the imports of three callers from a module re-exporting a
+    class to the module defining a class of that name, the same class for only one.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "reexported-import"
+
+
 # %% the package root move
 
 
