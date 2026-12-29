@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from enum import Enum
 from collections.abc import Mapping
+from enum import Enum, StrEnum
 from functools import cache
 from types import MappingProxyType
 from importlib.metadata import version
@@ -20,13 +20,23 @@ from pathlib import Path
 
 from cyclopts import App
 
-from basstler.locations import PackageLocation
+from basstler.class_property import classproperty
+from basstler.locations import PackageLocation, PluginLocation, WorkspaceLocation
 from basstler.package_layout import package_modules
 from basstler.package_map import Distribution
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
+from basstler.slash_command import SlashCommand
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -38,32 +48,19 @@ PACKAGE_NAME = PackageLocation.DIRECTORY.name
 The package every cited module belongs to.
 """
 
-DOTTED_CITATION = re.compile(
-    rf"(?<![\w./-]){PACKAGE_NAME}\.(?!sh\b)([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?![\w-])"
-)
-"""
-Matches a dotted import path into the package, capturing it below the package.
-"""
 
-SOURCE_FILE_CITATION = re.compile(rf"\bsrc/{PACKAGE_NAME}/([\w/]+)\.py\b")
-"""
-Matches a source file of the package, capturing its path below the package directory.
-"""
+class CitationGroup(StrEnum):
+    """
+    The part of a citation read back from its match.
+    """
 
-ENTRY_POINT_CITATION = re.compile(
-    rf"\b{PACKAGE_NAME}\.sh\"?\s+([a-z_]\w*(?:\.[a-z_]\w*)*)(?![\w-])"
-)
-"""
-Matches the module the plugin's entry point script is asked to run.
-"""
-
-SKILL_CITATION = re.compile(r"(?<![\w/.])/([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![\w/-])")
-"""
-Matches a slash command, capturing the skill it invokes.
-"""
+    CITED_NAME = "cited_name"
+    """
+    The module or skill cited.
+    """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Retirement:
     """
     What replaced a retired skill, and the major release that retired it.
@@ -101,7 +98,7 @@ class RetiredSkill(Enum):
         return {skill.invoked_as.removeprefix("/"): skill.value for skill in cls}
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StaleReference:
     """
     One name a document cites that this release does not ship.
@@ -117,7 +114,7 @@ class StaleReference:
     What to cite or do instead, ``None`` when nothing shipped takes its place.
     """
 
-    def as_line(self) -> str:
+    def to_line(self) -> str:
         """:return: The reference and its replacement, as one line."""
         if self.replacement is None:
             return f"{self.cited}: not shipped, and nothing replaces it"
@@ -127,7 +124,7 @@ class StaleReference:
 # %% what the package ships
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ShippedModules:
     """
     Every module and subpackage of the installed package, named below the package.
@@ -148,8 +145,8 @@ class ShippedModules:
     def installed(cls) -> ShippedModules:
         """:return: The modules and major release of the package this runs from."""
         return cls(
-            frozenset(module.name for module in package_modules()),
-            int(version(Distribution.NOTES).partition(".")[0]),
+            modules=frozenset(module.name for module in package_modules()),
+            major_version=int(version(Distribution.NOTES).partition(".")[0]),
         )
 
     @property
@@ -163,7 +160,7 @@ class ShippedModules:
             for end in range(1, len(parts))
         )
 
-    def ships(self, cited: str) -> bool:
+    def ships(self, *, cited: str) -> bool:
         """
         :param cited: A dotted name below the package, its classes already removed.
         :return: Whether it is a module or subpackage, or a function of a module.
@@ -173,7 +170,7 @@ class ShippedModules:
             cited in self.modules or cited in self.subpackages or parent in self.modules
         )
 
-    def replacement_for(self, cited: str) -> str | None:
+    def replacement_for(self, *, cited: str) -> str | None:
         """
         :param cited: A dotted name below the package that :meth:`ships` refuses.
         :return: The import path of the one module it moved to - the same name with its
@@ -197,7 +194,7 @@ class ShippedModules:
 # %% reading a document
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CitedNames:
     """
     The package's modules and the slash commands one document cites.
@@ -214,27 +211,166 @@ class CitedNames:
     Every skill a cited slash command invokes, without the slash.
     """
 
+    @classproperty
+    def identifier(cls) -> RegularExpression:
+        """
+        A Python name.
+
+        >>> CitedNames.identifier.compiled().match("size_limits.py")[0]
+        'size_limits'
+        """
+        return RegularExpression.sequence(
+            CharacterSet.any_of(
+                CharacterRange.ASCII_LETTER,
+                "_",
+            ),
+            CharacterClass.WORD_CHARACTER.zero_or_more(),
+        )
+
+    @classproperty
+    def module_name(cls) -> RegularExpression:
+        """
+        A Python name in lower case, as a module is named.
+
+        >>> pattern = CitedNames.module_name.compiled()
+        >>> pattern.match("model.PlanDocument")[0]
+        'model'
+        """
+        return RegularExpression.sequence(
+            CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "_"),
+            CharacterClass.WORD_CHARACTER.zero_or_more(),
+        )
+
+    @classproperty
+    def name_continuation(cls) -> RegularExpression:
+        """
+        A character that would continue a name, so the name before it is not the whole
+        name.
+
+        >>> CitedNames.name_continuation.compiled().findall("a-b.c")
+        ['a', '-', 'b', 'c']
+        """
+        return CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
+
+    @classproperty
+    def dotted_citation(cls) -> re.Pattern[str]:
+        """
+        A dotted import path into the package, capturing it below the package.
+
+        >>> pattern = CitedNames.dotted_citation
+        >>> pattern.findall("run basstler.plan.model or my-basstler.plan")
+        ['plan.model']
+        """
+        return RegularExpression.sequence(
+            RegularExpression.negative_lookbehind(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "./-")
+            ),
+            RegularExpression.negative_lookahead(
+                piece=RegularExpression.sequence(
+                    PluginLocation.ENTRY_POINT_SCRIPT.name, Anchor.WORD_BOUNDARY
+                )
+            ),
+            f"{PACKAGE_NAME}.",
+            RegularExpression.sequence(
+                cls.identifier,
+                RegularExpression.sequence(".", cls.identifier).zero_or_more(),
+            ).captured_as(group=CitationGroup.CITED_NAME),
+            RegularExpression.negative_lookahead(piece=cls.name_continuation),
+        ).compiled()
+
+    @classproperty
+    def source_file_citation(cls) -> re.Pattern[str]:
+        """
+        A source file of the package, capturing its path below the package directory.
+
+        >>> CitedNames.source_file_citation.findall("see src/basstler/plan/model.py")
+        ['plan/model']
+        """
+        return RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY,
+            f"{WorkspaceLocation.PACKAGE_SOURCE.as_posix()}/",
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/")
+            .one_or_more()
+            .captured_as(group=CitationGroup.CITED_NAME),
+            ".py",
+            Anchor.WORD_BOUNDARY,
+        ).compiled()
+
+    @classproperty
+    def entry_point_citation(cls) -> re.Pattern[str]:
+        """
+        The module the plugin's entry point script is asked to run, the script written
+        as a command: after its path, a quote or a backtick, never as a word of prose.
+
+        >>> pattern = CitedNames.entry_point_citation
+        >>> pattern.findall('"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.gate')
+        ['setup.gate']
+        >>> pattern.findall("the basstler.sh script")
+        []
+        """
+        return RegularExpression.sequence(
+            RegularExpression.lookbehind(piece=CharacterSet.any_of('/"`')),
+            PluginLocation.ENTRY_POINT_SCRIPT.name,
+            RegularExpression.literal(text='"').optional(),
+            Separator.WHITESPACE.one_or_more(),
+            RegularExpression.sequence(
+                cls.module_name,
+                RegularExpression.sequence(".", cls.module_name).zero_or_more(),
+            ).captured_as(group=CitationGroup.CITED_NAME),
+            RegularExpression.negative_lookahead(piece=cls.name_continuation),
+        ).compiled()
+
+    @classproperty
+    def skill_citation(cls) -> re.Pattern[str]:
+        """
+        A slash command, capturing the skill it invokes.
+
+        >>> pattern = CitedNames.skill_citation
+        >>> pattern.findall("run /plan-create, not a/plan-create or /plan")
+        ['plan-create']
+        """
+        skill_name_word = CharacterSet.any_of(
+            CharacterRange.ASCII_LOWERCASE_LETTER, CharacterRange.ASCII_DIGIT
+        ).one_or_more()
+        return RegularExpression.sequence(
+            RegularExpression.negative_lookbehind(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.")
+            ),
+            SlashCommand.PREFIX,
+            RegularExpression.sequence(
+                CharacterRange.ASCII_LOWERCASE_LETTER,
+                CharacterSet.any_of(
+                    CharacterRange.ASCII_LOWERCASE_LETTER, CharacterRange.ASCII_DIGIT
+                ).zero_or_more(),
+                RegularExpression.sequence("-", skill_name_word).one_or_more(),
+            ).captured_as(group=CitationGroup.CITED_NAME),
+            RegularExpression.negative_lookahead(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+            ),
+        ).compiled()
+
     @classmethod
-    def in_text(cls, text: str) -> CitedNames:
+    def in_text(cls, *, text: str) -> CitedNames:
         """:param text: A document's text.
         :return: The names it cites."""
         dotted = {
             ".".join(takewhile(lambda part: not part[:1].isupper(), name.split(".")))
-            for name in DOTTED_CITATION.findall(text)
+            for name in cls.dotted_citation.findall(text)
         }
         source_files = {
-            path.replace("/", ".") for path in SOURCE_FILE_CITATION.findall(text)
+            path.replace("/", ".") for path in cls.source_file_citation.findall(text)
         }
-        entry_points = set(ENTRY_POINT_CITATION.findall(text))
+        entry_points = set(cls.entry_point_citation.findall(text))
         return cls(
             modules=frozenset(
                 name for name in dotted | source_files | entry_points if name
             ),
-            skills=frozenset(SKILL_CITATION.findall(text)),
+            skills=frozenset(cls.skill_citation.findall(text)),
         )
 
     def stale(
         self,
+        *,
         shipped: ShippedModules,
         retirements: Mapping[str, Retirement] = MappingProxyType(
             RetiredSkill.retirements()
@@ -253,18 +389,18 @@ class CitedNames:
             if retirement.major_version >= shipped.major_version
         }
         skills = [
-            StaleReference(f"/{name}", retired[name].replacement)
+            StaleReference(cited=f"/{name}", replacement=retired[name].replacement)
             for name in sorted(self.skills & retired.keys())
         ]
         modules = []
         for name in sorted(self.modules):
-            if shipped.ships(name):
+            if shipped.ships(cited=name):
                 continue
-            moved_to = shipped.replacement_for(name)
+            moved_to = shipped.replacement_for(cited=name)
             modules.append(
                 StaleReference(
-                    f"{PACKAGE_NAME}.{name}",
-                    None if moved_to is None else f"now {moved_to}",
+                    cited=f"{PACKAGE_NAME}.{name}",
+                    replacement=None if moved_to is None else f"now {moved_to}",
                 )
             )
         return skills + modules
@@ -288,8 +424,10 @@ def report_stale_references(*documents: Path) -> int:
     """
     shipped = ShippedModules.installed()
     for document in documents:
-        for reference in CitedNames.in_text(TextFile(document).read()).stale(shipped):
-            logger.info(reference.as_line())
+        for reference in CitedNames.in_text(text=TextFile(path=document).read()).stale(
+            shipped=shipped
+        ):
+            logger.info(reference.to_line())
     return 0
 
 

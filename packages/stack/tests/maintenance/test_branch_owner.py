@@ -42,10 +42,14 @@ def test_a_conflict_labels_the_branch_and_tells_its_owner(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     board = the_board()
     board[1].session = A_SESSION_LINK
@@ -57,7 +61,8 @@ def test_a_conflict_labels_the_branch_and_tells_its_owner(
     assert child.outcome == RestackOutcome.CONFLICT
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.CHILD, (make_configuration().needs_resolution_label,)
+            pull_request_number=StackPullRequestNumber.CHILD,
+            labels=(make_configuration().needs_resolution_label,),
         )
     ]
     comment = fork.comments[0]
@@ -76,10 +81,14 @@ def test_a_conflict_on_a_merged_branch_says_to_merge_the_parent_in_and_push(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     fork = RecordingPullRequests()
 
@@ -94,12 +103,19 @@ def test_a_conflict_on_a_merged_branch_says_to_merge_the_parent_in_and_push(
 def test_a_conflict_on_a_rebase_labelled_branch_says_to_rebase_and_force_with_lease(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A conflict on a rebase labelled branch says to rebase and force with lease.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     fork = RecordingPullRequests()
 
@@ -123,10 +139,14 @@ def test_a_conflict_comment_names_the_configured_needs_resolution_label(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     configuration = replace(
         make_configuration(),
@@ -153,10 +173,14 @@ def test_a_label_write_keeps_every_label_the_branch_already_carried(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     fork = RecordingPullRequests()
 
@@ -168,8 +192,8 @@ def test_a_label_write_keeps_every_label_the_branch_already_carried(
 
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.CHILD,
-            (
+            pull_request_number=StackPullRequestNumber.CHILD,
+            labels=(
                 StackLabel.SOMEBODY_ELSES,
                 make_configuration().needs_resolution_label,
             ),
@@ -186,12 +210,49 @@ def test_a_branch_still_conflicting_is_withheld_without_being_relabelled(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     fork = RecordingPullRequests(
         states={StackPullRequestNumber.CHILD: MergeableState.DIRTY}
+    )
+
+    outcomes = restack(
+        a_stack(
+            fork_checkout,
+            the_board(labels=[make_configuration().needs_resolution_label]),
+        ),
+        fork_checkout.git,
+        fork,
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome == RestackOutcome.WITHHELD
+    assert fork.label_writes == []
+    assert fork.comments == []
+
+
+def test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld(
+    fork_checkout: ForkCheckout,
+):
+    """
+    GitHub answers ``unknown`` until it has compared a branch with its moved base, which
+    says nothing about whether the owner resolved the conflict.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
+    )
+    fork = RecordingPullRequests(
+        states={StackPullRequestNumber.CHILD: MergeableState.UNKNOWN}
     )
 
     outcomes = restack(
@@ -218,9 +279,9 @@ def test_a_branch_that_no_longer_conflicts_has_its_label_cleared_and_is_restacke
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     fork = RecordingPullRequests(
         states={StackPullRequestNumber.CHILD: MergeableState.CLEAN}
@@ -237,4 +298,6 @@ def test_a_branch_that_no_longer_conflicts_has_its_label_cleared_and_is_restacke
 
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
     assert child.outcome == RestackOutcome.PUSHED
-    assert fork.label_writes == [RecordedLabelWrite(StackPullRequestNumber.CHILD, ())]
+    assert fork.label_writes == [
+        RecordedLabelWrite(pull_request_number=StackPullRequestNumber.CHILD, labels=())
+    ]

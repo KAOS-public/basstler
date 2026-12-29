@@ -7,34 +7,25 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.calls import (
-    CalleeResolutions,
-    CallTarget,
-    ReachableDefinition,
-)
+from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
+from basstler.review_triage.callee_resolutions import CalleeResolver
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
-from basstler.review_triage.definitions import FunctionDefinition
+from basstler.review_triage.definitions import FunctionDefinition, PropertyDecorator
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.tree_matching import (
-    CommitReaders,
-    ComparedNodeTypes,
-    DifferenceRule,
     Finding,
+    NodeFields,
+    ProofEvidence,
     TreeMatcher,
 )
-
-PLAIN_PROPERTY_DECORATORS: tuple[str, ...] = ("property",)
-"""
-The decorators of a plain read-only property.
-"""
 
 # %% what the change consists of
 
 
-class PropertyCallChange(ChangeKind):
+class PropertyCallChange(ChangeKind, Enum):
     """
     The kinds of change of property reads this judgment finds.
     """
@@ -94,13 +85,13 @@ class UnprovenReplacement(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnprovenPropertyCall(ReviewReason):
     """
     A method call replacing a property read, not shown to do what the read did.
     """
 
-    method: str
+    method_name: str
     """
     The name of the method called.
     """
@@ -119,15 +110,32 @@ class UnprovenPropertyCall(ReviewReason):
     @property
     def explanation(self) -> str:
         if not self.unproven_definitions:
-            return f"`{self.method}()` - {self.cause}"
+            return f"`{self.method_name}()` - {self.cause}"
         listed = ", ".join(f"`{name}`" for name in self.unproven_definitions)
-        return f"`{self.method}()` - {self.cause}: {listed}"
+        return f"`{self.method_name}()` - {self.cause}: {listed}"
 
 
 # %% findings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
+class MethodCode:
+    """
+    A method by its name and the code it runs.
+    """
+
+    qualified_name: str
+    """
+    Its name, after the name of the class defining it.
+    """
+
+    code: str
+    """
+    Its code, as :meth:`FunctionDefinition.undecorated_code` gives it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class PropertyCall(Finding):
     """
     A read of a property the head commit replaces by calling a method without
@@ -139,7 +147,7 @@ class PropertyCall(Finding):
     What the call reaches its method through, in the head commit's names.
     """
 
-    method: str
+    method_name: str
     """
     The name of the method called.
     """
@@ -154,38 +162,46 @@ class PropertyCall(Finding):
         return PropertyCallChange.PROPERTIES_CALLED
 
     def unproven_reason(
-        self, readers: CommitReaders, renames: RenameMap
+        self, *, evidence: ProofEvidence
     ) -> UnprovenPropertyCall | None:
         """
         ``None`` when the read reaches only plain properties, the call only undecorated
         methods an instance may run, and each property's code, renamed, is that of one
         such method, each method reproducing one property.
         """
-        base_target = self.target.in_base(renames)
-        properties = base_target.reachable_definitions(readers.base)
+        reach = evidence.base_reach_of(target=self.target)
+        head_definitions = evidence.head_signatures.definitions
         methods = [
             found
-            for found in self.target.reachable_definitions(readers.head)
+            for found in self.target.reachable_definitions(
+                reader=evidence.head_signatures
+            )
             if not isinstance(found.definition, FunctionDefinition)
-            or readers.head.definitions.runs_on_instances(found.definition)
+            or head_definitions.runs_on_instances(method=found.definition)
         ]
         unreadable = [
-            found for found in [*properties, *methods] if found.definition is None
+            found
+            for found in (*reach.definitions, *methods)
+            if found.definition is None
         ]
         if unreadable:
-            return self.reason(UnprovenReplacement.UNREADABLE_DEFINITION, unreadable)
-        if not properties:
-            return self.reason(UnprovenReplacement.NO_DEFINITION, [])
+            return self.reason(
+                cause=UnprovenReplacement.UNREADABLE_DEFINITION, unproven=unreadable
+            )
+        if not reach.definitions:
+            return self.reason(cause=UnprovenReplacement.NO_DEFINITION, unproven=[])
         not_properties = [
             found
-            for found in properties
+            for found in reach.definitions
             if not isinstance(found.definition, FunctionDefinition)
-            or found.definition.decorators != PLAIN_PROPERTY_DECORATORS
+            or found.definition.decorators != (PropertyDecorator.PROPERTY,)
         ]
         if not_properties:
-            return self.reason(UnprovenReplacement.NOT_A_PROPERTY, not_properties)
+            return self.reason(
+                cause=UnprovenReplacement.NOT_A_PROPERTY, unproven=not_properties
+            )
         if not methods:
-            return self.reason(UnprovenReplacement.NO_METHOD, [])
+            return self.reason(cause=UnprovenReplacement.NO_METHOD, unproven=[])
         decorated = [
             found
             for found in methods
@@ -193,56 +209,66 @@ class PropertyCall(Finding):
             or found.definition.decorators
         ]
         if decorated:
-            return self.reason(UnprovenReplacement.DECORATED_METHOD, decorated)
-        unreproduced = self.unreproduced(properties, methods, readers, renames)
+            return self.reason(
+                cause=UnprovenReplacement.DECORATED_METHOD, unproven=decorated
+            )
+        unreproduced = self.unreproduced(
+            properties=reach.definitions, methods=methods, evidence=evidence
+        )
         if not unreproduced:
             return None
-        if base_target.known_by_name_only(readers.base):
-            return self.reason(UnprovenReplacement.RECEIVER_CLASS_UNKNOWN, unreproduced)
-        return self.reason(UnprovenReplacement.NOT_REPRODUCED, unreproduced)
+        if reach.known_by_name_only:
+            return self.reason(
+                cause=UnprovenReplacement.RECEIVER_CLASS_UNKNOWN, unproven=unreproduced
+            )
+        return self.reason(
+            cause=UnprovenReplacement.NOT_REPRODUCED, unproven=unreproduced
+        )
 
     @staticmethod
     def unreproduced(
-        properties: list[ReachableDefinition],
+        *,
+        properties: tuple[ReachableDefinition, ...],
         methods: list[ReachableDefinition],
-        readers: CommitReaders,
-        renames: RenameMap,
+        evidence: ProofEvidence,
     ) -> list[ReachableDefinition]:
         """
         :param properties: The properties the base commit's read may reach.
         :param methods: The methods the head commit's call may reach.
-        :param readers: The readers of both commits.
-        :param renames: The renames the pull request makes throughout.
+        :param evidence: What both commits define.
         :return: The properties no method reproduces under its renamed name, or, when
             there are none, the methods reproducing no property.
         """
-        renamed_properties = {
-            (
-                renames.renamed_identifier(renamed.qualified_name),
-                renamed.bare_code(renames),
+        renames = evidence.renames
+        property_by_code = {
+            MethodCode(
+                qualified_name=renames.renamed_identifier(
+                    identifier=renamed.qualified_name
+                ),
+                code=renamed.undecorated_code(renames=renames),
             ): found
             for found in properties
-            if (renamed := readers.renamed_base_definition(found.definition))
+            for renamed in (evidence.renamed_definition(definition=found.definition),)
         }
-        method_codes = {
-            (
-                found.qualified_name,
-                found.definition.bare_code(RenameMap()),
+        method_by_code = {
+            MethodCode(
+                qualified_name=found.qualified_name,
+                code=found.definition.undecorated_code(renames=RenameMap()),
             ): found
             for found in methods
         }
         return [
             found
-            for code, found in renamed_properties.items()
-            if code not in method_codes
+            for code, found in property_by_code.items()
+            if code not in method_by_code
         ] or [
             found
-            for code, found in method_codes.items()
-            if code not in renamed_properties
+            for code, found in method_by_code.items()
+            if code not in property_by_code
         ]
 
     def reason(
-        self, cause: UnprovenReplacement, unproven: list[ReachableDefinition]
+        self, *, cause: UnprovenReplacement, unproven: list[ReachableDefinition]
     ) -> UnprovenPropertyCall:
         """
         :param cause: Why the call is not shown to do what the read did.
@@ -250,41 +276,42 @@ class PropertyCall(Finding):
         :return: The reason for review naming them.
         """
         return UnprovenPropertyCall(
-            self.line,
-            self.method,
-            cause,
-            tuple(sorted({found.qualified_name for found in unproven})),
+            line=self.line,
+            method_name=self.method_name,
+            cause=cause,
+            unproven_definitions=tuple(
+                sorted({found.qualified_name for found in unproven})
+            ),
         )
 
-    def looked_up_names(self, renames: RenameMap) -> frozenset[str]:
-        """
-        :meth:`Finding.looked_up_names`: those of the read's target.
-        """
-        return self.target.in_base(renames).looked_up_names()
+    def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
+        return self.target.names_looked_up_in_base(renames=renames)
 
 
 # %% rules
 
 
-@dataclass(frozen=True)
-class PropertyReadAsMethodCall(DifferenceRule):
+class PropertyReadAsMethodCall(NodeFields):
     """
     Allows reading an attribute to become calling the method of the same name without
     arguments on the same receiver.
     """
 
-    resolutions: CalleeResolutions = CalleeResolutions()
-    """
-    The ways the read may reach its definition.
-    """
+    @classmethod
+    def applies(cls, *, value_type: type) -> bool:
+        """
+        To attributes only, unlike :meth:`NodeFields.applies`.
+        """
+        return issubclass(value_type, ast.Attribute)
 
-    @classproperty
-    def compared_types(cls) -> tuple[ComparedNodeTypes, ...]:
-        return (ComparedNodeTypes(ast.Attribute, ast.Call),)
-
-    def matches(
-        self, base: ast.Attribute, head: ast.Call, matcher: TreeMatcher
-    ) -> bool:
+    @classmethod
+    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+        """
+        :meth:`NodeFields.matches`, also when a call of the method takes the place of a
+        read.
+        """
+        if not isinstance(base, ast.Attribute) or not isinstance(head, ast.Call):
+            return super().matches(base=base, head=head, matcher=matcher)
         method = head.func
         if (
             not isinstance(method, ast.Attribute)
@@ -292,11 +319,15 @@ class PropertyReadAsMethodCall(DifferenceRule):
             or head.keywords
             or not isinstance(base.ctx, ast.Load)
             or base.attr != method.attr
-            or not matcher.matches(base.value, method.value)
+            or not matcher.matches(base=base.value, head=method.value)
         ):
             return False
-        target = self.resolutions.target(base, matcher.scope)
+        target = CalleeResolver().target(function=base, scope=matcher.scope)
         if target is None:
             return False
-        matcher.record(PropertyCall(target, method.attr, head.lineno))
+        matcher.record(
+            finding=PropertyCall(
+                target=target, method_name=method.attr, line=head.lineno
+            )
+        )
         return True
