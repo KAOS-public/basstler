@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
+from basstler.github.cron_expression import CronExpression
 from basstler.github.actions_settings import (
     ActionsEnabling,
     ActionsPermissionsRead,
@@ -26,7 +27,7 @@ from basstler.github.file_proposal import (
     FileProposal,
     ProposalOutcome,
 )
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import Repository
 from basstler.github.fork_sync import ForkFastForward
 from basstler.github.repository_details import (
     RepositoryDetails,
@@ -56,7 +57,6 @@ from basstler.review_triage.locations import (
 from basstler.render_common import TemplatePage
 from basstler.review_triage.exceptions import (
     MarkViewedWorkflowRefused,
-    ReviewedRepositoryUnnamed,
 )
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.locations import WorkflowLocation
@@ -113,35 +113,6 @@ class SetupStep:
 
 
 @dataclass(frozen=True, kw_only=True)
-class ReviewsSchedule(HasRepository):
-    """
-    When to mark every open pull request on the repository that the token's owner
-    reviews.
-    """
-
-    cron_expression: str
-    """
-    The times, as a cron expression in UTC.
-    """
-
-    @classmethod
-    def from_arguments(
-        cls, *, cron_expression: str | None, repository: Repository | None
-    ) -> ReviewsSchedule | None:
-        """
-        :param cron_expression: The times, ``None`` for never.
-        :param repository: The repository the pull requests are opened on.
-        :return: The schedule, ``None`` when no times are given.
-        :raises ReviewedRepositoryUnnamed: If times are given without a repository.
-        """
-        if cron_expression is None:
-            return None
-        if repository is None:
-            raise ReviewedRepositoryUnnamed(cron_expression=cron_expression)
-        return cls(repository=repository, cron_expression=cron_expression)
-
-
-@dataclass(frozen=True, kw_only=True)
 class MarkViewedSetup(TemplatePage):
     """
     Sets one repository's Actions up to mark files viewed on another's pull requests.
@@ -163,7 +134,7 @@ class MarkViewedSetup(TemplatePage):
     The basstler branch or tag the installed workflow runs.
     """
 
-    reviews_schedule: ReviewsSchedule | None = None
+    reviews_schedule: CronExpression | None = None
     """
     When the workflow also marks every pull request the token's owner reviews, ``None``
     for only when asked.
@@ -200,10 +171,10 @@ class MarkViewedSetup(TemplatePage):
             for step in self.steps
         )
 
-    @property
-    def caller_workflow(self) -> str:
+    def caller_workflow(self, *, details: RepositoryDetails) -> str:
         """
-        The workflow installed on the workflow repository.
+        :param details: The workflow repository.
+        :return: The workflow installed on it.
         """
         return (
             self.render_named_template(
@@ -212,6 +183,7 @@ class MarkViewedSetup(TemplatePage):
                 branch_or_tag=self.branch_or_tag,
                 token_secret=ReviewTriageSecret.VIEWER_TOKEN,
                 reviews_schedule=self.reviews_schedule,
+                reviewed_repository=self.target_repository(details=details),
             )
             + "\n"
         )
@@ -279,18 +251,22 @@ class MarkViewedSetup(TemplatePage):
             f"{self.workflow_repository.full_name}'s {details.default_branch.name}"
         )
         installed = (
-            self.workflow_commit(branch=details.default_branch)
+            self.workflow_commit(branch=details.default_branch, details=details)
             .read_at(revision=details.default_branch.name)
             .attempt(client=client)
             .resource
         )
-        if installed is not None and installed.text == self.caller_workflow:
+        if installed is not None and installed.text == self.caller_workflow(
+            details=details
+        ):
             self.steps.append(
                 SetupStep(description=description, state=SetupState.ALREADY_DONE)
             )
             return True
         if details.parent is not None and self.holds_workflow(
-            client=client, parent_default_branch=details.parent.default_branch
+            client=client,
+            parent_default_branch=details.parent.default_branch,
+            details=details,
         ):
             return self.fast_forward_fork(
                 client=client,
@@ -303,21 +279,26 @@ class MarkViewedSetup(TemplatePage):
         return installed is not None
 
     def holds_workflow(
-        self, *, client: GitHubAttemptClient, parent_default_branch: Branch[Repository]
+        self,
+        *,
+        client: GitHubAttemptClient,
+        parent_default_branch: Branch[Repository],
+        details: RepositoryDetails,
     ) -> bool:
         """
         :param client: Reads the parent.
         :param parent_default_branch: The default branch of the workflow repository's
             parent.
+        :param details: The workflow repository.
         :return: Whether that branch holds the caller workflow.
         """
         held = (
-            self.workflow_commit(branch=parent_default_branch)
+            self.workflow_commit(branch=parent_default_branch, details=details)
             .read_at(revision=parent_default_branch.name)
             .attempt(client=client)
             .resource
         )
-        return held is not None and held.text == self.caller_workflow
+        return held is not None and held.text == self.caller_workflow(details=details)
 
     def fast_forward_fork(
         self,
@@ -376,15 +357,18 @@ class MarkViewedSetup(TemplatePage):
         )
         return True
 
-    def workflow_commit(self, *, branch: Branch[Repository]) -> FileCommit:
+    def workflow_commit(
+        self, *, branch: Branch[Repository], details: RepositoryDetails
+    ) -> FileCommit:
         """
         :param branch: The branch the caller workflow is committed on.
+        :param details: The workflow repository.
         :return: The caller workflow, committed there.
         """
         return FileCommit(
             branch=branch,
             file_path_from_repository_root=WorkflowLocation.MARK_VIEWED.as_posix(),
-            text=self.caller_workflow,
+            text=self.caller_workflow(details=details),
             message="Mark pull requests' mechanical files viewed from Actions",
         )
 
@@ -408,7 +392,8 @@ class MarkViewedSetup(TemplatePage):
             commit=self.workflow_commit(
                 branch=Branch(
                     repository=self.workflow_repository, name=ProposalBranch.MARK_VIEWED
-                )
+                ),
+                details=details,
             ),
             base=Branch(
                 repository=self.proposal_repository(details=details),
