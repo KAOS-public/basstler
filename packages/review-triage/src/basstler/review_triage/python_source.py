@@ -855,6 +855,13 @@ class LineSpan(Bounds[int]):
     :attr:`upper` the last, both included.
     """
 
+    @property
+    def line_numbers(self) -> range:
+        """
+        The number of each line.
+        """
+        return range(self.lower, self.upper + 1)
+
 
 # %% the file's parts
 
@@ -1306,7 +1313,7 @@ class PythonSource:
         )
         if shares_lines:
             return self
-        return self.without(spans=(span,))
+        return self.empty_lines(spans=(span,))
 
     @cached_property
     def comments(self) -> str:
@@ -1506,12 +1513,26 @@ class PythonSource:
         """
         return tuple(line for line in self.text.splitlines() if line.strip())
 
+    def empty_lines(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
+        """
+        :param spans: Lines of the file.
+        :return: The file with those lines emptied, every other line keeping its number.
+        """
+        emptied = {line for span in spans for line in span.line_numbers}
+        lines = [
+            "" if number in emptied else text
+            for number, text in enumerate(self.text.splitlines(), start=1)
+        ]
+        return PythonSource.from_text(
+            text="\n".join(lines) + "\n", package=self.package
+        )
+
     def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
         :param spans: Lines of the file.
         :return: The file with those lines left out.
         """
-        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
+        removed = {line for span in spans for line in span.line_numbers}
         kept = [
             text
             for number, text in enumerate(self.text.splitlines(), start=1)

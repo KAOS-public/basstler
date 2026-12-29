@@ -306,14 +306,14 @@ class DefinitionMoveComparison(KeywordArgumentComparison):
             text=change.base_text or "",
             package=context.package_of(modules=context.base_modules, path=base_path),
         )
-        head_rest = head.without(
+        head_rest = head.empty_lines(
             spans=self.spans(
                 source=head,
                 names=[definition.new_name for definition in arriving],
                 other_version=base,
             )
         )
-        base_rest = base.without(
+        base_rest = base.empty_lines(
             spans=self.spans(
                 source=base,
                 names=[
