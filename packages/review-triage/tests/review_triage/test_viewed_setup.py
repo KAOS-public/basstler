@@ -600,9 +600,9 @@ def test_basstler_s_own_caller_is_the_workflow_the_setup_writes():
     """
     Basstler's own repository runs the workflow the setup writes.
     """
-    installed = (RepositoryLocation.ROOT / WorkflowLocation.MARK_VIEWED).read_text(
-        encoding="utf-8"
-    )
+    installed = TextFile(
+        path=RepositoryLocation.ROOT / WorkflowLocation.MARK_VIEWED
+    ).read()
     assert installed == MarkViewedSetup(
         workflow_repository=BasstlerProject.repository
     ).caller_workflow(
