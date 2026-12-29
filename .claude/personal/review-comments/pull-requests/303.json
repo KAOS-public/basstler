@@ -1,7 +1,37 @@
 {
   "number": 303,
-  "read_at": "2026-12-29T12:40:56.535642Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-29T15:01:04.537662Z",
+  "threads": {
+    "5087127457": {
+      "id": "PRRT_kwDOVMbtZs7KDwxJ",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/review-triage/src/basstler/review_triage/file_listing.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 5087127457,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "no abbrivations",
+          "diffHunk": "@@ -0,0 +1,278 @@\n+\"\"\"\n+The files GitHub lists in a pull request, with whether the account asking has viewed\n+each.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import time\n+from collections.abc import Mapping\n+from dataclasses import dataclass, field\n+from enum import StrEnum\n+from pathlib import PurePosixPath\n+from typing import Annotated\n+\n+from pydantic import Field\n+\n+from basstler.github.client import GitHubWriter, RetryPolicy\n+from basstler.github.graphql import GraphQLRequest\n+from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing\n+from basstler.github.pull_request_changes import RestPullRequest\n+from basstler.github.review_models import Author, PageInfo\n+from basstler.json_model import ValidatedJSONModel\n+from basstler.review_triage.exceptions import PullRequestHeadMoved\n+from basstler.review_triage.locations import ReviewTriageLocation\n+from basstler.text_file import TextFile\n+\n+# %% the payloads\n+\n+\n+class ViewedFilesVariable(StrEnum):\n+    \"\"\"\n+    The variables of the mutation marking files of a pull request viewed.\n+    \"\"\"\n+\n+    PULL_REQUEST = \"pullRequestId\"\n+    \"\"\"\n+    What GitHub's GraphQL API identifies the pull request by.\n+    \"\"\"\n+\n+    PATH_PREFIX = \"file\"\n+    \"\"\"\n+    What the variable holding each file's path, and the mutation marking it, is named\n+    by, followed by the file's position in the request.\n+    \"\"\"\n+\n+\n+class PullRequestVariables(ValidatedJSONModel):\n+    \"\"\"\n+    The variables of a GraphQL document about one pull request.\n+    \"\"\"\n+\n+    pull_request_node_identifier: Annotated[\n+        str, Field(alias=ViewedFilesVariable.PULL_REQUEST)\n+    ]\n+    \"\"\"\n+    What GitHub's GraphQL API identifies the pull request by.\n+    \"\"\"\n+\n+\n+class FilesPageVariable(StrEnum):\n+    \"\"\"\n+    The paging variables of the query reading one page of a pull request's files.\n+    \"\"\"\n+\n+    CURSOR = \"after\"\n+    \"\"\"\n+    The cursor of the page before, ``None`` for the first page.\n+    \"\"\"\n+\n+\n+class FilesPageRequest(PullRequestVariables):\n+    \"\"\"\n+    The variables of the query reading one page of a pull request's files.\n+    \"\"\"\n+\n+    cursor: Annotated[str | None, Field(alias=FilesPageVariable.CURSOR)] = None\n+    \"\"\"\n+    The cursor of the page before, ``None`` for the first page.\n+    \"\"\"\n+\n+\n+class FileViewedState(StrEnum):\n+    \"\"\"\n+    Whether an account has viewed a file of a pull request, as GitHub keeps it.\n+    \"\"\"\n+\n+    VIEWED = \"VIEWED\"\n+    \"\"\"\n+    Marked viewed, and unchanged since.\n+    \"\"\"\n+\n+    DISMISSED = \"DISMISSED\"\n+    \"\"\"\n+    Marked viewed, and changed by a later commit.\n+    \"\"\"\n+\n+    UNVIEWED = \"UNVIEWED\"\n+    \"\"\"\n+    Not marked viewed.\n+    \"\"\"\n+\n+\n+class ListedFile(ValidatedJSONModel):\n+    \"\"\"\n+    One file GitHub lists in a pull request.\n+    \"\"\"\n+\n+    path: PurePosixPath\n+    \"\"\"\n+    The file's path in the pull request's head commit.\n+    \"\"\"\n+\n+    viewed_state: Annotated[FileViewedState, Field(alias=\"viewerViewedState\")]\n+    \"\"\"\n+    Whether the account asking has viewed it.\n+    \"\"\"\n+\n+\n+class ListedFilesPage(ValidatedJSONModel):\n+    \"\"\"\n+    One page of the files GitHub lists in a pull request.\n+    \"\"\"\n+\n+    files: Annotated[tuple[ListedFile, ...], Field(alias=\"nodes\")]\n+    \"\"\"\n+    The files on this page.\n+    \"\"\"\n+\n+    page_info: Annotated[PageInfo, Field(alias=\"pageInfo\")]\n+    \"\"\"\n+    Whether another page follows, and the cursor to request it with.\n+    \"\"\"\n+\n+\n+class ListedPullRequest(ValidatedJSONModel):\n+    \"\"\"\n+    A pull request as GitHub lists its files, at its head commit now.\n+    \"\"\"\n+\n+    head_commit: Annotated[str, Field(alias=\"headRefOid\")]\n+    \"\"\"\n+    The commit its head branch points at.\n+    \"\"\"\n+\n+    files: ListedFilesPage\n+    \"\"\"\n+    One page of the files it changes.\n+    \"\"\"\n+\n+\n+class ListedFilesAnswer(ValidatedJSONModel):\n+    \"\"\"\n+    The result of the query reading one page of a pull request's files.\n+    \"\"\"\n+\n+    pull_request: Annotated[ListedPullRequest, Field(alias=\"node\")]\n+    \"\"\"\n+    The pull request the query names.\n+    \"\"\"\n+\n+    viewer: Author\n+    \"\"\"\n+    The account asking, whose viewed states these are.\n+    \"\"\"\n+\n+\n+# %% sending requests\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class GraphQLAttempts:",
+          "createdAt": "2026-12-29T14:43:21Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/303#discussion_r5087127457",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T14:45:07Z"
+    }
+  ],
   "comments": []
 }
