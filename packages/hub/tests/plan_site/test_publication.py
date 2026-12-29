@@ -140,6 +140,7 @@ from basstler.plan_site.workflows import (
     WorkflowStep,
 )
 from basstler.review_triage.viewed_request import ReviewTriageSecret
+from basstler.github.cron_expression import CronExpression
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import (
     Deadline,
@@ -3398,9 +3399,16 @@ class UnsetUpClient(PullRequestOpeningClient):
         return GitHubResponse(body=None, failure=refusal_of(path, HTTPStatus.NOT_FOUND))
 
 
-def published_marking_viewed(published: Publishing):
+def published_marking_viewed(
+    published: Publishing,
+    *,
+    is_repository_named: bool = True,
+    reviews_schedule: CronExpression | None = None,
+):
     """
     :param published: A notes repository published once, without marking files viewed.
+    :param is_repository_named: Whether to name the repository of the pull requests.
+    :param reviews_schedule: When to also mark the pull requests its owner reviews.
     :return: The report of publishing it again, also setting up marking files viewed.
     """
     runs = published.runs_none()
@@ -3408,7 +3416,9 @@ def published_marking_viewed(published: Publishing):
         responses=runs.responses, opened=runs.opened, refusals=runs.refusals
     )
     return replace(
-        published.publication(runs=client), mark_viewed_on=published.notes_repository
+        published.publication(runs=client),
+        mark_viewed_on=published.notes_repository if is_repository_named else None,
+        reviews_schedule=reviews_schedule,
     ).publish()
 
 
@@ -3432,6 +3442,20 @@ def test_one_owner_s_build_and_marking_files_viewed_leave_one_pair_of_token_step
             if isinstance(step, TokenStep)
         ],
     ) == ([], [(CreateToken, 2), (StoreToken, 2)])
+
+
+@pytest.mark.parametrize("is_repository_named", [True, False])
+def test_the_pull_requests_the_owner_reviews_are_set_up_when_asked(
+    published, is_repository_named: bool
+):
+    """
+    The notes repository's workflow marks its owner's reviews on the schedule given.
+    """
+    schedule = CronExpression.parse(text="41 6 * * 1")
+    report = published_marking_viewed(
+        published, is_repository_named=is_repository_named, reviews_schedule=schedule
+    )
+    assert report.mark_viewed.reviews_schedule == schedule
 
 
 def test_the_shared_token_is_stored_as_both_secrets(published):

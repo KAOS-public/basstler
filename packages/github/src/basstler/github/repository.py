@@ -101,6 +101,23 @@ class NewTokenPage(StrEnum):
         return f"{GitHubAddress.WEB}/{self}"
 
 
+class ReviewerInvolvement(StrEnum):
+    """
+    How the credential's account takes part in reviewing a pull request, as the
+    qualifier GitHub's search finds such pull requests by.
+    """
+
+    REVIEW_REQUESTED = "review-requested"
+    """
+    Its review is requested, from it or from a team it belongs to.
+    """
+
+    REVIEWED = "reviewed-by"
+    """
+    It has submitted a review, after which GitHub no longer lists the request.
+    """
+
+
 @dataclass(kw_only=True)
 class MalformedRepositoryError(ValueError):
     """
@@ -464,6 +481,17 @@ class Repository(GitRepository):
         """
         query = urlencode({"head": f"{self.owner}:{branch}", "state": "open"}, safe=":")
         return f"{self.pull_requests_path}?{query}"
+
+    def reviewer_pull_request_search_path(
+        self, *, involvement: ReviewerInvolvement
+    ) -> str:
+        """
+        :param involvement: How the credential's account takes part in the review.
+        :return: The REST path of the search finding the repository's open pull
+            requests the account takes part in reviewing that way.
+        """
+        search = f"repo:{self.full_name} is:pr is:open {involvement}:@me"
+        return f"search/issues?{urlencode({'q': search})}"
 
     def compare_path(self, *, base: str) -> str:
         """
