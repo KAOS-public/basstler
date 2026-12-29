@@ -7,7 +7,7 @@ from __future__ import annotations
 from throwaway_split_trial.shapes import rectangle_area
 
 
-def door_paint(*, width: float, height: float) -> float:
+def paint_for_door(*, width: float, height: float) -> float:
     """
     :return: The litres of paint the door takes.
     """
