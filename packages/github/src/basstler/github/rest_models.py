@@ -12,6 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
+from krrood.patterns.mixin import Mixin
 from pydantic import ConfigDict, Field
 
 from basstler.github.pull_request_models import (
@@ -42,7 +43,7 @@ from basstler.json_model import ObjectReader, RenamedKeys, ValidatedJSONModel
 # %% models mirroring the REST data
 
 
-class RestResponse:
+class RestResponse(Mixin):
     """
     A model of one whole response a REST read parses, not of an object nested in one.
     """
@@ -68,6 +69,7 @@ class PullRequestEnd(Branch[Repository]):
         return Branch(repository=self.repository, name=self.name)
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     """
     A pull request's end, written as the object REST names it with: the branch, its

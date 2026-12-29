@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.class_property import classproperty
@@ -303,7 +305,7 @@ class BoardCommand(MaintenanceCommand):
         return StackExitCode.SUCCESS
 
 
-class StackScopeArgument:
+class StackScopeArgument(Mixin):
     """
     Declares the ``--stacked-on`` argument of a command that passes over every branch,
     or only over one branch's stack.

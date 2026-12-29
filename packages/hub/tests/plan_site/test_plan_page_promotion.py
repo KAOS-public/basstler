@@ -45,7 +45,7 @@ from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
 from basstler_testing.github.pull_request_api import api_pull_request, listing_path
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 
-from .plan_page_builders import STYLESHEET_URL, item
+from .plan_page_builders import SampleSiteAssets, item
 
 # %% a fork with one item
 
@@ -107,7 +107,7 @@ def a_page(
         items=items or [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
     )
     return PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(

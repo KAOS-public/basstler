@@ -25,7 +25,7 @@ from basstler_testing.fixture_plans import (
 )
 
 from .plan_page_builders import (
-    STYLESHEET_URL,
+    SampleSiteAssets,
     item,
     make_renderer,
 )
@@ -289,7 +289,7 @@ def test_render_shows_start_now_button_for_a_not_started_item():
         items=[item("a", ItemStatus.NOT_STARTED)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -317,7 +317,7 @@ def test_render_shows_resolve_resume_reconsider_buttons_for_underway_items():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -345,7 +345,7 @@ def test_render_omits_action_button_for_a_done_item():
         items=[item("a", ItemStatus.DONE)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -379,7 +379,7 @@ def render_item_page(
     )
     return (
         PlanPage(
-            stylesheet_url=STYLESHEET_URL,
+            site_assets=SampleSiteAssets.SAMPLE_SITE.value,
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(),

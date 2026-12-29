@@ -4,6 +4,8 @@ What basstler-hub adds to the default playbook.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import basstler.plan_site.attach_approval
 import basstler.plan_site.entry_point_approval
 from basstler.class_property import classproperty
@@ -25,6 +27,7 @@ from basstler.playbook.plugin import PackageModuleCommand, PreToolUseHook
 from basstler.session_tool import BuiltInTool, CloudSessionTool
 
 
+@dataclass(frozen=True, kw_only=True)
 class HubContribution(PackageContribution):
     """
     The ``basstler plan-site`` and ``basstler recommender`` commands, the session-start

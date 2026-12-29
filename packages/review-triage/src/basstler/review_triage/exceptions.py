@@ -18,6 +18,7 @@ from basstler.review_triage.locations import ReviewTriageRepositoryLocation
 # %% the routes a correction offers
 
 
+@dataclass(frozen=True, kw_only=True)
 class MarkingRoutes:
     """
     The two ways of marking files viewed, as a correction offers them.

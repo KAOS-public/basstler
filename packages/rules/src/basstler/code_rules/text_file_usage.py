@@ -33,6 +33,7 @@ from basstler.text_file import UTF_8, TextFile
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class TextFileFix(CodeFix[Specification]):
     """
     Reads and writes through a :class:`~basstler.text_file.TextFile` of the path.
@@ -79,6 +80,7 @@ class TextFileFix(CodeFix[Specification]):
 # %% the pattern
 
 
+@dataclass(frozen=True, kw_only=True)
 class UTF8EncodingArgument(CodePattern):
     """
     The argument that names UTF-8 as the encoding, by keyword or by position.
@@ -99,6 +101,7 @@ class UTF8EncodingArgument(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class TextFileCall(CodePattern):
     """
     A read, or a write of one text, of a path, with no encoding or UTF-8 and nothing

@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import os
 import tempfile
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from types import TracebackType
+
+from krrood.patterns.interface import Interface
 
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import EnvironmentFlag
@@ -352,7 +354,7 @@ class ScratchWorktree:
         DirectoryTree(root=self.directory).remove()
 
 
-class NotesEdit(ABC):
+class NotesEdit(Interface):
     """
     A change made to a checkout of the notes branch, which a writer commits and pushes.
     """

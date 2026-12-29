@@ -373,6 +373,7 @@ class UserSteps:
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class LocalSiteRecommendation:
     """
     The advice to serve private repositories' plans on the user's own computer.

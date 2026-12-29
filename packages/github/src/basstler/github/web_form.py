@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import quote, urlencode
 
@@ -22,6 +23,7 @@ class UrlQueryParameter(StrEnum):
 # %% the form
 
 
+@dataclass(frozen=True, kw_only=True)
 class PrefilledForm(ABC):
     """
     A GitHub page opened with its fields filled in from its address.

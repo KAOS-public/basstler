@@ -620,6 +620,7 @@ class PluginRelease:
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReleaseCommandLine:
     """
     The command line: its arguments, and the subcommand they name.

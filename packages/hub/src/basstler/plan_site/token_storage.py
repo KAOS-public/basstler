@@ -13,12 +13,13 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from cyclopts import App
+from krrood.patterns.interface import Interface
 
 from basstler.git.remote import Remote
 from basstler.git.commands import GitCommandRunner
@@ -47,7 +48,7 @@ This module's logger, which is also what its command prints through.
 # %% storing the secret
 
 
-class SecretStore(ABC):
+class SecretStore(Interface):
     """
     Where a repository's Actions secrets are set.
     """

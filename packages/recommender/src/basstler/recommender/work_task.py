@@ -439,15 +439,8 @@ class PlanItemTask(WorkTask, ABC):
         """
         if self.size_bucket_in(policy=policy) is not None:
             return ()
-        estimate = self.item.size_estimate
-        if estimate is not None:
-            return (
-                UnknownManifestValue(
-                    key=ManifestKey.SIZE,
-                    value=estimate,
-                    item_identifier=self.item.identifier,
-                ),
-            )
+        if self.item.size_estimate is not None:
+            return policy.unknown_size_of_item(item=self.item)
         return (
             ItemLacksRankingKey(
                 item_identifier=self.item.identifier,

@@ -5,11 +5,13 @@ work landed upstream.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import entry_points
+
+from krrood.patterns.interface import Interface
 
 from basstler.maintenance.landed_closing import ClosedAsLanded
 
@@ -30,7 +32,7 @@ class EntryPointGroup(StrEnum):
 # %% follow-ups
 
 
-class LandedClosingFollowUp(ABC):
+class LandedClosingFollowUp(Interface):
     """
     Work a distribution above the stack does once a pass has closed pull requests whose
     work landed; a registered subclass is constructed with no arguments.

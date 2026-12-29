@@ -75,6 +75,7 @@ class BehaviourDeclaration:
 # %% fixes
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodeFix[SpecificationType: Specification](ABC):
     """
     The one change that removes a place a checker specifies.
@@ -122,6 +123,7 @@ class CallLackingKeywordArgument(Specification):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
     """
     Passes a call one keyword argument, in place of the argument it supersedes where
@@ -169,6 +171,7 @@ class UnfixablePlace:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     """
     A checker whose fix changes the places it reports, but for the ones it leaves to a

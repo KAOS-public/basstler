@@ -20,6 +20,7 @@ from basstler.plan_site.publication_scope import (
     PublicRepositoriesOnly,
 )
 
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteRepository, SiteSampleText
 from basstler_testing.github.visibility_client import visibility_client
@@ -80,6 +81,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
         ),
         publication_scope=scope,
         remote_root=str(remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
 
 
@@ -132,6 +134,7 @@ def test_an_entry_that_names_no_repository_ends_the_build(
         ),
         publication_scope=PUBLIC_ONLY,
         remote_root=str(remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
     with pytest.raises(MalformedHubEntryError):

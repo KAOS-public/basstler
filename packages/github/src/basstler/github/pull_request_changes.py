@@ -5,11 +5,12 @@ them.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated
 
+from krrood.patterns.interface import Interface
 from pydantic import Field
 
 from basstler.git.commands import GitCommandRunner
@@ -171,7 +172,7 @@ class StartCommit:
     """
 
 
-class ComparisonStart(ABC):
+class ComparisonStart(Interface):
     """
     The commit a pull request's changes are read from.
     """
