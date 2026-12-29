@@ -124,11 +124,8 @@ from basstler_testing.scratch_repository import (
 )
 from basstler_testing.script_runner import configuration_value
 from basstler_testing.session_start_steps import Check, FileCheck
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from ..bash_path import BashPath
 from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH

@@ -62,11 +62,8 @@ from basstler_testing.scratch_repository import (
     ScratchRepository,
 )
 from basstler_testing.recorded_hook_start import RecordedHookStart
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from .test_save_plan import DatasetPlan
 

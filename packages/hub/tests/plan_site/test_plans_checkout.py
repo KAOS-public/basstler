@@ -21,11 +21,8 @@ from basstler.plan_site.hub import (
 )
 from basstler.setup.steps import PersonalNotesSetting
 from basstler.recommender.priority_policy import DefaultPriorityPolicy
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler.text_file import TextFile
 from basstler_testing.constants.site import SitePlan, SiteSampleText
 from basstler_testing.fork_checkout import ForkCheckout

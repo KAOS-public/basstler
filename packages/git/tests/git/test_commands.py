@@ -37,11 +37,8 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler_testing.constants.environment import (
     LingeringRemoteStubVariable,
     ScrubbedEnvironmentPrefix,

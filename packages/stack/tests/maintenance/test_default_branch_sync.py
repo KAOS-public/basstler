@@ -34,11 +34,8 @@ from basstler.shell_configuration import FetchedBranchReference
 from basstler.stack.settings import Configuration
 from basstler.text_file import TextFile
 
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.github.visibility_client import (

@@ -37,11 +37,8 @@ from basstler_testing.git_hooks import (
     work_in_another_worktree,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from .listed_pull_requests import STACK_REPOSITORY, ListedPullRequests, stack_branch
 

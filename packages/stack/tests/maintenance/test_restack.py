@@ -42,11 +42,8 @@ from basstler.maintenance.restack_steps import (
 )
 from basstler.stack.model import PullRequest
 
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
 from basstler_testing.github.pull_request_samples import (
     A_SESSION_LINK,

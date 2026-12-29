@@ -37,11 +37,8 @@ from basstler_testing.constants.paths import (
     RuleFixExampleFile,
 )
 from basstler_testing.scratch_repository import ScratchRepository
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from .new_repository_file import NewRepositoryFile
 from .test_fixes import PrintCallChecker
