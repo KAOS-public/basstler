@@ -88,14 +88,6 @@ class SourcePositions:
             starts.append(starts[-1] + len(line))
         return tuple(starts)
 
-    def text_of_lines(self, *, first: int, end: int) -> str:
-        """
-        :param first: A line, counted from one.
-        :param end: The line after the last one wanted.
-        :return: Those lines' text, with their line ends.
-        """
-        return self.text[self.line_starts[first - 1] : self.line_starts[end - 1]]
-
     def edited(self, *, edits: Collection[TextEdit]) -> str:
         """
         :param edits: Runs of the text to replace, none overlapping another.

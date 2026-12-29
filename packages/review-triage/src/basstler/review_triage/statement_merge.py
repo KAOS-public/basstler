@@ -14,7 +14,7 @@ from functools import cached_property
 
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import MechanicalFile
-from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.source_positions import SourcePositions, TextEdit
 from basstler.review_triage.triage import FileTriager
 
@@ -33,14 +33,9 @@ class StatementLines:
     The statement.
     """
 
-    first: int
+    lines: LineSpan
     """
-    The first of its lines, counted from one.
-    """
-
-    end: int
-    """
-    The line after its last.
+    Its lines and those between.
     """
 
     @property
@@ -130,9 +125,13 @@ class StatementBlock:
         for statement in statements:
             if PythonSource.first_line_of(statement=statement) < start:
                 return ()
-            end = (statement.end_lineno or statement.lineno) + 1
-            lines.append(StatementLines(statement=statement, first=start, end=end))
-            start = end
+            last = statement.end_lineno or statement.lineno
+            lines.append(
+                StatementLines(
+                    statement=statement, lines=LineSpan(lower=start, upper=last)
+                )
+            )
+            start = last + 1
         return tuple(lines)
 
 
@@ -154,17 +153,17 @@ class MatchedRun(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class MergeCandidate:
     """
-    An edit worth trying, and the finer ones to try when it is not mechanical.
+    An edit worth trying, and those to try in its place when it is not mechanical.
     """
 
     edit: TextEdit | None
     """
-    The edit, ``None`` when only the finer ones can be tried.
+    The edit, ``None`` when only :attr:`nested_candidates` can be tried.
     """
 
-    finer: tuple[MergeCandidate, ...] = ()
+    nested_candidates: tuple[MergeCandidate, ...] = ()
     """
-    Edits of parts of the same lines.
+    One for each statement in the body of the definition :attr:`edit` replaces whole.
     """
 
 
@@ -191,13 +190,6 @@ class StatementAlignment:
         The positions in the earlier version's text.
         """
         return SourcePositions(text=self.earlier.text)
-
-    @cached_property
-    def later_positions(self) -> SourcePositions:
-        """
-        The positions in the later version's text.
-        """
-        return SourcePositions(text=self.later.text)
 
     def candidates(self) -> tuple[MergeCandidate, ...]:
         """
@@ -283,23 +275,22 @@ class StatementAlignment:
         :return: What to try, ``None`` when nothing differs or the two are indented
             differently.
         """
-        text = self.later_positions.text_of_lines(first=later.first, end=later.end)
-        earlier_text = self.earlier_positions.text_of_lines(
-            first=earlier.first, end=earlier.end
-        )
+        text = self.later.lines_of(span=later.lines)
         if (
-            earlier_text == text
+            self.earlier.lines_of(span=earlier.lines) == text
             or earlier.statement.col_offset != later.statement.col_offset
         ):
             return None
-        finer: tuple[MergeCandidate, ...] = ()
+        nested: tuple[MergeCandidate, ...] = ()
         if earlier.is_definition and later.is_definition:
-            finer = self.block_candidates(
+            nested = self.block_candidates(
                 earlier=StatementBlock.from_definition(definition=earlier.statement),
                 later=StatementBlock.from_definition(definition=later.statement),
             )
-        whole = self.line_edit(first=earlier.first, end=earlier.end, text=text)
-        return MergeCandidate(edit=whole if tries_whole else None, finer=finer)
+        whole = self.line_edit(span=earlier.lines, text=text)
+        return MergeCandidate(
+            edit=whole if tries_whole else None, nested_candidates=nested
+        )
 
     def imports_candidate(
         self,
@@ -316,36 +307,36 @@ class StatementAlignment:
         :param imports: The imports in their place in the later module, maybe none.
         :return: Replacing the earlier imports by the later ones.
         """
-        last_line = block.statements[-1].end
         first = (
-            block.statements[start].first
+            block.statements[start].lines.lower
             if start < len(block.statements)
-            else last_line
+            else block.statements[-1].lines.upper + 1
         )
+        last = block.statements[end - 1].lines.upper if end > start else first - 1
         text = (
-            self.later_positions.text_of_lines(
-                first=imports[0].first, end=imports[-1].end
+            self.later.lines_of(
+                span=LineSpan(
+                    lower=imports[0].lines.lower, upper=imports[-1].lines.upper
+                )
             )
             if imports
             else ""
         )
         return MergeCandidate(
-            edit=self.line_edit(
-                first=first,
-                end=block.statements[end - 1].end if end > start else first,
-                text=text,
-            )
+            edit=self.line_edit(span=LineSpan(lower=first, upper=last), text=text)
         )
 
-    def line_edit(self, *, first: int, end: int, text: str) -> TextEdit:
+    def line_edit(self, *, span: LineSpan, text: str) -> TextEdit:
         """
-        :param first: The first line of the earlier version replaced.
-        :param end: The line after the last one replaced, *first* to insert before it.
+        :param span: The lines of the earlier version replaced; one whose upper line is
+            right above its lower one inserts between the two.
         :param text: Whole lines replacing them.
         :return: That edit of the earlier version.
         """
         starts = self.earlier_positions.line_starts
-        return TextEdit(start=starts[first - 1], end=starts[end - 1], replacement=text)
+        return TextEdit(
+            start=starts[span.lower - 1], end=starts[span.upper], replacement=text
+        )
 
 
 # %% the merged version
@@ -397,7 +388,7 @@ class StatementMerge:
         :param candidate: The edit to try.
         :param accepted: The edits taken so far.
         :return: *accepted* with the candidate's edit when it keeps the file mechanical,
-            otherwise with those of its finer candidates that do.
+            otherwise with those of its nested candidates that do.
         """
         if candidate.edit is not None:
             whole = (*accepted, candidate.edit)
@@ -405,9 +396,9 @@ class StatementMerge:
                 text=positions.edited(edits=whole).removesuffix("\n")
             ):
                 return whole
-        for finer in candidate.finer:
+        for nested in candidate.nested_candidates:
             accepted = self.adopted(
-                positions=positions, candidate=finer, accepted=accepted
+                positions=positions, candidate=nested, accepted=accepted
             )
         return accepted
 

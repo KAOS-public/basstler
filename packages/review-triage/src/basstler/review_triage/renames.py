@@ -58,20 +58,6 @@ class Rename:
     Whether both sides are file paths, which never occur inside code.
     """
 
-    @property
-    def old_name(self) -> str:
-        """
-        What stands for the renamed thing where a file of the base commit uses it.
-        """
-        return self.old
-
-    @property
-    def new_name(self) -> str:
-        """
-        What stands for it where a file of the head commit uses it.
-        """
-        return self.new
-
     def is_rejected_by(self, *, rejected: str) -> bool:
         """
         :param rejected: An old identifier a rename source rejects.
@@ -183,16 +169,14 @@ class BindingRename(Rename, ABC):
     @property
     def old_name(self) -> str:
         """
-        :attr:`Rename.old_name`: the unqualified name the base commit gives the
-        definition.
+        The unqualified name the base commit gives the definition.
         """
         return self.old.rpartition(DOTTED_NAME_SEPARATOR)[2]
 
     @property
     def new_name(self) -> str:
         """
-        :attr:`Rename.new_name`: the unqualified name the head commit gives the
-        definition.
+        The unqualified name the head commit gives the definition.
         """
         return self.new.rpartition(DOTTED_NAME_SEPARATOR)[2]
 
