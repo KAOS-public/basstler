@@ -279,6 +279,40 @@ class MemberResolver:
             return StandardLibraryReferent(module=module, member_name=attribute_name)
         return self.member_referent(module=module, member_name=attribute_name)
 
+    def modules_naming(self, *, word: str) -> tuple[ModuleNames, ...]:
+        """
+        :param word: A Python name.
+        :return: Every Python file of the commit holding it as a whole word, those that
+            do not parse included.
+        """
+        texts = self.modules.texts_of(files=self.modules.files_naming(word=word))
+        paths = {self.modules.path_of(file=file): text for file, text in texts.items()}
+        return tuple(
+            ModuleNames.from_text(
+                module=self.modules.module_path(path=path),
+                text=text,
+                is_package=path.name == PythonFileName.PACKAGE_INITIALIZER,
+            )
+            for path, text in paths.items()
+        )
+
+    def is_imported_elsewhere(self, *, member: ModuleMember) -> bool:
+        """
+        :param member: A name a module of the commit binds at its top level.
+        :return: Whether another Python file of the commit imports that name from the
+            module, or may: one that does not parse counts as one that does.
+        """
+        return any(
+            not names.source.parses
+            or member.dotted_path
+            in {
+                binding.source
+                for binding in names.source.name_bindings_as_written.bindings
+            }
+            for names in self.modules_naming(word=member.member_name)
+            if names.module != member.module
+        )
+
     # %%% classes
 
     def class_definition(self, *, member: ModuleMember) -> ast.ClassDef | None:
@@ -479,7 +513,7 @@ class MemberResolver:
         for key, text in self.modules.texts_of(files=unread).items():
             source = PythonSource.from_text(text=text)
             self.read_files[key] = (
-                ParsedFile(path=PurePosixPath(key.partition(":")[2]), tree=source.tree)
+                ParsedFile(path=self.modules.path_of(file=key), tree=source.tree)
                 if source.parses
                 else None
             )

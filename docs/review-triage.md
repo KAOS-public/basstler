@@ -19,6 +19,11 @@ imports, renames, formatting and moves aside, the change is mechanical, and the 
 names each rule fixed. Some of these fixes change what the code does, as reading text as
 UTF-8 does on Windows.
 
+A class attribute moved into another class under its own name, such as an enumeration
+member, counts as a move where its value reads the same things and the new class gives
+it the same methods, decorators and base classes. Files that then read it from the new
+class are mechanical; the modules defining the two classes still go to the reviewer.
+
 It runs nothing and opens no other file, so a mechanical import can still break
 something. Examples it does not see: an imported module that registers something, or
 needs `sys.path` or `os.environ` set first; a name read by another file, a doctest, only

@@ -17,6 +17,7 @@ from basstler.github.pull_request_changes import (
     RestPullRequest,
     StartCommit,
 )
+from basstler.review_triage.attribute_moves import AttributeMoveDetection
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import (
@@ -272,6 +273,7 @@ class PullRequestTriager(ChangeKindDetector):
         MemberRenameDetection(),
         ModuleMoveDetection(),
         DefinitionMoveDetection(),
+        AttributeMoveDetection(),
         FileMoveDetection(),
         DescriptionDeclaration(),
     )

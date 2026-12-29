@@ -46,6 +46,13 @@ class StandardLibraryMember:
     The name the module binds.
     """
 
+    @property
+    def dotted_path(self) -> str:
+        """
+        The dotted path the member is imported by.
+        """
+        return f"{self.module}{DOTTED_NAME_SEPARATOR}{self.member_name}"
+
     @cached_property
     def imported_object(self) -> object:
         """
@@ -81,6 +88,10 @@ class ClassInstance(Referent):
     """
     The class whose method receives it.
     """
+
+    @property
+    def dotted_path(self) -> None:
+        return None
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver

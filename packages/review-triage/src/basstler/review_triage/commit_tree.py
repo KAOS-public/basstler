@@ -324,6 +324,33 @@ class CommitModules(DefinitionSearch):
             )
         )
 
+    def files_naming(self, *, word: str) -> tuple[str, ...]:
+        """
+        :param word: A Python name.
+        :return: The key of every Python file of the commit holding it as a whole word.
+        :raises GitCommandFailed: If the search itself fails.
+        """
+        search = self.tree.git.attempt(
+            GitSubcommand.GREP,
+            GitOption.FILE_NAMES_ONLY,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
+            word,
+            self.tree.commit,
+            GitOption.END_OF_OPTIONS,
+            *PythonFilePattern,
+        )
+        return self.listed_lines(search=search)
+
+    @staticmethod
+    def path_of(*, file: str) -> PurePosixPath:
+        """
+        :param file: The key of a file.
+        :return: The file's path from the commit's root.
+        """
+        return PurePosixPath(file.partition(":")[2])
+
     def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
         return self.tree.git.object_texts(names=files)
 

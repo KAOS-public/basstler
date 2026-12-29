@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.name_scopes import (
     Comprehension,
+    ImportedMember,
     NameScope,
     UnknownValue,
 )
@@ -21,6 +22,7 @@ from basstler.review_triage.referents import (
     ReceivingDecorator,
 )
 from basstler.review_triage.renames import (
+    AttributeMove,
     BindingRename,
     ClassAttribute,
     ModuleMember,
@@ -109,6 +111,27 @@ class OccurrenceSearch(ast.NodeVisitor):
     edits: list[TextEdit] = field(default_factory=list)
     """
     The occurrences found, each with its new name.
+    """
+
+    moves: dict[str, tuple[AttributeMove, ...]] = field(default_factory=dict)
+    """
+    The attribute moves searched for, by the attribute's name.
+    """
+
+    used_names: frozenset[str] = frozenset()
+    """
+    Every name the file's code spells, none of which an import may be added for.
+    """
+
+    move_edits: list[TextEdit] = field(default_factory=list)
+    """
+    The new class written in place of the old one where a moved attribute is read, and
+    the imports of the new class that takes.
+    """
+
+    applied_moves: list[AttributeMove] = field(default_factory=list)
+    """
+    The moves :attr:`move_edits` follows, one for each read.
     """
 
     def search(self) -> list[TextEdit]:
@@ -259,6 +282,14 @@ class OccurrenceSearch(ast.NodeVisitor):
             from that definition's module, its class, an instance of the class as a
             method receives it, or ``super()`` in a method of a subclass.
         """
+        move = self.move_read_by(node=node)
+        move_edits = () if move is None else self.edits_following(move=move, node=node)
+        if move_edits:
+            self.applied_moves.append(move)
+            self.move_edits.extend(
+                edit for edit in move_edits if edit not in self.move_edits
+            )
+            return
         self.visit(node.value)
         if node.attr not in self.renames:
             return
@@ -325,31 +356,124 @@ class OccurrenceSearch(ast.NodeVisitor):
                 )
             )
 
+    # %%% attribute moves
+
+    def move_read_by(self, *, node: ast.Attribute) -> AttributeMove | None:
+        """
+        :param node: An attribute.
+        :return: The move of the attribute it reads from the old class itself, ``None``
+            when it reads none.
+        """
+        moves = self.moves.get(node.attr, ())
+        if (
+            not moves
+            or not isinstance(node.ctx, ast.Load)
+            or not isinstance(node.value, (ast.Name, ast.Attribute))
+        ):
+            return None
+        owner = self.expression_referent(expression=node.value)
+        return next((move for move in moves if move.attribute.owner == owner), None)
+
+    def edits_following(
+        self, *, move: AttributeMove, node: ast.Attribute
+    ) -> tuple[TextEdit, ...]:
+        """
+        :param move: An attribute move.
+        :param node: A read of the attribute from its old class.
+        :return: What makes it read the attribute from the new class, by the class's own
+            name: an import too where the file has none, empty where none can be added.
+        """
+        new_owner = move.new_owner
+        value = node.value
+        read = TextEdit(
+            start=self.positions.node_offset(
+                line=value.lineno, byte_column=value.col_offset
+            ),
+            end=self.positions.node_offset(
+                line=value.end_lineno, byte_column=value.end_col_offset
+            ),
+            replacement=new_owner.member_name,
+        )
+        if self.name_referent(name=new_owner.member_name) == new_owner:
+            return (read,)
+        statement = self.importing_statement(expression=value)
+        if statement is None or new_owner.member_name in self.used_names:
+            return ()
+        return read, self.import_below(statement=statement, member=new_owner)
+
+    def importing_statement(self, *, expression: ast.expr) -> ast.ImportFrom | None:
+        """
+        :param expression: A name or a chain of attributes the current scope reads.
+        :return: The only statement binding the name it starts with, ``None`` unless
+            that is a ``from`` import.
+        """
+        while isinstance(expression, ast.Attribute):
+            expression = expression.value
+        if not isinstance(expression, ast.Name):
+            return None
+        searched = self.binding_scope(name=expression.id)
+        if searched is None:
+            return None
+        binding, *others = searched.scope.bindings[expression.id]
+        if others or not isinstance(binding, ImportedMember):
+            return None
+        return binding.statement
+
+    def import_below(
+        self, *, statement: ast.ImportFrom, member: ModuleMember
+    ) -> TextEdit:
+        """
+        :param statement: An import of the file.
+        :param member: A member of another module.
+        :return: An import of the member on a line of its own below the statement.
+        """
+        line = self.positions.lines[statement.lineno - 1]
+        indentation = line[: len(line) - len(line.lstrip())]
+        end = self.positions.node_offset(
+            line=statement.end_lineno, byte_column=statement.end_col_offset
+        )
+        return TextEdit(
+            start=end,
+            end=end,
+            replacement=f"\n{indentation}from {member.module} "
+            f"import {member.member_name}",
+        )
+
     # %%% referents
+
+    def binding_scope(self, *, name: str) -> SearchedScope | None:
+        """
+        :param name: A name the current scope uses.
+        :return: The innermost scope binding it that the current one sees, ``None`` when
+            the file binds it in none.
+        """
+        return next(
+            (
+                searched
+                for depth, searched in enumerate(reversed(self.scopes))
+                if name in searched.scope.bindings
+                and (depth == 0 or not searched.scope.class_body)
+            ),
+            None,
+        )
 
     def name_referent(self, *, name: str) -> Referent | None:
         """
         :param name: A name the current scope uses.
         :return: What it refers to, ``None`` when it is not proven.
         """
-        for depth, searched in enumerate(reversed(self.scopes)):
-            scope = searched.scope
-            if (scope.class_body and depth > 0) or name not in scope.bindings:
-                continue
-            if searched is self.scopes[0]:
-                break
-            if searched.class_owner is not None:
-                return self.class_body_referent(owner=searched.class_owner, name=name)
-            bindings = scope.bindings[name]
-            receiver = searched.receiver
-            if len(bindings) != 1:
-                return None
-            if receiver is not None and receiver.parameter_name == name:
-                return ClassInstance(owner=receiver.owner)
-            return bindings[0].imported_referent(
-                names=self.names, resolver=self.resolver
-            )
-        return self.resolver.top_level_referent(names=self.names, name=name)
+        searched = self.binding_scope(name=name)
+        if searched is None or searched is self.scopes[0]:
+            return self.resolver.top_level_referent(names=self.names, name=name)
+        if searched.class_owner is not None:
+            return self.class_body_referent(owner=searched.class_owner, name=name)
+        bindings = searched.scope.bindings[name]
+        receiver = searched.receiver
+        if len(bindings) != 1:
+            return None
+        if receiver is not None and receiver.parameter_name == name:
+            return ClassInstance(owner=receiver.owner)
+        return bindings[0].imported_referent(names=self.names, resolver=self.resolver)
 
     def class_body_referent(self, *, owner: ModuleMember, name: str) -> Referent | None:
         """

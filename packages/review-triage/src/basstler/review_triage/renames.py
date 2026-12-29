@@ -9,7 +9,7 @@ import re
 from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
@@ -78,6 +78,13 @@ class Referent(Interface):
     What a name or an attribute is proven to refer to.
     """
 
+    @property
+    @abstractmethod
+    def dotted_path(self) -> str | None:
+        """
+        The dotted path it is reached by, ``None`` for what has none, such as an instance.
+        """
+
     @abstractmethod
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
@@ -99,6 +106,10 @@ class ModuleObject(Referent):
     """
     The module's dotted path.
     """
+
+    @property
+    def dotted_path(self) -> str:
+        return self.module
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
@@ -124,6 +135,10 @@ class ModuleMember(Referent):
     The name the module binds.
     """
 
+    @property
+    def dotted_path(self) -> str:
+        return f"{self.module}{DOTTED_NAME_SEPARATOR}{self.member_name}"
+
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
     ) -> Referent | None:
@@ -145,6 +160,10 @@ class ClassAttribute(Referent):
     """
     The attribute's name.
     """
+
+    @property
+    def dotted_path(self) -> str:
+        return f"{self.owner.dotted_path}{DOTTED_NAME_SEPARATOR}{self.attribute_name}"
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
@@ -208,14 +227,25 @@ class MemberRename(BindingRename):
 
 
 @dataclass(frozen=True, kw_only=True)
-class AttributeRename(BindingRename):
+class ClassAttributeRename(BindingRename, ABC):
     """
-    A method or attribute of a module's top-level class given a new name.
+    A method or attribute of a module's top-level class given a new dotted path.
     """
 
     attribute: ClassAttribute
     """
-    The attribute renamed, as the base commit names it.
+    The attribute, as the base commit names it.
+    """
+
+    @property
+    def definition(self) -> ClassAttribute:
+        return self.attribute
+
+
+@dataclass(frozen=True, kw_only=True)
+class AttributeRename(ClassAttributeRename):
+    """
+    A method or attribute of a module's top-level class given a new name.
     """
 
     @classmethod
@@ -234,21 +264,59 @@ class AttributeRename(BindingRename):
         :param found_by: The rename source finding it.
         :return: The rename of the attribute.
         """
-        owner = attribute.owner
         return cls(
-            old=DOTTED_NAME_SEPARATOR.join(
-                (owner.module, owner.member_name, attribute.attribute_name)
-            ),
-            new=DOTTED_NAME_SEPARATOR.join(
-                (new_owner.module, new_owner.member_name, new_name)
-            ),
+            old=attribute.dotted_path,
+            new=ClassAttribute(owner=new_owner, attribute_name=new_name).dotted_path,
             found_by=found_by,
             attribute=attribute,
         )
 
+
+@dataclass(frozen=True, kw_only=True)
+class AttributeMove(ClassAttributeRename):
+    """
+    A class attribute moved, under its own name, into another top-level class: what
+    reads it from its old class reads it from the new one instead.
+    """
+
+    new_owner: ModuleMember
+    """
+    The class it moved into, as the head commit names it.
+    """
+
+    @classmethod
+    def from_attribute(
+        cls,
+        *,
+        attribute: ClassAttribute,
+        new_owner: ModuleMember,
+        found_by: RenameSource,
+    ) -> AttributeMove:
+        """
+        :param attribute: The attribute the base commit defines.
+        :param new_owner: The class the head commit defines it in.
+        :param found_by: The rename source finding it.
+        :return: The move of the attribute.
+        """
+        return cls(
+            old=attribute.dotted_path,
+            new=replace(attribute, owner=new_owner).dotted_path,
+            found_by=found_by,
+            attribute=attribute,
+            new_owner=new_owner,
+        )
+
     @property
-    def definition(self) -> ClassAttribute:
-        return self.attribute
+    def prose_rename(self) -> Rename:
+        """
+        The attribute read from its class's name, as prose writes it.
+        """
+        name = self.attribute.attribute_name
+        return Rename(
+            old=f"{self.attribute.owner.member_name}{DOTTED_NAME_SEPARATOR}{name}",
+            new=f"{self.new_owner.member_name}{DOTTED_NAME_SEPARATOR}{name}",
+            found_by=self.found_by,
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
