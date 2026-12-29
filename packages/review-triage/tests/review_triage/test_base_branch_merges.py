@@ -25,7 +25,7 @@ def triage_since_review(reviewed_history: ReviewedHistory) -> TriageOutcome:
     """
     return PullRequestTriager().triage(
         changes=reviewed_history.read(
-            start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
+            start=CommitStart(revision=reviewed_history.reviewed_commit)
         )
     )
 

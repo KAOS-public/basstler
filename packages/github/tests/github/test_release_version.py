@@ -18,8 +18,13 @@ import pytest
 import yaml
 
 from basstler.environment import GitHubActionsVariable
-from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import (
     MalformedVersion,
     MergedPullRequest,
@@ -39,6 +44,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import (
     NEEDS_SCRIPT_AS_EXECUTABLE,
     ExecutableStubDirectory,
@@ -221,7 +227,7 @@ def released_checkout(tmp_path) -> ScratchRepository:
         content=RepositoryLocation.PLUGIN_MANIFEST.read_text(encoding="utf-8"),
     )
     repository.commit_everything(message="Release")
-    repository.git.run("tag", version(ReleaseSampleVersion.RELEASED).tag)
+    repository.git.run(GitSubcommand.TAG, version(ReleaseSampleVersion.RELEASED).tag)
     return repository
 
 
@@ -241,12 +247,18 @@ def test_the_latest_release_is_the_highest_tag_the_commit_contains(released_chec
     Tags that name no version, and releases on a branch never merged, are not releases
     of this commit.
     """
-    released_checkout.git.run("tag", ReleaseSampleTag.NOT_A_RELEASE)
-    released_checkout.git.run("tag", ReleaseSampleTag.MALFORMED)
-    released_checkout.git.run("checkout", "--quiet", "-b", "side")
+    released_checkout.git.run(GitSubcommand.TAG, ReleaseSampleTag.NOT_A_RELEASE)
+    released_checkout.git.run(GitSubcommand.TAG, ReleaseSampleTag.MALFORMED)
+    released_checkout.git.run(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "side"
+    )
     change_and_commit(released_checkout, ReleaseSampleFile.DOCUMENTATION)
-    released_checkout.git.run("tag", version(ReleaseSampleVersion.UNMERGED).tag)
-    released_checkout.git.run("checkout", "--quiet", "-")
+    released_checkout.git.run(
+        GitSubcommand.TAG, version(ReleaseSampleVersion.UNMERGED).tag
+    )
+    released_checkout.git.run(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, SymbolicReference.PREVIOUS_BRANCH
+    )
 
     assert release_of(released_checkout).latest_release() == version(
         ReleaseSampleVersion.RELEASED
@@ -258,8 +270,10 @@ def test_releases_are_read_though_git_lists_tags_in_columns(released_checkout):
     Git then prints several tags on one line, also into a pipe.
     """
     latest = version(ReleaseSampleVersion.UNMERGED)
-    released_checkout.git.run("tag", latest.tag)
-    released_checkout.git.run("config", "column.ui", "always")
+    released_checkout.git.run(GitSubcommand.TAG, latest.tag)
+    released_checkout.git.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.COLUMNS, "always"
+    )
 
     release = release_of(released_checkout)
 
@@ -282,13 +296,23 @@ def test_the_unreleased_commits_are_the_first_parent_line_since_the_latest_relea
     A merge commit stands for its whole pull request, so the commits merged in are not
     listed: each listed commit is one GitHub associates a pull request with.
     """
-    released_checkout.git.run("checkout", "--quiet", "-b", "feature")
+    released_checkout.git.run(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "feature"
+    )
     change_and_commit(released_checkout, ReleaseSampleFile.SKILL)
-    released_checkout.git.run("checkout", "--quiet", "-")
+    released_checkout.git.run(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, SymbolicReference.PREVIOUS_BRANCH
+    )
     change_and_commit(released_checkout, ReleaseSampleFile.DOCUMENTATION)
-    direct_push = released_checkout.git.commit_at(reference="HEAD")
-    released_checkout.git.run("merge", "--quiet", "--no-ff", "--no-edit", "feature")
-    merge = released_checkout.git.commit_at(reference="HEAD")
+    direct_push = released_checkout.git.commit_at(revision=UnresolvedRevision.head)
+    released_checkout.git.run(
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_FAST_FORWARD,
+        GitOption.NO_EDIT,
+        "feature",
+    )
+    merge = released_checkout.git.commit_at(revision=UnresolvedRevision.head)
 
     assert release_of(released_checkout).unreleased_commits() == (direct_push, merge)
 
@@ -308,8 +332,12 @@ def test_a_commit_a_release_already_contains_releases_nothing(released_checkout)
     """
     change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
     change_and_commit(released_checkout, ReleaseSampleFile.SKILL)
-    released_checkout.git.run("tag", version(ReleaseSampleVersion.NEXT_PATCH).tag)
-    released_checkout.git.run("checkout", "--quiet", "HEAD~1")
+    released_checkout.git.run(
+        GitSubcommand.TAG, version(ReleaseSampleVersion.NEXT_PATCH).tag
+    )
+    released_checkout.git.run(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, f"{SymbolicReference.HEAD}~1"
+    )
 
     assert release_of(released_checkout).plan(merged=()) is None
 
@@ -605,14 +633,17 @@ class PublishedCheckout:
     Git in the runner's clone of the scratch remote.
     """
 
-    def remote_commit(self, *, reference: str) -> str:
+    def remote_commit(self, *, reference: str) -> GitCommit:
         """
         :param reference: A branch or tag on the scratch remote.
-        :return: The commit it names there, or an empty string when there is none.
+        :return: The commit it names there.
         """
-        return self.runner.run("ls-remote", "origin", reference).split("\t", 1)[0]
+        listed = self.runner.run(
+            RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN, reference
+        )
+        return GitCommit(object_hash=listed.split("\t", 1)[0])
 
-    def merge(self, *, changed: Path = ReleaseSampleFile.PACKAGE_MODULE) -> str:
+    def merge(self, *, changed: Path = ReleaseSampleFile.PACKAGE_MODULE) -> GitCommit:
         """
         Push a change to the remote's ``main``, and check it out in the runner as the
         workflow's checkout does.
@@ -621,10 +652,19 @@ class PublishedCheckout:
         :return: The merged commit.
         """
         change_and_commit(self.repository, changed)
-        self.repository.git.run("push", "--quiet", "origin", "HEAD:main")
-        self.runner.run("fetch", "--quiet", "--tags", "origin")
-        self.runner.run("checkout", "--quiet", "--detach", "origin/main")
-        return self.repository.git.commit_at(reference="HEAD")
+        self.repository.git.run(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            RemoteName.ORIGIN,
+            f"{SymbolicReference.HEAD}:main",
+        )
+        self.runner.run(
+            RemoteSubcommand.FETCH, GitOption.QUIET, GitOption.TAGS, RemoteName.ORIGIN
+        )
+        self.runner.run(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH, "origin/main"
+        )
+        return self.repository.git.commit_at(revision=UnresolvedRevision.head)
 
 
 @pytest.fixture
@@ -633,10 +673,21 @@ def published_checkout(released_checkout, tmp_path) -> PublishedCheckout:
     :return: The released checkout, published to a scratch remote with its tag.
     """
     remote = initialize_bare_repository(tmp_path / "origin.git")
-    released_checkout.git.run("push", "--quiet", "--tags", str(remote), "HEAD:main")
+    released_checkout.git.run(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.TAGS,
+        str(remote),
+        f"{SymbolicReference.HEAD}:main",
+    )
     runner = tmp_path / "runner"
     GitCommandRunner(working_directory=tmp_path).run(
-        "clone", "--quiet", "--branch", "main", str(remote), str(runner)
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        GitOption.BRANCH,
+        "main",
+        str(remote),
+        str(runner),
     )
     released_checkout.add_remote(name="origin", url=str(remote))
     return PublishedCheckout(
@@ -672,15 +723,18 @@ def test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_
     assert result.returncode == 0, result.stderr
     tag = version(ReleaseSampleVersion.NEXT_MINOR).tag
     assert (
-        published_checkout.remote_commit(reference=f"{Branch.namespace}/main")
+        published_checkout.remote_commit(
+            reference=f"{ReferenceNamespace.BRANCHES}/main"
+        )
         == merge_commit
     )
     assert (
-        published_checkout.remote_commit(reference=f"refs/tags/{tag}") == merge_commit
+        published_checkout.remote_commit(reference=f"{ReferenceNamespace.TAGS}/{tag}")
+        == merge_commit
     )
     assert (
         published_checkout.remote_commit(
-            reference=f"{Branch.namespace}/{release_branch()}"
+            reference=f"{ReferenceNamespace.BRANCHES}/{release_branch()}"
         )
         == merge_commit
     )
@@ -702,20 +756,20 @@ def test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin
 
     assert result.returncode == 0, result.stderr
     plugin_commit = published_checkout.remote_commit(
-        reference=f"{Branch.namespace}/{plugin_release_branch()}"
+        reference=f"{ReferenceNamespace.BRANCHES}/{plugin_release_branch()}"
     )
     changed = published_checkout.runner.run(
-        "diff",
-        "--name-only",
+        GitSubcommand.DIFF,
+        GitOption.NAME_ONLY,
         f"{merge_commit}:{BasstlerRepositoryLocation.PLUGIN.as_posix()}",
-        plugin_commit,
+        str(plugin_commit),
     )
     assert (
         changed == ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin.as_posix()
     )
 
 
-def released_manifest(checkout: PublishedCheckout, commit: str) -> dict[str, Any]:
+def released_manifest(checkout: PublishedCheckout, commit: GitCommit) -> dict[str, Any]:
     """
     :param checkout: The published checkout.
     :param commit: A commit of the plugin release branch.
@@ -723,7 +777,8 @@ def released_manifest(checkout: PublishedCheckout, commit: str) -> dict[str, Any
     """
     return json.loads(
         checkout.runner.file_at(
-            commit=commit, path=ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
+            revision=commit,
+            path=ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin,
         )
     )
 
@@ -739,11 +794,11 @@ def test_the_released_plugin_s_manifest_names_the_release_s_version(
     run_release_step(published_checkout.runner.working_directory, release_step_files)
 
     plugin_commit = published_checkout.remote_commit(
-        reference=f"{Branch.namespace}/{plugin_release_branch()}"
+        reference=f"{ReferenceNamespace.BRANCHES}/{plugin_release_branch()}"
     )
     merged_manifest = json.loads(
         published_checkout.runner.file_at(
-            commit=merge_commit, path=ReleaseSampleFile.PLUGIN_MANIFEST
+            revision=merge_commit, path=ReleaseSampleFile.PLUGIN_MANIFEST
         )
     )
     assert released_manifest(published_checkout, plugin_commit) == {
@@ -761,7 +816,7 @@ def test_a_later_release_moves_the_plugin_release_branch_forward(
     """
     published_checkout.merge()
     run_release_step(published_checkout.runner.working_directory, release_step_files)
-    branch = f"{Branch.namespace}/{plugin_release_branch()}"
+    branch = f"{ReferenceNamespace.BRANCHES}/{plugin_release_branch()}"
     first = published_checkout.remote_commit(reference=branch)
     published_checkout.merge(changed=ReleaseSampleFile.SKILL)
 
@@ -825,12 +880,12 @@ class MergedBranch:
     The branch it merged.
     """
 
-    head: str
+    head: GitCommit
     """
     The commit its branch ended at.
     """
 
-    merge_commit: str
+    merge_commit: GitCommit
     """
     The commit that merged it.
     """
@@ -847,8 +902,8 @@ class MergedBranch:
             **pull_request_json(self.number, *self.labels),
             "state": "closed",
             "merged_at": "2026-12-23T10:57:53Z",
-            "merge_commit_sha": self.merge_commit,
-            "head": {"ref": self.name, "sha": self.head},
+            "merge_commit_sha": str(self.merge_commit),
+            "head": {"ref": self.name, "sha": str(self.head)},
             "base": {"ref": ReleaseGate.BRANCH},
         }
 
@@ -895,7 +950,7 @@ class GitHubAnswers:
         )
 
     def keep_pull_request_of_commits(
-        self, *, commits: list[str], branch: MergedBranch
+        self, *, commits: list[GitCommit], branch: MergedBranch
     ) -> None:
         """
         :param commits: Commits of the default branch.
@@ -921,18 +976,18 @@ def merge_pull_request(
     :return: The merged pull request.
     """
     repository.git.run(
-        "merge",
-        "--quiet",
-        "--no-ff",
-        "-m",
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_FAST_FORWARD,
+        GitOption.MESSAGE,
         f"Merge pull request #{number} from owner/{name}",
         name,
     )
     return MergedBranch(
         number=number,
         name=name,
-        head=repository.git.commit_at(reference=name),
-        merge_commit=repository.git.commit_at(reference="HEAD"),
+        head=repository.git.commit_at(revision=UnresolvedRevision(expression=name)),
+        merge_commit=repository.git.commit_at(revision=UnresolvedRevision.head),
         labels=labels,
     )
 
@@ -1008,7 +1063,9 @@ def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
     """
     git = released_checkout.git
     released_tag = version(ReleaseSampleVersion.RELEASED).tag
-    released_commit = git.commit_at(reference=released_tag)
+    released_commit = git.commit_at(
+        revision=UnresolvedRevision(expression=released_tag)
+    )
     released = MergedBranch(
         number=3,
         name="released",
@@ -1016,13 +1073,19 @@ def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
         merge_commit=released_commit,
         labels=(VersionPart.MAJOR.label,),
     )
-    git.run("checkout", "--quiet", "-b", "feature")
+    git.run(GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "feature")
     change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
-    git.run("checkout", "--quiet", "-b", "batch", released_tag)
+    git.run(
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "batch",
+        released_tag,
+    )
     feature = merge_pull_request(
         released_checkout, number=1, name="feature", labels=(VersionPart.MINOR.label,)
     )
-    git.run("checkout", "--quiet", "--detach", released_tag)
+    git.run(GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH, released_tag)
     batch = merge_pull_request(released_checkout, number=2, name="batch", labels=())
     answers = GitHubAnswers(
         directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")

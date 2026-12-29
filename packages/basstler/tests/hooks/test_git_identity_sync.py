@@ -12,6 +12,8 @@ import subprocess
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.setup.locations import SetupPluginLocation
@@ -347,8 +349,8 @@ def test_reads_the_recorded_identity_after_another_fetch_moved_fetch_head(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
     git_identity_repository.run_git(
-        "push",
-        "--quiet",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
         str(git_identity_repository.notes_remote_path),
         ScratchBranch.WORK,
     )
