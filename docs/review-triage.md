@@ -81,6 +81,6 @@ which outrank the description.
 
 - a `FileJudgment` decides the files it applies to; a `ContentComparison` is one for
   a set of file name suffixes;
-- a `ChangeKind` subclass adds kinds of mechanical change;
+- an enumeration mixing in `ChangeKind` adds kinds of mechanical change;
 - a `RenameSource` contributes renames or rejects ones an earlier source found;
 - a `TriageOutput` publishes the outcome somewhere.

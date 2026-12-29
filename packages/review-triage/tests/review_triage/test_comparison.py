@@ -5,6 +5,7 @@ Judging one file's change as mechanical or needing review.
 from __future__ import annotations
 
 from dataclasses import replace
+from enum import Enum
 from pathlib import PurePosixPath
 
 import pytest
@@ -497,7 +498,7 @@ def test_the_module_documentation_rule_skips_nothing_else(sample: FileSample):
 # %% extending the triage
 
 
-class GeneratedChange(ChangeKind):
+class GeneratedChange(ChangeKind, Enum):
     """
     The kind of change an extension declares.
     """

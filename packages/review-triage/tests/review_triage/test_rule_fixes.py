@@ -5,6 +5,7 @@ recomputing a code rule's fix on the base.
 
 from __future__ import annotations
 
+import pickle
 from enum import Enum
 from pathlib import PurePosixPath
 
@@ -38,13 +39,17 @@ class ExpectedRuleFix(Enum):
     The changes the fixes made in the samples are.
     """
 
-    UTF_8 = RuleFixChange[PortabilityRules.READ_AND_WRITE_TEXT_AS_UTF_8.name]
-    BASH = RuleFixChange[PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR.name]
-    POSIX_PATH = RuleFixChange[PortabilityRules.WRITE_PATHS_AS_POSIX_TEXT.name]
-    FILE_URL = RuleFixChange[PortabilityRules.BUILD_FILE_URLS_WITH_AS_URI.name]
-    TREE_REMOVAL = RuleFixChange[
-        PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE.name
-    ]
+    UTF_8 = RuleFixChange.from_rule(rule=PortabilityRules.READ_AND_WRITE_TEXT_AS_UTF_8)
+    BASH = RuleFixChange.from_rule(rule=PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR)
+    POSIX_PATH = RuleFixChange.from_rule(
+        rule=PortabilityRules.WRITE_PATHS_AS_POSIX_TEXT
+    )
+    FILE_URL = RuleFixChange.from_rule(
+        rule=PortabilityRules.BUILD_FILE_URLS_WITH_AS_URI
+    )
+    TREE_REMOVAL = RuleFixChange.from_rule(
+        rule=PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE
+    )
 
 
 def fix_examples() -> list[FixExample]:
@@ -105,7 +110,9 @@ def test_each_example_of_a_fix_is_mechanical_as_the_fixes_it_makes(
     change = example_change(example)
     assert triaged(change) == MechanicalFile(
         change=change,
-        kinds=frozenset(RuleFixChange[rule.name] for rule in rules_fixed_by(example)),
+        kinds=frozenset(
+            RuleFixChange.from_rule(rule=rule) for rule in rules_fixed_by(example)
+        ),
     )
 
 
@@ -180,3 +187,14 @@ def test_a_fix_is_recomputed_outside_a_project_that_depends_on_basstler(
     monkeypatch.chdir(tmp_path)
     change = FileSample.BASH_AND_UTF_8_FIXES.change()
     assert isinstance(triaged(change), MechanicalFile)
+
+
+@pytest.mark.parametrize(
+    "rule", RuleModule(module=rules).fixable_rules, ids=lambda rule: rule.name
+)
+def test_a_rule_fix_is_the_same_change_in_another_process(rule: Section):
+    """
+    Files are judged by several processes, which hand their verdicts over pickled.
+    """
+    change = RuleFixChange.from_rule(rule=rule)
+    assert pickle.loads(pickle.dumps(change)) == change

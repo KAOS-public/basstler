@@ -28,17 +28,26 @@ from basstler.review_triage.python_source import PythonSource
 
 # %% what a rule's fix changes
 
-RuleFixChange = ChangeKind(
-    "RuleFixChange",
-    [
-        (rule.name, rule.name.lower().replace("_", " "))
-        for rule in RuleModule(module=rules).fixable_rules
-    ],
-    module=__name__,
-)
-"""
-The change the fix of each code rule that has one makes, a member named after the rule.
-"""
+
+@dataclass(frozen=True, kw_only=True)
+class RuleFixChange(ChangeKind):
+    """
+    The change the fix of a code rule makes.
+    """
+
+    rule: Section
+    """
+    The rule fixed.
+    """
+
+    @classmethod
+    def from_rule(cls, *, rule: Section) -> RuleFixChange:
+        """
+        :param rule: A rule whose checker has a fix.
+        :return: The change its fix makes, described by the words of the rule's name.
+        """
+        return cls(description=rule.name.lower().replace("_", " "), rule=rule)
+
 
 # %% a version of a file
 
@@ -88,7 +97,10 @@ class RuleFixComparison(DefinitionMoveComparison):
         """
         :attr:`DefinitionMoveComparison.kinds`, and the fix of each code rule.
         """
-        return DefinitionMoveComparison.kinds | frozenset(RuleFixChange)
+        return DefinitionMoveComparison.kinds | {
+            RuleFixChange.from_rule(rule=rule)
+            for rule in RuleModule(module=rules).fixable_rules
+        }
 
     def changes(
         self, *, change: FileVersions, context: JudgmentContext
@@ -128,7 +140,9 @@ class RuleFixComparison(DefinitionMoveComparison):
         )
         if fixed_kinds is None:
             return None
-        return fixed_kinds | {RuleFixChange[rule.name] for rule in fixed_rules}
+        return fixed_kinds | {
+            RuleFixChange.from_rule(rule=rule) for rule in fixed_rules
+        }
 
     @staticmethod
     def source_file(*, path: PurePosixPath, text: str) -> CommittedSourceFile:
