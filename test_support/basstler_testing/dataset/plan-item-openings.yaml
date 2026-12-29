@@ -1,0 +1,76 @@
+schema_version: 1
+id: plan-of-item-openings
+title: "A plan whose items open in every way YAML allows"
+description: >
+  Each item is written the way its title says.
+default_repository: example-owner/example-repo
+waves:
+  - id: 1
+    name: "First wave"
+tracks:
+  - id: a-track
+    name: "A track"
+    wave: 1
+items:
+  - id: "quoted"
+    title: "Its id is quoted"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+  - id: commented  # named by hand
+    title: "A comment follows its id"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+  - title: "Its title comes first"
+    id: titled-first
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+  - notes: >
+      Its notes come first,
+      over two lines.
+    id: noted-first
+    title: "Its notes come first"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+  - title: "It is named by its branch"
+    branch: work/on-its-branch
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+# The items below were added by hand.
+  -
+    id: beneath-its-dash
+    title: "Its fields start on the line after its dash,
+      and its title takes two lines"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+
+  -   id: far-from-its-dash
+      title: "Its fields stand further in than the others'"
+      branch: null
+      track: a-track
+      depends_on: []
+      status: not started
+      difficulty: routine
+
+# Nothing follows the items.

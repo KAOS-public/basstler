@@ -75,4 +75,4 @@ class LabelReplacement(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_labels_path(self.number)
+        return self.repository.issue_labels_path(number=self.number)

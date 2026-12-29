@@ -5,11 +5,13 @@ A file whose whole text is built by the program, so it is written rather than ed
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.text_file import TextFile
 
 
+@dataclass(frozen=True, kw_only=True)
 class GeneratedFile(ABC):
     """
     A file that must hold exactly the text the program builds for it.
@@ -35,10 +37,10 @@ class GeneratedFile(ABC):
         """
         if not self.path.is_file():
             return False
-        return TextFile(self.path).read() == self.text
+        return TextFile(path=self.path).read() == self.text
 
     def write(self) -> None:
         """
         Write :attr:`text` to the file, replacing whatever it held.
         """
-        TextFile(self.path).write(self.text)
+        TextFile(path=self.path).write(text=self.text)

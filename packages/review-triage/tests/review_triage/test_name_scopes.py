@@ -19,9 +19,9 @@ def test_a_name_a_nested_function_declares_global_is_bound_to_an_unknown_value()
     A ``global`` statement inside a nested function's block binds its name in the scope
     holding that function, to a value not followed.
     """
-    module = PythonSource.from_text(ScopeSample.GLOBAL_IN_NESTED_FUNCTION.read())
+    module = PythonSource.from_text(text=ScopeSample.GLOBAL_IN_NESTED_FUNCTION.read())
 
-    scope = NameScope.opened_by(module.tree.body[1])
+    scope = NameScope.opened_by(node=module.tree.body[1])
 
     assert scope.bindings["enabled"] == (UnknownValue(),)
 
@@ -36,12 +36,12 @@ def test_a_text_in_a_package_is_one_source():
     """
     text = ScopeSample.GLOBAL_IN_NESTED_FUNCTION.read()
 
-    assert PythonSource.from_text(text, ("package",)) is PythonSource.from_text(
-        text, ("package",)
-    )
-    assert PythonSource.from_text(text, ("package",)) is not PythonSource.from_text(
-        text
-    )
+    assert PythonSource.from_text(
+        text=text, package=("package",)
+    ) is PythonSource.from_text(text=text, package=("package",))
+    assert PythonSource.from_text(
+        text=text, package=("package",)
+    ) is not PythonSource.from_text(text=text)
 
 
 # %% parsing a file that Python warns about
@@ -52,7 +52,7 @@ def test_parsing_a_file_with_an_invalid_escape_sequence_raises_no_warning():
     A file under review that Python warns about while compiling is parsed silently, as
     the warning is about the reviewed code and not about the review.
     """
-    module = PythonSource.from_text(ScopeSample.INVALID_ESCAPE_SEQUENCE.read())
+    module = PythonSource.from_text(text=ScopeSample.INVALID_ESCAPE_SEQUENCE.read())
 
     with warnings.catch_warnings():
         warnings.simplefilter("error")

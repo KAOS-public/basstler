@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.locations import PackageLocation
+from basstler.locations import WorkspaceLocation
 
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 
@@ -16,17 +16,27 @@ from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 
 
 @pytest.fixture(scope="session")
-def repository_sources() -> list[Path]:
+def source_directories() -> tuple[Path, ...]:
     """
-    :return: Every Python file of the package, its scripts and its tests, leaving out
-        the test data, whose snippets break rules on purpose.
+    :return: The directories of every package and its tests, of the scripts and of what
+        the tests share.
+    """
+    return (
+        RepositoryLocation.ROOT / WorkspaceLocation.PACKAGES,
+        RepositoryLocation.SCRIPTS.value,
+        RepositoryLocation.ROOT / WorkspaceLocation.TEST_SUPPORT,
+    )
+
+
+@pytest.fixture(scope="session")
+def repository_sources(source_directories: tuple[Path, ...]) -> list[Path]:
+    """
+    :return: Every Python file under :func:`source_directories`, leaving out the test
+        data, whose snippets break rules on purpose.
     """
     return [
-        *PackageLocation.DIRECTORY.value.rglob("*.py"),
-        *RepositoryLocation.SCRIPTS.value.rglob("*.py"),
-        *(
-            path
-            for path in RepositoryLocation.TESTS.value.rglob("*.py")
-            if not path.is_relative_to(DatasetLocation.DIRECTORY.value)
-        ),
+        path
+        for directory in source_directories
+        for path in directory.rglob("*.py")
+        if not path.is_relative_to(DatasetLocation.DIRECTORY.value)
     ]

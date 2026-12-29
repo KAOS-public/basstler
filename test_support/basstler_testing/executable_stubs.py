@@ -16,8 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from .constants.environment import FileMode, SearchPathVariable
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.environment import (
+    FailingFetchStubVariable,
+    FileMode,
+    SearchPathVariable,
+)
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% where a script cannot stand in for an executable
 
@@ -67,7 +71,7 @@ Skips a test that sets a file's executable bit and reads it back from the disk.
 # %% stub directories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExecutableStubDirectory:
     """
     A directory of stubbed executables, meant to be placed first on a subprocess's
@@ -80,24 +84,24 @@ class ExecutableStubDirectory:
     """
 
     @classmethod
-    def create(cls, parent: Path) -> ExecutableStubDirectory:
+    def create(cls, *, parent: Path) -> ExecutableStubDirectory:
         """
         :param parent: Where to create the directory, typically pytest's ``tmp_path``.
         :return: An empty stub directory, ready for :meth:`install`.
         """
         path = parent / "stub-bin"
         path.mkdir()
-        return cls(path)
+        return cls(path=path)
 
     @staticmethod
-    def stub_for(executable_name: str) -> Path:
+    def stub_for(*, executable_name: str) -> Path:
         """
         :param executable_name: The executable to stand in for.
         :return: The script standing in for it, ``dataset/stubs/<name>.sh``.
         """
         return DatasetLocation.STUBS / f"{executable_name}.sh"
 
-    def install(self, executable_name: str, stub_name: str | None = None) -> None:
+    def install(self, *, executable_name: str, stub_name: str | None = None) -> None:
         """
         Copy a stub into this directory under the name of the executable it replaces.
 
@@ -106,10 +110,31 @@ class ExecutableStubDirectory:
             omitted.
         """
         destination = self.path / executable_name
-        shutil.copy(self.stub_for(stub_name or executable_name), destination)
+        shutil.copy(
+            self.stub_for(executable_name=stub_name or executable_name), destination
+        )
         destination.chmod(FileMode.EXECUTABLE)
 
-    def ahead_of(self, search_path: str) -> str:
+    def fail_one_fetch_from_origin(
+        self, *, monkeypatch: pytest.MonkeyPatch, failing_fetch: int
+    ) -> None:
+        """
+        Give one fetch of this process and the ones it starts no answer from ``origin``.
+
+        :param monkeypatch: What sets the environment.
+        :param failing_fetch: Which fetch from ``origin`` it is, counted from one.
+        """
+        self.install(executable_name="git", stub_name="git_failing_one_fetch")
+        monkeypatch.setenv(
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH, self.ahead_of_inherited_path()
+        )
+        monkeypatch.setenv(FailingFetchStubVariable.FAILING_FETCH, str(failing_fetch))
+        monkeypatch.setenv(
+            FailingFetchStubVariable.FETCH_COUNT_FILE,
+            (self.path / "fetches").as_posix(),
+        )
+
+    def ahead_of(self, *, search_path: str) -> str:
         """
         :param search_path: A ``PATH`` string to fall back to.
         :return: *search_path* with this directory first, so its stubs win.
@@ -121,20 +146,15 @@ class ExecutableStubDirectory:
         :return: This process's own ``PATH`` with this directory first.
         """
         return self.ahead_of(
-            os.environ.get(SearchPathVariable.EXECUTABLE_SEARCH_PATH, "")
+            search_path=os.environ.get(SearchPathVariable.EXECUTABLE_SEARCH_PATH, "")
         )
 
 
 def path_hiding_executables(mirror_parent: Path, *executable_names: str) -> str:
     """
-    Build a ``PATH`` string equivalent to the current one but with every one of
-    *executable_names* unfindable through it.
-
-    Mirrors (via symlinks, or hard links on Windows, which lets only a privileged user
-    make symlinks) any directory that provides one of them into a copy missing
-    just those files, rather than dropping the whole directory from `PATH` - the
-    directory providing them (typically ``/usr/bin``) also provides ``bash``, ``git`` and
-    ``python3``, which the script under test still needs to run at all.
+    Build a ``PATH`` equivalent to the current one but with every one of
+    *executable_names* unfindable, mirroring each directory providing one into a copy
+    without it.
 
     :param mirror_parent: Where to create mirror directories.
     :param executable_names: The executables to hide, by the name a search finds them
