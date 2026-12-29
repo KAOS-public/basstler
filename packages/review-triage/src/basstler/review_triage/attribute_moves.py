@@ -39,36 +39,43 @@ from basstler.review_triage.renames import (
 @dataclass(frozen=True, kw_only=True)
 class ClassChange:
     """
-    A module's top-level class the head commit defines, with its base version.
+    A module's top-level class the head commit defines, with its version in the base
+    commit.
     """
 
-    base: ClassVersion | None
+    class_in_base_commit: ClassVersion | None
     """
     The class the base commit defines, ``None`` where it defines none.
     """
 
-    head: ClassVersion
+    class_in_head_commit: ClassVersion
     """
     The class the head commit defines.
     """
 
     @property
-    def lost(self) -> frozenset[str]:
+    def lost_attribute_names(self) -> frozenset[str]:
         """
-        The names its base version assigns and its head version no longer binds.
+        The attributes the class assigns in the base commit and lacks in the head
+        commit.
         """
-        if self.base is None:
+        if self.class_in_base_commit is None:
             return frozenset()
-        return frozenset(self.base.assignments.keys() - self.head.scope.bindings.keys())
+        return frozenset(
+            self.class_in_base_commit.assigned_values.keys()
+            - self.class_in_head_commit.body_scope.bindings.keys()
+        )
 
     @property
-    def gained(self) -> frozenset[str]:
+    def gained_attribute_names(self) -> frozenset[str]:
         """
-        The names its head version assigns and its base version did not bind.
+        The attributes the class assigns in the head commit and lacks in the base
+        commit.
         """
-        if self.base is None:
-            return frozenset(self.head.assignments)
-        return frozenset(self.head.assignments.keys() - self.base.scope.bindings.keys())
+        assigned_names = frozenset(self.class_in_head_commit.assigned_values)
+        if self.class_in_base_commit is None:
+            return assigned_names
+        return assigned_names - self.class_in_base_commit.body_scope.bindings.keys()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -77,17 +84,17 @@ class ClassChangeReader:
     Reads the classes a pull request's files define.
     """
 
-    base: MemberResolver
+    base_commit_resolver: MemberResolver
     """
     What the base commit's names refer to.
     """
 
-    head: MemberResolver
+    head_commit_resolver: MemberResolver
     """
     What the head commit's names refer to.
     """
 
-    def class_changes(self, *, change: FileVersions) -> Iterator[ClassChange]:
+    def read_class_changes(self, *, change: FileVersions) -> Iterator[ClassChange]:
         """
         :param change: A file the pull request changes.
         :return: Each top-level class its head version defines, none for a file that is
@@ -99,25 +106,31 @@ class ClassChangeReader:
             or not PythonSource.every_version_parses(change=change)
         ):
             return
-        base_module = self.base.modules.module_path(
+        module_in_base_commit = self.base_commit_resolver.modules.module_path(
             path=change.previous_path or change.path
         )
-        head_module = self.head.modules.module_path(path=change.path)
+        module_in_head_commit = self.head_commit_resolver.modules.module_path(
+            path=change.path
+        )
         for statement in PythonSource.from_text(text=change.head_text).tree.body:
             if not isinstance(statement, ast.ClassDef):
                 continue
-            head = ClassVersion.from_member(
-                member=ModuleMember(module=head_module, member_name=statement.name),
-                resolver=self.head,
+            class_in_head_commit = ClassVersion.from_member(
+                module_member=ModuleMember(
+                    module=module_in_head_commit, member_name=statement.name
+                ),
+                member_resolver=self.head_commit_resolver,
             )
-            if head is None:
+            if class_in_head_commit is None:
                 continue
             yield ClassChange(
-                base=ClassVersion.from_member(
-                    member=ModuleMember(module=base_module, member_name=statement.name),
-                    resolver=self.base,
+                class_in_base_commit=ClassVersion.from_member(
+                    module_member=ModuleMember(
+                        module=module_in_base_commit, member_name=statement.name
+                    ),
+                    member_resolver=self.base_commit_resolver,
                 ),
-                head=head,
+                class_in_head_commit=class_in_head_commit,
             )
 
 
@@ -125,97 +138,109 @@ class ClassChangeReader:
 
 
 @dataclass(frozen=True, kw_only=True)
-class PossibleMove:
+class PossibleAttributeMove:
     """
     An attribute one class loses and another gains under the same name.
     """
 
-    name: str
+    attribute_name: str
     """
-    The attribute's name.
-    """
-
-    source: ClassVersion
-    """
-    The class losing it, as the base commit defines it.
+    The name both classes give the attribute.
     """
 
-    remaining: ClassVersion
+    old_class_in_base_commit: ClassVersion
     """
-    The class losing it, as the head commit defines it.
-    """
-
-    destination: ClassVersion
-    """
-    The class gaining it, as the head commit defines it.
+    The class losing the attribute, which the base commit still gives it.
     """
 
-    def attribute_move(self, *, found_by: RenameSource) -> AttributeMove:
+    old_class_in_head_commit: ClassVersion
+    """
+    The class losing the attribute, once it is gone.
+    """
+
+    new_class_in_head_commit: ClassVersion
+    """
+    The class gaining the attribute.
+    """
+
+    def build_attribute_move(self, *, found_by: RenameSource) -> AttributeMove:
         """
         :param found_by: The rename source finding it.
         :return: The move of the attribute between the two classes.
         """
         return AttributeMove.from_attribute(
             attribute=ClassAttribute(
-                owner=self.source.member, attribute_name=self.name
+                owner=self.old_class_in_base_commit.module_member,
+                attribute_name=self.attribute_name,
             ),
-            new_owner=self.destination.member,
+            new_owner=self.new_class_in_head_commit.module_member,
             found_by=found_by,
         )
 
-    def is_proven(self, *, moves: RenameMap, reads: AttributeReadSearch) -> bool:
+    def is_proven(
+        self, *, known_moves: RenameMap, attribute_read_search: AttributeReadSearch
+    ) -> bool:
         """
-        :param moves: The pull request's module, definition and attribute moves.
-        :param reads: Where the head commit reads attributes.
+        :param known_moves: The pull request's module, definition and attribute moves.
+        :param attribute_read_search: Finds where the head commit reads attributes.
         :return: Whether reading the attribute from the new class gives what reading it
             from the old one gave.
         """
-        return self.keeps_value(moves=moves) and self.keeps_behaviour(
-            moves=moves, reads=reads
+        return self.keeps_value(known_moves=known_moves) and self.keeps_behaviour(
+            known_moves=known_moves, attribute_read_search=attribute_read_search
         )
 
-    def keeps_value(self, *, moves: RenameMap) -> bool:
+    def keeps_value(self, *, known_moves: RenameMap) -> bool:
         """
-        :param moves: As in :meth:`is_proven`.
+        :param known_moves: As in :meth:`is_proven`.
         :return: Whether both classes assign it the same value, which the new one
             assigns no other name: that would make one an alias of the other.
         """
-        values = {
-            name: self.destination.proven_value(name=name, renames=RenameMap())
-            for name in self.destination.assignments
+        new_class_values = {
+            name: self.new_class_in_head_commit.proven_value(
+                attribute_name=name, path_renames=RenameMap()
+            )
+            for name in self.new_class_in_head_commit.assigned_values
         }
-        value = values.pop(self.name)
-        return (
-            value is not None
-            and value not in values.values()
-            and value == self.source.proven_value(name=self.name, renames=moves)
+        new_value = new_class_values.pop(self.attribute_name)
+        if new_value is None or new_value in new_class_values.values():
+            return False
+        return new_value == self.old_class_in_base_commit.proven_value(
+            attribute_name=self.attribute_name, path_renames=known_moves
         )
 
-    def keeps_behaviour(self, *, moves: RenameMap, reads: AttributeReadSearch) -> bool:
+    def keeps_behaviour(
+        self, *, known_moves: RenameMap, attribute_read_search: AttributeReadSearch
+    ) -> bool:
         """
-        :param moves: As in :meth:`is_proven`.
-        :param reads: As in :meth:`is_proven`.
+        :param known_moves: As in :meth:`is_proven`.
+        :param attribute_read_search: As in :meth:`is_proven`.
         :return: Whether the new class gives the attribute what the old one gave, other
             than what the head commit never reads from the new class, by methods that
             read none of either class's own attributes from an unproven place.
         """
-        given = ClassBehaviour.from_class(version=self.source, renames=moves)
-        still_given = ClassBehaviour.from_class(
-            version=self.destination, renames=RenameMap()
+        old_behaviour = ClassBehaviour.from_class(
+            class_version=self.old_class_in_base_commit, path_renames=known_moves
         )
-        if given is None or still_given is None:
+        new_behaviour = ClassBehaviour.from_class(
+            class_version=self.new_class_in_head_commit, path_renames=RenameMap()
+        )
+        if old_behaviour is None or new_behaviour is None:
             return False
-        missing = given.missing_from(successor=still_given)
-        own_names = self.source.assignments.keys() | self.destination.assignments.keys()
-        if missing is None or still_given.names_read & own_names:
+        dropped_names = old_behaviour.names_dropped_by(new_behaviour=new_behaviour)
+        assigned_names = (
+            self.old_class_in_base_commit.assigned_values.keys()
+            | self.new_class_in_head_commit.assigned_values.keys()
+        )
+        if dropped_names is None or new_behaviour.unproven_names_read & assigned_names:
             return False
         return all(
-            reads.is_read_only_outside(
-                name=name,
-                owner=self.destination.member,
-                former_owner=self.remaining.member,
+            attribute_read_search.is_read_only_outside(
+                attribute_name=dropped_name,
+                new_class=self.new_class_in_head_commit.module_member,
+                old_class=self.old_class_in_head_commit.module_member,
             )
-            for name in sorted(missing)
+            for dropped_name in sorted(dropped_names)
         )
 
 
@@ -242,103 +267,132 @@ class AttributeMoveDetection(RenameSource):
         return "attribute move"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
-        head = MemberResolver(modules=CommitModules(tree=changes.commits.head_tree))
-        reader = ClassChangeReader(
-            base=MemberResolver(modules=CommitModules(tree=changes.commits.base_tree)),
-            head=head,
+        head_commit_resolver = MemberResolver(
+            modules=CommitModules(tree=changes.commits.head_tree)
         )
-        candidates = self.possible_moves(
+        class_change_reader = ClassChangeReader(
+            base_commit_resolver=MemberResolver(
+                modules=CommitModules(tree=changes.commits.base_tree)
+            ),
+            head_commit_resolver=head_commit_resolver,
+        )
+        possible_moves = self.find_possible_moves(
             class_changes=[
                 class_change
                 for change in changes.files
-                for class_change in reader.class_changes(change=change)
+                for class_change in class_change_reader.read_class_changes(
+                    change=change
+                )
             ]
         )
-        other_moves = [
+        module_and_definition_moves = [
             ModuleMoveDetection().decisions(changes=changes),
             DefinitionMoveDetection().decisions(changes=changes),
         ]
-        reads = AttributeReadSearch(resolver=head)
-        assumed = self.unambiguous(candidates=candidates)
-        proven = self.proven_moves(
-            candidates=candidates, assumed=assumed, others=other_moves, reads=reads
+        attribute_read_search = AttributeReadSearch(
+            member_resolver=head_commit_resolver
         )
-        while not {move.name for move in assumed} <= {move.name for move in proven}:
-            assumed = proven
-            proven = self.proven_moves(
-                candidates=proven, assumed=assumed, others=other_moves, reads=reads
+        assumed_moves = self.keep_unambiguous(possible_moves=possible_moves)
+        proven_moves = self.prove_moves(
+            possible_moves=possible_moves,
+            assumed_moves=assumed_moves,
+            module_and_definition_moves=module_and_definition_moves,
+            attribute_read_search=attribute_read_search,
+        )
+        while not {move.attribute_name for move in assumed_moves} <= {
+            move.attribute_name for move in proven_moves
+        }:
+            assumed_moves = proven_moves
+            proven_moves = self.prove_moves(
+                possible_moves=proven_moves,
+                assumed_moves=assumed_moves,
+                module_and_definition_moves=module_and_definition_moves,
+                attribute_read_search=attribute_read_search,
             )
-        return self.accepted(moves=proven)
+        return self.accept(possible_moves=proven_moves)
 
     @staticmethod
-    def possible_moves(*, class_changes: list[ClassChange]) -> tuple[PossibleMove, ...]:
+    def find_possible_moves(
+        *, class_changes: list[ClassChange]
+    ) -> tuple[PossibleAttributeMove, ...]:
         """
         :param class_changes: The classes a pull request changes.
-        :return: Each pair of a class losing a name and one gaining it, by the name.
+        :return: Each pair of a class losing an attribute and one gaining an attribute of
+            that name.
         """
-        gaining: dict[str, list[ClassChange]] = {}
+        gaining_classes: dict[str, list[ClassVersion]] = {}
         for class_change in class_changes:
-            for name in class_change.gained:
-                gaining.setdefault(name, []).append(class_change)
+            for attribute_name in class_change.gained_attribute_names:
+                gaining_classes.setdefault(attribute_name, []).append(
+                    class_change.class_in_head_commit
+                )
         return tuple(
-            PossibleMove(
-                name=name,
-                source=losing.base,
-                remaining=losing.head,
-                destination=gainer.head,
+            PossibleAttributeMove(
+                attribute_name=attribute_name,
+                old_class_in_base_commit=class_change.class_in_base_commit,
+                old_class_in_head_commit=class_change.class_in_head_commit,
+                new_class_in_head_commit=gaining_class,
             )
-            for losing in class_changes
-            for name in sorted(losing.lost)
-            for gainer in gaining.get(name, [])
+            for class_change in class_changes
+            for attribute_name in sorted(class_change.lost_attribute_names)
+            for gaining_class in gaining_classes.get(attribute_name, [])
         )
 
     @staticmethod
-    def unambiguous(
-        *, candidates: tuple[PossibleMove, ...]
-    ) -> tuple[PossibleMove, ...]:
+    def keep_unambiguous(
+        *, possible_moves: tuple[PossibleAttributeMove, ...]
+    ) -> tuple[PossibleAttributeMove, ...]:
         """
-        :param candidates: Possible moves.
-        :return: Those of a name no other of them moves.
+        :param possible_moves: Possible moves.
+        :return: Those of an attribute name no other of them moves.
         """
-        counts = Counter(candidate.name for candidate in candidates)
+        moves_per_name = Counter(move.attribute_name for move in possible_moves)
         return tuple(
-            candidate for candidate in candidates if counts[candidate.name] == 1
+            move for move in possible_moves if moves_per_name[move.attribute_name] == 1
         )
 
-    def proven_moves(
+    def prove_moves(
         self,
         *,
-        candidates: tuple[PossibleMove, ...],
-        assumed: tuple[PossibleMove, ...],
-        others: list[RenameDecisions],
-        reads: AttributeReadSearch,
-    ) -> tuple[PossibleMove, ...]:
+        possible_moves: tuple[PossibleAttributeMove, ...],
+        assumed_moves: tuple[PossibleAttributeMove, ...],
+        module_and_definition_moves: list[RenameDecisions],
+        attribute_read_search: AttributeReadSearch,
+    ) -> tuple[PossibleAttributeMove, ...]:
         """
-        :param candidates: Possible moves.
-        :param assumed: The moves the values of other attributes may follow.
-        :param others: The pull request's moves of modules and definitions.
-        :param reads: Where the head commit reads attributes.
-        :return: The candidates proven under those moves, each the only one of its name.
+        :param possible_moves: The moves to prove.
+        :param assumed_moves: The moves the values of other attributes may follow.
+        :param module_and_definition_moves: The pull request's other moves.
+        :param attribute_read_search: Finds where the head commit reads attributes.
+        :return: The moves proven under those, each the only one of its attribute name.
         """
-        moves = RenameMap.from_decisions(
-            decisions=[*others, self.accepted(moves=assumed)]
+        known_moves = RenameMap.from_decisions(
+            decisions=[
+                *module_and_definition_moves,
+                self.accept(possible_moves=assumed_moves),
+            ]
         )
-        return self.unambiguous(
-            candidates=tuple(
-                candidate
-                for candidate in candidates
-                if candidate.is_proven(moves=moves, reads=reads)
+        return self.keep_unambiguous(
+            possible_moves=tuple(
+                move
+                for move in possible_moves
+                if move.is_proven(
+                    known_moves=known_moves,
+                    attribute_read_search=attribute_read_search,
+                )
             )
         )
 
-    def accepted(self, *, moves: tuple[PossibleMove, ...]) -> RenameDecisions:
+    def accept(
+        self, *, possible_moves: tuple[PossibleAttributeMove, ...]
+    ) -> RenameDecisions:
         """
-        :param moves: Possible moves.
+        :param possible_moves: Possible moves.
         :return: The decision accepting them, by the attribute's name.
         """
         return RenameDecisions(
             accepted=tuple(
-                move.attribute_move(found_by=self)
-                for move in sorted(moves, key=lambda move: move.name)
+                move.build_attribute_move(found_by=self)
+                for move in sorted(possible_moves, key=lambda move: move.attribute_name)
             )
         )

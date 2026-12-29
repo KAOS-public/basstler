@@ -35,12 +35,12 @@ class AttributeAssignment:
     A statement of a class body assigning or annotating one name.
     """
 
-    name: str
+    attribute_name: str
     """
-    The name.
+    The name assigned or annotated.
     """
 
-    value: ast.expr | None
+    assigned_value: ast.expr | None
     """
     What it is assigned, ``None`` for an annotation alone.
     """
@@ -56,7 +56,7 @@ class AttributeAssignment:
                 ast.Assign(targets=[ast.Name(id=name)], value=value)
                 | ast.AnnAssign(target=ast.Name(id=name), value=value)
             ):
-                return cls(name=name, value=value)
+                return cls(attribute_name=name, assigned_value=value)
         return None
 
 
@@ -66,55 +66,59 @@ class ClassVersion:
     A module's top-level class as one commit defines it.
     """
 
-    member: ModuleMember
+    module_member: ModuleMember
     """
     The class, by its module and name.
     """
 
-    definition: ast.ClassDef
+    class_statement: ast.ClassDef
     """
     The statement defining it.
     """
 
-    resolver: MemberResolver
+    member_resolver: MemberResolver
     """
     What the names of the commit refer to.
     """
 
     @classmethod
     def from_member(
-        cls, *, member: ModuleMember, resolver: MemberResolver
+        cls, *, module_member: ModuleMember, member_resolver: MemberResolver
     ) -> ClassVersion | None:
         """
-        :param member: A module's top-level name.
-        :param resolver: What the names of a commit refer to.
+        :param module_member: A module's top-level name.
+        :param member_resolver: What the names of a commit refer to.
         :return: The class the commit defines by that name, ``None`` when it is not
             proven to be one.
         """
-        definition = resolver.class_definition(member=member)
-        if definition is None:
+        class_statement = member_resolver.class_definition(member=module_member)
+        if class_statement is None:
             return None
-        return cls(member=member, definition=definition, resolver=resolver)
+        return cls(
+            module_member=module_member,
+            class_statement=class_statement,
+            member_resolver=member_resolver,
+        )
 
     @cached_property
-    def scope(self) -> NameScope:
+    def body_scope(self) -> NameScope:
         """
         The names its body binds.
         """
-        return NameScope.opened_by(node=self.definition)
+        return NameScope.opened_by(node=self.class_statement)
 
     @cached_property
-    def assignments(self) -> dict[str, ast.expr]:
+    def assigned_values(self) -> dict[str, ast.expr]:
         """
         The value of each name its body binds only once, by assigning that value.
         """
         return {
-            assignment.name: assignment.value
-            for statement in self.definition.body
+            assignment.attribute_name: assignment.assigned_value
+            for statement in self.class_statement.body
             if (assignment := AttributeAssignment.from_statement(statement=statement))
             is not None
-            and assignment.value is not None
-            and len(self.scope.bindings[assignment.name]) == 1
+            and assignment.assigned_value is not None
+            and len(self.body_scope.bindings[assignment.attribute_name]) == 1
         }
 
     @classproperty
@@ -131,64 +135,75 @@ class ClassVersion:
         """
         return ast.Lambda, ast.NamedExpr, *Comprehension.node_types
 
-    def names_bound_above(self, *, name: str) -> frozenset[str]:
+    def names_bound_above(self, *, attribute_name: str) -> frozenset[str]:
         """
-        :param name: A name of :attr:`assignments`.
+        :param attribute_name: A name of :attr:`assigned_values`.
         :return: The names the statements above its assignment define.
         """
         bound: set[str] = set()
-        for statement in self.definition.body:
+        for statement in self.class_statement.body:
             assignment = AttributeAssignment.from_statement(statement=statement)
-            if assignment is not None and assignment.name == name:
+            if assignment is not None and assignment.attribute_name == attribute_name:
                 break
             bound |= PythonSource.names_defined_by(statement=statement)
         return frozenset(bound)
 
-    def proven_value(self, *, name: str, renames: RenameMap) -> str | None:
+    def proven_value(
+        self, *, attribute_name: str, path_renames: RenameMap
+    ) -> str | None:
         """
-        :param name: A name of :attr:`assignments`.
-        :param renames: The renames of the dotted paths its value reads.
+        :param attribute_name: A name of :attr:`assigned_values`.
+        :param path_renames: The renames of the dotted paths its value reads.
         :return: The value's structure, everything it reads written by its renamed
             dotted path; ``None`` when a name in it is not proven, or its value may
             depend on where it is assigned.
         """
-        value = self.assignments[name]
+        value = self.assigned_values[attribute_name]
         if any(
             isinstance(node, self.expressions_with_own_names)
             for node in ast.walk(value)
         ):
             return None
         writer = ReferenceWriter(
-            owner=self, siblings=self.names_bound_above(name=name), renames=renames
+            owner_class=self,
+            bound_body_names=self.names_bound_above(attribute_name=attribute_name),
+            path_renames=path_renames,
         )
-        structure = writer.structure(node=value)
-        if writer.unproven_names or self.order_dependent_function in writer.paths:
+        structure = writer.dump_structure(node=value)
+        if (
+            writer.unproven_names
+            or self.order_dependent_function in writer.written_paths
+        ):
             return None
         return structure
 
-    def referent(
-        self, *, expression: ast.expr, siblings: frozenset[str]
+    def find_referent(
+        self, *, expression: ast.expr, bound_body_names: frozenset[str]
     ) -> Referent | None:
         """
         :param expression: A name or a chain of attributes its body reads.
-        :param siblings: The names its body has bound by then.
+        :param bound_body_names: The names its body has bound by then.
         :return: What it refers to, ``None`` when it is not proven.
         """
         if isinstance(expression, ast.Attribute):
-            value = self.referent(expression=expression.value, siblings=siblings)
+            value = self.find_referent(
+                expression=expression.value, bound_body_names=bound_body_names
+            )
             if value is None:
                 return None
             return value.attribute_referent(
-                attribute_name=expression.attr, resolver=self.resolver
+                attribute_name=expression.attr, resolver=self.member_resolver
             )
         if not isinstance(expression, ast.Name):
             return None
-        if expression.id in siblings:
-            return ClassAttribute(owner=self.member, attribute_name=expression.id)
-        names = self.resolver.names_of(module=self.member.module)
-        if names is None or expression.id in self.scope.bindings:
+        if expression.id in bound_body_names:
+            return ClassAttribute(
+                owner=self.module_member, attribute_name=expression.id
+            )
+        names = self.member_resolver.names_of(module=self.module_member.module)
+        if names is None or expression.id in self.body_scope.bindings:
             return None
-        return self.resolver.top_level_referent(names=names, name=expression.id)
+        return self.member_resolver.top_level_referent(names=names, name=expression.id)
 
 
 @dataclass(kw_only=True)
@@ -198,22 +213,22 @@ class ReferenceWriter(ast.NodeTransformer):
     modules compares equal only where it reads the same.
     """
 
-    owner: ClassVersion
+    owner_class: ClassVersion
     """
     The class whose body holds the code.
     """
 
-    siblings: frozenset[str] = frozenset()
+    bound_body_names: frozenset[str] = frozenset()
     """
     The names the body has bound before the code runs.
     """
 
-    renames: RenameMap
+    path_renames: RenameMap
     """
     The renames of the dotted paths written.
     """
 
-    paths: set[str] = field(default_factory=set)
+    written_paths: set[str] = field(default_factory=set)
     """
     Every dotted path written so far.
     """
@@ -223,12 +238,12 @@ class ReferenceWriter(ast.NodeTransformer):
     The names left as they are, since what they refer to is not proven.
     """
 
-    attribute_names: set[str] = field(default_factory=set)
+    unproven_attribute_names: set[str] = field(default_factory=set)
     """
     The names of the attributes left as they are.
     """
 
-    def structure(self, *, node: ast.AST) -> str:
+    def dump_structure(self, *, node: ast.AST) -> str:
         """
         :param node: Code of the class body, which stays unchanged.
         :return: It dumped as text, what it reads written by its dotted path.
@@ -240,7 +255,7 @@ class ReferenceWriter(ast.NodeTransformer):
         :param node: A name.
         :return: The dotted path of what it refers to, itself when that is not proven.
         """
-        written = self.written(expression=node)
+        written = self.write_dotted_path(expression=node)
         if written is None:
             self.unproven_names.add(node.id)
             return node
@@ -252,23 +267,27 @@ class ReferenceWriter(ast.NodeTransformer):
         :return: The dotted path of what it refers to, itself read from its written
             value when that is not proven.
         """
-        written = self.written(expression=node)
+        written = self.write_dotted_path(expression=node)
         if written is None:
-            self.attribute_names.add(node.attr)
+            self.unproven_attribute_names.add(node.attr)
             return self.generic_visit(node)
         return written
 
-    def written(self, *, expression: ast.Name | ast.Attribute) -> ast.Name | None:
+    def write_dotted_path(
+        self, *, expression: ast.Name | ast.Attribute
+    ) -> ast.Name | None:
         """
         :param expression: A name or a chain of attributes.
         :return: The renamed dotted path of what it refers to, ``None`` when that is not
             proven.
         """
-        referent = self.owner.referent(expression=expression, siblings=self.siblings)
+        referent = self.owner_class.find_referent(
+            expression=expression, bound_body_names=self.bound_body_names
+        )
         if referent is None or referent.dotted_path is None:
             return None
-        path = self.renames.renamed_identifier(identifier=referent.dotted_path)
-        self.paths.add(path)
+        path = self.path_renames.renamed_identifier(identifier=referent.dotted_path)
+        self.written_paths.add(path)
         return ast.Name(id=path, ctx=ast.Load())
 
 
@@ -281,23 +300,23 @@ class ClassBehaviour:
     What a class gives each of its members beyond the member's own value.
     """
 
-    attributes: dict[str, str]
+    attribute_structures: dict[str, str]
     """
     The structure of each method it or an ancestor in the commit defines, and of each
     attribute an ancestor assigns, by name; the nearest definition counts.
     """
 
-    decorations: frozenset[str]
+    decoration_structures: frozenset[str]
     """
     The structure of the decorators and keywords of the class and those ancestors.
     """
 
-    outside_bases: frozenset[str]
+    standard_library_bases: frozenset[str]
     """
     The dotted paths of the standard library's classes it inherits from.
     """
 
-    names_read: frozenset[str]
+    unproven_names_read: frozenset[str]
     """
     The names its methods read without it being proven what from, such as an attribute
     of ``self``.
@@ -305,62 +324,69 @@ class ClassBehaviour:
 
     @classmethod
     def from_class(
-        cls, *, version: ClassVersion, renames: RenameMap
+        cls, *, class_version: ClassVersion, path_renames: RenameMap
     ) -> ClassBehaviour | None:
         """
-        :param version: A class.
-        :param renames: The renames of the dotted paths its code reads.
+        :param class_version: A class.
+        :param path_renames: The renames of the dotted paths its code reads.
         :return: Its behaviour, ``None`` when an ancestor is not proven, a decorator is
             not the standard library's, or a class body holds other statements than
             definitions and assignments to one name.
         """
-        attributes: dict[str, str] = {}
-        decorations: set[str] = set()
-        outside_bases: set[str] = set()
-        names_read: set[str] = set()
-        ancestry = [version]
+        attribute_structures: dict[str, str] = {}
+        decoration_structures: set[str] = set()
+        standard_library_bases: set[str] = set()
+        unproven_names_read: set[str] = set()
+        ancestry = [class_version]
         for ancestor in ancestry:
-            member, resolver = ancestor.member, ancestor.resolver
+            module_member = ancestor.module_member
+            member_resolver = ancestor.member_resolver
             if not (
-                resolver.is_plain_class(member=member)
-                and cls.holds_only_attributes(definition=ancestor.definition)
+                member_resolver.is_plain_class(member=module_member)
+                and cls.holds_only_attributes(class_statement=ancestor.class_statement)
             ):
                 return None
-            writer = ReferenceWriter(owner=ancestor, renames=renames)
-            decorations.update(
-                writer.structure(node=part)
+            writer = ReferenceWriter(owner_class=ancestor, path_renames=path_renames)
+            decoration_structures.update(
+                writer.dump_structure(node=part)
                 for part in (
-                    *ancestor.definition.decorator_list,
-                    *ancestor.definition.keywords,
+                    *ancestor.class_statement.decorator_list,
+                    *ancestor.class_statement.keywords,
                 )
             )
-            for statement in ancestor.definition.body:
-                name = cls.given_name(statement=statement, is_own=ancestor is version)
-                if name is not None and name not in attributes:
-                    attributes[name] = writer.structure(node=statement)
-            names_read |= writer.unproven_names | writer.attribute_names
-            for base in resolver.base_referents(member=member):
+            for statement in ancestor.class_statement.body:
+                name = cls.given_attribute_name(
+                    statement=statement, is_compared_class=ancestor is class_version
+                )
+                if name is not None and name not in attribute_structures:
+                    attribute_structures[name] = writer.dump_structure(node=statement)
+            unproven_names_read |= (
+                writer.unproven_names | writer.unproven_attribute_names
+            )
+            for base in member_resolver.base_referents(member=module_member):
                 if isinstance(base, StandardLibraryMember):
-                    outside_bases.add(base.dotted_path)
+                    standard_library_bases.add(base.dotted_path)
                     continue
                 if not isinstance(base, ModuleMember):
                     return None
-                base_version = ClassVersion.from_member(member=base, resolver=resolver)
-                if base_version is None:
+                base_class_version = ClassVersion.from_member(
+                    module_member=base, member_resolver=member_resolver
+                )
+                if base_class_version is None:
                     return None
-                if base not in {known.member for known in ancestry}:
-                    ancestry.append(base_version)
+                if base not in {known.module_member for known in ancestry}:
+                    ancestry.append(base_class_version)
         return cls(
-            attributes=attributes,
-            decorations=frozenset(decorations),
-            outside_bases=frozenset(outside_bases),
-            names_read=frozenset(names_read),
+            attribute_structures=attribute_structures,
+            decoration_structures=frozenset(decoration_structures),
+            standard_library_bases=frozenset(standard_library_bases),
+            unproven_names_read=frozenset(unproven_names_read),
         )
 
     @staticmethod
-    def holds_only_attributes(*, definition: ast.ClassDef) -> bool:
+    def holds_only_attributes(*, class_statement: ast.ClassDef) -> bool:
         """
-        :param definition: A class.
+        :param class_statement: A class.
         :return: Whether its body holds only definitions, assignments to one name and
             documentation.
         """
@@ -371,34 +397,49 @@ class ClassBehaviour:
             )
             or PythonSource.is_documentation(statement=statement)
             or AttributeAssignment.from_statement(statement=statement) is not None
-            for statement in definition.body
+            for statement in class_statement.body
         )
 
     @staticmethod
-    def given_name(*, statement: ast.stmt, is_own: bool) -> str | None:
+    def given_attribute_name(
+        *, statement: ast.stmt, is_compared_class: bool
+    ) -> str | None:
         """
         :param statement: A statement of a class body.
-        :param is_own: Whether the body is that of the class whose members are compared,
+        :param is_compared_class: Whether the body is that of the class whose members are compared,
             whose own assignments are those members.
         :return: The name of the attribute it gives them, ``None`` when it gives none.
         """
         if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             return statement.name
         assignment = AttributeAssignment.from_statement(statement=statement)
-        return None if is_own or assignment is None else assignment.name
+        return (
+            None
+            if is_compared_class or assignment is None
+            else assignment.attribute_name
+        )
 
-    def missing_from(self, *, successor: ClassBehaviour) -> frozenset[str] | None:
+    def names_dropped_by(
+        self, *, new_behaviour: ClassBehaviour
+    ) -> frozenset[str] | None:
         """
-        :param successor: The behaviour of the class members move into.
+        :param new_behaviour: The behaviour of the class members move into.
         :return: The attributes it no longer gives them, ``None`` when it gives them
             anything else than this behaviour did.
         """
-        if (self.decorations, self.outside_bases) != (
-            successor.decorations,
-            successor.outside_bases,
-        ) or not successor.attributes.items() <= self.attributes.items():
+        if (
+            (self.decoration_structures, self.standard_library_bases)
+            != (
+                new_behaviour.decoration_structures,
+                new_behaviour.standard_library_bases,
+            )
+            or not new_behaviour.attribute_structures.items()
+            <= self.attribute_structures.items()
+        ):
             return None
-        return frozenset(self.attributes.keys() - successor.attributes.keys())
+        return frozenset(
+            self.attribute_structures.keys() - new_behaviour.attribute_structures.keys()
+        )
 
 
 # %% where a commit reads an attribute
@@ -411,79 +452,87 @@ class AttributeReadSearch:
     once.
     """
 
-    resolver: MemberResolver
+    member_resolver: MemberResolver
     """
     What the commit's names refer to.
     """
 
-    readers: dict[str, frozenset[Referent] | None] = field(default_factory=dict)
+    read_sources: dict[str, frozenset[Referent] | None] = field(default_factory=dict)
     """
     What each name searched so far is read from, ``None`` when that is not proven.
     """
 
     def is_read_only_outside(
-        self, *, name: str, owner: ModuleMember, former_owner: ModuleMember
+        self, *, attribute_name: str, new_class: ModuleMember, old_class: ModuleMember
     ) -> bool:
         """
-        :param name: An attribute's name.
-        :param owner: A class of the commit lacking the attribute.
-        :param former_owner: The class of the commit giving its members the attribute.
-        :return: Whether every use of the name is a read from the former owner, one of
+        :param attribute_name: An attribute's name.
+        :param new_class: A class of the commit lacking the attribute.
+        :param old_class: The class of the commit giving its members the attribute.
+        :return: Whether every use of the name is a read from the old class, one of
             its members, another class or a module.
         """
-        if name not in self.readers:
-            self.readers[name] = self.read_from(name=name)
-        readers = self.readers[name]
-        return readers is not None and all(
-            isinstance(reader, ModuleObject)
-            or (isinstance(reader, ClassAttribute) and reader.owner == former_owner)
-            or (
-                isinstance(reader, ModuleMember)
-                and reader != owner
-                and self.resolver.class_definition(member=reader) is not None
+        if attribute_name not in self.read_sources:
+            self.read_sources[attribute_name] = self.find_read_sources(
+                attribute_name=attribute_name
             )
-            for reader in readers
+        found_sources = self.read_sources[attribute_name]
+        return found_sources is not None and all(
+            isinstance(read_source, ModuleObject)
+            or (
+                isinstance(read_source, ClassAttribute)
+                and read_source.owner == old_class
+            )
+            or (
+                isinstance(read_source, ModuleMember)
+                and read_source != new_class
+                and self.member_resolver.class_definition(member=read_source)
+                is not None
+            )
+            for read_source in found_sources
         )
 
-    def read_from(self, *, name: str) -> frozenset[Referent] | None:
+    def find_read_sources(self, *, attribute_name: str) -> frozenset[Referent] | None:
         """
-        :param name: An attribute's name.
+        :param attribute_name: An attribute's name.
         :return: What the commit reads it from, ``None`` when it uses the name in any
             other way or something it is read from is not proven.
         """
-        readers = {
-            reader
-            for names in self.resolver.modules_naming(word=name)
-            for reader in self.module_readers(names=names, name=name)
+        found_sources = {
+            read_source
+            for module_names in self.member_resolver.modules_naming(word=attribute_name)
+            for read_source in self.find_sources_in_module(
+                module_names=module_names, attribute_name=attribute_name
+            )
         }
-        return None if None in readers else frozenset(readers)
+        return None if None in found_sources else frozenset(found_sources)
 
-    def module_readers(
-        self, *, names: ModuleNames, name: str
+    def find_sources_in_module(
+        self, *, module_names: ModuleNames, attribute_name: str
     ) -> Iterator[Referent | None]:
         """
-        :param names: A module of the commit.
-        :param name: An attribute's name.
+        :param module_names: A module of the commit.
+        :param attribute_name: An attribute's name.
         :return: What each use of the name in the module reads it from, ``None`` for a
             use not proven to read it, and for a module that does not parse.
         """
-        if not names.source.parses:
+        if not module_names.source.parses:
             yield None
             return
-        for node in ast.walk(names.source.tree):
+        for node in ast.walk(module_names.source.tree):
             match node:
                 case ast.Attribute(
-                    attr=attribute_name,
+                    attr=read_name,
                     value=ast.Name() | ast.Attribute() as value,
                     ctx=ast.Load(),
-                ) if attribute_name == name:
-                    yield self.resolver.module_expression_referent(
-                        names=names, expression=value
+                ) if read_name == attribute_name:
+                    yield self.member_resolver.module_expression_referent(
+                        names=module_names, expression=value
                     )
                 case (
                     ast.Attribute(attr=used_name)
                     | ast.Name(id=used_name)
                     | ast.Constant(value=used_name)
                     | ast.keyword(arg=used_name)
-                ) if used_name == name:
+                ) if used_name == attribute_name:
                     yield None

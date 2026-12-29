@@ -113,7 +113,7 @@ class OccurrenceSearch(ast.NodeVisitor):
     The occurrences found, each with its new name.
     """
 
-    moves: dict[str, tuple[AttributeMove, ...]] = field(default_factory=dict)
+    attribute_moves: dict[str, tuple[AttributeMove, ...]] = field(default_factory=dict)
     """
     The attribute moves searched for, by the attribute's name.
     """
@@ -129,7 +129,7 @@ class OccurrenceSearch(ast.NodeVisitor):
     the imports of the new class that takes.
     """
 
-    applied_moves: list[AttributeMove] = field(default_factory=list)
+    applied_attribute_moves: list[AttributeMove] = field(default_factory=list)
     """
     The moves :attr:`move_edits` follows, one for each read.
     """
@@ -285,7 +285,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         move = self.move_read_by(node=node)
         move_edits = () if move is None else self.edits_following(move=move, node=node)
         if move_edits:
-            self.applied_moves.append(move)
+            self.applied_attribute_moves.append(move)
             self.move_edits.extend(
                 edit for edit in move_edits if edit not in self.move_edits
             )
@@ -364,7 +364,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :return: The move of the attribute it reads from the old class itself, ``None``
             when it reads none.
         """
-        moves = self.moves.get(node.attr, ())
+        moves = self.attribute_moves.get(node.attr, ())
         if (
             not moves
             or not isinstance(node.ctx, ast.Load)

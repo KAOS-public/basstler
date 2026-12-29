@@ -138,7 +138,7 @@ class MemberRenamer:
             names=names,
             renames=renames,
             positions=positions,
-            moves=moves,
+            attribute_moves=moves,
             used_names=used_names,
         )
         renaming_edits = search.search()
@@ -147,7 +147,7 @@ class MemberRenamer:
             names=names,
             renamed_code=positions.edited(edits=edits),
             is_package=is_package,
-            moves=search.applied_moves,
+            applied_attribute_moves=search.applied_attribute_moves,
         ):
             return RenamedBase(text=text)
         prose_renames = self.prose_renames(
@@ -163,7 +163,7 @@ class MemberRenamer:
                     RenameDecisions(accepted=prose_renames.renames),
                     RenameDecisions(
                         accepted=tuple(
-                            move.prose_rename for move in search.applied_moves
+                            move.prose_rename for move in search.applied_attribute_moves
                         )
                     ),
                 ]
@@ -176,22 +176,22 @@ class MemberRenamer:
         names: ModuleNames,
         renamed_code: str,
         is_package: bool,
-        moves: list[AttributeMove],
+        applied_attribute_moves: list[AttributeMove],
     ) -> bool:
         """
         :param names: A file's base version.
         :param renamed_code: Its code once the attribute moves are followed.
         :param is_package: Whether it is a package initializer.
-        :param moves: The attribute moves followed in it.
+        :param applied_attribute_moves: The attribute moves followed in it.
         :return: Whether it then no longer reads an old class that others may import
             from it: from any package initializer, or as a module of the commit does.
         """
-        if not moves or not names.module:
+        if not applied_attribute_moves or not names.module:
             return False
         still_read = PythonSource.from_text(text=renamed_code).referenced_names(
             renames=RenameMap()
         )
-        old_owners = {move.attribute.owner for move in moves}
+        old_owners = {move.attribute.owner for move in applied_attribute_moves}
         unread = [
             name
             for name, bindings in names.scope.bindings.items()
