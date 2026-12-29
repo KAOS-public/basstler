@@ -31,6 +31,7 @@ class FileSample(StrEnum):
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
     CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
+    CONFLICT_MARKERS = "conflict-markers"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"

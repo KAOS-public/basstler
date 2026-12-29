@@ -9,6 +9,7 @@ import pytest
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
+from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import (
     DottedPath,
     MemberRename,
@@ -18,6 +19,8 @@ from basstler.review_triage.renames import (
     RenameMap,
 )
 
+
+from .samples import FileSample
 
 # %% combining sources
 
@@ -154,6 +157,21 @@ def test_an_old_name_replaced_equally_often_by_two_new_names_is_not_paired():
         )
         == {}
     )
+
+
+def test_a_file_that_does_not_parse_contributes_no_substitutions():
+    """
+    The diff of a file one version of which is not valid Python, such as one holding
+    merge conflict markers, is not searched for renamed identifiers.
+    """
+    change = FileSample.CONFLICT_MARKERS.change()
+    candidates = RenameCandidates()
+    RenameDetection.collect(
+        base=PythonSource.from_text(text=change.base_text),
+        head=PythonSource.from_text(text=change.head_text),
+        candidates=candidates,
+    )
+    assert candidates.replacements == {}
 
 
 # %% applying renames
