@@ -35,6 +35,7 @@ class FileSample(StrEnum):
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
+    DOCUMENTED_RECEIVER_BINDS_DIFFERENTLY = "documented-receiver-binds-differently"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     EXPORTED_IMPORT_REMOVED = "exported-import-removed"
@@ -132,6 +133,14 @@ class FileSample(StrEnum):
             base_text=TextFile(path=base).read(),
             head_text=TextFile(path=head).read(),
         )
+
+    def head_line(self, code: str) -> int:
+        """
+        :param code: A line of the head version, without its indentation.
+        :return: The number of the first line of the head version reading so.
+        """
+        lines = [line.strip() for line in self.change().head_text.splitlines()]
+        return lines.index(code) + 1
 
     def base_definitions(self) -> DefinitionIndex:
         """
@@ -531,6 +540,10 @@ class DefinitionMoveEditedSample(SampleTrees):
     """
     The tree making only the mechanical changes: the classes moved, unchanged, and the
     module documentation reworded.
+    """
+    BOARD_SIZE_CHANGED = "variants/board_size_changed.py"
+    """
+    The module the classes leave, with a changed function as well.
     """
 
     @classproperty
