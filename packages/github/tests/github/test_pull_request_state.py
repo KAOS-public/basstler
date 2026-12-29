@@ -11,6 +11,7 @@ from http import HTTPStatus
 
 import pytest
 
+from basstler.git.commit import GitCommit
 from basstler.github.constants import MergeableState
 from basstler.github.pull_request_description import (
     PullRequestDescription,
@@ -538,7 +539,7 @@ def test_from_api_reads_the_head_commit():
             {PullRequestField.HEAD: {PullRequestHeadKey.COMMIT: commit}},
         )
     )
-    assert record.head_commit == commit
+    assert record.head_commit == GitCommit(object_hash=commit)
 
 
 def test_from_api_without_a_head_reads_no_head_commit():

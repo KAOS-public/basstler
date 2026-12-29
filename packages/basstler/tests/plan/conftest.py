@@ -9,6 +9,9 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanPluginLocation
@@ -18,6 +21,7 @@ from basstler.plan.model import PlanDocument
 from basstler.plan_site import build_start
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.plan.handover import (
     RECEIVERS_FORK,
     UNRELATED_BRANCH,
@@ -88,7 +92,12 @@ def handover_repository(
     repository.publish_notes_branch(files=notes)
     repository.resolve_notes_remote_to()
     repository.serve_origin_as(clone_url=origin.clone_url)
-    repository.run_git("push", "--quiet", "origin", "HEAD:refs/heads/main")
+    repository.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/main",
+    )
     return repository
 
 

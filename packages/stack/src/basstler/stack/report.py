@@ -10,9 +10,10 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.class_property import classproperty
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitMergeTreeExitCode
-from basstler.stack.checkout import CurrentCheckout, GitArgument
+from basstler.git_subcommand import GitSubcommand
+from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.model import BranchStatus, Stack, StackBranch
 from basstler.standard_streams import StandardStreamHandler
 
@@ -180,10 +181,10 @@ class StackReport:
             parent_reference = configuration.reference_on_fork(name=branch.parent)
             git = GitCommandRunner(working_directory=Path.cwd())
             merge = git.attempt(
-                GitArgument.MERGE_TREE,
+                GitSubcommand.MERGE_TREE,
                 GitOption.WRITE_TREE,
-                parent_reference,
-                reference,
+                str(parent_reference),
+                str(reference),
             )
             match merge.exit_status:
                 case GitMergeTreeExitCode.CONFLICT if (

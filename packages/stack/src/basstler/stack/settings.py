@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
@@ -475,16 +476,18 @@ class Configuration:
         return configuration.upstream_location
 
     @property
-    def upstream_base_reference(self) -> str:
+    def upstream_base_reference(self) -> UnresolvedRevision:
         """
         The upstream's base branch, as the checkout's tracking reference names it.
         """
-        return f"{self.upstream_remote}/{self.upstream_base}"
+        return UnresolvedRevision(
+            expression=f"{self.upstream_remote}/{self.upstream_base}"
+        )
 
-    def reference_on_fork(self, *, name: str) -> str:
+    def reference_on_fork(self, *, name: str) -> UnresolvedRevision:
         """:param name: A branch or parent name.
         :return: Its reference on the fork remote."""
-        return f"{self.fork_remote}/{name}"
+        return UnresolvedRevision(expression=f"{self.fork_remote}/{name}")
 
     def print_settings(self) -> None:
         """

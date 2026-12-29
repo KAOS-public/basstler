@@ -18,7 +18,10 @@ import pytest
 import basstler.upstream_reviews.mirror.refresh
 from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.issue import IssueComment, IssueCommentEdit
 from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import HasRepository, PullRequestReference
@@ -357,8 +360,16 @@ def refresh_files(
 ) -> dict[str, str]:
     """:return: Every file on the pull request's refresh branch, by path."""
     branch = ActionBranch.name_refresh_branch(fork_pull_request=fork_pull_request)
-    names = git(fork.remote, "ls-tree", "-r", "--name-only", branch).split()
-    return {name: git(fork.remote, "show", f"{branch}:{name}") for name in names}
+    names = git(
+        fork.remote,
+        GitSubcommand.LIST_TREE,
+        GitOption.RECURSIVE,
+        GitOption.NAME_ONLY,
+        branch,
+    ).split()
+    return {
+        name: git(fork.remote, GitSubcommand.SHOW, f"{branch}:{name}") for name in names
+    }
 
 
 def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(fork):
@@ -380,10 +391,12 @@ def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(f
     )
     assert files == installation.files
     assert pushed == {
-        FORK_PULL_REQUEST: git(
-            fork.remote,
-            "rev-parse",
-            ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
+        FORK_PULL_REQUEST: GitCommit(
+            object_hash=git(
+                fork.remote,
+                GitSubcommand.REVISION_PARSE,
+                ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
+            )
         )
     }
 
@@ -393,11 +406,13 @@ def test_a_refresh_leaves_the_action_branch_as_installed(fork):
     A refresh leaves the action branch as installed.
     """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
-    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    installed = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
 
     refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST])
 
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert (
+        git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == installed
+    )
 
 
 def test_a_new_refresh_replaces_one_still_on_the_branch(fork, monkeypatch):
@@ -415,10 +430,10 @@ def test_a_new_refresh_replaces_one_still_on_the_branch(fork, monkeypatch):
     assert (
         git(
             fork.remote,
-            "rev-parse",
+            GitSubcommand.REVISION_PARSE,
             ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
         )
-        == second[FORK_PULL_REQUEST]
+        == second[FORK_PULL_REQUEST].object_hash
     )
 
 
@@ -483,7 +498,9 @@ def test_the_run_started_for_the_refresh_is_found(fork):
     commit = refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST])[
         FORK_PULL_REQUEST
     ]
-    runs = ListedRuns(runs=[run("another-commit", None), run(commit, None)])
+    runs = ListedRuns(
+        runs=[run(GitCommit(object_hash="another-commit"), None), run(commit, None)]
+    )
 
     started = MirrorRunStart(
         refreshes=refreshes(fork), fork_pull_request=FORK_PULL_REQUEST, runs=runs

@@ -11,6 +11,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.release_version import (
     InstalledBuild,
     PublishedReleases,
@@ -34,20 +37,20 @@ def published(tmp_path: Path) -> PublishedReleases:
     :return: The releases of a repository carrying :data:`PUBLISHED_TAGS`.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     git.run(
-        "-c",
-        "user.name=a",
-        "-c",
-        "user.email=a@example.com",
-        "commit",
-        "--quiet",
-        "--allow-empty",
-        "-m",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=a",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=a@example.com",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
         "first",
     )
     for tag in PUBLISHED_TAGS:
-        git.run("tag", tag)
+        git.run(GitSubcommand.TAG, tag)
     return PublishedReleases(git=git, remote=str(tmp_path))
 
 
@@ -64,7 +67,7 @@ def test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetical
 def test_a_repository_without_releases_has_no_latest_release(tmp_path: Path):
     """A repository without releases has no latest release."""
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     assert PublishedReleases(git=git, remote=str(tmp_path)).latest() is None
 
 
@@ -94,7 +97,7 @@ def test_shared_releases_are_listed_once_and_others_every_time(
     shared = SharedPublishedReleases(git=published.git, remote=published.remote)
     before = shared.latest()
     newer = ReleaseVersion(major=2, minor=0, patch=0)
-    published.git.run("tag", newer.tag)
+    published.git.run(GitSubcommand.TAG, newer.tag)
 
     assert shared.latest() == shared.latest_if_reachable() == before
     assert published.latest() == newer
@@ -154,7 +157,7 @@ def test_a_build_lacks_nothing_where_nothing_is_released(tmp_path: Path):
     Without a release there is none a build could be older than.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     unreleased = PublishedReleases(git=git, remote=str(tmp_path))
 
     assert (

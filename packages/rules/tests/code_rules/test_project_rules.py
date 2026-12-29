@@ -14,6 +14,8 @@ from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.playbook.playbook import PlaybookFile
 from basstler.text_file import TextFile
 
@@ -54,7 +56,7 @@ def test_a_folder_of_a_project_is_held_to_the_rules_the_project_chose(
     playbook = shutil.copy(
         PlaybookFile(project_root=PlaybookSnippet.DECLARED).path, tmp_path
     )
-    GitCommandRunner(working_directory=tmp_path).run("add", playbook)
+    GitCommandRunner(working_directory=tmp_path).run(GitSubcommand.ADD, playbook)
     source = TextFile(path=rule_breaking_module)
     before = source.read()
 
@@ -93,7 +95,9 @@ def playbook_around_the_repository(tmp_path, monkeypatch) -> Path:
     """
     working_repository = tmp_path / "working-repository"
     working_repository.mkdir()
-    GitCommandRunner(working_directory=working_repository).run("init", "--quiet")
+    GitCommandRunner(working_directory=working_repository).run(
+        GitSubcommand.INITIALIZE, GitOption.QUIET
+    )
     monkeypatch.chdir(working_repository)
     return tmp_path
 

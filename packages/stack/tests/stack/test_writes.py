@@ -9,6 +9,8 @@ from collections.abc import Container
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.stack.commit_move import (
     CommitMoveAction,
     CommitMoveChecks,
@@ -219,9 +221,11 @@ def test_a_push_is_checked_by_its_branch_where_a_tag_has_its_name(
     parent, child = StackBranch.ENGINE, StackBranch.ENGINE_UI
     fork_checkout.branch_from(name=parent, start_point=StackBranch.BASE)
     fork_checkout.branch_from(name=child, start_point=parent)
-    fork_checkout.run_git("tag", parent, parent)
-    fork_checkout.run_git("checkout", "--quiet", parent)
-    fork_checkout.run_git("merge", "--quiet", "--no-edit", child)
+    fork_checkout.run_git(GitSubcommand.TAG, parent, parent)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, parent)
+    fork_checkout.run_git(
+        GitSubcommand.MERGE, GitOption.QUIET, GitOption.NO_EDIT, child
+    )
     monkeypatch.chdir(fork_checkout.project_root)
 
     checks = CommitMoveChecks.from_checkout(
