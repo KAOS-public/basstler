@@ -4,18 +4,15 @@ Tests for :mod:`basstler_testing.fixtures`: the environment every suite runs in.
 
 from __future__ import annotations
 
-import json
+import importlib
 import os
-import subprocess
-import sys
 
 import pytest
 
 from basstler.locations import ClaudeCodeVariable
 from basstler.shell_configuration import PersonalNotesSetting
 
-from basstler_testing.constants.paths import RepositoryLocation
-from basstler_testing.dataset import suite_environment_names
+from basstler_testing import fixtures
 
 # %% the variables of the session running the suite
 
@@ -28,18 +25,15 @@ from basstler_testing.dataset import suite_environment_names
         *(setting.environment_variable for setting in PersonalNotesSetting),
     ],
 )
-def test_a_suite_does_not_see_the_session_running_it(variable: str):
+def test_importing_the_fixtures_removes_what_the_session_works_on(
+    variable: str, monkeypatch: pytest.MonkeyPatch
+):
     """
     A script a test runs would otherwise work on the session's own project and notes,
     and push what the test writes to them.
     """
-    names = subprocess.run(
-        [sys.executable, "-m", suite_environment_names.__name__],
-        capture_output=True,
-        check=True,
-        encoding="utf-8",
-        cwd=RepositoryLocation.ROOT.value / "test_support",
-        env={**os.environ, variable: "the session's"},
-    ).stdout
+    monkeypatch.setenv(variable, "the session's")
 
-    assert variable not in json.loads(names)
+    importlib.reload(fixtures)
+
+    assert variable not in os.environ
