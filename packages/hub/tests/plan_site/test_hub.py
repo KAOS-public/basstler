@@ -14,6 +14,10 @@ import pytest
 import yaml
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.locations import ProjectLocation
@@ -237,7 +241,10 @@ def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
         scratch=tmp_path / "scratch",
     )
     helpers = notes.git.run(
-        "config", "--get-urlmatch", "credential.helper", f"{GitHubAddress.WEB}/o/n.git"
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET_FOR_ADDRESS,
+        GitConfigurationKey.CREDENTIAL_HELPER,
+        f"{GitHubAddress.WEB}/o/n.git",
     )
 
     assert helpers.splitlines()[-1] == GitHubLoginLendingRunner.credential_helper
@@ -311,24 +318,24 @@ def commit_plan_change(
         encoding="utf-8",
     )
     git = GitCommandRunner(working_directory=work)
-    git.run("add", "--all")
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
     dates = {"GIT_AUTHOR_DATE": committed_at, "GIT_COMMITTER_DATE": committed_at}
     git.run(
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "--quiet",
-        "-m",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=t",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=t@t",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
         "n",
         environment=dates,
     )
     git.run(
-        "push",
-        "--quiet",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
         Path(repository.clone_url_under(root=str(remote_root))).as_posix(),
-        f"HEAD:{PersonalNotesSetting.BRANCH.default}",
+        f"{SymbolicReference.HEAD}:{PersonalNotesSetting.BRANCH.default}",
     )
 
 

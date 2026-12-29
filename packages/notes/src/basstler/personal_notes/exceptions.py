@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from krrood.exceptions import DataclassException
 
 from basstler.credential_redaction import CredentialRedaction
+from basstler.git.commit import GitCommit
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 
@@ -160,7 +161,7 @@ class NotesPushUnconfirmedError(NotesPushFailedError):
     :class:`~basstler.credential_redaction.CredentialRedaction`.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit pushed.
     """

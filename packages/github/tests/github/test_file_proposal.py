@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from basstler.git.branch import Branch
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.file_proposal import (
     BranchReferenceRead,
@@ -96,6 +97,9 @@ def test_a_branch_read_outside_a_read_has_no_known_repository():
     """
     with pytest.raises(ValidationError) as raised:
         ExistingBranch.from_json(
-            data={"ref": f"{Branch.namespace}/a-feature", "object": {"sha": "a-commit"}}
+            data={
+                "ref": f"{ReferenceNamespace.BRANCHES}/a-feature",
+                "object": {"sha": "a-commit"},
+            }
         )
     assert isinstance(raised.value.errors()[0]["ctx"]["error"], RepositoryUnknown)

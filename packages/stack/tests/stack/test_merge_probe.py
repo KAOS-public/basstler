@@ -14,6 +14,11 @@ import pytest
 
 import basstler.stack.__main__
 from basstler.exit_codes import StackExitCode
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.stack.__main__ import Command, CommandOption
 from basstler.stack.model import PullRequest
 from basstler.stack.report import MergeVerdict, StackReport
@@ -84,8 +89,8 @@ def shallow_clone_of(
     """
     project_root = parent_directory / "shallow-clone"
     checkout.run_git(
-        "clone",
-        "--quiet",
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
         f"--depth={depth}",
         f"--branch={StackBranch.BASE}",
         checkout.fork_path.as_uri(),
@@ -105,7 +110,9 @@ def shared_file_seen_by_both(checkout: ForkCheckout, *, feature_content: str) ->
     """
     side_branch = StackBranch.PARSER
     shared_file = checkout.own_file(branch=StackBranch.BASE)
-    checkout.run_git("branch", "--quiet", side_branch, StackBranch.BASE)
+    checkout.run_git(
+        GitSubcommand.BRANCH, GitOption.QUIET, side_branch, StackBranch.BASE
+    )
     checkout.commit_on(
         branch=StackBranch.BASE, name=shared_file, content="the shared line\n"
     )
@@ -118,14 +125,23 @@ def shared_file_seen_by_both(checkout: ForkCheckout, *, feature_content: str) ->
         name=checkout.own_file(branch=side_branch),
         content="the side's line\n",
     )
-    checkout.run_git("checkout", "--quiet", StackBranch.BASE)
-    checkout.run_git("rm", "--quiet", shared_file)
-    checkout.run_git("commit", "--quiet", "--message", "delete the shared file")
+    checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.BASE)
+    checkout.run_git(GitSubcommand.REMOVE, GitOption.QUIET, shared_file)
+    checkout.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "delete the shared file",
+    )
     checkout.commit_on(
         branch=StackBranch.BASE, name="later.txt", content="a later line\n"
     )
-    checkout.run_git("merge", "--quiet", "--no-edit", side_branch)
-    checkout.run_git("push", "--quiet", RemoteName.ORIGIN, StackBranch.BASE)
+    checkout.run_git(
+        GitSubcommand.MERGE, GitOption.QUIET, GitOption.NO_EDIT, side_branch
+    )
+    checkout.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, RemoteName.ORIGIN, StackBranch.BASE
+    )
     return shared_file
 
 
@@ -145,16 +161,20 @@ def file_restored_by_branches_that_merged_each_other(checkout: ForkCheckout) -> 
         name=checkout.own_file(branch=StackBranch.FEATURE),
         content="the feature's own\n",
     )
-    checkout.run_git("checkout", "--quiet", StackBranch.BASE)
-    checkout.run_git("rm", "--quiet", restored)
-    checkout.run_git("commit", "--quiet", "--message", "delete the file")
-    deletion = checkout.run_git("rev-parse", "HEAD")
+    checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.BASE)
+    checkout.run_git(GitSubcommand.REMOVE, GitOption.QUIET, restored)
+    checkout.run_git(
+        GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "delete the file"
+    )
+    deletion = checkout.git.commit_at(revision=UnresolvedRevision.head)
     for branch, merged, content in (
         (StackBranch.BASE, first_of_the_feature, "as before\n"),
         (StackBranch.FEATURE, deletion, "rewritten\n"),
     ):
-        checkout.run_git("checkout", "--quiet", branch)
-        checkout.run_git("merge", "--quiet", "--no-edit", merged)
+        checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, branch)
+        checkout.run_git(
+            GitSubcommand.MERGE, GitOption.QUIET, GitOption.NO_EDIT, str(merged)
+        )
         checkout.commit_on(branch=branch, name=restored, content=content)
     return restored
 
@@ -172,13 +192,16 @@ def clone_seeing_only_an_older_common_commit(
     """
     clone = shallow_clone_of(checkout, parent_directory=parent_directory, depth=3)
     clone.run_git(
-        "fetch",
-        "--quiet",
+        RemoteSubcommand.FETCH,
+        GitOption.QUIET,
         RemoteName.ORIGIN,
-        f"{StackBranch.FEATURE}:refs/remotes/{RemoteName.ORIGIN}/{StackBranch.FEATURE}",
+        f"{StackBranch.FEATURE}:{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.FEATURE}",
         f"{StackBranch.FEATURE}:{StackBranch.FEATURE}",
     )
-    assert clone.git.share_history(first=StackBranch.BASE, second=StackBranch.FEATURE)
+    assert clone.git.share_history(
+        first=UnresolvedRevision(expression=StackBranch.BASE),
+        second=UnresolvedRevision(expression=StackBranch.FEATURE),
+    )
     return clone
 
 
@@ -330,7 +353,10 @@ def test_a_remote_lacking_the_history_too_gives_no_verdict(
     )
     project_root = tmp_path / "clone-of-the-shallow-clone"
     remote.run_git(
-        "clone", "--quiet", remote.project_root.as_uri(), project_root.as_posix()
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        remote.project_root.as_uri(),
+        project_root.as_posix(),
     )
 
     result = probe(
@@ -352,11 +378,11 @@ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
         probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE).stdout
     )
 
-    assert report["base_commit"] == fork_checkout.commit_on_the_fork(
-        branch=StackBranch.BASE
+    assert report["base_commit"] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.BASE)
     )
-    assert report["head_commit"] == fork_checkout.commit_on_the_fork(
-        branch=StackBranch.FEATURE
+    assert report["head_commit"] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.FEATURE)
     )
 
 
@@ -419,7 +445,7 @@ def test_a_conflict_is_described_on_stderr(fork_checkout: ForkCheckout):
 # %% the upstream base
 
 
-def upstream_moved_past_the_fork(checkout: ForkCheckout) -> str:
+def upstream_moved_past_the_fork(checkout: ForkCheckout) -> GitCommit:
     """
     Publish to the upstream's base a commit the fork's copy lacks, and a feature on the
     fork that rewrites the same file differently.
@@ -434,13 +460,18 @@ def upstream_moved_past_the_fork(checkout: ForkCheckout) -> str:
         branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
     )
     checkout.run_git(
-        "checkout",
-        "--quiet",
-        "--detach",
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.DETACH,
         f"{RemoteName.UPSTREAM}/{StackBranch.BASE}",
     )
     upstream_commit = checkout.commit(name=shared_file, content="the upstream's line\n")
-    checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, f"HEAD:{StackBranch.BASE}")
+    checkout.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.UPSTREAM,
+        f"{SymbolicReference.HEAD}:{StackBranch.BASE}",
+    )
     return upstream_commit
 
 
@@ -457,7 +488,7 @@ def test_the_upstream_base_is_read_from_the_upstream_not_the_fork(
 
     report = json.loads(result.stdout)
     assert result.returncode == StackExitCode.MERGE_CONFLICTS
-    assert report["base_commit"] == upstream_commit
+    assert report["base_commit"] == upstream_commit.object_hash
     assert report["base_location"] == RemoteName.UPSTREAM
 
 
@@ -553,7 +584,7 @@ def test_the_stack_check_does_not_judge_from_an_older_common_commit(
             )
         ]
     )
-    advised = ("fetch", "--unshallow", RemoteName.ORIGIN)
+    advised = (RemoteSubcommand.FETCH, GitOption.UNSHALLOW, RemoteName.ORIGIN)
 
     StackReport(stack=stack).print_check()
     before = capsys.readouterr().out.splitlines()[-1]
@@ -594,4 +625,4 @@ def test_the_stack_check_names_a_parent_that_is_missing(
 
     line = capsys.readouterr().out.splitlines()[-1]
     assert line.split()[:2] == [StackBranch.CHILD, MergeVerdict.UNKNOWN]
-    assert stack.configuration.reference_on_fork(name=StackBranch.PARENT) in line
+    assert str(stack.configuration.reference_on_fork(name=StackBranch.PARENT)) in line

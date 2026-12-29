@@ -490,6 +490,21 @@ class DefinitionMoveNamespacePackageSample(SampleTrees):
         return "definition-move-namespace-package"
 
 
+class ViewedStateSample(SampleTrees):
+    """
+    A pull request of two commits whose files the viewer viewed, never viewed, or viewed
+    at its first commit before the second changed them.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    CHECKPOINT_TREE = "checkpoint"
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "viewed-state"
+
+
 class AttributeMoveSample(SampleTrees):
     """
     A pull request moving an enumeration member into a class of a module it adds, and

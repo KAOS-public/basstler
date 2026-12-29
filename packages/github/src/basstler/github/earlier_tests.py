@@ -129,7 +129,7 @@ class ShardedRun(HasRepository):
         earlier = [
             listed.identifier
             for listed in listing.workflow_runs
-            if listed.identifier < run and listed.commit == commit.object_hash
+            if listed.identifier < run and listed.commit == commit
         ]
         if not earlier:
             return None
@@ -236,7 +236,7 @@ def describe(
     GitHubActionsOutputVariable.OUTPUT.append(
         name=EarlierTestsOutput.TESTED,
         value=(
-            f"Tests {head.object_hash} on {base.object_hash} in {read_shard_count(one_shard=one_shard)} "
+            f"Tests {head} on {base} in {read_shard_count(one_shard=one_shard)} "
             f"shard(s): {suites or 'no suite'}"
         ),
     )

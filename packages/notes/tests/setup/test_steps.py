@@ -10,6 +10,11 @@ from pathlib import Path
 import pytest
 
 import basstler.setup.steps
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.repository import Repository
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import PluginLocation
@@ -29,6 +34,7 @@ from basstler.shell_configuration import PersonalNotesSetting
 
 from basstler_testing.constants.environment import ScrubbedEnvironmentPrefix
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -51,7 +57,9 @@ def clone_with_fork_remote(scratch_repository: ScratchRepository) -> ScratchRepo
     :param scratch_repository: The bare scratch clone to add the remote to.
     :return: The same clone.
     """
-    scratch_repository.run_git("remote", "add", "origin", FORK_REMOTE_URL)
+    scratch_repository.run_git(
+        GitSubcommand.REMOTE, RemoteAction.ADD, RemoteName.ORIGIN, FORK_REMOTE_URL
+    )
     return scratch_repository
 
 
@@ -196,7 +204,7 @@ def test_the_access_step_names_what_the_authorization_covers() -> None:
     """
     step = RepositoryAccess(repository=FORK)
     covered = f"{step.reason} {' '.join(step.instructions())}"
-    assert "push" in covered
+    assert RemoteSubcommand.PUSH in covered
     assert "pull request" in covered
 
 
@@ -249,7 +257,9 @@ def test_only_the_settings_moved_off_their_defaults_are_listed(
     alone are not.
     """
     scratch_repository.run_git(
-        "config", PersonalNotesSetting.REMOTE.git_config_key, FORK_REMOTE_URL
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.REMOTE.git_config_key,
+        FORK_REMOTE_URL,
     )
     step = PersistentVariables.resolve(
         project_root=scratch_repository.project_root, environment={}
