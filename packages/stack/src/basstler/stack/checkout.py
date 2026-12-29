@@ -7,91 +7,24 @@ from __future__ import annotations
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.bash import LocatedProgram
 from basstler.exceptions import UnresolvableReferenceError
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace, RevisionSuffix
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.stack.exceptions import HistoryCutOff
 
 if TYPE_CHECKING:
     from basstler.stack.settings import Configuration
-
-# %% git vocabulary
-
-
-class GitArgument(StrEnum):
-    """
-    The git executable, subcommands and reference namespaces the stack commands use.
-    """
-
-    GIT = "git"
-    """
-    The git executable itself.
-    """
-
-    REMOTE = "remote"
-    """
-    Lists the remotes, or with :attr:`GET_URL` reads one's URL.
-    """
-
-    GET_URL = "get-url"
-    """
-    The :attr:`REMOTE` subcommand reading a remote's fetch URL.
-    """
-
-    REVISION_LIST = "rev-list"
-    """
-    Lists the commits in a revision range.
-    """
-
-    FETCH = "fetch"
-    """
-    Updates references from a remote.
-    """
-
-    REVISION_PARSE = "rev-parse"
-    """
-    Resolves a name to the object it stands for.
-    """
-
-    MERGE_BASE = "merge-base"
-    """
-    Answers questions about two commits' common history.
-    """
-
-    MERGE_TREE = "merge-tree"
-    """
-    Merges two commits without touching the work tree.
-    """
-
-    BRANCH = "branch"
-    """
-    Reports on local branches.
-    """
-
-    FOR_EACH_REFERENCE = "for-each-ref"
-    """
-    Lists references, optionally only those a commit contains.
-    """
-
-    REMOTE_REFERENCES = "refs/remotes"
-    """
-    The namespace holding every remote's tracking references.
-    """
-
-    LIST_REMOTE = "ls-remote"
-    """
-    Lists the references a remote has, without fetching anything.
-    """
-
-    BRANCH_REFERENCES = "refs/heads"
-    """
-    The namespace holding every branch's reference.
-    """
-
 
 # %% what a refresh found
 
@@ -126,7 +59,7 @@ class CurrentCheckout:
         :return: The finished command.
         """
         return subprocess.run(
-            [GitArgument.GIT, *arguments],
+            [LocatedProgram.GIT, *arguments],
             capture_output=True,
             encoding="utf-8",
             cwd=Path.cwd(),
@@ -153,9 +86,9 @@ class CurrentCheckout:
         """
         :return: Every remote in this checkout, mapped to its fetch URL.
         """
-        listed = cls.output(GitArgument.REMOTE).splitlines()
+        listed = cls.output(GitSubcommand.REMOTE).splitlines()
         return {
-            name: cls.output(GitArgument.REMOTE, GitArgument.GET_URL, name)
+            name: cls.output(GitSubcommand.REMOTE, RemoteAction.GET_URL, name)
             for name in listed
             if name
         }
@@ -166,7 +99,9 @@ class CurrentCheckout:
         :param revision_range: A git revision-range expression.
         :return: The number of commits in it, or ``None`` if a reference is missing.
         """
-        counted = cls.output(GitArgument.REVISION_LIST, GitOption.COUNT, revision_range)
+        counted = cls.output(
+            GitSubcommand.REVISION_LIST, GitOption.COUNT, revision_range
+        )
         return int(counted) if counted.isdigit() else None
 
     @classmethod
@@ -203,7 +138,7 @@ class CurrentCheckout:
             if git.cut_off_commits(*references):
                 raise HistoryCutOff(
                     references=tuple(
-                        reference
+                        str(reference)
                         for reference in references
                         if git.cut_off_commits(reference)
                     )
@@ -256,11 +191,11 @@ class CurrentCheckout:
             return []
         listing = (
             git.attempt(
-                GitArgument.LIST_REMOTE,
+                RemoteSubcommand.LIST_REMOTE,
                 GitOption.HEADS,
                 GitOption.END_OF_OPTIONS,
                 remote,
-                *(f"{GitArgument.BRANCH_REFERENCES}/{branch}" for branch in branches),
+                *(f"{ReferenceNamespace.BRANCHES}/{branch}" for branch in branches),
             )
             .raise_if_failed()
             .output
@@ -269,7 +204,7 @@ class CurrentCheckout:
         return [
             branch
             for branch in branches
-            if f"{GitArgument.BRANCH_REFERENCES}/{branch}" in published
+            if f"{ReferenceNamespace.BRANCHES}/{branch}" in published
         ]
 
     @classmethod
@@ -289,33 +224,39 @@ class CurrentCheckout:
             *container*'s.
             """
             return cls.succeeds(
-                GitArgument.MERGE_BASE,
+                GitSubcommand.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
-                cls.resolved_on_fork(configuration=configuration, branch=candidate),
-                cls.resolved_on_fork(configuration=configuration, branch=container),
+                str(
+                    cls.resolved_on_fork(configuration=configuration, branch=candidate)
+                ),
+                str(
+                    cls.resolved_on_fork(configuration=configuration, branch=container)
+                ),
             )
 
         return is_contained_by
 
     @classmethod
-    def missing_references(cls, *references: str) -> list[str]:
+    def missing_references(cls, *references: UnresolvedRevision) -> list[str]:
         """
         :param references: References to look up.
         :return: The ones that name no commit here, in the order given.
         """
         return [
-            reference
+            str(reference)
             for reference in references
             if not cls.succeeds(
-                GitArgument.REVISION_PARSE,
+                GitSubcommand.REVISION_PARSE,
                 GitOption.VERIFY,
                 GitOption.QUIET,
-                f"{reference}^{{commit}}",
+                f"{reference}{RevisionSuffix.COMMIT}",
             )
         ]
 
     @classmethod
-    def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
+    def resolved_on_fork(
+        cls, *, configuration: Configuration, branch: str
+    ) -> UnresolvedRevision:
         """
         :param configuration: The resolved configuration naming the fork remote.
         :param branch: A fork branch name.
@@ -324,7 +265,7 @@ class CurrentCheckout:
         """
         reference = configuration.reference_on_fork(name=branch)
         if cls.missing_references(reference):
-            raise UnresolvableReferenceError(reference=reference)
+            raise UnresolvableReferenceError(reference=str(reference))
         return reference
 
 
@@ -357,10 +298,10 @@ class LandedBranches:
             upstream base was never fetched, so it is never read as none having landed.
         """
         listed = GitCommandRunner(working_directory=Path.cwd()).run(
-            GitArgument.FOR_EACH_REFERENCE,
+            GitSubcommand.FOR_EACH_REFERENCE,
             f"{GitOption.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
             GitOption.REFERENCE_NAME_FORMAT,
-            f"{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/",
+            f"{ReferenceNamespace.REMOTE_BRANCHES}/{configuration.fork_remote}/",
         )
         return cls(
             configuration=configuration,
@@ -373,6 +314,6 @@ class LandedBranches:
         :return: Whether the upstream base contained the fork's copy of it.
         """
         return (
-            f"{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name=name)}"
+            f"{ReferenceNamespace.REMOTE_BRANCHES}/{self.configuration.reference_on_fork(name=name)}"
             in self.landed_references
         )

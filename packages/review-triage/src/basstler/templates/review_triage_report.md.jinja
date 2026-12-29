@@ -3,6 +3,10 @@
 Changes since {{ outcome.start.reason }}.
 
 {% include "review_triage_summary.md.jinja" %}
+{% if outcome.viewed_files %}
+
+Left out, as you viewed them as they are now: {{ outcome.viewed_files | length }}.
+{% endif %}
 
 
 {% if outcome.renames.identifier_renames %}

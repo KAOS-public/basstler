@@ -13,10 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
 from basstler.environment import UserDirectoryVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import ConfigurationVariable
@@ -256,8 +260,19 @@ def test_a_projects_directories_are_the_same_with_an_old_git(
         overrides[GitVariable.COMMON_DIRECTORY] = ".git"
     if from_a_worktree:
         worktree = tmp_path / "topic"
-        configured_repository.run_git("commit", "--quiet", "--allow-empty", "-m", "One")
-        configured_repository.run_git("worktree", "add", "--quiet", worktree.as_posix())
+        configured_repository.run_git(
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.ALLOW_EMPTY,
+            GitOption.MESSAGE,
+            "One",
+        )
+        configured_repository.run_git(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.ADD,
+            GitOption.QUIET,
+            worktree.as_posix(),
+        )
         overrides[ClaudeCodeVariable.PROJECT_DIRECTORY] = worktree.as_posix()
     command = (
         'printf "%s\\n" "${REPOSITORY_STATE_DIRECTORY}" "$(basstler_project_directory)"'
@@ -282,7 +297,9 @@ def test_an_old_git_is_asked_in_the_project_not_where_the_session_is(
     Its answer, ``.git``, would name the repository the hook was started in.
     """
     project = tmp_path / "another-project"
-    configured_repository.run_git("init", "--quiet", project.as_posix())
+    configured_repository.run_git(
+        GitSubcommand.INITIALIZE, GitOption.QUIET, project.as_posix()
+    )
 
     found = configured_repository.configuration_output(
         command='printf "%s" "$(basstler_project_directory)"',
@@ -304,10 +321,10 @@ def test_an_old_git_that_trusts_only_the_project_finds_its_directory(
     configuration = tmp_path / "git" / "config"
     configuration.parent.mkdir()
     configured_repository.run_git(
-        "config",
-        "--file",
+        GitSubcommand.CONFIGURATION,
+        GitOption.FILE,
         configuration.as_posix(),
-        "safe.directory",
+        GitConfigurationKey.SAFE_DIRECTORY,
         configured_repository.project_root.resolve().as_posix(),
     )
 
@@ -374,7 +391,9 @@ def test_git_works_in_the_project_whatever_its_environment_names(
     shown = replace(configured_repository, project_root=worktree).configuration_output(
         command=(
             f'printf "%s\\n" "${{{GitVariable.INDEX_FILE}:-}}"'
-            " && git rev-parse --show-toplevel --symbolic-full-name HEAD"
+            f" && {LocatedProgram.GIT} {GitSubcommand.REVISION_PARSE}"
+            f" {GitOption.TOP_LEVEL} {GitOption.FULL_REFERENCE_NAME}"
+            f" {SymbolicReference.HEAD}"
         ),
         **variables,
         **{ClaudeCodeVariable.PROJECT_DIRECTORY: str(project)},
@@ -385,5 +404,5 @@ def test_git_works_in_the_project_whatever_its_environment_names(
     assert shown.splitlines() == [
         index,
         project.resolve().as_posix(),
-        f"refs/heads/{branch}",
+        f"{ReferenceNamespace.BRANCHES}/{branch}",
     ]

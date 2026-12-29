@@ -12,6 +12,8 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.environment import GitCheckoutVariable
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import GitHook, ScratchRepository
 
@@ -51,7 +53,9 @@ class RecordedHookStart:
         """
         :return: The commands setting the variables the hook had, missing until it ran.
         """
-        hooks = self.repository.run_git("rev-parse", "--git-path", "hooks").stdout
+        hooks = self.repository.run_git(
+            GitSubcommand.REVISION_PARSE, GitOption.GIT_PATH, "hooks"
+        ).stdout
         return self.repository.project_root / hooks.strip() / f"{self.hook}.environment"
 
     def run_afterwards(self, *command: str) -> subprocess.CompletedProcess[str]:

@@ -22,6 +22,9 @@ from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -32,7 +35,7 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% imports
 
@@ -485,7 +488,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
         )
 
     def module_renames(
-        self, *, git: GitCommandRunner, base_commit: str
+        self, *, git: GitCommandRunner, base_commit: GitCommit
     ) -> ModuleRenames:
         """
         :param git: The checkout of the package.
@@ -494,13 +497,13 @@ class PackageBoundaryChecker(CodeRuleChecker):
             *base_commit*.
         """
         listing = git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NAME_STATUS,
             GitOption.FIND_RENAMES,
             GitOption.RENAMES_ONLY,
             GitOption.RELATIVE,
-            base_commit,
-            "HEAD",
+            str(base_commit),
+            SymbolicReference.HEAD,
             GitOption.END_OF_OPTIONS,
             str(self.workspace.root / WorkspaceLocation.PACKAGES),
         )
@@ -637,7 +640,7 @@ class PackageAtCommit:
     The checkout the worktree is added to.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit checked out.
     """
@@ -661,12 +664,12 @@ class PackageAtCommit:
         with ExitStack() as removal_unless_added:
             removal_unless_added.push(self)
             self.git.run(
-                "worktree",
-                "add",
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
                 GitOption.DETACH,
                 GitOption.QUIET,
                 self.directory.as_posix(),
-                self.commit,
+                str(self.commit),
             )
             removal_unless_added.pop_all()
         workspace = Workspace(
@@ -688,5 +691,10 @@ class PackageAtCommit:
         """
         Remove the worktree, whether or not the workspace was read.
         """
-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        self.git.attempt(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
+            GitOption.FORCE,
+            str(self.directory),
+        )
         DirectoryTree(root=self.directory).remove()

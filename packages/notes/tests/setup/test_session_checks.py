@@ -11,6 +11,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
@@ -96,7 +99,9 @@ def test_only_a_cloud_session_has_to_attach_a_separate_notes_repository(
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, in_cloud_session)
     notes_repository.run_git(
-        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        GitSubcommand.CONFIGURATION,
+        "claude.personalNotesRemote",
+        SEPARATE_NOTES.clone_url,
     )
     client = PathAnsweringClient(forbidden={SEPARATE_NOTES.api_path})
 
@@ -115,7 +120,9 @@ def test_a_missing_access_is_said_with_the_way_to_get_it(
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, "true")
     notes_repository.run_git(
-        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        GitSubcommand.CONFIGURATION,
+        "claude.personalNotesRemote",
+        SEPARATE_NOTES.clone_url,
     )
     client = PathAnsweringClient(forbidden={SEPARATE_NOTES.api_path})
 
@@ -136,7 +143,9 @@ def test_a_cloud_session_reaching_the_notes_passes(
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, "true")
     notes_repository.run_git(
-        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        GitSubcommand.CONFIGURATION,
+        "claude.personalNotesRemote",
+        SEPARATE_NOTES.clone_url,
     )
 
     result = NotesRepositoryAccessCheck(
@@ -174,7 +183,9 @@ def test_a_session_without_a_credential_is_compared_with_the_owner_s_identity(
     monkeypatch.setattr(GitHubRestClient, "found_credential", None)
     recorded_repository.resolve_notes_remote_to()
     recorded_repository.run_git(
-        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        GitSubcommand.CONFIGURATION,
+        "claude.personalNotesRemote",
+        SEPARATE_NOTES.clone_url,
     )
     recorded_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
 
@@ -194,11 +205,21 @@ def test_a_colleague_s_own_identity_is_the_one_compared(
     recorded_repository.update_notes_branch_file(
         relative_path=record.path, content=COLLEAGUE_IDENTITY.to_git_config_file()
     )
-    recorded_repository.run_git("config", "user.name", COLLEAGUE_IDENTITY.name)
-    recorded_repository.run_git("config", "user.email", COLLEAGUE_IDENTITY.email)
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_NAME,
+        COLLEAGUE_IDENTITY.name,
+    )
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        COLLEAGUE_IDENTITY.email,
+    )
     recorded_repository.resolve_notes_remote_to()
     recorded_repository.run_git(
-        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+        GitSubcommand.CONFIGURATION,
+        "claude.personalNotesRemote",
+        SEPARATE_NOTES.clone_url,
     )
     recorded_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
     client = PathAnsweringClient(
@@ -316,8 +337,12 @@ def test_an_identity_differing_in_one_half_names_both_identities(
     """
     Either half says somebody else made the commit.
     """
-    recorded_repository.run_git("config", "user.name", in_force.name)
-    recorded_repository.run_git("config", "user.email", in_force.email)
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, in_force.name
+    )
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_EMAIL, in_force.email
+    )
 
     result = GitIdentityCheck(client=PathAnsweringClient()).result(
         clone=clone_of(recorded_repository)
@@ -341,7 +366,9 @@ def test_an_address_that_is_no_email_address_passes_where_it_is_the_recorded_one
         relative_path=ProjectLocation.GIT_IDENTITY,
         content=identity.to_git_config_file(),
     )
-    notes_repository.run_git("config", "user.email", identity.email)
+    notes_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_EMAIL, identity.email
+    )
 
     result = GitIdentityCheck(client=PathAnsweringClient()).result(
         clone=clone_of(notes_repository)
@@ -357,7 +384,11 @@ def test_an_identity_only_the_clone_s_configuration_sets_is_looked_for_there(
     """
     No variable is named where none is set.
     """
-    recorded_repository.run_git("config", "user.name", COLLEAGUE_IDENTITY.name)
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_NAME,
+        COLLEAGUE_IDENTITY.name,
+    )
 
     result = GitIdentityCheck(client=PathAnsweringClient()).result(
         clone=clone_of(recorded_repository)
@@ -374,7 +405,9 @@ def test_a_clone_without_any_identity_needs_setup(
     A commit there fails.
     """
     recorded_repository.clear_local_git_identity()
-    recorded_repository.run_git("config", "user.useConfigOnly", "true")
+    recorded_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_EXPLICIT, "true"
+    )
 
     result = GitIdentityCheck(client=PathAnsweringClient()).result(
         clone=clone_of(recorded_repository)
@@ -431,7 +464,7 @@ def test_an_identity_file_the_clone_lost_is_not_said_to_be_missing(
     clone.fetched_notes()
     lose_file(
         git=recorded_repository.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=ProjectLocation.GIT_IDENTITY.value,
     )
 

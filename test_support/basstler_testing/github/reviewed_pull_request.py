@@ -16,6 +16,9 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubFullReader, GitHubResponse, HttpMethod
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_changes import (
@@ -241,11 +244,17 @@ def commit_tree(
     :param tree: The files the commit holds, in place of the checkout's.
     :return: The commit holding them.
     """
-    scratch_repository.run_git("rm", "-r", "--quiet", "--ignore-unmatch", ".")
+    scratch_repository.run_git(
+        GitSubcommand.REMOVE,
+        GitOption.RECURSIVE,
+        GitOption.QUIET,
+        GitOption.IGNORE_UNMATCHED,
+        ".",
+    )
     for path, text in tree.files().items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=tree.name)
-    return GitCommit(object_hash=scratch_repository.git.commit_at(reference="HEAD"))
+    return scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
 
 
 @pytest.fixture
@@ -254,13 +263,21 @@ def reviewed_history(scratch_repository: ScratchRepository) -> ReviewedHistory:
     :return: The sample history, committed.
     """
     start = commit_tree(scratch_repository, ReviewedPullRequestPart.BASE_TREE)
-    scratch_repository.run_git("checkout", "--quiet", "-b", "feature")
-    reviewed = commit_tree(scratch_repository, ReviewedPullRequestPart.REVIEWED_TREE)
-    scratch_repository.run_git("checkout", "--quiet", start.object_hash)
-    update = commit_tree(scratch_repository, ReviewedPullRequestPart.BASE_BRANCH_UPDATE)
-    scratch_repository.run_git("checkout", "--quiet", "feature")
     scratch_repository.run_git(
-        "merge", "--quiet", "--no-edit", "--strategy-option=theirs", update.object_hash
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "feature"
+    )
+    reviewed = commit_tree(scratch_repository, ReviewedPullRequestPart.REVIEWED_TREE)
+    scratch_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, start.object_hash
+    )
+    update = commit_tree(scratch_repository, ReviewedPullRequestPart.BASE_BRANCH_UPDATE)
+    scratch_repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, "feature")
+    scratch_repository.run_git(
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_EDIT,
+        GitOption.STRATEGY_OPTION.join_value(value="theirs"),
+        update.object_hash,
     )
     head = commit_tree(scratch_repository, ReviewedPullRequestPart.HEAD_TREE)
     return ReviewedHistory(
