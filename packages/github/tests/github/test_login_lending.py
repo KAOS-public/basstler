@@ -8,6 +8,9 @@ import pytest
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress
 
@@ -23,7 +26,10 @@ def test_git_asks_gh_for_a_github_credential(scratch_repository: ScratchReposito
     runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
 
     helpers = runner.run(
-        "config", "--get-urlmatch", "credential.helper", f"{GitHubAddress.WEB}/o/n.git"
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET_FOR_ADDRESS,
+        GitConfigurationKey.CREDENTIAL_HELPER,
+        f"{GitHubAddress.WEB}/o/n.git",
     )
 
     assert helpers.splitlines()[-1] == runner.credential_helper
@@ -36,7 +42,10 @@ def test_git_asks_gh_only_for_github(scratch_repository: ScratchRepository):
     runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
 
     helpers = runner.attempt(
-        "config", "--get-urlmatch", "credential.helper", "https://example.com/o/n.git"
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET_FOR_ADDRESS,
+        GitConfigurationKey.CREDENTIAL_HELPER,
+        "https://example.com/o/n.git",
     )
 
     assert runner.credential_helper not in helpers.output.splitlines()
@@ -62,7 +71,7 @@ def test_lending_keeps_configuration_the_caller_set(
     runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
 
     kept = [
-        runner.run("config", f"basstler.test{index}")
+        runner.run(GitSubcommand.CONFIGURATION, f"basstler.test{index}")
         for index in range(configured_before)
     ]
 
@@ -78,7 +87,7 @@ def test_git_prints_the_same_with_the_login_lent(scratch_repository: ScratchRepo
     """
     runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
     plain = GitCommandRunner(working_directory=scratch_repository.project_root)
-    command = ("rev-parse", "--git-dir")
+    command = (GitSubcommand.REVISION_PARSE, GitOption.GIT_DIRECTORY)
 
     assert [
         runner.attempt(*command, strip_output=strip).output for strip in (True, False)

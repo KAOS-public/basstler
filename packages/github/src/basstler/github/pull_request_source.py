@@ -12,6 +12,7 @@ from typing import Any
 
 from krrood.patterns.interface import Interface
 
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.client import (
     GitHubFullClient,
@@ -538,7 +539,7 @@ class GitHubPullRequestSource(PullRequestSource):
         return beyond_base.ahead_by > 0
 
     def comparison(
-        self, *, repository: Repository, base: str, head: str
+        self, *, repository: Repository, base: str, head: GitCommit
     ) -> Comparison | None:
         """
         :param repository: The repository holding the head.

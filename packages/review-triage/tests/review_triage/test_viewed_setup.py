@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 import yaml
 
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.cron_expression import CronExpression
 from basstler.github.actions_secret import ActionsSecret
 from basstler.github.permission_level import PermissionLevel
@@ -103,13 +104,15 @@ class Resource:
     """
 
     WORKFLOW_FILE = FORK.contents_path(
-        file_path=WORKFLOW_FILE_PATH, revision=STAND_IN_DEFAULT_BRANCH.name
+        file_path=WORKFLOW_FILE_PATH,
+        revision=UnresolvedRevision(expression=STAND_IN_DEFAULT_BRANCH.name),
     )
     ACTIONS = FORK.actions_permissions_path
     PROPOSAL_BRANCH = FORK.branch_reference_path(branch=WORKFLOW_PROPOSAL_BRANCH)
     DEFAULT_BRANCH = FORK.branch_reference_path(branch=STAND_IN_DEFAULT_BRANCH)
     PROPOSED_FILE = FORK.contents_path(
-        file_path=WORKFLOW_FILE_PATH, revision=WORKFLOW_PROPOSAL_BRANCH.name
+        file_path=WORKFLOW_FILE_PATH,
+        revision=UnresolvedRevision(expression=WORKFLOW_PROPOSAL_BRANCH.name),
     )
     WORKFLOW = FORK.workflow_resource_path(workflow=WorkflowLocation.MARK_VIEWED)
     SECRET = ReviewTriageSecret.VIEWER_TOKEN.path_on(repository=FORK)
@@ -301,7 +304,8 @@ def merged_upstream_answers(**overrides: Any) -> PathAnsweringClient:
     client = fork_proposal_answers(**overrides)
     client.answers[
         UPSTREAM.contents_path(
-            file_path=WORKFLOW_FILE_PATH, revision=STAND_IN_DEFAULT_BRANCH.name
+            file_path=WORKFLOW_FILE_PATH,
+            revision=UnresolvedRevision(expression=STAND_IN_DEFAULT_BRANCH.name),
         )
     ] = installed_workflow(MarkViewedSetup(workflow_repository=FORK))
     return client
@@ -836,7 +840,10 @@ def carried_workflow(
     )
     client.answers[proposal.open_pull_requests_path] = [carrying_pull_request(base)]
     client.answers[
-        FORK.contents_path(file_path=WORKFLOW_FILE_PATH, revision=HEAD_COMMIT)
+        FORK.contents_path(
+            file_path=WORKFLOW_FILE_PATH,
+            revision=UnresolvedRevision(expression=HEAD_COMMIT),
+        )
     ] = {
         "sha": INSTALLED_BLOB,
         "content": base64.encodebytes(text.encode()).decode(),

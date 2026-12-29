@@ -9,6 +9,9 @@ from dataclasses import replace
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.maintenance.commands import RunReportCommand
 from basstler.maintenance.finish_summary import FinishSummary, FinishSummaryHeading
 from basstler.maintenance.promotion import PromotionSummaries
@@ -40,9 +43,12 @@ def land_upstream(checkout: ForkCheckout, branch: str) -> None:
     :param branch: The fork branch to land.
     """
     checkout.run_git(
-        "push", "--quiet", RemoteName.UPSTREAM, f"{branch}:{UPSTREAM_BASE}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.UPSTREAM,
+        f"{branch}:{UPSTREAM_BASE}",
     )
-    checkout.run_git("fetch", "--quiet", RemoteName.UPSTREAM)
+    checkout.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.UPSTREAM)
 
 
 @pytest.fixture(autouse=True)
@@ -140,9 +146,11 @@ def test_a_branch_with_no_commits_of_its_own_is_left_open(
     Such a branch is an ancestor of the upstream base, as a landed one is, but nothing
     of it landed.
     """
-    fork_checkout.run_git("branch", StackBranch.PARENT, UPSTREAM_BASE)
-    fork_checkout.run_git("push", "--quiet", RemoteName.ORIGIN, StackBranch.PARENT)
-    fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
+    fork_checkout.run_git(GitSubcommand.BRANCH, StackBranch.PARENT, UPSTREAM_BASE)
+    fork_checkout.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, RemoteName.ORIGIN, StackBranch.PARENT
+    )
+    fork_checkout.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.ORIGIN)
     fork = RecordingPullRequests()
     stack = a_stack(fork_checkout, the_board()[:1])
 
@@ -159,7 +167,9 @@ def test_a_pull_request_whose_base_the_fork_no_longer_has_is_left_open_and_warne
     A pull request whose base the fork no longer has is left open and warned about.
     """
     parent_landed.run_git(
-        "update-ref", "-d", f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.PARENT}",
     )
     land_upstream(parent_landed, StackBranch.CHILD)
     fork = RecordingPullRequests()

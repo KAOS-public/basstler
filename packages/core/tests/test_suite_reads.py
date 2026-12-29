@@ -10,7 +10,11 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WorkspaceLocation
 from basstler.program_call import ProgramCall
 from basstler.suite_reads import DeclaredReads, ReadTracer, SuiteReads, SuiteRecord
@@ -135,7 +139,10 @@ def repository(tmp_path: Path) -> Path:
     """
     A repository ignoring ``*.log``.
     """
-    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    subprocess.run(
+        [LocatedProgram.GIT, GitSubcommand.INITIALIZE, GitOption.QUIET, str(tmp_path)],
+        check=True,
+    )
     TextFile(path=tmp_path / ".gitignore").write(text="*.log\n")
     return tmp_path
 
@@ -204,7 +211,7 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
     reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
-        WorkspaceLocation.GIT_DIRECTORY / "HEAD",
+        WorkspaceLocation.GIT_DIRECTORY / SymbolicReference.HEAD,
         WorkspaceLocation.GIT_DIRECTORY / "index",
     )
 
@@ -297,7 +304,7 @@ def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
         "auto",
         "2",
         ".pdbrc",
-        "HEAD..0123abcd",
+        f"{SymbolicReference.HEAD}..0123abcd",
         "pytest-cache-files-ab12cd34",
         "pytest-cache-files-ab12cd34/README.md",
         ".",
@@ -439,7 +446,10 @@ def test_a_record_holds_the_repository_paths_and_the_reads_through_git(
     root = PurePosixPath(repository.as_posix())
     reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
-        root, "README.md", "run.log", WorkspaceLocation.GIT_DIRECTORY / "HEAD"
+        root,
+        "README.md",
+        "run.log",
+        WorkspaceLocation.GIT_DIRECTORY / SymbolicReference.HEAD,
     )
 
     record = reads.record_of(

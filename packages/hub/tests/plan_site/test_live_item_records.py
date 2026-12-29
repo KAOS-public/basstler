@@ -19,6 +19,7 @@ import yaml
 from playwright.sync_api import Page, Route, expect
 
 from basstler.environment import GitHubCredentialVariable
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import GitHubResponse, HttpMethod
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.git_objects import EncodedContent
@@ -246,7 +247,8 @@ def test_a_read_names_the_plan_s_manifest_on_the_notes_branch():
         notes_branch_name=PersonalNotesSetting.BRANCH.default
     ) == (
         NOTES_REPOSITORY.contents_path(
-            file_path=manifest.as_posix(), revision=PersonalNotesSetting.BRANCH.default
+            file_path=manifest.as_posix(),
+            revision=UnresolvedRevision(expression=PersonalNotesSetting.BRANCH.default),
         )
     )
 

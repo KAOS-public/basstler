@@ -262,10 +262,10 @@ class FileListingReader:
         if attempt.refusals:
             return AttemptedGraphQLRequest(refusals=attempt.refusals)
         for page in attempt.pages:
-            if page.pull_request.head_commit != pull_request.head_commit:
+            if page.pull_request.head_commit != pull_request.head.commit:
                 raise PullRequestHeadMoved(
                     number=pull_request.number,
-                    triaged_commit=pull_request.head_commit,
+                    triaged_commit=pull_request.head.commit,
                     head_commit=page.pull_request.head_commit,
                 )
         return AttemptedGraphQLRequest(

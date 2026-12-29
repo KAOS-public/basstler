@@ -18,6 +18,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     ProposedPush,
 )
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable
@@ -40,6 +41,7 @@ from basstler.upstream_reviews.session_start_steps import (
     UpstreamReviewsActionUpdate,
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey
 from basstler_testing.scratch_repository import SetupPrerequisiteFile
 
@@ -141,11 +143,13 @@ def test_pushes_nothing_where_the_action_is_current(
     An Action already at the session's release is left as it is.
     """
     session_installation.install(branch=fork.branch)
-    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    installed = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
 
     report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert (
+        git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == installed
+    )
     assert report == StepReport(
         line=ActionLine.CURRENT.format(release=session_installation.branch_or_tag)
     )
@@ -161,11 +165,13 @@ def test_an_older_session_leaves_the_action_at_the_newer_release(fork: Fork):
     """
     newer = ActionInstallation(branch_or_tag=NEWER_RELEASE)
     newer.install(branch=fork.branch)
-    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    installed = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
 
     report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert (
+        git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == installed
+    )
     assert report == StepReport(
         line=ActionLine.NEWER.format(
             installed_release=NEWER_RELEASE, release=OLDER_RELEASE
@@ -234,7 +240,7 @@ def test_says_how_to_update_an_action_the_fork_refuses_to_change(
     The Action stays at its release, and the row names the command to run by hand.
     """
     ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
-    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    installed = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
     shutil.copy(
         DatasetLocation.MESSAGE_REFUSING_HOOK, fork.remote / "hooks" / "pre-receive"
     )
@@ -242,7 +248,9 @@ def test_says_how_to_update_an_action_the_fork_refuses_to_change(
 
     report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert (
+        git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == installed
+    )
     assert report == StepReport(
         line=ActionLine.UPDATE_REFUSED.format(
             previous_release=OTHER_RELEASE,
@@ -260,9 +268,9 @@ def test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action(fork: Fo
     ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
     git(
         fork.clone,
-        "remote",
-        "set-url",
-        "origin",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
         (fork.remote.parent / "gone").as_uri(),
     )
     step = UpstreamReviewsActionUpdate()

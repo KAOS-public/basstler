@@ -109,7 +109,7 @@ class SiteRepository(HasRepository):
         return RecordedSiteRead(
             site=cls.recorded_in(
                 read_file=lambda path: remote.git.read_file_at(
-                    commit=tip.commit, path=path
+                    revision=tip.commit, path=path
                 )
             )
         )

@@ -9,10 +9,12 @@ from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitCommandRunner, GitSubcommand
-from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git.commit import GitCommit
 
 # %% the files
 
@@ -89,7 +91,7 @@ class CommitTree:
     The checkout holding the commit.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit searched.
     """
@@ -101,7 +103,7 @@ class CommitTree:
 
         :raises GitCommandFailed: If listing the files fails.
         """
-        return frozenset(self.git.paths_at(commit=self.commit))
+        return frozenset(self.git.paths_at(revision=self.commit))
 
     @cached_property
     def path_names(self) -> frozenset[str]:
@@ -124,13 +126,13 @@ class CommitTree:
         if word in self.path_names:
             return True
         search = self.git.attempt(
-            "grep",
+            GitSubcommand.GREP,
             GitOption.QUIET,
             GitOption.WHOLE_WORDS,
             GitOption.FIXED_STRINGS,
             GitOption.PATTERN,
             word,
-            self.commit,
+            str(self.commit),
         )
         if search.exit_status == GitGrepExitCode.NO_MATCH:
             return False
@@ -161,7 +163,7 @@ class CommitTree:
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN_FILE,
             GitOption.STANDARD_INPUT,
-            self.commit,
+            str(self.commit),
             standard_input=f"{'|'.join(sorted(identifiers))}\n",
         )
         if search.exit_status == GitGrepExitCode.NO_MATCH:
@@ -185,7 +187,7 @@ class CommitTree:
 
         :raises GitCommandFailed: If git cannot list or read the commit.
         """
-        executable_paths = self.git.executable_paths(commit=self.commit)
+        executable_paths = self.git.executable_paths(revision=self.commit)
         contents = {
             path: self.git.object_stream.content(name=f"{self.commit}:{path}")
             for path in sorted(self.file_paths)

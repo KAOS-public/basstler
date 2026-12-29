@@ -12,6 +12,8 @@ from krrood.adapters.json_serializer import from_json, to_json
 
 import basstler.pull_request_stack.command_line
 from basstler.exit_codes import StackExitCode
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.pull_request_stack.command_line import stack_app
 from basstler.pull_request_stack.command_names import StackCommand
 from basstler.pull_request_stack.reader import PullRequestStackReader
@@ -180,9 +182,9 @@ def test_restack_exits_needing_attention_when_a_branch_is_checked_out_elsewhere(
         branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
     )
     fork_checkout.run_git(
-        "worktree",
-        "add",
-        "--quiet",
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
         (fork_checkout.project_root.parent / "engine").as_posix(),
         StackBranch.ENGINE,
     )

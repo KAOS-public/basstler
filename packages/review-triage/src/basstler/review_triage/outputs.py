@@ -217,7 +217,7 @@ class ViewedMarking(TriageOutput):
                 if self.checkpoints is not None:
                     self.checkpoints.record(
                         viewer=listing.viewer,
-                        head_commit=pull_request.head_commit,
+                        head_commit=pull_request.head.commit,
                         paths=frozenset(batch.paths),
                     )
                 progress.update(len(batch.paths))

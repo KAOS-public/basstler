@@ -1,5 +1,5 @@
 """
-The times GitHub Actions starts a scheduled workflow at.
+The repeating schedule GitHub Actions starts a workflow on.
 """
 
 from __future__ import annotations
@@ -15,7 +15,8 @@ from basstler.regular_expression import CharacterRange, CharacterSet
 @dataclass(frozen=True, kw_only=True)
 class CronExpression:
     """
-    The times a workflow starts at, in UTC: every time all five fields match.
+    A repeating schedule, such as hourly on weekday mornings: a workflow starts at
+    *every* minute, in UTC, that all five fields match.
 
     >>> weekday_mornings = CronExpression.parse(text="17 7-9 * * 1-5")
     >>> weekday_mornings.hour, weekday_mornings.day_of_week
@@ -51,7 +52,7 @@ class CronExpression:
     def parse(cls, *, text: str) -> CronExpression:
         """
         :param text: The five fields, separated by spaces.
-        :return: The times they name.
+        :return: The schedule they describe.
         :raises InvalidCronExpression: If *text* is not five fields of the characters
             a field may hold.
         """

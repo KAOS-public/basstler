@@ -16,6 +16,8 @@ from pydantic import Field
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubPath
@@ -23,6 +25,7 @@ from basstler.github.rest_models import RestReview
 from basstler.github.review_models import Author
 from basstler.github.states import ReviewState
 from basstler.github.web_url import AbsentAsEmpty
+from basstler.github.wire_form import CommitObjectHash
 from basstler.json_model import ValidatedJSONModel
 
 # %% the pull request
@@ -56,7 +59,7 @@ class BranchTip(ValidatedJSONModel):
     The repository holding the branch, ``None`` once it is deleted.
     """
 
-    commit: Annotated[str, Field(alias="sha")]
+    commit: Annotated[GitCommit, Field(alias="sha"), CommitObjectHash()]
     """
     The commit the branch points at.
     """
@@ -98,18 +101,11 @@ class RestPullRequest(ValidatedJSONModel):
     """
 
     @property
-    def head_commit(self) -> GitCommit:
-        """
-        The commit its head branch points at.
-        """
-        return GitCommit(object_hash=self.head.commit)
-
-    @property
     def head_reference(self) -> str:
         """
         The ref the base repository keeps the pull request's head commit under.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"
 
 
 # %% where the changes are read from
@@ -146,11 +142,9 @@ class FetchedPullRequest:
         """
         The commit its whole change is read from.
         """
-        return GitCommit(
-            object_hash=self.git.merge_base(
-                first=self.pull_request.base.commit,
-                second=self.pull_request.head.commit,
-            )
+        return self.git.merge_base(
+            first=self.pull_request.base.commit,
+            second=self.pull_request.head.commit,
         )
 
     @property
@@ -158,7 +152,7 @@ class FetchedPullRequest:
         """
         The commit its head branch points at.
         """
-        return self.pull_request.head_commit
+        return self.pull_request.head.commit
 
     def changes_since(self, *, start: ComparisonStart) -> PullRequestChanges:
         """
@@ -269,16 +263,14 @@ class CommitStart(ComparisonStart):
     A commit given, such as the head commit a reviewer last read.
     """
 
-    reference: str
+    revision: Revision
     """
-    Any reference git can resolve to the commit.
+    The commit, resolved or not.
     """
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=GitCommit(
-                object_hash=fetched.git.commit_at(reference=self.reference)
-            ),
+            commit=fetched.git.commit_at(revision=self.revision),
             reason=StartReason.GIVEN_COMMIT,
         )
 
@@ -297,9 +289,9 @@ class LastCommitsStart(ComparisonStart):
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=GitCommit(
-                object_hash=fetched.git.commit_at(
-                    reference=f"{fetched.pull_request.head.commit}~{self.count}"
+            commit=fetched.git.commit_at(
+                revision=UnresolvedRevision(
+                    expression=f"{fetched.pull_request.head.commit}~{self.count}"
                 )
             ),
             reason=StartReason.LAST_COMMITS,
@@ -334,10 +326,7 @@ class LastReviewStart(ComparisonStart):
         if not reviewed_commits:
             return MergeBaseStart().start_commit(fetched=fetched)
         commit = reviewed_commits[-1]
-        if (
-            fetched.git.commit_or_none(reference=f"{commit.object_hash}^{{commit}}")
-            is None
-        ):
+        if fetched.git.commit_or_none(revision=commit) is None:
             fetched.git.fetch(commit.object_hash, remote=fetched.repository.clone_url)
         return StartCommit(commit=commit, reason=StartReason.LAST_REVIEW)
 
@@ -413,8 +402,8 @@ class PullRequestChangesReader:
             data=self.github.get(path=repository.pull_request_path(number=number))
         )
         if None in (
-            self.git.commit_or_none(reference=f"{pull_request.base.commit}^{{commit}}"),
-            self.git.commit_or_none(reference=f"{pull_request.head.commit}^{{commit}}"),
+            self.git.commit_or_none(revision=pull_request.base.commit),
+            self.git.commit_or_none(revision=pull_request.head.commit),
         ):
             self.git.fetch(
                 pull_request.head_reference,

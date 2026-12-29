@@ -9,6 +9,7 @@ import json
 import time
 from dataclasses import dataclass
 
+from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.remote import GitHubRemote
 from basstler.github.client import GitHubReader
@@ -74,7 +75,7 @@ class ActionRead:
             name=ActionBranch.name_request_branch(identifier=self.request.identifier),
         )
 
-    def send(self) -> str:
+    def send(self) -> GitCommit:
         """
         Push the request on :attr:`request_branch`, which starts the run.
 
@@ -95,7 +96,7 @@ class ActionRead:
         )
 
     def wait(
-        self, *, timeout: float, commit: str | None = None
+        self, *, timeout: float, commit: GitCommit | None = None
     ) -> OpenPullRequestsAnswer:
         """
         :param timeout: How many seconds to wait at most.
@@ -136,7 +137,7 @@ class ActionRead:
             return None
         return OpenPullRequestsAnswer.from_json(data=data)
 
-    def check_run(self, *, commit: str, elapsed: int) -> None:
+    def check_run(self, *, commit: GitCommit, elapsed: int) -> None:
         """
         Stop waiting early when there is nothing to wait for.
 

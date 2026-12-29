@@ -23,7 +23,6 @@ from basstler.playbook.session_start import (
     SessionStartStep,
     StepReport,
 )
-from basstler.shell_configuration import FetchedBranchReference
 
 # %% the row
 
@@ -74,7 +73,7 @@ class SessionNotes:
         :raises GitCommandFailed: If git cannot read the notes or the file they hold.
         """
         return self.notes_branch.git.read_file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES.value, path=path
+            revision=self.notes_branch.fetched_revision, path=path
         )
 
     def page_url(self, *, site: SiteAddress) -> str:
