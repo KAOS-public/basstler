@@ -1,0 +1,29 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": {"hasNextPage": false, "endCursor": null},
+        "nodes": [
+          {
+            "number": 15,
+            "reviews": {"totalCount": 1},
+            "reviewThreads": {
+              "nodes": [
+                {
+                  "id": "submitted-thread",
+                  "isResolved": false,
+                  "comments": {"nodes": [{"state": "SUBMITTED"}]}
+                },
+                {
+                  "id": "draft-thread",
+                  "isResolved": false,
+                  "comments": {"nodes": [{"state": "PENDING"}]}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

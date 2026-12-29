@@ -1,4 +1,7 @@
 query PullRequestFiles($pullRequestId: ID!, $after: String) {
+  viewer {
+    login
+  }
   node(id: $pullRequestId) {
     ... on PullRequest {
       headRefOid

@@ -39,7 +39,7 @@ def rules() -> RepositoryRules:
     :return: The rules the dataset's file holds.
     """
     return RepositoryRules.from_yaml(
-        DatasetLocation.REPOSITORY_RULES.read_text(encoding="utf-8")
+        text=DatasetLocation.REPOSITORY_RULES.read_text(encoding="utf-8")
     )
 
 
@@ -47,22 +47,24 @@ def rules() -> RepositoryRules:
 
 
 class TestReadingRules:
-    def test_the_file_is_read_in_order(self, rules: RepositoryRules):
+    """Reading the repository's rules from their file."""
+
+    def test_the_file_is_read_in_order(self, *, rules: RepositoryRules):
         assert rules.rules == [FIRST_RULE, SECOND_RULE]
 
     def test_no_file_means_no_rules(self):
-        assert RepositoryRules.from_yaml("") == RepositoryRules()
+        assert RepositoryRules.from_yaml(text="") == RepositoryRules()
 
     def test_two_rules_with_one_id_are_refused(self):
         with pytest.raises(pydantic.ValidationError):
             RepositoryRules.from_yaml(
-                DatasetLocation.REPOSITORY_RULES_DUPLICATE_IDENTIFIER.read_text(
+                text=DatasetLocation.REPOSITORY_RULES_DUPLICATE_IDENTIFIER.read_text(
                     encoding="utf-8"
                 )
             )
 
-    def test_rendered_rules_read_back_the_same(self, rules: RepositoryRules):
-        assert RepositoryRules.from_yaml(rules.render()) == rules
+    def test_rendered_rules_read_back_the_same(self, *, rules: RepositoryRules):
+        assert RepositoryRules.from_yaml(text=rules.render()) == rules
 
 
 # %% editing
@@ -73,27 +75,31 @@ class TestEditingRules:
     Adding, rewording and removing rules returns new rules and keeps their order.
     """
 
-    def test_a_new_rule_is_appended(self, rules: RepositoryRules):
+    def test_a_new_rule_is_appended(self, *, rules: RepositoryRules):
         added = RepositoryRule(identifier="secure", text="Least privilege.")
 
-        assert rules.with_rule(added).rules == [FIRST_RULE, SECOND_RULE, added]
+        assert rules.add_rule(rule=added).rules == [FIRST_RULE, SECOND_RULE, added]
 
-    def test_a_rule_with_a_known_id_is_replaced_in_place(self, rules: RepositoryRules):
+    def test_a_rule_with_a_known_id_is_replaced_in_place(
+        self, *, rules: RepositoryRules
+    ):
         reworded = RepositoryRule(identifier=FIRST_RULE.identifier, text="Reworded.")
 
-        assert rules.with_rule(reworded).rules == [reworded, SECOND_RULE]
+        assert rules.add_rule(rule=reworded).rules == [reworded, SECOND_RULE]
 
-    def test_a_removed_rule_is_gone(self, rules: RepositoryRules):
-        assert rules.without(FIRST_RULE.identifier).rules == [SECOND_RULE]
+    def test_a_removed_rule_is_gone(self, *, rules: RepositoryRules):
+        assert rules.without(identifier=FIRST_RULE.identifier).rules == [SECOND_RULE]
 
-    def test_removing_an_unknown_rule_is_refused(self, rules: RepositoryRules):
+    def test_removing_an_unknown_rule_is_refused(self, *, rules: RepositoryRules):
         with pytest.raises(UnknownRepositoryRuleError):
-            rules.without("missing")
+            rules.without(identifier="missing")
 
-    def test_every_imported_rule_is_set_in_its_order(self, rules: RepositoryRules):
+    def test_every_imported_rule_is_set_in_its_order(self, *, rules: RepositoryRules):
         """
         Importing rewords the rules it shares an id with and appends the rest.
         """
-        imported = RepositoryRules.from_file(DatasetLocation.REPOSITORY_RULES_IMPORT)
+        imported = RepositoryRules.from_file(
+            path=DatasetLocation.REPOSITORY_RULES_IMPORT
+        )
 
-        assert rules.with_rules(imported).rules == [FIRST_RULE, *imported.rules]
+        assert rules.add_rules(rules=imported).rules == [FIRST_RULE, *imported.rules]

@@ -15,11 +15,11 @@ on:
         description: "The owner/name repository the pull request is opened on"
         required: true
         type: string
-{% if in_reviews_schedule %}
-  # On a schedule, every open pull request that asks the token's owner for a review or
-  # that it reviewed, each file from where that owner last viewed it.
+{% if reviews_schedule %}
+  # Marks every open pull request that asks the token's owner for a review or that it
+  # reviewed, each file from where that owner last viewed it.
   schedule:
-    - cron: "{{ in_reviews_schedule }}"
+    - cron: "{{ reviews_schedule.cron_expression }}"
 {% endif %}
 
 concurrency:
@@ -35,8 +35,8 @@ jobs:
     with:
       basstler_branch_or_tag: {{ branch_or_tag }}
       pull_request: {{ '${{' }} inputs.pull_request {{ '}}' }}
-{% if in_reviews_schedule and pull_request_repository %}
-      repository: {{ '${{' }} inputs.repository || '{{ pull_request_repository.full_name }}' {{ '}}' }}
+{% if reviews_schedule %}
+      repository: {{ '${{' }} inputs.repository || '{{ reviews_schedule.repository.full_name }}' {{ '}}' }}
 {% else %}
       repository: {{ '${{' }} inputs.repository {{ '}}' }}
 {% endif %}

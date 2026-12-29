@@ -11,8 +11,10 @@ from pathlib import Path
 
 from pydantic import Field
 
+from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ProjectLocation
+from basstler.locations import WorkspaceLocation
+from basstler.text_file import TextFile
 
 # %% the rules
 
@@ -27,17 +29,18 @@ class TriageRule(StrEnum):
     Any change to the documentation at the top of a module is mechanical.
     """
 
-
-DEFAULT_RULES = frozenset({TriageRule.MODULE_DOCUMENTATION})
-"""
-The rules on unless a project or the command line turns them off.
-"""
+    @classproperty
+    def on_by_default(cls) -> frozenset[TriageRule]:
+        """
+        The rules on unless a project or the command line turns them off.
+        """
+        return frozenset({cls.MODULE_DOCUMENTATION})
 
 
 # %% choosing rules
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RuleSelection:
     """
     Rules chosen on or off, the way a project's settings or the command line choose them.
@@ -58,9 +61,9 @@ class RuleSelection:
         """
         The rules left on, the default rules among them unless ignored.
         """
-        return (DEFAULT_RULES | self.select) - self.ignore
+        return (TriageRule.on_by_default | self.select) - self.ignore
 
-    def applied_to(self, base: RuleSelection) -> frozenset[TriageRule]:
+    def applied_to(self, *, base: RuleSelection) -> frozenset[TriageRule]:
         """
         :param base: The choice this one adjusts, such as the project's.
         :return: The rules on once this choice is applied over *base*.
@@ -91,21 +94,23 @@ class ReviewTriageSettings(ValidatedJSONModel):
         """
         The project's choice of rules.
         """
-        return RuleSelection(frozenset(self.select), frozenset(self.ignore))
+        return RuleSelection(
+            select=frozenset(self.select), ignore=frozenset(self.ignore)
+        )
 
     @classmethod
-    def from_checkout(cls, root: Path) -> ReviewTriageSettings:
+    def from_checkout(cls, *, root: Path) -> ReviewTriageSettings:
         """
         :param root: A checkout's root directory.
         :return: Its settings, those of a project choosing nothing when it has no
             ``pyproject.toml`` or no such table.
         :raises pydantic.ValidationError: If the table names a rule that does not exist.
         """
-        pyproject = root / ProjectLocation.PYPROJECT
+        pyproject = root / WorkspaceLocation.METADATA
         if not pyproject.is_file():
             return cls()
         return ProjectMetadata.from_json(
-            tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            data=tomllib.loads(TextFile(path=pyproject).read())
         ).tool.basstler.review_triage
 
 

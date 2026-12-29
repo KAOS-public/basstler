@@ -6,11 +6,14 @@ their code is.
 from __future__ import annotations
 
 import ast
+from dataclasses import replace
 
 from basstler.review_triage.definition_succession import (
     DefinitionCode,
     DefinitionSuccession,
 )
+
+from basstler.review_triage.renames import ModuleMember
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
@@ -23,34 +26,43 @@ def test_two_equally_close_candidates_leave_no_single_closest():
     """
     A tie between the closest candidates names neither.
     """
-    assert DefinitionSuccession.single_closest({"first": 0.5, "second": 0.5}) is None
+    assert (
+        DefinitionSuccession.find_single_closest(
+            likeness_by_candidate={"first": 0.5, "second": 0.5}
+        )
+        is None
+    )
 
 
 def test_a_candidate_alike_in_nothing_is_no_closest_match():
     """
     The only candidate is no match when nothing of it is alike.
     """
-    assert DefinitionSuccession.single_closest({"only": 0.0}) is None
+    assert (
+        DefinitionSuccession.find_single_closest(likeness_by_candidate={"only": 0.0})
+        is None
+    )
 
 
 def test_the_most_alike_candidate_is_the_single_closest():
     """
     The candidate more alike than every other is the closest.
     """
-    assert DefinitionSuccession.single_closest({"near": 0.9, "far": 0.4}) == "near"
+    assert (
+        DefinitionSuccession.find_single_closest(
+            likeness_by_candidate={"near": 0.9, "far": 0.4}
+        )
+        == "near"
+    )
 
 
 def test_definitions_of_different_kinds_are_alike_in_nothing():
     """
     A class and a function share no likeness, even with the same lines.
     """
-    lines = ("pass",)
-    assert (
-        DefinitionCode(ast.ClassDef, lines).likeness(
-            DefinitionCode(ast.FunctionDef, lines)
-        )
-        == 0.0
-    )
+    class_code = DefinitionCode(statement_type=ast.ClassDef, code_lines=("pass",))
+    function_code = replace(class_code, statement_type=ast.FunctionDef)
+    assert class_code.measure_likeness(other=function_code) == 0.0
 
 
 # %% successors in a pull request
@@ -64,11 +76,13 @@ def test_a_definition_moved_under_a_new_name_succeeds_its_old_one(
     """
     changes = committed_pull_request(
         scratch_repository,
-        DefinitionMoveAndRenameSample.BASE_TREE,
-        DefinitionMoveAndRenameSample.HEAD_TREE,
+        DefinitionMoveAndRenameSample.base_tree,
+        DefinitionMoveAndRenameSample.head_tree,
     )
-    assert DefinitionSuccession.from_changes(changes).successors == {
-        "package.shapes.Square": "package.polygons.RegularSquare"
+    assert DefinitionSuccession.from_changes(changes=changes).successors == {
+        ModuleMember(module="package.shapes", member_name="Square"): ModuleMember(
+            module="package.polygons", member_name="RegularSquare"
+        )
     }
 
 
@@ -81,11 +95,16 @@ def test_a_new_namesake_does_not_succeed_a_definition_renamed_in_place(
     """
     changes = committed_pull_request(
         scratch_repository,
-        DefinitionMoveAgainstRenameSample.BASE_TREE,
-        DefinitionMoveAgainstRenameSample.HEAD_TREE,
+        DefinitionMoveAgainstRenameSample.base_tree,
+        DefinitionMoveAgainstRenameSample.head_tree,
     )
-    succession = DefinitionSuccession.from_changes(changes)
+    succession = DefinitionSuccession.from_changes(changes=changes)
     assert succession.successors == {
-        "package.geometry.Pose": "package.geometry.Pose3Dimensional"
+        ModuleMember(module="package.geometry", member_name="Pose"): ModuleMember(
+            module="package.geometry", member_name="Pose3Dimensional"
+        )
     }
-    assert not succession.is_uncontested("package.geometry.Pose", "package.pose.Pose")
+    assert not succession.is_uncontested(
+        removed=ModuleMember(module="package.geometry", member_name="Pose"),
+        added=ModuleMember(module="package.pose", member_name="Pose"),
+    )
