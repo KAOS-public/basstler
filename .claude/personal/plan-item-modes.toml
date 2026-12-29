@@ -1,5 +1,5 @@
 # Personal plan-item execution modes, layered over the committed defaults
-# at /root/.local/share/basstler/environments/basstler-999112038/lib/python3.13/site-packages/basstler/plan/plan-item-modes.toml. Rewritten in full by plan/item_mode.py's
+# at /tmp/claude-1000/s/023892386324/scratchpad/kinds-applied/packages/plan/src/basstler/plan/plan-item-modes.toml. Rewritten in full by plan/item_mode.py's
 # set command, so anything other than the keys below is not preserved.
-kickoff_mode = "auto"
+kickoff_mode = "plan"
 resolve_mode = "auto"
