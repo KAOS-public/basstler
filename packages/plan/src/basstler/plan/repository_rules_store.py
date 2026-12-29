@@ -13,7 +13,7 @@ from basstler.plan.notes_document import NotesDocumentStore
 from basstler.plan.repository_rules import RepositoryRules
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryRulesStore(NotesDocumentStore[RepositoryRules]):
     """
     Reads and writes one repository's rules on its notes branch.

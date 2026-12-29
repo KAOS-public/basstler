@@ -5,8 +5,9 @@ Tests for :mod:`basstler.code_rules.docstring_presence`: finding undocumented co
 from __future__ import annotations
 
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
-
 from basstler_testing.constants.paths import DocstringSnippet
+
+from .marked_snippet import MarkedSnippet
 
 # %% undocumented code
 
@@ -18,7 +19,7 @@ def undocumented_first_lines(snippet: DocstringSnippet) -> list[int]:
     """
     return sorted(
         violation.first_line
-        for violation in MissingDocstringChecker().violations(snippet)
+        for violation in MissingDocstringChecker().violations(path=snippet)
     )
 
 
@@ -36,6 +37,18 @@ def test_undocumented_fields_and_methods_are_reported_but_abstract_implementatio
         undocumented_field_line,
         overriding_method_line,
         new_method_line,
+    ]
+
+
+def test_an_override_of_a_classproperty_is_reported_but_an_abstract_implementation_is_not():
+    """
+    A classproperty is abstract when the function it wraps is.
+    """
+    snippet = MarkedSnippet(path=DocstringSnippet.UNDOCUMENTED_CLASSPROPERTIES)
+
+    assert snippet.reported_code(checker=MissingDocstringChecker()) == [
+        "@classproperty\n    def label(cls) -> str:\n"
+        '        return "overrides the implemented classproperty"'
     ]
 
 

@@ -16,7 +16,7 @@ def test_a_labelled_listing_names_its_label_and_state():
     """
     A listing by label lists a full page of the issues in its state.
     """
-    listing = IssueListing(GitHubLabel.PLAN_TRACKING, IssueState.OPEN)
+    listing = IssueListing(labels=GitHubLabel.PLAN_TRACKING, state=IssueState.OPEN)
 
     assert listing.query == (
         f"labels={GitHubLabel.PLAN_TRACKING}&state=open"

@@ -38,6 +38,7 @@ from basstler.plan_site.hub_page import (
 from basstler.plan_site.live_state_display import LiveStateDisplay
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import EveryRepository
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.render_common import TemplatePage
 from basstler_testing.constants.site import SitePlan, SiteSampleText
 from basstler_testing.github.pull_request_api import api_pull_request
@@ -74,7 +75,7 @@ def hub_site(
     The whole site over the dataset's notes repository.
     """
     return HubSite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         hub=PlanHub(
             registry=str(NOTES_REPOSITORY),
@@ -83,6 +84,7 @@ def hub_site(
         ),
         publication_scope=EveryRepository(),
         remote_root=str(dataset_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
 
@@ -91,7 +93,7 @@ def built(hub_site: HubSite, tmp_path: Path) -> SiteSummary:
     """
     The site built into *tmp_path*, as its summary.
     """
-    return hub_site.build(tmp_path)
+    return hub_site.build(output=tmp_path)
 
 
 # %% opening a page
@@ -112,7 +114,12 @@ def open_with_listings(
     requests: list[Request] = []
 
     def answer(listing: ListingAnswer):
+        """:return: A route handler answering each listing page from *listing*."""
+
         def fulfil(route: Route) -> None:
+            """
+            Record the request and answer the listing page it asks for.
+            """
             requests.append(route.request)
             query = parse_qs(urlsplit(route.request.url).query)
             status, pull_requests = listing(int(query[PageParameter.PAGE][0]))
@@ -223,6 +230,9 @@ The notes repository's card on the hub.
 def test_a_pull_request_merged_since_the_build_counts_on_the_hub(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request merged since the build counts on the hub.
+    """
     merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
 
     open_with_listings(browser_page, hub_page(tmp_path), listings_with(merged))
@@ -236,6 +246,9 @@ def test_a_pull_request_merged_since_the_build_counts_on_the_hub(
 def test_a_pull_request_merged_since_the_build_counts_on_the_repository_index(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request merged since the build counts on the repository index.
+    """
     merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
     (repository,) = built.repositories
     first_plan = next(plan for plan in repository.plans if plan.id == SitePlan.FIRST)
@@ -258,6 +271,9 @@ def test_a_pull_request_merged_since_the_build_counts_on_the_repository_index(
 def test_a_card_whose_items_are_all_done_live_is_marked_complete(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    A card whose items are all done live is marked complete.
+    """
     merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
     elsewhere_merged = api_pull_request(ELSEWHERE_PULL_REQUEST, MERGED_NOW)
     (repository,) = built.repositories
@@ -279,6 +295,9 @@ def test_a_card_whose_items_are_all_done_live_is_marked_complete(
 def test_a_listing_github_refuses_keeps_the_built_counts(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    A listing github refuses keeps the built counts.
+    """
     open_with_listings(
         browser_page,
         hub_page(tmp_path),
@@ -300,6 +319,9 @@ def test_a_listing_github_refuses_keeps_the_built_counts(
 def test_each_repository_is_listed_with_one_request(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    Each repository is listed with one request.
+    """
     draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
 
     requests = open_with_listings(
@@ -319,8 +341,13 @@ def test_each_repository_is_listed_with_one_request(
 def test_a_pull_request_on_a_later_page_is_read_from_it(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request on a later page is read from it.
+    """
     newer = [
-        api_pull_request(PullRequestReference(OPEN_PULL_REQUEST.repository, number))
+        api_pull_request(
+            PullRequestReference(repository=OPEN_PULL_REQUEST.repository, number=number)
+        )
         for number in range(
             OPEN_PULL_REQUEST.number + MAXIMUM_PULL_REQUESTS_PER_PAGE,
             OPEN_PULL_REQUEST.number,
@@ -352,11 +379,17 @@ def test_a_pull_request_on_a_later_page_is_read_from_it(
 
 
 def test_an_item_not_started_without_a_pull_request_reaches_no_stage():
+    """
+    An item not started without a pull request reaches no stage.
+    """
     stages = LiveStateDisplay().reached_stages
     assert stages[ItemStatus.NOT_STARTED][LiveState.NO_PULL_REQUEST] == []
 
 
 def test_an_item_with_a_draft_pull_request_is_only_started():
+    """
+    An item with a draft pull request is only started.
+    """
     stages = LiveStateDisplay().reached_stages
     assert stages[ItemStatus.IN_PROGRESS][LiveState.OPEN_DRAFT] == [
         ProgressStage.STARTED
@@ -364,6 +397,9 @@ def test_an_item_with_a_draft_pull_request_is_only_started():
 
 
 def test_an_item_whose_pull_request_merged_reaches_every_stage():
+    """
+    An item whose pull request merged reaches every stage.
+    """
     stages = LiveStateDisplay().reached_stages
     assert stages[ItemStatus.IN_PROGRESS][LiveState.MERGED] == list(ProgressStage)
 
@@ -384,8 +420,12 @@ def test_an_item_whose_pull_request_merged_reaches_every_stage():
 def test_the_script_writes_a_share_as_the_build_does(
     browser_page: Page, percentage: float, decimal_places: int
 ):
+    """
+    The script writes a share as the build does.
+    """
     script = TemplatePage.render_named_template(
-        SiteTemplate.LIVE_PROGRESS_SCRIPT.name, vocabulary=HubPageVocabulary()
+        template_name=SiteTemplate.LIVE_PROGRESS_SCRIPT.name,
+        vocabulary=HubPageVocabulary(),
     )
     browser_page.add_script_tag(content=script)
 

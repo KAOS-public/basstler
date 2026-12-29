@@ -14,7 +14,7 @@ from basstler.locations import INSTALLED_PACKAGE
 from basstler.text_file import TextFile
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageModule:
     """
     One module of this package.
@@ -39,7 +39,7 @@ class PackageModule:
         """
         return any(
             isinstance(node, ast.If) and "__main__" in ast.dump(node.test)
-            for node in ast.parse(TextFile(self.source).read()).body
+            for node in ast.parse(TextFile(path=self.source).read()).body
         )
 
     @property
@@ -65,8 +65,8 @@ def package_modules() -> tuple[PackageModule, ...]:
         sorted(
             (
                 PackageModule(
-                    ".".join(path.relative_to(directory).with_suffix("").parts),
-                    path,
+                    name=".".join(path.relative_to(directory).with_suffix("").parts),
+                    source=path,
                 )
                 for directory in INSTALLED_PACKAGE.directories
                 for path in directory.rglob("*.py")

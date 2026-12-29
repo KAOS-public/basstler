@@ -19,7 +19,7 @@ from basstler.text_file import TextFile
 # %% a build writing a page
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NumberedBuild(SiteBuild):
     """
     Writes a page naming how many builds ran, or fails with :attr:`failure`.
@@ -35,16 +35,16 @@ class NumberedBuild(SiteBuild):
     How many builds ran.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.runs += 1
         if self.failure is not None:
             return self.failure
         output.mkdir(parents=True)
-        TextFile(output / "index.html").write(f"build {self.runs}")
+        TextFile(path=output / "index.html").write(text=f"build {self.runs}")
         return None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SettableClock:
     """
     A clock a test moves.
@@ -62,7 +62,7 @@ class SettableClock:
         return self.now
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HeldRebuilds:
     """
     Holds each background rebuild until the test runs it.
@@ -98,7 +98,7 @@ def page_of(site: LocalSite) -> str:
     """
     Answer the text of *site*'s current page.
     """
-    return TextFile(site.current / "index.html").read()
+    return TextFile(path=site.current / "index.html").read()
 
 
 @pytest.fixture
@@ -124,7 +124,12 @@ def local_site(
     """
     A site built by :func:`numbered_build` and timed by :func:`clock`.
     """
-    return LocalSite(numbered_build, tmp_path, clock=clock, start_rebuild=run_at_once)
+    return LocalSite(
+        site_build=numbered_build,
+        directory=tmp_path,
+        clock=clock,
+        start_rebuild=run_at_once,
+    )
 
 
 @pytest.fixture
@@ -145,7 +150,12 @@ def held_site(
     """
     A site whose background rebuilds wait for :func:`held_rebuilds` to run them.
     """
-    return LocalSite(numbered_build, tmp_path, clock=clock, start_rebuild=held_rebuilds)
+    return LocalSite(
+        site_build=numbered_build,
+        directory=tmp_path,
+        clock=clock,
+        start_rebuild=held_rebuilds,
+    )
 
 
 # %% staleness
@@ -329,7 +339,7 @@ def test_a_new_server_serves_the_build_an_earlier_one_left(
     local_site.refresh()
     built_at = clock.now
     clock.now += timedelta(hours=8)
-    restarted = LocalSite(numbered_build, tmp_path, clock=clock)
+    restarted = LocalSite(site_build=numbered_build, directory=tmp_path, clock=clock)
 
     restarted.resume()
 
@@ -346,7 +356,7 @@ def test_building_after_resuming_keeps_the_resumed_build_for_requests_reading_it
     The first build of a resumed server goes into a directory of its own.
     """
     local_site.refresh()
-    restarted = LocalSite(numbered_build, tmp_path, clock=clock)
+    restarted = LocalSite(site_build=numbered_build, directory=tmp_path, clock=clock)
     restarted.resume()
     resumed = restarted.current
 
@@ -363,7 +373,7 @@ def test_a_build_left_unfinished_is_removed_and_not_served(
     """
     unfinished = tmp_path / "build-7"
     unfinished.mkdir()
-    site = LocalSite(numbered_build, tmp_path)
+    site = LocalSite(site_build=numbered_build, directory=tmp_path)
 
     site.resume()
 
@@ -404,7 +414,7 @@ def test_a_first_view_during_the_starting_build_waits_for_it(
     assert page_of(held_site) == "build 1"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HeldBuild(SiteBuild):
     """
     Writes a page once the test lets it go on, so a test can view while it builds.
@@ -420,11 +430,11 @@ class HeldBuild(SiteBuild):
     Set by the test to let the build finish.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.started.set()
         self.released.wait()
         output.mkdir(parents=True)
-        TextFile(output / "index.html").write("build 1")
+        TextFile(path=output / "index.html").write(text="build 1")
         return None
 
 
@@ -434,7 +444,7 @@ def test_a_first_view_while_the_starting_build_runs_waits_for_it(tmp_path: Path)
     instead of answering that nothing is built.
     """
     build = HeldBuild()
-    site = LocalSite(build, tmp_path)
+    site = LocalSite(site_build=build, directory=tmp_path)
     site.start()
     build.started.wait(timeout=5)
     view = threading.Thread(target=site.refresh_if_stale)
@@ -451,7 +461,7 @@ def test_a_first_view_while_the_starting_build_runs_waits_for_it(tmp_path: Path)
 # %% a build that raises
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RaisingBuild(SiteBuild):
     """
     Raises :attr:`error` from its first build, as a full disk does, and succeeds after.
@@ -467,12 +477,12 @@ class RaisingBuild(SiteBuild):
     How many builds ran.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.runs += 1
         if self.runs == 1:
             raise self.error
         output.mkdir(parents=True)
-        TextFile(output / "index.html").write(f"build {self.runs}")
+        TextFile(path=output / "index.html").write(text=f"build {self.runs}")
         return None
 
 
@@ -480,11 +490,10 @@ def test_a_rebuild_that_raises_says_why_and_lets_the_next_refresh_rebuild(
     tmp_path: Path,
 ):
     """
-    A rebuild ended by an error leaves the site able to rebuild, and says what ended
-    it.
+    A rebuild ended by an error leaves the site able to rebuild, and says what ended it.
     """
     build = RaisingBuild()
-    site = LocalSite(build, tmp_path, start_rebuild=run_at_once)
+    site = LocalSite(site_build=build, directory=tmp_path, start_rebuild=run_at_once)
     with pytest.raises(OSError):
         site.refresh_in_background()
     failure, rebuilding, idle = site.failure, site.rebuilding, site.idle.is_set()
@@ -505,7 +514,7 @@ def test_an_interrupted_record_write_leaves_the_earlier_record(
     A record write cut short, as by a power loss, leaves the earlier record readable.
     """
     local_site.refresh()
-    recorded = RecordedBuild.read(local_site.directory)
+    recorded = RecordedBuild.read(directory=local_site.directory)
 
     def interrupted(*_: object) -> None:
         """
@@ -517,4 +526,4 @@ def test_an_interrupted_record_write_leaves_the_earlier_record(
     with pytest.raises(OSError):
         local_site.refresh()
 
-    assert RecordedBuild.read(local_site.directory) == recorded
+    assert RecordedBuild.read(directory=local_site.directory) == recorded

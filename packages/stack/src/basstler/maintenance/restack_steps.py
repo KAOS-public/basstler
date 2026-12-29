@@ -12,6 +12,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 from typing import Any
 
 from basstler.git.commands import (
@@ -21,12 +22,16 @@ from basstler.git.commands import (
     IntegrationStrategy,
     ProposedPush,
 )
+from basstler.git.command_options import GitOption
+from basstler.git.commit import GitCommit
+from basstler.git.worktree import BranchInUse
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import ForkPullRequests
 from basstler.maintenance.posts import MaintenanceHandBackPost
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.commit_move import (
     CommitMoveAction,
     CommitMoveChecks,
@@ -79,8 +84,8 @@ class RestackOutcome(StrEnum):
 
     WITHHELD = "withheld"
     """
-    It is still conflicted against its base from a previous pass, so it was left
-    untouched rather than re-reported.
+    What a previous pass handed it back for still stands, or GitHub has not worked out
+    whether it does, so it was left untouched rather than re-reported.
     """
 
     BLOCKED_BY_ANCESTOR = "blocked-by-ancestor"
@@ -120,7 +125,7 @@ class RestackOutcome(StrEnum):
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchOutcome:
     """
     What became of one branch, in terms its owner can act on.
@@ -179,23 +184,25 @@ class BranchOutcome:
     :attr:`RestackOutcome.BLOCKED_BY_ANCESTOR`.
     """
 
+    unmoved_local_copy: UnmovedLocalCopy | None = None
+    """
+    This repository's own copy of the branch where it was not moved to what was
+    published, absent unless the outcome is a push.
+    """
+
 
 # %% who answers a collision
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ConflictResponse(ABC):
     """
-    What becomes of a branch whose parent could not be integrated cleanly.
-
-    The collision itself is never resolved by a pass - that is a change to somebody's
-    branch, made by whoever is in a position to judge which side is right. Who that is
-    depends on why the pass is running, which is what the members of this family differ
-    on.
+    What becomes of a branch whose parent could not be integrated cleanly, which a pass
+    never resolves itself.
     """
 
     @classmethod
-    def chosen_for(cls, stacked_on: str | None) -> ConflictResponse:
+    def chosen_for(cls, *, stacked_on: str | None) -> ConflictResponse:
         """
         The response a pass answers its collisions through.
 
@@ -209,7 +216,7 @@ class ConflictResponse(ABC):
 
     @abstractmethod
     def answer(
-        self, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
+        self, *, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
     ) -> BranchOutcome:
         """
         Conclude the branch that could not take its parent's tip.
@@ -220,7 +227,7 @@ class ConflictResponse(ABC):
         """
 
     @abstractmethod
-    def answer_gone_parent(self, restacking: BranchUnderRestack) -> BranchOutcome:
+    def answer_gone_parent(self, *, restacking: BranchUnderRestack) -> BranchOutcome:
         """
         Conclude the branch whose parent's commits are in nothing the stack can see.
 
@@ -229,42 +236,49 @@ class ConflictResponse(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TellTheBranchOwner(ConflictResponse):
     """
-    Labels the branch and comments on its pull request.
-
-    What an unattended pass over the whole board owes a branch it had to leave alone:
-    nobody is watching the run, so a report reaching only its summary reaches nobody.
-    The label is what makes the next pass withhold the branch rather than re-report the
-    same collision.
+    Labels the branch and comments on its pull request, the label making the next pass
+    withhold the branch rather than report the same collision again.
     """
 
     def answer(
-        self, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
+        self, *, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
     ) -> BranchOutcome:
         """:param restacking: The branch being restacked.
         :param conflicting_paths: The paths that conflicted.
         :return: The outcome, carrying where its owner was told."""
         return restacking.concluded(
-            RestackOutcome.CONFLICT,
+            outcome=RestackOutcome.CONFLICT,
             conflicting_paths=conflicting_paths,
             reported_at=restacking.hand_back(
-                restacking.write_conflict_report(conflicting_paths)
+                report=restacking.write_conflict_report(
+                    conflicting_paths=conflicting_paths
+                )
             ),
         )
 
-    def answer_gone_parent(self, restacking: BranchUnderRestack) -> BranchOutcome:
+    def answer_gone_parent(self, *, restacking: BranchUnderRestack) -> BranchOutcome:
         """:param restacking: The branch being restacked.
-        :return: The outcome, carrying where its owner was told."""
+        :return: The outcome, carrying where its owner was told; a withheld one when a
+            previous pass told them already."""
+        if restacking.gone_parent_is_reported:
+            return restacking.concluded(
+                outcome=RestackOutcome.WITHHELD,
+                explanation=f"{restacking.gone_parent_explanation}, as in a previous "
+                "pass",
+            )
         return restacking.concluded(
-            RestackOutcome.PARENT_GONE,
+            outcome=RestackOutcome.PARENT_GONE,
             explanation=restacking.gone_parent_explanation,
-            reported_at=restacking.hand_back(restacking.write_gone_parent_report()),
+            reported_at=restacking.hand_back(
+                report=restacking.write_gone_parent_report()
+            ),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LeaveItToTheCaller(ConflictResponse):
     """
     Returns the collision without writing anything to the fork.
@@ -275,24 +289,25 @@ class LeaveItToTheCaller(ConflictResponse):
     """
 
     def answer(
-        self, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
+        self, *, restacking: BranchUnderRestack, conflicting_paths: Sequence[str]
     ) -> BranchOutcome:
         """:param restacking: The branch being restacked.
         :param conflicting_paths: The paths that conflicted.
         :return: The outcome, naming the branch, its parent and what collided."""
         return restacking.concluded(
-            RestackOutcome.CONFLICT, conflicting_paths=conflicting_paths
+            outcome=RestackOutcome.CONFLICT, conflicting_paths=conflicting_paths
         )
 
-    def answer_gone_parent(self, restacking: BranchUnderRestack) -> BranchOutcome:
+    def answer_gone_parent(self, *, restacking: BranchUnderRestack) -> BranchOutcome:
         """:param restacking: The branch being restacked.
         :return: The outcome, naming the branch and the base that leads nowhere."""
         return restacking.concluded(
-            RestackOutcome.PARENT_GONE, explanation=restacking.gone_parent_explanation
+            outcome=RestackOutcome.PARENT_GONE,
+            explanation=restacking.gone_parent_explanation,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchUnderRestack:
     """
     One branch's restack, and everything a step needs to carry it out.
@@ -345,13 +360,23 @@ class BranchUnderRestack:
 
     @property
     def branch_reference(self) -> str:
-        """:return: The fork's copy of this branch, which every step starts from."""
-        return self.configuration.reference_on_fork(self.branch.name)
+        """:return: Where this checkout keeps the fork's copy of this branch."""
+        return self.configuration.reference_on_fork(name=self.branch.name)
+
+    @cached_property
+    def published_commit(self) -> GitCommit:
+        """
+        The commit the fork had this branch at when the restack first asked, which every
+        step starts from and the only one the push may replace.
+        """
+        return GitCommit(
+            object_hash=self.git.commit_at(reference=self.branch_reference)
+        )
 
     @property
     def parent_reference(self) -> str:
         """:return: The fork's copy of the parent being integrated."""
-        return self.configuration.reference_on_fork(self.parent)
+        return self.configuration.reference_on_fork(name=self.parent)
 
     @property
     def merge_message(self) -> str:
@@ -362,10 +387,10 @@ class BranchUnderRestack:
             f"Merge {self.parent_reference} into {self.branch.name}\n\n"
             f"{CommitTrailer.RESTACKED_PARENT}: {self.parent_reference}\n"
             f"{CommitTrailer.RESTACKED_PARENT_COMMIT}: "
-            f"{self.git.commit_at(self.parent_reference)}"
+            f"{self.git.commit_at(reference=self.parent_reference)}"
         )
 
-    def concluded(self, outcome: RestackOutcome, **detail: Any) -> BranchOutcome:
+    def concluded(self, *, outcome: RestackOutcome, **detail: Any) -> BranchOutcome:
         """
         Finish this branch with an outcome its owner can act on.
 
@@ -374,8 +399,69 @@ class BranchUnderRestack:
         :return: The outcome, naming this branch and its parent.
         """
         return BranchOutcome(
-            self.branch.name, self.parent, self.strategy, outcome, **detail
+            branch=self.branch.name,
+            parent=self.parent,
+            strategy=self.strategy,
+            outcome=outcome,
+            **detail,
         )
+
+    def move_local_copy(
+        self, *, before: str | None, pushed: str
+    ) -> UnmovedLocalCopy | None:
+        """
+        Move this repository's own copy of the branch to what was published, making one
+        where there was none.
+
+        :param before: The commit the copy was at when the restack began, ``None`` when
+            there was none.
+        :param pushed: The commit published.
+        :return: The copy where it stays as it is, otherwise ``None``.
+        """
+        local = self.git.local_commit(branch=self.branch.name)
+        if local == pushed or (local is None and before is not None):
+            return None
+        reason = self._reason_to_leave_local_copy(before=before, local=local)
+        if reason is None:
+            move = self.git.move_branch(branch=self.branch.name, reference=pushed)
+            if move.succeeded and before is None:
+                self.git.follow_remote_branch(
+                    branch=self.branch.name, remote=self.configuration.fork_remote
+                )
+            if move.succeeded:
+                return None
+            reason = move.error_output
+        return UnmovedLocalCopy(
+            reason=reason,
+            moving_command=(
+                "rebase",
+                GitOption.ONTO,
+                pushed,
+                self.published_commit.object_hash,
+                self.branch.name,
+            ),
+        )
+
+    def _reason_to_leave_local_copy(
+        self, *, before: str | None, local: str | None
+    ) -> str | None:
+        """
+        :param before: The commit the copy was at when the restack began.
+        :param local: The commit it is at now.
+        :return: Why moving it would lose work or change files under somebody, ``None``
+            when it may move.
+        """
+        if local != before:
+            return f"it moved to {local} during the pass"
+        # Git itself refuses to move a branch in use only from version 2.38 on.
+        using = self.git.worktrees_using(branch=self.branch.name)
+        if using:
+            return f"it {BranchInUse(worktrees=using).explanation}"
+        if local is not None and not self.git.contains(
+            candidate=local, descendant=self.published_commit.object_hash
+        ):
+            return f"it holds commits the fork's branch no longer has (at {local})"
+        return None
 
     @property
     def gone_parent_explanation(self) -> str:
@@ -398,7 +484,7 @@ class BranchUnderRestack:
         return advice.format(parent=self.parent)
 
     def write_conflict_report(
-        self, conflicting_paths: Sequence[str]
+        self, *, conflicting_paths: Sequence[str]
     ) -> MaintenanceHandBackPost:
         """
         Write the comment telling this branch's owner that integrating the parent conflicts.
@@ -436,7 +522,19 @@ class BranchUnderRestack:
             "somewhere again.",
         )
 
-    def hand_back(self, report: MaintenanceHandBackPost) -> str:
+    @property
+    def gone_parent_is_reported(self) -> bool:
+        """:return: Whether the branch is handed back to its owner and a comment told
+        them that this parent is gone."""
+        if self.configuration.needs_resolution_label not in self.branch.labels:
+            return False
+        finding = self.write_gone_parent_report().needs_resolution
+        return any(
+            MaintenanceHandBackPost.opens_with_marker(markdown=body) and finding in body
+            for body in self.fork.comment_bodies(number=self.branch.pull_request_number)
+        )
+
+    def hand_back(self, *, report: MaintenanceHandBackPost) -> str:
         """
         Hand this branch back to its owner: label it, then tell them why.
 
@@ -447,32 +545,26 @@ class BranchUnderRestack:
         :return: The URL of the comment posted.
         """
         self.fork.replace_labels(
-            self.branch.pull_request_number,
-            LabelWrite.replacing(
-                self.branch.labels,
+            number=self.branch.pull_request_number,
+            labels=LabelWrite.replacing(
+                current=self.branch.labels,
                 added=[self.configuration.needs_resolution_label],
             ).labels,
         )
-        return self.fork.add_comment(self.branch.pull_request_number, report)
+        return self.fork.add_comment(
+            number=self.branch.pull_request_number, post=report
+        )
 
 
 # %% merges a restack replaces
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SupersededMerges:
     """
-    The merges at a branch's tip that a restack made and that only brought in what the
-    branch is about to hold anyway.
-
-    Every restack merges the parent's moved tip in, so a branch waiting through many
-    passes would collect one merge per pass. A merge is superseded when a restack made it,
-    the parent and the branch's own line beneath it together hold every change it brought
-    in, and its content is exactly what merging its two parents produces - so it carries
-    no work of its own, and merging the parent's current tip into the commit beneath it
-    reproduces everything it held. A restack's merge carries both
-    :class:`CommitTrailer` trailers, the commit one naming the parent commit it merged in;
-    a merge a person made, even one reusing a restack's message, is never superseded.
+    The merges at a branch's tip a restack made, carrying both :class:`CommitTrailer`
+    trailers, whose content merging their two parents reproduces and that bring in nothing
+    the parent and the branch's own line do not hold.
     """
 
     git: GitCommandRunner
@@ -485,7 +577,7 @@ class SupersededMerges:
     The fork's copy of the parent about to be integrated.
     """
 
-    def replacement_start_points(self, tip: str) -> list[str]:
+    def replacement_start_points(self, *, tip: str) -> list[str]:
         """
         :param tip: The branch's published tip.
         :return: The commit beneath each superseded merge at *tip*, deepest first, so a
@@ -493,28 +585,33 @@ class SupersededMerges:
         """
         start_points = []
         commit = tip
-        while self.is_superseded(commit):
-            commit = self.git.parents_of(commit)[0]
+        while self.is_superseded(commit=commit):
+            commit = self.git.parents_of(commit=commit)[0]
             start_points.append(commit)
         return start_points[::-1]
 
-    def is_superseded(self, commit: str) -> bool:
+    def is_superseded(self, *, commit: str) -> bool:
         """:param commit: A commit on the branch's own line.
         :return: Whether it is a restack's merge the parent's current tip supersedes."""
-        match self.git.parents_of(commit):
+        match self.git.parents_of(commit=commit):
             case (own_line, merged_in):
                 return (
-                    self.git.trailer_value(commit, CommitTrailer.RESTACKED_PARENT) != ""
+                    self.git.trailer_value(
+                        commit=commit, trailer=CommitTrailer.RESTACKED_PARENT
+                    )
+                    != ""
                     and self.git.trailer_value(
-                        commit, CommitTrailer.RESTACKED_PARENT_COMMIT
+                        commit=commit, trailer=CommitTrailer.RESTACKED_PARENT_COMMIT
                     )
                     == merged_in
-                    and not self.git.contains(own_line, self.parent_reference)
-                    and self.git.adds_only_merges(
-                        merged_in, self.parent_reference, own_line
+                    and not self.git.contains(
+                        candidate=own_line, descendant=self.parent_reference
                     )
-                    and self.git.automatic_merge_tree(own_line, merged_in)
-                    == self.git.tree_of(commit)
+                    and self.git.adds_only_merges(
+                        self.parent_reference, own_line, candidate=merged_in
+                    )
+                    and self.git.automatic_merge_tree(first=own_line, second=merged_in)
+                    == self.git.tree_of(commit=commit)
                 )
             case _:
                 return False
@@ -523,19 +620,15 @@ class SupersededMerges:
 # %% the steps themselves
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestackStep(ABC):
     """
-    One step of a branch's restack.
-
-    A step either concludes the branch - returning the outcome its owner acts on - or
-    returns nothing and lets the next step run. Adding a step is writing a subclass and
-    placing it in :func:`basstler.maintenance.restack_procedure.restack_steps`, whose order is
-    the procedure.
+    One step of a branch's restack, which either concludes the branch with an outcome or
+    returns nothing to let the next step run.
     """
 
     @abstractmethod
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """
         Carry out this step.
 
@@ -544,101 +637,153 @@ class RestackStep(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WithholdBranchStillConflicting(RestackStep):
     """
-    Leaves a branch alone while it is still conflicted from an earlier pass.
+    Leaves a branch alone while what an earlier pass handed it back for still stands.
 
-    Clears the label as a side effect when it is not, since that is what lets the branch
-    rejoin the pass without anybody remembering to remove it by hand.
+    Clears the label as a side effect when it does not, since that is what lets the
+    branch rejoin the pass without anybody remembering to remove it by hand. A branch
+    whose parent is gone keeps it, for :class:`ReportAParentThatIsGone` to conclude.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
-        :return: A withheld outcome while it still conflicts, otherwise ``None``."""
+        :return: A withheld outcome while there is a reason to, otherwise ``None``."""
         branch = restacking.branch
         label = restacking.configuration.needs_resolution_label
         if label not in branch.labels:
             return None
         state = PullRequestField.MERGEABLE_STATE.read(
-            restacking.fork.pull_request(branch.pull_request_number),
-            branch.pull_request_number,
+            record=restacking.fork.pull_request(number=branch.pull_request_number),
+            number=branch.pull_request_number,
         )
         if state == MergeableState.DIRTY:
             return restacking.concluded(
-                RestackOutcome.WITHHELD,
+                outcome=RestackOutcome.WITHHELD,
                 explanation="still conflicted against its base since a previous pass",
             )
+        parent = restacking.stack.effective_parent(branch=branch)
+        if parent.situation is ParentSituation.GONE:
+            return None
+        if state in (None, MergeableState.UNKNOWN):
+            return restacking.concluded(
+                outcome=RestackOutcome.WITHHELD,
+                explanation="handed back in a previous pass, and GitHub has not worked "
+                "out yet whether it conflicts with its base",
+            )
         restacking.fork.replace_labels(
-            branch.pull_request_number,
-            LabelWrite.replacing(branch.labels, removed=[label]).labels,
+            number=branch.pull_request_number,
+            labels=LabelWrite.replacing(current=branch.labels, removed=[label]).labels,
         )
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReportAParentThatIsGone(RestackStep):
     """
-    Hands back a branch whose base no longer leads anywhere.
-
-    A base whose own pull request closed without merging leaves its child unable to
-    reach the upstream at all, and no rule can say what should replace it - the work that
-    superseded it is the owner's to name. Merging it every pass would only keep building
-    on a branch nobody is going to land.
+    Hands back a branch whose base's pull request closed without merging, for its owner to
+    name what replaces it.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: A gone-parent outcome when nothing carries its base, otherwise
             ``None``."""
-        situation = restacking.stack.effective_parent(restacking.branch).situation
+        situation = restacking.stack.effective_parent(
+            branch=restacking.branch
+        ).situation
         if situation is not ParentSituation.GONE:
             return None
-        return restacking.conflict_response.answer_gone_parent(restacking)
+        return restacking.conflict_response.answer_gone_parent(restacking=restacking)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkipBranchAlreadyCurrent(RestackStep):
     """
     Leaves a branch alone when its parent's tip is already contained in it.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: An up-to-date outcome when nothing has to move, otherwise ``None``."""
         if restacking.git.contains(
-            restacking.parent_reference, restacking.branch_reference
+            candidate=restacking.parent_reference,
+            descendant=restacking.published_commit.object_hash,
         ):
-            return restacking.concluded(RestackOutcome.UP_TO_DATE)
+            return restacking.concluded(outcome=RestackOutcome.UP_TO_DATE)
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LeaveUnpublishedLocalCommits(RestackStep):
     """
     Leaves a branch alone while the checkout holds commits on it that the fork lacks.
 
-    A restack starts from the fork's copy and moves the checkout's own copy of the
-    branch there, so anything only the checkout has - a resolved conflict not yet pushed
-    - would be dropped without a word.
+    A restack starts from the fork's copy, so what it publishes would lack anything only
+    the checkout has, such as a resolved conflict not yet pushed.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: An unpublished-local-commits outcome when the checkout's copy is not
-            contained in the fork's, otherwise ``None``."""
+            contained in the fork's and never was the fork's, otherwise ``None``."""
         git = restacking.git
-        local = git.local_commit(restacking.branch.name)
-        if local is None or git.contains(local, restacking.branch_reference):
+        local = git.local_commit(branch=restacking.branch.name)
+        published = restacking.published_commit.object_hash
+        if (
+            local is None
+            or git.contains(candidate=local, descendant=published)
+            or git.has_been_at(reference=restacking.branch_reference, commit=local)
+        ):
             return None
         return restacking.concluded(
-            RestackOutcome.UNPUBLISHED_LOCAL_COMMITS,
+            outcome=RestackOutcome.UNPUBLISHED_LOCAL_COMMITS,
             explanation=f"this checkout holds commits on it the fork lacks (at {local})"
             "; publish or discard them, then run the pass again",
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
+class RefuseWithoutTheSharedHistory(RestackStep):
+    """
+    Leaves a branch alone where this clone does not hold the history telling the parent's
+    commits from the branch's own: restacked without it, a branch may bring back what the
+    parent has since deleted.
+    """
+
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
+        """:param restacking: The branch being restacked.
+        :return: A failure outcome saying how to get the missing history, ``None`` when
+            none is missing or git itself refuses the merge without a common commit."""
+        git = restacking.git
+        parent = restacking.parent_reference
+        published = restacking.published_commit.object_hash
+        remote = restacking.configuration.fork_remote
+        rebases = restacking.strategy is IntegrationStrategy.REBASE
+        # A rebase replays each commit the clone does not see in the parent.
+        lacks_history = (
+            bool(git.cut_off_commits(parent, published))
+            if rebases
+            else git.may_miss_a_common_commit(first=parent, second=published)
+        )
+        if lacks_history:
+            return restacking.concluded(
+                outcome=RestackOutcome.INTEGRATION_FAILED,
+                explanation="this clone holds only the latest part of the history, too "
+                f"little to tell what '{restacking.parent}' already has; get the rest "
+                f"with 'git fetch --unshallow {remote}', then run the pass again - if it "
+                f"says the same, '{remote}' lacks that history too",
+            )
+        if rebases and not git.share_history(first=parent, second=published):
+            return restacking.concluded(
+                outcome=RestackOutcome.INTEGRATION_FAILED,
+                explanation=f"it and '{restacking.parent}' share no commit",
+            )
+        return None
+
+
+@dataclass(frozen=True, kw_only=True)
 class IntegrateParent(RestackStep):
     """
     Integrates the parent's tip, answering a conflict through the branch's
@@ -659,88 +804,100 @@ class IntegrateParent(RestackStep):
     fix - so they are reported as a plain failure of the pass instead.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: A conflict outcome when the parent left unmerged paths, a failure
             outcome when the integration failed without any, otherwise ``None``."""
         git = restacking.git
-        integration = self._integrate(restacking)
+        integration = self._integrate(restacking=restacking)
         if integration.succeeded:
             return None
         conflicting = git.unmerged_paths()
-        git.abandon(restacking.strategy)
+        git.abandon(strategy=restacking.strategy)
         if not conflicting:
             return restacking.concluded(
-                RestackOutcome.INTEGRATION_FAILED,
+                outcome=RestackOutcome.INTEGRATION_FAILED,
                 explanation=integration.error_output,
             )
-        return restacking.conflict_response.answer(restacking, conflicting)
+        return restacking.conflict_response.answer(
+            restacking=restacking, conflicting_paths=conflicting
+        )
 
     @classmethod
-    def _integrate(cls, restacking: BranchUnderRestack) -> GitCommandResult:
+    def _integrate(cls, *, restacking: BranchUnderRestack) -> GitCommandResult:
         """
         :param restacking: The branch being restacked.
         :return: The integration that stands - the deepest merge replacing superseded
             merges that succeeded, otherwise the one onto the published tip.
         """
-        tip = restacking.branch_reference
+        tip = restacking.published_commit.object_hash
         if restacking.strategy is IntegrationStrategy.REBASE:
-            return cls._integrate_onto(restacking, tip)
-        superseded = SupersededMerges(restacking.git, restacking.parent_reference)
-        for start_point in superseded.replacement_start_points(tip):
-            replacing = cls._integrate_onto(restacking, start_point)
+            return cls._integrate_onto(restacking=restacking, start_point=tip)
+        superseded = SupersededMerges(
+            git=restacking.git, parent_reference=restacking.parent_reference
+        )
+        for start_point in superseded.replacement_start_points(tip=tip):
+            if restacking.git.may_miss_a_common_commit(
+                first=restacking.parent_reference, second=start_point
+            ):
+                continue
+            replacing = cls._integrate_onto(
+                restacking=restacking, start_point=start_point
+            )
             if replacing.succeeded:
                 return replacing
-            restacking.git.abandon(restacking.strategy)
-        return cls._integrate_onto(restacking, tip)
+            restacking.git.abandon(strategy=restacking.strategy)
+        return cls._integrate_onto(restacking=restacking, start_point=tip)
 
     @staticmethod
     def _integrate_onto(
-        restacking: BranchUnderRestack, start_point: str
+        *, restacking: BranchUnderRestack, start_point: str
     ) -> GitCommandResult:
         """
         :param restacking: The branch being restacked.
-        :param start_point: The commit to put the branch at before integrating.
+        :param start_point: The commit to check out before integrating.
         :return: The finished integration of the parent's tip.
         """
         git = restacking.git
-        git.checkout(restacking.branch.name, start_point)
+        git.check_out_detached(reference=start_point)
         if restacking.strategy is IntegrationStrategy.REBASE:
-            return git.rebase(restacking.parent_reference)
-        return git.merge(restacking.parent_reference, restacking.merge_message)
+            return git.rebase(reference=restacking.parent_reference)
+        return git.merge(
+            reference=restacking.parent_reference, message=restacking.merge_message
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RefuseAnUnsafeMove(RestackStep):
     """
     Puts the push through the checks before it is made, without exception.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome | None:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: A refused outcome carrying every reason, otherwise ``None``."""
-        checks = CommitMoveChecks(
-            stack=restacking.checks.stack,
-            checked_out_branch=restacking.git.checked_out_branch(),
-            is_ancestor=restacking.checks.is_ancestor,
-        )
         refusals = tuple(
             refusal.reason
-            for refusal in checks.refusals(
-                ProposedCommitMove(
+            for refusal in restacking.checks.refusals(
+                move=ProposedCommitMove(
                     action=CommitMoveAction.RESTACK,
                     source=restacking.branch.name,
                     destination=restacking.branch.name,
                     destination_remote=restacking.configuration.fork_remote,
+                    detached_commit=GitCommit(
+                        object_hash=restacking.git.commit_at(reference="HEAD")
+                    ),
                 )
             )
         )
         if refusals:
-            return restacking.concluded(RestackOutcome.REFUSED, refusals=refusals)
+            return restacking.concluded(
+                outcome=RestackOutcome.REFUSED, refusals=refusals
+            )
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PublishBranch(RestackStep):
     """
     Publishes the integrated branch, reporting rather than forcing a rejection.
@@ -749,25 +906,29 @@ class PublishBranch(RestackStep):
     is the one rewrite a merge publishes - under a lease, like a rebase.
     """
 
-    def attempt(self, restacking: BranchUnderRestack) -> BranchOutcome:
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome:
         """:param restacking: The branch being restacked.
         :return: What became of the push - this step always concludes the branch."""
         git = restacking.git
         push = git.push(
-            ProposedPush.publishing(
-                restacking.configuration.fork_remote,
-                restacking.branch.name,
-                restacking.strategy,
+            proposed=ProposedPush.publishing(
+                remote=restacking.configuration.fork_remote,
+                branch=restacking.branch.name,
+                strategy=restacking.strategy,
                 replaces_superseded_merges=not git.contains(
-                    restacking.branch_reference, "HEAD"
+                    candidate=restacking.published_commit.object_hash,
+                    descendant="HEAD",
                 ),
+                published_commit=restacking.published_commit,
             )
         )
         if not push.succeeded:
             return restacking.concluded(
-                RestackOutcome.PUSH_REJECTED, explanation=push.error_output
+                outcome=RestackOutcome.PUSH_REJECTED, explanation=push.error_output
             )
-        git.fetch(restacking.configuration.fork_remote, restacking.branch.name)
+        git.fetch_tracked_branches(
+            restacking.branch.name, remote=restacking.configuration.fork_remote
+        )
         return restacking.concluded(
-            RestackOutcome.PUSHED, pushed_commit=git.commit_at("HEAD")
+            outcome=RestackOutcome.PUSHED, pushed_commit=git.commit_at(reference="HEAD")
         )

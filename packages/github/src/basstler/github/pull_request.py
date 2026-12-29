@@ -4,6 +4,8 @@ The requests GitHub's pull request endpoints read.
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from basstler.git.branch import Branch
 from basstler.class_property import classproperty
 from pydantic import field_serializer
@@ -35,6 +37,7 @@ class NewPullRequest(GitHubWrite, PullRequestOpening):
     def path(self) -> str:
         return self.base.repository.pull_requests_path
 
+    @called_positionally
     @field_serializer("base")
     def _base_name(self, base: Branch[Repository]) -> str:
         """
@@ -43,13 +46,14 @@ class NewPullRequest(GitHubWrite, PullRequestOpening):
         """
         return base.name
 
+    @called_positionally
     @field_serializer("head")
     def _head_name(self, head: Branch[Repository]) -> str:
         """
         :param head: :attr:`head`.
         :return: Its name as the base's repository names it.
         """
-        return self.base.repository.head_name(head)
+        return self.base.repository.head_name(head=head)
 
 
 # %% editing a pull request
@@ -71,7 +75,7 @@ class PullRequestDescription(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.pull_request_path(self.number)
+        return self.repository.pull_request_path(number=self.number)
 
 
 class PullRequestBase(IssueWrite):
@@ -91,8 +95,9 @@ class PullRequestBase(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.pull_request_path(self.number)
+        return self.repository.pull_request_path(number=self.number)
 
+    @called_positionally
     @field_serializer("base")
     def _base_name(self, base: Branch[Repository]) -> str:
         """

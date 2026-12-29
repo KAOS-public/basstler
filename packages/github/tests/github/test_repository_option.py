@@ -28,8 +28,8 @@ def test_a_repeated_option_collects_each_repository_in_order():
     _, bound, _ = app.parse_args(["--repository", "owner/a", "--repository", "owner/b"])
 
     assert bound.kwargs["repository"] == (
-        Repository("owner", "a"),
-        Repository("owner", "b"),
+        Repository(owner="owner", name="a"),
+        Repository(owner="owner", name="b"),
     )
 
 

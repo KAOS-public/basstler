@@ -15,7 +15,7 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 # %% the client
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IssueOpeningClient(RecordedGitHubClient):
     """
     Records every write, and answers the opening of an issue with :attr:`opened_issue`.
@@ -26,12 +26,12 @@ class IssueOpeningClient(RecordedGitHubClient):
     The issue GitHub answers an opening with, as its API returns it.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         """
         Like :meth:`RecordedGitHubClient.attempt_send`, but an opened issue is answered
         with :attr:`opened_issue`.
         """
-        super().attempt_send(write)
+        super().attempt_send(write=write)
         if isinstance(write, NewIssue):
-            return GitHubResponse(self.opened_issue)
-        return GitHubResponse(write.to_json())
+            return GitHubResponse(body=self.opened_issue)
+        return GitHubResponse(body=write.to_json())

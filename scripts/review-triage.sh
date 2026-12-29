@@ -3,8 +3,8 @@
 # triage: which files a reviewer has to read, and which change only mechanically.
 #
 # Runs from any directory and needs only git, bash and either uv or Python 3.12+. The first
-# run installs basstler into its own environment and keeps a clone of the repository to
-# fetch the pull requests into; later runs reuse both.
+# run installs basstler from a clone of its workspace into its own environment and keeps
+# a clone of the repository to fetch the pull requests into; later runs reuse all three.
 #
 # Usage:
 #   review-triage.sh <pull request URL> [--mark-viewed] [--verbose] [-- <option>...]
@@ -32,11 +32,16 @@
 # Environment:
 #   GH_TOKEN or GITHUB_TOKEN  the GitHub credential; `gh auth token` when neither is set
 #   BASSTLER_REF              the basstler branch, tag or commit to run (default: main)
+#   BASSTLER_REPOSITORY       the basstler repository to install it from, such as a fork
+#                             (default: KAOS-repositories/basstler on GitHub)
 #   BASSTLER_HOME             where the environment and clones are kept
 #                             (default: ~/.cache/basstler-review-triage)
+#   BASSTLER_GIT_PROTOCOL     ssh or https, how git reaches the repository to push the
+#                             personal notes (default: gh's git_protocol, else https);
+#                             over https git authenticates with the GitHub credential
 set -euo pipefail
 
-readonly basstler_repository="https://github.com/KAOS-repositories/basstler"
+readonly basstler_repository="${BASSTLER_REPOSITORY:-https://github.com/KAOS-repositories/basstler}"
 readonly minimum_python="3.12"
 
 fail() {
@@ -94,6 +99,7 @@ command -v git >/dev/null || fail "git is not installed"
 home="${BASSTLER_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/basstler-review-triage}"
 reference="${BASSTLER_REF:-main}"
 environment="$home/environment"
+source_clone="$home/basstler"
 clone="$home/repositories/$repository"
 
 # %% basstler's environment
@@ -118,8 +124,20 @@ system_python() {
     fail "neither uv nor Python $minimum_python or later is installed"
 }
 
+# A Windows uv reads a path from its environment as Windows writes it.
+native_path() {
+    if command -v cygpath >/dev/null; then
+        cygpath --windows "$1"
+    else
+        printf '%s\n' "$1"
+    fi
+}
+
+# The workspace's distributions are installed together, so each finds the others. They
+# are reinstalled at each new commit: uv rebuilds a local one only when its project file
+# changes, and keeps the old code otherwise.
 install_basstler() {
-    local commit stamp package python
+    local commit stamp python
     commit="$reference"
     if [[ ! "$reference" =~ ^[0-9a-f]{40}$ ]]; then
         commit="$(git ls-remote "$basstler_repository" "$reference" | head -n 1 | cut -f 1)"
@@ -132,25 +150,51 @@ install_basstler() {
     if [[ -n "$verbose" ]]; then
         printf 'review-triage: installing basstler %s (%s)\n' "$reference" "${commit:0:12}" >&2
     fi
-    package="basstler @ git+$basstler_repository@$commit"
     mkdir -p "$home"
+    [[ -d "$source_clone/.git" ]] || git init --quiet "$source_clone"
+    git -C "$source_clone" fetch --quiet --depth 1 "$basstler_repository" "$commit"
+    git -C "$source_clone" checkout --quiet --force --detach FETCH_HEAD
     if command -v uv >/dev/null; then
-        [[ -d "$environment" ]] || uv venv --quiet --python ">=$minimum_python" "$environment"
-        uv pip install --quiet --python "$(environment_python)" --reinstall-package basstler "$package"
+        UV_PROJECT_ENVIRONMENT="$(native_path "$environment")" uv sync --quiet --frozen \
+            --package basstler --no-dev --no-editable --reinstall --project "$source_clone"
     else
         python="$(system_python)"
         [[ -d "$environment" ]] || "$python" -m venv "$environment"
-        "$(environment_python)" -m pip install --quiet --upgrade --force-reinstall --no-deps "$package"
-        "$(environment_python)" -m pip install --quiet "$package"
+        "$(environment_python)" -m pip install --quiet --upgrade "$source_clone"/packages/*
     fi
     printf '%s\n' "$commit" >"$stamp"
 }
 
 # %% the repository's clone and pull requests
 
+# The protocol gh is configured with, so a user set up for SSH pushes over SSH.
+git_protocol() {
+    local protocol="${BASSTLER_GIT_PROTOCOL:-}"
+    if [[ -z "$protocol" ]] && command -v gh >/dev/null; then
+        protocol="$(gh config get git_protocol 2>/dev/null || true)"
+    fi
+    case "${protocol:-https}" in
+    ssh | https) printf '%s\n' "${protocol:-https}" ;;
+    *) fail "BASSTLER_GIT_PROTOCOL must be ssh or https, not $protocol" ;;
+    esac
+}
+
+# Over https, git answers GitHub with the same credential the API calls use instead of
+# asking for a password, which GitHub refuses. The empty helper drops any other helper.
+readonly token_credential_helper='!f() {
+    [ "$1" = get ] || exit 0
+    token="${GH_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}}"
+    [ -n "$token" ] && printf "username=x-access-token\npassword=%s\n" "$token"
+}; f'
+
 # basstler falls back to the clone's origin for the repositories it is not given.
 prepare_clone() {
-    local remote_url="https://github.com/$repository.git"
+    local protocol remote_url="https://github.com/$repository.git"
+    # Assigned on its own, so a refused protocol stops the script.
+    protocol="$(git_protocol)"
+    if [[ "$protocol" == "ssh" ]]; then
+        remote_url="git@github.com:$repository.git"
+    fi
     if [[ ! -d "$clone/.git" ]]; then
         mkdir -p "$clone"
         git -C "$clone" init --quiet
@@ -160,6 +204,9 @@ prepare_clone() {
     else
         git -C "$clone" remote add origin "$remote_url"
     fi
+    git -C "$clone" config --unset-all credential.https://github.com.helper || true
+    git -C "$clone" config --add credential.https://github.com.helper ""
+    git -C "$clone" config --add credential.https://github.com.helper "$token_credential_helper"
 }
 
 open_pull_requests() {
@@ -185,7 +232,7 @@ triage() {
     if [[ "$command_name" == "mark-viewed" && -z "$verbose" ]]; then
         output_options=(--summary-only)
     fi
-    (cd "$clone" && "$(environment_python)" -m basstler review-triage "$command_name" "$1" \
+    (cd "$clone" && GIT_TERMINAL_PROMPT=0 "$(environment_python)" -m basstler review-triage "$command_name" "$1" \
         --repository "$repository" \
         ${output_options[@]+"${output_options[@]}"} ${passed_on[@]+"${passed_on[@]}"})
 }

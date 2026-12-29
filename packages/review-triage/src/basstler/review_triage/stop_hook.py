@@ -27,7 +27,7 @@ from basstler.review_triage.command_line import mark_viewed
 # %% the pull request of the session
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SessionPullRequest(HasRepository):
     """
     The open pull request of the branch a session has checked out in its repository, and
@@ -50,7 +50,7 @@ class SessionPullRequest(HasRepository):
         The file recording the head the files were last marked viewed at.
         """
         return self.git.repository_state_path(
-            ReviewTriageStateLocation.VIEWED_MARKING_STAMP
+            location=ReviewTriageStateLocation.VIEWED_MARKING_STAMP
         )
 
     def unmarked(self) -> RestPullRequestSummary | None:
@@ -63,16 +63,18 @@ class SessionPullRequest(HasRepository):
         if not branch:
             return None
         pages = self.client.get_pages(
-            self.repository.open_pull_requests_from_branch_path(branch)
+            path=self.repository.open_pull_requests_from_branch_path(branch=branch)
         )
         listed = [
-            RestPullRequestSummary.from_json(entry) for page in pages for entry in page
+            RestPullRequestSummary.from_json(data=entry)
+            for page in pages
+            for entry in page
         ]
         if not listed:
             return None
         pull_request = listed[0]
         marked = self.marked_head()
-        if marked is not None and marked.is_at(pull_request):
+        if marked is not None and marked.is_at(other=pull_request):
             return None
         return pull_request
 
@@ -84,17 +86,19 @@ class SessionPullRequest(HasRepository):
         if not self.stamp.exists():
             return None
         return PullRequestAtHead.from_json(
-            json.loads(self.stamp.read_text(encoding="utf-8"))
+            data=json.loads(self.stamp.read_text(encoding="utf-8"))
         )
 
-    def record_marked(self, pull_request: RestPullRequestSummary) -> None:
+    def record_marked(self, *, pull_request: RestPullRequestSummary) -> None:
         """
         :param pull_request: The pull request whose files were just marked viewed, at
             the head it has now.
         """
         self.stamp.parent.mkdir(parents=True, exist_ok=True)
         self.stamp.write_text(
-            json.dumps(PullRequestAtHead.from_json(pull_request.to_json()).to_json()),
+            json.dumps(
+                PullRequestAtHead.from_json(data=pull_request.to_json()).to_json()
+            ),
             encoding="utf-8",
         )
 
@@ -102,7 +106,7 @@ class SessionPullRequest(HasRepository):
 # %% the turn's end
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkViewedStep(TurnEndStep):
     """
     Marks the checked-out branch's pull request viewed, unless it already is at its
@@ -114,14 +118,16 @@ class MarkViewedStep(TurnEndStep):
         return TurnEndPhase.ACT_ON_PUSHED_WORK
 
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
-        git = GitCommandRunner(project_root)
+        git = GitCommandRunner(working_directory=project_root)
         session = SessionPullRequest(
-            Repository.from_name_or_remote(None, git), git, GitHubRestClient()
+            repository=Repository.from_name_or_remote(name=None, git=git),
+            git=git,
+            client=GitHubRestClient(),
         )
         pull_request = session.unmarked()
         if pull_request is not None:
             mark_viewed(pull_request.number)
-            session.record_marked(pull_request)
+            session.record_marked(pull_request=pull_request)
         return None

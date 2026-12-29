@@ -46,7 +46,7 @@ from basstler.upstream_reviews.mirror.refresh import (
 )
 from basstler.upstream_reviews.mirror.target import ForkPullRequestTarget
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -105,25 +105,34 @@ def refresh(
     :param project_root: The clone, the working directory when not given.
     :return: :attr:`MirrorExitCode.SUCCESS` once a run has started.
     """
-    fork_repository = Repository.parse(fork)
+    fork_repository = Repository.parse(text=fork)
     github = GitHubRestClient()
     fork_pull_request = ForkPullRequestTarget.from_command_line(
-        fork_repository, pull_request, branch
-    ).find(github)
+        fork=fork_repository, pull_request=pull_request, branch=branch
+    ).find(github=github)
     refreshes = MirrorRefreshes(
-        fork_repository,
-        RemoteBranch(
-            GitHubRemote(GitCommandRunner(project_root or Path.cwd()), remote),
-            ActionBranch.NAME,
+        fork=fork_repository,
+        action_branch=RemoteBranch(
+            repository=GitHubRemote(
+                git=GitCommandRunner(working_directory=project_root or Path.cwd()),
+                location=remote,
+            ),
+            name=ActionBranch.NAME,
         ),
-        Repository.parse(upstream),
+        upstream=Repository.parse(text=upstream),
     )
     installed = refreshes.installed_commit()
     if installed is None:
-        raise MirrorNotInstalled(remote)
-    commit = refreshes.commit_refresh(installed, fork_pull_request)
-    refreshes.push_refresh(commit, fork_pull_request).raise_if_failed()
-    run = MirrorRunStart(refreshes, fork_pull_request, github).started_run(commit)
+        raise MirrorNotInstalled(remote=remote)
+    commit = refreshes.commit_refresh(
+        installed=installed, fork_pull_request=fork_pull_request
+    )
+    refreshes.push_refresh(
+        commit=commit, fork_pull_request=fork_pull_request
+    ).raise_if_failed()
+    run = MirrorRunStart(
+        refreshes=refreshes, fork_pull_request=fork_pull_request, runs=github
+    ).started_run(commit=commit)
     logger.info(
         f"Refreshing the upstream review of #{fork_pull_request.number} in "
         f"{run.web_url}; read it once that run ends."
@@ -144,19 +153,21 @@ def read(
     :return: :attr:`MirrorExitCode.SUCCESS`, also when nothing is mirrored yet: the
         line printed says so.
     """
-    fork_repository = Repository.parse(fork)
+    fork_repository = Repository.parse(text=fork)
     github = GitHubRestClient()
     fork_pull_request = ForkPullRequestTarget.from_command_line(
-        fork_repository, pull_request, branch
-    ).find(github)
-    comment = StickyComment(fork_pull_request, UpstreamReviewsPost).find(github)
+        fork=fork_repository, pull_request=pull_request, branch=branch
+    ).find(github=github)
+    comment = StickyComment(
+        issue=fork_pull_request, post_type=UpstreamReviewsPost
+    ).find(github=github)
     if comment is None:
         logger.info(
             f"No upstream review is mirrored on #{fork_pull_request.number} yet: its branch was never "
             "contributed, or no refresh has run since."
         )
         return MirrorExitCode.SUCCESS
-    post = UpstreamReviewsPost.from_markdown(comment.body)
+    post = UpstreamReviewsPost.from_markdown(markdown=comment.body)
     logger.info(
         f"Mirrored {comment.updated_at.isoformat()} {post.mirrored} "
         f"<{comment.web_url}>\n\n{post.report}"
@@ -177,16 +188,17 @@ def publish(
     :param refresh_file: The pushed refresh.
     :return: :attr:`MirrorExitCode.SUCCESS`.
     """
-    fork_repository = Repository.parse(fork)
+    fork_repository = Repository.parse(text=fork)
     publication = MirrorPublication(
-        fork_repository,
-        MirrorRefresh.from_json(
-            json.loads(TextFile(refresh_file).read()), HasRepository(fork_repository)
+        fork=fork_repository,
+        refresh=MirrorRefresh.from_json(
+            data=json.loads(TextFile(path=refresh_file).read()),
+            read=HasRepository(repository=fork_repository),
         ),
-        run,
-        GitHubRestClient(),
-        GitHubCommandLineClient(),
-        GitHubCommandLineClient(
+        run=run,
+        github=GitHubRestClient(),
+        graphql=GitHubCommandLineClient(),
+        failed_jobs=GitHubCommandLineClient(
             token=UpstreamReviewsVariable.UPSTREAM_READ_TOKEN.read() or None
         ),
     )
