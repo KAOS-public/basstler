@@ -45,6 +45,10 @@ from basstler.review_triage.outputs import (
 )
 from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.review_samples import ReviewSampling
+from basstler.review_triage.reviewed_pull_requests import (
+    ReviewedPullRequests,
+    ReviewsMarking,
+)
 from basstler.review_triage.rules import (
     ReviewTriageSettings,
     RuleSelection,
@@ -56,7 +60,7 @@ from basstler.review_triage.viewed_request import (
     MarkViewedRequest,
     ViewedMarkingRoutes,
 )
-from basstler.review_triage.viewed_setup import MarkViewedSetup
+from basstler.review_triage.viewed_setup import MarkViewedSetup, ReviewsSchedule
 from basstler.review_triage.viewed_states import ViewedFilesTriage, ViewedStateStart
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
@@ -446,6 +450,52 @@ def mark_viewed(
     return ReviewTriageExitCode.SUCCESS
 
 
+@review_triage_app.command(name=ReviewTriageCommand.MARK_VIEWED_IN_REVIEWS)
+def mark_viewed_in_reviews(
+    *,
+    repository: str | None = None,
+    select_rule: tuple[TriageRule, ...] = (),
+    ignore_rule: tuple[TriageRule, ...] = (),
+    samples: bool = True,
+) -> ReviewTriageExitCode:
+    """
+    Mark viewed, for the logged-in account, the mechanical files of every open pull
+    request on a repository that asks it for a review or that it reviewed, each file
+    from where that account last viewed it.
+
+    :param repository: The repository as ``owner/name``; the checkout's ``origin`` by
+        default.
+    :param select_rule: A rule to turn on, adding to the checkout's
+        ``[tool.basstler.review-triage]`` settings in ``pyproject.toml``; repeatable.
+    :param ignore_rule: A rule to turn off, one on by default included, outranking
+        those settings; repeatable.
+    :param samples: Leave one mechanical file showing each rename for review;
+        ``--no-samples`` leaves none.
+    :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
+    :raises GraphQLErrorsReturned: Once every pull request was tried, if any was
+        refused.
+    """
+    git = GitCommandRunner(working_directory=Path.cwd())
+    github = GitHubRestClient()
+    reviewed = ReviewedPullRequests(
+        repository=Repository.from_name_or_remote(name=repository, git=git)
+    )
+    ReviewsMarking(repository=reviewed.repository, github=github, git=git).mark(
+        outcomes=(
+            TriagePublication(
+                pull_request=reference.number,
+                repository=reference.repository.full_name,
+                rule_options=RuleSelection(
+                    select=frozenset(select_rule), ignore=frozenset(ignore_rule)
+                ),
+                leaves_samples=samples,
+            ).outcome()
+            for reference in reviewed.references(github=github)
+        )
+    )
+    return ReviewTriageExitCode.SUCCESS
+
+
 @review_triage_app.command(name=ReviewTriageCommand.REQUEST_MARK_VIEWED)
 def request_mark_viewed(
     pull_request: int,
@@ -489,6 +539,7 @@ def set_up_mark_viewed(
     workflow_repository: str | None = None,
     repository: str | None = None,
     branch_or_tag: str = BasstlerProject.default_branch.name,
+    in_reviews_schedule: str | None = None,
 ) -> ReviewTriageExitCode:
     """
     Set a repository's Actions up to mark files viewed, as far as a command can, and
@@ -499,17 +550,23 @@ def set_up_mark_viewed(
     :param repository: The repository the pull requests are opened on; the workflow
         repository's parent, or itself, by default.
     :param branch_or_tag: The basstler branch or tag the installed workflow runs.
+    :param in_reviews_schedule: A cron expression, in UTC, on which the workflow also
+        marks every open pull request on *repository*, which then has to be named, that
+        the token's owner reviews.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
+    :raises ReviewedRepositoryUnnamed: If a schedule is given without *repository*.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
+    pull_request_repository = Repository.parse(text=repository) if repository else None
     setup = MarkViewedSetup(
         workflow_repository=Repository.from_name_or_remote(
             name=workflow_repository, git=git
         ),
-        pull_request_repository=Repository.parse(text=repository)
-        if repository
-        else None,
+        pull_request_repository=pull_request_repository,
         branch_or_tag=branch_or_tag,
+        reviews_schedule=ReviewsSchedule.from_arguments(
+            cron_expression=in_reviews_schedule, repository=pull_request_repository
+        ),
     )
     logger.info(setup.run(client=GitHubRestClient()))
     return ReviewTriageExitCode.SUCCESS

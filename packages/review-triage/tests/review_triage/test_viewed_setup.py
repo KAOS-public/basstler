@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from basstler.github.actions_secret import ActionsSecret
 from basstler.github.permission_level import PermissionLevel
@@ -40,13 +41,20 @@ from basstler.github.user_steps import (
     SyncFork,
 )
 from basstler.locations import WorkflowLocation
-from basstler.review_triage.exceptions import MarkViewedWorkflowRefused
+from basstler.review_triage.exceptions import (
+    MarkViewedWorkflowRefused,
+    ReviewedRepositoryUnnamed,
+)
+from basstler.review_triage.locations import ReviewTriageWorkflowLocation
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.review_triage.viewed_setup import (
     MarkViewedSetup,
+    ReviewsSchedule,
     ProposalBranch,
     SetupState,
 )
+
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
@@ -604,6 +612,75 @@ def test_the_workflow_runs_only_when_started(tmp_path: Path):
     assert [trigger.event for trigger in Workflow.at(path=written).triggers] == [
         TriggerEvent.WORKFLOW_DISPATCH
     ]
+
+
+# %% every pull request the token's owner reviews, on a schedule
+
+
+@pytest.fixture
+def reviews_schedule() -> ReviewsSchedule:
+    """
+    :return: Marking the reviews on :data:`UPSTREAM` weekly.
+    """
+    return ReviewsSchedule(repository=UPSTREAM, cron_expression="41 6 * * 1")
+
+
+@pytest.fixture
+def scheduled_caller(reviews_schedule: ReviewsSchedule) -> str:
+    """
+    :return: The caller workflow of a setup that also marks the reviews.
+    """
+    return MarkViewedSetup(
+        workflow_repository=FORK, reviews_schedule=reviews_schedule
+    ).caller_workflow
+
+
+def test_the_workflow_also_runs_on_the_schedule_asked_for(
+    scheduled_caller: str, reviews_schedule: ReviewsSchedule, tmp_path: Path
+):
+    """
+    The schedule is one more event the workflow runs on.
+    """
+    written = tmp_path / WorkflowLocation.MARK_VIEWED.name
+    TextFile(path=written).write(text=scheduled_caller)
+    assert [trigger.event for trigger in Workflow.at(path=written).triggers] == [
+        TriggerEvent.WORKFLOW_DISPATCH,
+        TriggerEvent.SCHEDULE,
+    ]
+    assert f'- cron: "{reviews_schedule.cron_expression}"' in scheduled_caller
+
+
+def test_a_scheduled_run_marks_the_reviews_on_the_scheduled_repository(
+    scheduled_caller: str,
+):
+    """
+    A run the schedule starts is given no inputs, so the workflow names the repository.
+    """
+    (job,) = yaml.safe_load(scheduled_caller)["jobs"].values()
+
+    assert job["with"]["repository"] == (
+        f"${{{{ inputs.repository || '{UPSTREAM.full_name}' }}}}"
+    )
+
+
+def test_the_reusable_workflow_takes_a_run_naming_no_pull_request():
+    """
+    The pull request is optional, since a scheduled run names none.
+    """
+    path = RepositoryLocation.ROOT / ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED
+    # YAML 1.1 reads the bare key "on" as true.
+    triggers = yaml.safe_load(TextFile(path=path).read())[True]
+    pull_request = triggers["workflow_call"]["inputs"]["pull_request"]
+
+    assert (pull_request["required"], pull_request["default"]) == (False, "")
+
+
+def test_a_schedule_without_the_repository_it_marks_is_refused():
+    """
+    A schedule needs the repository named, since a scheduled run is given none.
+    """
+    with pytest.raises(ReviewedRepositoryUnnamed):
+        ReviewsSchedule.from_arguments(cron_expression="41 6 * * 1", repository=None)
 
 
 # %% one token for several jobs

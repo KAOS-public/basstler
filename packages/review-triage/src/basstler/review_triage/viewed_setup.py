@@ -26,7 +26,7 @@ from basstler.github.file_proposal import (
     FileProposal,
     ProposalOutcome,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import HasRepository, Repository
 from basstler.github.fork_sync import ForkFastForward
 from basstler.github.repository_details import (
     RepositoryDetails,
@@ -54,7 +54,10 @@ from basstler.review_triage.locations import (
     ReviewTriageLocation,
 )
 from basstler.render_common import TemplatePage
-from basstler.review_triage.exceptions import MarkViewedWorkflowRefused
+from basstler.review_triage.exceptions import (
+    MarkViewedWorkflowRefused,
+    ReviewedRepositoryUnnamed,
+)
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.locations import WorkflowLocation
 
@@ -110,6 +113,35 @@ class SetupStep:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ReviewsSchedule(HasRepository):
+    """
+    When to mark every open pull request on the repository that the token's owner
+    reviews.
+    """
+
+    cron_expression: str
+    """
+    The times, as a cron expression in UTC.
+    """
+
+    @classmethod
+    def from_arguments(
+        cls, *, cron_expression: str | None, repository: Repository | None
+    ) -> ReviewsSchedule | None:
+        """
+        :param cron_expression: The times, ``None`` for never.
+        :param repository: The repository the pull requests are opened on.
+        :return: The schedule, ``None`` when no times are given.
+        :raises ReviewedRepositoryUnnamed: If times are given without a repository.
+        """
+        if cron_expression is None:
+            return None
+        if repository is None:
+            raise ReviewedRepositoryUnnamed(cron_expression=cron_expression)
+        return cls(repository=repository, cron_expression=cron_expression)
+
+
+@dataclass(frozen=True, kw_only=True)
 class MarkViewedSetup(TemplatePage):
     """
     Sets one repository's Actions up to mark files viewed on another's pull requests.
@@ -129,6 +161,12 @@ class MarkViewedSetup(TemplatePage):
     branch_or_tag: str = BasstlerProject.default_branch.name
     """
     The basstler branch or tag the installed workflow runs.
+    """
+
+    reviews_schedule: ReviewsSchedule | None = None
+    """
+    When the workflow also marks every pull request the token's owner reviews, ``None``
+    for only when asked.
     """
 
     shared_uses: tuple[TokenUse, ...] = ()
@@ -173,6 +211,7 @@ class MarkViewedSetup(TemplatePage):
                 reusable_workflow=self.reusable_workflow,
                 branch_or_tag=self.branch_or_tag,
                 token_secret=ReviewTriageSecret.VIEWER_TOKEN,
+                reviews_schedule=self.reviews_schedule,
             )
             + "\n"
         )

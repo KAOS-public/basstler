@@ -70,7 +70,7 @@ from basstler.plan_site.workflows import (
     PlanSiteWorkflow,
     SiteWorkflow,
 )
-from basstler.review_triage.viewed_setup import MarkViewedSetup
+from basstler.review_triage.viewed_setup import MarkViewedSetup, ReviewsSchedule
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -279,6 +279,12 @@ class PlanSitePublication:
     Actions are also set up to mark viewed, ``None`` to set nothing up for it.
     """
 
+    reviews_schedule: ReviewsSchedule | None = None
+    """
+    When those Actions also mark every pull request the token's owner reviews, ``None``
+    for only when asked.
+    """
+
     github_retry_policy: RetryPolicy = RetryPolicy(
         retries=4, first_delay=timedelta(seconds=2)
     )
@@ -304,6 +310,7 @@ class PlanSitePublication:
         branch_or_tag: str,
         site: SiteRepository | None,
         mark_viewed_on: Repository | None = None,
+        reviews_schedule: ReviewsSchedule | None = None,
     ) -> PlanSitePublication:
         """
         :param notes: The notes branch to publish.
@@ -312,6 +319,8 @@ class PlanSitePublication:
         :param mark_viewed_on: The repository whose pull requests' files the notes
             repository's Actions also mark viewed, with one token for that and the build
             where the owners match.
+        :param reviews_schedule: When those Actions also mark every pull request the
+            token's owner reviews.
         :return: Publishing the notes' repository on that site.
         :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
         """
@@ -337,6 +346,7 @@ class PlanSitePublication:
             ),
             in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
             mark_viewed_on=mark_viewed_on,
+            reviews_schedule=reviews_schedule,
         )
 
     def notes_branch_of(self, *, repository: Repository) -> RemoteBranch[GitHubRemote]:
@@ -567,7 +577,8 @@ class PlanSitePublication:
     ) -> MarkViewedSetup | None:
         """
         Set the notes repository's Actions up to mark files viewed on
-        :attr:`mark_viewed_on`'s pull requests, when given, sharing the token that starts the build where one token can do both.
+        :attr:`mark_viewed_on`'s pull requests, when given, sharing the token that
+        starts the build where one token can do both.
 
         :param notes_details: The notes repository.
         :param hub: The repositories the site publishes, which store the build's token.
@@ -580,6 +591,7 @@ class PlanSitePublication:
         setup = MarkViewedSetup(
             workflow_repository=self.dispatch_workflow.notes_repository,
             pull_request_repository=self.mark_viewed_on,
+            reviews_schedule=self.reviews_schedule,
             shared_uses=(site.token_use(stored_on=list(hub.listed_repositories)),),
         )
         report.mark_viewed = setup
@@ -994,6 +1006,12 @@ class PublicationOption(StrEnum):
     repository's Actions also mark viewed; nothing is set up for it when not given.
     """
 
+    MARK_VIEWED_IN_REVIEWS = "--mark-viewed-in-reviews"
+    """
+    The cron expression, in UTC, on which they also mark every open pull request on the
+    :attr:`MARK_VIEWED_ON` repository that the token's owner reviews.
+    """
+
 
 app = App(help=__doc__)
 """
@@ -1042,6 +1060,9 @@ def publish(
     mark_viewed_on: Annotated[
         str | None, Parameter(name=PublicationOption.MARK_VIEWED_ON)
     ] = None,
+    mark_viewed_in_reviews: Annotated[
+        str | None, Parameter(name=PublicationOption.MARK_VIEWED_IN_REVIEWS)
+    ] = None,
 ) -> int:
     """
     Publish this clone's notes repository on the plan site. See the module docstring.
@@ -1052,11 +1073,22 @@ def publish(
     :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
         the notes repository's Actions also mark viewed, with one token for that and
         the build where the owners match.
+    :param mark_viewed_in_reviews: The cron expression, in UTC, on which they also mark
+        every open pull request on *mark_viewed_on*, which then has to be named, that
+        the token's owner reviews.
     :return: The status :meth:`PlanSitePublication.run` ends with, or
         :attr:`StackExitCode.GITHUB_REQUEST_FAILED` where the notes cannot be read or
         published to.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+    :raises ReviewedRepositoryUnnamed: If *mark_viewed_in_reviews* is given without
+        *mark_viewed_on*.
     """
+    viewed_repository = (
+        Repository.parse(text=mark_viewed_on) if mark_viewed_on else None
+    )
+    reviews_schedule = ReviewsSchedule.from_arguments(
+        cron_expression=mark_viewed_in_reviews, repository=viewed_repository
+    )
     notes = notes_of_this_clone()
     fetch = NotesToSave(branch=notes).attempt_fetch_from(remote=notes.location.remote)
     if fetch.refusal is not None:
@@ -1075,9 +1107,8 @@ def publish(
         notes=notes,
         branch_or_tag=branch_or_tag,
         site=site,
-        mark_viewed_on=Repository.parse(text=mark_viewed_on)
-        if mark_viewed_on
-        else None,
+        mark_viewed_on=viewed_repository,
+        reviews_schedule=reviews_schedule,
     ).run()
 
 
