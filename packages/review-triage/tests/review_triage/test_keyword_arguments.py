@@ -63,6 +63,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
             FileSample.KEYWORD_ARGUMENTS_ADDED_THROUGH_IMPORT_ALIAS,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
+        (
+            FileSample.KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
         (FileSample.IDENTITY_DECORATOR_ADDED, {KeywordChange.IDENTITY_DECORATORS}),
         (
@@ -90,13 +94,14 @@ def test_a_call_binding_as_before_is_mechanical(
         FileSample.KEYWORD_ARGUMENTS_SWAPPED,
         FileSample.KEYWORD_ARGUMENTS_REORDERED,
         FileSample.KEYWORD_ARGUMENTS_UNKNOWN_CALLEE,
+        FileSample.KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED,
         FileSample.BEHAVIOUR_CHANGED,
     ],
 )
 def test_a_call_that_may_bind_differently_needs_review(sample: FileSample):
     """
     Keywords naming other parameters, arguments evaluated in another order and calls of
-    a callee the base commit does not define need review.
+    a callee the base commit does not define, or decorates with a wrapper, need review.
     """
     assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
 
