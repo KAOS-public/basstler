@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.actions_settings import (
     ActionsEnabling,
     ActionsPermissionsRead,
@@ -241,7 +242,9 @@ class MarkViewedSetup(TemplatePage):
         )
         installed = (
             self.workflow_commit(branch=details.default_branch)
-            .read_at(revision=details.default_branch.name)
+            .read_at(
+                revision=UnresolvedRevision(expression=details.default_branch.name)
+            )
             .attempt(client=client)
             .resource
         )
@@ -274,7 +277,7 @@ class MarkViewedSetup(TemplatePage):
         """
         held = (
             self.workflow_commit(branch=parent_default_branch)
-            .read_at(revision=parent_default_branch.name)
+            .read_at(revision=UnresolvedRevision(expression=parent_default_branch.name))
             .attempt(client=client)
             .resource
         )

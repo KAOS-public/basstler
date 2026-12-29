@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.plan.merge import PlanVersion
 from basstler.plan.model import PlanDocument
 from basstler.text_file import TextFile
@@ -45,17 +48,24 @@ def prepare_concurrent_writer(
         destination=repository.project_root.parent / "writer"
     )
     for setting, value in (
-        ("user.name", "Another Writer"),
-        ("user.email", "another-writer@example.invalid"),
-        ("commit.gpgsign", "false"),
+        (GitConfigurationKey.USER_NAME, "Another Writer"),
+        (GitConfigurationKey.USER_EMAIL, "another-writer@example.invalid"),
+        (GitConfigurationKey.SIGNED_COMMITS, "false"),
     ):
-        repository.run_git("config", setting, value, cwd=writer)
+        repository.run_git(GitSubcommand.CONFIGURATION, setting, value, cwd=writer)
     if version is not None:
         manifest_path = PlanDocument.MANIFEST.path_within_notes_branch(
             plan_identifier=PLAN_IDENTIFIER
         )
         TextFile(path=writer / manifest_path).write(text=version.manifest_text)
-        repository.run_git("commit", "--quiet", "--all", "-m", "edit", cwd=writer)
+        repository.run_git(
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.STAGE_TRACKED_CHANGES,
+            GitOption.MESSAGE,
+            "edit",
+            cwd=writer,
+        )
     TextFile(path=writer / ".git" / "writes-remaining").write(text=f"{writes}\n")
     repository.install_git_hook(
         hook=GitHook.PRE_PUSH, script=DatasetLocation.CONCURRENT_WRITER_HOOK
