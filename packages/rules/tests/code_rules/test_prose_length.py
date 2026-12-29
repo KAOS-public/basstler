@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from basstler.code_rules.prose_length import ProseLengthChecker, SourceProse
 
+from basstler.text_file import TextFile
+
 from basstler_testing.constants.paths import ProseSnippet
 
 # %% measuring
@@ -17,7 +19,8 @@ def overlong_first_lines(snippet: ProseSnippet) -> list[int]:
     :return: The first line of each overlong block of *snippet*.
     """
     return [
-        violation.first_line for violation in ProseLengthChecker().violations(snippet)
+        violation.first_line
+        for violation in ProseLengthChecker().violations(path=snippet)
     ]
 
 
@@ -39,10 +42,23 @@ def test_field_lists_and_literal_blocks_are_not_prose():
     summary_and_literal_block_introduction_lines = 2
 
     (block,) = SourceProse(
-        ProseSnippet.FIELDS_AND_LITERAL_BLOCKS.read_text(encoding="utf-8")
+        source=ProseSnippet.FIELDS_AND_LITERAL_BLOCKS.read_text(encoding="utf-8")
     ).blocks
 
     assert block.prose_lines == summary_and_literal_block_introduction_lines
+
+
+def test_examples_are_not_prose():
+    """
+    Only the summary counts: each example line and its output line are left out.
+    """
+    summary_lines = 1
+
+    (block,) = SourceProse(
+        source=TextFile(path=ProseSnippet.DOCSTRING_EXAMPLES).read()
+    ).blocks
+
+    assert block.prose_lines == summary_lines
 
 
 def test_an_attribute_docstring_is_measured():
@@ -75,4 +91,4 @@ def test_a_raised_limit_lets_the_block_through():
     module_docstring_prose_lines = 5
     checker = ProseLengthChecker(docstring_lines=module_docstring_prose_lines)
 
-    assert list(checker.violations(ProseSnippet.OVERLONG_MODULE_DOCSTRING)) == []
+    assert list(checker.violations(path=ProseSnippet.OVERLONG_MODULE_DOCSTRING)) == []

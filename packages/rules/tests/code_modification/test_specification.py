@@ -21,14 +21,14 @@ def calls() -> dict[str, Specification]:
         calls.
     """
     module = PositionedModule(
-        libcst.parse_module(
+        module=libcst.parse_module(
             CodeModificationSnippet.NESTED_AND_ADJACENT_CALLS.read_text(
                 encoding="utf-8"
             )
         )
     )
     return {
-        node.func.value: Specification(location, node)
+        node.func.value: Specification(location=location, node=node)
         for node, location in module.positions.items()
         if isinstance(node, libcst.Call)
     }
@@ -38,12 +38,12 @@ def test_a_place_inside_another_overlaps_it(calls):
     """
     A call nested in another's arguments shares code with it, either way round.
     """
-    assert calls["abs"].overlaps(calls["round"])
-    assert calls["round"].overlaps(calls["abs"])
+    assert calls["abs"].overlaps(other=calls["round"])
+    assert calls["round"].overlaps(other=calls["abs"])
 
 
 def test_places_side_by_side_do_not_overlap(calls):
     """
     Two calls joined by an operator share no character.
     """
-    assert not calls["abs"].overlaps(calls["len"])
+    assert not calls["abs"].overlaps(other=calls["len"])

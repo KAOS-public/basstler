@@ -1,0 +1,11 @@
+# A distribution whose core may load only jinja2 and what it requires.
+[project]
+name = "mimic-distribution"
+version = "0.0.0"
+
+[project.optional-dependencies]
+drawing = ["matplotlib"]
+
+[tool.basstler.core-boundary]
+core = ["mimic_package.core"]
+dependencies = ["jinja2"]

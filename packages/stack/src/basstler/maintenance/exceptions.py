@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from basstler.exceptions import DataclassException
+from krrood.exceptions import DataclassException
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MarkdownLinkTargetError(DataclassException, ValueError):
     """
     Raised when a markdown link would point at something that is neither a web URL nor

@@ -54,7 +54,7 @@ class RequirementField(StrEnum):
 # %% the built files
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PythonWheel:
     """
     A built Python wheel: the file a distribution is installed from.
@@ -102,16 +102,16 @@ class PythonWheel:
         """
         What the wheel carries of the :attr:`ReleaseFile.LICENSE` file.
         """
-        return self.carried_file(ReleaseFile.LICENSE)
+        return self.carried_file(release_file=ReleaseFile.LICENSE)
 
     @property
     def notice(self) -> bytes:
         """
         What the wheel carries of the :attr:`ReleaseFile.NOTICE` file.
         """
-        return self.carried_file(ReleaseFile.NOTICE)
+        return self.carried_file(release_file=ReleaseFile.NOTICE)
 
-    def carried_file(self, release_file: ReleaseFile) -> bytes:
+    def carried_file(self, *, release_file: ReleaseFile) -> bytes:
         """
         :param release_file: One of the files every distribution carries.
         :return: What the wheel carries of it, under its ``dist-info`` licences.
@@ -126,7 +126,7 @@ class PythonWheel:
             return archive.read(entry)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceDistribution:
     """
     A built source distribution.
@@ -144,7 +144,7 @@ class SourceDistribution:
         """
         return canonicalize_name(self.path.name.rsplit("-", 1)[0])
 
-    def carries_file_at_root(self, release_file: ReleaseFile) -> bool:
+    def carries_file_at_root(self, *, release_file: ReleaseFile) -> bool:
         """
         :param release_file: One of the files every distribution carries.
         :return: Whether it sits at the root of the archive.
@@ -154,7 +154,7 @@ class SourceDistribution:
             return f"{root}/{release_file}" in archive.getnames()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BuiltRelease:
     """
     The files ``uv build --all-packages`` wrote.
@@ -171,7 +171,7 @@ class BuiltRelease:
         The wheels, by the canonical name of the distribution each is of.
         """
         found = (
-            PythonWheel(path)
+            PythonWheel(path=path)
             for path in self.directory.glob(f"*{DistributionSuffix.WHEEL}")
         )
         return {wheel.distribution_name: wheel for wheel in found}
@@ -184,7 +184,7 @@ class BuiltRelease:
         The source distributions, by the canonical name of the distribution each is of.
         """
         found = (
-            SourceDistribution(path)
+            SourceDistribution(path=path)
             for path in self.directory.glob(f"*{DistributionSuffix.SOURCE}")
         )
         return {source.distribution_name: source for source in found}

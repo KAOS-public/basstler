@@ -1,0 +1,46 @@
+# Kept by hand: read the roadmap before changing the order.
+schema_version: 1
+id: waiting-plan
+title: "Waiting Plan"
+default_repository: owner/repo   # a fork
+items:
+  # The groundwork.
+  - id: groundwork
+    title: 'Groundwork'
+    pull_request_number: 1
+    status: in_progress   # waits for review
+    # Nothing comes before it.
+    depends_on: []
+    notes: |
+      status: in_progress is what this line says, not the field.
+
+  - id: every-dependency-lands
+    pull_request_number: 2
+    status: "in_progress"
+    depends_on: []   # all in the other plan
+    notes: >
+      Starts once both are in.
+
+  - id: some-dependencies-land
+    pull_request_number: 3
+    status: not_started
+    depends_on:
+      - groundwork # shares its branch
+
+      # Still being written.
+      - other-plan/third
+      # Nothing else is known.
+    # The size is a guess.
+    difficulty: hard
+
+  - id: dependencies-on-one-line
+    pull_request_number: 4
+    status: not_started
+    depends_on: ['groundwork', "other-plan/third"] # see the roadmap
+  - {id: in-braces, pull_request_number: 5, status: not_started, depends_on: []} # short
+  - id: list-beside-its-key
+    pull_request_number: 6
+    status: not_started
+    depends_on : []
+    notes: Its list stands no deeper than the key.
+# The end.

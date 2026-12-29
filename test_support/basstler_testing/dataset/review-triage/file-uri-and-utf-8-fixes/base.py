@@ -21,4 +21,4 @@ def clone(remote: Path, clone: Path) -> None:
     """
     Clone *remote* into *clone*.
     """
-    git(clone.parent, "clone", "--quiet", f"file://{remote}", str(clone))
+    git(clone.parent, "clone", "--quiet", f"file://{remote.resolve()}", str(clone))

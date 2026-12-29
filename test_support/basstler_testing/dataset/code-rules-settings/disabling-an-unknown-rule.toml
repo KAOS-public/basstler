@@ -1,0 +1,3 @@
+# A project disabling a rule that does not exist.
+[tool.basstler.code-rules]
+disabled-rules = ["DocumentationRules.NO_SUCH_RULE"]
